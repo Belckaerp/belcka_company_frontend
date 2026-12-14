@@ -259,6 +259,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
           <Stack direction="row" alignItems="center">
             <CustomCheckbox
               className="header-checkbox"
+              sx={{ ml: "6px" /* line up with the row checkboxes */ }}
               checked={
                 selectedRowIds.size > 0 && selectedRowIds.size >= data.length
               }
@@ -942,8 +943,8 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                 onClick={handleClearAppliedFilters}
                 aria-label="Clear filters"
                 sx={{
-                  minHeight: 34,
-                  height: 34,
+                  minHeight: 31,
+                  height: 31,
                   minWidth: 64,
                   px: 1.5,
                 }}
@@ -987,8 +988,8 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width: header.column.id === "select" ? 30 : "auto",
 
                           ...(header.column.id === "actions" && {
@@ -1018,7 +1019,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1032,7 +1033,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                                 display: "flex",
                                 alignItems: "center",
@@ -1101,7 +1102,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                       <TableCell
                         key={cell.id}
                         sx={{
-                          padding: "10px",
+                          padding: "6px 10px",
                           ...(cell.column.id === "actions" && {
                             position: "sticky",
                             right: 0,

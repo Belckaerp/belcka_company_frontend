@@ -113,7 +113,7 @@ const WorkDaySelector = React.memo<WorkDaySelectorProps>(
                                     alignItems: 'center',
                                     justifyContent: 'center',
                                     color: isSelected ? 'white' : '#666',
-                                    fontSize: '0.875rem',
+                                    fontSize: '0.8125rem',
                                     fontWeight: 500,
                                     cursor: canToggle ? 'pointer' : 'not-allowed',
                                     transition: 'all 0.2s',

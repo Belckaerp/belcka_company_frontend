@@ -380,7 +380,7 @@ const LeaveCalendarDrawer = ({
                                             <Stack direction="row" alignItems="center" spacing={1}>
                                                 <Avatar
                                                     src={leave.user_thumb_image || leave.user_image || '/images/users/user.png'}
-                                                    alt={leave.user_name || 'User'} sx={{ width: 36, height: 36 }} />
+                                                    alt={leave.user_name || 'User'} sx={{ width: 32, height: 32 }} />
                                                 <Box sx={{ minWidth: 0, flex: 1 }}>
                                                     <Typography fontWeight={900} noWrap>
                                                         {leave.user_name || 'User'}

@@ -1469,7 +1469,7 @@ const AddressesList = ({
             <Button
               variant="contained"
               onClick={() => setOpen(true)}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ minWidth: "40px", px: 1 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -1630,8 +1630,8 @@ const AddressesList = ({
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -1662,7 +1662,7 @@ const AddressesList = ({
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1676,7 +1676,7 @@ const AddressesList = ({
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                                 display: "flex",
                                 alignItems: "center",
@@ -1922,7 +1922,7 @@ const AddressesList = ({
                       minWidth: "auto",
                       px: 3,
                       py: 0.5,
-                      fontSize: "14px",
+                      fontSize: "13px",
                       fontWeight: value === index ? "600" : "400",
                       color: value === index ? "#000 !important" : "#888",
                       backgroundColor: value === index ? "#fff" : "transparent",

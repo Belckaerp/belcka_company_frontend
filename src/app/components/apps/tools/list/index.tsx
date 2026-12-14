@@ -783,8 +783,8 @@ const ToolsList = () => {
             <Image
               src={item.image_url || placeholder}
               alt="Product"
-              width={50}
-              height={50}
+              width={36}
+              height={36}
               style={{ cursor: "pointer" }}
               onClick={(e) => {
                 e.stopPropagation();
@@ -1418,7 +1418,7 @@ const ToolsList = () => {
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Grid display="flex" gap={1} alignItems={"center"}>
+          <Grid display="flex" gap={1} alignItems={"center"} flexWrap="wrap">
             <TextField
               id="search"
               type="text"
@@ -1606,7 +1606,7 @@ const ToolsList = () => {
           <Stack
             mb={2}
             justifyContent="end"
-            direction={{ xs: "column", sm: "row" }}
+            direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
           >
             {selectedRowIds.size > 0 && (
               <Button
@@ -1725,7 +1725,7 @@ const ToolsList = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "13px",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                               fontWeight: 600,
@@ -1764,7 +1764,7 @@ const ToolsList = () => {
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "13px",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                               },
@@ -2234,8 +2234,8 @@ const ToolsList = () => {
                         <TableCell
                           key={header.id}
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width:
                               header.column.id === "actions" ? 100 : "auto",
 
@@ -2263,7 +2263,7 @@ const ToolsList = () => {
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -2277,7 +2277,7 @@ const ToolsList = () => {
                                 sx={{
                                   transition: "opacity 0.2s",
                                   opacity: isActive ? 1 : 0,
-                                  fontSize: "0.9rem",
+                                  fontSize: "0.8125rem",
                                   color: isActive ? "#000" : "#888",
                                   display: "flex",
                                   alignItems: "center",

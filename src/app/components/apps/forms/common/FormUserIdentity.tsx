@@ -42,7 +42,7 @@ const FormUserIdentity = ({user}: { user?: FormUserIdentityValue | null; }) =>
             <Avatar
                 src={image}
                 alt={name}
-                sx={{ width: 36, height: 36, cursor: 'pointer' }}
+                sx={{ width: 32, height: 32, cursor: 'pointer' }}
             />
 
             <Box  ml={2}>

@@ -527,7 +527,7 @@ const EditStore: React.FC<EditStoreProps> = ({
                     }}
                     inputStyle={{
                       width: "100%",
-                      height: "47px",
+                      height: "35px",
                       borderColor: "#c0d1dc9c",
                       backgroundColor: "transparent",
                     }}
@@ -784,8 +784,8 @@ const EditStore: React.FC<EditStoreProps> = ({
                               key={header.id}
                               align="center"
                               sx={{
-                                paddingTop: "10px",
-                                paddingBottom: "10px",
+                                paddingTop: "8px",
+                                paddingBottom: "8px",
                                 width:
                                   header.column.id === "actions" ? 210 : "auto",
                               }}
@@ -803,7 +803,7 @@ const EditStore: React.FC<EditStoreProps> = ({
                                   "&:hover .hoverIcon": { opacity: 1 },
                                 }}
                               >
-                                <Typography variant="subtitle2">
+                                <Typography variant="subtitle2" component="div">
                                   {flexRender(
                                     header.column.columnDef.header,
                                     header.getContext(),
@@ -817,7 +817,7 @@ const EditStore: React.FC<EditStoreProps> = ({
                                     sx={{
                                       transition: "opacity 0.2s",
                                       opacity: isActive ? 1 : 0,
-                                      fontSize: "0.9rem",
+                                      fontSize: "0.8125rem",
                                       color: isActive ? "#000" : "#888",
                                       display: "flex",
                                       alignItems: "center",
@@ -868,7 +868,7 @@ const EditStore: React.FC<EditStoreProps> = ({
                       table.getRowModel().rows.map((row) => (
                         <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                           {row.getVisibleCells().map((cell) => (
-                            <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                            <TableCell key={cell.id} sx={{ padding: "6px 10px" }}>
                               {flexRender(
                                 cell.column.columnDef.cell,
                                 cell.getContext(),

@@ -83,7 +83,7 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge, userI
                 <UserAvatar name={title} image={image} />
             </UserProfileLink>
             <Box>
-                <Typography sx={{ fontSize: '0.92rem', fontWeight: 700, color: '#111827' }}>{title}</Typography>
+                <Typography sx={{ fontSize: '0.8125rem', fontWeight: 700, color: '#111827' }}>{title}</Typography>
                 {subtitle && (
                     <UserProfileLink userId={userId}>
                         <Typography sx={{
@@ -133,7 +133,7 @@ export const TeamConflictRow = React.memo(({ item, onClick }: {
             </UserProfileLink>
             <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-                    <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, color: '#111827' }}>
+                    <Typography sx={{ fontSize: '0.8125rem', fontWeight: 700, color: '#111827' }}>
                         {item.team_name}
                     </Typography>
                     <LabelPill label={`Limit exceeded: +${overBy} users`} color="#7C3AED" bg="#EDE9FE" border="#DDD6FE" />
@@ -211,7 +211,7 @@ const TeamDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved }
                             <Typography sx={{ fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 600, mb: 0.25 }}>
                                 CURRENT
                             </Typography>
-                            <Typography sx={{ fontSize: '1.6rem', fontWeight: 800, color: '#DC2626', lineHeight: 1 }}>
+                            <Typography sx={{ fontSize: '1.5rem', fontWeight: 800, color: '#DC2626', lineHeight: 1 }}>
                                 {conflict.current_member_count}
                             </Typography>
                         </Box>
@@ -219,7 +219,7 @@ const TeamDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved }
                             <Typography sx={{ fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 600, mb: 0.25 }}>
                                 MAX ALLOWED
                             </Typography>
-                            <Typography sx={{ fontSize: '1.6rem', fontWeight: 800, color: '#374151', lineHeight: 1 }}>
+                            <Typography sx={{ fontSize: '1.5rem', fontWeight: 800, color: '#374151', lineHeight: 1 }}>
                                 {conflict.max_member_limit}
                             </Typography>
                         </Box>

@@ -145,7 +145,7 @@ const StyledDayPicker = styled(Box)(({ theme }) => ({
         '--rdp-selected-color': '#fff',
         '--rdp-selected-background': '#50ABFF',
         '--rdp-today-background': '#f0f0f0',
-        fontSize: '14px',
+        fontSize: '13px',
         padding: theme.spacing(1),
         backgroundColor: '#fff',
     },
@@ -502,7 +502,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                 <Typography
                     variant="h6"
                     fontWeight={600}
-                    sx={{ fontSize: '18px', color: '#1a1a1a' }}
+                    sx={{ fontSize: '16px', color: '#1a1a1a' }}
                     component="div"
                 >
                     {isEditMode ? 'Edit Leave' : 'Add Leave'}
@@ -618,7 +618,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                         InputProps={{
                                             endAdornment: (
                                                 <InputAdornment position="end">
-                                                    <SearchIcon sx={{ color: '#999', fontSize: 20 }} />
+                                                    <SearchIcon sx={{ color: '#999', fontSize: 18 }} />
                                                 </InputAdornment>
                                             ),
                                         }}
@@ -643,7 +643,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                             <Box display="flex" alignItems="center" gap={1.5}>
                                                 <Avatar
                                                     src={user.user_image || user.image}
-                                                    sx={{ width: 32, height: 32, fontSize: '14px' }}
+                                                    sx={{ width: 32, height: 32, fontSize: '13px' }}
                                                 >
                                                     {user.first_name?.[0]?.toUpperCase()}
                                                 </Avatar>
@@ -718,7 +718,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                     const leave = leaves.find((u) => u.id === Number(selected));
                                     return (
                                         <Box display="flex" alignItems="center" gap={1}>
-                                            <Typography sx={{ fontSize: '14px' }} component="span">
+                                            <Typography sx={{ fontSize: '13px' }} component="span">
                                                 {leave?.name} {leave?.type ?`(${leave.type?.charAt(0).toUpperCase() + leave.type?.slice(1).toLowerCase() || ""})`: ""}
                                             </Typography>
                                         </Box>
@@ -819,7 +819,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                                 bgcolor: 'white',
                                                 color: '#1a1a1a',
                                             },
-                                            fontSize: '14px',
+                                            fontSize: '13px',
                                             fontWeight: 400,
                                         }}
                                     >
@@ -930,7 +930,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                         }}
                                     />
 
-                                    <Typography color="#666" sx={{ fontSize: '14px' }}>
+                                    <Typography color="#666" sx={{ fontSize: '13px' }}>
                                         to
                                     </Typography>
 
@@ -1005,7 +1005,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                         </Typography>
                         <Box textAlign="right">
                             <Typography
-                                sx={{ fontSize: '14px', color: '#1a1a1a' }}
+                                sx={{ fontSize: '13px', color: '#1a1a1a' }}
                                 fontWeight={600}
                                 component="span"
                             >

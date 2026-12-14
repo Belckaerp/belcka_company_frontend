@@ -663,7 +663,7 @@ const NearMissReporting = ({ companyId }: Props) => {
         {
             id: 'select',
             header: () => (
-                <Box sx={{ px: 1.5, py: 1 }}>   {/* Consistent padding */}
+                <Box sx={{ px: 1.5, py: 0 }}>   {/* Consistent padding */}
                     <CustomCheckbox
                         checked={selectedRowIds.size > 0 && selectedRowIds.size >= filteredData.length}
                         indeterminate={selectedRowIds.size > 0 && selectedRowIds.size < filteredData.length}
@@ -677,7 +677,7 @@ const NearMissReporting = ({ companyId }: Props) => {
                 const show = isChecked || hoveredRow === item.id;
 
                 return (
-                    <Box sx={{ px: 1.5, py: 1 }}>   {/* Same padding as header */}
+                    <Box sx={{ px: 1.5, py: 0 }}>   {/* Same padding as header */}
                         <Stack
                             direction="row"
                             alignItems="center"
@@ -710,7 +710,7 @@ const NearMissReporting = ({ companyId }: Props) => {
                 const r = row.original as NearMissRow;
                 return (
                     <Stack direction="row" alignItems="center" spacing={2}>
-                        <Avatar src={r.user_thumb_image || ''} sx={{ width: 36, height: 36 }} />
+                        <Avatar src={r.user_thumb_image || ''} sx={{ width: 32, height: 32 }} />
                         <Typography className="f-14" noWrap>{r.added_by}</Typography>
                     </Stack>
                 );
@@ -850,13 +850,13 @@ const NearMissReporting = ({ companyId }: Props) => {
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', px: 2, py: 1.5 }}>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Box sx={{ flex: 1, minWidth: 180 }}>
                     <TextField
                         placeholder={t('Search...')}
                         size="small"
                         value={searchTerm}
                         onChange={e => setSearchTerm(e.target.value)}
-                        sx={{ width: 220 }}
+                        sx={{ width: { xs: '100%', sm: 220 } }}
                         InputProps={{ endAdornment: <InputAdornment position="end"><IconSearch size={16} /></InputAdornment> }}
                     />
                 </Box>
@@ -900,7 +900,7 @@ const NearMissReporting = ({ companyId }: Props) => {
                                         <Box onClick={header.column.getToggleSortingHandler()}
                                              sx={{
                                                  cursor: header.column.getCanSort() ? 'pointer' : 'default',
-                                                 py: 1.5, px: 1.5,
+                                                 py: 1, px: 1.5,
                                                  fontWeight: header.column.getIsSorted() ? 600 : 500,
                                              }}>
                                             {typeof header.column.columnDef.header === 'string'
@@ -931,7 +931,7 @@ const NearMissReporting = ({ companyId }: Props) => {
                                         <TableCell
                                             key={cell.id}
                                             sx={{
-                                                py: 1.5,
+                                                py: 0.75,
                                                 px: 1.5,
                                                 verticalAlign: 'middle'
                                             ,

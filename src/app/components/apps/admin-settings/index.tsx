@@ -222,16 +222,24 @@ const AdminSettings = ({ sectionPath }: { sectionPath?: string }) => {
                     px: 2,
                     borderBottom: 1,
                     borderColor: 'divider',
-                    '& .MuiTab-root': { textTransform: 'none', fontWeight: 500, minHeight: 64 },
+                    '& .MuiTab-root': { textTransform: 'none', fontWeight: 500, minHeight: 56 },
                     '& .Mui-selected': { fontWeight: 700 },
                 }}
             >
                 {tabs.map((t) => {
                     const Icon = t.icon;
-                    return <Tab key={t.id} value={t.id} icon={<Icon size={20} />} iconPosition="top" label={t.label} disableRipple />;
+                    return <Tab key={t.id} value={t.id} icon={<Icon size={18} />} iconPosition="top" label={t.label} disableRipple />;
                 })}
             </Tabs>
-            <Box role="tabpanel" sx={{ flex: 1, minHeight: 0, overflow: 'auto', pt: 1 }}>
+            <Box
+                role="tabpanel"
+                sx={{
+                    flex: 1, minHeight: 0, overflow: 'auto', pt: 1,
+                    // Pages sized to the full screen (calc(100vh - 100px)) fit under the tabs,
+                    // so their own table scrolls and the rows footer stays in view.
+                    '& > .MuiBox-root, & > .MuiStack-root': { maxHeight: '100%' },
+                }}
+            >
                 {/* key: a new tab starts fresh, as switching settings menus did before */}
                 {tab && <React.Fragment key={`${section.id}:${tab.id}`}>{tab.render(ctx)}</React.Fragment>}
             </Box>

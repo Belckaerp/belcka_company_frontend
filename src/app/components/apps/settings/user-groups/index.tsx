@@ -123,7 +123,7 @@ export default function UserGroupSettings() {
     };
 
     return (
-        <Box>
+        <Box sx={{ display: 'flex', flexDirection: 'column', maxHeight: '100%' }}>
             <Box
                 display={'flex'}
                 justifyContent={'space-between'}
@@ -160,7 +160,7 @@ export default function UserGroupSettings() {
 
             <TableContainer
                 component={Paper}
-                sx={{p: 2, pt: 0, height: 'calc(93vh - 100px)'}}
+                sx={{p: 2, pt: 0, flex: 1, minHeight: 0, maxHeight: 'calc(93vh - 100px)'}}
             >
                 <Table stickyHeader>
                     <TableHead>
@@ -214,17 +214,17 @@ export default function UserGroupSettings() {
                         ) : (
                             filteredGroups.map((group) => (
                                 <TableRow key={group.id} hover>
-                                    <TableCell sx={{padding: '10px'}}>
+                                    <TableCell sx={{padding: '6px 10px'}}>
                                         <Typography className="f-14" fontWeight={500}>
                                             {group.name}
                                         </Typography>
                                     </TableCell>
-                                    <TableCell sx={{padding: '10px', maxWidth: 320}}>
+                                    <TableCell sx={{padding: '6px 10px', maxWidth: 320}}>
                                         <Typography className="f-14" color="textSecondary" noWrap>
                                             {group.description || '-'}
                                         </Typography>
                                     </TableCell>
-                                    <TableCell sx={{padding: '10px'}}>
+                                    <TableCell sx={{padding: '6px 10px'}}>
                                         {group.members_count === 0 ? (
                                             <Typography className="f-14" color="textSecondary">
                                                 No users
@@ -259,7 +259,7 @@ export default function UserGroupSettings() {
                                             </Tooltip>
                                         )}
                                     </TableCell>
-                                    <TableCell align="right" sx={{padding: '10px'}}>
+                                    <TableCell align="right" sx={{padding: '6px 10px'}}>
                                         <Tooltip title="Edit">
                                             <IconButton
                                                 color="primary"

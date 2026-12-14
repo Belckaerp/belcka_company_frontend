@@ -709,7 +709,7 @@ const ReportIncident = ({ companyId }: Props) => {
         {
             id: 'select',
             header: () => (
-                <Box sx={{ px: 1.5, py: 1.5 }}>
+                <Box sx={{ px: 1.5, py: 0 }}>
                     <CustomCheckbox
                         checked={selectedRowIds.size > 0 && selectedRowIds.size >= filteredData.length}
                         indeterminate={selectedRowIds.size > 0 && selectedRowIds.size < filteredData.length}
@@ -722,7 +722,7 @@ const ReportIncident = ({ companyId }: Props) => {
                 const isChecked = selectedRowIds.has(item.id);
                 const show = isChecked || hoveredRow === item.id;
                 return (
-                    <Box sx={{ px: 1.5, py: 1.5 }}>
+                    <Box sx={{ px: 1.5, py: 0 }}>
                         <Stack
                             direction="row"
                             alignItems="center"
@@ -751,7 +751,7 @@ const ReportIncident = ({ companyId }: Props) => {
                 const r = row.original as IncidentRow;
                 return (
                     <Stack direction="row" alignItems="center" spacing={2}>
-                        <Avatar src={r.user_thumb_image || ''} sx={{ width: 36, height: 36 }} />
+                        <Avatar src={r.user_thumb_image || ''} sx={{ width: 32, height: 32 }} />
                         <Typography className="f-14" noWrap>{r.added_by}</Typography>
                     </Stack>
                 );
@@ -911,13 +911,13 @@ const ReportIncident = ({ companyId }: Props) => {
 
             {/* Header */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', px: 2, py: 1.5 }}>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Box sx={{ flex: 1, minWidth: 180 }}>
                     <TextField
                         placeholder="Search..."
                         size="small"
                         value={searchTerm}
                         onChange={e => setSearchTerm(e.target.value)}
-                        sx={{ width: 220 }}
+                        sx={{ width: { xs: '100%', sm: 220 } }}
                         InputProps={{ endAdornment: <InputAdornment position="end"><IconSearch size={16} /></InputAdornment> }}
                     />
                 </Box>
@@ -949,7 +949,7 @@ const ReportIncident = ({ companyId }: Props) => {
                                             onClick={header.column.getToggleSortingHandler()}
                                             sx={{
                                                 cursor: header.column.getCanSort() ? 'pointer' : 'default',
-                                                py: 1.5, px: 1.5,
+                                                py: 1, px: 1.5,
                                                 fontWeight: header.column.getIsSorted() ? 600 : 500,
                                             }}
                                         >
@@ -976,7 +976,7 @@ const ReportIncident = ({ companyId }: Props) => {
                             table.getRowModel().rows.map(row => (
                                 <TableRow hover key={row.id}>
                                     {row.getVisibleCells().map(cell => (
-                                        <TableCell key={cell.id} sx={{ py: 1.5, px: 1.5 ,
+                                        <TableCell key={cell.id} sx={{ py: 0.75, px: 1.5 ,
                                                 ...(cell.column.id === 'actions' || cell.column.id === 'action' ? {
                                                     position: 'sticky',
                                                     right: 0,

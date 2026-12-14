@@ -99,7 +99,7 @@ const FormDetailsHeader = ({
                                 closeMenu();
                                 onEditPublishSettings();
                             }}
-                            sx={{ gap: 1.25, fontSize: 14, py: 1.1 }}
+                            sx={{ gap: 1.25, fontSize: 13, py: 1.1 }}
                         >
                             <IconSettings size={18} />
                             Edit Publish Setting
@@ -111,7 +111,7 @@ const FormDetailsHeader = ({
                                 closeMenu();
                                 onArchive();
                             }}
-                            sx={{ gap: 1.25, fontSize: 14, py: 1.1 }}
+                            sx={{ gap: 1.25, fontSize: 13, py: 1.1 }}
                         >
                             <IconArchive size={18} />
                             {archiveLoading ? 'Archiving...' : 'Archive'}

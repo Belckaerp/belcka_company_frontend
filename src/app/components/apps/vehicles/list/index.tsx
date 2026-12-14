@@ -268,7 +268,10 @@ const VehicleList: React.FC = () => {
             return {
                 from,
                 to: custom.to || today,
-                name: `${formatDate(from)} – ${formatDate(custom.to || today)}`,
+                // No start date means everything up to the end date.
+                name: from
+                    ? `${formatDate(from)} – ${formatDate(custom.to || today)}`
+                    : `up to ${formatDate(custom.to || today)}`,
             };
         }
         return {
@@ -707,14 +710,15 @@ const VehicleList: React.FC = () => {
             )}
 
             <Box sx={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}>
-                <Stack mx={2} my={1.5} justifyContent="space-between" direction={{xs: 'column', sm: 'row'}} spacing={2}>
-                    <Grid display="flex" gap={1} alignItems="center" flexWrap="wrap">
+                <Stack mx={2} my={1.5} justifyContent="space-between" alignItems={{xs: 'stretch', sm: 'flex-start'}} direction={{xs: 'column', sm: 'row'}} gap={{xs: 1, sm: 2}}>
+                    {/* Search and dates wrap inside their own side, so the buttons on the right stay on the first line */}
+                    <Grid display="flex" gap={1} alignItems="center" flexWrap="wrap" flex={1} minWidth={0}>
                         <TextField
                             size="small"
                             placeholder="Search registration, model or driver..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            sx={{minWidth: {sm: 300}}}
+                            sx={{minWidth: {sm: 260}}}
                             slotProps={{
                                 input: {
                                     endAdornment: (
@@ -755,7 +759,7 @@ const VehicleList: React.FC = () => {
                             size="small"
                             value={period}
                             onChange={(e: any) => setPeriod(e.target.value)}
-                            sx={{minWidth: 170}}
+                            sx={{minWidth: 150}}
                             slotProps={{
                                 select: {MenuProps: SELECT_MENU_PROPS},
                                 input: {
@@ -775,13 +779,15 @@ const VehicleList: React.FC = () => {
                             ))}
                         </CustomTextField>
                         {period === 'custom' && (
-                            <>
+                            // From – to stay together when the toolbar wraps.
+                            <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
                                 <DateInput
                                     size="small"
                                     value={custom.from}
                                     onChange={(v) => setCustom((c) => ({...c, from: v}))}
                                     max={custom.to || today}
                                     ariaLabel="From"
+                                    sx={{width: {xs: 190, sm: 180}}}
                                 />
                                 <Typography color="textSecondary">to</Typography>
                                 <DateInput
@@ -791,8 +797,9 @@ const VehicleList: React.FC = () => {
                                     min={custom.from || undefined}
                                     max={today}
                                     ariaLabel="To"
+                                    sx={{width: {xs: 190, sm: 180}}}
                                 />
-                            </>
+                            </Stack>
                         )}
                         {quick !== 'all' && !isArchiveView && (
                             <Chip
@@ -804,7 +811,7 @@ const VehicleList: React.FC = () => {
                         )}
                     </Grid>
 
-                    <Stack direction="row" alignItems="center" spacing={1}>
+                    <Stack direction="row" alignItems="center" gap={1} flexWrap={{xs: 'wrap', sm: 'nowrap'}} flexShrink={0}>
                         <ToggleButtonGroup
                             exclusive
                             size="small"
@@ -817,10 +824,10 @@ const VehicleList: React.FC = () => {
                                 setFilters(noFilters);
                             }}
                         >
-                            <ToggleButton value="current" sx={{textTransform: 'none', px: 1.5}}>
+                            <ToggleButton value="current">
                                 Current ({counts.current})
                             </ToggleButton>
-                            <ToggleButton value="archived" sx={{textTransform: 'none', px: 1.5}}>
+                            <ToggleButton value="archived">
                                 Archived ({counts.archived})
                             </ToggleButton>
                         </ToggleButtonGroup>

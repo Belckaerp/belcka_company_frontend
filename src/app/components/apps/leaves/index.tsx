@@ -394,7 +394,7 @@ function LeaveSettingsDrawer({ open, onClose }: { open: boolean; onClose: () => 
                                 alignItems: 'center',
                                 gap: 1,
                                 '&:hover': { bgcolor: '#f6f7f7' },
-                                fontSize: 14,
+                                fontSize: 13,
                                 color: activeMenuItem === item.label ? '#203040' : '#7D92A9',
                             }}
                             onClick={() => setActiveMenuItem(item.label)}
@@ -614,7 +614,7 @@ function LeaveDetailsDrawer({
                                         <>
                                             <Avatar
                                                 src={leave.user_thumb_image || leave.user_image || '/images/users/user.png'}
-                                                alt={leave.user_name || 'User'} sx={{ width: 36, height: 36 }} />
+                                                alt={leave.user_name || 'User'} sx={{ width: 32, height: 32 }} />
                                             <Box sx={{ minWidth: 0, flex: 1 }}>
                                                 <Typography fontWeight={800} noWrap>{leave.user_name || 'User'}</Typography>
                                                 <Typography variant="caption" color="text.secondary" noWrap display="block">
@@ -1293,7 +1293,7 @@ const Leaves = () => {
                                     </Typography>
                                 </Link>
                                 <Tooltip title={row.trade_name ?? '-'} placement="top" arrow>
-                                    <Typography sx={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 1, overflow: "hidden", textOverflow: "ellipsis", wordBreak: "break-word", }} color="textSecondary" variant="subtitle1" width={150} >
+                                    <Typography sx={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 1, overflow: "hidden", textOverflow: "ellipsis", wordBreak: "break-word", }} color="textSecondary" variant="caption" display="block" lineHeight={1.4} width={150} >
                                         {row.trade_name}
                                     </Typography>
                                 </Tooltip>
@@ -1573,7 +1573,7 @@ const Leaves = () => {
                                                         sx={{
                                                             transition: 'opacity 0.2s',
                                                             opacity: isActive ? 1 : 0,
-                                                            fontSize: '0.9rem',
+                                                            fontSize: '0.8125rem',
                                                             color: isActive ? '#000' : '#888',
                                                         }}
                                                     >
@@ -1629,7 +1629,7 @@ const Leaves = () => {
                                     {row.getVisibleCells().map((cell) => (
                                         <TableCell
                                             key={cell.id}
-                                            sx={{ padding: '10px' }}
+                                            sx={{ padding: '6px 10px' }}
                                             align="left"
                                         >
                                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -1905,7 +1905,7 @@ const Leaves = () => {
                                         <Stack direction="row" alignItems="center" spacing={1}>
                                             <Avatar
                                                 src={leave.user_thumb_image || leave.user_image || '/images/users/user.png'}
-                                                alt={leave.user_name || 'User'} sx={{ width: 36, height: 36 }} />
+                                                alt={leave.user_name || 'User'} sx={{ width: 32, height: 32 }} />
                                             <Box sx={{ minWidth: 0, flex: 1 }}>
                                                 <Typography
                                                     fontWeight={900}

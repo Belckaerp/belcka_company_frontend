@@ -624,6 +624,7 @@ const TaskLists = () => {
                     <Stack direction="row" alignItems="center">
                         <CustomCheckbox
                             className="header-checkbox"
+                            sx={{ ml: "6px" /* line up with the row checkboxes */ }}
                             checked={
                                 selectedRowIds.size > 0 && selectedRowIds.size >= data.length
                             }
@@ -1241,7 +1242,7 @@ const TaskLists = () => {
                                 setTempFilters(filters);
                                 setOpen(true);
                             }}
-                            sx={{mt: {xs: 1, sm: 0}, minWidth: '40px', px: 1}}
+                            sx={{minWidth: '40px', px: 1}}
                         >
                             <IconFilter width={18}/>
                         </Button>
@@ -1252,9 +1253,8 @@ const TaskLists = () => {
                                 onClick={handleClearAppliedFilters}
                                 aria-label="Clear filters"
                                 sx={{
-                                    mt: {xs: 1, sm: 0},
-                                    minHeight: 34,
-                                    height: 34,
+                                    minHeight: 31,
+                                    height: 31,
                                     minWidth: 64,
                                     px: 1.5,
                                 }}
@@ -1391,7 +1391,7 @@ const TaskLists = () => {
                                                             backgroundColor: '#f8fafc',
                                                         },
                                                         '& .MuiFormControlLabel-label': {
-                                                            fontSize: '14px',
+                                                            fontSize: '13px',
                                                             lineHeight: 1.35,
                                                             whiteSpace: 'nowrap',
                                                             fontWeight: 600,
@@ -1430,7 +1430,7 @@ const TaskLists = () => {
                                                                 backgroundColor: '#f8fafc',
                                                             },
                                                             '& .MuiFormControlLabel-label': {
-                                                                fontSize: '14px',
+                                                                fontSize: '13px',
                                                                 lineHeight: 1.35,
                                                                 whiteSpace: 'nowrap',
                                                             },
@@ -1564,8 +1564,8 @@ const TaskLists = () => {
                                                     key={header.id}
                                                     align="center"
                                                     sx={{
-                                                        paddingTop: '10px',
-                                                        paddingBottom: '10px',
+                                                        paddingTop: '8px',
+                                                        paddingBottom: '8px',
                                                         width: header.column.id === 'select' ? 30 : 'auto',
 
                                                         ...(header.column.id === 'actions' && {
@@ -1595,7 +1595,7 @@ const TaskLists = () => {
                                                             '&:hover .hoverIcon': {opacity: 1},
                                                         }}
                                                     >
-                                                        <Typography variant="subtitle2">
+                                                        <Typography variant="subtitle2" component="div">
                                                             {flexRender(
                                                                 header.column.columnDef.header,
                                                                 header.getContext(),
@@ -1609,7 +1609,7 @@ const TaskLists = () => {
                                                                 sx={{
                                                                     transition: 'opacity 0.2s',
                                                                     opacity: isActive ? 1 : 0,
-                                                                    fontSize: '0.9rem',
+                                                                    fontSize: '0.8125rem',
                                                                     color: isActive ? '#000' : '#888',
                                                                     display: 'flex',
                                                                     alignItems: 'center',
@@ -1678,7 +1678,7 @@ const TaskLists = () => {
                                                 <TableCell
                                                     key={cell.id}
                                                     sx={{
-                                                        padding: '10px',
+                                                        padding: '6px 10px',
                                                         ...(cell.column.id === 'actions' && {
                                                             position: 'sticky',
                                                             right: 0,

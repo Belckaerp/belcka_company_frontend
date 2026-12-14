@@ -199,13 +199,23 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
     MuiIconButton: {
       styleOverrides: {
         root: {
-          width: 40,
-          height: 40,
-          minHeight: 40,
+          width: 32,
+          height: 32,
+          minHeight: 32,
           '&:hover': {
             backgroundColor: theme.palette.primary.light,
             color: theme.palette.primary.main,
           },
+        },
+        sizeSmall: {
+          width: 28,
+          height: 28,
+          minHeight: 28,
+        },
+        sizeLarge: {
+          width: 40,
+          height: 40,
+          minHeight: 40,
         },
         colorPrimary: {
           '&:hover': {
@@ -251,10 +261,31 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
           textTransform: "none",
           boxShadow: "none",
           fontWeight: 500,
-          fontSize: "15px"
+          fontSize: "0.75rem",
+          lineHeight: 1.75,
+          // Keep labels on one line: a toolbar that runs out of room wraps whole buttons, not their text.
+          whiteSpace: "nowrap",
+          "& .MuiButton-startIcon > *:nth-of-type(1), & .MuiButton-endIcon > *:nth-of-type(1)": {
+            fontSize: 16,
+          },
+        },
+        // Medium matches the 31px search box beside it in toolbars; small stays easy to click (29px).
+        sizeMedium: {
+          padding: "5px 14px",
+          "&.MuiButton-outlined": { padding: "4px 13px" },
+        },
+        sizeSmall: {
+          fontSize: "0.75rem",
+          padding: "4px 10px",
+          "&.MuiButton-outlined": { padding: "3px 9px" },
+        },
+        sizeLarge: {
+          fontSize: "0.8125rem",
+          padding: "7px 18px",
+          "&.MuiButton-outlined": { padding: "6px 17px" },
         },
         text: {
-          padding: "5px 15px",
+          padding: "5px 14px",
           '&:hover': {
             backgroundColor: theme.palette.primary.light,
 
@@ -347,7 +378,7 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
           padding: "16px 24px",
         },
         title: {
-          fontSize: "1.125rem",
+          fontSize: "1rem",
         },
       },
     },
@@ -374,10 +405,27 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         },
       },
     },
-    MuiCardContent: {
+    // Toggle groups (Current / Archived, List / Map...) match the 31px toolbar buttons.
+    MuiToggleButton: {
       styleOverrides: {
         root: {
-          padding: "30px",
+          textTransform: "none",
+          fontSize: "0.8125rem",
+          lineHeight: 1.5,
+          padding: "6px 12px",
+        },
+        sizeSmall: {
+          fontSize: "0.75rem",
+          padding: "5px 10px",
+        },
+      },
+    },
+    MuiCardContent: {
+      styleOverrides: {
+        // Compact like the listings; nested cards on phones keep room for their content.
+        root: {
+          padding: "24px",
+          [theme.breakpoints.down("sm")]: { padding: "16px" },
         },
       },
     },
@@ -385,6 +433,48 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
       styleOverrides: {
         root: {
           borderBottom: `1px solid ${theme.palette.divider}`,
+        },
+        sizeMedium: {
+          padding: "6px 12px",
+        },
+        // Listing text is 12px everywhere; secondary lines (captions) 11px.
+        // Covers plain text, Typography (even with its own size), the legacy .f-14 class and inline inputs.
+        body: {
+          fontSize: "0.75rem",
+          lineHeight: 1.35,
+          "& .MuiTypography-body1, & .MuiTypography-body2, & .MuiTypography-subtitle1, & .MuiTypography-subtitle2, & .MuiTypography-h6":
+            {
+              fontSize: "0.75rem",
+              lineHeight: 1.35,
+            },
+          "& .MuiTypography-caption": {
+            fontSize: "0.6875rem",
+            lineHeight: 1.35,
+          },
+          "& .f-14": {
+            fontSize: "0.75rem !important",
+          },
+          "& .MuiAvatar-root": {
+            fontSize: "0.8125rem",
+          },
+          "& .MuiInputBase-root": {
+            fontSize: "0.75rem",
+          },
+          // Phones zoom into text fields under 16px.
+          [theme.breakpoints.down("sm")]: {
+            "& .MuiInputBase-root input, & .MuiInputBase-root textarea": { fontSize: "1rem" },
+          },
+        },
+        head: {
+          fontSize: "0.75rem",
+          fontWeight: 600,
+          lineHeight: 1.4,
+          // Listings put the header label in a Typography; keep every header the same size.
+          "& .MuiTypography-root": {
+            fontSize: "0.75rem",
+            fontWeight: 600,
+            lineHeight: 1.4,
+          },
         },
       },
     },
@@ -487,6 +577,89 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         },
       },
     },
+    MuiInputBase: {
+      styleOverrides: {
+        // Form text 13px on desktop; 16px on phones so iOS does not zoom on focus.
+        // Only real text fields need 16px on phones (dropdowns open no keyboard, so no zoom).
+        root: {
+          fontSize: "0.8125rem",
+          [theme.breakpoints.down("sm")]: {
+            "& input, & textarea": { fontSize: "1rem" },
+          },
+        },
+      },
+    },
+    MuiInputLabel: {
+      styleOverrides: {
+        // Labels sit in the middle of the 35px (small: 31px) inputs.
+        root: {
+          fontSize: "0.8125rem",
+        },
+        outlined: {
+          "&:not(.MuiInputLabel-shrink)": {
+            transform: "translate(12px, 8px) scale(1)",
+          },
+          "&.MuiInputLabel-sizeSmall:not(.MuiInputLabel-shrink)": {
+            transform: "translate(12px, 6px) scale(1)",
+          },
+        },
+      },
+    },
+    MuiAutocomplete: {
+      styleOverrides: {
+        root: {
+          "& .MuiOutlinedInput-root:not(.MuiInputBase-sizeSmall) .MuiAutocomplete-input": {
+            padding: "3px 4px 3px 6px",
+          },
+          "& .MuiOutlinedInput-root.MuiInputBase-sizeSmall .MuiAutocomplete-input": {
+            padding: "1px 4px 1px 6px",
+          },
+        },
+        option: {
+          fontSize: "0.8125rem",
+          minHeight: "36px !important",
+        },
+      },
+    },
+    MuiPickersOutlinedInput: {
+      styleOverrides: {
+        root: {
+          fontSize: "0.8125rem",
+          "& .MuiPickersInputBase-sectionsContainer": { padding: "8px 0" },
+          "&.MuiPickersInputBase-inputSizeSmall .MuiPickersInputBase-sectionsContainer": {
+            padding: "6px 0",
+          },
+        },
+      },
+    },
+    MuiCheckbox: {
+      styleOverrides: {
+        root: {
+          padding: 6,
+        },
+      },
+    },
+    MuiRadio: {
+      styleOverrides: {
+        root: {
+          padding: 6,
+        },
+      },
+    },
+    MuiFormControlLabel: {
+      styleOverrides: {
+        label: {
+          fontSize: "0.8125rem",
+        },
+      },
+    },
+    MuiFormHelperText: {
+      styleOverrides: {
+        root: {
+          fontSize: "0.75rem",
+        },
+      },
+    },
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
@@ -501,10 +674,14 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
           }
         },
         input: {
-          padding: "12px 14px",
+          padding: "8px 12px",
         },
         inputSizeSmall: {
-          padding: "8px 14px",
+          padding: "6px 12px",
+        },
+        // The textarea carries the padding; without this it was doubled.
+        multiline: {
+          padding: 0,
         },
       },
     },
@@ -527,7 +704,36 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
     MuiDialogTitle: {
       styleOverrides: {
         root: {
-          fontSize: "1.25rem",
+          fontSize: "1.125rem",
+        },
+      },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: {
+          fontSize: "0.8125rem",
+        },
+        // Icon-on-top page tabs: 56px tall everywhere (icon, 4px gap, label).
+        labelIcon: ({ ownerState }: any) =>
+          ownerState.iconPosition === "top"
+            ? { paddingTop: 6, paddingBottom: 6, "& > .MuiTab-iconWrapper": { marginBottom: 4 } }
+            : { minHeight: 48 }, // icon beside the label: a normal one-line tab
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          fontSize: "0.8125rem",
+          [theme.breakpoints.down("sm")]: {
+            fontSize: "0.875rem",
+          },
+        },
+      },
+    },
+    MuiPaginationItem: {
+      styleOverrides: {
+        root: {
+          fontSize: "0.75rem",
         },
       },
     },

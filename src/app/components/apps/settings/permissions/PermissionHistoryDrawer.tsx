@@ -358,7 +358,7 @@ export default function PermissionHistoryDrawer({open, onClose}: Props) {
                                 sx={{
                                     width: 38,
                                     height: 38,
-                                    fontSize: 14,
+                                    fontSize: 13,
                                     fontWeight: 600,
                                     bgcolor: alpha(theme.palette.primary.main, 0.12),
                                     color: 'primary.main',
@@ -367,7 +367,7 @@ export default function PermissionHistoryDrawer({open, onClose}: Props) {
                                 {isCompanyWide ? <IconUsers size={18}/> : initials(affectedUser ?? changedBy)}
                             </Avatar>
                             <Box minWidth={0}>
-                                <Typography fontWeight={600} fontSize={14.5} noWrap>
+                                <Typography fontWeight={600} fontSize={13} noWrap>
                                     {isCompanyWide
                                         ? t('All users (company-wide)')
                                         : affectedUser ?? t('Permission update')}
@@ -511,7 +511,7 @@ export default function PermissionHistoryDrawer({open, onClose}: Props) {
                         <IconArrowLeft size={18}/>
                     </IconButton>
                     <Box minWidth={0}>
-                        <Typography fontWeight={700} fontSize={17} noWrap>
+                        <Typography fontWeight={700} fontSize={15} noWrap>
                             {t('Permission History')}
                         </Typography>
                         <Typography fontSize={12.5} color="text.secondary" noWrap>

@@ -63,7 +63,7 @@ const EditableProjectCell: React.FC<EditableProjectCellProps> = ({
                         disabled={isSaving}
                         sx={{
                             height: '32px',
-                            '& .MuiSelect-select': { fontSize: '0.875rem', py: '6px', px: '8px', textAlign: 'center' },
+                            '& .MuiSelect-select': { fontSize: '0.8125rem', py: '6px', px: '8px', textAlign: 'center' },
                             '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
                         }}
                     >
@@ -92,7 +92,7 @@ const EditableProjectCell: React.FC<EditableProjectCellProps> = ({
                 onClick={() => !isLocked && startEditingProject(worklogId, currentProjectId, log)}
                 sx={{
                     py: 0.5,
-                    fontSize: '0.875rem',
+                    fontSize: '0.8125rem',
                     cursor: isLocked ? 'not-allowed' : 'pointer',
                     minHeight: '32px',
                     display: 'flex',

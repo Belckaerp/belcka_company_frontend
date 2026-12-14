@@ -305,7 +305,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                         key={header.id}
                                         sx={{
                                             backgroundColor: '#f6f7f7',
-                                            fontSize: '0.875rem',
+                                            fontSize: '0.8125rem',
                                             position: 'sticky',
                                             top: 0,
                                             width: `${header.column.columnDef.size}px`,
@@ -318,7 +318,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                             whiteSpace: 'nowrap',
                                         }}
                                     >
-                                        <Typography sx={{color: '#203040', fontSize: { xs: '0.75rem', md: '0.875rem' }}}>
+                                        <Typography sx={{color: '#203040', fontSize: { xs: '0.75rem', md: '0.875rem' }}} component="div">
                                             {flexRender(header.column.columnDef.header, header.getContext())}
                                         </Typography>
                                     </TableCell>
@@ -407,7 +407,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         className="rowspan-cell"
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '45px',
                                                             verticalAlign: 'middle',
                                                             width: `auto`,
@@ -431,7 +431,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                 {visibleColumnConfigs.project?.visible && (
                                                     <TableCell align="center" sx={{
                                                         py: 0.5,
-                                                        fontSize: '0.875rem',
+                                                        fontSize: '0.75rem',
                                                         height: '45px',
                                                         verticalAlign: 'middle'
                                                     }}>
@@ -452,7 +452,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                 {visibleColumnConfigs.shift?.visible && (
                                                     <TableCell align="center" sx={{
                                                         py: 0.5,
-                                                        fontSize: '0.875rem',
+                                                        fontSize: '0.75rem',
                                                         height: '45px',
                                                         verticalAlign: 'middle'
                                                     }}>
@@ -473,7 +473,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                 {visibleColumnConfigs.start?.visible && (
                                                     <TableCell align="center" sx={{
                                                         py: 0.5,
-                                                        fontSize: '0.875rem',
+                                                        fontSize: '0.75rem',
                                                         height: '45px',
                                                         verticalAlign: 'middle'
                                                     }}>
@@ -519,7 +519,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         align="center"
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '45px',
                                                             verticalAlign: 'middle',
                                                         }}
@@ -532,7 +532,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                 {visibleColumnConfigs.end?.visible && (
                                                     <TableCell align="center" sx={{
                                                         py: 0.5,
-                                                        fontSize: '0.875rem',
+                                                        fontSize: '0.75rem',
                                                         height: '45px',
                                                         verticalAlign: 'middle'
                                                     }}>
@@ -578,7 +578,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         align="center"
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '45px',
                                                             verticalAlign: 'middle',
                                                             color: (log.isMoreThanWork || log.isLessThanWork) ? '#1976d2' : (log.is_added || log.is_edited ? '#ff0000' : 'inherit')
@@ -610,7 +610,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         align="center"
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '49px',
                                                             verticalAlign: 'middle',
                                                             display: 'flex',
@@ -669,7 +669,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                 {visibleColumnConfigs.priceWork?.visible && (
                                                     <TableCell align="center" sx={{
                                                         py: 0.5,
-                                                        fontSize: '0.875rem',
+                                                        fontSize: '0.75rem',
                                                         height: '45px',
                                                         verticalAlign: 'middle',
                                                     }}>
@@ -708,7 +708,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         align="center"
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '45px',
                                                             verticalAlign: 'middle',
                                                             cursor: (log.total_expense_amount > 0) ? 'pointer' : 'default',
@@ -727,7 +727,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         align="center"
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '45px',
                                                             verticalAlign: 'middle',
                                                         }}
@@ -742,7 +742,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         align="center"
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '45px',
                                                             verticalAlign: 'middle',
                                                         }}
@@ -757,7 +757,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         align="center"
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '45px',
                                                             verticalAlign: 'middle',
                                                             '&:hover': {
@@ -774,7 +774,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         align="center"
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '45px',
                                                             verticalAlign: 'middle',
                                                         }}
@@ -845,7 +845,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         className="rowspan-cell"
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '45px',
                                                             verticalAlign: 'middle',
                                                             color: (rowData.isMoreThanWork || rowData.isLessThanWork) ? '#1976d2' : 'inherit'
@@ -860,7 +860,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                     <TableCell rowSpan={rowSpan} align="center" className="rowspan-cell"
                                                                sx={{
                                                                    py: 0.5,
-                                                                   fontSize: '0.875rem',
+                                                                   fontSize: '0.75rem',
                                                                    height: '45px',
                                                                    verticalAlign: 'middle'
                                                                }}>
@@ -876,7 +876,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         className="rowspan-cell"
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '45px',
                                                             verticalAlign: 'middle'
                                                         }}
@@ -900,7 +900,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                             <Box
                                                                 sx={{
                                                                     py: 0.5,
-                                                                    fontSize: '0.875rem',
+                                                                    fontSize: '0.75rem',
                                                                     minHeight: '32px',
                                                                     display: 'flex',
                                                                     alignItems: 'center',
@@ -924,7 +924,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                     <TableCell rowSpan={rowSpan} align="center" className="rowspan-cell"
                                                                sx={{
                                                                    py: 0.5,
-                                                                   fontSize: '0.875rem',
+                                                                   fontSize: '0.75rem',
                                                                    height: '45px',
                                                                    verticalAlign: 'middle'
                                                                }}>
@@ -937,7 +937,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                     <TableCell rowSpan={rowSpan} align="center" className="rowspan-cell"
                                                                sx={{
                                                                    py: 0.5,
-                                                                   fontSize: '0.875rem',
+                                                                   fontSize: '0.75rem',
                                                                    height: '45px',
                                                                    verticalAlign: 'middle'
                                                                }}>
@@ -952,7 +952,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         className="action-cell"
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '45px',
                                                             verticalAlign: 'middle',
                                                             textAlign: 'center',
@@ -1041,7 +1041,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         key={cell.id}
                                                         sx={{
                                                             py: 0.5,
-                                                            fontSize: '0.875rem',
+                                                            fontSize: '0.75rem',
                                                             height: '45px',
                                                             verticalAlign: 'middle',
                                                             textAlign: 'center',
@@ -1066,7 +1066,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                     key={cell.id}
                                                     sx={{
                                                         py: 0.5,
-                                                        fontSize: '0.875rem',
+                                                        fontSize: '0.75rem',
                                                         height: '45px',
                                                         verticalAlign: 'middle',
                                                         textAlign: 'center',

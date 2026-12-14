@@ -664,7 +664,7 @@ export const InspectionTab: React.FC<{ s: SurveyDetail; ins: InspectionData | nu
           <Box sx={{ width: 28, height: 28, borderRadius: "50%", display: "grid", placeItems: "center", flexShrink: 0, color: full ? "success.main" : "primary.main", bgcolor: full ? "#E6FFFA" : "primary.light" }}>
             {full ? <IconCheck size={15} /> : <IconDoor size={15} />}
           </Box>
-          <Typography variant="h6" fontWeight={700} fontSize={16} noWrap>{r.name}</Typography>
+          <Typography variant="h6" fontWeight={700} fontSize={14} noWrap>{r.name}</Typography>
           {r.added_on_site && <Chip size="small" variant="outlined" color="warning" label="Added on site" sx={{ height: 20 }} />}
           <TallyChips t={tally(r)} />
           <Stack direction="row" alignItems="center" gap={1.25} sx={{ ml: "auto !important" }}>
@@ -674,7 +674,7 @@ export const InspectionTab: React.FC<{ s: SurveyDetail; ins: InspectionData | nu
         </Stack>
         <Collapse in={open} unmountOnExit>
           <Box sx={{ overflowX: "auto", borderTop: 1, borderColor: "divider" }}>
-            <Table size="small" sx={{ tableLayout: "fixed", minWidth: 720, "& td": { fontSize: 14 } }}>
+            <Table size="small" sx={{ tableLayout: "fixed", minWidth: 720, "& td": { fontSize: 12 } }}>
               <colgroup>
                 <col style={{ width: "30%" }} />
                 <col style={{ width: 150 }} />

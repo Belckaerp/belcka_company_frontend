@@ -30,7 +30,7 @@ interface PayrollProps {
 
 const selectSx = {
     minWidth: 180,
-    fontSize: 14,
+    fontSize: 13,
     "& .MuiOutlinedInput-notchedOutline": {
         borderColor: "#d1d5db",
         borderRadius: "8px",
@@ -59,7 +59,7 @@ const dropdownMenuProps = {
             border: "1.5px solid #e5e7eb",
             mt: 0.5,
             "& .MuiMenuItem-root": {
-                fontSize: 14,
+                fontSize: 13,
                 color: "#374151",
                 "&.Mui-selected": {
                     backgroundColor: "#eaf5ff",
@@ -185,7 +185,7 @@ export default function Payroll({ onSaveSuccess }: PayrollProps) {
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                             <IconRefresh size={20} color="#1976d2" stroke={1.8} />
                             <Typography
-                                sx={{ fontSize: 15, fontWeight: 500, color: "#111827" }}
+                                sx={{ fontSize: 14, fontWeight: 500, color: "#111827" }}
                             >
                                 {t('Payroll cycle')}
                             </Typography>
@@ -238,7 +238,7 @@ export default function Payroll({ onSaveSuccess }: PayrollProps) {
                             stroke={1.8}
                             style={{ marginTop: 1, flexShrink: 0 }}
                         />
-                        <Typography sx={{ fontSize: 13.5, color: "#92400e", lineHeight: 1.5 }}>
+                        <Typography sx={{ fontSize: 13, color: "#92400e", lineHeight: 1.5 }}>
                             {t('Changing the payroll period may impact the calculations of timesheet.')}
                         </Typography>
                     </Box>

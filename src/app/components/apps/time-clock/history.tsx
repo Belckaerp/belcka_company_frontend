@@ -410,7 +410,7 @@ const BookkeeperHistory: React.FC<BookkeeperProps> = ({
 
                           <Box display="flex" flexDirection="column" flex={1}>
                             <Typography
-                              fontSize="14px"
+                              fontSize="13px"
                               fontWeight={600}
                               sx={{
                                 display: "-webkit-box",
@@ -433,7 +433,7 @@ const BookkeeperHistory: React.FC<BookkeeperProps> = ({
                               >
                                 <Typography
                                   component="span"
-                                  fontSize="14px"
+                                  fontSize="13px"
                                   fontWeight={400}
                                   color="text.secondary"
                                 >

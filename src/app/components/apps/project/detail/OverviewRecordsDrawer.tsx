@@ -165,7 +165,7 @@ export const money = (currency: string, value: number) =>
 
 export const EmptyState = ({ message }: { message: string }) => (
   <Box py={6} px={2} textAlign="center">
-    <Typography fontSize={14} color="text.secondary">
+    <Typography fontSize={13} color="text.secondary">
       {message}
     </Typography>
   </Box>
@@ -720,7 +720,7 @@ export const OverviewFullListView = ({
         <IconButton onClick={onClose} size="small" aria-label="Back">
           <IconArrowLeft size={18} />
         </IconButton>
-        <Typography fontWeight={700} fontSize={16} noWrap>
+        <Typography fontWeight={700} fontSize={14} noWrap>
           {title}
         </Typography>
       </Box>

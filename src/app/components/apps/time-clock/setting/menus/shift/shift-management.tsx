@@ -595,7 +595,7 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                                 minWidth: tableMinWidth,
                                 maxWidth: tableMinWidth,
                                 '& .MuiTableCell-root': {
-                                    fontSize: 14,
+                                    fontSize: 13,
                                     borderBottom: '1px solid rgba(224, 224, 224, 1)',
                                     color: '#203040',
                                 },
@@ -925,7 +925,7 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                                                             title={team.name}
                                                             sx={{
                                                                 minWidth: 0,
-                                                                fontSize: 13,
+                                                                fontSize: 12,
                                                                 color: '#203040',
                                                                 fontWeight: 700,
                                                                 overflow: 'hidden',
@@ -1003,7 +1003,7 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                                                                         title={userName}
                                                                         sx={{
                                                                             minWidth: 0,
-                                                                            fontSize: 13,
+                                                                            fontSize: 12,
                                                                             color: '#203040',
                                                                             overflow: 'hidden',
                                                                             textOverflow: 'ellipsis',

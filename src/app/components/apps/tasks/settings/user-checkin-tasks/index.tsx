@@ -724,7 +724,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                 <Avatar
                                     src={item?.user_image || item?.user_thumb_image || '/images/users/user.png'}
                                     alt={item?.name}
-                                    sx={{width: 36, height: 36}}
+                                    sx={{width: 32, height: 32}}
                                 />
                             </Badge>
                             <Box>
@@ -1162,7 +1162,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                         py: 0.375,
                                         borderBottom: '1px solid #eef2f7',
                                         mb: 0.25,
-                                        '& .MuiFormControlLabel-label': {fontSize: '14px', fontWeight: 600},
+                                        '& .MuiFormControlLabel-label': {fontSize: '13px', fontWeight: 600},
                                     }}
                                 />
                                 {toggleableColumns.map((column) => (
@@ -1183,7 +1183,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                             py: 0.375,
                                             borderRadius: 1.5,
                                             '&:hover': {backgroundColor: '#f8fafc'},
-                                            '& .MuiFormControlLabel-label': {fontSize: '14px', lineHeight: 1.35},
+                                            '& .MuiFormControlLabel-label': {fontSize: '13px', lineHeight: 1.35},
                                         }}
                                     />
                                 ))}
@@ -1226,8 +1226,8 @@ const TaskUserCheckinSettings: React.FC = () => {
                                                 rowSpan={spansRows ? 2 : 1}
                                                 align={header.column.id === 'name' ? 'left' : 'center'}
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     width: isGroupHeader ? undefined : header.column.id === 'name' ? 340 : 150,
                                                     borderRight: header.column.id === 'name' ? '1px solid #e5e7eb' : 'none',
                                                     ...(isGroupHeader && {borderBottom: '1px solid #e5e7eb'}),
@@ -1285,7 +1285,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                             key={cell.id}
                                             align={cell.column.id === 'name' ? 'left' : 'center'}
                                             sx={{
-                                                padding: '10px',
+                                                padding: '6px 10px',
                                                 borderRight: cell.column.id === 'name' ? '1px solid #e5e7eb' : 'none',
                                             }}
                                         >
@@ -1409,7 +1409,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                             },
                         }}
                     >
-                        <table style={{width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed'}}>
+                        <table style={{width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', fontSize: 12}}>
                             <colgroup>
                                 <col style={{width: 'auto'}}/>
                                 <col style={{width: '120px'}}/>

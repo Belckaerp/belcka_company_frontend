@@ -226,7 +226,7 @@ const ContractEditor = ({value, onChange, fields, onReady, fieldValues}: Props) 
                         px: {xs: 2, md: 5},
                         py: 3,
                         outline: 'none',
-                        fontSize: 15,
+                        fontSize: 14,
                         lineHeight: 1.7,
                     },
                     '& .contract-editor-content p': {my: 1},

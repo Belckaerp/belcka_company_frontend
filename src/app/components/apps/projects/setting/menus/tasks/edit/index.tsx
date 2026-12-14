@@ -180,7 +180,7 @@ const EditTask: React.FC<EditTaskProps> = ({
                         minWidth: "auto",
                         px: 3,
                         py: 0.5,
-                        fontSize: "14px",
+                        fontSize: "13px",
                         fontWeight: activeTab === index ? "600" : "400",
                         color: activeTab === index ? "#000 !important" : "#888",
                         backgroundColor:

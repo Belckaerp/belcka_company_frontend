@@ -342,7 +342,7 @@ const HolidayList = () => {
         direction={{ xs: "column", sm: "row" }}
         spacing={{ xs: 1, sm: 2, md: 4 }}
       >
-        <Grid display="flex" gap={1} alignItems="center">
+        <Grid display="flex" gap={1} alignItems="center" flexWrap="wrap">
           <TextField
             size="small"
             variant="outlined"
@@ -364,7 +364,7 @@ const HolidayList = () => {
         <Stack
           mb={2}
           justifyContent="end"
-          direction={{ xs: "column", sm: "row" }}
+          direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
         >
           {selectedRowIds.size > 0 && (
             <Button
@@ -502,8 +502,8 @@ const HolidayList = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -522,7 +522,7 @@ const HolidayList = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -536,7 +536,7 @@ const HolidayList = () => {
                               sx={{
                                 opacity: isActive ? 1 : 0,
                                 transition: "opacity 0.2s",
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                                 display: "flex",
                                 alignItems: "center",
@@ -583,7 +583,7 @@ const HolidayList = () => {
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "6px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),

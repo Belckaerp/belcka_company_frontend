@@ -76,26 +76,26 @@ const AccountSetting = () => {
               >
                 <Tab
                   iconPosition="start"
-                  icon={<IconUserCircle size="22" />}
+                  icon={<IconUserCircle size="18" />}
                   label="Account"
                   {...a11yProps(0)}
                 />
 
                 <Tab
                   iconPosition="start"
-                  icon={<IconBell size="22" />}
+                  icon={<IconBell size="18" />}
                   label="Notifications"
                   {...a11yProps(1)}
                 />
                 <Tab
                   iconPosition="start"
-                  icon={<IconArticle size="22" />}
+                  icon={<IconArticle size="18" />}
                   label="Bills"
                   {...a11yProps(2)}
                 />
                 <Tab
                   iconPosition="start"
-                  icon={<IconLock size="22" />}
+                  icon={<IconLock size="18" />}
                   label="Security"
                   {...a11yProps(3)}
                 />

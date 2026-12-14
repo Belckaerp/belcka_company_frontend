@@ -257,7 +257,7 @@ const SettingsPage: React.FC = () => {
                                                         }
                                                         error={!!err}
                                                         helperText={err}
-                                                        sx={{width: 220}}
+                                                        sx={{width: {xs: 150, sm: 220}, flexShrink: 0}}
                                                         slotProps={{
                                                             htmlInput: {
                                                                 inputMode: 'decimal',
@@ -412,7 +412,7 @@ const SettingsPage: React.FC = () => {
                             {
                                 header: 'Steps',
                                 render: (t) => (
-                                    <Box sx={{maxWidth: 520}}>
+                                    <Box sx={{maxWidth: 520, minWidth: 240}}>
                                         <Typography variant="body2">
                                             {t.steps.map((s) => s.title).join(' · ')}
                                         </Typography>

@@ -156,7 +156,7 @@ const EvidenceGrid: React.FC<{
                     aria-label={expanded ? 'Show fewer files' : `Show ${hiddenCount} more files`}
                     sx={{ ...TILE_SX, bgcolor: '#F4F5F7', flexDirection: 'column', color: 'text.secondary' }}
                 >
-                    <Typography fontWeight={700} fontSize={16} color="text.primary">
+                    <Typography fontWeight={700} fontSize={14} color="text.primary">
                         {expanded ? 'Less' : `+${hiddenCount}`}
                     </Typography>
                     {!expanded && <Typography fontSize={10}>more</Typography>}
@@ -206,7 +206,7 @@ export const EvidenceFileList: React.FC<{
     return (
         <>
             {showTitle && (
-                <Typography fontSize={16} fontWeight={600} mb={1.5}>
+                <Typography fontSize={14} fontWeight={600} mb={1.5}>
                     Evidence ({items.length})
                 </Typography>
             )}
@@ -246,7 +246,7 @@ export const EvidenceFileList: React.FC<{
                         >
                             <FileThumb file={item.file} kind={item.kind} />
                             <Box minWidth={0} flex={1}>
-                                <Typography fontSize={14} fontWeight={500} noWrap title={item.name}>
+                                <Typography fontSize={13} fontWeight={500} noWrap title={item.name}>
                                     {item.name}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">

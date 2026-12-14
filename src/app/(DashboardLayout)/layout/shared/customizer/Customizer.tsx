@@ -69,7 +69,7 @@ const Customizer: FC = () => {
     justifyContent: "center",
     display: "flex",
     transition: "0.1s ease-in",
-    fontSize: "15px",
+    fontSize: "14px",
     border: "1px solid rgba(145, 158, 171, 0.12)",
     "&:hover": {
       transform: "scale(1.05)",

@@ -876,7 +876,7 @@ const EditZone = ({
                               }}
                             />
                             <Typography
-                              sx={{ flex: 1, fontWeight: 500, fontSize: 14 }}
+                              sx={{ flex: 1, fontWeight: 500, fontSize: 13 }}
                             >
                               {p.name}
                             </Typography>

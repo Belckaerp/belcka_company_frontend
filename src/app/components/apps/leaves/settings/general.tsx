@@ -253,7 +253,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                                 mb={3}
                             >
                                 <Box>
-                                    <Typography fontWeight={500} fontSize={14} color="text.primary">
+                                    <Typography fontWeight={500} fontSize={13} color="text.primary">
                                         Enable leave limit
                                     </Typography>
                                     <Typography variant="caption" color="text.secondary">
@@ -285,7 +285,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                                 }}
                             >
                                 <Box>
-                                    <Typography fontWeight={500} fontSize={14} color="text.primary">
+                                    <Typography fontWeight={500} fontSize={13} color="text.primary">
                                         Default limit (all employees)
                                     </Typography>
                                     <Typography variant="caption" color="text.secondary">
@@ -328,7 +328,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                             >
                                 <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
                                     <Box>
-                                        <Typography fontWeight={500} fontSize={14} color="text.primary">
+                                        <Typography fontWeight={500} fontSize={13} color="text.primary">
                                             Custom limits per employee
                                         </Typography>
                                         <Typography variant="caption" color="text.secondary">

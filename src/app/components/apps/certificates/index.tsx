@@ -323,7 +323,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
             <IconCertificate size={18} />
           </Avatar>
           <Box>
-            <Typography fontWeight={600} fontSize={14}>
+            <Typography fontWeight={600} fontSize={12}>
               {row.original.document_type || "Certificate"}
             </Typography>
             {row.original.expires_in_days != null &&
@@ -371,9 +371,10 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
               p: 0,
               cursor: "pointer",
               color: "primary.main",
-              fontSize: 14,
+              fontSize: 12,
               fontWeight: 500,
               fontFamily: "inherit",
+              whiteSpace: "nowrap",
               "&:hover": { textDecoration: "underline" },
             }}
           >
@@ -394,7 +395,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
           >
             {(row.original.user_name || "?").charAt(0)}
           </Avatar>
-          <Typography fontSize={14}>{row.original.user_name || "-"}</Typography>
+          <Typography fontSize={12}>{row.original.user_name || "-"}</Typography>
         </Stack>
       ),
     }),
@@ -746,7 +747,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
                     setTempUserId(appliedUserId);
                     setFilterOpen(true);
                   }}
-                  sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+                  sx={{ minWidth: "40px", px: 1 }}
                 >
                   <IconFilter width={18} />
                 </Button>
@@ -760,7 +761,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
                     setTempUserId(0);
                     setPagination((prev) => ({ ...prev, pageIndex: 0 }));
                   }}
-                  sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+                  sx={{ minWidth: "40px", px: 1 }}
                 >
                   <IconX size={18} />
                 </Button>
@@ -854,7 +855,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
                   <Typography
                     sx={{
                       mt: 0.75,
-                      fontSize: 22,
+                      fontSize: 20,
                       fontWeight: 700,
                       lineHeight: 1,
                       color: item.accent,

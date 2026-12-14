@@ -83,7 +83,7 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge }: {
         <Stack direction="row" alignItems="center" spacing={1.5}>
             <UserAvatar name={title} image={image} />
             <Box>
-                <Typography sx={{ fontSize: '0.92rem', fontWeight: 700, color: '#111827' }}>{title}</Typography>
+                <Typography sx={{ fontSize: '0.8125rem', fontWeight: 700, color: '#111827' }}>{title}</Typography>
                 {subtitle && <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }}>{subtitle}</Typography>}
             </Box>
         </Stack>
@@ -121,7 +121,7 @@ export const StoreConflictRow = React.memo(({ item, onClick }: {
         </Box>
         <Box sx={{ flex: 1, minWidth: 0 }}>
             <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.3, flexWrap: 'wrap' }}>
-                <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, color: '#111827' }}>
+                <Typography sx={{ fontSize: '0.8125rem', fontWeight: 700, color: '#111827' }}>
                     {item.product_short_name}
                 </Typography>
                 <LabelPill label={item.store_name} color="#0E7490" bg="#ECFEFF" border="#A5F3FC" />
@@ -200,7 +200,7 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                             }}>
                                 {label}
                             </Typography>
-                            <Typography sx={{ fontSize: '0.95rem', fontWeight: 800, color }}>{value}</Typography>
+                            <Typography sx={{ fontSize: '0.875rem', fontWeight: 800, color }}>{value}</Typography>
                         </Box>
                     ))}
                 </Box>

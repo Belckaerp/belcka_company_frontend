@@ -477,7 +477,7 @@ const ArchiveUserList = () => {
                     spacing={{ xs: 1, sm: 2, md: 4 }}
                 >
                     {/* Left: search + filter */}
-                    <Grid display="flex" gap={1} alignItems={"center"}>
+                    <Grid display="flex" gap={1} alignItems={"center"} flexWrap="wrap">
                         <TextField
                             id="search"
                             type="text"
@@ -496,7 +496,7 @@ const ArchiveUserList = () => {
                                 },
                             }}
                         />
-                        <Button variant="contained" onClick={() => setOpen(true)}  sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}>
+                        <Button variant="contained" onClick={() => setOpen(true)}  sx={{ minWidth: "40px", px: 1 }}>
                             <IconFilter width={18} />
                         </Button>
                     </Grid>
@@ -779,7 +779,7 @@ const ArchiveUserList = () => {
                                                             "&:hover .hoverIcon": { opacity: 1 },
                                                         }}
                                                     >
-                                                        <Typography variant="subtitle2">
+                                                        <Typography variant="subtitle2" component="div">
                                                             {flexRender(
                                                                 header.column.columnDef.header,
                                                                 header.getContext(),
@@ -793,7 +793,7 @@ const ArchiveUserList = () => {
                                                                 sx={{
                                                                     transition: "opacity 0.2s",
                                                                     opacity: isActive ? 1 : 0,
-                                                                    fontSize: "0.9rem",
+                                                                    fontSize: "0.8125rem",
                                                                     color: isActive ? "#000" : "#888",
                                                                     display: "flex",
                                                                     alignItems: "center",
@@ -841,7 +841,7 @@ const ArchiveUserList = () => {
                                     table.getRowModel().rows.map((row) => (
                                         <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                                             {row.getVisibleCells().map((cell) => (
-                                                <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                                                <TableCell key={cell.id} sx={{ padding: "6px 10px" }}>
                                                     {flexRender(
                                                         cell.column.columnDef.cell,
                                                         cell.getContext(),

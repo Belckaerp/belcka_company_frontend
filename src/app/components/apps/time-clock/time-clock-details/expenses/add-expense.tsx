@@ -530,7 +530,7 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
                                         InputProps={{
                                             endAdornment: (
                                                 <InputAdornment position="end">
-                                                    <SearchIcon sx={{ color: '#999', fontSize: 20 }} />
+                                                    <SearchIcon sx={{ color: '#999', fontSize: 18 }} />
                                                 </InputAdornment>
                                             ),
                                         }}

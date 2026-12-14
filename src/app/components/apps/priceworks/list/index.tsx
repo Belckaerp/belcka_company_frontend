@@ -896,6 +896,7 @@ const PriceworkList = ({
                     <Stack direction="row" alignItems="center">
                         <CustomCheckbox
                             className="header-checkbox"
+                            sx={{ ml: "-2px" /* line up with the row checkboxes */ }}
                             checked={
                                 isSelectAll ||
                                 (data.length > 0 &&
@@ -956,7 +957,7 @@ const PriceworkList = ({
                             <Avatar
                                 src={row.user_thumb_image || '/images/users/user.png'}
                                 alt={name}
-                                sx={{width: 36, height: 36}}
+                                sx={{width: 32, height: 32}}
                                 imgProps={{
                                     onError: (e) => {
                                         const target = e.currentTarget;
@@ -1756,7 +1757,7 @@ const PriceworkList = ({
                 <Avatar
                     src={option.user_thumb_image || '/images/users/user.png'}
                     alt={getUserLabel(option)}
-                    sx={{width: 36, height: 36}}
+                    sx={{width: 32, height: 32}}
                 />
                 <Typography
                     component="span"
@@ -1852,8 +1853,8 @@ const PriceworkList = ({
                                 setFilterOpen(true);
                             }}
                             sx={{
-                                minHeight: 34,
-                                height: 34,
+                                minHeight: 31,
+                                height: 31,
                                 whiteSpace: 'nowrap',
                                 textTransform: 'none',
                                 fontWeight: 600,
@@ -1872,8 +1873,8 @@ const PriceworkList = ({
                                 size="small"
                                 onClick={handleClearAppliedFilters}
                                 sx={{
-                                    minHeight: 34,
-                                    height: 34,
+                                    minHeight: 31,
+                                    height: 31,
                                     whiteSpace: 'nowrap',
                                     textTransform: 'none',
                                     fontWeight: 600,
@@ -1976,7 +1977,7 @@ const PriceworkList = ({
                                     mb: 0.25,
                                     '&:hover': {backgroundColor: '#f8fafc'},
                                     '& .MuiFormControlLabel-label': {
-                                        fontSize: '14px',
+                                        fontSize: '13px',
                                         fontWeight: 600,
                                     },
                                 }}
@@ -2006,7 +2007,7 @@ const PriceworkList = ({
                                         borderRadius: 1.5,
                                         '&:hover': {backgroundColor: '#f8fafc'},
                                         '& .MuiFormControlLabel-label': {
-                                            fontSize: '14px',
+                                            fontSize: '13px',
                                             whiteSpace: 'nowrap',
                                         },
                                     }}
@@ -2042,7 +2043,7 @@ const PriceworkList = ({
                                 minHeight: 42,
                                 textTransform: 'none',
                                 fontWeight: 500,
-                                fontSize: 14,
+                                fontSize: 13,
                                 color: 'text.secondary',
                                 px: 1.5,
                                 mr: 0.5,
@@ -2187,7 +2188,7 @@ const PriceworkList = ({
                                                             sx={{
                                                                 transition: 'opacity 0.2s',
                                                                 opacity: isActive ? 1 : 0,
-                                                                fontSize: '0.9rem',
+                                                                fontSize: '0.8125rem',
                                                                 color: isActive ? '#000' : '#888',
                                                             }}
                                                         >
@@ -2251,7 +2252,7 @@ const PriceworkList = ({
                                                             : 'left'
                                                 }
                                                 sx={{
-                                                    padding: '10px',
+                                                    padding: '6px 10px',
                                                     ...(cell.column.id === 'actions' && {
                                                         position: 'sticky',
                                                         right: 0,

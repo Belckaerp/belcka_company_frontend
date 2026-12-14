@@ -555,7 +555,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                     <Typography
                         variant="body2"
                         sx={{
-                            fontSize: "0.875rem",
+                            fontSize: "0.8125rem",
                             mb: 2,
                             color: "#333",
                             fontWeight: 500,
@@ -664,7 +664,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                     <Typography
                         variant="body2"
                         sx={{
-                            fontSize: "0.875rem",
+                            fontSize: "0.8125rem",
                             mb: 1,
                             px: 1,
                             color: "#333",
@@ -739,7 +739,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                 >
                     <Typography
                         variant="subtitle1"
-                        sx={{ mb: 1.5, fontSize: "0.95rem", fontWeight: 700 }}
+                        sx={{ mb: 1.5, fontSize: "0.875rem", fontWeight: 700 }}
                     >
                         {conflict.formatted_date} • Cut Preview
                     </Typography>
@@ -773,7 +773,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                                 backgroundColor: "#D8E3F2",
                                 color: "#000",
                                 fontWeight: 500,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 border: "1px solid #e0e0e0",
                             }}
                         >
@@ -789,7 +789,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                             variant="outlined"
                             color="error"
                             onClick={handleCancelCut}
-                            sx={{ textTransform: "none", fontSize: "0.85rem" }}
+                            sx={{ textTransform: "none", fontSize: "0.8125rem" }}
                         >
                             Cancel
                         </Button>
@@ -801,7 +801,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                             disabled={isLoading}
                             sx={{
                                 textTransform: "none",
-                                fontSize: "0.85rem",
+                                fontSize: "0.8125rem",
                                 px: 2.5,
                             }}
                         >
@@ -822,7 +822,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                 >
                     <Typography
                         variant="subtitle1"
-                        sx={{ mb: 1.5, fontSize: "0.95rem", fontWeight: 700 }}
+                        sx={{ mb: 1.5, fontSize: "0.875rem", fontWeight: 700 }}
                     >
                         {conflict.formatted_date} • Delete Preview
                     </Typography>
@@ -856,7 +856,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                                 backgroundColor: "#ffebee",
                                 color: "#000",
                                 fontWeight: 500,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 border: "1px solid #ffcdd2",
                             }}
                         >
@@ -870,7 +870,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                         <Button
                             size="small"
                             onClick={handleCancelDelete}
-                            sx={{ textTransform: "none", fontSize: "0.85rem", color: "#666" }}
+                            sx={{ textTransform: "none", fontSize: "0.8125rem", color: "#666" }}
                         >
                             Cancel
                         </Button>

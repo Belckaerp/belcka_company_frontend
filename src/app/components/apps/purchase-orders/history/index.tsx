@@ -180,7 +180,7 @@ const PurchaseOrderHistory: React.FC<PurchaseOrderProps> = ({
                           </Box>
                           <Box display="initial" width="100%" textAlign="start">
                             <Typography
-                              fontSize="14px"
+                              fontSize="13px"
                               className="multi-ellipsis"
                             >
                               <b>{addr.user_name}:</b>{" "}

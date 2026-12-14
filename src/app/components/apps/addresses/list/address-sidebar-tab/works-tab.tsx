@@ -401,7 +401,7 @@ export const WorksTab = ({
             setTempFilters(filters);
             setOpen(true);
           }}
-          sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+          sx={{ minWidth: "40px", px: 1 }}
         >
           <IconFilter width={18} />
         </Button>
@@ -552,7 +552,7 @@ export const WorksTab = ({
                 </Box>
                 <Typography
                   fontWeight="bold"
-                  fontSize="1.1rem"
+                  fontSize="1rem"
                   sx={{ whiteSpace: "nowrap" }}
                 >
                   {formatCurrencyAmount(work, work.pricework_amount)}

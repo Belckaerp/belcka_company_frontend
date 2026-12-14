@@ -314,7 +314,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
         sharedSelectStyles: {
             minWidth: 100,
             height: 32,
-            fontSize: '0.875rem',
+            fontSize: '0.8125rem',
         },
         dropdownMenuProps: {
             PaperProps: {
@@ -531,7 +531,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                                     disabled={!settings.isDayLimit}
                                 >
                                     {timeOptions.map((option) => (
-                                        <MenuItem key={option} value={option} sx={{ fontSize: 14 }}>{option}</MenuItem>
+                                        <MenuItem key={option} value={option} sx={{ fontSize: 13 }}>{option}</MenuItem>
                                     ))}
                                 </Select>
                             </Box>
@@ -699,7 +699,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                                         width: 200,
                                         '& .MuiOutlinedInput-root': {
                                             height: 40,
-                                            fontSize: '0.875rem',
+                                            fontSize: '0.8125rem',
                                         },
                                         '& .MuiSelect-select': {
                                             padding: '8px 12px',
@@ -725,7 +725,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                                         width: 200,
                                         '& .MuiOutlinedInput-root': {
                                             height: 40,
-                                            fontSize: '0.875rem',
+                                            fontSize: '0.8125rem',
                                         },
                                         '& .MuiSelect-select': {
                                             padding: '8px 12px',
@@ -757,14 +757,14 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                                             InputProps={{
                                                 startAdornment: (
                                                     <InputAdornment position="start">
-                                                        <SearchIcon sx={{ color: 'action.active', fontSize: 20 }} />
+                                                        <SearchIcon sx={{ color: 'action.active', fontSize: 18 }} />
                                                     </InputAdornment>
                                                 ),
                                             }}
                                             sx={{
                                                 '& .MuiOutlinedInput-root': {
                                                     height: 36,
-                                                    fontSize: '0.875rem',
+                                                    fontSize: '0.8125rem',
                                                     '& fieldset': {
                                                         borderColor: '#e0e0e0',
                                                     },
@@ -790,7 +790,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                                                 key={tz.id}
                                                 value={tz.id}
                                                 sx={{
-                                                    fontSize: '0.875rem',
+                                                    fontSize: '0.8125rem',
                                                     padding: '10px 16px',
                                                     '&:hover': {
                                                         backgroundColor: 'rgba(25, 118, 210, 0.08)',
@@ -807,7 +807,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                                             </MenuItem>
                                         ))
                                     ) : (
-                                        <MenuItem disabled sx={{ fontSize: '0.875rem', padding: '10px 16px' }}>
+                                        <MenuItem disabled sx={{ fontSize: '0.8125rem', padding: '10px 16px' }}>
                                             No timezones found
                                         </MenuItem>
                                     )}

@@ -74,7 +74,7 @@ const ViewDrawer = ({user, set, onClose, onEditSet}: {user: AccessUser | null; s
                 <Box sx={{height: '100%', display: 'flex', flexDirection: 'column'}}>
                     {/* Header: user */}
                     <Stack direction="row" alignItems="center" gap={1.5} px={3} py={2.5} borderBottom={1} borderColor="divider" flexShrink={0}>
-                        <Avatar src={user.image ?? undefined} sx={{width: 48, height: 48, fontSize: 16}}>
+                        <Avatar src={user.image ?? undefined} sx={{width: 48, height: 48, fontSize: 14}}>
                             {initials(user.name)}
                         </Avatar>
                         <Box flex={1} minWidth={0}>

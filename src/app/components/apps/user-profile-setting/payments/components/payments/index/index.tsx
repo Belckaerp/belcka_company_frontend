@@ -360,7 +360,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
             <Avatar
               src={user.user_image ? user.user_image : ""}
               alt={user.name}
-              sx={{ width: 36, height: 36 }}
+              sx={{ width: 32, height: 32 }}
             />
             <Box>
               <Typography
@@ -609,7 +609,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                               backgroundColor: '#f8fafc',
                                           },
                                           '& .MuiFormControlLabel-label': {
-                                              fontSize: '14px',
+                                              fontSize: '13px',
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
                                               fontWeight: 600,
@@ -648,7 +648,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                                   backgroundColor: '#f8fafc',
                                               },
                                               '& .MuiFormControlLabel-label': {
-                                                  fontSize: '14px',
+                                                  fontSize: '13px',
                                                   lineHeight: 1.35,
                                                   whiteSpace: 'nowrap',
                                               },
@@ -696,8 +696,8 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                       <TableCell
                         key={header.id}
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions" ||
                             header.column.id === "price" ||
@@ -732,7 +732,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -746,7 +746,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                                 display: "flex",
                                 alignItems: "center",
@@ -877,7 +877,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                 Number(payment?.net_timeclock_amount) !== 0 && (
                                     <Box display="flex" justifyContent="space-between" alignItems="center">
                                         <Box>
-                                            <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
+                                            <Typography variant="subtitle1" color="textSecondary" fontSize="0.75rem" lineHeight={1.4} fontWeight={500}>
                                                 Net Timesheet
                                             </Typography>
                                             <Typography variant="caption" color="textSecondary">
@@ -894,7 +894,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                             {payment?.net_penalty_amount !== null &&
                                 Number(payment?.net_penalty_amount) !== 0 && (
                                     <Box display="flex" justifyContent="space-between" alignItems="center">
-                                        <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
+                                        <Typography variant="subtitle1" color="textSecondary" fontSize="0.75rem" lineHeight={1.4} fontWeight={500}>
                                             Penalty
                                         </Typography>
                                         <Typography color="error" variant="subtitle1" fontWeight={600}>
@@ -907,7 +907,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                             {payment?.net_pricework_amount !== null &&
                                 Number(payment?.net_pricework_amount) !== 0 && (
                                     <Box display="flex" justifyContent="space-between" alignItems="center">
-                                        <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
+                                        <Typography variant="subtitle1" color="textSecondary" fontSize="0.75rem" lineHeight={1.4} fontWeight={500}>
                                             Price Work
                                         </Typography>
                                         <Typography color="success" variant="subtitle1" fontWeight={600}>
@@ -920,7 +920,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                             {payment?.net_expense_amount !== null &&
                                 Number(payment?.net_expense_amount) !== 0 && (
                                     <Box display="flex" justifyContent="space-between" alignItems="center">
-                                        <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
+                                        <Typography variant="subtitle1" color="textSecondary" fontSize="0.75rem" lineHeight={1.4} fontWeight={500}>
                                             Expense
                                         </Typography>
                                         <Typography color="success" variant="subtitle1" fontWeight={600}>
@@ -939,7 +939,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                             {/* Gross Total */}
                             {payment?.gross_amount !== null && (
                                 <Box display="flex" justifyContent="space-between" alignItems="center">
-                                    <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
+                                    <Typography variant="subtitle1" color="textSecondary" fontSize="0.75rem" lineHeight={1.4} fontWeight={500}>
                                         Gross Total
                                     </Typography>
                                     <Typography variant="subtitle1" fontWeight={600}>
@@ -952,7 +952,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                             {payment?.cis_amount !== null &&
                                 Number(payment?.cis_amount) !== 0 && (
                                     <Box display="flex" justifyContent="space-between" alignItems="center">
-                                        <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
+                                        <Typography variant="subtitle1" color="textSecondary" fontSize="0.75rem" lineHeight={1.4} fontWeight={500}>
                                             CIS
                                         </Typography>
                                         <Typography variant="subtitle1" fontWeight={600}>
@@ -964,7 +964,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                             {/* Net Payable = Net amount + Expense */}
                             <Box display="flex" justifyContent="space-between" alignItems="center">
                                 <Box>
-                                    <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
+                                    <Typography variant="subtitle1" color="textSecondary" fontSize="0.75rem" lineHeight={1.4} fontWeight={500}>
                                         Net Payable
                                     </Typography>
                                 </Box>
@@ -976,7 +976,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                             {/* Adjustment */}
                             {payment?.net_adjustment_amount !== null && Number(payment?.net_adjustment_amount) !== 0 && (
                                 <Box display="flex" justifyContent="space-between" alignItems="center">
-                                    <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
+                                    <Typography variant="subtitle1" color="textSecondary" fontSize="0.75rem" lineHeight={1.4} fontWeight={500}>
                                         Adjustment
                                     </Typography>
 

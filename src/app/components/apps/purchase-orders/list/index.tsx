@@ -587,6 +587,7 @@ const PurchaseOrderList = () => {
         <Stack direction="row" alignItems="center">
           <CustomCheckbox
             className="header-checkbox"
+            sx={{ ml: "4px" /* line up with the row checkboxes */ }}
             checked={
               selectedRowIds.size > 0 && selectedRowIds.size >= data.length
             }
@@ -882,7 +883,7 @@ const PurchaseOrderList = () => {
               <Typography
                 variant="subtitle2"
                 sx={{
-                  fontSize: 14,
+                  fontSize: 12,
                   display: "flex",
                   textAlign: "center",
                   color: item.expected_delivery_date
@@ -1279,7 +1280,7 @@ Team Belcka
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Grid display="flex" gap={1} alignItems={"center"}>
+          <Grid display="flex" gap={1} alignItems={"center"} flexWrap="wrap">
             <TextField
               id="search"
               type="text"
@@ -1307,7 +1308,7 @@ Team Belcka
                 setTempFilters(normalizePurchaseOrderFilters(filters));
                 setFilterOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ minWidth: "40px", px: 1 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -1317,9 +1318,8 @@ Team Belcka
                 variant="outlined"
                 onClick={handleClearAppliedFilters}
                 sx={{
-                  mt: { xs: 1, sm: 0 },
-                  minHeight: 34,
-                  height: 34,
+                  minHeight: 31,
+                  height: 31,
                   minWidth: 64,
                   px: 1.5,
                 }}
@@ -1352,7 +1352,7 @@ Team Belcka
           <Stack
             mb={2}
             justifyContent="end"
-            direction={{ xs: "column", sm: "row" }}
+            direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
           >
             <Button
               color="primary"
@@ -1680,8 +1680,8 @@ Team Belcka
                           key={header.id}
                           align="center"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width:
                               header.column.id === "select"
                                 ? 30
@@ -1712,7 +1712,7 @@ Team Belcka
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -1726,7 +1726,7 @@ Team Belcka
                                 sx={{
                                   transition: "opacity 0.2s",
                                   opacity: isActive ? 1 : 0,
-                                  fontSize: "0.9rem",
+                                  fontSize: "0.8125rem",
                                   color: isActive ? "#000" : "#888",
                                   display: "flex",
                                   alignItems: "center",
@@ -1782,7 +1782,7 @@ Team Belcka
                           <TableCell
                             key={cell.id}
                             sx={{
-                              padding: "10px",
+                              padding: "6px 10px",
                               ...(cell.column.id === "actions" && {
                                 position: "sticky",
                                 right: 0,

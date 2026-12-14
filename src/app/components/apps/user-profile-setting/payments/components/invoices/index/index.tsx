@@ -837,7 +837,6 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                             e.preventDefault();
                             handleOpenCreateDrawer();
                         }}
-                        sx={{ mt: { xs: 1, sm: 0 } }}
                     >
                         <IconPlus width={18} />
                         Add
@@ -959,7 +958,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                                               backgroundColor: '#f8fafc',
                                           },
                                           '& .MuiFormControlLabel-label': {
-                                              fontSize: '14px',
+                                              fontSize: '13px',
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
                                               fontWeight: 600,
@@ -998,7 +997,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                                                   backgroundColor: '#f8fafc',
                                               },
                                               '& .MuiFormControlLabel-label': {
-                                                  fontSize: '14px',
+                                                  fontSize: '13px',
                                                   lineHeight: 1.35,
                                                   whiteSpace: 'nowrap',
                                               },
@@ -1193,8 +1192,8 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                                             <TableCell
                                                 key={header.id}
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     width:
                                                         header.column.id === 'actions' ||
                                                         header.column.id === 'price' ||
@@ -1222,7 +1221,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                                                         '&:hover .hoverIcon': {opacity: 1},
                                                     }}
                                                 >
-                                                    <Typography variant="subtitle2">
+                                                    <Typography variant="subtitle2" component="div">
                                                         {flexRender(
                                                             header.column.columnDef.header,
                                                             header.getContext(),
@@ -1236,7 +1235,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                                                             sx={{
                                                                 transition: 'opacity 0.2s',
                                                                 opacity: isActive ? 1 : 0,
-                                                                fontSize: '0.9rem',
+                                                                fontSize: '0.8125rem',
                                                                 color: isActive ? '#000' : '#888',
                                                                 display: 'flex',
                                                                 alignItems: 'center',

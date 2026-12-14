@@ -46,7 +46,7 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
       justifyContent="space-between"
     >
       <Box display="flex" alignItems="center" gap={1}>
-        <Typography color="textSecondary" className="f-14">
+        <Typography color="textSecondary" fontSize="0.75rem">
           {finalSelectedCount > 0
             ? t("table.selectedFrom", {
                 selected: finalSelectedCount,
@@ -91,19 +91,19 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
         alignItems="center"
       >
         <Stack direction="row" alignItems="center">
-          <Typography color="textSecondary" className="f-14">
+          <Typography color="textSecondary" fontSize="0.75rem">
             {t("Page")}
           </Typography>
           <Typography
             color="textSecondary"
-            className="f-14"
+            fontSize="0.75rem"
             fontWeight={600}
             ml={1}
           >
             {table.getState().pagination.pageIndex + 1} {t("of")}{" "}
             {Math.max(1, table.getPageCount())}
           </Typography>
-          <Typography color="textSecondary" ml="3px" className="f-14">
+          <Typography color="textSecondary" ml="3px" fontSize="0.75rem">
             {" "}
             | {t("Entries")} :{" "}
           </Typography>
@@ -115,6 +115,8 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
           color="textSecondary"
         >
           <CustomSelect
+            size="small"
+            sx={{ fontSize: "0.75rem", "& .MuiSelect-select": { py: "5px" } }}
             value={table.getState().pagination.pageSize}
             onChange={(e: { target: { value: any } }) =>
               table.setPageSize(Number(e.target.value))
@@ -128,35 +130,35 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
           </CustomSelect>
           <IconButton
             size="small"
-            sx={{ width: "30px" }}
+            sx={{ width: 30, height: 30, minHeight: 30 }}
             onClick={() => table.setPageIndex(0)}
             disabled={!table.getCanPreviousPage()}
           >
-            <IconChevronsLeft />
+            <IconChevronsLeft size={18} />
           </IconButton>
           <IconButton
             size="small"
-            sx={{ width: "30px" }}
+            sx={{ width: 30, height: 30, minHeight: 30 }}
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
-            <IconChevronLeft />
+            <IconChevronLeft size={18} />
           </IconButton>
           <IconButton
             size="small"
-            sx={{ width: "30px" }}
+            sx={{ width: 30, height: 30, minHeight: 30 }}
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >
-            <IconChevronRight />
+            <IconChevronRight size={18} />
           </IconButton>
           <IconButton
             size="small"
-            sx={{ width: "30px" }}
+            sx={{ width: 30, height: 30, minHeight: 30 }}
             onClick={() => table.setPageIndex(table.getPageCount() - 1)}
             disabled={!table.getCanNextPage()}
           >
-            <IconChevronsRight />
+            <IconChevronsRight size={18} />
           </IconButton>
         </Stack>
       </Box>

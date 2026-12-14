@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Box, List, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
+import { Box, Tab, Tabs } from '@mui/material';
 import { IconTool, IconAlertTriangle, IconBook } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { User } from 'next-auth';
@@ -13,9 +13,9 @@ import InductionTraining from '../induction-training';
 import BlankCard from '@/app/components/shared/BlankCard';
 
 const menuItems = [
-    { key: 'near-miss',           label: 'Near Miss Reporting', icon: <IconTool size={18} /> },
-    { key: 'report-incident',     label: 'Report Incident',     icon: <IconAlertTriangle size={18} /> },
-    { key: 'induction-training',  label: 'Induction & Training',icon: <IconBook size={18} /> },
+    { key: 'near-miss',           label: 'Near Miss Reporting', icon: IconTool },
+    { key: 'report-incident',     label: 'Report Incident',     icon: IconAlertTriangle },
+    { key: 'induction-training',  label: 'Induction & Training',icon: IconBook },
 ];
 
 const HealthSafety = () => {
@@ -27,42 +27,46 @@ const HealthSafety = () => {
     const companyId: number = user?.company_id;
 
     return (
-        <Box sx={{ height: 'calc(100vh - 100px)', display: 'flex', overflow: 'hidden' }}>
-            {/* ── Sidebar ── */}
-            <Box sx={{ width: 220, minWidth: 220, pt: 1, overflowY: 'auto', backgroundColor: '#fff' }}>
-                <List disablePadding>
-                    {menuItems.map((item) => {
-                        const isActive = activeKey === item.key;
-                        return (
-                            <ListItemButton
-                                key={item.key}
-                                onClick={() => setActiveKey(item.key)}
-                                sx={{
-                                    mx: 1, my: 0.5, borderRadius: '8px',
-                                    bgcolor: isActive ? 'primary.main' : 'transparent',
-                                    color: isActive ? '#fff' : 'text.primary',
-                                    '&:hover': { bgcolor: isActive ? 'primary.main' : 'action.hover' },
-                                    '& .MuiListItemIcon-root': { color: isActive ? '#fff' : 'text.secondary', minWidth: 32 },
-                                }}
-                            >
-                                <ListItemIcon>{item.icon}</ListItemIcon>
-                                <ListItemText
-                                    primary={t(item.label)}
-                                    primaryTypographyProps={{ fontSize: '0.82rem', fontWeight: isActive ? 600 : 400 }}
-                                />
-                            </ListItemButton>
-                        );
-                    })}
-                </List>
-            </Box>
+        <BlankCard sx={{ height: 'calc(100vh - 100px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            {/* Same tab bar as the department pages (Products, Suppliers...): icon on top, label below. */}
+            <Tabs
+                value={activeKey}
+                onChange={(_, value: string) => setActiveKey(value)}
+                variant="scrollable"
+                scrollButtons="auto"
+                allowScrollButtonsMobile
+                aria-label={t('Health & Safety pages')}
+                sx={{
+                    px: 2,
+                    minHeight: 56,
+                    flexShrink: 0,
+                    borderBottom: 1,
+                    borderColor: 'divider',
+                    '& .MuiTab-root': { textTransform: 'none', fontWeight: 500, minHeight: 56 },
+                    '& .Mui-selected': { fontWeight: 700 },
+                }}
+            >
+                {menuItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                        <Tab
+                            key={item.key}
+                            value={item.key}
+                            icon={<Icon size={18} />}
+                            iconPosition="top"
+                            label={t(item.label)}
+                            disableRipple
+                        />
+                    );
+                })}
+            </Tabs>
 
-            {/* ── Content ── */}
-            <BlankCard>
+            <Box sx={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
                 {activeKey === 'near-miss' && <NearMissReporting companyId={companyId} />}
                 {activeKey === 'report-incident' && <ReportIncident companyId={companyId} />}
                 {activeKey === 'induction-training' && <InductionTraining companyId={companyId} />}
-            </BlankCard>
-        </Box>
+            </Box>
+        </BlankCard>
     );
 };
 

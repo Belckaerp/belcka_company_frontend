@@ -209,7 +209,7 @@ const AdminProgressField = ({
 
   if (!canEdit) {
     return (
-      <Typography fontSize={14} fontWeight={600} color={statusColor(statusInt)}>
+      <Typography fontSize={13} fontWeight={600} color={statusColor(statusInt)}>
         {display}
       </Typography>
     );
@@ -255,7 +255,7 @@ const AdminProgressField = ({
 
   return (
     <Typography
-      fontSize={14}
+      fontSize={13}
       fontWeight={700}
       color={statusColor(statusInt)}
       sx={{ cursor: "pointer", width: "fit-content" }}
@@ -278,7 +278,7 @@ const DetailField = ({
     <Typography fontSize={12} color="text.secondary" fontWeight={600}>
       {label}
     </Typography>
-    <Typography fontSize={14} fontWeight={500} sx={{ wordBreak: "break-word" }}>
+    <Typography component="div" fontSize={13} fontWeight={500} sx={{ wordBreak: "break-word" }}>
       {value}
     </Typography>
   </Stack>
@@ -696,7 +696,7 @@ const CaseDetail: React.FC<Props> = ({
           <IconArrowLeft size={20} />
         </IconButton>
         <Box minWidth={0} flex={1}>
-          <Typography fontWeight={700} fontSize={18} noWrap>
+          <Typography fontWeight={700} fontSize={16} noWrap>
             {detail?.name || "Case details"}
           </Typography>
           <Typography fontSize={13} color="text.secondary">
@@ -902,7 +902,7 @@ const CaseDetail: React.FC<Props> = ({
                   label="Status"
                   value={
                     <Typography
-                      fontSize={14}
+                      fontSize={13}
                       fontWeight={600}
                       color={statusColor(detail.status_int)}
                     >
@@ -939,7 +939,7 @@ const CaseDetail: React.FC<Props> = ({
                   label="Check ins"
                   value={
                     <Typography
-                      fontSize={14}
+                      fontSize={13}
                       fontWeight={700}
                       color="#007AFF"
                       sx={{ cursor: "pointer", width: "fit-content" }}
@@ -1109,7 +1109,7 @@ const CaseDetail: React.FC<Props> = ({
                         <TableCell>{formatDuration(item.duration)}</TableCell>
                         <TableCell>
                           <Typography
-                            fontSize={14}
+                            fontSize={12}
                             sx={{
                               width: "fit-content",
                               cursor: beforeCount > 0 ? "pointer" : "default",
@@ -1130,7 +1130,7 @@ const CaseDetail: React.FC<Props> = ({
                         </TableCell>
                         <TableCell>
                           <Typography
-                            fontSize={14}
+                            fontSize={12}
                             sx={{
                               width: "fit-content",
                               cursor: afterCount > 0 ? "pointer" : "default",

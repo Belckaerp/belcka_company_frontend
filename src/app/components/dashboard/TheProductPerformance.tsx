@@ -31,7 +31,7 @@ const LowStockProduct = ({
         display={"flex"}
         justifyContent={"space-between"}
       >
-        <Typography variant="h1" fontSize={21}>
+        <Typography variant="h1" fontSize={20}>
           Low Quantity Stock
         </Typography>
 

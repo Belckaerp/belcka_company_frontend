@@ -155,7 +155,7 @@ const ProductHistory: React.FC<ProductHistoryProps> = ({
                     </Typography>
                   </Box>
 
-                  <Typography fontSize={14} mt={1}>
+                  <Typography fontSize={13} mt={1}>
                     <b>{addr.user_name || "System"}:</b>{" "}
                     <Tooltip title={addr.message}>
                       <span>{addr.message}</span>

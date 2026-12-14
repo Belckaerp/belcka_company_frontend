@@ -45,12 +45,9 @@ export default function NavCollapse({
   const [open, setOpen] = useState(false);
 
   const menuIcon = Icon ? (
-    level > 1 ? (
-      <Icon stroke={1.5} size="1rem" />
-    ) : (
-      <Icon stroke={1.5} size="1.3rem" />
-    )
+    <Icon stroke={level > 1 ? 1.5 : 1.8} size={level > 1 ? 16 : 18} />
   ) : null;
+  const label = t(`${menu.title}`);
 
   const handleClick = () => {
     setOpen(!open);
@@ -68,7 +65,8 @@ export default function NavCollapse({
 
   const ListItemStyled = styled(ListItemButton)(() => ({
     marginBottom: "2px",
-    padding: "6px 9px",
+    minHeight: 38,
+    padding: "6px 10px",
     paddingLeft: hideMenu ? "10px" : level > 2 ? `${level * 15}px` : "10px",
     backgroundColor: open && level < 2 ? theme.palette.primary.main : "",
     whiteSpace: "nowrap",
@@ -128,20 +126,33 @@ export default function NavCollapse({
       >
         <ListItemIcon
           sx={{
-            minWidth: "36px",
-            p: "3px 0",
+            minWidth: "32px",
+            p: "2px 0",
             color: "inherit",
           }}
         >
           {menuIcon}
         </ListItemIcon>
-        <ListItemText color="inherit">
-          {hideMenu ? "" : <>{t(`${menu.title}`)}</>}
-        </ListItemText>
-        {!open ? (
-          <IconChevronDown size="1rem" />
+        <ListItemText
+          color="inherit"
+          title={hideMenu ? undefined : label}
+          sx={{ my: 0, minWidth: 0 }}
+          slotProps={{
+            primary: {
+              noWrap: true,
+              sx: {
+                fontSize: level > 1 ? "0.75rem" : "0.8125rem",
+                fontWeight: 500,
+                lineHeight: 1.5,
+              },
+            },
+          }}
+          primary={hideMenu ? "" : label}
+        />
+        {hideMenu ? null : !open ? (
+          <IconChevronDown size={15} />
         ) : (
-          <IconChevronUp size="1rem" />
+          <IconChevronUp size={15} />
         )}
       </ListItemStyled>
       <Collapse in={open} timeout="auto">

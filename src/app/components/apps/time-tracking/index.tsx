@@ -593,7 +593,7 @@ const LocationPermissionDialog: React.FC<LocationPermissionDialogProps> = ({open
                         <IconMapPinOff size={20} color="#ef4444"/>
                     </Box>
                     <Box>
-                        <Typography fontWeight={700} fontSize={15} lineHeight={1.2}>
+                        <Typography fontWeight={700} fontSize={14} lineHeight={1.2}>
                             {isDenied ? 'Location Access Blocked' : 'Location Unavailable'}
                         </Typography>
                         <Typography fontSize={12} color="text.secondary" mt={0.25}>
@@ -1017,7 +1017,7 @@ const StartWorkDialog: React.FC<StartWorkDialogProps> = ({
     return (
         <>
             <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth PaperProps={{sx: {borderRadius: 3}}}>
-                <DialogTitle sx={{fontWeight: 700, fontSize: 16, pb: 1}}>Start Work</DialogTitle>
+                <DialogTitle sx={{fontWeight: 700, fontSize: 14, pb: 1}}>Start Work</DialogTitle>
 
                 <DialogContent sx={{pt: 1}}>
                     <Stack spacing={2} mt={1}>
@@ -2227,7 +2227,7 @@ const TimeTracking: React.FC<Props> = () => {
             <Box sx={{width: '100%', background: '#f8f9fb'}}>
                 <Box sx={{px: {xs: 2, sm: 3, md: 4}}}>
 
-                    <Typography sx={{fontSize: {xs: 26, sm: 30, md: 32}, fontWeight: 700, color: '#1a1a1a', my: 2}}>
+                    <Typography sx={{fontSize: {xs: 20, sm: 22, md: 24}, fontWeight: 700, color: '#1a1a1a', my: 2}}>
                         Time Tracking
                     </Typography>
 
@@ -2511,7 +2511,7 @@ const TimeTracking: React.FC<Props> = () => {
                                         flexDirection: 'column',
                                         gap: 2
                                     }}>
-                                        <Typography color="textSecondary" fontSize={14}>
+                                        <Typography color="textSecondary" fontSize={13}>
                                             {googleMapsLoadError ? 'Failed to load map' : 'Loading map…'}
                                         </Typography>
                                         {googleMapsLoadError && (

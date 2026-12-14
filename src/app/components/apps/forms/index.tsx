@@ -604,7 +604,7 @@ const Index = () => {
                                                 closeMenu();
                                                 setArchiveOpen(true);
                                             }}
-                                            sx={{gap: 1.25, fontSize: 14, py: 1.1}}
+                                            sx={{gap: 1.25, fontSize: 13, py: 1.1}}
                                         >
                                             <IconArchive size={18}/>
                                             Archive List
@@ -639,8 +639,8 @@ const Index = () => {
                                                         key={header.id}
                                                         align="left"
                                                         sx={{
-                                                            paddingTop: '10px',
-                                                            paddingBottom: '10px',
+                                                            paddingTop: '8px',
+                                                            paddingBottom: '8px',
                                                             width: header.column.id === 'select' ? 30 : 'auto',
                                                             ...(header.column.id === 'createdAt' && {
                                                                 position: 'sticky',
@@ -664,7 +664,7 @@ const Index = () => {
                                                                 '&:hover .hoverIcon': {opacity: 1},
                                                             }}
                                                         >
-                                                            <Typography variant="subtitle2">
+                                                            <Typography variant="subtitle2" component="div">
                                                                 {flexRender(
                                                                     header.column.columnDef.header,
                                                                     header.getContext(),
@@ -678,7 +678,7 @@ const Index = () => {
                                                                     sx={{
                                                                         transition: 'opacity 0.2s',
                                                                         opacity: isActive ? 1 : 0,
-                                                                        fontSize: '0.9rem',
+                                                                        fontSize: '0.8125rem',
                                                                         color: isActive ? '#000' : '#888',
                                                                         display: 'flex',
                                                                         alignItems: 'center',

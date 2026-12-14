@@ -606,7 +606,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                                 p: 0.25,
                                 width: 20,
                                 height: 20,
-                                '& .MuiSvgIcon-root': {fontSize: 18},
+                                '& .MuiSvgIcon-root': {fontSize: 16},
                             }}
                         />
                     </Box>
@@ -623,7 +623,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                     </Box>
 
                     <Typography
-                        fontSize={14}
+                        fontSize={13}
                         color="text.primary"
                         noWrap
                         sx={{flex: 1, minWidth: 0, ml: 1.25}}
@@ -665,7 +665,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                                 transition: 'width 120ms ease, opacity 120ms ease, margin-left 120ms ease',
                             }}
                         >
-                            <ContentCopyIcon sx={{fontSize: 16}}/>
+                            <ContentCopyIcon sx={{fontSize: 14}}/>
                         </IconButton>
                     </Tooltip>
 
@@ -807,7 +807,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                                     p: 0.25,
                                     width: 20,
                                     height: 20,
-                                    '& .MuiSvgIcon-root': {fontSize: 18},
+                                    '& .MuiSvgIcon-root': {fontSize: 16},
                                 }}
                             />
                         </Box>
@@ -817,7 +817,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                         </Box>
 
                         <Typography
-                            fontSize={14}
+                            fontSize={13}
                             fontWeight={800}
                             color="#123044"
                             noWrap
@@ -1175,7 +1175,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                                     >
                                         <Typography 
                                             color="text.secondary"
-                                            fontSize={14}
+                                            fontSize={13}
                                         >
                                             Use <strong>Add field</strong> to start building this form.
                                         </Typography>
@@ -1202,7 +1202,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
             }}>
                 <Stack direction="row" alignItems="center" spacing={1.25}>
                     <Typography
-                        fontSize={14}
+                        fontSize={13}
                         fontWeight={800}
                         color="#123044"
                         sx={{flex: 1}}
@@ -1273,7 +1273,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                             spacing={1.25}
                             alignItems="center"
                         >
-                            <ContentCopyIcon sx={{fontSize: 17}} />
+                            <ContentCopyIcon sx={{fontSize: 15}} />
                             <span>Duplicate</span> 
                         </Stack>
                     </MenuItem>

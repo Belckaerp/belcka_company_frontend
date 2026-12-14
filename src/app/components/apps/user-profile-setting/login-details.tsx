@@ -242,7 +242,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
               border: "2px solid #fff",
               boxShadow: `0 2px 8px ${alpha(primary, 0.25)}`,
               bgcolor: primary,
-              fontSize: 20,
+              fontSize: 18,
               fontWeight: 700,
             }}
           >

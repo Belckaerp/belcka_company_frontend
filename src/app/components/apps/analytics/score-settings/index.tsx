@@ -18,13 +18,10 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
-    Menu,
-    MenuItem,
-    ListItemIcon,
     Slider,
     Tooltip,
 } from '@mui/material';
-import { IconDotsVertical, IconPlus, IconX } from '@tabler/icons-react';
+import { IconEdit, IconPlus, IconX } from '@tabler/icons-react';
 import { createColumnHelper } from '@tanstack/react-table';
 import api from "@/utils/axios";
 import { useSession } from "next-auth/react";
@@ -78,6 +75,9 @@ const validateRanges = (ranges: ScoreRange[]): string | null => {
 
 const columnHelper = createColumnHelper<ScoreRange>();
 
+// Same spacing as the other settings lists; the first column starts in line with the toolbar.
+const CELL_SX = { py: 1, px: 2 } as const;
+
 const AnalyticsScore = () => {
     const session = useSession();
     const user = session.data?.user as User & { company_id?: number | null };
@@ -88,8 +88,6 @@ const AnalyticsScore = () => {
     const [openDialog, setOpenDialog] = useState(false);
     const [ranges, setRanges] = useState<ScoreRange[]>(FIXED_RANGES);
     const [rangeError, setRangeError] = useState<string | null>(null);
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const openMenu = Boolean(anchorEl);
 
     const fetchSettings = useCallback(async () => {
         setLoading(true);
@@ -117,7 +115,6 @@ const AnalyticsScore = () => {
         setRanges(row?.ranges?.length ? row.ranges : FIXED_RANGES);
         setRangeError(null);
         setOpenDialog(true);
-        setAnchorEl(null);
     };
 
     const handleCloseDialog = () => {
@@ -214,25 +211,26 @@ const AnalyticsScore = () => {
     return (
         <Box sx={{ height: "calc(100vh - 100px)", display: "flex", flexDirection: "column" }}>
 
-            {/* Top toolbar */}
+            {/* Top toolbar: one action, so a direct button instead of a menu */}
             <Stack
-                mr={2} ml={2} mb={2} mt={1}
+                mx={2} my={1.5}
+                direction="row"
+                alignItems="center"
                 justifyContent="space-between"
-                direction={{ xs: "column", sm: "row" }}
-                spacing={{ xs: 1, sm: 2, md: 4 }}
+                gap={1}
+                flexWrap="wrap"
             >
-                <Box />
-                <Stack mb={2} justifyContent="end" direction={{ xs: "column", sm: "row" }} alignItems="center">
-                    <IconButton sx={{ margin: "0px" }} onClick={(e) => setAnchorEl(e.currentTarget)}>
-                        <IconDotsVertical width={18} />
-                    </IconButton>
-                    <Menu anchorEl={anchorEl} open={openMenu} onClose={() => setAnchorEl(null)}>
-                        <MenuItem onClick={handleOpenDialog}>
-                            <ListItemIcon><IconPlus width={18} /></ListItemIcon>
-                            {row ? "Edit Score Settings" : "Add Score Settings"}
-                        </MenuItem>
-                    </Menu>
-                </Stack>
+                <Typography variant="body2" color="text.secondary">
+                    Score ranges used to rate users in analytics.
+                </Typography>
+                <Button
+                    variant="contained"
+                    startIcon={row ? <IconEdit size={16} /> : <IconPlus size={16} />}
+                    onClick={handleOpenDialog}
+                    disabled={loading}
+                >
+                    {row ? "Edit score settings" : "Add score settings"}
+                </Button>
             </Stack>
 
             <Divider />
@@ -245,7 +243,7 @@ const AnalyticsScore = () => {
                         <TableHead>
                             <TableRow>
                                 {columns.map((col) => (
-                                    <TableCell key={col.id} sx={{ paddingTop: "10px", paddingBottom: "10px" }}>
+                                    <TableCell key={col.id} sx={CELL_SX}>
                                         {typeof col.header === 'function'
                                             ? col.header({} as any)
                                             : <Typography variant="subtitle2">{col.id}</Typography>}
@@ -278,9 +276,9 @@ const AnalyticsScore = () => {
                                 </TableRow>
                             ) : (
                                 row.ranges.map((range) => (
-                                    <TableRow key={range.key} hover sx={{ cursor: "pointer" }}>
+                                    <TableRow key={range.key} hover>
                                         {columns.map((col) => (
-                                            <TableCell key={col.id} sx={{ padding: "10px" }}>
+                                            <TableCell key={col.id} sx={{ ...CELL_SX, py: 1.25 }}>
                                                 {typeof col.cell === 'function'
                                                     ? col.cell({ row: { original: range } } as any)
                                                     : null}
@@ -339,7 +337,7 @@ const AnalyticsScore = () => {
                         onClick={handleCloseDialog}
                         sx={{ position: "absolute", right: 12, top: 8, backgroundColor: "transparent" }}
                     >
-                        <IconX size={40} />
+                        <IconX size={20} />
                     </IconButton>
                 </DialogTitle>
 

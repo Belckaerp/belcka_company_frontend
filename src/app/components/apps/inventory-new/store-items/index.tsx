@@ -391,7 +391,7 @@ const StoreItemList: React.FC = () => {
             direction={{ xs: "column", sm: "row" }}
             spacing={2}
           >
-            <Grid display="flex" gap={1} alignItems="center">
+            <Grid display="flex" gap={1} alignItems="center" flexWrap="wrap">
               <TextField
                 size="small"
                 placeholder="Search..."

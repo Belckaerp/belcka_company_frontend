@@ -381,6 +381,7 @@ const CollectList = () => {
           <Stack direction="row" alignItems="center">
             <CustomCheckbox
               className="header-checkbox"
+              sx={{ ml: "6px" /* line up with the row checkboxes */ }}
               checked={
                 selectedRowIds.size > 0 && selectedRowIds.size >= data.length
               }
@@ -884,7 +885,7 @@ const CollectList = () => {
                     minHeight: 42,
                     textTransform: "none",
                     fontWeight: 500,
-                    fontSize: 14,
+                    fontSize: 13,
                     color: "text.secondary",
                     px: 1.5,
                     mr: 0.5,
@@ -932,7 +933,7 @@ const CollectList = () => {
                 setTempFilters(normalizeCollectFilters(filters));
                 setOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ minWidth: "40px", px: 1 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -942,9 +943,8 @@ const CollectList = () => {
                 variant="outlined"
                 onClick={handleClearAppliedFilters}
                 sx={{
-                  mt: { xs: 1, sm: 0 },
-                  minHeight: 34,
-                  height: 34,
+                  minHeight: 31,
+                  height: 31,
                   minWidth: 64,
                   px: 1.5,
                 }}
@@ -982,7 +982,7 @@ const CollectList = () => {
                   variant="outlined"
                   color="error"
                   onClick={() => setConflictOpen(true)}
-                  sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1, ml: 1 }}
+                  sx={{ minWidth: "40px", px: 1, ml: 1 }}
                 >
                   Conflicts
                 </Button>
@@ -1146,8 +1146,8 @@ const CollectList = () => {
                           key={header.id}
                           align="left"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width: header.column.id === "select" ? 30 : "auto",
                             ...(header.column.id === "actions" && {
                               position: "sticky",
@@ -1176,7 +1176,7 @@ const CollectList = () => {
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -1190,7 +1190,7 @@ const CollectList = () => {
                                 sx={{
                                   transition: "opacity 0.2s",
                                   opacity: isActive ? 1 : 0,
-                                  fontSize: "0.9rem",
+                                  fontSize: "0.8125rem",
                                   color: isActive ? "#000" : "#888",
                                   display: "flex",
                                   alignItems: "center",
@@ -1256,7 +1256,7 @@ const CollectList = () => {
                         <TableCell
                           key={cell.id}
                           sx={{
-                            padding: "10px",
+                            padding: "6px 10px",
                             ...(cell.column.id === "actions" && {
                               position: "sticky",
                               right: 0,

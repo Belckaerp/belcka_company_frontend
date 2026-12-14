@@ -21,7 +21,7 @@ const FilterPill: React.FC<{ label: React.ReactNode; count: number; on: boolean;
       borderColor: on ? "primary.main" : "divider",
       bgcolor: on ? "primary.light" : "#fff",
       color: on ? "primary.main" : "text.primary",
-      fontSize: 14,
+      fontSize: 13,
       fontWeight: 600,
       lineHeight: 1.6,
       transition: "border-color .15s, background-color .15s",

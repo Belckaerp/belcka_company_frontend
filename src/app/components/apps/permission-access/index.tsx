@@ -52,12 +52,12 @@ const PermissionAccess = () => {
                     px: 2,
                     borderBottom: 1,
                     borderColor: 'divider',
-                    '& .MuiTab-root': {textTransform: 'none', fontWeight: 500, minHeight: 64},
+                    '& .MuiTab-root': {textTransform: 'none', fontWeight: 500, minHeight: 56},
                     '& .Mui-selected': {fontWeight: 700},
                 }}
             >
-                <Tab value="sets" icon={<IconShieldLock size={20} />} iconPosition="top" label="Permission Sets" disableRipple />
-                <Tab value="users" icon={<IconUsers size={20} />} iconPosition="top" label="Users" disableRipple />
+                <Tab value="sets" icon={<IconShieldLock size={18} />} iconPosition="top" label="Permission Sets" disableRipple />
+                <Tab value="users" icon={<IconUsers size={18} />} iconPosition="top" label="Users" disableRipple />
             </Tabs>
             <Box sx={{p: {xs: 2, md: 3}, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflowY: tab === 'users' || editId ? 'hidden' : 'auto'}}>
                 {tab === 'users' ? (

@@ -190,7 +190,7 @@ const SelectableUsersListDialog = ({open, title, searchPlaceholder, users, selec
                             disabled={selectableOptions.length === 0}
                             onChange={toggleAll}
                         />
-                        <Typography fontSize={14}>Select all</Typography>
+                        <Typography fontSize={13}>Select all</Typography>
                     </Stack>
                     {filtered.map((option) => {
                         const checked = safeSelected.some((item) => item.id === option.id);
@@ -287,7 +287,7 @@ const SelectableTeamsListDialog = ({open, title, searchPlaceholder, teams, selec
                             indeterminate={safeSelected.length > 0 && !allSelected}
                             onChange={() => onChange(allSelected ? [] : safeOptions)}
                         />
-                        <Typography fontSize={14}>Select all</Typography>
+                        <Typography fontSize={13}>Select all</Typography>
                     </Stack>
                     {filtered.map((option) => {
                         const checked = safeSelected.some((item) => item.id === option.id);
@@ -306,7 +306,7 @@ const SelectableTeamsListDialog = ({open, title, searchPlaceholder, teams, selec
                                     checked={checked}
                                     onChange={() => onChange(toggleOption(safeSelected, option))}
                                 />
-                                <Typography fontSize={14}>{option.name}</Typography>
+                                <Typography fontSize={13}>{option.name}</Typography>
                             </Stack>
                         );
                     })}
@@ -462,7 +462,7 @@ const PublishWizard = ({
     const renderAssignees = () => (
         <Box sx={{width: '100%', maxWidth: 630}}>
             <Stack textAlign="center" spacing={1} mb={4}>
-                <Typography fontWeight={700} fontSize={20}>Select assignees</Typography>
+                <Typography fontWeight={700} fontSize={18}>Select assignees</Typography>
                 <Typography color="text.secondary">You can select teams, specific users, or both</Typography>
             </Stack>
             
@@ -531,7 +531,7 @@ const PublishWizard = ({
             
             <Paper elevation={0} sx={{mt: 2, p: 3, borderRadius: 3, bgcolor: '#f5f6f7'}}>
                 <Stack direction="row" spacing={2} alignItems="center">
-                    <Typography fontSize={26} fontWeight={800}>{totalAssignees}</Typography>
+                    <Typography fontSize={24} fontWeight={800}>{totalAssignees}</Typography>
                     <Box>
                         <Typography fontWeight={700}>Total assignees</Typography>
                         {state.groupAssignmentMode === 'dynamic' && state.selectedTeams.length > 0 && (
@@ -772,7 +772,7 @@ const PublishWizard = ({
             }}>
                 <IconArrowForwardUp size={52} color="#1294f6"/>
             </Box>
-            <Typography fontWeight={800} fontSize={20}>Your form is ready to go!</Typography>
+            <Typography fontWeight={800} fontSize={18}>Your form is ready to go!</Typography>
             <Typography color="text.secondary">This form will be assigned to</Typography>
             <Stack direction="row" spacing={1} alignItems="stretch">
                 <Stack spacing={1}>
@@ -796,7 +796,7 @@ const PublishWizard = ({
                     flexDirection: 'column',
                     justifyContent: 'center'
                 }}>
-                    <Typography fontSize={34} fontWeight={800}>{totalAssignees}</Typography>
+                    <Typography fontSize={30} fontWeight={800}>{totalAssignees}</Typography>
                     <Typography>Current assignees</Typography>
                 </Paper>
             </Stack>
@@ -964,7 +964,7 @@ const PublishWizard = ({
                     >
                         <IconHandStop size={36}/>
                     </Box>
-                    <Typography fontWeight={800} fontSize={20} mb={1.25}>
+                    <Typography fontWeight={800} fontSize={18} mb={1.25}>
                         Are you sure?
                     </Typography>
                     <Typography color="text.secondary" fontWeight={500} sx={{maxWidth: 360, mx: 'auto'}}>

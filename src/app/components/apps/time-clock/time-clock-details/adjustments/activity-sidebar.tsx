@@ -45,7 +45,7 @@ const AdjustmentActivitySidebar: React.FC<AdjustmentActivitySidebarProps> = ({
                 }}
             >
                 <Box>
-                    <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 700 }}>
+                    <Typography variant="h6" sx={{ fontSize: '0.875rem', fontWeight: 700 }}>
                         Adjustment Activity
                     </Typography>
                     <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>

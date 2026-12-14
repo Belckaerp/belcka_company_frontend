@@ -64,7 +64,7 @@ const Meta = ({ label, value }: { label: string; value?: React.ReactNode }) => (
     >
       {label}
     </Typography>
-    <Typography fontSize={14} fontWeight={600} sx={{ wordBreak: "break-word" }}>
+    <Typography fontSize={13} fontWeight={600} sx={{ wordBreak: "break-word" }}>
       {value || "-"}
     </Typography>
   </Box>
@@ -81,7 +81,7 @@ const Person = ({
     <Avatar src={image || undefined} sx={{ width: 28, height: 28 }}>
       {(name || "?").charAt(0)}
     </Avatar>
-    <Typography fontSize={14} fontWeight={600} noWrap>
+    <Typography fontSize={13} fontWeight={600} noWrap>
       {name || "-"}
     </Typography>
   </Stack>
@@ -303,7 +303,7 @@ export default function InternalOrderDetailDrawer({
                     {(order.items || []).length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={6}>
-                          <Typography color="text.secondary" fontSize={13}>
+                          <Typography color="text.secondary" fontSize={12}>
                             No product history for this order.
                           </Typography>
                         </TableCell>
@@ -324,10 +324,10 @@ export default function InternalOrderDetailDrawer({
                               <Avatar
                                 variant="rounded"
                                 src={item.product_image || undefined}
-                                sx={{ width: 36, height: 36, bgcolor: "#f3f4f6" }}
+                                sx={{ width: 32, height: 32, bgcolor: "#f3f4f6" }}
                               />
                               <Typography
-                                fontSize={13}
+                                fontSize={12}
                                 fontWeight={700}
                                 sx={{ wordBreak: "break-word", whiteSpace: "normal" }}
                               >

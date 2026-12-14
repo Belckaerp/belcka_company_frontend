@@ -112,7 +112,7 @@ const AddOption = ({
 
             <Stack alignItems="center" spacing={0.5}>
                 <Stack direction="row" spacing={1} alignItems="center">
-                    <Typography sx={{ fontSize: 16, fontWeight: 500, color: '#374151' }}>
+                    <Typography sx={{ fontSize: 14, fontWeight: 500, color: '#374151' }}>
                         {title}
                     </Typography>
                 </Stack>

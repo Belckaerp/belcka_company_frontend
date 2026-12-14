@@ -1244,7 +1244,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                             onChange={(event) => setSelectedProjectFilter(String(event.target.value))}
                             displayEmpty
                             MenuProps={selectMenuProps}
-                            sx={{borderRadius: '8px', fontSize: '0.875rem', '& .MuiSelect-select': {py: 1}}}
+                            sx={{borderRadius: '8px', fontSize: '0.8125rem', '& .MuiSelect-select': {py: 1}}}
                         >
                             <MenuItem value="">All projects</MenuItem>
                             {projects.length > 0 && (

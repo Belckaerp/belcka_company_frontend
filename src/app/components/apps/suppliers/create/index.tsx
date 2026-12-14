@@ -265,7 +265,7 @@ const CreateSupplier: React.FC<CreateSupplierProps> = ({
                 }}
                 inputStyle={{
                   width: "100%",
-                  height: "47px",
+                  height: "35px",
                   borderColor: "#c0d1dc9c",
                   backgroundColor: "transparent",
                 }}
@@ -360,7 +360,7 @@ const CreateSupplier: React.FC<CreateSupplierProps> = ({
                 }}
                 inputStyle={{
                   width: "100%",
-                  height: "47px",
+                  height: "35px",
                   borderColor: "#c0d1dc9c",
                   backgroundColor: "transparent",
                 }}

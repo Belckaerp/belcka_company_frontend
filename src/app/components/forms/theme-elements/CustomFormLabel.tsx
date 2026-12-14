@@ -12,8 +12,9 @@ const CustomFormLabel = styled((props: any) => (
     htmlFor={props.htmlFor}
   />
 ))(() => ({
-  marginBottom: '5px',
-  marginTop: '25px',
+  fontSize: '0.8125rem',
+  marginBottom: '4px',
+  marginTop: '16px',
   display: 'block',
 }));
 

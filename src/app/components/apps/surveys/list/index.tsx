@@ -56,6 +56,9 @@ import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { WARN_TEXT } from "@/app/components/apps/surveys/shared/colors";
 import { usePageTitle } from "../shared/usePageTitle";
 
+// Long titles/addresses stay at two lines so rows keep an even height; the full text shows on hover.
+const CLAMP_2 = { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } as const;
+
 const columnHelper = createColumnHelper<SurveyRow>();
 type Tile = "all" | "draft" | "assigned" | "in_progress" | "review" | "completed" | "awaiting" | "vo";
 const TILES: { key: Tile; label: string; icon: React.ReactNode; color: keyof typeof CARD_TONE; hint: string }[] = [
@@ -166,10 +169,10 @@ const SurveyList: React.FC = () => {
       header: "Survey",
       cell: ({ row }) => (
         <Box sx={{ cursor: "pointer", minWidth: 220 }} onClick={() => openSurvey(row.original.id)}>
-          <Typography className="f-14" fontWeight={600} color="primary">
+          <Typography className="f-14" fontWeight={600} color="primary" title={row.original.title} sx={CLAMP_2}>
             {row.original.title}
           </Typography>
-          <Typography variant="caption" color="textSecondary">
+          <Typography variant="caption" color="textSecondary" title={`${row.original.address?.name ?? "–"} · ${row.original.project?.name ?? ""}`} sx={CLAMP_2}>
             {row.original.address?.name ?? "–"} · {row.original.project?.name ?? ""}
           </Typography>
         </Box>
@@ -366,7 +369,7 @@ const SurveyList: React.FC = () => {
             ]}
           />
         </Grid>
-        <Stack direction="row" alignItems="center" justifyContent="end" gap={1}>
+        <Stack direction="row" alignItems="center" justifyContent="end" gap={1} flexWrap="wrap">
           <HowItWorksButton open={help} onClick={() => setHelp((x) => !x)} />
           {manage && (
             <Button variant="contained" startIcon={<IconPlus width={18} />} onClick={() => setFormFor({ id: null })}>

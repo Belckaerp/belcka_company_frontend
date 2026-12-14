@@ -628,8 +628,8 @@ const TasksList = ({
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -661,7 +661,7 @@ const TasksList = ({
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -675,7 +675,7 @@ const TasksList = ({
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                                 display: "flex",
                                 alignItems: "center",
@@ -729,7 +729,7 @@ const TasksList = ({
                       <TableCell
                         key={cell.id}
                         sx={{
-                          padding: "10px",
+                          padding: "6px 10px",
                           ...(cell.column.id === "actions" && {
                             position: "sticky",
                             right: 0,

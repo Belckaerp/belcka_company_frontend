@@ -733,7 +733,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         <Avatar
                             src={user.user_image ? user.user_image : ''}
                             alt={user.name}
-                            sx={{ width: 36, height: 36 }}
+                            sx={{ width: 32, height: 32 }}
                         />
                         <Box>
                             <Typography
@@ -896,7 +896,6 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                             e.preventDefault();
                             handleOpenCreateDrawer();
                         }}
-                        sx={{ mt: { xs: 1, sm: 0 } }}
                     >
                         <IconPlus width={18} />
                         Add
@@ -1017,7 +1016,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                               backgroundColor: '#f8fafc',
                                           },
                                           '& .MuiFormControlLabel-label': {
-                                              fontSize: '14px',
+                                              fontSize: '13px',
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
                                               fontWeight: 600,
@@ -1056,7 +1055,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                                   backgroundColor: '#f8fafc',
                                               },
                                               '& .MuiFormControlLabel-label': {
-                                                  fontSize: '14px',
+                                                  fontSize: '13px',
                                                   lineHeight: 1.35,
                                                   whiteSpace: 'nowrap',
                                               },
@@ -1263,8 +1262,8 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                             <TableCell
                                                 key={header.id}
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     width:
                                                         header.column.id === 'actions' ||
                                                             header.column.id === 'price' ||
@@ -1292,7 +1291,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                                         '&:hover .hoverIcon': { opacity: 1 },
                                                     }}
                                                 >
-                                                    <Typography variant="subtitle2">
+                                                    <Typography variant="subtitle2" component="div">
                                                         {flexRender(
                                                             header.column.columnDef.header,
                                                             header.getContext(),
@@ -1306,7 +1305,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                                             sx={{
                                                                 transition: 'opacity 0.2s',
                                                                 opacity: isActive ? 1 : 0,
-                                                                fontSize: '0.9rem',
+                                                                fontSize: '0.8125rem',
                                                                 color: isActive ? '#000' : '#888',
                                                                 display: 'flex',
                                                                 alignItems: 'center',

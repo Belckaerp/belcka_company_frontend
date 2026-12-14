@@ -159,7 +159,7 @@ const Templates: React.FC = () => {
   return (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
       <Stack mx={2} mb={2} justifyContent="space-between" direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1, sm: 2 }}>
-        <Grid display="flex" gap={1} alignItems="center">
+        <Grid display="flex" gap={1} alignItems="center" flexWrap="wrap">
           <SearchField placeholder="Search templates..." value={searchTerm} onChange={setSearchTerm} sx={{ minWidth: { sm: 280 } }} />
         </Grid>
         <Stack direction="row" alignItems="center" justifyContent="end" gap={1}>

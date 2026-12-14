@@ -283,7 +283,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({conflict, onClose}) =>
             >
                 <Box sx={{p: 1}}>
                     <Typography variant="body2"
-                                sx={{fontSize: '0.875rem', mb: 1, px: 1, color: '#333', fontWeight: 500}}>
+                                sx={{fontSize: '0.8125rem', mb: 1, px: 1, color: '#333', fontWeight: 500}}>
                         Select which shift to delete:
                     </Typography>
                     {conflict.items.map((item, i) => (
@@ -337,7 +337,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({conflict, onClose}) =>
                     p: 2,
                     border: '1px solid #e0e0e0'
                 }}>
-                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 700}}>
+                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.875rem', fontWeight: 700}}>
                         {conflict.formatted_date} • Split Preview
                     </Typography>
                     {splitPreview && splitPreview.length > 0 ? (
@@ -364,7 +364,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({conflict, onClose}) =>
                                     mb: 1,
                                     backgroundColor: '#D8E3F2',
                                     fontWeight: 500,
-                                    fontSize: '0.9rem',
+                                    fontSize: '0.8125rem',
                                     textTransform: 'capitalize'
                                 }}>
                                     <Box>{r.shift_name}</Box><Box>{r.start}</Box><Box>{r.end}</Box><Box>{r.total}</Box>
@@ -378,7 +378,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({conflict, onClose}) =>
                     )}
                     <Box sx={{display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 1}}>
                         <Button size="small" onClick={handleCancelSplit}
-                                sx={{textTransform: 'none', fontSize: '0.85rem', color: '#666'}}>
+                                sx={{textTransform: 'none', fontSize: '0.8125rem', color: '#666'}}>
                             Cancel
                         </Button>
                         <Button
@@ -386,7 +386,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({conflict, onClose}) =>
                             variant="contained"
                             onClick={handleConfirmSplit}
                             disabled={!splitPreview || splitPreview.length === 0 || isLoading}
-                            sx={{textTransform: 'none', fontSize: '0.85rem', px: 2.5}}
+                            sx={{textTransform: 'none', fontSize: '0.8125rem', px: 2.5}}
                         >
                             {isLoading ? 'Processing…' : 'Confirm split'}
                         </Button>
@@ -403,7 +403,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({conflict, onClose}) =>
                     p: 2,
                     border: '1px solid #e0e0e0'
                 }}>
-                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 700}}>
+                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.875rem', fontWeight: 700}}>
                         {conflict.formatted_date} • Delete Preview
                     </Typography>
                     <Box sx={{
@@ -428,7 +428,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({conflict, onClose}) =>
                             mb: 1,
                             backgroundColor: '#ffebee',
                             fontWeight: 500,
-                            fontSize: '0.9rem',
+                            fontSize: '0.8125rem',
                             border: '1px solid #ffcdd2'
                         }}>
                             <Box>{r.type}</Box><Box>{r.start}</Box><Box>{r.end}</Box><Box>{r.total}</Box>
@@ -436,7 +436,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({conflict, onClose}) =>
                     ))}
                     <Box sx={{display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 1}}>
                         <Button size="small" onClick={handleCancelDelete}
-                                sx={{textTransform: 'none', fontSize: '0.85rem', color: '#666'}}>
+                                sx={{textTransform: 'none', fontSize: '0.8125rem', color: '#666'}}>
                             Cancel
                         </Button>
                         <Button size="small" variant="outlined" color="error" onClick={handleConfirmDelete}

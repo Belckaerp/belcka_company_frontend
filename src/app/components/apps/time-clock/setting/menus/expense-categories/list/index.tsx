@@ -525,7 +525,7 @@ const TablePagination = () => {
         direction={{ xs: "column", sm: "row" }}
         spacing={{ xs: 1, sm: 2, md: 4 }}
       >
-        <Grid display="flex" gap={1} alignItems={"center"}>
+        <Grid display="flex" gap={1} alignItems={"center"} flexWrap="wrap">
           <TextField
             id="search"
             type="text"
@@ -548,7 +548,7 @@ const TablePagination = () => {
         <Stack
           mb={2}
           justifyContent="end"
-          direction={{ xs: "column", sm: "row" }}
+          direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
         >
           {selectedRowIds.size > 0 && (
             <Button
@@ -667,7 +667,7 @@ const TablePagination = () => {
                             backgroundColor: "#f8fafc",
                           },
                           "& .MuiFormControlLabel-label": {
-                            fontSize: "14px",
+                            fontSize: "13px",
                             lineHeight: 1.35,
                             whiteSpace: "nowrap",
                             fontWeight: 600,
@@ -706,7 +706,7 @@ const TablePagination = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "13px",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                             },
@@ -945,8 +945,8 @@ const TablePagination = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -994,7 +994,7 @@ const TablePagination = () => {
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                                 display: "flex",
                                 alignItems: "center",
@@ -1048,7 +1048,7 @@ const TablePagination = () => {
                       <TableCell
                         key={cell.id}
                         sx={{
-                          padding: "10px",
+                          padding: "6px 10px",
                           ...(cell.column.id === "actions" && {
                             position: "sticky",
                             right: 0,

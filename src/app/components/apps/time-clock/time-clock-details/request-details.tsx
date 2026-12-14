@@ -534,7 +534,7 @@ const RequestCard = React.memo<{
                                     startIcon={isProcessing ? <CircularProgress size={14} /> : <IconCheck size={16} />}
                                     sx={{
                                         color: '#4caf50',
-                                        fontSize: '0.875rem',
+                                        fontSize: '0.8125rem',
                                         fontWeight: 500,
                                         textTransform: 'none',
                                         '&:disabled': {
@@ -552,7 +552,7 @@ const RequestCard = React.memo<{
                                     startIcon={isProcessing ? <CircularProgress size={14} /> : <IconX size={16} />}
                                     sx={{
                                         color: '#f44336',
-                                        fontSize: '0.875rem',
+                                        fontSize: '0.8125rem',
                                         fontWeight: 500,
                                         textTransform: 'none',
                                         '&:disabled': {
@@ -1098,7 +1098,7 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
                         sx={{
                             textTransform: 'none',
                             fontWeight: 500,
-                            fontSize: '0.875rem'
+                            fontSize: '0.8125rem'
                         }}
                     >
                         Reject all
@@ -1112,7 +1112,7 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
                         sx={{
                             textTransform: 'none',
                             fontWeight: 500,
-                            fontSize: '0.875rem'
+                            fontSize: '0.8125rem'
                         }}
                     >
                         Approve all

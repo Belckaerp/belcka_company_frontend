@@ -137,7 +137,7 @@ const CreateLeave: React.FC<CreateLeaveProps> = ({
                                         }}
                                         renderValue={(value) =>
                                             value ? (
-                                                <Typography sx={{ fontSize: '14px' }} component="span">
+                                                <Typography sx={{ fontSize: '13px' }} component="span">
                                                     {typeMap[value] || 'Select leave type'}
                                                 </Typography>
                                             ) : (

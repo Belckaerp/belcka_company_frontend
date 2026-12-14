@@ -83,7 +83,7 @@ const EditableGroupCell: React.FC<EditableGroupCellProps> = ({
                         disabled={isSaving}
                         sx={{
                             height: '32px',
-                            '& .MuiSelect-select': { fontSize: '0.875rem', py: '6px', px: '8px' },
+                            '& .MuiSelect-select': { fontSize: '0.75rem', py: '6px', px: '8px' },
                             '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
                         }}
                     >
@@ -115,7 +115,7 @@ const EditableGroupCell: React.FC<EditableGroupCellProps> = ({
                 }}
                 sx={{
                     py: 0.5,
-                    fontSize: '0.875rem',
+                    fontSize: '0.75rem',
                     cursor: canEdit ? 'pointer' : 'default',
                     minHeight: '32px',
                     minWidth: '120px',

@@ -183,7 +183,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                                 alt={allUsers[currentUserIndex - 1]?.user_name}
                                 sx={{ width: 28, height: 28, mx: 1 }}
                             />
-                            <Typography variant="body2" fontWeight={600} sx={{ fontSize: '0.85rem' }}>
+                            <Typography variant="body2" fontWeight={600} sx={{ fontSize: '0.8125rem' }}>
                                 {allUsers[currentUserIndex - 1]?.user_name}
                             </Typography>
                         </Box>
@@ -208,7 +208,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             }}
                             onClick={onNextUser}
                         >
-                            <Typography variant="body2" fontWeight={600} sx={{ fontSize: '0.85rem' }}>
+                            <Typography variant="body2" fontWeight={600} sx={{ fontSize: '0.8125rem' }}>
                                 {allUsers[currentUserIndex + 1]?.user_name}
                             </Typography>
                             <Avatar
@@ -280,7 +280,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                                 width: 150,
                                 '& .MuiOutlinedInput-root': {
                                     height: 40,
-                                    fontSize: '0.875rem',
+                                    fontSize: '0.8125rem',
                                 },
                                 '& .MuiSelect-select': {
                                     padding: '8px 12px',
@@ -416,7 +416,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             >
                                 {totalConflicts}
                             </Box>
-                            <Typography sx={{ fontWeight: 600, color: '#e53935', fontSize: '14px' }}>
+                            <Typography sx={{ fontWeight: 600, color: '#e53935', fontSize: '13px' }}>
                                 {t('Conflicts')}
                             </Typography>
                         </Button>
@@ -484,12 +484,12 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
 
                         <Typography
                             variant="h6"
-                            sx={{ fontWeight: 600, fontSize: '20px', color: '#1a1a1a', marginBottom: '12px' }}
+                            sx={{ fontWeight: 600, fontSize: '18px', color: '#1a1a1a', marginBottom: '12px' }}
                         >
                             {t('unresolvedIssues.count', {count: totalConflicts + pendingRequestCount})}
                         </Typography>
 
-                        <DialogContentText sx={{ color: '#666', fontSize: '14px', lineHeight: '1.5' }}>
+                        <DialogContentText sx={{ color: '#666', fontSize: '13px', lineHeight: '1.5' }}>
                             {t('Resolve conflicts and pending requests before exporting, or choose to ignore and proceed with exporting.')}
                         </DialogContentText>
                     </DialogContent>
@@ -501,7 +501,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             sx={{
                                 color: '#666',
                                 textTransform: 'none',
-                                fontSize: '14px',
+                                fontSize: '13px',
                                 fontWeight: 500,
                                 padding: '8px 24px',
                                 '&:hover': { backgroundColor: '#E7ECF7', color: '#666' },
@@ -515,7 +515,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             sx={{
                                 backgroundColor: '#0091ea',
                                 textTransform: 'none',
-                                fontSize: '14px',
+                                fontSize: '13px',
                                 fontWeight: 500,
                                 padding: '8px 24px',
                                 borderRadius: '6px',

@@ -364,7 +364,7 @@ const TradeCategoryList = () => {
         direction={{ xs: "column", sm: "row" }}
         spacing={{ xs: 1, sm: 2, md: 4 }}
       >
-        <Grid display="flex" gap={1} alignItems={"center"}>
+        <Grid display="flex" gap={1} alignItems={"center"} flexWrap="wrap">
           <TextField
             id="search"
             type="text"
@@ -387,7 +387,7 @@ const TradeCategoryList = () => {
         <Stack
           mb={2}
           justifyContent="end"
-          direction={{ xs: "column", sm: "row" }}
+          direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
         >
           {selectedRowIds.size > 0 && (
             <Button
@@ -506,7 +506,7 @@ const TradeCategoryList = () => {
                             backgroundColor: "#f8fafc",
                           },
                           "& .MuiFormControlLabel-label": {
-                            fontSize: "14px",
+                            fontSize: "13px",
                             lineHeight: 1.35,
                             whiteSpace: "nowrap",
                             fontWeight: 600,
@@ -545,7 +545,7 @@ const TradeCategoryList = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "13px",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                             },
@@ -724,8 +724,8 @@ const TradeCategoryList = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -747,7 +747,7 @@ const TradeCategoryList = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -761,7 +761,7 @@ const TradeCategoryList = () => {
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                                 display: "flex",
                                 alignItems: "center",
@@ -812,7 +812,7 @@ const TradeCategoryList = () => {
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "6px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),

@@ -546,7 +546,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
           <Typography
             className="f-14"
             color="textSecondary"
-            fontSize={16}
+            fontSize={12}
             fontWeight={500}
             ml={1}
           >
@@ -564,7 +564,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
         const item = info.row.original;
         return (
           <Typography
-            fontSize={16}
+            fontSize={12}
             fontWeight={500}
             ml={2}
             sx={{
@@ -594,7 +594,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
           <Typography
             className="f-14"
             color="textPrimary"
-            fontSize={16}
+            fontSize={12}
             fontWeight={500}
             ml={2}
           >
@@ -701,7 +701,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Grid display="flex" gap={1} alignItems={"center"}>
+          <Grid display="flex" gap={1} alignItems={"center"} flexWrap="wrap">
             <DateRangePickerBox
               from={startDate}
               to={endDate}
@@ -728,7 +728,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
             <Button
               variant="contained"
               onClick={() => setOpen(true)}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ minWidth: "40px", px: 1 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -868,7 +868,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
           <Stack
             mb={2}
             justifyContent="end"
-            direction={{ xs: "column", sm: "row" }}
+            direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
           >
             <Button
               variant="contained"
@@ -980,7 +980,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "13px",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                               fontWeight: 600,
@@ -1019,7 +1019,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "13px",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                               },
@@ -1094,8 +1094,8 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -1117,7 +1117,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1131,7 +1131,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                                 display: "flex",
                                 alignItems: "center",
@@ -1188,7 +1188,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                     onMouseLeave={() => setHoveredRow(null)}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "6px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),

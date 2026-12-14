@@ -19,7 +19,7 @@ const StyledDayPicker = styled(Box)(({ theme }) => ({
     "--rdp-selected-color": "#fff",
     "--rdp-selected-background": "#50ABFF",
     "--rdp-today-background": "#f0f0f0",
-    fontSize: "14px",
+    fontSize: "13px",
     padding: theme.spacing(1),
     backgroundColor: "#fff",
   },

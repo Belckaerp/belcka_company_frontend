@@ -1246,7 +1246,7 @@ const PurchaseProductList: React.FC<Props> = ({
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Grid display="flex" gap={1} alignItems={"center"}>
+          <Grid display="flex" gap={1} alignItems={"center"} flexWrap="wrap">
             <Button variant="contained" color="primary">
               PRODUCTS ({selectedTotalQty})
             </Button>
@@ -1274,7 +1274,7 @@ const PurchaseProductList: React.FC<Props> = ({
                 setTempFilters(filters);
                 setFilterOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ minWidth: "40px", px: 1 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -1467,7 +1467,7 @@ const PurchaseProductList: React.FC<Props> = ({
           <Stack
             mb={2}
             justifyContent="end"
-            direction={{ xs: "column", sm: "row" }}
+            direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
           >
             <Button
               variant="contained"
@@ -1578,7 +1578,7 @@ const PurchaseProductList: React.FC<Props> = ({
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "13px",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                               fontWeight: 600,
@@ -1617,7 +1617,7 @@ const PurchaseProductList: React.FC<Props> = ({
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "13px",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                               },
@@ -1820,8 +1820,8 @@ const PurchaseProductList: React.FC<Props> = ({
                           key={header.id}
                           align="center"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width: header.column.id === "select" ? 30 : "auto",
                           }}
                         >
@@ -1838,7 +1838,7 @@ const PurchaseProductList: React.FC<Props> = ({
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -1852,7 +1852,7 @@ const PurchaseProductList: React.FC<Props> = ({
                                 sx={{
                                   transition: "opacity 0.2s",
                                   opacity: isActive ? 1 : 0,
-                                  fontSize: "0.9rem",
+                                  fontSize: "0.8125rem",
                                   color: isActive ? "#000" : "#888",
                                   display: "flex",
                                   alignItems: "center",
@@ -1903,7 +1903,7 @@ const PurchaseProductList: React.FC<Props> = ({
                   table.getRowModel().rows.map((row) => (
                     <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                        <TableCell key={cell.id} sx={{ padding: "6px 10px" }}>
                           {flexRender(
                             cell.column.columnDef.cell,
                             cell.getContext(),

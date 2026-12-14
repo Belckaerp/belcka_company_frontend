@@ -358,7 +358,7 @@ const NhfRates: React.FC = () => {
           <Divider />
           {/* Toolbar: same as the other lists */}
           <Stack mx={2} my={2} justifyContent="space-between" direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1, sm: 2 }}>
-            <Grid display="flex" gap={1} alignItems="center">
+            <Grid display="flex" gap={1} alignItems="center" flexWrap="wrap">
               <SearchField
                 placeholder="Code, words or both, e.g. 4600, door closer"
                 title="Words can be in any order; a small typo is fine."

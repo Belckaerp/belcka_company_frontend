@@ -101,8 +101,8 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                       key={header.id}
                       align="center"
                       sx={{
-                        paddingTop: "10px",
-                        paddingBottom: "10px",
+                        paddingTop: "8px",
+                        paddingBottom: "8px",
                         whiteSpace: "nowrap",
                         // a column can set its share of the table (columnDef.meta.width, e.g. "12%")
                         width:
@@ -129,7 +129,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                           "&:hover .hoverIcon": { opacity: 1 },
                         }}
                       >
-                        <Typography variant="subtitle2">
+                        <Typography variant="subtitle2" component="div">
                           {flexRender(
                             header.column.columnDef.header,
                             header.getContext(),
@@ -143,7 +143,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                             sx={{
                               transition: "opacity 0.2s",
                               opacity: isActive ? 1 : 0,
-                              fontSize: "0.9rem",
+                              fontSize: "0.8125rem",
                               color: isActive ? "#000" : "#888",
                               display: "flex",
                               alignItems: "center",
@@ -206,7 +206,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                         <TableCell
                           key={cell.id}
                           sx={{
-                            padding: "10px",
+                            padding: "6px 10px",
                             ...(cell.column.id === "actions" &&
                               stickyActions(isScrollable, 1)),
                           }}

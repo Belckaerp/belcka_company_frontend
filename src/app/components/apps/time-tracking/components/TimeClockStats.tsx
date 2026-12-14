@@ -268,7 +268,7 @@ const TimeClockStats: React.FC<TimeClockStatsProps> = ({
                                                         backgroundColor: '#f8fafc',
                                                     },
                                                     '& .MuiFormControlLabel-label': {
-                                                        fontSize: '14px',
+                                                        fontSize: '13px',
                                                         lineHeight: 1.35,
                                                         whiteSpace: 'nowrap',
                                                     },

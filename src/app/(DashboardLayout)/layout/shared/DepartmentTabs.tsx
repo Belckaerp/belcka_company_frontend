@@ -88,8 +88,8 @@ const DepartmentTabs = ({ state }: { state: DepartmentTabsState }) => {
         aria-label={`${t(state.title)} pages`}
         sx={{
           px: 2,
-          minHeight: 64,
-          "& .MuiTab-root": { textTransform: "none", fontWeight: 500, minHeight: 64 },
+          minHeight: 56,
+          "& .MuiTab-root": { textTransform: "none", fontWeight: 500, minHeight: 56 },
           "& .Mui-selected": { fontWeight: 700 },
         }}
       >
@@ -101,7 +101,7 @@ const DepartmentTabs = ({ state }: { state: DepartmentTabsState }) => {
               value={tab.id}
               component={Link}
               href={tab.href ?? ""}
-              icon={Icon ? <Icon size={20} /> : undefined}
+              icon={Icon ? <Icon size={18} /> : undefined}
               iconPosition="top"
               label={t(tab.title ?? "")}
               disableRipple

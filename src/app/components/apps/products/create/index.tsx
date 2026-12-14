@@ -1616,8 +1616,8 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
                                       key={header.id}
                                       align="center"
                                       sx={{
-                                        paddingTop: "10px",
-                                        paddingBottom: "10px",
+                                        paddingTop: "8px",
+                                        paddingBottom: "8px",
                                         width:
                                           header.column.id === "actions"
                                             ? 210
@@ -1639,7 +1639,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
                                           "&:hover .hoverIcon": { opacity: 1 },
                                         }}
                                       >
-                                        <Typography variant="subtitle2">
+                                        <Typography variant="subtitle2" component="div">
                                           {flexRender(
                                             header.column.columnDef.header,
                                             header.getContext(),
@@ -1653,7 +1653,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
                                             sx={{
                                               transition: "opacity 0.2s",
                                               opacity: isActive ? 1 : 0,
-                                              fontSize: "0.9rem",
+                                              fontSize: "0.8125rem",
                                               color: isActive ? "#000" : "#888",
                                               display: "flex",
                                               alignItems: "center",
@@ -1714,7 +1714,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
                                   {row.getVisibleCells().map((cell) => (
                                     <TableCell
                                       key={cell.id}
-                                      sx={{ padding: "10px" }}
+                                      sx={{ padding: "6px 10px" }}
                                     >
                                       {flexRender(
                                         cell.column.columnDef.cell,

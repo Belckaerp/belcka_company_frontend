@@ -150,7 +150,7 @@ const EditableTimeCell: React.FC<EditableTimeCellProps> = ({
                         minWidth: '60px',
                         '& .MuiInputBase-root': {
                             height: '32px',
-                            fontSize: '0.875rem',
+                            fontSize: '0.8125rem',
                             borderRadius: '4px',
                         },
                         '& .MuiInputBase-input': {
@@ -174,7 +174,7 @@ const EditableTimeCell: React.FC<EditableTimeCellProps> = ({
             }}
             sx={{
                 py: 0.5,
-                fontSize: '0.875rem',
+                fontSize: '0.8125rem',
                 cursor: isLocked ? 'not-allowed' : 'text',
                 minHeight: '32px',
                 display: 'flex',

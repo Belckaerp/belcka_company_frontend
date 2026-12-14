@@ -287,7 +287,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
                       </Box>
 
                       <Box width="100%" textAlign="start">
-                        <Typography fontSize="14px" className="multi-ellipsis">
+                        <Typography fontSize="13px" className="multi-ellipsis">
                           <b>{addr.user_name}:</b>{" "}
                           <Tooltip title={addr.message} arrow>
                             <span>{addr.message}</span>

@@ -233,7 +233,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
             cursor: "pointer",
             caretColor: "transparent",
             width: 150,
-            fontSize: 14,
+            fontSize: 13,
           },
         }}
         sx={{
@@ -270,7 +270,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
               <IconButton size="small" onClick={prevMonth} sx={{ p: 0.5 }}>
                 <IconChevronLeft size={18} />
               </IconButton>
-              <Typography fontWeight={700} fontSize={14} color="#222">
+              <Typography fontWeight={700} fontSize={13} color="#222">
                 {MONTHS[viewMonth]}&nbsp;&nbsp;{viewYear}
               </Typography>
               <IconButton size="small" onClick={nextMonth} sx={{ p: 0.5 }}>
@@ -374,12 +374,12 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
                 },
               }}
               inputProps={{
-                style: { textAlign: "center", fontSize: 18, fontWeight: 600 },
+                style: { textAlign: "center", fontSize: 16, fontWeight: 600 },
               }}
               sx={{ width: 110 }}
             />
             <Typography
-              sx={{ fontSize: 26, fontWeight: 700, color: "#666", mx: 0.5 }}
+              sx={{ fontSize: 24, fontWeight: 700, color: "#666", mx: 0.5 }}
             >
               :
             </Typography>
@@ -410,7 +410,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
                   width: 110,
                 },
               }}
-              inputProps={{ style: { textAlign: "center", fontSize: 18 } }}
+              inputProps={{ style: { textAlign: "center", fontSize: 16 } }}
               sx={{ width: 110 }}
             />
           </Box>
@@ -427,7 +427,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
               sx={{
                 textTransform: "none",
                 fontWeight: 700,
-                fontSize: 14,
+                fontSize: 13,
                 borderRadius: 1.5,
                 minWidth: 72,
               }}
@@ -442,7 +442,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
                 backgroundColor: "#1976d2",
                 textTransform: "none",
                 fontWeight: 700,
-                fontSize: 14,
+                fontSize: 13,
                 borderRadius: 1.5,
                 "&:hover": { backgroundColor: "#1565c0" },
               }}
@@ -1273,7 +1273,7 @@ export default function MapGantt({
               "& .MuiTab-root": {
                 minHeight: 36,
                 textTransform: "none",
-                fontSize: 14,
+                fontSize: 13,
                 fontWeight: 400,
                 color: "#555",
                 padding: "0 8px",
@@ -1308,7 +1308,7 @@ export default function MapGantt({
               setFilterDialogOpen(true);
               fetchResources();
             }}
-            sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+            sx={{ minWidth: "40px", px: 1 }}
           >
             <IconFilter width={18} />
           </Button>
@@ -1318,7 +1318,7 @@ export default function MapGantt({
               variant="outlined"
               onClick={handleClearAppliedFilters}
               aria-label="Clear filters"
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ minWidth: "40px", px: 1 }}
             >
               <IconX width={18} />
             </Button>
@@ -1343,8 +1343,8 @@ export default function MapGantt({
               sx={{
                 textTransform: "none",
                 fontWeight: 600,
-                height: 36,
-                px: 2,
+                height: 31,
+                px: 1.5,
                 whiteSpace: "nowrap",
               }}
             >
@@ -1362,8 +1362,8 @@ export default function MapGantt({
               color: "#1976d2",
               textTransform: "none",
               fontWeight: 600,
-              height: 36,
-              px: 2,
+              height: 31,
+              px: 1.5,
               whiteSpace: "nowrap",
             }}
           >
@@ -1403,7 +1403,7 @@ export default function MapGantt({
             justifyContent="space-between"
             alignItems="center"
           >
-            <Typography fontWeight={700} fontSize={16}>
+            <Typography fontWeight={700} fontSize={14}>
               Filters
             </Typography>
             <IconButton size="small" onClick={() => setFilterDialogOpen(false)}>
@@ -1735,7 +1735,7 @@ export default function MapGantt({
                                   minWidth: 0,
                                   color: isActive ? "#1d4ed8" : "text.primary",
                                   fontWeight: 600,
-                                  fontSize: 13.5,
+                                  fontSize: 12,
                                   lineHeight: 1.35,
                                   wordBreak: "break-word",
                                 }}
@@ -1944,7 +1944,7 @@ export default function MapGantt({
                         pl: 1,
                         pr: "24px !important",
                       },
-                      "& .MuiSvgIcon-root": { fontSize: 18, right: 4 },
+                      "& .MuiSvgIcon-root": { fontSize: 16, right: 4 },
                     }}
                     value={zonePageSize}
                     onChange={(e: { target: { value: any } }) => {
@@ -2139,7 +2139,7 @@ export default function MapGantt({
               "& .MuiOutlinedInput-root": {
                 borderRadius: 2,
                 backgroundColor: "#fafafa",
-                fontSize: 14,
+                fontSize: 13,
               },
             }}
           />
@@ -2151,7 +2151,7 @@ export default function MapGantt({
               color="textSecondary"
               textAlign="center"
               py={4}
-              fontSize={14}
+              fontSize={13}
             >
               Loading staff...
             </Typography>
@@ -2160,7 +2160,7 @@ export default function MapGantt({
               color="textSecondary"
               textAlign="center"
               py={4}
-              fontSize={14}
+              fontSize={13}
             >
               No staff found.
             </Typography>
@@ -2196,7 +2196,7 @@ export default function MapGantt({
                       variant="body2"
                       fontWeight={600}
                       color="#1a1a1a"
-                      fontSize={14}
+                      fontSize={13}
                     >
                       {teamName}
                     </Typography>
@@ -2321,7 +2321,7 @@ const StaffMemberRow = ({
           variant="body2"
           fontWeight={600}
           noWrap
-          sx={{ fontSize: 14, color: "#1a1a1a" }}
+          sx={{ fontSize: 13, color: "#1a1a1a" }}
         >
           {member.user_name ||
             `${member.first_name ?? ""} ${member.last_name ?? ""}`.trim()}
@@ -2639,7 +2639,7 @@ const UserClusterMarker = ({
               cursor: "pointer",
               color: "white",
               fontWeight: 700,
-              fontSize: 15,
+              fontSize: 14,
               userSelect: "none",
               "&:hover": { transform: "scale(1.08)" },
               transition: "transform 0.15s ease",

@@ -44,7 +44,7 @@ const Payments: React.FC<PayslipListingProps> = ({companyId, active, userId, isS
                         borderRadius: "10px",
                         px: 3,
                         py: 0.5,
-                        fontSize: "14px",
+                        fontSize: "13px",
                         fontWeight: 600,
                         transition: "all 0.3s ease",
                     }}

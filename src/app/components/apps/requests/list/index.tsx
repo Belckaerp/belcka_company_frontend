@@ -635,7 +635,7 @@ export default function UserRequests({
                             <Avatar
                               src={work.user_image}
                               alt={work.user_name}
-                              sx={{ width: 36, height: 36 }}
+                              sx={{ width: 32, height: 32 }}
                             />
                             <Box flex={1}>
                               <Box

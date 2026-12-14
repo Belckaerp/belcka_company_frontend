@@ -1547,7 +1547,7 @@ const TimeClock = ({queryParams}: Props) => {
                                     {...tagProps}
                                     sx={{
                                         borderRadius: '4px',
-                                        fontSize: '0.9rem',
+                                        fontSize: '0.8125rem',
                                         height: 32,
                                         '& .MuiChip-deleteIcon': {
                                             color: 'rgba(255,255,255,0.85)',
@@ -1579,7 +1579,7 @@ const TimeClock = ({queryParams}: Props) => {
                                         <Avatar
                                             src={option.user_thumb_image || option.user_image || undefined}
                                             alt={option.name}
-                                            sx={{width: 32, height: 32, fontSize: '14px'}}
+                                            sx={{width: 32, height: 32, fontSize: '13px'}}
                                         >
                                             {option.name?.[0]?.toUpperCase()}
                                         </Avatar>
@@ -1599,7 +1599,7 @@ const TimeClock = ({queryParams}: Props) => {
                                         {option.user_code ? ` (${option.user_code})` : ''}
                                     </Typography>
                                     {selected && (
-                                        <Typography component="span" sx={{fontSize: 22, lineHeight: 1}}>
+                                        <Typography component="span" sx={{fontSize: 20, lineHeight: 1}}>
                                             ✓
                                         </Typography>
                                     )}
@@ -1621,7 +1621,7 @@ const TimeClock = ({queryParams}: Props) => {
                                 py: 0,
                                 '& .MuiAutocomplete-option': {
                                     minHeight: 54,
-                                    fontSize: '1rem',
+                                    fontSize: '0.875rem',
                                 },
                             },
                         },
@@ -1938,7 +1938,7 @@ const TimeClock = ({queryParams}: Props) => {
                                     <Avatar
                                         src={row?.user_thumb_image || '/images/users/user.png'}
                                         alt={row?.user_name}
-                                        sx={{width: 36, height: 36, cursor: 'pointer'}}
+                                        sx={{width: 32, height: 32, cursor: 'pointer'}}
                                     />
                                 </Badge>
                             </Link>
@@ -1951,7 +1951,7 @@ const TimeClock = ({queryParams}: Props) => {
                                     {row.user_name}
                                 </Typography>
                                 <Tooltip title={row.trade_name ? t(row.trade_name) : '-'} placement="top" arrow>
-                                    <Typography color="textSecondary" variant="subtitle1" width={150} noWrap>
+                                    <Typography color="textSecondary" variant="caption" display="block" lineHeight={1.4} width={150} noWrap>
                                         {row.trade_name ? t(row.trade_name) : '-'}
                                     </Typography>
                                 </Tooltip>
@@ -3686,7 +3686,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                     backgroundColor: '#f8fafc',
                                                 },
                                                 '& .MuiFormControlLabel-label': {
-                                                    fontSize: '14px',
+                                                    fontSize: '13px',
                                                     lineHeight: 1.35,
                                                     whiteSpace: 'nowrap',
                                                     fontWeight: 600,
@@ -3725,7 +3725,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                         backgroundColor: '#f8fafc',
                                                     },
                                                     '& .MuiFormControlLabel-label': {
-                                                        fontSize: '14px',
+                                                        fontSize: '13px',
                                                         lineHeight: 1.35,
                                                         whiteSpace: 'nowrap',
                                                     },
@@ -3817,7 +3817,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                             sx={{
                                                                 transition: 'opacity 0.2s',
                                                                 opacity: isActive ? 1 : 0,
-                                                                fontSize: '0.9rem',
+                                                                fontSize: '0.8125rem',
                                                                 color: isActive ? '#000' : '#888',
                                                             }}
                                                         >
@@ -3875,7 +3875,7 @@ const TimeClock = ({queryParams}: Props) => {
                                         {row.getVisibleCells().map((cell) => (
                                             <TableCell
                                                 key={cell.id}
-                                                sx={{padding: '10px'}}
+                                                sx={{padding: '6px 10px'}}
                                                 align="left"
                                             >
                                                 {flexRender(
@@ -4130,7 +4130,7 @@ const TimeClock = ({queryParams}: Props) => {
                             flexShrink: 0,
                         }}
                     >
-                        <Typography sx={{fontSize: '1rem', fontWeight: 700}}>
+                        <Typography sx={{fontSize: '0.875rem', fontWeight: 700}}>
                             {relatedListView === 'expense'
                                 ? t('Expense')
                                 : relatedListView === 'group' ? t('Group Report') : t('Pricework')}

@@ -188,7 +188,7 @@ const InventoryOverview = ({ companyId }: { companyId: number }) => {
     >
       {/* HEADER */}
       <Box display="flex" justifyContent="space-between">
-        <Typography variant="h1" fontSize={21} pl={2}>
+        <Typography variant="h1" fontSize={20} pl={2}>
           Inventory
         </Typography>
         <Box display={"flex"} gap={2} textAlign={"center"} mr={3}>

@@ -157,7 +157,7 @@ const DrawerHeader = React.memo(
         </Box>
         <Box>
           <Typography
-            sx={{ fontSize: "0.92rem", fontWeight: 700, color: "#111827" }}
+            sx={{ fontSize: "0.8125rem", fontWeight: 700, color: "#111827" }}
           >
             {title}
           </Typography>
@@ -239,7 +239,7 @@ export const UserConflictRow = React.memo(
             sx={{ mb: 0.5 }}
           >
             <Typography
-              sx={{ fontSize: "0.85rem", fontWeight: 700, color: "#111827" }}
+              sx={{ fontSize: "0.8125rem", fontWeight: 700, color: "#111827" }}
             >
               Duplicate Name: {duplicateName}
             </Typography>
@@ -365,7 +365,7 @@ const UserDetailPanel = React.memo(
                         <UserProfileLink userId={user.user_id}>
                           <Typography
                             sx={{
-                              fontSize: "1rem",
+                              fontSize: "0.875rem",
                               fontWeight: 700,
                               color: "#111827",
                               "&:hover": { color: "#173f98" },

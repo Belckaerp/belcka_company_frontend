@@ -384,7 +384,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     {...tagProps}
                                     sx={{
                                         borderRadius: '4px',
-                                        fontSize: '0.9rem',
+                                        fontSize: '0.8125rem',
                                         height: 32,
                                         '& .MuiChip-deleteIcon': {
                                             color: 'rgba(255,255,255,0.85)',
@@ -419,7 +419,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                                 undefined
                                             }
                                             alt={option.name}
-                                            sx={{ width: 32, height: 32, fontSize: '14px' }}
+                                            sx={{ width: 32, height: 32, fontSize: '13px' }}
                                         >
                                             {option.name?.[0]?.toUpperCase()}
                                         </Avatar>
@@ -438,7 +438,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                         {option.name}
                                     </Typography>
                                     {selected ? (
-                                        <Typography component="span" sx={{ fontSize: 22, lineHeight: 1 }}>
+                                        <Typography component="span" sx={{ fontSize: 20, lineHeight: 1 }}>
                                             ✓
                                         </Typography>
                                     ) : null}
@@ -460,7 +460,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                 py: 0,
                                 '& .MuiAutocomplete-option': {
                                     minHeight: 54,
-                                    fontSize: '1rem',
+                                    fontSize: '0.875rem',
                                 },
                             },
                         },
@@ -741,7 +741,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     <Avatar
                                         src={item.user_thumb_image || '/images/users/user.png'}
                                         alt={item.user_name || 'User'}
-                                        sx={{ width: 36, height: 36, flexShrink: 0 }}
+                                        sx={{ width: 32, height: 32, flexShrink: 0 }}
                                     />
                                     <Box sx={{ minWidth: 0 }}>
                                         <Typography fontWeight={800} noWrap>

@@ -385,7 +385,7 @@ const EmptyState: React.FC = () => {
       >
         <IconAlertCircle size={24} color="#94a3b8" />
       </Box>
-      <Typography fontWeight={600} fontSize={14} color="text.secondary">
+      <Typography fontWeight={600} fontSize={13} color="text.secondary">
         {t("No activity found")}
       </Typography>
     </Box>
@@ -563,7 +563,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
                   {...tagProps}
                   sx={{
                     borderRadius: "4px",
-                    fontSize: "0.9rem",
+                    fontSize: "0.8125rem",
                     height: 32,
                     "& .MuiChip-deleteIcon": {
                       color: "rgba(255,255,255,0.85)",
@@ -605,7 +605,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
                         undefined
                       }
                       alt={option.name}
-                      sx={{ width: 32, height: 32, fontSize: "14px" }}
+                      sx={{ width: 32, height: 32, fontSize: "13px" }}
                     >
                       {option.name?.[0]?.toUpperCase()}
                     </Avatar>
@@ -627,7 +627,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
                   {selected && (
                     <Typography
                       component="span"
-                      sx={{ fontSize: 22, lineHeight: 1 }}
+                      sx={{ fontSize: 20, lineHeight: 1 }}
                     >
                       ✓
                     </Typography>
@@ -652,7 +652,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
                 py: 0,
                 "& .MuiAutocomplete-option": {
                   minHeight: 54,
-                  fontSize: "1rem",
+                  fontSize: "0.875rem",
                 },
               },
             },
@@ -756,7 +756,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
             setTempFilters(filters);
             setOpen(true);
           }}
-          sx={{ mt: { xs: 1, sm: 0 }, ml: 1, minWidth: "40px", px: 1 }}
+          sx={{ ml: 1, minWidth: "40px", px: 1 }}
         >
           <IconFilter width={18} />
         </Button>
@@ -902,7 +902,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
                           >
                             <Box minWidth={0} flex={1}>
                               <Typography
-                                fontSize={13}
+                                fontSize={12}
                                 color="text.primary"
                                 lineHeight={1.5}
                               >

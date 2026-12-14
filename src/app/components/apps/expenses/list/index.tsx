@@ -425,6 +425,7 @@ const ExpenseList = ({
                 <Stack direction="row" alignItems="center">
                     <CustomCheckbox
                         className="header-checkbox"
+                        sx={{ ml: "-2px" /* line up with the row checkboxes */ }}
                         checked={
                             isSelectAll ||
                             (data.length > 0 &&
@@ -486,7 +487,7 @@ const ExpenseList = ({
                         <Avatar
                             src={row.user_thumb_image || '/images/users/user.png'}
                             alt={name}
-                            sx={{width: 36, height: 36}}
+                            sx={{width: 32, height: 32}}
                         />
                         <Box>
                             <Typography
@@ -776,7 +777,7 @@ const ExpenseList = ({
                                     p: 0,
                                     cursor: 'pointer',
                                     color: 'primary.main',
-                                    fontSize: 14,
+                                    fontSize: 12,
                                     fontWeight: 500,
                                     fontFamily: 'inherit',
                                     '&:hover': {textDecoration: 'underline'},
@@ -1715,7 +1716,7 @@ const ExpenseList = ({
                 <Avatar
                     src={option.user_thumb_image || '/images/users/user.png'}
                     alt={getUserLabel(option)}
-                    sx={{width: 36, height: 36}}
+                    sx={{width: 32, height: 32}}
                 />
                 <Typography
                     component="span"
@@ -1824,8 +1825,8 @@ const ExpenseList = ({
                                 setFilterOpen(true);
                             }}
                             sx={{
-                                minHeight: 34,
-                                height: 34,
+                                minHeight: 31,
+                                height: 31,
                                 whiteSpace: 'nowrap',
                                 textTransform: 'none',
                                 fontWeight: 600,
@@ -1844,8 +1845,8 @@ const ExpenseList = ({
                                 size="small"
                                 onClick={handleClearAppliedFilters}
                                 sx={{
-                                    minHeight: 34,
-                                    height: 34,
+                                    minHeight: 31,
+                                    height: 31,
                                     whiteSpace: 'nowrap',
                                     textTransform: 'none',
                                     fontWeight: 600,
@@ -1951,7 +1952,7 @@ const ExpenseList = ({
                                     mb: 0.25,
                                     '&:hover': {backgroundColor: '#f8fafc'},
                                     '& .MuiFormControlLabel-label': {
-                                        fontSize: '14px',
+                                        fontSize: '13px',
                                         lineHeight: 1.35,
                                         whiteSpace: 'nowrap',
                                         fontWeight: 600,
@@ -1985,7 +1986,7 @@ const ExpenseList = ({
                                         textTransform: 'none',
                                         '&:hover': {backgroundColor: '#f8fafc'},
                                         '& .MuiFormControlLabel-label': {
-                                            fontSize: '14px',
+                                            fontSize: '13px',
                                             lineHeight: 1.35,
                                             whiteSpace: 'nowrap',
                                         },
@@ -2023,7 +2024,7 @@ const ExpenseList = ({
                                 minHeight: 42,
                                 textTransform: 'none',
                                 fontWeight: 500,
-                                fontSize: 14,
+                                fontSize: 13,
                                 color: 'text.secondary',
                                 px: 1.5,
                                 mr: 0.5,
@@ -2104,7 +2105,7 @@ const ExpenseList = ({
                                                     header.column.id === 'select' ? 'checkbox' : 'normal'
                                                 }
                                                 sx={{
-                                                    paddingTop: '10px',
+                                                    paddingTop: '8px',
                                                     paddingBottom: '10px',
                                                     whiteSpace: 'nowrap',
                                                     bgcolor: 'background.paper',
@@ -2142,7 +2143,7 @@ const ExpenseList = ({
                                                             sx={{
                                                                 transition: 'opacity 0.2s',
                                                                 opacity: isActive ? 1 : 0,
-                                                                fontSize: '0.9rem',
+                                                                fontSize: '0.8125rem',
                                                                 color: isActive ? '#000' : '#888',
                                                             }}
                                                         >

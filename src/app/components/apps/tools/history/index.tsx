@@ -275,8 +275,8 @@ const HireHistory: React.FC<HireHistoryProps> = ({
                                 "/images/products/product.svg"
                               }
                               alt="product"
-                              width={50}
-                              height={50}
+                              width={36}
+                              height={36}
                             />
 
                             <Box flex={1}>

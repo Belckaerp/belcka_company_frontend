@@ -433,6 +433,7 @@ const CategoryList = () => {
         <Stack direction="row" alignItems="center">
           <CustomCheckbox
             className="header-checkbox"
+            sx={{ ml: "4px" /* line up with the row checkboxes */ }}
             checked={
               selectedRowIds.size > 0 && selectedRowIds.size >= data.length
             }
@@ -514,8 +515,8 @@ const CategoryList = () => {
               src={item.thumb_url || image}
               style={{ cursor: "pointer" }}
               alt="Category"
-              width={50}
-              height={50}
+              width={36}
+              height={36}
               onClick={(e) => {
                 e.stopPropagation();
                 setPreviewImage(item.thumb_url || image);
@@ -563,7 +564,7 @@ const CategoryList = () => {
         const isEditing = editingRow === item.id;
 
         return (
-          <Stack direction="row" alignItems="center">
+          <Stack direction="row" alignItems="center" minWidth={140}>
             {isEditing ? (
               <TextField
                 size="small"
@@ -824,7 +825,7 @@ const CategoryList = () => {
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Grid display="flex" gap={1} alignItems={"center"}>
+          <Grid display="flex" gap={1} alignItems={"center"} flexWrap="wrap">
             <TextField
               id="search"
               type="text"
@@ -847,7 +848,7 @@ const CategoryList = () => {
           <Stack
             mb={2}
             justifyContent="end"
-            direction={{ xs: "column", sm: "row" }}
+            direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
           >
             {selectedRowIds.size > 0 && (
               <Button
@@ -1219,8 +1220,8 @@ const CategoryList = () => {
                           key={header.id}
                           align="center"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width: header.column.id === "select" ? 30 : "auto",
 
                             ...(header.column.id === "actions" && {
@@ -1247,7 +1248,7 @@ const CategoryList = () => {
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -1261,7 +1262,7 @@ const CategoryList = () => {
                                 sx={{
                                   transition: "opacity 0.2s",
                                   opacity: isActive ? 1 : 0,
-                                  fontSize: "0.9rem",
+                                  fontSize: "0.8125rem",
                                   color: isActive ? "#000" : "#888",
                                   display: "flex",
                                   alignItems: "center",
@@ -1319,7 +1320,7 @@ const CategoryList = () => {
                             <TableCell
                               key={cell.id}
                               sx={{
-                                padding: "10px",
+                                padding: "6px 10px",
                                 ...(cell.column.id === "actions" && {
                                   position: "sticky",
                                   right: 0,

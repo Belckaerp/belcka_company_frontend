@@ -644,7 +644,7 @@ const InternalItemList: React.FC = () => {
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Grid display="flex" gap={1} alignItems="center">
+          <Grid display="flex" gap={1} alignItems="center" flexWrap="wrap">
             <TextField
               id="search"
               type="text"
@@ -699,9 +699,8 @@ const InternalItemList: React.FC = () => {
                 variant="outlined"
                 onClick={clearFocus}
                 sx={{
-                  mt: { xs: 1, sm: 0 },
-                  minHeight: 34,
-                  height: 34,
+                  minHeight: 31,
+                  height: 31,
                   minWidth: 64,
                   px: 1.5,
                 }}
@@ -720,7 +719,6 @@ const InternalItemList: React.FC = () => {
                   "internal_items.xlsx",
                 )
               }
-              sx={{ mt: { xs: 1, sm: 0 } }}
             >
               <IconFileExport width={18} /> Export
             </Button>
@@ -750,7 +748,7 @@ const InternalItemList: React.FC = () => {
           <Stack
             mb={2}
             justifyContent="end"
-            direction={{ xs: "column", sm: "row" }}
+            direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
           >
             {selectedRowIds.size > 0 && (
               <Button

@@ -577,7 +577,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                         <Avatar
                             src={user.user_image ? user.user_image : ""}
                             alt={user.name}
-                            sx={{ width: 36, height: 36 }}
+                            sx={{ width: 32, height: 32 }}
                         />
                         <Box>
                             <Typography
@@ -802,7 +802,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                             px: 2,
                                             py: 0.9,
                                             whiteSpace: "nowrap",
-                                            fontSize: "0.95rem",
+                                            fontSize: "0.875rem",
                                         }}
                                     >
                                         Leaves Taken ({totalLeaves})
@@ -929,7 +929,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                               backgroundColor: '#f8fafc',
                                           },
                                           '& .MuiFormControlLabel-label': {
-                                              fontSize: '14px',
+                                              fontSize: '13px',
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
                                               fontWeight: 600,
@@ -968,7 +968,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                   backgroundColor: '#f8fafc',
                                               },
                                               '& .MuiFormControlLabel-label': {
-                                                  fontSize: '14px',
+                                                  fontSize: '13px',
                                                   lineHeight: 1.35,
                                                   whiteSpace: 'nowrap',
                                               },
@@ -1027,8 +1027,8 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                     <TableCell
                                                         key={header.id}
                                                         sx={{
-                                                            paddingTop: "10px",
-                                                            paddingBottom: "10px",
+                                                            paddingTop: "8px",
+                                                            paddingBottom: "8px",
                                                             width:
                                                                 header.column.id == "select" ? 30 : "auto",
                                                         
@@ -1053,7 +1053,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                                 "&:hover .hoverIcon": { opacity: 1 },
                                                             }}
                                                         >
-                                                            <Typography variant="subtitle2">
+                                                            <Typography variant="subtitle2" component="div">
                                                                 {flexRender(
                                                                     header.column.columnDef.header,
                                                                     header.getContext()
@@ -1067,7 +1067,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                                     sx={{
                                                                         transition: "opacity 0.2s",
                                                                         opacity: isActive ? 1 : 0,
-                                                                        fontSize: "0.9rem",
+                                                                        fontSize: "0.8125rem",
                                                                         color: isActive ? "#000" : "#888",
                                                                         display: "flex",
                                                                         alignItems: "center",
@@ -1408,7 +1408,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                             >
                                                 <Typography
                                                     sx={{
-                                                        fontSize: 16,
+                                                        fontSize: 14,
                                                         fontWeight: selected ? 700 : 500,
                                                         color:
                                                             day.getDay() === 0 || day.getDay() === 6
@@ -1639,7 +1639,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                                 <Typography
                                                                     variant="body2"
                                                                     fontWeight={600}
-                                                                    fontSize={16}
+                                                                    fontSize={14}
                                                                     color="text.primary"
                                                                 >
                                                                     {item.user_name}:
@@ -1665,7 +1665,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                             <Typography
                                                                 variant="body2"
                                                                 color="text.secondary"
-                                                                fontSize={16}
+                                                                fontSize={14}
                                                                 sx={{
                                                                     display: "-webkit-box",
                                                                     WebkitBoxOrient: "vertical",

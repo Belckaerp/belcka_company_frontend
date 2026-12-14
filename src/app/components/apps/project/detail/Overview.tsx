@@ -1035,7 +1035,7 @@ const Overview = ({
                               borderRadius="50%"
                               bgcolor={row.color}
                             />
-                            <Typography fontSize={13}>{row.type}</Typography>
+                            <Typography fontSize={12}>{row.type}</Typography>
                             {FINANCIAL_TYPE_TOOLTIPS[row.type] && (
                               <Tooltip
                                 title={FINANCIAL_TYPE_TOOLTIPS[row.type]}

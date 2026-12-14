@@ -76,7 +76,7 @@ const StyledDayPicker = styled(Box)(({ theme }) => ({
     "--rdp-selected-color": "#fff",
     "--rdp-selected-background": "#50ABFF",
     "--rdp-today-background": "#f0f0f0",
-    fontSize: "14px",
+    fontSize: "13px",
     padding: theme.spacing(1),
     backgroundColor: "#fff",
   },
@@ -509,7 +509,7 @@ const ReceivePurchaseOrder = () => {
                 <Typography
                   variant="subtitle2"
                   sx={{
-                    fontSize: 14,
+                    fontSize: 12,
                     textAlign: "center",
                     color: item.date ? "inherit" : "text.secondary",
                   }}
@@ -1013,8 +1013,8 @@ const ReceivePurchaseOrder = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "item"
                               ? "50% !important"
@@ -1034,7 +1034,7 @@ const ReceivePurchaseOrder = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2" fontWeight={500}>
+                          <Typography variant="subtitle2" fontWeight={500} component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1048,7 +1048,7 @@ const ReceivePurchaseOrder = () => {
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                                 display: "flex",
                                 alignItems: "center",
@@ -1096,7 +1096,7 @@ const ReceivePurchaseOrder = () => {
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "6px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),

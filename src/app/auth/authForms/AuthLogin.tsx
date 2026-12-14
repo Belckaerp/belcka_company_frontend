@@ -531,7 +531,7 @@ const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
                   }
                   inputStyle={{
                     width: "100%",
-                    height: "47px",
+                    height: "35px",
                     backgroundColor: "transparent",
                   }}
                   enableSearch

@@ -278,7 +278,7 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
                   sx={{
                     fontWeight: 700,
                     mb: 2,
-                    fontSize: "24px",
+                    fontSize: "22px",
                   }}
                 >
                   {t("New Announcement")}
@@ -349,7 +349,7 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
 
                     {/* Send As */}
                     <Box mt={2}>
-                      <Typography fontSize="14px" fontWeight={500} mb={1}>
+                      <Typography fontSize="13px" fontWeight={500} mb={1}>
                         {t("Send notification as:")}
                       </Typography>
 
@@ -445,7 +445,7 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
                   border: "1px solid #ececec",
                 }}
               >
-                <Typography fontSize="16px" fontWeight={600} mb={1}>
+                <Typography fontSize="14px" fontWeight={600} mb={1}>
                   {t("Write Announcement")}
                 </Typography>
 
@@ -487,8 +487,8 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
                     justifyContent="space-between"
                   >
                     <Stack direction="row" spacing={1.25} alignItems="center">
-                      <ThumbUpAltIcon sx={{ fontSize: 22, color: "#1e4db7" }} />
-                      <Typography fontSize={15}>{t("Allow reactions")}</Typography>
+                      <ThumbUpAltIcon sx={{ fontSize: 20, color: "#1e4db7" }} />
+                      <Typography fontSize={14}>{t("Allow reactions")}</Typography>
                     </Stack>
                     <IOSSwitch
                       checked={allowReactions}
@@ -502,7 +502,7 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
                   >
                     <Stack direction="row" spacing={1.25} alignItems="center">
                       <IconMessage size={22} color="#1e4db7" stroke={1.75} />
-                      <Typography fontSize={15}>{t("Allow comments")}</Typography>
+                      <Typography fontSize={14}>{t("Allow comments")}</Typography>
                     </Stack>
                     <IOSSwitch
                       checked={allowComments}
@@ -515,7 +515,7 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
               {/* File Preview */}
               {uploadedFiles.length > 0 && (
                 <Box mt={2}>
-                  <Typography variant="h6" fontSize="15px" mb={1}>
+                  <Typography variant="h6" fontSize="14px" mb={1}>
                     {t("Files Preview")}
                   </Typography>
                   {fileList}

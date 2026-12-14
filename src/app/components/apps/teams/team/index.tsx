@@ -642,6 +642,7 @@ const TablePagination = () => {
         <Stack direction="row" alignItems="center">
           <CustomCheckbox
             className="header-checkbox"
+            sx={{ ml: "4px" /* line up with the row checkboxes */ }}
             checked={
               selectedRowIds.size > 0 && selectedRowIds.size >= data.length
             }
@@ -742,7 +743,7 @@ const TablePagination = () => {
                   <Avatar
                     src={item?.image ? item.image : "/images/users/user.png"}
                     alt={item?.name}
-                    sx={{ width: 36, height: 36, cursor: "pointer" }}
+                    sx={{ width: 32, height: 32, cursor: "pointer" }}
                   />
                 </Badge>
                 <Box display={"block"}>
@@ -828,7 +829,7 @@ const TablePagination = () => {
               variant="caption"
               color="error"
               display="block"
-              fontSize={14}
+              fontSize={12}
               mt={0.5}
             >
               {lastWorkedLabel ? lastWorkedLabel : "-"}
@@ -916,7 +917,7 @@ const TablePagination = () => {
                   <Typography variant="h5" mb={1}>
                     {teamInfo?.supervisor_name || data[0]?.supervisor_name}
                   </Typography>
-                  <Typography variant="subtitle1" color="textSecondary" mb={1}>
+                  <Typography variant="subtitle1" color="textSecondary" fontSize="0.75rem" lineHeight={1.4} mb={1}>
                     Supervisor
                   </Typography>
                 </Box>
@@ -1056,7 +1057,7 @@ const TablePagination = () => {
                       flexWrap="wrap"
                       columnGap={2}
                       rowGap={0.5}
-                      sx={{ fontSize: 14, color: "text.secondary" }}
+                      sx={{ fontSize: 13, color: "text.secondary" }}
                     >
                       {pendingCapRequest?.requested_by_name && (
                         <Box>
@@ -1161,7 +1162,7 @@ const TablePagination = () => {
               direction={{ xs: "column", sm: "row" }}
               spacing={{ xs: 1, sm: 2, md: 4 }}
             >
-              <Grid display="flex" gap={1} alignItems={"center"}>
+              <Grid display="flex" gap={1} alignItems={"center"} flexWrap="wrap">
                 <TextField
                   id="search"
                   type="text"
@@ -1183,7 +1184,7 @@ const TablePagination = () => {
                 <Button
                   variant="contained"
                   onClick={() => setOpen(true)}
-                  sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+                  sx={{ minWidth: "40px", px: 1 }}
                 >
                   <IconFilter width={18} />
                 </Button>
@@ -1448,7 +1449,7 @@ const TablePagination = () => {
                                   backgroundColor: "#f8fafc",
                                 },
                                 "& .MuiFormControlLabel-label": {
-                                  fontSize: "14px",
+                                  fontSize: "13px",
                                   lineHeight: 1.35,
                                   whiteSpace: "nowrap",
                                   fontWeight: 600,
@@ -1487,7 +1488,7 @@ const TablePagination = () => {
                                     backgroundColor: "#f8fafc",
                                   },
                                   "& .MuiFormControlLabel-label": {
-                                    fontSize: "14px",
+                                    fontSize: "13px",
                                     lineHeight: 1.35,
                                     whiteSpace: "nowrap",
                                   },
@@ -1795,8 +1796,8 @@ const TablePagination = () => {
                               key={header.id}
                               align="center"
                               sx={{
-                                paddingTop: "10px",
-                                paddingBottom: "10px",
+                                paddingTop: "8px",
+                                paddingBottom: "8px",
                                 width:
                                   header.column.id === "actions"
                                     ? 120
@@ -1818,7 +1819,7 @@ const TablePagination = () => {
                                   "&:hover .hoverIcon": { opacity: 1 },
                                 }}
                               >
-                                <Typography variant="subtitle2">
+                                <Typography variant="subtitle2" component="div">
                                   {flexRender(
                                     header.column.columnDef.header,
                                     header.getContext(),
@@ -1832,7 +1833,7 @@ const TablePagination = () => {
                                     sx={{
                                       transition: "opacity 0.2s",
                                       opacity: isActive ? 1 : 0,
-                                      fontSize: "0.9rem",
+                                      fontSize: "0.8125rem",
                                       color: isActive ? "#000" : "#888",
                                       display: "flex",
                                       alignItems: "center",
@@ -1884,7 +1885,7 @@ const TablePagination = () => {
                       table.getRowModel().rows.map((row) => (
                         <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                           {row.getVisibleCells().map((cell) => (
-                            <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                            <TableCell key={cell.id} sx={{ padding: "6px 10px" }}>
                               {flexRender(
                                 cell.column.columnDef.cell,
                                 cell.getContext(),
@@ -2018,7 +2019,7 @@ const TablePagination = () => {
                         </Box>
                         <Box display="initial" width="100%" textAlign="start">
                           <Typography
-                            fontSize="14px"
+                            fontSize="13px"
                             className="multi-ellipsis"
                           >
                             <b>{item.user_name}:</b>{" "}

@@ -128,7 +128,7 @@ export const CollectConflictRow = React.memo(
       </Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography
-          sx={{ fontSize: "0.85rem", fontWeight: 700, color: "#111827" }}
+          sx={{ fontSize: "0.8125rem", fontWeight: 700, color: "#111827" }}
           noWrap
         >
           {item.invoice_number || `Collect #${item.id}`}
@@ -249,7 +249,7 @@ const CollectDetailPanel = ({
       >
         <Box>
           <Typography
-            sx={{ fontSize: "0.92rem", fontWeight: 700, color: "#111827" }}
+            sx={{ fontSize: "0.8125rem", fontWeight: 700, color: "#111827" }}
           >
             {conflict.invoice_number || `Collect #${conflict.id}`}
           </Typography>

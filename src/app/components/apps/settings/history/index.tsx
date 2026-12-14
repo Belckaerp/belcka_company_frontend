@@ -337,7 +337,7 @@ const HistoryList = () => {
             <Avatar
               src={user.user_image ? user.user_image : ""}
               alt={user.user_name}
-              sx={{ width: 36, height: 36 }}
+              sx={{ width: 32, height: 32 }}
             />
             <Box>
               <Typography
@@ -456,7 +456,7 @@ const HistoryList = () => {
         direction={{ xs: "column", sm: "row" }}
         spacing={{ xs: 1, sm: 2, md: 4 }}
       >
-        <Grid display="flex" gap={1} alignItems={"center"}>
+        <Grid display="flex" gap={1} alignItems={"center"} flexWrap="wrap">
           <DateRangePickerBox
             from={startDate}
             to={endDate}
@@ -483,7 +483,7 @@ const HistoryList = () => {
           <Button
             variant="contained"
             onClick={() => setOpen(true)}
-            sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+            sx={{ minWidth: "40px", px: 1 }}
           >
             <IconFilter width={18} />
           </Button>
@@ -583,7 +583,7 @@ const HistoryList = () => {
         <Stack
           mb={2}
           justifyContent="end"
-          direction={{ xs: "column", sm: "row" }}
+          direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
         >
           <IconButton
             onClick={handlePopoverOpen}
@@ -687,7 +687,7 @@ const HistoryList = () => {
                             backgroundColor: "#f8fafc",
                           },
                           "& .MuiFormControlLabel-label": {
-                            fontSize: "14px",
+                            fontSize: "13px",
                             lineHeight: 1.35,
                             whiteSpace: "nowrap",
                             fontWeight: 600,
@@ -726,7 +726,7 @@ const HistoryList = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "13px",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                             },
@@ -778,8 +778,8 @@ const HistoryList = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -801,7 +801,7 @@ const HistoryList = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -815,7 +815,7 @@ const HistoryList = () => {
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                                 display: "flex",
                                 alignItems: "center",
@@ -872,7 +872,7 @@ const HistoryList = () => {
                     onMouseLeave={() => setHoveredRow(null)}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "6px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),

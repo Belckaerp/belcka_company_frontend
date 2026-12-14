@@ -418,6 +418,7 @@ Team Belcka
           <Stack direction="row" alignItems="center">
             <CustomCheckbox
               className="header-checkbox"
+              sx={{ ml: "-2px" /* line up with the row checkboxes */ }}
               checked={
                 selectedRowIds.size > 0 && selectedRowIds.size >= data.length
               }
@@ -1104,8 +1105,8 @@ Team Belcka
                       <TableCell
                         key={header.id}
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           whiteSpace: "nowrap",
                           bgcolor: "background.paper",
                           ...(header.column.id === "actions" && {
@@ -1148,7 +1149,7 @@ Team Belcka
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1162,7 +1163,7 @@ Team Belcka
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                               }}
                             >

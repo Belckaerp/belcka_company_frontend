@@ -386,7 +386,7 @@ const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Grid display="flex" gap={1} alignItems={"center"}>
+          <Grid display="flex" gap={1} alignItems={"center"} flexWrap="wrap">
             <TextField
               id="search"
               type="text"
@@ -409,7 +409,7 @@ const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
           <Stack
             mb={2}
             justifyContent="end"
-            direction={{ xs: "column", sm: "row" }}
+            direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
           >
             {selectedRowIds.size > 0 && (
               <Button
@@ -562,8 +562,8 @@ const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
                           key={header.id}
                           align="center"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width:
                               header.column.id === "actions"
                                 ? 120
@@ -595,7 +595,7 @@ const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -609,7 +609,7 @@ const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
                                 sx={{
                                   transition: "opacity 0.2s",
                                   opacity: isActive ? 1 : 0,
-                                  fontSize: "0.9rem",
+                                  fontSize: "0.8125rem",
                                   color: isActive ? "#000" : "#888",
                                   display: "flex",
                                   alignItems: "center",
@@ -663,7 +663,7 @@ const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
                         <TableCell
                           key={cell.id}
                           sx={{
-                            padding: "10px",
+                            padding: "6px 10px",
                             ...(cell.column.id === "actions" && {
                               position: "sticky",
                               right: 0,

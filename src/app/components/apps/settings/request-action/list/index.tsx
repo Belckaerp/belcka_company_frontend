@@ -1036,7 +1036,7 @@ const RequestActionList = () => {
                     maxWidth="sm"
                     fullWidth
                 >
-                    <DialogTitle sx={{ fontWeight: 600, fontSize: '1.2rem', pb: 1 }}>
+                    <DialogTitle sx={{ fontWeight: 600, fontSize: '1.125rem', pb: 1 }}>
                         {editingRow?.request_name}
                         {REQUEST_TYPES.find((type) => type.slug === editingRow?.slug)?.description && (
                             <Typography variant="body2" color="text.secondary" component="span" sx={{ display: 'block', mt: 0.5, fontWeight: 400 }}>
@@ -1142,7 +1142,7 @@ const RequestActionList = () => {
                                                         <Avatar
                                                             src={user.user_image ?? ''}
                                                             alt={user.name}
-                                                            sx={{ width: 36, height: 36, flexShrink: 0 }}
+                                                            sx={{ width: 32, height: 32, flexShrink: 0 }}
                                                         />
                                                         <Box sx={{ flex: 1, minWidth: 0 }}>
                                                             <Typography

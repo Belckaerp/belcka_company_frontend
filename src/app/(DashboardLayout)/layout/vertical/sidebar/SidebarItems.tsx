@@ -149,7 +149,7 @@ const SidebarItems = () => {
   return (
     <Box
       sx={{
-        px: 3,
+        px: 2.5,
         display: "flex",
         flexDirection: "column",
         height: "calc(100dvh - 77px)",

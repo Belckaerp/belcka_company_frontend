@@ -235,8 +235,8 @@ const ArchiveProduct: React.FC<ArchiveProductProps> = ({
                 <Image
                   src={product.image_url || "/images/products/product.svg"}
                   alt={"product"}
-                  width={50}
-                  height={50}
+                  width={36}
+                  height={36}
                   style={{ objectFit: "contain" }}
                 />
               </Box>

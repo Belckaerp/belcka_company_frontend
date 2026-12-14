@@ -438,7 +438,7 @@ const UnitList: React.FC = () => {
           <Stack
             mb={2}
             justifyContent="end"
-            direction={{ xs: "column", sm: "row" }}
+            direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
           >
             {selectedRowIds.size > 0 && (
               <Button
@@ -557,7 +557,7 @@ const UnitList: React.FC = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "13px",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                               fontWeight: 600,
@@ -596,7 +596,7 @@ const UnitList: React.FC = () => {
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "13px",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                               },
@@ -755,8 +755,8 @@ const UnitList: React.FC = () => {
                           key={header.id}
                           align="center"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width:
                               header.column.id === "actions"
                                 ? 120
@@ -788,7 +788,7 @@ const UnitList: React.FC = () => {
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -802,7 +802,7 @@ const UnitList: React.FC = () => {
                                 sx={{
                                   transition: "opacity 0.2s",
                                   opacity: isActive ? 1 : 0,
-                                  fontSize: "0.9rem",
+                                  fontSize: "0.8125rem",
                                   color: isActive ? "#000" : "#888",
                                   display: "flex",
                                   alignItems: "center",
@@ -856,7 +856,7 @@ const UnitList: React.FC = () => {
                         <TableCell
                           key={cell.id}
                           sx={{
-                            padding: "10px",
+                            padding: "6px 10px",
                             ...(cell.column.id === "actions" && {
                               position: "sticky",
                               right: 0,

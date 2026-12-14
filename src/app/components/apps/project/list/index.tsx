@@ -505,7 +505,7 @@ function SectionHeaderRow({
               <IconChevronDown size={18} />
             )}
           </IconButton>
-          <Typography fontWeight={700} fontSize={14}>
+          <Typography fontWeight={700} fontSize={13}>
             {section.name}
           </Typography>
           <Chip
@@ -990,6 +990,7 @@ const ProjectDashboard = () => {
           <Stack direction="row" alignItems="center">
             <CustomCheckbox
               className="header-checkbox"
+              sx={{ ml: "-2px" /* line up with the row checkboxes */ }}
               checked={data.length > 0 && selectedRowIds.size === data.length}
               indeterminate={
                 selectedRowIds.size > 0 && selectedRowIds.size < data.length
@@ -1492,7 +1493,7 @@ const ProjectDashboard = () => {
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Box display="flex" alignItems="center">
+          <Box display="flex" alignItems="center" flexWrap="wrap" rowGap={1}>
             <TextField
               size="small"
               placeholder="Search..."
@@ -1528,8 +1529,8 @@ const ProjectDashboard = () => {
                 aria-label="Clear filters"
                 sx={{
                   ml: 1,
-                  minHeight: 34,
-                  height: 34,
+                  minHeight: 31,
+                  height: 31,
                   minWidth: 64,
                   px: 1.5,
                 }}
@@ -1545,8 +1546,8 @@ const ProjectDashboard = () => {
                 onClick={() => setModuleDrawer(item.key)}
                 sx={{
                   ml: 1,
-                  minHeight: 34,
-                  height: 34,
+                  minHeight: 31,
+                  height: 31,
                   textTransform: "none",
                   whiteSpace: "nowrap",
                 }}
@@ -1573,8 +1574,9 @@ const ProjectDashboard = () => {
               variant="contained"
               onClick={openExportPreview}
               sx={{ ml: 1 }}
+              startIcon={<IconFileExport width={18} />}
             >
-              <IconFileExport width={18} /> Export
+              Export
             </Button>
 
             {Number(user?.user_role_id) === 1 && (
@@ -1676,7 +1678,7 @@ const ProjectDashboard = () => {
                             py: 0.375,
                             borderBottom: "1px solid #eef2f7",
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "13px",
                               fontWeight: 600,
                             },
                           }}
@@ -1708,7 +1710,7 @@ const ProjectDashboard = () => {
                               px: 0.75,
                               py: 0.375,
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "13px",
                               },
                             }}
                           />
@@ -1761,7 +1763,7 @@ const ProjectDashboard = () => {
               >
                 <IconArrowLeft />
               </IconButton>
-              <Typography fontWeight={700} fontSize={16} noWrap>
+              <Typography fontWeight={700} fontSize={14} noWrap>
                 {activeModule?.label || ""}
               </Typography>
             </Box>
@@ -2126,8 +2128,8 @@ const ProjectDashboard = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width: header.column.id === "select" ? 30 : "auto",
                         }}
                       >
@@ -2158,7 +2160,7 @@ const ProjectDashboard = () => {
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                                 display: "flex",
                                 alignItems: "center",
@@ -2282,7 +2284,7 @@ const ProjectDashboard = () => {
                                   <TableCell
                                     key={cell.id}
                                     sx={{
-                                      padding: "10px",
+                                      padding: "6px 10px",
                                     }}
                                   >
                                     {flexRender(
@@ -2312,7 +2314,7 @@ const ProjectDashboard = () => {
                         <TableCell
                           key={cell.id}
                           sx={{
-                            padding: "10px",
+                            padding: "6px 10px",
                           }}
                         >
                           {flexRender(

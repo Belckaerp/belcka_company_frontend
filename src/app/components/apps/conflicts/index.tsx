@@ -92,7 +92,7 @@ import { User } from 'next-auth';
                 }}>
                     {icon}
                 </Box>
-                <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: '#111827', flex: 1 }}>{title}</Typography>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.8125rem', color: '#111827', flex: 1 }}>{title}</Typography>
                 <Box sx={{
                     minWidth: 24, height: 22, borderRadius: '11px', bgcolor: accent,
                     color: '#fff', fontSize: '0.7rem', fontWeight: 800,
@@ -252,7 +252,7 @@ import { User } from 'next-auth';
                     {isFetching ? (
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5, py: 8 }}>
                             <CircularProgress size={22} thickness={4} sx={{ color: '#6366F1' }} />
-                            <Typography sx={{ fontSize: '0.85rem', color: '#9CA3AF' }}>Loading conflicts…</Typography>
+                            <Typography sx={{ fontSize: '0.8125rem', color: '#9CA3AF' }}>Loading conflicts…</Typography>
                         </Box>
                     ) : !data ? null : (
                         <>
@@ -369,7 +369,7 @@ import { User } from 'next-auth';
                                     }}>
                                         <IconShieldExclamation size={24} color="#10B981" />
                                     </Box>
-                                    <Typography sx={{ fontSize: '0.9rem', fontWeight: 700, color: '#374151' }}>
+                                    <Typography sx={{ fontSize: '0.8125rem', fontWeight: 700, color: '#374151' }}>
                                         No conflicts found
                                     </Typography>
                                     <Typography sx={{ fontSize: '0.8rem', color: '#9CA3AF' }}>

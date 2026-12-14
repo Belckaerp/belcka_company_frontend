@@ -231,7 +231,7 @@ const ShiftLists: React.FC<ShiftListsProps> = ({ onClose }) => {
                                 py: 0.5,
                                 fontWeight: 500,
                                 boxShadow: "none",
-                                height: "47px",
+                                height: "35px",
                                 whiteSpace: "nowrap",
                             }}
                         >

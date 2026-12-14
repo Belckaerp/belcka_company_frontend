@@ -111,7 +111,7 @@ export default function ManagePriceDrawer({ open, onClose, product }: any) {
         alignItems="center"
         mb={1.5}
       >
-        <Typography fontWeight={700} fontSize={16}>
+        <Typography fontWeight={700} fontSize={14}>
           {type.charAt(0).toUpperCase() + type.slice(1)}
         </Typography>
 

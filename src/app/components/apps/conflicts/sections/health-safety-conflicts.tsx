@@ -95,7 +95,7 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge, userI
             <Box>
                 <UserProfileLink userId={userId}>
                     <Typography sx={{
-                        fontSize: '0.92rem',
+                        fontSize: '0.8125rem',
                         fontWeight: 700,
                         color: '#111827',
                         '&:hover': userId ? { color: '#173f98' } : undefined,

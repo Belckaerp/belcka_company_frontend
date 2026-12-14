@@ -993,7 +993,7 @@ const TablePagination = () => {
                                             overflow: 'hidden',
                                             textOverflow: 'ellipsis',
                                             wordBreak: 'break-word',
-                                        }} color="textSecondary" variant="subtitle1" width={190}>
+                                        }} color="textSecondary" variant="caption" display="block" lineHeight={1.4} width={190}>
                                             {user.trade_name ? t(user.trade_name) : '-'}
                                         </Typography>
                                     </Tooltip>
@@ -1493,7 +1493,7 @@ const TablePagination = () => {
                                 variant="caption"
                                 color="error"
                                 display="block"
-                                fontSize={14}
+                                fontSize={12}
                                 mt={0.5}
                             >
                                 {dayjs(lastWorkedDate).format('DD/MM/YYYY')}
@@ -1756,7 +1756,7 @@ const TablePagination = () => {
                                     {...tagProps}
                                     sx={{
                                         borderRadius: '4px',
-                                        fontSize: '0.9rem',
+                                        fontSize: '0.8125rem',
                                         height: 32,
                                         '& .MuiChip-deleteIcon': {
                                             color: 'rgba(255,255,255,0.85)',
@@ -1798,7 +1798,7 @@ const TablePagination = () => {
                                                 undefined
                                             }
                                             alt={option.name}
-                                            sx={{width: 32, height: 32, fontSize: '14px'}}
+                                            sx={{width: 32, height: 32, fontSize: '13px'}}
                                         >
                                             {option.name?.[0]?.toUpperCase()}
                                         </Avatar>
@@ -1818,7 +1818,7 @@ const TablePagination = () => {
                                         {option.user_code ? ` (${option.user_code})` : ''}
                                     </Typography>
                                     {selected && (
-                                        <Typography component="span" sx={{fontSize: 22, lineHeight: 1}}>
+                                        <Typography component="span" sx={{fontSize: 20, lineHeight: 1}}>
                                             ✓
                                         </Typography>
                                     )}
@@ -1840,7 +1840,7 @@ const TablePagination = () => {
                                 py: 0,
                                 '& .MuiAutocomplete-option': {
                                     minHeight: 54,
-                                    fontSize: '1rem',
+                                    fontSize: '0.875rem',
                                 },
                             },
                         },
@@ -1963,7 +1963,7 @@ const TablePagination = () => {
                                 setTempFilters(filters);
                                 setOpen(true);
                             }}
-                            sx={{mt: {xs: 1, sm: 0}, ml: 1, minWidth: '40px', px: 1}}
+                            sx={{ml: 1, minWidth: '40px', px: 1}}
                         >
                             <IconFilter width={18}/>
                         </Button>
@@ -1973,10 +1973,9 @@ const TablePagination = () => {
                                 variant="outlined"
                                 onClick={handleClearAppliedFilters}
                                 sx={{
-                                    mt: {xs: 1, sm: 0},
                                     ml: 1,
-                                    minHeight: 34,
-                                    height: 34,
+                                    minHeight: 31,
+                                    height: 31,
                                     minWidth: 64,
                                     px: 1.5,
                                 }}
@@ -2733,8 +2732,8 @@ const TablePagination = () => {
                                                 key={header.id}
                                                 align="center"
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     width:
                                                         header.column.id === 'actions'
                                                             ? 120
@@ -2768,7 +2767,7 @@ const TablePagination = () => {
                                                             sx={{
                                                                 transition: 'opacity 0.2s',
                                                                 opacity: isActive ? 1 : 0,
-                                                                fontSize: '0.9rem',
+                                                                fontSize: '0.8125rem',
                                                                 color: isActive ? '#000' : '#888',
                                                                 display: 'flex',
                                                                 alignItems: 'center',
@@ -2827,7 +2826,7 @@ const TablePagination = () => {
                                         onMouseLeave={() => setHoveredRow(null)}
                                     >
                                         {row.getVisibleCells().map((cell) => (
-                                            <TableCell key={cell.id} sx={{padding: '10px'}}>
+                                            <TableCell key={cell.id} sx={{padding: '6px 10px'}}>
                                                 {flexRender(
                                                     cell.column.columnDef.cell,
                                                     cell.getContext(),
@@ -2961,7 +2960,7 @@ const TablePagination = () => {
                                             }}
                                             inputStyle={{
                                                 width: '100%',
-                                                height: '47px',
+                                                height: '35px',
                                                 backgroundColor: 'transparent',
                                                 borderColor: '#c0d1dc9c',
                                             }}

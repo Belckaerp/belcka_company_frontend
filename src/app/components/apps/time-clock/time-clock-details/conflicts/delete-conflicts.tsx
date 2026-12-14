@@ -220,7 +220,7 @@ const DeleteOnlyCase: React.FC<DeleteOnlyCaseProps> = ({conflict, index, onClose
                     <Typography
                         variant="body2"
                         sx={{
-                            fontSize: '0.875rem',
+                            fontSize: '0.8125rem',
                             mb: 1,
                             px: 1,
                             color: '#333',
@@ -295,7 +295,7 @@ const DeleteOnlyCase: React.FC<DeleteOnlyCaseProps> = ({conflict, index, onClose
                 >
                     <Typography
                         variant="subtitle1"
-                        sx={{ mb: 1.5, fontSize: '0.95rem', fontWeight: 700 }}
+                        sx={{ mb: 1.5, fontSize: '0.875rem', fontWeight: 700 }}
                     >
                         {conflict.formatted_date} • Delete Preview
                     </Typography>
@@ -331,7 +331,7 @@ const DeleteOnlyCase: React.FC<DeleteOnlyCaseProps> = ({conflict, index, onClose
                                 backgroundColor: '#ffebee',
                                 color: '#000',
                                 fontWeight: 500,
-                                fontSize: '0.9rem',
+                                fontSize: '0.8125rem',
                                 border: '1px solid #ffcdd2'
                             }}
                         >
@@ -348,7 +348,7 @@ const DeleteOnlyCase: React.FC<DeleteOnlyCaseProps> = ({conflict, index, onClose
                             onClick={handleCancelDelete}
                             sx={{
                                 textTransform: 'none',
-                                fontSize: '0.85rem',
+                                fontSize: '0.8125rem',
                                 color: '#666'
                             }}
                         >

@@ -150,7 +150,7 @@ const Section: React.FC<{
       </Box>
       <Box>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Typography fontSize={15} fontWeight={700} lineHeight={1.4}>
+          <Typography fontSize={14} fontWeight={700} lineHeight={1.4}>
             {title}
           </Typography>
           {optional && <Chip size="small" label="Optional" sx={{ height: 20, fontSize: 11 }} />}
@@ -841,7 +841,7 @@ const SurveyForm: React.FC<{
             <IconClipboardCheck size={24} />
           </Box>
           <Box flex={1} minWidth={0}>
-            <Typography fontSize={19} fontWeight={700} noWrap>
+            <Typography fontSize={18} fontWeight={700} noWrap>
               {isEdit ? `Edit Survey · ${form.reference}` : "Create Survey"}
             </Typography>
             <Typography variant="body2" color="textSecondary" noWrap>

@@ -1204,7 +1204,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                 </IconButton>
                               </TableCell>
                               <TableCell
-                                sx={{ cursor: "pointer" }}
+                                sx={{ cursor: "pointer", minWidth: 160 }}
                                 onClick={() => toggleExpanded(address)}
                               >
                                 <Stack
@@ -1220,7 +1220,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                 </Stack>
                               </TableCell>
                               <TableCell
-                                sx={{ cursor: "pointer" }}
+                                sx={{ cursor: "pointer", minWidth: 200 }}
                                 onClick={() => toggleExpanded(address)}
                               >
                                 <Typography
@@ -1410,7 +1410,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                                 ) : null}
                                                 <Box minWidth={0} flex={1}>
                                                   <Typography
-                                                    fontSize={13}
+                                                    fontSize={12}
                                                     fontWeight={600}
                                                     noWrap
                                                     lineHeight={1.35}
@@ -2256,7 +2256,7 @@ function MapWorkspace({
                           <div
                             style={{
                               fontWeight: 700,
-                              fontSize: 14,
+                              fontSize: 13,
                               lineHeight: 1.3,
                               color: "#111827",
                             }}

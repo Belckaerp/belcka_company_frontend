@@ -35,18 +35,17 @@ export default function NavItem({
   const { t } = useTranslation();
   const isSelected = isNavItemActive(item, pathDirect);
 
+  const nested = (level ?? 1) > 1;
   const itemIcon = Icon ? (
-    (level ?? 1) > 1 ? (
-      <Icon stroke={1.5} size="1rem" />
-    ) : (
-      <Icon stroke={2.5} size="1.3rem" />
-    )
+    <Icon stroke={nested ? 1.5 : 1.8} size={nested ? 16 : 18} />
   ) : null;
+  const label = t(`${item?.title}`);
 
   const ListItemStyled = styled(ListItemButton)(() => ({
     whiteSpace: "nowrap",
     marginBottom: "2px",
-    padding: "6px 9px",
+    minHeight: 38,
+    padding: "6px 10px",
     borderRadius: `${isBorderRadius}px`,
     backgroundColor: (level ?? 1) > 1 ? "transparent !important" : "inherit",
     color:
@@ -57,7 +56,7 @@ export default function NavItem({
       ? "6px"
       : (level ?? 2) > 2
         ? `${(level ?? 0) * 15}px`
-        : "8px",
+        : "10px",
     "&:hover": {
       backgroundColor: theme.palette.primary.light,
       color: theme.palette.primary.main,
@@ -82,8 +81,8 @@ export default function NavItem({
         >
           <ListItemIcon
             sx={{
-              minWidth: "36px",
-              p: "3px 0",
+              minWidth: "32px",
+              p: "2px 0",
               color:
                 (level ?? 1) > 1 && isSelected
                   ? `${theme.palette.primary.main}!important`
@@ -92,17 +91,28 @@ export default function NavItem({
           >
             {itemIcon}
           </ListItemIcon>
-          <ListItemText>
-            {hideMenu ? "" : <>{t(`${item?.title}`)}</>}
-            <br />
-            {item?.subtitle ? (
-              <Typography variant="caption">
-                {hideMenu ? "" : item?.subtitle}
-              </Typography>
-            ) : (
-              ""
-            )}
-          </ListItemText>
+          <ListItemText
+            title={hideMenu ? undefined : label}
+            sx={{ my: 0, minWidth: 0 }}
+            slotProps={{
+              primary: {
+                noWrap: true,
+                sx: {
+                  fontSize: nested ? "0.75rem" : "0.8125rem",
+                  fontWeight: isSelected ? 600 : 500,
+                  lineHeight: 1.5,
+                },
+              },
+            }}
+            primary={hideMenu ? "" : label}
+            secondary={
+              item?.subtitle && !hideMenu ? (
+                <Typography variant="caption" component="span">
+                  {item.subtitle}
+                </Typography>
+              ) : undefined
+            }
+          />
           {!item?.chip || hideMenu ? null : (
             <Chip
               color={

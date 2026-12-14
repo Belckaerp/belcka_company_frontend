@@ -302,7 +302,7 @@ const LeaveWorklogCase: React.FC<LeaveWorklogCaseProps> = ({conflict, onClose}) 
                 anchorOrigin={{horizontal: 'left', vertical: 'bottom'}}
             >
                 <Box sx={{p: 1.5, display: 'flex', flexDirection: 'column', gap: 1}}>
-                    <Typography sx={{fontSize: '0.875rem', color: '#333', fontWeight: 500}}>
+                    <Typography sx={{fontSize: '0.8125rem', color: '#333', fontWeight: 500}}>
                         {menuType === 'split' ? 'Split the worklog around the leave:' : 'Cut the leave hours from the worklog:'}
                     </Typography>
                     {(menuType === 'split' ? splitCandidates : cutCandidates).map((c) => (
@@ -344,7 +344,7 @@ const LeaveWorklogCase: React.FC<LeaveWorklogCaseProps> = ({conflict, onClose}) 
                 anchorOrigin={{horizontal: 'left', vertical: 'bottom'}}
             >
                 <Box sx={{p: 1}}>
-                    <Typography sx={{fontSize: '0.875rem', mb: 1, px: 1, color: '#333', fontWeight: 500}}>
+                    <Typography sx={{fontSize: '0.8125rem', mb: 1, px: 1, color: '#333', fontWeight: 500}}>
                         Select which shift to delete:
                     </Typography>
                     {conflict.items.map((item, i) => (
@@ -388,7 +388,7 @@ const LeaveWorklogCase: React.FC<LeaveWorklogCaseProps> = ({conflict, onClose}) 
             {/* Split / Cut preview */}
             {selectedCandidate && previewRows && (
                 <Card sx={{mt: 2, borderRadius: 2, boxShadow: '0 2px 8px rgba(0,0,0,0.12)', p: 2, border: '1px solid #e0e0e0'}}>
-                    <Typography sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 700}}>
+                    <Typography sx={{mb: 1.5, fontSize: '0.875rem', fontWeight: 700}}>
                         {conflict.formatted_date} • {selectedCandidate.type === 'split' ? 'Split' : 'Cut'} Preview
                     </Typography>
                     <Box sx={{
@@ -400,7 +400,7 @@ const LeaveWorklogCase: React.FC<LeaveWorklogCaseProps> = ({conflict, onClose}) 
                     {previewRows.map((r, idx) => (
                         <Box key={idx} sx={{
                             display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr', alignItems: 'center',
-                            px: 1, py: 0.75, borderRadius: '6px', mb: 1, fontWeight: 500, fontSize: '0.9rem',
+                            px: 1, py: 0.75, borderRadius: '6px', mb: 1, fontWeight: 500, fontSize: '0.8125rem',
                             textTransform: 'capitalize',
                             backgroundColor: r.is_leave ? '#FEE2E2' : '#D8E3F2',
                             border: `1px solid ${r.is_leave ? '#FECACA' : '#e0e0e0'}`,
@@ -412,7 +412,7 @@ const LeaveWorklogCase: React.FC<LeaveWorklogCaseProps> = ({conflict, onClose}) 
                         </Box>
                     ))}
                     <Box sx={{display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 1}}>
-                        <Button size="small" onClick={resetPreviews} sx={{textTransform: 'none', fontSize: '0.85rem', color: '#666'}}>
+                        <Button size="small" onClick={resetPreviews} sx={{textTransform: 'none', fontSize: '0.8125rem', color: '#666'}}>
                             Cancel
                         </Button>
                         <Button
@@ -420,7 +420,7 @@ const LeaveWorklogCase: React.FC<LeaveWorklogCaseProps> = ({conflict, onClose}) 
                             variant="contained"
                             onClick={handleConfirmCandidate}
                             disabled={isLoading}
-                            sx={{textTransform: 'none', fontSize: '0.85rem', px: 2.5}}
+                            sx={{textTransform: 'none', fontSize: '0.8125rem', px: 2.5}}
                         >
                             {isLoading ? 'Processing…' : selectedCandidate.type === 'split' ? 'Confirm split' : 'Confirm cut'}
                         </Button>
@@ -431,7 +431,7 @@ const LeaveWorklogCase: React.FC<LeaveWorklogCaseProps> = ({conflict, onClose}) 
             {/* Delete preview */}
             {deleteItem && (
                 <Card sx={{mt: 2, borderRadius: 2, boxShadow: '0 2px 8px rgba(0,0,0,0.12)', p: 2, border: '1px solid #e0e0e0'}}>
-                    <Typography sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 700}}>
+                    <Typography sx={{mb: 1.5, fontSize: '0.875rem', fontWeight: 700}}>
                         {conflict.formatted_date} • Delete Preview
                     </Typography>
                     <Box sx={{
@@ -442,7 +442,7 @@ const LeaveWorklogCase: React.FC<LeaveWorklogCaseProps> = ({conflict, onClose}) 
                     </Box>
                     <Box sx={{
                         display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr', alignItems: 'center',
-                        px: 1, py: 0.75, borderRadius: '6px', mb: 1, fontWeight: 500, fontSize: '0.9rem',
+                        px: 1, py: 0.75, borderRadius: '6px', mb: 1, fontWeight: 500, fontSize: '0.8125rem',
                         backgroundColor: '#ffebee', border: '1px solid #ffcdd2',
                     }}>
                         <Box>{getItemLabel(deleteItem)}</Box>
@@ -454,7 +454,7 @@ const LeaveWorklogCase: React.FC<LeaveWorklogCaseProps> = ({conflict, onClose}) 
                         })()}</Box>
                     </Box>
                     <Box sx={{display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 1}}>
-                        <Button size="small" onClick={resetPreviews} sx={{textTransform: 'none', fontSize: '0.85rem', color: '#666'}}>
+                        <Button size="small" onClick={resetPreviews} sx={{textTransform: 'none', fontSize: '0.8125rem', color: '#666'}}>
                             Cancel
                         </Button>
                         <Button

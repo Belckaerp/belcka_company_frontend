@@ -95,7 +95,7 @@ const EditableAdjustmentCell: React.FC<EditableAdjustmentCellProps> = ({
                         minWidth: '5px',
                         '& .MuiInputBase-root': {
                             height: '32px',
-                            fontSize: '0.875rem',
+                            fontSize: '0.8125rem',
                             borderRadius: '4px',
                         },
                         '& .MuiInputBase-input': {
@@ -122,7 +122,7 @@ const EditableAdjustmentCell: React.FC<EditableAdjustmentCellProps> = ({
             onClick={openEditor}
             sx={{
                 py: 0.5,
-                fontSize: '0.875rem',
+                fontSize: '0.8125rem',
                 cursor: isLocked ? 'not-allowed' : 'text',
                 minHeight: '32px',
                 display: 'flex',

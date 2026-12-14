@@ -1046,6 +1046,7 @@ const ProductList = () => {
         <Stack direction="row" alignItems="center">
           <CustomCheckbox
             className="header-checkbox"
+            sx={{ ml: "-2px" /* line up with the row checkboxes */ }}
             checked={
               selectedRowIds.size === filteredData.length &&
               filteredData.length > 0
@@ -1166,8 +1167,8 @@ const ProductList = () => {
             <Image
               src={item.image_url || placeholder}
               alt="Product"
-              width={50}
-              height={50}
+              width={36}
+              height={36}
               style={{ cursor: "pointer" }}
               onClick={(e) => {
                 e.stopPropagation();
@@ -1477,8 +1478,8 @@ const ProductList = () => {
             <Image
               src={item.qr_code_url || placeholder}
               alt={"QR code"}
-              width={50}
-              height={50}
+              width={36}
+              height={36}
             />
           </Stack>
         );
@@ -2415,7 +2416,7 @@ const ProductList = () => {
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Grid display="flex" gap={1} alignItems={"center"}>
+          <Grid display="flex" gap={1} alignItems={"center"} flexWrap="wrap">
             <TextField
               id="search"
               type="text"
@@ -2443,7 +2444,7 @@ const ProductList = () => {
                 setTempFilters(normalizeProductFilters(filters));
                 setOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ minWidth: "40px", px: 1 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -2453,9 +2454,8 @@ const ProductList = () => {
                 variant="outlined"
                 onClick={handleClearAppliedFilters}
                 sx={{
-                  mt: { xs: 1, sm: 0 },
-                  minHeight: 34,
-                  height: 34,
+                  minHeight: 31,
+                  height: 31,
                   minWidth: 64,
                   px: 1.5,
                 }}
@@ -2467,9 +2467,9 @@ const ProductList = () => {
             <Button
               variant="contained"
               onClick={exportProducts}
-              sx={{ mt: { xs: 1, sm: 0 } }}
+              startIcon={<IconFileExport width={18} />}
             >
-              <IconFileExport width={18} /> Export
+              Export
             </Button>
             {canView && (
               <Button
@@ -2504,7 +2504,7 @@ const ProductList = () => {
           <Stack
             mb={2}
             justifyContent="end"
-            direction={{ xs: "column", sm: "row" }}
+            direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
           >
             <Button
               color="primary"
@@ -2894,8 +2894,8 @@ const ProductList = () => {
                           <TableCell
                             key={header.id}
                             sx={{
-                              paddingTop: "10px",
-                              paddingBottom: "10px",
+                              paddingTop: "8px",
+                              paddingBottom: "8px",
                               width:
                                 header.column.id === "actions" ||
                                 header.column.id === "price" ||
@@ -2933,7 +2933,7 @@ const ProductList = () => {
                                 "&:hover .hoverIcon": { opacity: 1 },
                               }}
                             >
-                              <Typography variant="subtitle2">
+                              <Typography variant="subtitle2" component="div">
                                 {flexRender(
                                   header.column.columnDef.header,
                                   header.getContext(),
@@ -2947,7 +2947,7 @@ const ProductList = () => {
                                   sx={{
                                     transition: "opacity 0.2s",
                                     opacity: isActive ? 1 : 0,
-                                    fontSize: "0.9rem",
+                                    fontSize: "0.8125rem",
                                     color: isActive ? "#000" : "#888",
                                     display: "flex",
                                     alignItems: "center",

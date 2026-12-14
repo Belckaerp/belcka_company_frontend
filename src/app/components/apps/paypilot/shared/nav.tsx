@@ -31,10 +31,10 @@ const PaypilotNav = () => {
             allowScrollButtonsMobile
             sx={{
                 px: 2,
-                minHeight: {xs: 56, md: 64},
+                minHeight: 56,
                 '& .MuiTabs-indicator': {height: 3, bgcolor: 'primary.main'},
                 '& .MuiTab-root': {
-                    minHeight: {xs: 56, md: 64},
+                    minHeight: 56,
                     minWidth: {xs: 72, sm: 96},
                     textTransform: 'none',
                     fontSize: {xs: 12, sm: 13},
@@ -52,7 +52,7 @@ const PaypilotNav = () => {
         >
             {items.map((item) => {
                 const Icon = item.icon;
-                return <Tab key={item.href} value={item.href} icon={<Icon size={20} />} iconPosition="top" label={item.label} disableRipple />;
+                return <Tab key={item.href} value={item.href} icon={<Icon size={18} />} iconPosition="top" label={item.label} disableRipple />;
             })}
         </Tabs>
     );

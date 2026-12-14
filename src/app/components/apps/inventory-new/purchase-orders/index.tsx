@@ -305,7 +305,7 @@ const PurchaseOrderList: React.FC = () => {
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Grid display="flex" gap={1} alignItems="center">
+          <Grid display="flex" gap={1} alignItems="center" flexWrap="wrap">
             <TextField
               id="search"
               type="text"
@@ -365,7 +365,7 @@ const PurchaseOrderList: React.FC = () => {
           <Stack
             mb={2}
             justifyContent="end"
-            direction={{ xs: "column", sm: "row" }}
+            direction="row" flexWrap="wrap" alignItems="center" columnGap={0.5}
           >
             {selectedRowIds.size > 0 && selectedDrafts && (
               <Button

@@ -350,7 +350,7 @@ const SupplierForm: React.FC<SupplierFormProps> = ({
                 }}
                 inputStyle={{
                   width: "100%",
-                  height: "47px",
+                  height: "35px",
                   borderColor: "#c0d1dc9c",
                   backgroundColor: "transparent",
                 }}
@@ -457,7 +457,7 @@ const SupplierForm: React.FC<SupplierFormProps> = ({
                 }}
                 inputStyle={{
                   width: "100%",
-                  height: "47px",
+                  height: "35px",
                   borderColor: "#c0d1dc9c",
                   backgroundColor: "transparent",
                 }}

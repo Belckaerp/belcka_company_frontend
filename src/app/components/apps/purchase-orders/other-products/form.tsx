@@ -597,7 +597,7 @@ const OtherProductForm = ({
                       InputProps={{
                         endAdornment: (
                           <InputAdornment position="end">
-                            <SearchIcon sx={{ color: "#999", fontSize: 20 }} />
+                            <SearchIcon sx={{ color: "#999", fontSize: 18 }} />
                           </InputAdornment>
                         ),
                       }}

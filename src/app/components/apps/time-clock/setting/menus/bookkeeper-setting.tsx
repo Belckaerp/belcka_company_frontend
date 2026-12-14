@@ -690,7 +690,7 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
                       });
                     }}
                     inputStyle={{
-                      height: "47px",
+                      height: "35px",
                       borderColor: "#c0d1dc9c",
                       backgroundColor:"transparent"
                     }}

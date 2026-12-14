@@ -661,14 +661,16 @@ const ContractApprovals = () => {
             sx={{
               minWidth: 900,
               tableLayout: "auto",
+              // Same header height with or without the select-all checkbox.
               "& thead th": {
-                py: 1.5,
+                py: 1,
                 px: "10px",
                 fontWeight: 500,
                 whiteSpace: "nowrap",
-                fontSize: "0.875rem",
+                fontSize: "0.8125rem",
               },
-              "& tbody td": { padding: "10px" },
+              "& thead th.MuiTableCell-paddingCheckbox": { py: 0 },
+              "& tbody td": { padding: "6px 10px" },
             }}
           >
             <TableHead>
@@ -799,7 +801,7 @@ const ContractApprovals = () => {
                           <Typography className="f-14" color="textPrimary">
                             {c.template_title ?? "Contract"}
                           </Typography>
-                          <Typography color="textSecondary" variant="subtitle1">
+                          <Typography color="textSecondary" variant="caption" display="block" lineHeight={1.4}>
                             Version {c.version_no}
                           </Typography>
                         </TableCell>

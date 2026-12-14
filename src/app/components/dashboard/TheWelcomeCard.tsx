@@ -43,7 +43,7 @@ const WelcomeCard = () => {
                         zIndex: 9,
                     }}
                     variant="h3"
-                    fontSize='20px'
+                    fontSize='18px'
                     gutterBottom
                 >
                     Hey {contact.name},

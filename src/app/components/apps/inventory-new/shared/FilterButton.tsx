@@ -74,7 +74,7 @@ const FilterButton: React.FC<FilterButtonProps> = ({
           setTempFilters(value);
           setOpen(true);
         }}
-        sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+        sx={{ minWidth: "40px", px: 1 }}
       >
         <IconFilter width={18} />
       </Button>
@@ -84,9 +84,8 @@ const FilterButton: React.FC<FilterButtonProps> = ({
           variant="outlined"
           onClick={() => onApply(cleared)}
           sx={{
-            mt: { xs: 1, sm: 0 },
-            minHeight: 34,
-            height: 34,
+            minHeight: 31,
+            height: 31,
             minWidth: 64,
             px: 1.5,
           }}
@@ -141,7 +140,7 @@ const FilterButton: React.FC<FilterButtonProps> = ({
                       <Box component="li" key={key} {...rest}>
                         <Stack direction="row" alignItems="center" spacing={1.5} minWidth={0}>
                           {field.avatar && (
-                            <Avatar src={o.image || "/images/users/user.png"} alt={o.label} sx={{ width: 36, height: 36 }} />
+                            <Avatar src={o.image || "/images/users/user.png"} alt={o.label} sx={{ width: 32, height: 32 }} />
                           )}
                           <Typography component="span" className="f-14" noWrap>
                             {o.label}

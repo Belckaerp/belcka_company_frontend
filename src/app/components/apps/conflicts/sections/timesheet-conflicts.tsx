@@ -206,7 +206,7 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge, userI
             <Box>
                 <UserProfileLink userId={userId}>
                     <Typography sx={{
-                        fontSize: '0.92rem',
+                        fontSize: '0.8125rem',
                         fontWeight: 700,
                         color: '#111827',
                         '&:hover': userId ? { color: '#173f98' } : undefined,
@@ -298,7 +298,7 @@ export const TimesheetConflictRow = React.memo(({ conflict, onClick }: {
                 <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.3 }}>
                     <UserProfileLink userId={conflict.user_id}>
                         <Typography sx={{
-                            fontSize: '0.85rem',
+                            fontSize: '0.8125rem',
                             fontWeight: 700,
                             color: '#111827',
                             '&:hover': { color: '#173f98' },

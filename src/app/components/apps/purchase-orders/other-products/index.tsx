@@ -348,7 +348,7 @@ const OtherProductsDrawer = ({
             <Avatar
               src={item.user_image ? item.user_image : "/images/users/user.png"}
               alt={item.user_name}
-              sx={{ width: 36, height: 36 }}
+              sx={{ width: 32, height: 32 }}
             />
             <Typography variant="subtitle2" color="textPrimary">
               {item.user_name || "-"}
@@ -508,7 +508,7 @@ const OtherProductsDrawer = ({
                   setTempProject(selectedProject);
                   setFilterOpen(true);
                 }}
-                sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+                sx={{ minWidth: "40px", px: 1 }}
               >
                 <IconFilter width={18} />
               </Button>
@@ -528,9 +528,9 @@ const OtherProductsDrawer = ({
               <Button
                 variant="contained"
                 onClick={exportProducts}
-                sx={{ mt: { xs: 1, sm: 0 } }}
+                startIcon={<IconFileExport width={18} />}
               >
-                <IconFileExport width={18} /> Export
+                Export
               </Button>
               <Button
                 variant="contained"
@@ -658,7 +658,7 @@ const OtherProductsDrawer = ({
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "13px",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                                 fontWeight: 600,
@@ -697,7 +697,7 @@ const OtherProductsDrawer = ({
                                   backgroundColor: "#f8fafc",
                                 },
                                 "& .MuiFormControlLabel-label": {
-                                  fontSize: "14px",
+                                  fontSize: "13px",
                                   lineHeight: 1.35,
                                   whiteSpace: "nowrap",
                                 },
@@ -742,7 +742,7 @@ const OtherProductsDrawer = ({
                           align="left"
                           sx={{ py: 1.5 }}
                         >
-                          <Typography variant="subtitle2" fontWeight={600}>
+                          <Typography variant="subtitle2" fontWeight={600} component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),

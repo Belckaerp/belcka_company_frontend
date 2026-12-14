@@ -11,7 +11,7 @@ const config = {
   isMobileSidebar: false,
   isHorizontal: false,
   isBorderRadius: 9,
-  sidebarWidth: 265,
+  sidebarWidth: 250,
   miniSidebarWidth: 95,
   topbarHeight: 70,
 };

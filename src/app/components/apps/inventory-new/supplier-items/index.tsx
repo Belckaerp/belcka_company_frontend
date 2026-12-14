@@ -499,9 +499,8 @@ const SupplierItemList: React.FC = () => {
                   variant="outlined"
                   onClick={clearFocus}
                   sx={{
-                    mt: { xs: 1, sm: 0 },
-                    minHeight: 34,
-                    height: 34,
+                    minHeight: 31,
+                    height: 31,
                     minWidth: 64,
                     px: 1.5,
                   }}
@@ -520,7 +519,6 @@ const SupplierItemList: React.FC = () => {
                     "supplier_items.xlsx",
                   )
                 }
-                sx={{ mt: { xs: 1, sm: 0 } }}
               >
                 <IconFileExport width={18} /> Export
               </Button>

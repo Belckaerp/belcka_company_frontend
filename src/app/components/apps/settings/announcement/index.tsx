@@ -103,7 +103,7 @@ function CommentRow({
       <Avatar
         src={image}
         alt={name}
-        sx={{ width: 36, height: 36, flexShrink: 0 }}
+        sx={{ width: 32, height: 32, flexShrink: 0 }}
       />
       <Box sx={{ minWidth: 0, flex: 1 }}>
         <Typography variant="body2" fontWeight={700} sx={wrappedText}>
@@ -171,9 +171,9 @@ function CommentRow({
                   }}
                 >
                   {liked ? (
-                    <ThumbUpAltIcon sx={{ fontSize: 16 }} />
+                    <ThumbUpAltIcon sx={{ fontSize: 14 }} />
                   ) : (
-                    <ThumbUpOffAltIcon sx={{ fontSize: 16 }} />
+                    <ThumbUpOffAltIcon sx={{ fontSize: 14 }} />
                   )}
                 </IconButton>
                 {Number(likeCount) > 0 ? (
@@ -1048,7 +1048,7 @@ export default function AnnouncementsList({
                           }
                           sx={{ opacity: 1, color: "white" }}
                         >
-                          <span style={{ fontSize: 22 }}>{e.emoji}</span>
+                          <span style={{ fontSize: 20 }}>{e.emoji}</span>
                         </IconButton>
                       ))}
                     </Paper>
@@ -1325,8 +1325,8 @@ export default function AnnouncementsList({
                   spacing={2}
                 >
                   <Stack direction="row" spacing={1.25} alignItems="center">
-                    <ThumbUpAltIcon sx={{ fontSize: 22, color: "#1e4db7" }} />
-                    <Typography fontSize={15}>{t("Allow reactions")}</Typography>
+                    <ThumbUpAltIcon sx={{ fontSize: 20, color: "#1e4db7" }} />
+                    <Typography fontSize={14}>{t("Allow reactions")}</Typography>
                   </Stack>
                   <IOSSwitch
                     checked={announcementDetails?.allow_reactions !== false}
@@ -1343,7 +1343,7 @@ export default function AnnouncementsList({
                 >
                   <Stack direction="row" spacing={1.25} alignItems="center">
                     <IconMessage size={22} color="#1e4db7" stroke={1.75} />
-                    <Typography fontSize={15}>{t("Allow comments")}</Typography>
+                    <Typography fontSize={14}>{t("Allow comments")}</Typography>
                   </Stack>
                   <IOSSwitch
                     checked={announcementDetails?.allow_comments !== false}
@@ -1506,7 +1506,7 @@ export default function AnnouncementsList({
                 )}
                 {announcementDetails?.allow_comments !== false && (
                   <Box mt={2} sx={{ minWidth: 0, maxWidth: "100%" }}>
-                    <Typography fontWeight={700} fontSize={16} sx={{ mb: 1.5 }}>
+                    <Typography fontWeight={700} fontSize={14} sx={{ mb: 1.5 }}>
                       {t("Comments")} (
                       {comments.reduce(
                         (total, comment) =>
@@ -1723,10 +1723,10 @@ export default function AnnouncementsList({
                                 alt={feed.user_name}
                                 sx={{ width: 32, height: 32 }}
                               />
-                              <Typography fontSize={14} sx={{ flex: 1 }}>
+                              <Typography fontSize={13} sx={{ flex: 1 }}>
                                 {feed.user_name}
                               </Typography>
-                              <Typography fontSize={18}>{feed.action}</Typography>
+                              <Typography fontSize={16}>{feed.action}</Typography>
                             </Stack>
                           ))}
                         </Stack>

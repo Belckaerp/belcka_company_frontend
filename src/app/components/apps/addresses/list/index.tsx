@@ -615,7 +615,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
                   minWidth: 100,
                   "& .MuiSelect-select": {
                     padding: "4px 8px",
-                    fontSize: "0.875rem",
+                    fontSize: "0.75rem",
                     textTransform: "capitalize",
                   },
                 }}
@@ -826,7 +826,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
             <Button
               variant="contained"
               onClick={() => setOpen(true)}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ minWidth: "40px", px: 1 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -836,7 +836,6 @@ const TablePagination: React.FC<ProjectListingProps> = ({
               color={showConflicts ? "primary" : "error"}
               onClick={() => setShowConflicts(!showConflicts)}
               sx={{
-                mt: { xs: 1, sm: 0 },
                 minWidth: "40px",
                 px: 1,
               }}
@@ -1041,8 +1040,8 @@ const TablePagination: React.FC<ProjectListingProps> = ({
                           key={header.id}
                           align="left"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width:
                               header.column.id === "select"
                                 ? 10
@@ -1077,7 +1076,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -1091,7 +1090,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
                                 sx={{
                                   transition: "opacity 0.2s",
                                   opacity: isActive ? 1 : 0,
-                                  fontSize: "0.9rem",
+                                  fontSize: "0.8125rem",
                                   color: isActive ? "#000" : "#888",
                                   display: "flex",
                                   alignItems: "center",
@@ -1152,7 +1151,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
                           key={cell.id}
                           align="left"
                           sx={{
-                            padding: "10px",
+                            padding: "6px 10px",
                             ...(cell.column.id === "actions" && {
                               position: "sticky",
                               right: 0,

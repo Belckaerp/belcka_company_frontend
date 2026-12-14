@@ -140,7 +140,7 @@ const DeleteOnlyCase: React.FC<DeleteOnlyCaseProps> = ({conflict, onClose}) => {
             >
                 <Box sx={{p: 1}}>
                     <Typography variant="body2"
-                                sx={{fontSize: '0.875rem', mb: 1, px: 1, color: '#333', fontWeight: 500}}>
+                                sx={{fontSize: '0.8125rem', mb: 1, px: 1, color: '#333', fontWeight: 500}}>
                         Select which record to delete:
                     </Typography>
                     {conflict.items.map((item: ConflictItem, i: React.Key | null | undefined) => {
@@ -197,7 +197,7 @@ const DeleteOnlyCase: React.FC<DeleteOnlyCaseProps> = ({conflict, onClose}) => {
                     p: 2,
                     border: '1px solid #e0e0e0'
                 }}>
-                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 700}}>
+                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.875rem', fontWeight: 700}}>
                         {conflict.formatted_date} • Delete Preview
                     </Typography>
                     <Box sx={{
@@ -222,7 +222,7 @@ const DeleteOnlyCase: React.FC<DeleteOnlyCaseProps> = ({conflict, onClose}) => {
                             mb: 1,
                             backgroundColor: '#ffebee',
                             fontWeight: 500,
-                            fontSize: '0.9rem',
+                            fontSize: '0.8125rem',
                             border: '1px solid #ffcdd2'
                         }}>
                             <Box>{row.type}</Box><Box>{row.start}</Box><Box>{row.end}</Box><Box>{row.total}</Box>
@@ -230,7 +230,7 @@ const DeleteOnlyCase: React.FC<DeleteOnlyCaseProps> = ({conflict, onClose}) => {
                     ))}
                     <Box sx={{display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 1}}>
                         <Button size="small" onClick={handleCancelDelete}
-                                sx={{textTransform: 'none', fontSize: '0.85rem', color: '#666'}}>
+                                sx={{textTransform: 'none', fontSize: '0.8125rem', color: '#666'}}>
                             Cancel
                         </Button>
                         <Button size="small" variant="outlined" color="error" onClick={handleConfirmDelete}

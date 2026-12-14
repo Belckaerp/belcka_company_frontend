@@ -61,9 +61,9 @@ const PaypilotSettings = () => {
     return (
         <PageShell title="PayPilot settings" actions={<Button variant="contained" onClick={save} disabled={busy || !s}>Save</Button>}>
             {s && (
-                <Stack gap={3} sx={{maxWidth: 640}}>
+                <Stack gap={2.5} sx={{maxWidth: 640}}>
                     <Box>
-                        <Typography variant="h6" mb={1.5}>
+                        <Typography variant="h6" fontWeight={600} mb={1.25}>
                             Invoice numbering
                         </Typography>
                         <Stack direction="row" gap={2}>
@@ -81,7 +81,7 @@ const PaypilotSettings = () => {
                         </Typography>
                     </Box>
                     <Box>
-                        <Typography variant="h6" mb={1.5}>
+                        <Typography variant="h6" fontWeight={600} mb={1.25}>
                             VAT and terms
                         </Typography>
                         <Stack direction="row" gap={2}>
@@ -97,7 +97,7 @@ const PaypilotSettings = () => {
                         </Stack>
                     </Box>
                     <Box>
-                        <Typography variant="h6" mb={1.5}>
+                        <Typography variant="h6" fontWeight={600} mb={1.25}>
                             Sending
                         </Typography>
                         <TextField
@@ -119,7 +119,7 @@ const PaypilotSettings = () => {
                         />
                     </Box>
                     <Box>
-                        <Typography variant="h6" mb={1}>
+                        <Typography variant="h6" fontWeight={600} mb={0.75}>
                             Approval route
                         </Typography>
                         <FormControlLabel

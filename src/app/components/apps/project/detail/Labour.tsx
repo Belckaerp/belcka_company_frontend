@@ -916,14 +916,13 @@ const Labour = ({projectId}: { projectId: number }) => {
                             onClick={handleOpenFilters}
                             aria-label="Open filters"
                             sx={{
-                                minHeight: 34,
-                                height: 34,
+                                minHeight: 31,
+                                height: 31,
                                 whiteSpace: 'nowrap',
                                 textTransform: 'none',
                                 fontWeight: 600,
                                 minWidth: 40,
                                 px: 1.5,
-                                mt: { xs: 1, sm: 0 }
                             }}
                         >
                             <IconFilter size={18}/>
@@ -936,8 +935,8 @@ const Labour = ({projectId}: { projectId: number }) => {
                                 onClick={handleClearAppliedFilters}
                                 aria-label="Clear filters"
                                 sx={{
-                                    minHeight: 34,
-                                    height: 34,
+                                    minHeight: 31,
+                                    height: 31,
                                     whiteSpace: 'nowrap',
                                     textTransform: 'none',
                                     fontWeight: 600,
@@ -998,7 +997,7 @@ const Labour = ({projectId}: { projectId: number }) => {
                             onClick={exportLabour}
                             disabled={exporting || totalRows === 0}
                             startIcon={<IconFileExport size={18}/>}
-                            sx={{minHeight: 34, height: 34, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 600}}
+                            sx={{minHeight: 31, height: 31, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 600}}
                         >
                             {exporting ? 'Exporting...' : 'Export'}
                         </Button>
@@ -1138,7 +1137,7 @@ const Labour = ({projectId}: { projectId: number }) => {
                                     mb: 0.25,
                                     '&:hover': {backgroundColor: '#f8fafc'},
                                     '& .MuiFormControlLabel-label': {
-                                        fontSize: '14px',
+                                        fontSize: '13px',
                                         lineHeight: 1.35,
                                         whiteSpace: 'nowrap',
                                         fontWeight: 600,
@@ -1172,7 +1171,7 @@ const Labour = ({projectId}: { projectId: number }) => {
                                         textTransform: 'none',
                                         '&:hover': {backgroundColor: '#f8fafc'},
                                         '& .MuiFormControlLabel-label': {
-                                            fontSize: '14px',
+                                            fontSize: '13px',
                                             lineHeight: 1.35,
                                             whiteSpace: 'nowrap',
                                         },
@@ -1214,8 +1213,8 @@ const Labour = ({projectId}: { projectId: number }) => {
                                                     header.column.id === 'select' ? 'checkbox' : 'normal'
                                                 }
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     whiteSpace: 'nowrap',
                                                     bgcolor: 'background.paper',
                                                     width: header.column.id === 'select' ? 42 : 'auto',
@@ -1267,7 +1266,7 @@ const Labour = ({projectId}: { projectId: number }) => {
                                                             sx={{
                                                                 transition: 'opacity 0.2s',
                                                                 opacity: isActive ? 1 : 0,
-                                                                fontSize: '0.9rem',
+                                                                fontSize: '0.8125rem',
                                                                 color: isActive ? '#000' : '#888',
                                                             }}
                                                         >

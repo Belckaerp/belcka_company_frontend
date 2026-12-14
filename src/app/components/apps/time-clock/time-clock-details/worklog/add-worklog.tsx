@@ -75,7 +75,7 @@ const StyledDayPicker = styled(Box)(({ theme }) => ({
         "--rdp-selected-color": "#fff",
         "--rdp-selected-background": "#50ABFF",
         "--rdp-today-background": "#f0f0f0",
-        fontSize: "14px",
+        fontSize: "13px",
         padding: theme.spacing(1),
         backgroundColor: "#fff",
     },
@@ -461,7 +461,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                 <Typography
                     variant="h6"
                     fontWeight={600}
-                    sx={{ fontSize: "18px", color: "#1a1a1a" }}
+                    sx={{ fontSize: "16px", color: "#1a1a1a" }}
                     component="div"
                 >
                     {"Add Worklog"}
@@ -572,7 +572,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                                 InputProps={{
                                                     endAdornment: (
                                                         <InputAdornment position="end">
-                                                            <SearchIcon sx={{ color: "#999", fontSize: 20 }} />
+                                                            <SearchIcon sx={{ color: "#999", fontSize: 18 }} />
                                                         </InputAdornment>
                                                     ),
                                                 }}
@@ -597,7 +597,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                                     <Box display="flex" alignItems="center" gap={1.5}>
                                                         <Avatar
                                                             src={user.user_image || user.image}
-                                                            sx={{ width: 32, height: 32, fontSize: "14px" }}
+                                                            sx={{ width: 32, height: 32, fontSize: "13px" }}
                                                         >
                                                             {user.first_name?.[0]?.toUpperCase()}
                                                         </Avatar>
@@ -706,7 +706,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                         InputProps={{
                                             endAdornment: (
                                                 <InputAdornment position="end">
-                                                    <SearchIcon sx={{ color: "#999", fontSize: 20 }} />
+                                                    <SearchIcon sx={{ color: "#999", fontSize: 18 }} />
                                                 </InputAdornment>
                                             ),
                                         }}
@@ -830,7 +830,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                         InputProps={{
                                             endAdornment: (
                                                 <InputAdornment position="end">
-                                                    <SearchIcon sx={{ color: "#999", fontSize: 20 }} />
+                                                    <SearchIcon sx={{ color: "#999", fontSize: 18 }} />
                                                 </InputAdornment>
                                             ),
                                         }}
@@ -900,7 +900,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                         bgcolor: "white",
                                         color: "#1a1a1a",
                                     },
-                                    fontSize: "14px",
+                                    fontSize: "13px",
                                     fontWeight: 400,
                                 }}
                             >

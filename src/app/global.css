@@ -316,8 +316,9 @@ input#project_id::placeholder {
 .share_link:hover {
   color: white !important;
 }
+/* Standard listing text (13px). The name is kept so the 150+ screens using it need no change. */
 .f-14 {
-  font-size: 0.875rem !important;
+  font-size: 0.8125rem !important;
 }
 .check_log_list_cell {
   background-color: #fafafa;
@@ -344,7 +345,7 @@ input#project_id::placeholder {
 }
 
 .phone-input {
-  height: 47px !important;
+  height: 35px !important;
   background-color: transparent !important;
   color: #7297be !important;
 }
@@ -502,9 +503,16 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .header-checkbox {
-  height: 34px;
-  width: 38px;
+  height: 28px;
+  width: 32px;
 }
+/* A checkbox in a table header must not make the header taller than the text headers
+   (it keeps its size and click area; the negative margin cancels its padding). */
+.MuiTableCell-head .MuiCheckbox-root {
+  margin-top: -6px;
+  margin-bottom: -6px;
+}
+
 .header-checkbox svg {
   width: 20px !important;
 }
@@ -587,4 +595,14 @@ input[type="range"]::-moz-range-thumb {
 
 .hire_tabs {
   font-weight: 600;
+}
+
+/* Phones: a wide table scrolls sideways, so its empty-state picture (a colSpan cell) was centred
+   on the whole table and sat off screen. Keep it in the visible part of the table instead. */
+@media (max-width: 599.95px) {
+  .MuiTableCell-root[colspan] > :is(.MuiBox-root, .MuiStack-root):has(img[src*="no-data"]) {
+    position: sticky;
+    left: 0;
+    width: min(100%, calc(100vw - 56px));
+  }
 }

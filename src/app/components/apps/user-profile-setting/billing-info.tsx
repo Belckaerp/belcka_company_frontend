@@ -408,7 +408,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
             variant="contained"
             color="error"
             onClick={() => setDrawerOpen(true)}
-            sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+            sx={{ minWidth: "40px", px: 1 }}
           >
             <IconAlertCircle size={24} />
           </Button>

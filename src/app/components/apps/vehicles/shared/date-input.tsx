@@ -70,6 +70,9 @@ const DateInput: React.FC<DateInputProps> = ({
                         inputProps: ariaLabel ? {'aria-label': ariaLabel} : undefined,
                     } as any,
                     field: {clearable: true} as any,
+                    // Small calendar icon, like the search icon in the toolbars.
+                    openPickerButton: {size: 'small'},
+                    openPickerIcon: {sx: {fontSize: 18}},
                 }}
             />
         </LocalizationProvider>

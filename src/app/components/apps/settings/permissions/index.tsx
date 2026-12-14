@@ -174,7 +174,7 @@ export default function PermissionSettings() {
     };
 
     return (
-        <Box>
+        <Box sx={{ display: 'flex', flexDirection: 'column', maxHeight: '100%' }}>
             <Box display="flex" justifyContent="space-between" mb={1} p={2} pb={0}>
                 <Typography fontWeight={500} ml={2}>Permission Settings</Typography>
                 <Box display="flex" gap={1}>
@@ -197,7 +197,7 @@ export default function PermissionSettings() {
                 </Box>
             </Box>
 
-            <TableContainer component={Paper} sx={{ p: 2, pt: 0, height: "calc(95vh - 130px)"}}>
+            <TableContainer component={Paper} sx={{ p: 2, pt: 0, flex: 1, minHeight: 0, maxHeight: "calc(95vh - 130px)" }}>
                 <Table stickyHeader>
                     <TableHead>
                         <TableRow sx={{ background: '#e5e8ed' }}>
@@ -259,12 +259,12 @@ export default function PermissionSettings() {
 
                                 return (
                                     <TableRow key={permission.id}>
-                                        <TableCell sx={{ padding: '10px' }}>
+                                        <TableCell sx={{ padding: '6px 10px' }}>
                                             {permission.name}
                                         </TableCell>
 
                                         {columnVisibility.showWebColumn && (
-                                            <TableCell align="center" sx={{ padding: '10px' }}>
+                                            <TableCell align="center" sx={{ padding: '6px 10px' }}>
                                                 {canToggleWeb ? (
                                                     <IOSSwitch
                                                         checked={permission.is_web_enabled}
@@ -284,7 +284,7 @@ export default function PermissionSettings() {
                                         )}
 
                                         {columnVisibility.showAppColumn && (
-                                            <TableCell align="center" sx={{ padding: '10px' }}>
+                                            <TableCell align="center" sx={{ padding: '6px 10px' }}>
                                                 {canToggleApp ? (
                                                     <IOSSwitch
                                                         checked={permission.is_app_enabled}

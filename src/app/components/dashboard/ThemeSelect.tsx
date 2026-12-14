@@ -10,7 +10,7 @@ const BootstrapInput = styled(InputBase)(({ theme }) => ({
   '& .MuiInputBase-input': {
     backgroundColor: theme.palette.mode === 'light' ? 'white' : theme.palette.background.paper,
     borderRadius: 5,
-    fontSize: 15,
+    fontSize: 14,
     padding: '8px 33px 8px 16px',
     transition: theme.transitions.create(['border-color', 'box-shadow']),
     border: "1px solid" + theme.palette.divider,

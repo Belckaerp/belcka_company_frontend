@@ -341,7 +341,7 @@ const ConflictItemDisplay = React.memo(
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                fontSize: '0.875rem',
+                                fontSize: '0.8125rem',
                                 fontWeight: 500,
                                 textTransform: 'capitalize',
                                 py: 1,
@@ -367,7 +367,7 @@ const EmptyState = React.memo(() => (
             <IconInfoCircle size={16} color="#666" style={{marginRight: '8px'}}/>
             <Typography
                 variant="body2"
-                sx={{fontSize: '0.85rem', fontWeight: 500, color: '#666'}}
+                sx={{fontSize: '0.8125rem', fontWeight: 500, color: '#666'}}
             >
                 Learn about conflicts
             </Typography>
@@ -693,7 +693,7 @@ export default function Conflicts({
                 <IconButton onClick={onClose} sx={{mr: 1, p: 0.5}}>
                     <IconX size={18}/>
                 </IconButton>
-                <Typography variant="h6" sx={{fontSize: '1rem', fontWeight: 600}}>
+                <Typography variant="h6" sx={{fontSize: '0.875rem', fontWeight: 600}}>
                     Conflicts ({displayConflictCount})
                 </Typography>
             </Box>
@@ -724,7 +724,7 @@ export default function Conflicts({
                                     {isDuplicateAccount ? (
                                         <Typography
                                             variant="subtitle1"
-                                            sx={{fontWeight: 600, fontSize: '0.9rem', mb: 1}}
+                                            sx={{fontWeight: 600, fontSize: '0.8125rem', mb: 1}}
                                         >
                                             Duplicate Account ID Found
                                         </Typography>
@@ -744,13 +744,13 @@ export default function Conflicts({
                                                             <Avatar
                                                                 src={userThumbImage || ''}
                                                                 alt={userName}
-                                                                sx={{width: 36, height: 36}}
+                                                                sx={{width: 32, height: 32}}
                                                             />
 
                                                             <Typography
                                                                 variant="subtitle2"
                                                                 sx={{
-                                                                    fontSize: '0.9rem',
+                                                                    fontSize: '0.8125rem',
                                                                     fontWeight: 500,
                                                                     '&:hover': { color: '#173f98' },
                                                                 }}
@@ -763,7 +763,7 @@ export default function Conflicts({
 
                                                 <Typography
                                                     variant="subtitle1"
-                                                    sx={{fontWeight: 600, fontSize: '0.9rem'}}
+                                                    sx={{fontWeight: 600, fontSize: '0.8125rem'}}
                                                 >
                                                     {conflict.formatted_date}
                                                 </Typography>

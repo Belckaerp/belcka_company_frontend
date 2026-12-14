@@ -284,7 +284,7 @@ const UploadResultRow = ({file, onRemove}: {
                 cursor: 'pointer',
                 p: 0,
                 lineHeight: 1,
-                fontSize: 16,
+                fontSize: 14,
             }}
         >
             ×
@@ -417,7 +417,7 @@ const MediaPreviewGrid = ({files, mediaType, onRemove}: {
                                     cursor: 'pointer',
                                     p: 0,
                                     lineHeight: '18px',
-                                    fontSize: 14,
+                                    fontSize: 13,
                                 }}
                             >
                                 ×
@@ -834,7 +834,7 @@ const SignatureInput = ({value, onChange}: {
                     justifyContent="center"
                     sx={{position: 'relative', minHeight: 56, borderBottom: '1px solid #E5E7EB'}}
                 >
-                    <Typography sx={{fontSize: 16, color: '#A3AAB2'}}>Sign</Typography>
+                    <Typography sx={{fontSize: 14, color: '#A3AAB2'}}>Sign</Typography>
                     <IconButton
                         size="small"
                         onClick={() => setOpen(false)}
@@ -1212,7 +1212,7 @@ const PreviewField = ({
                             justifyContent: 'space-between',
                             '& .MuiRating-icon': {
                                 mx: 0,
-                                fontSize: 28,
+                                fontSize: 24,
                             },
                         }}
                         onChange={(_, nextValue) => onChange(field.id, nextValue || 0)}
@@ -1967,7 +1967,7 @@ const MobilePreview = ({fields, title = ''}: { fields: FormField[]; title?: stri
                                 textAlign: 'center',
                             }}
                         >
-                            <Typography sx={{fontSize: 15, fontWeight: 800, color: '#111827'}} noWrap>
+                            <Typography sx={{fontSize: 14, fontWeight: 800, color: '#111827'}} noWrap>
                                 {formTitle}
                             </Typography>
                         </Box>
@@ -2068,7 +2068,7 @@ const MobilePreview = ({fields, title = ''}: { fields: FormField[]; title?: stri
                                 borderRadius: '999px',
                                 py: 0.95,
                                 textTransform: 'none',
-                                fontSize: 14,
+                                fontSize: 13,
                                 fontWeight: 700,
                                 boxShadow: 'none',
                             }}

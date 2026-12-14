@@ -152,7 +152,7 @@ const EditUnit: React.FC<EditUnitProps> = ({
                     }}
                     renderValue={(value) =>
                       value ? (
-                        <Typography sx={{ fontSize: "14px" }} component="span">
+                        <Typography sx={{ fontSize: "13px" }} component="span">
                           {typeMap[value] || "Select unit type"}
                         </Typography>
                       ) : (

@@ -611,8 +611,8 @@ const Leave = ({ projectId }: { projectId: number }) => {
               onClick={handleOpenFilters}
               aria-label="Open filters"
               sx={{
-                minHeight: 34,
-                height: 34,
+                minHeight: 31,
+                height: 31,
                 whiteSpace: "nowrap",
                 textTransform: "none",
                 fontWeight: 600,
@@ -630,8 +630,8 @@ const Leave = ({ projectId }: { projectId: number }) => {
                 onClick={handleClearAppliedFilters}
                 aria-label="Clear filters"
                 sx={{
-                  minHeight: 34,
-                  height: 34,
+                  minHeight: 31,
+                  height: 31,
                   whiteSpace: "nowrap",
                   textTransform: "none",
                   fontWeight: 600,
@@ -695,8 +695,8 @@ const Leave = ({ projectId }: { projectId: number }) => {
                       <TableCell
                         key={header.id}
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           whiteSpace: "nowrap",
                           bgcolor: "background.paper",
                         }}
@@ -723,7 +723,7 @@ const Leave = ({ projectId }: { projectId: number }) => {
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                               }}
                             >

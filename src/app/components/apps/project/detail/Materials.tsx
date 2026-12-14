@@ -565,7 +565,7 @@ const Materials = ({ projectId }: { projectId: number }) => {
                   mb: 0.25,
                   "&:hover": { backgroundColor: "#f8fafc" },
                   "& .MuiFormControlLabel-label": {
-                    fontSize: "14px",
+                    fontSize: "13px",
                     lineHeight: 1.35,
                     whiteSpace: "nowrap",
                     fontWeight: 600,
@@ -599,7 +599,7 @@ const Materials = ({ projectId }: { projectId: number }) => {
                     textTransform: "none",
                     "&:hover": { backgroundColor: "#f8fafc" },
                     "& .MuiFormControlLabel-label": {
-                      fontSize: "14px",
+                      fontSize: "13px",
                       lineHeight: 1.35,
                       whiteSpace: "nowrap",
                     },
@@ -641,8 +641,8 @@ const Materials = ({ projectId }: { projectId: number }) => {
                           header.column.id === "select" ? "checkbox" : "normal"
                         }
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           whiteSpace: "nowrap",
                           bgcolor: "background.paper",
                           width: header.column.id === "select" ? 42 : "auto",
@@ -679,7 +679,7 @@ const Materials = ({ projectId }: { projectId: number }) => {
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                               }}
                             >

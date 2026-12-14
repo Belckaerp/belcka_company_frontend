@@ -596,7 +596,7 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
                 borderRadius: 2,
                 textTransform: "none",
                 py: 1.5,
-                fontSize: 16,
+                fontSize: 14,
               }}
             >
               {reviewing ? "Reviewing..." : "Mark as Reviewed"}

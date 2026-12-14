@@ -307,7 +307,7 @@ const ProjectCapacityRequests = ({
                         <Typography
                           variant="body2"
                           noWrap
-                          sx={{ fontSize: 13, maxWidth: 260 }}
+                          sx={{ fontSize: 12, maxWidth: 260 }}
                         >
                           {item.note || "—"}
                         </Typography>
@@ -340,7 +340,7 @@ const ProjectCapacityRequests = ({
                     <TableCell sx={cellSx}>
                       {reviewer ? (
                         <Box>
-                          <Typography sx={{ fontSize: 13 }} noWrap>
+                          <Typography sx={{ fontSize: 12 }} noWrap>
                             {reviewer}
                           </Typography>
                           <Typography

@@ -916,7 +916,7 @@ const BuyerDashboard = () => {
                   href="#"
                   style={{
                     color: "#4A8BFA",
-                    fontSize: "0.875rem",
+                    fontSize: "0.8125rem",
                     textDecoration: "none",
                   }}
                 >
@@ -999,7 +999,7 @@ const BuyerDashboard = () => {
                   href="/apps/purchase-orders/list"
                   style={{
                     color: "#4A8BFA",
-                    fontSize: "0.875rem",
+                    fontSize: "0.8125rem",
                     textDecoration: "none",
                   }}
                 >
@@ -1117,7 +1117,7 @@ const BuyerDashboard = () => {
                   href="/apps/invoices/list"
                   style={{
                     color: "#4A8BFA",
-                    fontSize: "0.875rem",
+                    fontSize: "0.8125rem",
                     textDecoration: "none",
                   }}
                 >
@@ -1231,7 +1231,7 @@ const BuyerDashboard = () => {
                   href="#"
                   style={{
                     color: "#4A8BFA",
-                    fontSize: "0.875rem",
+                    fontSize: "0.8125rem",
                     textDecoration: "none",
                   }}
                 >

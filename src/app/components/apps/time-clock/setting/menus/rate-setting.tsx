@@ -291,7 +291,7 @@ const RateSetting = () => {
                   width: 130,
                   "& .MuiOutlinedInput-root": {
                     height: 40,
-                    fontSize: "0.875rem",
+                    fontSize: "0.8125rem",
                   },
                   "& .MuiSelect-select": {
                     padding: "8px 12px",

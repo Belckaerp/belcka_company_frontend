@@ -376,11 +376,11 @@ const ProjectDetail = () => {
             scrollButtons="auto"
             allowScrollButtonsMobile
             sx={{
-              minHeight: { xs: 56, md: 64 },
+              minHeight: 56,
               "& .MuiTabs-flexContainer": { gap: { xs: 0, md: 0.5 } },
               "& .MuiTabs-indicator": { height: 3, bgcolor: "primary.main" },
               "& .MuiTab-root": {
-                minHeight: { xs: 56, md: 64 },
+                minHeight: 56,
                 minWidth: { xs: 72, sm: 88 },
                 px: { xs: 1, sm: 1.5 },
                 textTransform: "none",

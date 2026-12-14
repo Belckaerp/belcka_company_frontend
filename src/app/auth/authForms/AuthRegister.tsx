@@ -560,7 +560,7 @@ const AuthRegister = ({ title, subtitle, subtext }: loginType) => {
                   })
                 }
                 inputStyle={{
-                  height: "47px",
+                  height: "35px",
                   width: "100%",
                   borderRadius: "4px",
                   borderColor: "#c0d1dc",
@@ -733,7 +733,7 @@ const AuthRegister = ({ title, subtitle, subtext }: loginType) => {
                       pattern: "[0-9]*",
                       style: {
                         textAlign: "center",
-                        fontSize: "1.5rem",
+                        fontSize: "1.375rem",
                         width: "40px",
                       },
                     }}
@@ -864,7 +864,7 @@ const AuthRegister = ({ title, subtitle, subtext }: loginType) => {
                     }
                     inputStyle={{
                       width: "100%",
-                      height: "47px",
+                      height: "35px",
                       backgroundColor: "transparent",
                     }}
                     enableSearch

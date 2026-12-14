@@ -902,6 +902,7 @@ const CasesList = ({
           <Stack direction="row" alignItems="center">
             <CustomCheckbox
               className="header-checkbox"
+              sx={{ ml: "6px" /* line up with the row checkboxes */ }}
               checked={data.length > 0 && selectedRowIds.size === data.length}
               indeterminate={
                 selectedRowIds.size > 0 && selectedRowIds.size < data.length
@@ -1008,6 +1009,7 @@ const CasesList = ({
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   wordBreak: "break-word",
+                  minWidth: 120,
                   px: 1.5,
                   borderRadius: 1,
                   cursor: "pointer",
@@ -1421,7 +1423,7 @@ const CasesList = ({
             flexWrap="wrap"
             className="project_wrapper"
           >
-            <Box display="flex" alignItems="center">
+            <Box display="flex" alignItems="center" flexWrap="wrap" rowGap={1}>
               <TextField
                 size="small"
                 placeholder="Search..."
@@ -1448,7 +1450,7 @@ const CasesList = ({
                   setTempFilters(filters);
                   setOpen(true);
                 }}
-                sx={{ mt: { xs: 1, sm: 0 }, ml: 1, minWidth: "40px", px: 1 }}
+                sx={{ ml: 1, minWidth: "40px", px: 1 }}
               >
                 <IconFilter width={18} />
               </Button>
@@ -1459,10 +1461,9 @@ const CasesList = ({
                   onClick={handleClearAppliedFilters}
                   aria-label="Clear filters"
                   sx={{
-                    mt: { xs: 1, sm: 0 },
                     ml: 1,
-                    minHeight: 34,
-                    height: 34,
+                    minHeight: 31,
+                    height: 31,
                     minWidth: 64,
                     px: 1.5,
                   }}
@@ -1473,15 +1474,16 @@ const CasesList = ({
               <Button
                 variant="contained"
                 onClick={exportCases}
-                sx={{ mt: { xs: 1, sm: 0 }, ml: 1 }}
+                sx={{ ml: 1 }}
+                startIcon={<IconFileExport width={18} />}
               >
-                <IconFileExport width={18} /> Export
+                Export
               </Button>
               <Button
                 variant="contained"
                 startIcon={<IconFileImport width={18} />}
                 onClick={() => setOpenModel(true)}
-                sx={{ mt: { xs: 1, sm: 0 }, ml: 1 }}
+                sx={{ ml: 1 }}
               >
                 Import
               </Button>
@@ -1679,7 +1681,7 @@ const CasesList = ({
                           }}
                         >
                           <Box minWidth={0}>
-                            <Typography fontWeight={700} fontSize={14}>
+                            <Typography fontWeight={700} fontSize={13}>
                               {order.order_id || "Order"}
                             </Typography>
                             <Typography
@@ -1999,8 +2001,8 @@ const CasesList = ({
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width: header.column.id === "select" ? 30 : "auto",
 
                           ...(header.column.id === "actions" && {
@@ -2030,7 +2032,7 @@ const CasesList = ({
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -2044,7 +2046,7 @@ const CasesList = ({
                               sx={{
                                 transition: "opacity 0.2s",
                                 opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
+                                fontSize: "0.8125rem",
                                 color: isActive ? "#000" : "#888",
                                 display: "flex",
                                 alignItems: "center",
