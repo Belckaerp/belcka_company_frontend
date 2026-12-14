@@ -597,7 +597,7 @@ const RequestActionList = () => {
                     columnGap: 2,
                     rowGap: 1,
                     alignItems: 'center',
-                    px: 2.5,
+                    px: 2,
                     py: 1.25,
                     minHeight: 64,
                     cursor: 'pointer',
@@ -738,15 +738,29 @@ const RequestActionList = () => {
 
     return (
         <PermissionGuard permission="Settings">
-            <Box px={1} sx={{ height: 'calc(100vh - 100px)', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {/* View switch + search */}
+            <Box sx={{ height: 'calc(100vh - 100px)', maxHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+                {/* Search + view switch */}
                 <Stack
-                    direction={{ xs: 'column', md: 'row' }}
-                    spacing={2}
-                    alignItems={{ xs: 'stretch', md: 'center' }}
+                    direction={{ xs: 'column', sm: 'row' }}
+                    spacing={1}
+                    alignItems={{ xs: 'stretch', sm: 'center' }}
                     justifyContent="space-between"
-                    sx={{ pt: 1 }}
+                    sx={{ mx: 2, mb: 2 }}
                 >
+                    <TextField
+                        size="small"
+                        placeholder={viewMode === 'type' ? 'Search request or user...' : 'Search user...'}
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        sx={{ width: { sm: 230 } }}
+                        InputProps={{
+                            endAdornment: (
+                                <InputAdornment position="end">
+                                    <IconSearch size={16} />
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
                     <ToggleButtonGroup
                         exclusive
                         size="small"
@@ -768,32 +782,28 @@ const RequestActionList = () => {
                             By user
                         </ToggleButton>
                     </ToggleButtonGroup>
-                    <TextField
-                        size="small"
-                        placeholder={viewMode === 'type' ? 'Search request or user' : 'Search user'}
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        sx={{ minWidth: { md: 280 } }}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <IconSearch size={16} />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
                 </Stack>
 
                 <Paper
-                    variant="outlined"
-                    sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 2 }}
+                    elevation={0}
+                    sx={{
+                        flex: 1,
+                        minHeight: 0,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        overflow: 'hidden',
+                        borderRadius: 0,
+                        borderTop: '1px solid',
+                        borderColor: 'divider',
+                        bgcolor: 'transparent',
+                    }}
                 >
                     {/* Who can do what */}
                     <Stack
                         direction={{ xs: 'column', md: 'row' }}
                         spacing={{ xs: 0.5, md: 3 }}
                         sx={{
-                            px: 2.5,
+                            px: 2,
                             py: 1,
                             borderBottom: '1px solid',
                             borderColor: 'divider',
@@ -822,9 +832,9 @@ const RequestActionList = () => {
                                     display: { xs: 'none', md: 'grid' },
                                     gridTemplateColumns: LIST_COLUMNS.md,
                                     columnGap: 2,
-                                    px: 2.5,
-                                    py: 1.25,
-                                    bgcolor: 'grey.100',
+                                    px: 2,
+                                    py: 1,
+                                    bgcolor: 'background.paper',
                                     borderBottom: '1px solid',
                                     borderColor: 'divider',
                                 }}
@@ -855,7 +865,7 @@ const RequestActionList = () => {
                                                 columnGap: 2,
                                                 rowGap: 1,
                                                 alignItems: 'center',
-                                                px: 2.5,
+                                                px: 2,
                                                 py: 1.5,
                                                 borderBottom: '1px solid',
                                                 borderColor: 'divider',
@@ -890,7 +900,7 @@ const RequestActionList = () => {
                                             <Box key={group.key}>
                                                 <Box
                                                     sx={{
-                                                        px: 2.5,
+                                                        px: 2,
                                                         py: 0.75,
                                                         bgcolor: 'grey.50',
                                                         borderBottom: '1px solid',
@@ -927,7 +937,7 @@ const RequestActionList = () => {
                                         alignItems: 'end',
                                         px: 2,
                                         py: 1,
-                                        bgcolor: 'grey.100',
+                                        bgcolor: 'background.paper',
                                         borderBottom: '1px solid',
                                         borderColor: 'divider',
                                         position: 'sticky',

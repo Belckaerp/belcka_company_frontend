@@ -8,6 +8,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   IconButton,
   InputAdornment,
   ListItemIcon,
@@ -32,6 +33,7 @@ import {
   IconSearch,
   IconTrash,
 } from "@tabler/icons-react";
+import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import toast from "react-hot-toast";
@@ -273,6 +275,7 @@ const AdminProjects = () => {
           const checked = selectedRowIds.has(row.original.id);
           return (
             <CustomCheckbox
+              className={checked ? undefined : "row-check"}
               checked={checked}
               onClick={(event) => event.stopPropagation()}
               onChange={() => {
@@ -290,16 +293,16 @@ const AdminProjects = () => {
       {
         id: "name",
         accessorKey: "name",
-        header: () => <Typography variant="body2">Name</Typography>,
+        header: () => "Name",
         cell: ({ row }: { row: { original: any } }) => (
-          <Typography fontWeight={600} className="f-14">
+          <Typography className="f-14" noWrap>
             {row.original.name || "-"}
           </Typography>
         ),
       },
       {
         id: "code",
-        header: () => <Typography variant="body2">Code</Typography>,
+        header: () => "Code",
         cell: ({ row }: { row: { original: any } }) => (
           <Typography className="f-14">
             {row.original.uuid || row.original.code || "-"}
@@ -308,7 +311,7 @@ const AdminProjects = () => {
       },
       {
         id: "formatted_start_date",
-        header: () => <Typography variant="body2">Start Date</Typography>,
+        header: () => "Start Date",
         cell: ({ row }: { row: { original: any } }) => (
           <Typography className="f-14">
             {row.original.formatted_start_date ?? "-"}
@@ -317,7 +320,7 @@ const AdminProjects = () => {
       },
       {
         id: "last_activity",
-        header: () => <Typography variant="body2">Last Activity</Typography>,
+        header: () => "Last Activity",
         cell: ({ row }: { row: { original: any } }) => (
           <Typography className="f-14">
             {row.original.last_activity ?? "-"}
@@ -325,36 +328,41 @@ const AdminProjects = () => {
         ),
       },
       {
-        id: "actions",
+        id: "status",
         enableSorting: false,
-        header: () => <Typography variant="body2">Actions</Typography>,
+        header: () => "Status",
         cell: ({ row }: { row: { original: any } }) => {
           const project = row.original;
           const active = Number(project.status) === 1;
           return (
-            <Stack direction="row" alignItems="center" spacing={0.5}>
-              <Tooltip title="Edit">
-                <IconButton
-                  color="primary"
-                  onClick={() => void handleEdit(project)}
-                >
-                  <IconEdit size={18} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={active ? "Switch off" : "Switch on"}>
-                <span>
-                  <IOSSwitch
-                    checked={active}
-                    disabled={switchLoadingIds.has(project.id)}
-                    onChange={(event) =>
-                      void changeStatus(project, event.target.checked)
-                    }
-                  />
-                </span>
-              </Tooltip>
-            </Stack>
+            <Tooltip title={active ? "Active - click to close" : "Closed - click to activate"}>
+              <span>
+                <IOSSwitch
+                  checked={active}
+                  disabled={switchLoadingIds.has(project.id)}
+                  onChange={(event) =>
+                    void changeStatus(project, event.target.checked)
+                  }
+                />
+              </span>
+            </Tooltip>
           );
         },
+      },
+      {
+        id: "actions",
+        enableSorting: false,
+        header: () => "Actions",
+        cell: ({ row }: { row: { original: any } }) => (
+          <Tooltip title="Edit">
+            <IconButton
+              color="primary"
+              onClick={() => void handleEdit(row.original)}
+            >
+              <IconEdit size={18} />
+            </IconButton>
+          </Tooltip>
+        ),
       },
     ],
     [data, selectedRowIds, switchLoadingIds, user?.company_id],
@@ -379,25 +387,28 @@ const AdminProjects = () => {
       }}
     >
       <Stack
-        direction={{ xs: "column", sm: "row" }}
+        mx={2}
+        mb={2}
+        direction="row"
+        alignItems="center"
         justifyContent="space-between"
-        spacing={1}
-        px={2}
-        py={1.5}
+        gap={1}
       >
         <TextField
           size="small"
-          placeholder="Search projects..."
+          placeholder="Search..."
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <IconSearch size={18} />
-              </InputAdornment>
-            ),
+          slotProps={{
+            input: {
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconSearch size={16} />
+                </InputAdornment>
+              ),
+            },
           }}
-          sx={{ width: { xs: "100%", sm: 280 } }}
+          sx={{ flex: { xs: 1, sm: "0 0 auto" } }}
         />
         <Stack direction="row" alignItems="center" spacing={0.5}>
           {selectedRowIds.size > 0 && (
@@ -411,7 +422,7 @@ const AdminProjects = () => {
             </Button>
           )}
           <IconButton onClick={(event) => setMenuAnchor(event.currentTarget)}>
-            <IconDotsVertical size={20} />
+            <IconDotsVertical size={18} />
           </IconButton>
           <Menu
             anchorEl={menuAnchor}
@@ -439,17 +450,41 @@ const AdminProjects = () => {
         </Stack>
       </Stack>
 
+      <Divider />
       <TableContainer sx={{ flex: 1, minHeight: 0 }}>
-        <Table stickyHeader>
+        <Table
+          stickyHeader
+          sx={{
+            "& .row-check": { opacity: 0, transition: "opacity 0.2s ease" },
+            "& tr:hover .row-check, & .row-check.Mui-focusVisible": {
+              opacity: 1,
+            },
+            "@media (hover: none)": { "& .row-check": { opacity: 1 } },
+          }}
+        >
           <TableHead>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <TableCell key={header.id}>
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext(),
-                    )}
+                  <TableCell
+                    key={header.id}
+                    sx={{
+                      py: "10.5px",
+                      width:
+                        header.column.id === "select"
+                          ? 30
+                          : header.column.id === "actions" ||
+                              header.column.id === "status"
+                            ? 100
+                            : "auto",
+                    }}
+                  >
+                    <Typography variant="subtitle2" component="div">
+                      {flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )}
+                    </Typography>
                   </TableCell>
                 ))}
               </TableRow>
@@ -463,17 +498,30 @@ const AdminProjects = () => {
               />
             ) : table.getRowModel().rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={columns.length} align="center">
-                  <Typography color="text.secondary" py={6}>
-                    No projects found.
-                  </Typography>
+                <TableCell colSpan={columns.length}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      height: "calc(50vh - 100px)",
+                    }}
+                  >
+                    <Image
+                      src="/images/no-data.png"
+                      alt="No projects found"
+                      width={200}
+                      height={200}
+                      style={{ maxWidth: "100%", maxHeight: "100%" }}
+                    />
+                  </Box>
                 </TableCell>
               </TableRow>
             ) : (
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id} hover>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
+                    <TableCell key={cell.id} sx={{ padding: "6px 10px" }}>
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext(),
@@ -486,7 +534,12 @@ const AdminProjects = () => {
           </TableBody>
         </Table>
       </TableContainer>
-      <TablePaginationFooter table={table} totalRows={totalRows} />
+      <Divider />
+      <TablePaginationFooter
+        selectedCount={selectedRowIds.size}
+        table={table}
+        totalRows={totalRows}
+      />
 
       <ArchiveProject
         open={archiveListOpen}

@@ -77,6 +77,7 @@ const columnHelper = createColumnHelper<ScoreRange>();
 
 // Same spacing as the other settings lists; the first column starts in line with the toolbar.
 const CELL_SX = { py: 1, px: 2 } as const;
+const HEAD_CELL_SX = { ...CELL_SX, py: "10.5px" } as const;
 
 const AnalyticsScore = () => {
     const session = useSession();
@@ -237,13 +238,13 @@ const AnalyticsScore = () => {
 
             {/* Table */}
             <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-                <TableContainer>
+                <TableContainer sx={{ overflow: "visible" }}>
                     <Table stickyHeader aria-label="score settings table">
 
                         <TableHead>
                             <TableRow>
                                 {columns.map((col) => (
-                                    <TableCell key={col.id} sx={CELL_SX}>
+                                    <TableCell key={col.id} sx={HEAD_CELL_SX}>
                                         {typeof col.header === 'function'
                                             ? col.header({} as any)
                                             : <Typography variant="subtitle2">{col.id}</Typography>}
@@ -303,7 +304,7 @@ const AnalyticsScore = () => {
                 direction={{ xs: "column", sm: "row" }}
                 justifyContent="space-between"
             >
-                <Typography color="textSecondary" className="f-14">
+                <Typography color="textSecondary" fontSize="0.75rem">
                     {row?.ranges?.length ? `${row.ranges.length} Rows` : "0 Rows"}
                 </Typography>
             </Stack>

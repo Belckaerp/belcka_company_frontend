@@ -6,12 +6,13 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
   Switch,
   Typography,
   CircularProgress,
   Button,
   Skeleton,
+    Divider,
+    Stack,
 } from "@mui/material";
 import api from "@/utils/axios";
 import { useSession } from "next-auth/react";
@@ -21,6 +22,9 @@ import { Box } from "@mui/system";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import Image from "next/image";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
+
+// Header cells padded like the rows (the same look as the History tab).
+const HEAD_CELL_SX = { py: "10.5px", px: "10px" } as const;
 
 interface NotificationItem {
   id: number;
@@ -133,33 +137,30 @@ export default function NotificationSettings() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', maxHeight: '100%' }}>
-      <Box display={"flex"} justifyContent={"space-between"} p={2} pb={0}>
-        <Typography fontWeight={500} ml={2}>
-          Notification Settings
+      {/* Toolbar like the History tab: short note on the left, action on the right */}
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} flexWrap="wrap" mx={2} mb={1.5} mt={0.5} minHeight={31}>
+        <Typography variant="body2" color="text.secondary">
+          Choose which notifications are sent as push and shown in the feed.
         </Typography>
         {categories.length > 0 && (
-          <>
-            <Button onClick={saveNotifications} disabled={fetchNotification}>
-              {fetchNotification ? "Updating..." : "Update"}
-            </Button>
-          </>
+          <Button variant="contained" onClick={saveNotifications} disabled={fetchNotification}>
+            {fetchNotification ? "Updating..." : "Update"}
+          </Button>
         )}
-      </Box>
-      <TableContainer
-        component={Paper}
-        sx={{ p: 2, pt: 0, flex: 1, minHeight: 0, maxHeight: "calc(93vh - 100px)" }}
-      >
-        <Table stickyHeader aria-label="sticky table">
+      </Stack>
+      <Divider />
+      <TableContainer sx={{ flex: 1, minHeight: 0, maxHeight: "calc(93vh - 100px)" }}>
+        <Table stickyHeader aria-label="sticky table" sx={{ "& td:first-of-type, & th:first-of-type": { pl: 2 } }}>
           <TableHead>
-            <TableRow sx={{ background: "#e5e8ed" }}>
-              <TableCell>
-                <Typography variant="subtitle1">Titles</Typography>
+            <TableRow>
+              <TableCell sx={HEAD_CELL_SX}>
+                <Typography variant="subtitle2">Titles</Typography>
               </TableCell>
-              <TableCell align="center">
-                <Typography variant="subtitle1">Push</Typography>
+              <TableCell align="center" sx={HEAD_CELL_SX}>
+                <Typography variant="subtitle2">Push</Typography>
               </TableCell>
-              <TableCell align="center">
-                <Typography variant="subtitle1">Feed</Typography>
+              <TableCell align="center" sx={HEAD_CELL_SX}>
+                <Typography variant="subtitle2">Feed</Typography>
               </TableCell>
             </TableRow>
           </TableHead>
@@ -291,6 +292,10 @@ export default function NotificationSettings() {
           </TableBody>
         </Table>
       </TableContainer>
+      <Divider />
+      <Box sx={{ px: 3, py: 1.25 }}>
+          <Typography color="textSecondary" fontSize="0.75rem">{categories.reduce((n, c) => n + c.notifications.length, 0)} Rows</Typography>
+      </Box>
     </Box>
   );
 }

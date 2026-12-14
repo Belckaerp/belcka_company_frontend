@@ -709,7 +709,7 @@ const TradeCategoryList = () => {
           overflow: "auto",
         }}
       >
-        <TableContainer>
+        <TableContainer sx={{ overflow: "visible" }}>
           <Table stickyHeader aria-label="sticky table">
             <TableHead>
               {table.getHeaderGroups().map((headerGroup) => (

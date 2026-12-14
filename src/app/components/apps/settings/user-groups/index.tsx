@@ -6,7 +6,6 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    Paper,
     Typography,
     Button,
     Box,
@@ -21,6 +20,7 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
+    Divider,
 } from '@mui/material';
 import {IconEdit, IconPlus, IconSearch, IconTrash} from '@tabler/icons-react';
 import api from '@/utils/axios';
@@ -30,6 +30,9 @@ import toast from 'react-hot-toast';
 import Image from 'next/image';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import GroupDrawer, {GroupFormData, UserGroup} from './group-drawer';
+
+// Header cells padded like the rows (the same look as the History tab).
+const HEAD_CELL_SX = { py: "10.5px", px: "10px" } as const;
 
 export default function UserGroupSettings() {
     const [groups, setGroups] = useState<UserGroup[]>([]);
@@ -123,32 +126,24 @@ export default function UserGroupSettings() {
     };
 
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', maxHeight: '100%' }}>
-            <Box
-                display={'flex'}
-                justifyContent={'space-between'}
-                alignItems={'center'}
-                p={2}
-                pb={1}
-            >
-                <Stack direction="row" alignItems="center" spacing={2} ml={2}>
-                    <Typography fontWeight={500}>Groups</Typography>
-                    <TextField
-                        size="small"
-                        placeholder="Search..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        slotProps={{
-                            input: {
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconSearch size={16}/>
-                                    </InputAdornment>
-                                ),
-                            },
-                        }}
-                    />
-                </Stack>
+        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', maxHeight: '100%' }}>
+            {/* Toolbar like the History tab: search on the left, action on the right */}
+            <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} flexWrap="wrap" mx={2} mb={1.5} mt={0.5}>
+                <TextField
+                    size="small"
+                    placeholder="Search..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    slotProps={{
+                        input: {
+                            endAdornment: (
+                                <InputAdornment position="end">
+                                    <IconSearch size={16}/>
+                                </InputAdornment>
+                            ),
+                        },
+                    }}
+                />
                 <Button
                     variant="contained"
                     startIcon={<IconPlus size={18}/>}
@@ -156,26 +151,24 @@ export default function UserGroupSettings() {
                 >
                     Add Group
                 </Button>
-            </Box>
+            </Stack>
+            <Divider />
 
-            <TableContainer
-                component={Paper}
-                sx={{p: 2, pt: 0, flex: 1, minHeight: 0, maxHeight: 'calc(93vh - 100px)'}}
-            >
-                <Table stickyHeader>
+            <TableContainer sx={{flex: 1, minHeight: 0, maxHeight: 'calc(93vh - 100px)'}}>
+                <Table stickyHeader sx={{ "& td:first-of-type, & th:first-of-type": { pl: 2 } }}>
                     <TableHead>
                         <TableRow>
-                            <TableCell>
-                                <Typography variant="subtitle1">Name</Typography>
+                            <TableCell sx={HEAD_CELL_SX}>
+                                <Typography variant="subtitle2">Name</Typography>
                             </TableCell>
-                            <TableCell>
-                                <Typography variant="subtitle1">Description</Typography>
+                            <TableCell sx={HEAD_CELL_SX}>
+                                <Typography variant="subtitle2">Description</Typography>
                             </TableCell>
-                            <TableCell>
-                                <Typography variant="subtitle1">Users</Typography>
+                            <TableCell sx={HEAD_CELL_SX}>
+                                <Typography variant="subtitle2">Users</Typography>
                             </TableCell>
-                            <TableCell align="right">
-                                <Typography variant="subtitle1">Actions</Typography>
+                            <TableCell align="right" sx={HEAD_CELL_SX}>
+                                <Typography variant="subtitle2">Actions</Typography>
                             </TableCell>
                         </TableRow>
                     </TableHead>
@@ -215,7 +208,7 @@ export default function UserGroupSettings() {
                             filteredGroups.map((group) => (
                                 <TableRow key={group.id} hover>
                                     <TableCell sx={{padding: '6px 10px'}}>
-                                        <Typography className="f-14" fontWeight={500}>
+                                        <Typography className="f-14">
                                             {group.name}
                                         </Typography>
                                     </TableCell>
@@ -283,6 +276,10 @@ export default function UserGroupSettings() {
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Divider />
+            <Box sx={{ px: 3, py: 1.25 }}>
+                <Typography color="textSecondary" fontSize="0.75rem">{filteredGroups.length} Rows</Typography>
+            </Box>
 
             <GroupDrawer
                 open={drawerOpen}

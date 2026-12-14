@@ -1068,7 +1068,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                 direction={{xs: 'column', sm: 'row'}}
                 spacing={{xs: 1, sm: 2, md: 4}}
             >
-                <Box display="flex" alignItems="center" sx={{width: {xs: '100%', sm: 260}}}>
+                <Box display="flex" alignItems="center" sx={{width: {xs: '100%', sm: 197}}}>
                     <TextField
                         id="search"
                         type="text"

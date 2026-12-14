@@ -6,7 +6,6 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    Paper,
     Typography,
     Button,
     Dialog,
@@ -14,6 +13,8 @@ import {
     DialogContent,
     DialogContentText,
     DialogActions,
+    Divider,
+    Stack,
 } from '@mui/material';
 import { Box } from '@mui/system';
 import api from '@/utils/axios';
@@ -24,6 +25,9 @@ import Image from 'next/image';
 import SkeletonLoader from "@/app/components/SkeletonLoader"; 
 import { IconAlertTriangle, IconHistory } from '@tabler/icons-react';
 import PermissionHistoryDrawer from './PermissionHistoryDrawer';
+
+// Header cells padded like the rows (the same look as the History tab).
+const HEAD_CELL_SX = { py: "10.5px", px: "10px" } as const;
 
 const statusToFlags = (status: number) => ({
     is_web_enabled: status === 1 || status === 2,
@@ -175,8 +179,11 @@ export default function PermissionSettings() {
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', maxHeight: '100%' }}>
-            <Box display="flex" justifyContent="space-between" mb={1} p={2} pb={0}>
-                <Typography fontWeight={500} ml={2}>Permission Settings</Typography>
+            {/* Toolbar like the History tab: short note on the left, actions on the right */}
+            <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} flexWrap="wrap" mx={2} mb={1.5} mt={0.5}>
+                <Typography variant="body2" color="text.secondary">
+                    Turn features on or off for the whole company, on the web and in the app.
+                </Typography>
                 <Box display="flex" gap={1}>
                     <Button
                         onClick={() => setHistoryOpen(true)}
@@ -195,23 +202,24 @@ export default function PermissionSettings() {
                         </Button>
                     )}
                 </Box>
-            </Box>
+            </Stack>
+            <Divider />
 
-            <TableContainer component={Paper} sx={{ p: 2, pt: 0, flex: 1, minHeight: 0, maxHeight: "calc(95vh - 130px)" }}>
-                <Table stickyHeader>
+            <TableContainer sx={{ flex: 1, minHeight: 0, maxHeight: "calc(95vh - 130px)" }}>
+                <Table stickyHeader sx={{ "& td:first-of-type, & th:first-of-type": { pl: 2 } }}>
                     <TableHead>
-                        <TableRow sx={{ background: '#e5e8ed' }}>
-                            <TableCell>
-                                <Typography variant="subtitle1">Titles</Typography>
+                        <TableRow>
+                            <TableCell sx={HEAD_CELL_SX}>
+                                <Typography variant="subtitle2">Titles</Typography>
                             </TableCell>
                             {columnVisibility.showWebColumn && (
-                                <TableCell align="center">
-                                    <Typography variant="subtitle1">Web</Typography>
+                                <TableCell align="center" sx={HEAD_CELL_SX}>
+                                    <Typography variant="subtitle2">Web</Typography>
                                 </TableCell>
                             )}
                             {columnVisibility.showAppColumn && (
-                                <TableCell align="center">
-                                    <Typography variant="subtitle1">App</Typography>
+                                <TableCell align="center" sx={HEAD_CELL_SX}>
+                                    <Typography variant="subtitle2">App</Typography>
                                 </TableCell>
                             )}
                         </TableRow>
@@ -309,6 +317,10 @@ export default function PermissionSettings() {
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Divider />
+            <Box sx={{ px: 3, py: 1.25 }}>
+                <Typography color="textSecondary" fontSize="0.75rem">{permissions.length} Rows</Typography>
+            </Box>
 
             <Dialog
                 open={openDialog}

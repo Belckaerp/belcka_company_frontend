@@ -3,9 +3,9 @@ import api from "@/utils/axios";
 import {
     Box,
     Button,
-    Divider,
     MenuItem,
     Select,
+    Stack,
     Typography,
     Dialog,
     DialogActions,
@@ -15,13 +15,9 @@ import {
     InputLabel,
     IconButton,
     Avatar,
-    List,
-    ListItem,
-    ListItemAvatar,
-    ListItemText,
-    ListItemSecondaryAction,
     TextField,
     CircularProgress,
+    Tooltip,
 } from "@mui/material";
 import { IconPlus, IconX, IconTrash } from "@tabler/icons-react";
 import { User } from "next-auth";
@@ -42,6 +38,9 @@ const parseVisibilityDays = (value?: string | number | null): string => {
     const match = raw.match(/^(\d+)(?:_days?)?$/);
     return match ? match[1] : "";
 };
+
+// A bordered section card, like the other settings pages.
+const SECTION_SX = { border: 1, borderColor: "divider", borderRadius: 2, bgcolor: "background.paper", p: 2.5 } as const;
 
 const UserSettings = () => {
     const [users, setUsers] = useState<any[]>([]);
@@ -227,24 +226,21 @@ const UserSettings = () => {
     };
 
     return (
-        <Box display={"flex"} overflow="auto">
-            <Box sx={{ p: 3 }} m="auto" width={"60%"}>
-                <Box
-                    display="flex"
-                    flexDirection="column"
-                    justifyContent="space-between"
-                >
-                    <Typography variant="h1" fontSize={"20px !important"} mb={1}>
+        <Box sx={{ p: { xs: 2, md: 3 }, overflow: "auto" }}>
+            <Stack gap={2} sx={{ maxWidth: 860, mx: "auto" }}>
+                {/* Last worked date */}
+                <Box sx={SECTION_SX}>
+                    <Typography variant="h6" fontWeight={600}>
                         Last worked as of
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" mb={2}>
+                    <Typography variant="body2" color="text.secondary" mt={0.5} mb={2}>
                         Show a user&apos;s last worked date after this many days.
                         Leave empty to show all dates.
                     </Typography>
                     {loadingVisibility ? (
                         <CircularProgress size={24} />
                     ) : (
-                        <Box display="flex" alignItems="center" gap={2} mb={3} maxWidth={360}>
+                        <Stack direction="row" alignItems="center" gap={1} maxWidth={320}>
                             <TextField
                                 type="number"
                                 size="small"
@@ -260,106 +256,108 @@ const UserSettings = () => {
                                 color="primary"
                                 onClick={handleSaveVisibility}
                                 disabled={savingVisibility}
-                                sx={{ borderRadius: 3, whiteSpace: "nowrap" }}
                             >
                                 {savingVisibility ? "Saving..." : "Save"}
                             </Button>
-                        </Box>
+                        </Stack>
                     )}
-                    <Divider sx={{ borderWidth: 1, mb: 3 }} />
-                    <Box
-                        display="flex"
-                        alignItems="center"
-                        gap={1}
-                        justifyContent={"space-between"}
-                        mb={3}
-                    >
-                        <Typography variant="h1" fontSize={"20px !important"}>
-                            Users Permissions
-                        </Typography>
-                    </Box>
-                    <Divider sx={{ borderWidth: 1 }} />
-                    <Box
-                        display="flex"
-                        justifyContent="space-between"
-                        mt={3}
-                    >
-                        <Box display="flex" alignItems="center" gap={1} sx={{ height: 32 }}>
-                            <Typography variant="h1" fontSize={"20px !important"}>
-                                Access List
-                            </Typography>
-                        </Box>
-                        <Box>
-                            <Button
-                                variant="contained"
-                                startIcon={<IconPlus size={16} />}
-                                sx={{ borderRadius: 30 }}
-                                color="primary"
-                                onClick={() => setOpenModal(true)}
-                                disabled={loading}
-                            >
-                                Add
-                            </Button>
-                        </Box>
-                    </Box>
-
-                    <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        mb={3}
-                    >
-                        Select users who can open Users permissions and assign either
-                        view-only or view & edit access.
-                    </Typography>
                 </Box>
 
-                {/* Displaying Users Permissions */}
-                <List>
-                    {data.map((user: any) => (
-                        <Box key={user.id}>
-                            <ListItem
-                                key={user.id}
-                                sx={{
-                                    display: "flex",
-                                    justifyContent: "space-between",
-                                    alignItems: "center",
-                                    mb: 2,
-                                    mt: 2,
-                                }}
-                            >
-                                <ListItemAvatar>
-                                    <Avatar alt={user.name} src={user.user_image}>
-                                        {user.name ? user.name.charAt(0) : ""}
-                                    </Avatar>
-                                </ListItemAvatar>
-                                <ListItemText primary={user.name} />
-                                <ListItemSecondaryAction sx={{ mb: 2 }}>
-                                    <Select
-                                        value={user.permission}
-                                        onChange={(e) =>
-                                            handlePermissionChange(user.user_id, e.target.value)
-                                        }
-                                    >
-                                        <MenuItem value="view">View only</MenuItem>
-                                        <MenuItem value="view_edit">View & Edit</MenuItem>
-                                    </Select>
-                                    {!loading && (
-                                        <IconButton
-                                            edge="end"
-                                            disabled={loading}
-                                            aria-label="delete"
-                                            onClick={() => handleDeleteUser(user.id)}
-                                        >
-                                            <IconTrash />
-                                        </IconButton>
-                                    )}
-                                </ListItemSecondaryAction>
-                            </ListItem>
-                            <Divider sx={{ borderWidth: 1 }} />
+                {/* Who can open Users permissions */}
+                <Box sx={{ ...SECTION_SX, p: 0 }}>
+                    <Stack
+                        direction="row"
+                        alignItems="flex-start"
+                        justifyContent="space-between"
+                        gap={2}
+                        sx={{ p: 2.5, pb: 2 }}
+                    >
+                        <Box>
+                            <Typography variant="h6" fontWeight={600}>
+                                Access list
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary" mt={0.5}>
+                                Select users who can open Users permissions and assign either
+                                view-only or view &amp; edit access.
+                            </Typography>
                         </Box>
-                    ))}
-                </List>
-            </Box>
+                        <Button
+                            variant="contained"
+                            startIcon={<IconPlus size={16} />}
+                            color="primary"
+                            onClick={() => setOpenModal(true)}
+                            disabled={loading}
+                            sx={{ flexShrink: 0 }}
+                        >
+                            Add user
+                        </Button>
+                    </Stack>
+
+                    {data.length === 0 ? (
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{ px: 2.5, py: 3, borderTop: 1, borderColor: "divider" }}
+                        >
+                            No users added yet.
+                        </Typography>
+                    ) : (
+                        data.map((user: any) => (
+                            <Stack
+                                key={user.id}
+                                direction="row"
+                                alignItems="center"
+                                gap={1.5}
+                                sx={{ px: 2.5, py: 1.25, borderTop: 1, borderColor: "divider" }}
+                            >
+                                <Avatar
+                                    alt={user.name}
+                                    src={user.user_image}
+                                    sx={{ width: 32, height: 32, fontSize: 13 }}
+                                >
+                                    {user.name ? user.name.charAt(0) : ""}
+                                </Avatar>
+                                {/* Phones: the access select goes under the name so the name is not cut */}
+                                <Stack
+                                    direction={{ xs: "column", sm: "row" }}
+                                    alignItems={{ xs: "flex-start", sm: "center" }}
+                                    gap={{ xs: 0.75, sm: 1.5 }}
+                                    sx={{ flex: 1, minWidth: 0 }}
+                                >
+                                <Typography variant="body2" fontWeight={500} sx={{ flex: 1, minWidth: 0, maxWidth: "100%" }} noWrap>
+                                    {user.name}
+                                </Typography>
+                                <Select
+                                    size="small"
+                                    value={user.permission}
+                                    onChange={(e) =>
+                                        handlePermissionChange(user.user_id, e.target.value)
+                                    }
+                                    sx={{ width: 140, flexShrink: 0 }}
+                                    inputProps={{ "aria-label": `Access for ${user.name}` }}
+                                >
+                                    <MenuItem value="view">View only</MenuItem>
+                                    <MenuItem value="view_edit">View & Edit</MenuItem>
+                                </Select>
+                                </Stack>
+                                <Tooltip title="Remove access">
+                                    <span>
+                                        <IconButton
+                                            size="small"
+                                            disabled={loading}
+                                            aria-label="Remove access"
+                                            onClick={() => handleDeleteUser(user.id)}
+                                            sx={{ color: "text.secondary", "&:hover": { color: "error.main" } }}
+                                        >
+                                            <IconTrash size={18} />
+                                        </IconButton>
+                                    </span>
+                                </Tooltip>
+                            </Stack>
+                        ))
+                    )}
+                </Box>
+            </Stack>
 
             {/* Modal for adding users */}
             <Dialog
@@ -374,9 +372,9 @@ const UserSettings = () => {
                         alignItems: "center",
                     }}
                 >
-                    <Typography>Select User and Permission</Typography>
-                    <IconButton aria-label="close" onClick={() => setOpenModal(false)}>
-                        <IconX />
+                    <Typography variant="h6" fontWeight={600}>Add user access</Typography>
+                    <IconButton aria-label="close" size="small" onClick={() => setOpenModal(false)}>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -408,11 +406,12 @@ const UserSettings = () => {
                     </FormControl>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setOpenModal(false)} color="primary">
+                    <Button onClick={() => setOpenModal(false)} variant="outlined" color="primary">
                         Cancel
                     </Button>
                     <Button
                         onClick={handleSave}
+                        variant="contained"
                         color="primary"
                         disabled={loading || !selectedUser}
                     >

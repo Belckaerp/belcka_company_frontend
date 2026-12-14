@@ -924,7 +924,7 @@ const TradeList = () => {
           overflow: "auto",
         }}
       >
-        <TableContainer ref={tableContainerRef}>
+        <TableContainer ref={tableContainerRef} sx={{ overflow: "visible" }}>
           <Table stickyHeader aria-label="sticky table">
             <TableHead>
               {table.getHeaderGroups().map((headerGroup) => (
