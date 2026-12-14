@@ -1,5 +1,6 @@
 'use client';
 import React, {useEffect, useState} from 'react';
+import dayjs from 'dayjs';
 import {
     Alert,
     Autocomplete,
@@ -29,6 +30,7 @@ import FormDrawer from '../../inventory-new/shared/FormDrawer';
 import FormField from '../../inventory-new/shared/FormField';
 import ConfirmDialog from '../../inventory-new/shared/ConfirmDialog';
 import FleetNav, {FLEET_PAGE_SX} from '../shared/fleet-nav';
+import DateInput from '../shared/date-input';
 import {RecordTable, Section} from '../shared/common';
 import {
     applyRules,
@@ -107,6 +109,10 @@ const SettingsPage: React.FC = () => {
     const [checkToDelete, setCheckToDelete] = useState<DailyCheckItem | null>(null);
     const [connecting, setConnecting] = useState<Connection | null>(null);
     const [account, setAccount] = useState('');
+    const [colco, setColco] = useState('');
+    const [syncing, setSyncing] = useState(false);
+    // "Sync dates": older Shell transactions, from → to (YYYY-MM-DD)
+    const [syncRange, setSyncRange] = useState<{from: string; to: string} | null>(null);
     const [disconnecting, setDisconnecting] = useState<Connection | null>(null);
 
     const toForm = (s: FleetRules) =>
@@ -194,10 +200,37 @@ const SettingsPage: React.FC = () => {
         }
     };
 
-    const setConnection = async (id: string, connected: boolean, account = '') => {
-        const res = await api.post('vehicles/settings/set-connection', {id, connected, account});
+    const setConnection = async (id: string, connected: boolean, account = '', colco_code = '') => {
+        const res = await api.post('vehicles/settings/set-connection', {
+            id,
+            connected,
+            account,
+            ...(id === 'shell' && {colco_code}),
+        });
         const saved: Connection = res.data.info;
         setConnections((list) => list.map((c) => (c.id === id ? saved : c)));
+    };
+
+    // Shell with a payer number and ColCo code: fuel transactions come from the Shell API every morning.
+    const shellApi = (c: Connection) => c.id === 'shell' && c.connected && !!c.account && !!c.colco_code;
+
+    // Imports priced Shell fuel transactions now: the last 7 days, or the dates given. Errors are toasted by the API client.
+    const syncShell = async (range?: {from: string; to: string}) => {
+        setSyncing(true);
+        try {
+            const res = await api.post('vehicles/shell/sync', range ?? {});
+            toast.success(res.data.message);
+            setConnections((list) =>
+                list.map((c) =>
+                    c.id === 'shell' ? {...c, last_import_at: new Date().toISOString(), last_sync_error: ''} : c,
+                ),
+            );
+            return true;
+        } catch {
+            return false;
+        } finally {
+            setSyncing(false);
+        }
     };
 
     if (companyId === null) return <NoCompany />;
@@ -642,8 +675,9 @@ const SettingsPage: React.FC = () => {
                                             {c.brings}
                                         </Typography>
                                         <Typography variant="caption" color="textSecondary">
-                                            {CONNECTION_TYPE[c.type]}
+                                            {shellApi(c) ? 'Daily Shell API sync' : CONNECTION_TYPE[c.type]}
                                             {c.connected && c.account ? ` · ${c.account}` : ''}
+                                            {shellApi(c) ? ` · ColCo ${c.colco_code}` : ''}
                                             {c.connected ? (
                                                 <>
                                                     {' · connected by '}
@@ -655,8 +689,16 @@ const SettingsPage: React.FC = () => {
                                             ) : (
                                                 ''
                                             )}
+                                            {shellApi(c)
+                                                ? ` · last synced ${c.last_import_at ? `${formatDate(c.last_import_at)} ${dayjs(c.last_import_at).format('HH:mm')}` : 'not yet'}`
+                                                : ''}
                                         </Typography>
-                                        <Box>
+                                        {shellApi(c) && c.last_sync_error ? (
+                                            <Typography variant="caption" color="error">
+                                                Last sync failed: {c.last_sync_error}
+                                            </Typography>
+                                        ) : null}
+                                        <Stack direction="row" spacing={1}>
                                             {c.type === 'server' ? (
                                                 <Tooltip title="Needs a secret key kept on the Belcka server. The IT team sets it up.">
                                                     <span>
@@ -680,13 +722,34 @@ const SettingsPage: React.FC = () => {
                                                     variant="contained"
                                                     onClick={() => {
                                                         setAccount(c.account);
+                                                        setColco(c.colco_code ?? '');
                                                         setConnecting(c);
                                                     }}
                                                 >
                                                     Connect
                                                 </Button>
                                             )}
-                                        </Box>
+                                            {shellApi(c) && (
+                                                <Button
+                                                    size="small"
+                                                    variant="contained"
+                                                    disabled={syncing}
+                                                    onClick={() => syncShell()}
+                                                >
+                                                    {syncing ? 'Syncing…' : 'Sync now'}
+                                                </Button>
+                                            )}
+                                            {shellApi(c) && (
+                                                <Button
+                                                    size="small"
+                                                    variant="outlined"
+                                                    disabled={syncing}
+                                                    onClick={() => setSyncRange({from: '', to: dayjs().format('YYYY-MM-DD')})}
+                                                >
+                                                    Sync dates
+                                                </Button>
+                                            )}
+                                        </Stack>
                                     </Paper>
                                 </Grid>
                             ))}
@@ -765,16 +828,30 @@ const SettingsPage: React.FC = () => {
                 open={!!connecting}
                 title={connecting ? `Connect ${connecting.name}` : ''}
                 message={
-                    connecting?.type === 'file'
-                        ? 'You download the statement from the service and import it here. Add the account number so imports can be checked against it.'
-                        : 'Turn on this live service.'
+                    connecting?.id === 'shell'
+                        ? 'Enter the payer number and ColCo code Shell gave you: fuel transactions then come from the Shell API every morning. Leave them empty to keep importing the Fuel Consumption Report by hand.'
+                        : connecting?.type === 'file'
+                          ? 'You download the statement from the service and import it here. Add the account number so imports can be checked against it.'
+                          : 'Turn on this live service.'
                 }
                 confirmLabel="Connect"
                 confirmColor="primary"
                 onClose={() => setConnecting(null)}
                 onConfirm={async () => {
                     if (!connecting) return;
-                    await setConnection(connecting.id, true, account.trim());
+                    const payer = account.trim();
+                    const code = connecting.id === 'shell' ? colco.trim() : '';
+                    try {
+                        // Shell API: check Shell knows the payer before saving it
+                        if (code) {
+                            const check = await api.post('vehicles/shell/check', {payer_number: payer, colco_code: code});
+                            const name = check.data.info?.payer_name;
+                            if (name) toast.success(`Shell account found: ${name}.`);
+                        }
+                        await setConnection(connecting.id, true, payer, code);
+                    } catch {
+                        return;
+                    }
                     toast.success(`${connecting.name} connected.`);
                     setConnecting(null);
                 }}
@@ -782,13 +859,65 @@ const SettingsPage: React.FC = () => {
                 {connecting?.type === 'file' && (
                     <CustomTextField
                         fullWidth
-                        label="Account number (optional)"
+                        label={connecting.id === 'shell' ? 'Shell payer number (optional)' : 'Account number (optional)'}
                         helperText="Do not enter passwords or secret keys here."
                         value={account}
                         onChange={(e: any) => setAccount(e.target.value.slice(0, 40))}
                         sx={{mt: 2}}
                     />
                 )}
+                {connecting?.id === 'shell' && (
+                    <CustomTextField
+                        fullWidth
+                        label="Shell ColCo code (optional)"
+                        helperText="A number from Shell, e.g. 5 for UK cards. With the payer number it turns on the daily Shell API sync."
+                        value={colco}
+                        onChange={(e: any) => setColco(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                        sx={{mt: 2}}
+                    />
+                )}
+            </ConfirmDialog>
+
+            <ConfirmDialog
+                open={!!syncRange}
+                title="Sync Shell transactions"
+                message="Import Shell fuel transactions between these dates, up to 210 days at a time. Fills already imported are skipped."
+                confirmLabel={syncing ? 'Syncing…' : 'Sync'}
+                confirmColor="primary"
+                busy={syncing}
+                onClose={() => setSyncRange(null)}
+                onConfirm={async () => {
+                    if (!syncRange) return;
+                    if (!syncRange.from || !syncRange.to) {
+                        toast.error('Enter both dates.');
+                        return;
+                    }
+                    if (syncRange.from > syncRange.to) {
+                        toast.error('The start date must be on or before the end date.');
+                        return;
+                    }
+                    if (await syncShell(syncRange)) setSyncRange(null);
+                }}
+            >
+                <Stack direction="row" spacing={2} sx={{mt: 2}}>
+                    <DateInput
+                        fullWidth
+                        ariaLabel="From"
+                        helperText="From"
+                        value={syncRange?.from ?? ''}
+                        max={syncRange?.to || dayjs().format('YYYY-MM-DD')}
+                        onChange={(from) => setSyncRange((r) => (r ? {...r, from} : r))}
+                    />
+                    <DateInput
+                        fullWidth
+                        ariaLabel="To"
+                        helperText="To"
+                        value={syncRange?.to ?? ''}
+                        min={syncRange?.from || undefined}
+                        max={dayjs().format('YYYY-MM-DD')}
+                        onChange={(to) => setSyncRange((r) => (r ? {...r, to} : r))}
+                    />
+                </Stack>
             </ConfirmDialog>
 
             <ConfirmDialog
