@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { USER_PERMISSIONS_CHANGED_EVENT } from "@/lib/userPermissionsCache";
 import { useSession } from "next-auth/react";
 import { getUserPermissions, Permission } from "@/lib/permissions";
 import { User } from "next-auth";
@@ -42,6 +43,9 @@ export function usePermissions() {
         };
 
         fetchPermissions();
+        // a set changed in Permission Access: load the permissions again so the sidebar follows without a refresh
+        window.addEventListener(USER_PERMISSIONS_CHANGED_EVENT, fetchPermissions);
+        return () => window.removeEventListener(USER_PERMISSIONS_CHANGED_EVENT, fetchPermissions);
     }, [user?.id, user?.company_id, status]);
 
     return { permissions, loading };

@@ -4,7 +4,7 @@ import {Box, Tab, Tabs} from '@mui/material';
 import {IconShieldLock, IconUsers} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
-import {clearUserPermissionsCache} from '@/lib/permissions';
+import {notifyUserPermissionsChanged} from '@/lib/permissions';
 import SetsList from './sets-list';
 import SetEditor from './set-editor';
 import UsersTab from './users-tab';
@@ -29,7 +29,7 @@ const PermissionAccess = () => {
 
     // A set or an assignment changed: cached menu permissions may be stale.
     const changed = () => {
-        clearUserPermissionsCache();
+        notifyUserPermissionsChanged();
         loadSets();
     };
 
