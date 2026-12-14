@@ -41,6 +41,16 @@ const VehicleDrawer: React.FC<VehicleDrawerProps> = ({
 }) => {
     const set = <K extends keyof VehicleForm>(name: K, value: VehicleForm[K]) =>
         setFormData((prev) => ({...prev, [name]: value}));
+    // An employee (id) or a name typed for a driver without an account; never both.
+    // An inactive vehicle given a driver is back in use; an active one left without a driver is not.
+    const setDriver = (id: number | null, name: string) =>
+        setFormData((prev) => {
+            const had = !!(prev.driver_id || prev.driver_name);
+            const has = !!(id || name);
+            const status =
+                has && prev.status === 'inactive' ? 'active' : !has && had && prev.status === 'active' ? 'inactive' : prev.status;
+            return {...prev, driver_id: id, driver_name: id ? '' : name, status};
+        });
     const isEdit = !!formData.id;
     const isPrivate = formData.type === 'private';
     // the company's types (Settings)
@@ -129,6 +139,8 @@ const VehicleDrawer: React.FC<VehicleDrawerProps> = ({
                             ...prev,
                             type_id: t?.id ?? null,
                             type: t?.is_private ? 'private' : 'company',
+                            // a private car belongs to an employee: a typed name goes
+                            ...(t?.is_private && {driver_name: ''}),
                         }));
                     }}
                     slotProps={{
@@ -201,7 +213,10 @@ const VehicleDrawer: React.FC<VehicleDrawerProps> = ({
                             onChange={(e: any) => {
                                 set('status', e.target.value);
                                 // a company vehicle in service has no driver
-                                if (e.target.value === 'in_service' && !isPrivate) set('driver_id', null);
+                                if (e.target.value === 'in_service' && !isPrivate) {
+                                    set('driver_id', null);
+                                    set('driver_name', '');
+                                }
                             }}
                             fullWidth
                             size="small"
@@ -226,18 +241,18 @@ const VehicleDrawer: React.FC<VehicleDrawerProps> = ({
                           ? 'A vehicle in service has no driver. Set it to Active to assign one.'
                           : isPrivate
                             ? 'They claim business mileage for this car in their Belcka app.'
-                            : 'The employee sees this vehicle in their Belcka app. Leave empty if nobody drives it yet.'
+                            : formData.driver_name && !formData.driver_id
+                              ? 'Not an employee: no account or driver app. Fuel and costs are still recorded on the vehicle.'
+                              : 'Pick an employee (they see this vehicle in their Belcka app) or type the name of someone without an account. Leave empty if nobody drives it yet.'
                 }
             >
                 <DriverPicker
                     drivers={options.drivers}
                     value={formData.driver_id}
-                    onChange={(driver) => {
-                        set('driver_id', driver?.id ?? null);
-                        // an inactive vehicle given a driver is back in use; an active one left without a driver is not
-                        if (driver && formData.status === 'inactive') set('status', 'active');
-                        if (!driver && formData.driver_id && formData.status === 'active') set('status', 'inactive');
-                    }}
+                    onChange={(driver) => setDriver(driver?.id ?? null, '')}
+                    name={formData.driver_name}
+                    // a private car's owner is always an employee
+                    onName={isPrivate ? undefined : (name) => setDriver(null, name)}
                     busyDriverIds={busyDriverIds}
                     error={errors.driver_id}
                     disabled={inService}

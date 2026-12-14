@@ -1,5 +1,6 @@
 import api from '@/utils/axios';
 import {
+    DriverChoice,
     DriverOption,
     ImportBatch,
     ImportConflict,
@@ -75,6 +76,8 @@ export const saveVehicle = async (form: VehicleForm, driver: DriverOption | null
         mileage: Number(form.mileage || 0),
         status: form.status,
         driver_id: driver?.id ?? null,
+        // a driver without an account, by name ("" = none)
+        driver_name: driver ? '' : form.driver_name.trim(),
         mot_due: form.mot_due,
         insurance_due: form.type === 'private' ? '' : form.insurance_due,
         tax_due: form.type === 'private' ? '' : form.tax_due,
@@ -85,6 +88,15 @@ export const saveVehicle = async (form: VehicleForm, driver: DriverOption | null
         ? await api.post('vehicles/update', {id: form.id, ...body})
         : await api.post('vehicles/create', body);
     return res.data.info;
+};
+
+// Assign driver: an employee, a name typed for someone without an account, or none (null).
+export const assignDriver = async (vehicleId: number, driver: DriverChoice | null) => {
+    await api.post('vehicles/update', {
+        id: vehicleId,
+        driver_id: driver?.id ?? null,
+        driver_name: driver && !driver.id ? driver.name : '',
+    });
 };
 
 export const updateVehicle = async (id: number, patch: Partial<Vehicle>): Promise<Vehicle | null> => {
@@ -116,6 +128,19 @@ export const addEvent = async (event: NewEvent) => {
         form.append('labels', event.photo_files.map((p) => p.label ?? '').join(','));
         await api.post('vehicles/photos/upload', form, {headers: {'Content-Type': 'multipart/form-data'}});
     }
+};
+
+// Vehicle › Invoices: only the fields given are saved. A new file replaces the current one after the save.
+export type EventPatch = Partial<Pick<VehicleEvent, 'type' | 'date' | 'cost' | 'supplier' | 'invoice_no' | 'note'>>;
+
+export const updateEvent = async (id: number, patch: EventPatch, file?: File | null) => {
+    await api.post('vehicles/events/update', {id, ...patch});
+    if (file) await attachFile(id, file);
+};
+
+// Soft delete; the API works the vehicle's mileage and MOT date out again.
+export const deleteEvent = async (id: number) => {
+    await api.post('vehicles/events/delete', {event_ids: String(id)});
 };
 
 export const attachFile = async (eventId: number, file: File) => {

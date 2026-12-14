@@ -55,10 +55,11 @@ import api from '@/utils/axios';
 import AssignDriverDialog from '../shared/assign-dialog';
 import {DriverName, DueCell, NoCompany, RegPlate, SELECT_MENU_PROPS} from '../shared';
 import {downloadVehicleList} from '../lib/csv';
+import {assignDriver} from '../lib/requests';
 import {
     applyRules,
     applyTypes,
-    DriverOption,
+    DriverChoice,
     dueItems,
     FLEET_TYPES,
     FleetSummary,
@@ -353,9 +354,9 @@ const VehicleList: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [vehicles, searchTerm, filters, quick, isArchiveView]);
 
-    const handleAssign = async (vehicle: Vehicle, driver: DriverOption | null) => {
+    const handleAssign = async (vehicle: Vehicle, driver: DriverChoice | null) => {
         try {
-            await api.post('vehicles/update', {id: vehicle.id, driver_id: driver?.id ?? null});
+            await assignDriver(vehicle.id, driver);
         } catch {
             return;
         }
@@ -863,9 +864,11 @@ const VehicleList: React.FC = () => {
                 message={
                     toArchive
                         ? `Archive ${toArchive.registration}? Use this when the vehicle is sold or no longer used. ${
-                              toArchive.driver_name
+                              toArchive.driver_id && toArchive.driver_name
                                   ? `${toArchive.driver_name} will no longer see it in their app. `
-                                  : ''
+                                  : toArchive.driver_name
+                                    ? `${toArchive.driver_name} will be removed as its driver. `
+                                    : ''
                           }Its history stays, and you can restore it from the Archived tab.`
                         : ''
                 }
