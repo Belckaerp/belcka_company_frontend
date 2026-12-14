@@ -87,7 +87,7 @@ const ImportConflictDialog: React.FC<ImportConflictDialogProps> = ({
     }}
     disableEscapeKeyDown
   >
-    <DialogTitle>
+    <DialogTitle component="div">
       <Stack direction="row" spacing={1} alignItems="center">
         <WarningAmberIcon color="warning" />
         <Typography variant="h6" fontWeight={700}>

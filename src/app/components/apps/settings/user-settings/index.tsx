@@ -365,7 +365,7 @@ const UserSettings = () => {
                 onClose={() => setOpenModal(false)}
                 className="permission_dialog"
             >
-                <DialogTitle
+                <DialogTitle component="div"
                     sx={{
                         display: "flex",
                         justifyContent: "space-between",

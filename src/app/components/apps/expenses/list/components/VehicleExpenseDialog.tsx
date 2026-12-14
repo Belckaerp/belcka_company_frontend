@@ -57,7 +57,7 @@ const VehicleExpenseDialog: React.FC<Props> = ({expense, onClose, onApprove, onR
 
     return (
         <Dialog open onClose={onClose} fullWidth maxWidth="sm">
-            <DialogTitle>
+            <DialogTitle component="div">
                 <Stack direction="row" alignItems="center" spacing={1}>
                     <Typography variant="h6">{vehicle.type_label}</Typography>
                     <Chip size="small" label="Vehicle" color="primary" variant="outlined"/>

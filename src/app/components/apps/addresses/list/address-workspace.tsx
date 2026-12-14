@@ -2701,7 +2701,7 @@ function AddAddressDialog({
       maxWidth="lg"
       PaperProps={{ sx: { borderRadius: 3 } }}
     >
-      <DialogTitle sx={{ px: 2.5, pt: 2, pb: 1 }}>
+      <DialogTitle component="div" sx={{ px: 2.5, pt: 2, pb: 1 }}>
         <Stack direction="row" spacing={1} alignItems="flex-start">
           <IconButton aria-label="Close" onClick={onClose} sx={{ mt: 0.25 }}>
             <IconArrowLeft size={18} />

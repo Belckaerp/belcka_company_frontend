@@ -65,7 +65,7 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({open, onClose, o
                 },
             }}
         >
-            <DialogTitle>
+            <DialogTitle component="div">
                 <Stack direction="row" alignItems="center" spacing={1}>
                     <IconAlertTriangle size={24} color="#f97316" />
                     <Typography variant="h6" fontWeight={600}>
