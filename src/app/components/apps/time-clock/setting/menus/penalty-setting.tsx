@@ -12,10 +12,14 @@ import { User } from "next-auth";
 import toast from "react-hot-toast";
 import { Box, Grid } from "@mui/system";
 import dayjs, { Dayjs } from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+
+// Needed for dayjs(value, "HH:mm"); without it the saved time shows "Invalid Date".
+dayjs.extend(customParseFormat);
 
 export default function PenaltySettings() {
   const { t } = useTranslation();
@@ -70,19 +74,19 @@ export default function PenaltySettings() {
         );
         setTimeZone(res.data.data.timezone_id);
         const dbTime = res.data.data.outside_boundary_penalty_minute
-          ? dayjs(res.data.data.outside_boundary_penalty_minute, "HH:mm")
+          ? dayjs(res.data.data.outside_boundary_penalty_minute, ["HH:mm:ss", "HH:mm"])
           : null;
 
-        setValue(dbTime);
-        setTemp(dbTime ? dbTime.format("HH:mm") : "");
+        setValue(dbTime?.isValid() ? dbTime : null);
+        setTemp(dbTime?.isValid() ? dbTime.format("HH:mm") : "");
 
         setSwEnabled(res.data.data.is_autostop_work_penalty);
         const swDbTime = res.data.data.autostop_work_penalty_minute
-          ? dayjs(res.data.data.autostop_work_penalty_minute, "HH:mm")
+          ? dayjs(res.data.data.autostop_work_penalty_minute, ["HH:mm:ss", "HH:mm"])
           : null;
 
-        setSwValue(swDbTime);
-        setSwTemp(swDbTime ? swDbTime.format("HH:mm") : "");
+        setSwValue(swDbTime?.isValid() ? swDbTime : null);
+        setSwTemp(swDbTime?.isValid() ? swDbTime.format("HH:mm") : "");
       }
     } catch (err) {
       console.error("Failed to fetch general setting", err);
@@ -411,7 +415,7 @@ export default function PenaltySettings() {
 
   return (
     <Box display="flex" overflow="auto">
-      <Box sx={{ p: 3 }} m="auto" width="60%">
+      <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 860, mx: "auto", width: "100%" }}>
         {/* ------------------------------------------------------------ */}
         {/* OUTSIDE WORKING AREA PENALTY */}
         {/* ------------------------------------------------------------ */}
@@ -423,25 +427,22 @@ export default function PenaltySettings() {
             justifyContent="space-between"
             sx={{ mb: 1 }}
           >
-            <Typography
-              variant="h1"
-              fontSize="20px !important"
-              fontWeight={500}
-            >
+            <Typography variant="h6" fontWeight={600}>
               {t('Enable Outside Working Penalty')}
             </Typography>
 
             <IOSSwitch checked={!!enabled} onChange={handleSwitchToggle} />
           </Box>
 
-          <Divider sx={{ my: 2 }} />
+          <Divider sx={{ my: 1.5 }} />
 
           {enabled && (
             <Box
               sx={{
                 borderRadius: 2,
-                border: "1px solid #e5e5e5",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
+                border: 1,
+                borderColor: "divider",
+                bgcolor: "background.paper",
                 overflow: "hidden",
               }}
               mt={2}
@@ -449,9 +450,8 @@ export default function PenaltySettings() {
               <Typography
                 p={2}
                 sx={{
-                  backgroundColor: "#f7f7f7",
-                  fontSize: "15px !important",
-                  borderBottom: "1px solid #e5e5e5",
+                  borderBottom: 1,
+                  borderColor: "divider",
                   fontWeight: 500,
                 }}
               >
@@ -819,11 +819,7 @@ export default function PenaltySettings() {
             justifyContent="space-between"
             sx={{ mb: 1 }}
           >
-            <Typography
-              variant="h1"
-              fontSize="20px !important"
-              fontWeight={500}
-            >
+            <Typography variant="h6" fontWeight={600}>
               {t('Enable Stop Work Penalty')}
             </Typography>
 
@@ -833,14 +829,15 @@ export default function PenaltySettings() {
             />
           </Box>
 
-          <Divider sx={{ my: 2 }} />
+          <Divider sx={{ my: 1.5 }} />
 
           {swEnabled && (
             <Box
               sx={{
                 borderRadius: 2,
-                border: "1px solid #e5e5e5",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
+                border: 1,
+                borderColor: "divider",
+                bgcolor: "background.paper",
                 overflow: "hidden",
               }}
               mt={2}
@@ -849,9 +846,8 @@ export default function PenaltySettings() {
               <Typography
                 p={2}
                 sx={{
-                  backgroundColor: "#f7f7f7",
-                  fontSize: "15px !important",
-                  borderBottom: "1px solid #e5e5e5",
+                  borderBottom: 1,
+                  borderColor: "divider",
                   fontWeight: 500,
                 }}
               >

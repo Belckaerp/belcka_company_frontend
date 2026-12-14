@@ -3,9 +3,9 @@ import api from "@/utils/axios";
 import {
   Box,
   Button,
-  Divider,
   MenuItem,
   Select,
+  Stack,
   Typography,
   Dialog,
   DialogActions,
@@ -15,11 +15,7 @@ import {
   InputLabel,
   IconButton,
   Avatar,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  ListItemSecondaryAction,
+  Tooltip,
 } from "@mui/material";
 import { IconPlus, IconX, IconTrash } from "@tabler/icons-react";
 import { User } from "next-auth";
@@ -28,6 +24,13 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import { useTranslation } from "react-i18next";
+
+const SECTION_SX = {
+  border: 1,
+  borderColor: "divider",
+  borderRadius: 2,
+  bgcolor: "background.paper",
+} as const;
 
 const RateSetting = () => {
   const { t } = useTranslation();
@@ -245,24 +248,25 @@ const RateSetting = () => {
     }
   }, [user?.company_id]);
 
+  const permittedUsers = data.filter((item: any) => item?.permission !== null);
+
   return (
-    <Box display={"flex"} overflow="auto">
-      <Box sx={{ p: 3 }} m="auto" width={"60%"}>
-        <Box
-          display="flex"
-          flexDirection="column"
-          justifyContent="space-between"
-        >
-          <Box
-            display="flex"
+    <Box sx={{ p: { xs: 2, md: 3 }, overflow: "auto" }}>
+      <Stack gap={2} sx={{ maxWidth: 860, mx: "auto" }}>
+        {/* On/off + currency */}
+        <Box sx={SECTION_SX}>
+          <Stack
+            direction="row"
             alignItems="center"
-            gap={1}
-            justifyContent={"space-between"}
-            mb={3}
+            justifyContent="space-between"
+            gap={2}
+            sx={{ p: 2.5 }}
           >
-            <Typography variant="h1" fontSize={"20px !important"}>
-              {t('Enable pay rates')}
-            </Typography>
+            <Box>
+              <Typography variant="h6" fontWeight={600}>
+                {t('Enable pay rates')}
+              </Typography>
+            </Box>
             {enabled !== null && (
               <IOSSwitch
                 color="primary"
@@ -271,132 +275,141 @@ const RateSetting = () => {
                 disabled={loading}
               />
             )}
-          </Box>
-          <Divider sx={{ borderWidth: 1 }} />
-          <Box
-            display="flex"
+          </Stack>
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            alignItems={{ xs: "flex-start", sm: "center" }}
             justifyContent="space-between"
-            mt={3}
+            gap={1.5}
+            sx={{ px: 2.5, py: 2, borderTop: 1, borderColor: "divider" }}
             className={enabled ? "" : "disabled_location"}
           >
-            <Box display="flex" alignItems="center" gap={1} sx={{ height: 32 }}>
-              <Typography variant="h1" fontSize={"20px !important"}>
+            <Box>
+              <Typography variant="body2" fontWeight={600}>
                 {t('Pay rate currency')}
               </Typography>
-            </Box>
-            <Box>
-              <Select
-                size="small"
-                sx={{
-                  width: 130,
-                  "& .MuiOutlinedInput-root": {
-                    height: 40,
-                    fontSize: "0.8125rem",
-                  },
-                  "& .MuiSelect-select": {
-                    padding: "8px 12px",
-                  },
-                }}
-                value={currency ?? ""}
-                onChange={(e: any) => handleCurrencyChange(e)}
-              >
-                <MenuItem value={1}>{t('£ - British Pound Sterling')}</MenuItem>
-                <MenuItem value={2}>{t('$ - USD Dollar')}</MenuItem>
-              </Select>
-            </Box>
-          </Box>
-
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            mb={3}
-            className={enabled ? "" : "disabled_location"}
-          >
-            {t('Select the currency in which you pay your employees')}
-          </Typography>
-          <Divider sx={{ borderWidth: 1 }} />
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            mt={3}
-            className={enabled ? "" : "disabled_location"}
-          >
-            <Box display="flex" alignItems="center" gap={1} sx={{ height: 32 }}>
-              <Typography variant="h1" fontSize={"20px !important"}>
-                {t('Admin Permissions')}
+              <Typography variant="body2" color="text.secondary" mt={0.25}>
+                {t('Select the currency in which you pay your employees')}
               </Typography>
             </Box>
-            <Box>
-              <Button
-                variant="contained"
-                startIcon={<IconPlus size={16} />}
-                sx={{ borderRadius: 30 }}
-                color="primary"
-                onClick={() => setOpenModal(true)}
-              >
-                {t('Add')}
-              </Button>
-            </Box>
-          </Box>
-
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            mb={3}
-            className={enabled ? "" : "disabled_location"}
-          >
-            {t('Select which admin or users will have permissions to the pay rate, and what level of permission')}
-          </Typography>
+            <Select
+              size="small"
+              sx={{ width: 220, flexShrink: 0 }}
+              value={currency ?? ""}
+              onChange={(e: any) => handleCurrencyChange(e)}
+              inputProps={{ "aria-label": t('Pay rate currency') }}
+            >
+              <MenuItem value={1}>{t('£ - British Pound Sterling')}</MenuItem>
+              <MenuItem value={2}>{t('$ - USD Dollar')}</MenuItem>
+            </Select>
+          </Stack>
         </Box>
 
-        {/* Displaying Pay Rate Users */}
-        <List className={enabled ? "" : "disabled_location"}>
-          {data
-            .filter((item: any) => item?.permission !== null).map((user: any) => (
-            <Box key={user.id}>
-              <ListItem
+        {/* Who can see / edit pay rates */}
+        <Box
+          sx={{ ...SECTION_SX, p: 0 }}
+          className={enabled ? "" : "disabled_location"}
+        >
+          <Stack
+            direction="row"
+            alignItems="flex-start"
+            justifyContent="space-between"
+            gap={2}
+            sx={{ p: 2.5, pb: 2 }}
+          >
+            <Box>
+              <Typography variant="h6" fontWeight={600}>
+                {t('Admin Permissions')}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" mt={0.5}>
+                {t('Select which admin or users will have permissions to the pay rate, and what level of permission')}
+              </Typography>
+            </Box>
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={16} />}
+              color="primary"
+              onClick={() => setOpenModal(true)}
+              disabled={loading}
+              sx={{ flexShrink: 0 }}
+            >
+              {t('Add')}
+            </Button>
+          </Stack>
+
+          {permittedUsers.length === 0 ? (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ px: 2.5, py: 3, borderTop: 1, borderColor: "divider" }}
+            >
+              {loading ? t('Loading...') : t('No users added yet.')}
+            </Typography>
+          ) : (
+            permittedUsers.map((user: any) => (
+              <Stack
                 key={user.id}
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  mb: 2,
-                  mt: 2,
-                }}
+                direction="row"
+                alignItems="center"
+                gap={1.5}
+                sx={{ px: 2.5, py: 1.25, borderTop: 1, borderColor: "divider" }}
               >
-                <ListItemAvatar>
-                  <Avatar alt={user.name} src={user.user_image}>
-                    {user.name ? user.name.charAt(0) : ""}
-                  </Avatar>
-                </ListItemAvatar>
-                <ListItemText primary={user.name} />
-                <ListItemSecondaryAction sx={{ mb: 2 }}>
+                <Avatar
+                  alt={user.name}
+                  src={user.user_image}
+                  sx={{ width: 32, height: 32, fontSize: 13 }}
+                >
+                  {user.name ? user.name.charAt(0) : ""}
+                </Avatar>
+                {/* Phones: the access select goes under the name so the name is not cut */}
+                <Stack
+                  direction={{ xs: "column", sm: "row" }}
+                  alignItems={{ xs: "flex-start", sm: "center" }}
+                  gap={{ xs: 0.75, sm: 1.5 }}
+                  sx={{ flex: 1, minWidth: 0 }}
+                >
+                  <Typography
+                    variant="body2"
+                    fontWeight={500}
+                    sx={{ flex: 1, minWidth: 0, maxWidth: "100%" }}
+                    noWrap
+                  >
+                    {user.name}
+                  </Typography>
                   <Select
+                    size="small"
                     value={user.permission}
                     onChange={(e) =>
                       handlePermissionChange(user.user_id, e.target.value)
                     }
+                    sx={{ width: 140, flexShrink: 0 }}
+                    inputProps={{ "aria-label": `Access for ${user.name}` }}
                   >
                     <MenuItem value="view">{t('View only')}</MenuItem>
                     <MenuItem value="view_edit">{t('View & Edit')}</MenuItem>
                   </Select>
-                  {!loading && (
+                </Stack>
+                <Tooltip title={t('Remove access')}>
+                  <span>
                     <IconButton
-                      edge="end"
+                      size="small"
                       disabled={loading}
-                      aria-label="delete"
+                      aria-label="Remove access"
                       onClick={() => handleDeleteUser(user.id)}
+                      sx={{
+                        color: "text.secondary",
+                        "&:hover": { color: "error.main" },
+                      }}
                     >
-                      <IconTrash />
+                      <IconTrash size={18} />
                     </IconButton>
-                  )}
-                </ListItemSecondaryAction>
-              </ListItem>
-              <Divider sx={{ borderWidth: 1 }} />
-            </Box>
-          ))}
-        </List>
-      </Box>
+                  </span>
+                </Tooltip>
+              </Stack>
+            ))
+          )}
+        </Box>
+      </Stack>
 
       {/* Modal for adding users */}
       <Dialog
@@ -411,9 +424,15 @@ const RateSetting = () => {
             alignItems: "center",
           }}
         >
-          <Typography>{t('Select User and Permission')}</Typography>
-          <IconButton aria-label="close" onClick={() => setOpenModal(false)}>
-            <IconX />
+          <Typography variant="h6" fontWeight={600}>
+            {t('Add user access')}
+          </Typography>
+          <IconButton
+            aria-label="close"
+            size="small"
+            onClick={() => setOpenModal(false)}
+          >
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>
@@ -445,11 +464,16 @@ const RateSetting = () => {
           </FormControl>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenModal(false)} color="primary">
+          <Button
+            onClick={() => setOpenModal(false)}
+            variant="outlined"
+            color="primary"
+          >
             {t('Cancel')}
           </Button>
           <Button
             onClick={handleSave}
+            variant="contained"
             color="primary"
             disabled={loading || !selectedUser}
           >

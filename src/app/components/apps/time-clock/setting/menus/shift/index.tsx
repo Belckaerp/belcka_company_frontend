@@ -1,27 +1,37 @@
 import React, { useState, useEffect } from "react";
 import {
     Box,
-    TextField,
-    Card,
-    CardContent,
-    Typography,
-    Drawer,
     Button,
-    IconButton,
     Dialog,
-    DialogTitle,
-    DialogContent,
     DialogActions,
+    DialogContent,
+    DialogTitle,
+    Divider,
+    Drawer,
+    IconButton,
+    InputAdornment,
+    ListItemIcon,
     Menu,
     MenuItem,
-    ListItemIcon,
+    Stack,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    TextField,
+    Tooltip,
+    Typography,
 } from "@mui/material";
 import api from "@/utils/axios";
 import ShiftSettings from "./shift-settings";
 import {
     IconDotsVertical,
+    IconEdit,
     IconNotes,
     IconPlus,
+    IconSearch,
     IconTrash,
     IconX,
 } from "@tabler/icons-react";
@@ -170,227 +180,177 @@ const ShiftLists: React.FC<ShiftListsProps> = ({ onClose }) => {
                 overflow: "hidden",
             }}
         >
-            {/* Top Bar */}
-            <Box sx={{ p: 2, position: "relative" }}>
-                <Box
-                    sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 2,
-                        alignItems: "center",
+            {/* Toolbar: search left, actions right (same as the other settings tabs) */}
+            <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ mx: 2, mb: 2 }}>
+                <TextField
+                    placeholder="Search..."
+                    size="small"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    sx={{ flex: { xs: 1, sm: "0 0 auto" } }}
+                    InputProps={{
+                        endAdornment: (
+                            <InputAdornment position="end">
+                                <IconSearch size={16} />
+                            </InputAdornment>
+                        ),
                     }}
-                >
-                    <Box
-                        sx={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            width: "100%",
-                            maxWidth: "600px",
-                            height: "50px",
-                            gap: 1,
-                        }}
+                />
+                <Stack direction="row" alignItems="center" gap={0.5}>
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={handleAddShift}
+                        startIcon={<IconPlus size={16} />}
+                        sx={{ whiteSpace: "nowrap" }}
                     >
-                        <TextField
-                            fullWidth
-                            placeholder="Search"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            InputProps={{
-                                startAdornment: (
-                                    <svg
-                                        width="20"
-                                        height="20"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        style={{ marginRight: "12px" }}
-                                    >
-                                        <circle cx="11" cy="11" r="8" />
-                                        <path d="m21 21-4.35-4.35" />
-                                    </svg>
-                                ),
-                            }}
-                            sx={{
-                                mb: 2,
-                                borderRadius: "25px",
-                                bgcolor: "background.paper",
-                                "& .MuiOutlinedInput-root": { borderRadius: "25px" },
-                                width: "70%",
-                            }}
-                        />
-                        <Button
-                            variant="outlined"
-                            color="primary"
-                            onClick={handleAddShift}
-                            sx={{
-                                textTransform: "none",
-                                borderRadius: "10px",
-                                py: 0.5,
-                                fontWeight: 500,
-                                boxShadow: "none",
-                                height: "35px",
-                                whiteSpace: "nowrap",
-                            }}
-                        >
-                            <IconPlus size={18} />
-                            Add Shift
-                        </Button>
-                        <IconButton
-                            sx={{ margin: "0px" }}
-                            id="basic-button"
-                            aria-controls={openMenu ? "basic-menu" : undefined}
-                            aria-haspopup="true"
-                            aria-expanded={openMenu ? "true" : undefined}
-                            onClick={handleClick}
-                        >
-                            <IconDotsVertical width={18} />
-                        </IconButton>
-                        <Menu
-                            id="basic-menu"
-                            anchorEl={anchorEl}
-                            open={openMenu}
-                            onClose={handleClose}
-                            slotProps={{ list: { "aria-labelledby": "basic-button" } }}
-                        >
-                            <MenuItem onClick={handleClose}>
-                                <Link
-                                    color="body1"
-                                    href="#"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        setarchiveDrawerOpen(true);
-                                    }}
-                                    style={{
-                                        width: "100%",
-                                        color: "#11142D",
-                                        textTransform: "none",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyItems: "center",
-                                    }}
-                                >
-                                    <ListItemIcon>
-                                        <IconNotes width={18} />
-                                    </ListItemIcon>
-                                    Archived List
-                                </Link>
-                            </MenuItem>
-                        </Menu>
-                    </Box>
-                </Box>
-            </Box>
-
-            {/* Scrollable Content Area */}
-            <Box
-                sx={{
-                    flex: 1,
-                    overflowY: "auto",
-                    p: 2,
-                    bgcolor: "background.default",
-                    "&::-webkit-scrollbar": { width: "8px" },
-                    "&::-webkit-scrollbar-track": { background: "#f1f1f1", borderRadius: "4px" },
-                    "&::-webkit-scrollbar-thumb": { background: "#c1c1c1", borderRadius: "4px" },
-                    "&::-webkit-scrollbar-thumb:hover": { background: "#a8a8a8" },
-                }}
-            >
-                <Box
-                    sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 2,
-                        alignItems: "center",
-                    }}
+                        Add Shift
+                    </Button>
+                    <IconButton
+                        id="basic-button"
+                        aria-controls={openMenu ? "basic-menu" : undefined}
+                        aria-haspopup="true"
+                        aria-expanded={openMenu ? "true" : undefined}
+                        onClick={handleClick}
+                    >
+                        <IconDotsVertical width={18} />
+                    </IconButton>
+                <Menu
+                    id="basic-menu"
+                    anchorEl={anchorEl}
+                    open={openMenu}
+                    onClose={handleClose}
+                    slotProps={{ list: { "aria-labelledby": "basic-button" } }}
                 >
-                    {filteredShifts.map((shift) => (
-                        <Card
-                            onClick={() => handleEditShiftSidebar(shift.id)}
-                            key={shift.id}
-                            sx={{
-                                borderRadius: 2,
-                                boxShadow: 1,
-                                border: "1px solid",
-                                borderColor: "divider",
+                    <MenuItem onClick={handleClose}>
+                        <Link
+                            color="body1"
+                            href="#"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                setarchiveDrawerOpen(true);
+                            }}
+                            style={{
                                 width: "100%",
-                                maxWidth: "600px",
-                                margin: "0 auto",
-                                "&:hover": { cursor: "pointer", boxShadow: 2 },
+                                color: "#11142D",
+                                textTransform: "none",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyItems: "center",
                             }}
                         >
-                            <CardContent
-                                sx={{
-                                    display: "flex",
-                                    justifyContent: "space-between",
-                                    alignItems: "flex-start",
-                                    padding: 2,
-                                    wordBreak: "break-word",
-                                }}
+                            <ListItemIcon>
+                                <IconNotes width={18} />
+                            </ListItemIcon>
+                            Archived List
+                        </Link>
+                    </MenuItem>
+                </Menu>
+                </Stack>
+            </Stack>
+            <Divider />
+
+            {/* Shifts */}
+            <TableContainer sx={{ flex: 1, minHeight: 0 }}>
+                <Table stickyHeader sx={{ "& td:first-of-type, & th:first-of-type": { pl: 2 } }}>
+                    <TableHead>
+                        <TableRow>
+                            <TableCell sx={{ py: '10.5px' }}><Typography variant="subtitle2">Name</Typography></TableCell>
+                            <TableCell sx={{ py: '10.5px' }}><Typography variant="subtitle2">Days</Typography></TableCell>
+                            <TableCell sx={{ py: '10.5px' }}><Typography variant="subtitle2">Shift</Typography></TableCell>
+                            <TableCell sx={{ py: '10.5px' }}><Typography variant="subtitle2">Break</Typography></TableCell>
+                            <TableCell sx={{ py: "10.5px", width: 90 }}><Typography variant="subtitle2">Status</Typography></TableCell>
+                            <TableCell sx={{ py: "10.5px", width: 100 }}><Typography variant="subtitle2">Actions</Typography></TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {filteredShifts.map((shift) => (
+                            <TableRow
+                                key={shift.id}
+                                hover
+                                onClick={() => handleEditShiftSidebar(shift.id)}
+                                sx={{ cursor: "pointer" }}
                             >
-                                {/* Left: shift info */}
-                                <Box sx={{ flex: 1, pr: 2 }}>
-                                    <Typography
-                                        variant="h6"
-                                        component="h3"
-                                        sx={{ mb: 0.5, textTransform: "capitalize" }}
-                                    >
+                                <TableCell sx={{ padding: "6px 10px", whiteSpace: "nowrap" }}>
+                                    <Typography className="f-14" fontWeight={500} sx={{ textTransform: "capitalize" }}>
                                         {shift.name}
                                     </Typography>
-                                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                                        {shift.days}
+                                </TableCell>
+                                <TableCell sx={{ padding: "6px 10px", minWidth: 200, maxWidth: 320 }}>
+                                    <Typography className="f-14" color="text.secondary">
+                                        {String(shift.days ?? "").split(",").join(", ")}
                                     </Typography>
-                                    <Typography variant="body2">
-                                        <strong>Shift:</strong> {shift.time}
+                                </TableCell>
+                                <TableCell sx={{ padding: "6px 10px", whiteSpace: "nowrap" }}>
+                                    <Typography className="f-14">
+                                        {shift.time}
                                         {shift.earliestStart ? (
-                                            <Box component="span" sx={{ color: "text.secondary", ml: 1 }}>
+                                            <Box component="span" sx={{ color: "text.secondary", ml: 0.75 }}>
                                                 (from {shift.earliestStart})
                                             </Box>
                                         ) : null}
                                     </Typography>
-                                    <Typography variant="body2">
-                                        <strong>Break:</strong> {shift.break}
-                                    </Typography>
-                                </Box>
-
-                                <Box display={"block"}>
-                                    <IconButton
-                                        color="error"
-                                        size="small"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setShiftId(shift.id);
-                                            setOpenDeleteModal(true);
-                                        }}
-                                    >
-                                        <IconTrash size={17} />
-                                    </IconButton>
-                                    
+                                </TableCell>
+                                <TableCell sx={{ padding: "6px 10px", whiteSpace: "nowrap" }}>
+                                    <Typography className="f-14">{shift.break}</Typography>
+                                </TableCell>
+                                <TableCell sx={{ padding: "6px 10px" }} onClick={(e) => e.stopPropagation()}>
                                     <IOSSwitch
                                         checked={shift.enabled}
                                         onChange={() => toggleShift(shift.id)}
-                                        onClick={(e) => e.stopPropagation()}
                                         color="primary"
                                         aria-label={`Toggle ${shift.name} shift`}
-                                        sx={{ mt: 0.5, ml: 1, flexShrink: 0 }}
                                     />
-                                </Box>
-                            </CardContent>
-                        </Card>
-                    ))}
+                                </TableCell>
+                                <TableCell sx={{ padding: "6px 10px" }}>
+                                    <Stack direction="row" alignItems="center" gap={0.5}>
+                                        <Tooltip title="Edit">
+                                            <IconButton
+                                                color="primary"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleEditShiftSidebar(shift.id);
+                                                }}
+                                            >
+                                                <IconEdit size={18} />
+                                            </IconButton>
+                                        </Tooltip>
+                                        <Tooltip title="Delete">
+                                            <IconButton
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setShiftId(shift.id);
+                                                    setOpenDeleteModal(true);
+                                                }}
+                                                sx={{ color: "text.secondary", "&:hover": { color: "error.main" } }}
+                                            >
+                                                <IconTrash size={18} />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </Stack>
+                                </TableCell>
+                            </TableRow>
+                        ))}
 
-                    {filteredShifts.length === 0 && searchQuery && (
-                        <Typography sx={{ textAlign: "center", color: "text.secondary", py: 4 }}>
-                            No shifts found matching &quot;{searchQuery}&quot;
-                        </Typography>
-                    )}
-
-                    {filteredShifts.length === 0 && !searchQuery && (
-                        <Typography sx={{ textAlign: "center", color: "text.secondary", py: 4 }}>
-                            No shifts available. Click &quot;Add Shift&quot; to create one.
-                        </Typography>
-                    )}
-                </Box>
+                        {filteredShifts.length === 0 && (
+                            <TableRow>
+                                <TableCell colSpan={6} align="center">
+                                    <Typography variant="body2" color="text.secondary" py={4}>
+                                        {searchQuery
+                                            ? `No shifts found matching "${searchQuery}"`
+                                            : 'No shifts available. Click "Add Shift" to create one.'}
+                                    </Typography>
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            </TableContainer>
+            <Divider />
+            <Box sx={{ px: 3, py: 1.25 }}>
+                <Typography color="textSecondary" fontSize="0.75rem">
+                    {filteredShifts.length} Rows
+                </Typography>
             </Box>
 
             {/* Shift Settings Drawer */}

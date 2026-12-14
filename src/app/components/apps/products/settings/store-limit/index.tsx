@@ -121,15 +121,13 @@ export default function StoreLimit() {
 
   return (
     <Box>
-      <Typography fontWeight={600} variant="h6" p={2} pb={0}>
-        Store Limits
-      </Typography>
       <Stack
-        p={2}
-        pt={1}
+        mx={2}
+        mb={2}
         direction="row"
-        spacing={2}
+        spacing={1}
         alignItems="center"
+        justifyContent="space-between"
         flexWrap="wrap"
         useFlexGap
       >
@@ -146,7 +144,6 @@ export default function StoreLimit() {
               </InputAdornment>
             ),
           }}
-          sx={{ width: 250 }}
         />
 
         {stores.length > 0 && (

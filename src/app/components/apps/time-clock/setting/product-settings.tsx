@@ -3,9 +3,9 @@ import api from "@/utils/axios";
 import {
   Box,
   Button,
-  Divider,
   MenuItem,
   Select,
+  Stack,
   Typography,
   Dialog,
   DialogActions,
@@ -15,17 +15,20 @@ import {
   InputLabel,
   IconButton,
   Avatar,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  ListItemSecondaryAction,
+  Tooltip,
 } from "@mui/material";
 import { IconPlus, IconX, IconTrash } from "@tabler/icons-react";
 import { User } from "next-auth";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+
+const SECTION_SX = {
+  border: 1,
+  borderColor: "divider",
+  borderRadius: 2,
+  bgcolor: "background.paper",
+} as const;
 
 const ProductSetting = () => {
   const [users, setUsers] = useState<any[]>([]);
@@ -182,97 +185,115 @@ const ProductSetting = () => {
     }
   }, [user?.company_id]);
 
-  return (
-    <Box display={"flex"} overflow="auto">
-      <Box sx={{ p: 3 }} m="auto" width={"60%"}>
-        <Box
-          display="flex"
-          flexDirection="column"
-          justifyContent="space-between"
-        >
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            mt={3}
-            className={enabled ? "" : "disabled_location"}
-          >
-            <Box display="flex" alignItems="center" gap={1} sx={{ height: 32 }}>
-              <Typography variant="h1" fontSize={"20px !important"}>
-                Product Permissions
-              </Typography>
-            </Box>
-            <Box>
-              <Button
-                variant="contained"
-                startIcon={<IconPlus size={16} />}
-                sx={{ borderRadius: 30 }}
-                color="primary"
-                onClick={() => setOpenModal(true)}
-              >
-                Add
-              </Button>
-            </Box>
-          </Box>
+  const permittedUsers = data.filter(
+    (item: any) => item?.product_permission !== null,
+  );
 
+  return (
+    <Box sx={{ p: { xs: 2, md: 3 }, overflow: "auto" }}>
+      <Box
+        sx={{ ...SECTION_SX, maxWidth: 860, mx: "auto" }}
+        className={enabled ? "" : "disabled_location"}
+      >
+        <Stack
+          direction="row"
+          alignItems="flex-start"
+          justifyContent="space-between"
+          gap={2}
+          sx={{ p: 2.5, pb: 2 }}
+        >
+          <Box>
+            <Typography variant="h6" fontWeight={600}>
+              Product Permissions
+            </Typography>
+            <Typography variant="body2" color="text.secondary" mt={0.5}>
+              Select which admin or users will have permissions to the
+              product, and what level of permission.
+            </Typography>
+          </Box>
+          <Button
+            variant="contained"
+            startIcon={<IconPlus size={16} />}
+            color="primary"
+            onClick={() => setOpenModal(true)}
+            disabled={loading}
+            sx={{ flexShrink: 0 }}
+          >
+            Add user
+          </Button>
+        </Stack>
+
+        {permittedUsers.length === 0 ? (
           <Typography
             variant="body2"
             color="text.secondary"
-            mb={3}
-            className={enabled ? "" : "disabled_location"}
+            sx={{ px: 2.5, py: 3, borderTop: 1, borderColor: "divider" }}
           >
-            Select which admin or users will have permissions to the product,
-            and what level of permission
+            {loading ? "Loading..." : "No users added yet."}
           </Typography>
-        </Box>
-
-        {/* Displaying Pay Rate Users */}
-        <List className={enabled ? "" : "disabled_location"}>
-          {data
-            .filter((item: any) => item?.product_permission !== null)
-            .map((user: any) => (
-              <Box key={user.id}>
-                <ListItem
-                  key={user.id}
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    mb: 2,
-                    mt: 2,
-                  }}
+        ) : (
+          permittedUsers.map((user: any) => (
+            <Stack
+              key={user.id}
+              direction="row"
+              alignItems="center"
+              gap={1.5}
+              sx={{ px: 2.5, py: 1.25, borderTop: 1, borderColor: "divider" }}
+            >
+              <Avatar
+                alt={user.name}
+                src={user.user_image}
+                sx={{ width: 32, height: 32, fontSize: 13 }}
+              >
+                {user.name ? user.name.charAt(0) : ""}
+              </Avatar>
+              {/* Phones: the access select goes under the name so the name is not cut */}
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                alignItems={{ xs: "flex-start", sm: "center" }}
+                gap={{ xs: 0.75, sm: 1.5 }}
+                sx={{ flex: 1, minWidth: 0 }}
+              >
+                <Typography
+                  variant="body2"
+                  fontWeight={500}
+                  sx={{ flex: 1, minWidth: 0, maxWidth: "100%" }}
+                  noWrap
                 >
-                  <ListItemAvatar>
-                    <Avatar alt={user.name} src={user.user_image}>
-                      {user.name ? user.name.charAt(0) : ""}
-                    </Avatar>
-                  </ListItemAvatar>
-                  <ListItemText primary={user.name} />
-                  <ListItemSecondaryAction sx={{ mb: 2 }}>
-                    <Select
-                      value={user?.product_permission || ""}
-                      onChange={(e) =>
-                        handlePermissionChange(user.user_id, e.target.value)
-                      }
-                    >
-                      <MenuItem value="view">View only</MenuItem>
-                      <MenuItem value="view_edit">View & Edit</MenuItem>
-                    </Select>
-                    {!loading && (
-                      <IconButton
-                        edge="end"
-                        disabled={loading}
-                        aria-label="delete"
-                        onClick={() => handleDeleteUser(user.id)}
-                      >
-                        <IconTrash />
-                      </IconButton>
-                    )}
-                  </ListItemSecondaryAction>
-                </ListItem>
-                <Divider sx={{ borderWidth: 1 }} />
-              </Box>
-            ))}
-        </List>
+                  {user.name}
+                </Typography>
+                <Select
+                  size="small"
+                  value={user?.product_permission || ""}
+                  onChange={(e) =>
+                    handlePermissionChange(user.user_id, e.target.value)
+                  }
+                  sx={{ width: 140, flexShrink: 0 }}
+                  inputProps={{ "aria-label": `Access for ${user.name}` }}
+                >
+                  <MenuItem value="view">View only</MenuItem>
+                  <MenuItem value="view_edit">View & Edit</MenuItem>
+                </Select>
+              </Stack>
+              <Tooltip title="Remove access">
+                <span>
+                  <IconButton
+                    size="small"
+                    disabled={loading}
+                    aria-label="Remove access"
+                    onClick={() => handleDeleteUser(user.id)}
+                    sx={{
+                      color: "text.secondary",
+                      "&:hover": { color: "error.main" },
+                    }}
+                  >
+                    <IconTrash size={18} />
+                  </IconButton>
+                </span>
+              </Tooltip>
+            </Stack>
+          ))
+        )}
       </Box>
 
       {/* Modal for adding users */}
@@ -288,9 +309,15 @@ const ProductSetting = () => {
             alignItems: "center",
           }}
         >
-          <Typography>Select User and Permission</Typography>
-          <IconButton aria-label="close" onClick={() => setOpenModal(false)}>
-            <IconX />
+          <Typography variant="h6" fontWeight={600}>
+            Add user access
+          </Typography>
+          <IconButton
+            aria-label="close"
+            size="small"
+            onClick={() => setOpenModal(false)}
+          >
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>
@@ -324,11 +351,16 @@ const ProductSetting = () => {
           </FormControl>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenModal(false)} color="primary">
+          <Button
+            onClick={() => setOpenModal(false)}
+            variant="outlined"
+            color="primary"
+          >
             Cancel
           </Button>
           <Button
             onClick={handleSave}
+            variant="contained"
             color="primary"
             disabled={loading || !selectedUser}
           >

@@ -389,21 +389,17 @@ const UnitList: React.FC = () => {
     <Box
       sx={{
         height: "calc(100vh - 100px)",
+        maxHeight: "100%",
         display: "flex",
         flexDirection: "column",
-        p: 2,
       }}
     >
-      <Typography variant="h4" fontWeight={700} mb={1}>
-        Units
-      </Typography>
-
       <Box
         sx={{
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          boxShadow: 8,
+          minHeight: 0,
         }}
       >
         {/* Render the search and table */}
@@ -415,7 +411,7 @@ const UnitList: React.FC = () => {
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Grid display="flex" gap={1} alignItems={"center"} pt={1}>
+          <Grid display="flex" gap={1} alignItems={"center"}>
             <TextField
               id="search"
               type="text"
@@ -740,7 +736,7 @@ const UnitList: React.FC = () => {
             overflow: "auto",
           }}
         >
-          <TableContainer ref={tableContainerRef}>
+          <TableContainer ref={tableContainerRef} sx={{ overflow: "visible" }}>
             <Table stickyHeader aria-label="sticky table">
               <TableHead>
                 {table.getHeaderGroups().map((headerGroup) => (

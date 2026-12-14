@@ -738,16 +738,6 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
             color="primary"
             onClick={handleSave}
             disabled={settings.isSaving || (limitedAccess && !approversChanged)}
-            sx={{
-              bgcolor: "#1976d2",
-              color: "#fff",
-              "&:hover": {
-                bgcolor: "#1565c0",
-              },
-              "&:disabled": {
-                bgcolor: "#ccc",
-              },
-            }}
           >
             {settings.isSaving ? (
               <>

@@ -201,34 +201,12 @@ export default function StoreSettings() {
         display="flex"
         alignItems="center"
         justifyContent="space-between"
-        mb={3}
-        p={2}
-        pb={0}
+        mx={2}
+        mb={2}
         flexWrap="wrap"
-        gap={2}
+        gap={1}
       >
-        <Typography fontWeight={600} variant="h6" ml={1}>
-          Store Settings
-        </Typography>
-
-        <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
-          {/* Team Filter Dropdown */}
-          <TextField
-            select
-            size="small"
-            label="Filter Team"
-            value={selectedTeam}
-            onChange={(e) => setSelectedTeam(e.target.value)}
-            sx={{ minWidth: 180 }}
-          >
-            <MenuItem value="All">All Teams</MenuItem>
-            {teams.map((t) => (
-              <MenuItem key={t.team_id} value={String(t.team_id)}>
-                {t.name}
-              </MenuItem>
-            ))}
-          </TextField>
-
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
           {/* User Search Input */}
           <TextField
             size="small"
@@ -242,8 +220,25 @@ export default function StoreSettings() {
                 </InputAdornment>
               ),
             }}
-            sx={{ width: 200 }}
           />
+
+          {/* Team Filter Dropdown */}
+          <TextField
+            select
+            size="small"
+            value={selectedTeam}
+            onChange={(e) => setSelectedTeam(e.target.value)}
+            sx={{ minWidth: 180 }}
+            inputProps={{ "aria-label": "Filter team" }}
+          >
+            <MenuItem value="All">All Teams</MenuItem>
+            {teams.map((t) => (
+              <MenuItem key={t.team_id} value={String(t.team_id)}>
+                {t.name}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Stack>
 
           {users.length > 0 && (
             <Button
@@ -256,7 +251,6 @@ export default function StoreSettings() {
               {saving ? "Updating..." : "Update"}
             </Button>
           )}
-        </Stack>
       </Box>
 
       {/* Scrollable Grouped Card List Container */}
@@ -265,7 +259,6 @@ export default function StoreSettings() {
         sx={{
           height: "calc(95vh - 160px)",
           overflowY: "auto",
-          pr: 1,
         }}
       >
         {fetchUser ? (
@@ -301,101 +294,87 @@ export default function StoreSettings() {
           <Box
             sx={{
               columnCount: { xs: 1, md: 2 },
-              columnGap: "24px",
-              pb: 4,
+              columnGap: "16px",
+              pb: 2,
             }}
           >
             {/* Render Assigned Teams */}
             {filteredTeamsData.map((teamSection) => (
-              <Box 
+              <Box
                 key={teamSection.team_id}
                 sx={{
                   breakInside: "avoid",
                   pageBreakInside: "avoid",
-                  mb: 3,
+                  mb: 2,
                   display: "inline-block",
                   width: "100%",
+                  border: 1,
+                  borderColor: "divider",
+                  borderRadius: 2,
+                  bgcolor: "background.paper",
+                  overflow: "hidden",
                 }}
               >
-                {/* Stunning Section Header */}
-                <Box
-                  mb={1.5}
-                  p={1.5}
-                  px={2}
-                  sx={{
-                    background: "linear-gradient(145deg, #f6f8fa 0%, #e9ecef 100%)",
-                    borderRadius: 2,
-                    borderLeft: "4px solid #1a73e8",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                  }}
+                {/* Team header: name, user count, switch for the whole team */}
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  justifyContent="space-between"
+                  gap={1}
+                  sx={{ px: 2, py: 1.25 }}
                 >
-                  <Stack direction="row" alignItems="center" spacing={2}>
-
-                    <Typography variant="subtitle1" fontWeight={600} color="#1a73e8">
-                      Team: {teamSection.name}
+                  <Stack direction="row" alignItems="center" gap={1} sx={{ minWidth: 0 }}>
+                    <Typography variant="body2" fontWeight={600} noWrap>
+                      {teamSection.name}
                     </Typography>
-
                     <Chip
                       label={`${teamSection.matchingUsers.length} Users`}
                       size="small"
-                      sx={{ fontWeight: 500, bgcolor: "#ffffff", color: "#495057" }}
+                      variant="outlined"
+                      sx={{ flexShrink: 0 }}
                     />
                   </Stack>
-
-                  {/* Team-wise Main Control Switch */}
                   <IOSSwitch
                     checked={isTeamFullySelected(teamSection)}
                     onChange={(e) => handleTeamToggle(teamSection, e.target.checked)}
                     disabled={saving}
+                    inputProps={{ "aria-label": `All of ${teamSection.name}` }}
                   />
-                </Box>
-
-                {/* Team Users Array */}
-                <Stack spacing={1.2} pl={1}>
-                  {teamSection.matchingUsers.map((targetUser) => {
-                    const uState = getUserState(targetUser.id, targetUser.name, targetUser.image);
-                    return (
-                      <Box
-                        key={targetUser.id}
-                        p={1.5}
-                        px={2}
-                        sx={{
-                          border: "1px solid #eef2f6",
-                          borderRadius: 2,
-                          background: "#ffffff",
-                          transition: "all 0.2s ease-in-out",
-                          "&:hover": {
-                            borderColor: "#cbd5e1",
-                            boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
-                            background: "#fafbfc",
-                          },
-                        }}
-                      >
-                        <Box display="flex" alignItems="center" justifyContent="space-between">
-                          <Stack direction="row" alignItems="center" spacing={2}>
-                            <Avatar
-                              src={uState.image}
-                              alt={uState.name}
-                              sx={{ width: 38, height: 38 }}
-                            />
-                            <Typography fontWeight={500} color="textPrimary">
-                              {uState.name}
-                            </Typography>
-                          </Stack>
-
-                          {/* Individual User Switch */}
-                          <IOSSwitch
-                            checked={uState.isShowStore}
-                            onChange={(e) => handleToggleUser(targetUser.id, e.target.checked)}
-                            disabled={saving}
-                          />
-                        </Box>
-                      </Box>
-                    );
-                  })}
                 </Stack>
+
+                {/* Team users */}
+                {teamSection.matchingUsers.map((targetUser) => {
+                  const uState = getUserState(targetUser.id, targetUser.name, targetUser.image);
+                  return (
+                    <Stack
+                      key={targetUser.id}
+                      direction="row"
+                      alignItems="center"
+                      justifyContent="space-between"
+                      gap={1.5}
+                      sx={{ px: 2, py: 0.75, borderTop: 1, borderColor: "divider" }}
+                    >
+                      <Stack direction="row" alignItems="center" gap={1.5} sx={{ minWidth: 0 }}>
+                        <Avatar
+                          src={uState.image}
+                          alt={uState.name}
+                          sx={{ width: 28, height: 28, fontSize: 12 }}
+                        >
+                          {uState.name ? uState.name.charAt(0) : ""}
+                        </Avatar>
+                        <Typography variant="body2" noWrap>
+                          {uState.name}
+                        </Typography>
+                      </Stack>
+                      <IOSSwitch
+                        checked={uState.isShowStore}
+                        onChange={(e) => handleToggleUser(targetUser.id, e.target.checked)}
+                        disabled={saving}
+                        inputProps={{ "aria-label": `Store for ${uState.name}` }}
+                      />
+                    </Stack>
+                  );
+                })}
               </Box>
             ))}
           </Box>

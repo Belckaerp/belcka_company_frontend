@@ -264,10 +264,6 @@ export default function Payroll({ onSaveSuccess }: PayrollProps) {
                     disabled={state.isSaving}
                     sx={{
                         minWidth: 140,
-                        bgcolor: "#1976d2",
-                        color: "#fff",
-                        "&:hover": { bgcolor: "#1565c0" },
-                        "&:disabled": { bgcolor: "#ccc" },
                     }}
                 >
                     {state.isSaving ? (

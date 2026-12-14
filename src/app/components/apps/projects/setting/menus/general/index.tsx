@@ -5,6 +5,8 @@ import {
   TextField,
   Button,
   CircularProgress,
+  InputAdornment,
+  Stack,
 } from "@mui/material";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
@@ -61,51 +63,81 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ onSaveSuccess }) => {
   };
 
   return (
-    <Box
-      sx={{ p: 3, height: "100%", display: "flex", flexDirection: "column" }}
-    >
-      <Typography variant="h6" mb={3}>
-        General Settings
-      </Typography>
-
-      {loading ? (
-        <CircularProgress />
-      ) : (
-        <Box display="flex" flexDirection="column" gap={2}>
-          <TextField
-            sx={{ width: "11%" }}
-            label="Location Radius (Meters)"
-            type="number"
-            value={locationRadius}
-            onChange={(e) => setLocationRadius(e.target.value)}
-            fullWidth
-            inputProps={{ min: 1, max: 200 }}
-            helperText="Maximum 200 meters"
-          />
+    <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
+      <Box sx={{ flex: 1, overflow: "auto", p: { xs: 2, md: 3 } }}>
+        <Box
+          sx={{
+            maxWidth: 860,
+            mx: "auto",
+            border: 1,
+            borderColor: "divider",
+            borderRadius: 2,
+            bgcolor: "background.paper",
+          }}
+        >
+          <Box sx={{ p: 2.5, pb: 2 }}>
+            <Typography variant="h6" fontWeight={600}>
+              General Settings
+            </Typography>
+          </Box>
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            alignItems={{ xs: "flex-start", sm: "center" }}
+            justifyContent="space-between"
+            gap={1.5}
+            sx={{ px: 2.5, py: 2, borderTop: 1, borderColor: "divider" }}
+          >
+            <Box>
+              <Typography variant="body2" fontWeight={600}>
+                Location radius
+              </Typography>
+              <Typography variant="body2" color="text.secondary" mt={0.25}>
+                How far from a project location a user can be. Maximum 200
+                meters.
+              </Typography>
+            </Box>
+            {loading ? (
+              <CircularProgress size={24} />
+            ) : (
+              <TextField
+                size="small"
+                type="number"
+                value={locationRadius}
+                onChange={(e) => setLocationRadius(e.target.value)}
+                sx={{ width: 140, flexShrink: 0 }}
+                inputProps={{
+                  min: 1,
+                  max: 200,
+                  "aria-label": "Location radius in meters",
+                }}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">m</InputAdornment>
+                  ),
+                }}
+              />
+            )}
+          </Stack>
         </Box>
-      )}
+      </Box>
+
+      {/* Save bar, same as the other General tabs */}
       <Box
         sx={{
-          position: "sticky",
-          bottom: 0,
-          pt: 2,
-          pb: 1,
+          borderTop: 1,
+          borderColor: "divider",
+          p: 2,
           bgcolor: "background.paper",
-          zIndex: 10,
-          display: "flex",
-          justifyContent: "flex-start",
-          mt: "auto",
+          textAlign: "right",
         }}
       >
         <Button
           variant="contained"
           color="primary"
           onClick={handleSave}
-          disabled={saving}
-          sx={{ borderRadius: 3, width: "10% !important" }}
-          className="drawer_buttons"
+          disabled={saving || loading}
         >
-          {saving ? "Saving..." : "Save"}
+          {saving ? "Saving..." : "Save changes"}
         </Button>
       </Box>
     </Box>

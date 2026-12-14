@@ -336,22 +336,20 @@ const TeamPricing = () => {
     <Box
       sx={{
         height: "calc(100vh - 100px)",
+        maxHeight: "100%",
         overflow: "auto",
-        p: 2,
+        px: 2,
+        pb: 2,
       }}
     >
       <Box
         display="flex"
         alignItems="center"
         justifyContent="space-between"
-        mb={3}
+        mb={2}
         flexWrap="wrap"
         gap={2}
       >
-        <Typography variant="h4" fontWeight={700}>
-          Team Pricing
-        </Typography>
-
         <TextField
           size="small"
           placeholder="Search teams..."
@@ -364,7 +362,6 @@ const TeamPricing = () => {
               </InputAdornment>
             ),
           }}
-          sx={{ width: 250 }}
         />
       </Box>
 

@@ -3,23 +3,32 @@
 import React, { useState, useEffect } from 'react';
 import {
     Box,
-    TextField,
-    Card,
-    CardContent,
-    Typography,
     Button,
-    IconButton,
     Dialog,
-    DialogTitle,
+    DialogActions,
     DialogContent,
-    DialogActions, InputAdornment,
+    DialogTitle,
+    Divider,
+    IconButton,
+    InputAdornment,
+    Stack,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    TextField,
+    Tooltip,
+    Typography,
 } from '@mui/material';
 import {
-    IconPlus,
-    IconTrash,
+    IconEdit,
     IconFirstAidKit,
+    IconPlus,
+    IconSearch,
+    IconTrash,
     IconX,
-    IconPencil, IconSearch,
 } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
@@ -170,68 +179,92 @@ const IncidentTypeList: React.FC<Props> = ({ companyId }) => {
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
 
-            {/* Toolbar */}
-            <Box sx={{ p: 2 }}>
-                <Box sx={{ display: 'flex', gap: 2, justifyContent: 'space-between', alignItems: 'center', maxWidth: 600, mx: 'auto' }}>
-                    <TextField
-                        placeholder="Search..."
-                        size="small"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        // sx={{ width: 180 }}
-                        InputProps={{
-                            endAdornment: (
-                                <InputAdornment position="end">
-                                    <IconSearch size={16} />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
-
-                    <Button
-                        variant="outlined"
-                        onClick={openAddDialog}
-                        startIcon={<IconPlus size={14} />}
-                        sx={{ borderRadius: '10px' }}
-                    >
-                        Add Type
-                    </Button>
-                </Box>
-            </Box>
+            {/* Toolbar: search left, add right (same as the other settings tabs) */}
+            <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ mx: 2, mb: 2 }}>
+                <TextField
+                    placeholder="Search..."
+                    size="small"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    sx={{ flex: { xs: 1, sm: '0 0 auto' } }}
+                    InputProps={{
+                        endAdornment: (
+                            <InputAdornment position="end">
+                                <IconSearch size={16} />
+                            </InputAdornment>
+                        ),
+                    }}
+                />
+                <Button
+                    variant="contained"
+                    onClick={openAddDialog}
+                    startIcon={<IconPlus size={16} />}
+                    sx={{ flexShrink: 0 }}
+                >
+                    Add Type
+                </Button>
+            </Stack>
+            <Divider />
 
             {/* List */}
-            <Box sx={{ flex: 1, overflowY: 'auto', p: 2 }}>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center' }}>
-                    {filteredItems.map((item) => (
-                        <Card key={item.id} sx={{ width: '100%', maxWidth: 600 }}>
-                            <CardContent sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <TableContainer sx={{ flex: 1, minHeight: 0 }}>
+                <Table stickyHeader>
+                    <TableHead>
+                        <TableRow>
+                            <TableCell sx={{ py: '10.5px', pl: 2 }}>
+                                <Typography variant="subtitle2">Name</Typography>
+                            </TableCell>
+                            <TableCell sx={{ py: '10.5px', width: 120 }}>
+                                <Typography variant="subtitle2">Actions</Typography>
+                            </TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {filteredItems.map((item) => (
+                            <TableRow key={item.id} hover>
+                                <TableCell sx={{ padding: '6px 10px', pl: 2 }}>
+                                    <Stack direction="row" alignItems="center" gap={1}>
+                                        <IconFirstAidKit size={16} color="#1976d2" />
+                                        <Typography className="f-14">{item.title}</Typography>
+                                    </Stack>
+                                </TableCell>
+                                <TableCell sx={{ padding: '6px 10px' }}>
+                                    <Stack direction="row" alignItems="center" gap={0.5}>
+                                        <Tooltip title="Edit">
+                                            <IconButton color="primary" onClick={() => openEditDialog(item)}>
+                                                <IconEdit size={18} />
+                                            </IconButton>
+                                        </Tooltip>
+                                        <Tooltip title="Delete">
+                                            <IconButton
+                                                onClick={(e) => confirmDelete(e, item.id)}
+                                                sx={{ color: 'text.secondary', '&:hover': { color: 'error.main' } }}
+                                            >
+                                                <IconTrash size={18} />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </Stack>
+                                </TableCell>
+                            </TableRow>
+                        ))}
 
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <IconFirstAidKit size={16} color="#1976d2" />
-                                    <Typography fontWeight={500}>
-                                        {item.title}
+                        {filteredItems.length === 0 && (
+                            <TableRow>
+                                <TableCell colSpan={2} align="center">
+                                    <Typography variant="body2" color="text.secondary" py={4}>
+                                        {searchQuery ? `No results for "${searchQuery}"` : 'No incident types found'}
                                     </Typography>
-                                </Box>
-
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <IconButton onClick={() => openEditDialog(item)}>
-                                        <IconPencil size={16} />
-                                    </IconButton>
-
-                                    <IconButton color="error" onClick={(e) => confirmDelete(e, item.id)}>
-                                        <IconTrash size={18} />
-                                    </IconButton>
-                                </Box>
-                            </CardContent>
-                        </Card>
-                    ))}
-
-                    {filteredItems.length === 0 && (
-                        <Typography sx={{ color: 'text.secondary', py: 4 }}>
-                            {searchQuery ? `No results for "${searchQuery}"` : 'No incident types found'}
-                        </Typography>
-                    )}
-                </Box>
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            </TableContainer>
+            <Divider />
+            <Box sx={{ px: 3, py: 1.25 }}>
+                <Typography color="textSecondary" fontSize="0.75rem">
+                    {filteredItems.length} Rows
+                </Typography>
             </Box>
 
             {/* Add/Edit Dialog */}
@@ -264,7 +297,7 @@ const IncidentTypeList: React.FC<Props> = ({ companyId }) => {
                 </DialogContent>
 
                 <DialogActions>
-                    <Button onClick={closeDialog}>Cancel</Button>
+                    <Button variant="outlined" onClick={closeDialog}>Cancel</Button>
                     <Button
                         variant="contained"
                         onClick={handleSave}
@@ -286,8 +319,8 @@ const IncidentTypeList: React.FC<Props> = ({ companyId }) => {
                 </DialogContent>
 
                 <DialogActions>
-                    <Button onClick={() => setOpenDeleteModal(false)}>Cancel</Button>
-                    <Button color="error" onClick={handleDelete} disabled={deleting}>
+                    <Button variant="outlined" onClick={() => setOpenDeleteModal(false)}>Cancel</Button>
+                    <Button variant="contained" color="error" onClick={handleDelete} disabled={deleting}>
                         {deleting ? 'Deleting...' : 'Delete'}
                     </Button>
                 </DialogActions>

@@ -855,16 +855,6 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                         color="primary"
                         onClick={handleSave}
                         disabled={settings.isSaving || isLoading}
-                        sx={{
-                            bgcolor: '#1976d2',
-                            color: '#fff',
-                            '&:hover': {
-                                bgcolor: '#1565c0',
-                            },
-                            '&:disabled': {
-                                bgcolor: '#ccc',
-                            },
-                        }}
                     >
                         {settings.isSaving ? (
                             <>
