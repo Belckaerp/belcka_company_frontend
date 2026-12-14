@@ -294,6 +294,11 @@ export interface Connection {
     charge_type?: EventType;
     connected: boolean;
     account: string;
+    // Shell: the ColCo code; with the payer number (account) it turns on the daily Shell API sync
+    colco_code?: string;
+    // Shell API sync: when it last ran (ISO) and why it failed ('' when it worked)
+    last_import_at?: string;
+    last_sync_error?: string;
     connected_by: string;
     connected_by_image?: string | null;
     connected_at: string;
