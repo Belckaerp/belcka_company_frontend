@@ -35,6 +35,16 @@ export function clearUserPermissionsCache(): void {
     }
 }
 
+// Fired when an admin changes a permission set or assigns one: open pages reload their permissions (sidebar included).
+export const USER_PERMISSIONS_CHANGED_EVENT = "belcka:user-permissions-changed";
+
+export function notifyUserPermissionsChanged(): void {
+    clearUserPermissionsCache();
+    if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event(USER_PERMISSIONS_CHANGED_EVENT));
+    }
+}
+
 function isFresh(entry: CacheEntry | null | undefined): entry is CacheEntry {
     return Boolean(entry && entry.expiresAt > Date.now());
 }

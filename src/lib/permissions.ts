@@ -11,7 +11,7 @@ import {
     writeUserPermissionsCache,
 } from "@/lib/userPermissionsCache";
 
-export { clearUserPermissionsCache } from "@/lib/userPermissionsCache";
+export { clearUserPermissionsCache, notifyUserPermissionsChanged } from "@/lib/userPermissionsCache";
 
 export interface Permission {
     id: number;
@@ -126,7 +126,6 @@ export function canAccessMenuItem(
     if (!item || item.subheader || item.navlabel) return false;
     // Admins follow their Admin set too; these pages stay theirs so they can always fix their access.
     if (isAdmin && ADMIN_ALWAYS_SLUGS.includes(item.slug || "")) return true;
-    if (!isAdmin && item.slug === "health_safety") return false;
 
     if (item.children && item.children.length > 0) {
         return item.children.some((child) => canAccessMenuItem(child, permissions, isAdmin))
