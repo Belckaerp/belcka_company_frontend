@@ -30,8 +30,8 @@ import {
     Activity,
     applyRules,
     applyTypes,
+    DriverChoice,
     DriverLog,
-    DriverOption,
     DUE_CHIP,
     EventType,
     formatDate,
@@ -47,7 +47,18 @@ import {
     VehicleOnboarding,
     VehicleOverview,
 } from '../lib/types';
-import {addEvent, attachFile, NewDocument, NewEvent, NewPermit, updateVehicle} from '../lib/requests';
+import {
+    addEvent,
+    assignDriver,
+    attachFile,
+    deleteEvent,
+    EventPatch,
+    NewDocument,
+    NewEvent,
+    NewPermit,
+    updateEvent,
+    updateVehicle,
+} from '../lib/requests';
 import {vehicleDetailUrl} from '../lib/detail-link';
 import {useDrivers} from '../hooks/useDrivers';
 import {useVehicleEditor} from '../hooks/useVehicleEditor';
@@ -231,6 +242,18 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
         await attachFile(eventId, file);
         refresh();
     };
+    const changeEvent = async (eventId: number, patch: EventPatch, file: File | null) => {
+        try {
+            await updateEvent(eventId, patch, file);
+        } finally {
+            // the changes are saved even when the new file could not be uploaded
+            refresh();
+        }
+    };
+    const removeEvent = async (eventId: number) => {
+        await deleteEvent(eventId);
+        refresh();
+    };
     const addPermit = async (permit: NewPermit) => {
         await api.post('vehicles/permits/create', permit);
         refresh();
@@ -244,6 +267,12 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
         await api.post('vehicles/permits/delete', {permit_ids: String(id)});
         refresh();
     };
+    // only this row changes; the vehicle is not read again
+    const savePermitReference = async (id: number, reference: string) => {
+        const res = await api.post('vehicles/permits/update', {id, reference});
+        const saved: ParkingPermit | undefined = res.data?.info;
+        setPermits((prev) => prev.map((p) => (p.id === id ? {...p, reference: saved?.reference ?? reference} : p)));
+    };
     const addDocument = async (doc: NewDocument, file: File) => {
         const form = new FormData();
         form.append('file', file);
@@ -254,6 +283,19 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
         form.append('expires_on', doc.expires_on ?? '');
         form.append('note', doc.note ?? '');
         await api.post('vehicles/documents/create', form, {headers: {'Content-Type': 'multipart/form-data'}});
+        refresh();
+    };
+    // multipart like create; no file = keep the current one
+    const updateDocument = async (id: number, doc: NewDocument, file: File | null) => {
+        const form = new FormData();
+        form.append('id', String(id));
+        form.append('type', doc.type);
+        form.append('number', doc.number ?? '');
+        form.append('date', doc.date ?? '');
+        form.append('expires_on', doc.expires_on ?? '');
+        form.append('note', doc.note ?? '');
+        if (file) form.append('file', file);
+        await api.post('vehicles/documents/update', form, {headers: {'Content-Type': 'multipart/form-data'}});
         refresh();
     };
     const removeDocument = async (id: number) => {
@@ -270,9 +312,9 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
         refresh();
     };
 
-    const handleAssign = async (_v: unknown, driver: DriverOption | null) => {
+    const handleAssign = async (_v: unknown, driver: DriverChoice | null) => {
         try {
-            await api.post('vehicles/update', {id: vehicle.id, driver_id: driver?.id ?? null});
+            await assignDriver(vehicle.id, driver);
         } catch {
             return;
         }
@@ -339,7 +381,7 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
                                 startIcon={<IconUserPlus size={16} />}
                                 onClick={() => setAssignOpen(true)}
                             >
-                                {vehicle.driver_id ? 'Change driver' : 'Assign driver'}
+                                {vehicle.driver_id || vehicle.driver_name ? 'Change driver' : 'Assign driver'}
                             </Button>
                             <Tooltip title="Archive (sold or removed)">
                                 <IconButton color="error" onClick={() => setArchiveOpen(true)}>
@@ -445,6 +487,7 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
                             onAdd={addPermit}
                             onDecide={decidePermit}
                             onRemove={removePermit}
+                            onSaveReference={savePermitReference}
                         />
                     )}
                     {tab === 'photos' && (
@@ -473,6 +516,8 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
                             readOnly={readOnly}
                             onAdd={saveEvent}
                             onAttach={saveFile}
+                            onUpdate={changeEvent}
+                            onDelete={removeEvent}
                             onOpenTab={(value) => changeTab(value as TabValue)}
                         />
                     )}
@@ -482,6 +527,7 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
                             documents={docs}
                             readOnly={readOnly}
                             onAdd={addDocument}
+                            onUpdate={updateDocument}
                             onRemove={removeDocument}
                         />
                     )}
@@ -533,7 +579,11 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
                 open={archiveOpen}
                 title="Archive vehicle"
                 message={`Archive ${vehicle.registration}? Use this when the vehicle is sold or no longer used. ${
-                    vehicle.driver_name ? `${vehicle.driver_name} will no longer see it in their app. ` : ''
+                    vehicle.driver_id && vehicle.driver_name
+                        ? `${vehicle.driver_name} will no longer see it in their app. `
+                        : vehicle.driver_name
+                          ? `${vehicle.driver_name} will be removed as its driver. `
+                          : ''
                 }Its history stays, and you can restore it later.`}
                 confirmLabel="Archive"
                 onClose={() => setArchiveOpen(false)}

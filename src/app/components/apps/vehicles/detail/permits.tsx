@@ -8,6 +8,7 @@ import {formatDate, ParkingPermit, PERMIT_STATE, permitState, Vehicle} from '../
 import {NewPermit} from '../lib/requests';
 import {PERMIT_ORDER, PermitDrawer, PermitRejectDialog} from '../shared/permit-forms';
 import {PersonInline} from '../shared';
+import InlineText from '../shared/inline-text';
 import {RecordTable, Section} from '../shared/common';
 
 interface PermitsTabProps {
@@ -17,9 +18,19 @@ interface PermitsTabProps {
     onAdd: (permit: NewPermit) => Promise<void>;
     onDecide: (id: number, approve: boolean, reason?: string) => Promise<void>;
     onRemove: (id: number) => Promise<void>;
+    // the Reference column edits in place
+    onSaveReference: (id: number, reference: string) => Promise<void>;
 }
 
-const PermitsTab: React.FC<PermitsTabProps> = ({vehicle, permits, readOnly, onAdd, onDecide, onRemove}) => {
+const PermitsTab: React.FC<PermitsTabProps> = ({
+    vehicle,
+    permits,
+    readOnly,
+    onAdd,
+    onDecide,
+    onRemove,
+    onSaveReference,
+}) => {
     const [open, setOpen] = useState(false);
     const [toReject, setToReject] = useState<ParkingPermit | null>(null);
     const [toRemove, setToRemove] = useState<ParkingPermit | null>(null);
@@ -67,7 +78,20 @@ const PermitsTab: React.FC<PermitsTabProps> = ({vehicle, permits, readOnly, onAd
                                 </Box>
                             ),
                         },
-                        {header: 'Reference', render: (p) => p.reference || '-'},
+                        {
+                            header: 'Reference',
+                            render: (p) => (
+                                <InlineText
+                                    value={p.reference}
+                                    maxLength={50}
+                                    disabled={readOnly}
+                                    onSave={async (next) => {
+                                        await onSaveReference(p.id, next);
+                                        toast.success('Reference saved.');
+                                    }}
+                                />
+                            ),
+                        },
                         {
                             header: 'Driver',
                             render: (p) =>

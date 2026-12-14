@@ -102,6 +102,16 @@ export interface DriverOption {
     drives?: string | null;
 }
 
+// The driver chosen in Assign driver: an employee (id), or a name typed for someone without an account (id null).
+export interface DriverChoice {
+    id: number | null;
+    name: string;
+}
+
+// A vehicle's driver typed by name has no account, so no driver app (driver_id is null).
+export const typedDriverName = (v: {driver_id: number | null; driver_name: string | null}) =>
+    !v.driver_id && v.driver_name ? v.driver_name : '';
+
 // Add / edit vehicle dropdowns (vehicles/form-options/get)
 export interface VehicleFormOptions {
     types: FleetVehicleType[];
@@ -782,7 +792,8 @@ export interface DriverLog {
     vehicle_id: number;
     // the vehicle's registration (archived too), sent with the row
     registration?: string;
-    driver_id: number;
+    // null: a driver typed by name, without an account
+    driver_id: number | null;
     driver_name: string;
     driver_image?: string | null;
     from: string;
@@ -829,6 +840,8 @@ export interface VehicleForm {
     mileage: string;
     status: Exclude<VehicleStatus, 'archived'>;
     driver_id: number | null;
+    // a driver without an account, typed by name (driver_id null)
+    driver_name: string;
     mot_due: string;
     insurance_due: string;
     tax_due: string;
@@ -846,6 +859,7 @@ export const emptyVehicle: VehicleForm = {
     mileage: '',
     status: 'active',
     driver_id: null,
+    driver_name: '',
     mot_due: '',
     insurance_due: '',
     tax_due: '',

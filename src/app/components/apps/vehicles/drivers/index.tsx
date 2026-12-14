@@ -197,10 +197,11 @@ const DriversPage: React.FC = () => {
         refresh();
     };
 
-    // A driver: anyone who had a vehicle, or has a licence or reimbursement recorded.
+    // A driver: any employee who had a vehicle, or has a licence or reimbursement recorded
+    // (drivers typed by name have no account, so are not listed here).
     const drivers: DriverRow[] = useMemo(() => {
         const ids = new Set<number>([
-            ...driverLogs.map((l) => l.driver_id),
+            ...driverLogs.flatMap((l) => (l.driver_id ? [l.driver_id] : [])),
             ...licences.map((l) => l.driver_id),
             ...reimbursements.map((r) => r.driver_id),
         ]);

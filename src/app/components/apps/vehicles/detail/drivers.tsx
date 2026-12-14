@@ -39,7 +39,7 @@ const DriversTab: React.FC<DriversTabProps> = ({vehicle, logs, events, readOnly,
             actions={
                 !readOnly && (
                     <Button variant="contained" startIcon={<IconUserPlus size={16} />} onClick={onAssign}>
-                        {vehicle.driver_id ? 'Change driver' : 'Assign driver'}
+                        {vehicle.driver_id || vehicle.driver_name ? 'Change driver' : 'Assign driver'}
                     </Button>
                 )
             }

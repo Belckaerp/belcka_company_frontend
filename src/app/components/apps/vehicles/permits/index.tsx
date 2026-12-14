@@ -46,6 +46,7 @@ import {selectColumn} from '../../inventory-new/shared/selectColumn';
 import FleetNav, {FLEET_PAGE_SX} from '../shared/fleet-nav';
 import {CARD_TONE, StatCard} from '../shared/common';
 import {DriverName, NoCompany, RegPlate} from '../shared';
+import InlineText from '../shared/inline-text';
 import {downloadExcel} from '../lib/csv';
 import {PERMIT_ORDER, PermitDrawer, PermitRejectDialog} from '../shared/permit-forms';
 import {applyRules, formatDate, ParkingPermit, PERMIT_STATE, PermitState, permitState, Vehicle} from '../lib/types';
@@ -111,6 +112,14 @@ const PermitsPage: React.FC = () => {
     const decidePermit = async (id: number, approve: boolean, reason = '') => {
         await api.post('vehicles/permits/decide', {id, approve, reason});
         refresh();
+    };
+
+    // edited in the Reference column; only this row changes
+    const saveReference = async (id: number, reference: string) => {
+        const res = await api.post('vehicles/permits/update', {id, reference});
+        const saved: ParkingPermit | undefined = res.data?.info;
+        setPermits((prev) => prev.map((p) => (p.id === id ? {...p, reference: saved?.reference ?? reference} : p)));
+        toast.success('Reference saved.');
     };
 
     // make / model by vehicle (the rows are current vehicles only)
@@ -246,9 +255,11 @@ const PermitsPage: React.FC = () => {
         columnHelper.accessor('reference', {
             header: 'Reference',
             cell: ({row}) => (
-                <Typography className="f-14" sx={{pl: 1}}>
-                    {row.original.reference || '-'}
-                </Typography>
+                <InlineText
+                    value={row.original.reference}
+                    maxLength={50}
+                    onSave={(next) => saveReference(row.original.id, next)}
+                />
             ),
         }),
         columnHelper.accessor('valid_from', {

@@ -31,6 +31,7 @@ export const toForm = (v: Vehicle): VehicleForm => ({
     mileage: String(v.mileage ?? ''),
     status: v.status === 'archived' ? 'inactive' : v.status,
     driver_id: v.driver_id,
+    driver_name: v.driver_id ? '' : (v.driver_name ?? ''),
     mot_due: v.mot_due,
     insurance_due: v.insurance_due,
     tax_due: v.tax_due,

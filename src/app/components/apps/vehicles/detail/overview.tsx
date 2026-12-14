@@ -213,7 +213,7 @@ const Overview: React.FC<OverviewProps> = ({
                         Edit vehicle
                     </Button>
                     <Button variant="outlined" startIcon={<IconUserPlus size={16} />} onClick={onAssign}>
-                        {vehicle.driver_id ? 'Change driver' : 'Assign driver'}
+                        {vehicle.driver_id || vehicle.driver_name ? 'Change driver' : 'Assign driver'}
                     </Button>
                     <Button variant="outlined" startIcon={<IconGauge size={16} />} onClick={onUpdateMileage}>
                         Update mileage
