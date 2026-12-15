@@ -21,6 +21,9 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         html: {
           height: "100%",
           width: "100%",
+          // Base size for every rem size (MUI text, headings, tables): 14px instead of the browser's 16px,
+          // so the app reads at the smaller sizes of the Belcka CRM theme.
+          fontSize: "14px",
         },
         a: {
           textDecoration: "none",
@@ -251,7 +254,7 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
           textTransform: "none",
           boxShadow: "none",
           fontWeight: 500,
-          fontSize: "15px"
+          fontSize: "0.875rem",
         },
         text: {
           padding: "5px 15px",
@@ -385,6 +388,10 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
       styleOverrides: {
         root: {
           borderBottom: `1px solid ${theme.palette.divider}`,
+        },
+        head: {
+          fontSize: "0.8125rem",
+          fontWeight: 500,
         },
       },
     },

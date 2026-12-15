@@ -19,7 +19,7 @@ export function useDrivers() {
             });
     }, []);
 
-    // A driver drives one vehicle at a time: driver id -> registration of the vehicle they drive.
+    // A driver can drive more than one vehicle: driver id -> registrations of the vehicles they drive ("AB12 CDE, XY34 ZZZ").
     const busyDriverIds = useMemo(
         () => new Map(drivers.filter((d) => d.drives).map((d) => [d.id, d.drives as string])),
         [drivers],

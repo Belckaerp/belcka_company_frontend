@@ -40,9 +40,15 @@ export const toForm = (v: Vehicle): VehicleForm => ({
     notes: v.notes,
 });
 
-// The busy list without the vehicle being edited, so its own driver stays selectable.
+// The busy list without the vehicle being edited, so its own driver shows only their other vehicles.
 export const busyExcept = (busy: Map<number, string>, registration?: string) =>
-    registration ? new Map([...busy].filter(([, reg]) => reg !== registration)) : busy;
+    registration
+        ? new Map(
+              [...busy]
+                  .map(([id, regs]) => [id, regs.split(', ').filter((reg) => reg !== registration).join(', ')] as const)
+                  .filter(([, regs]) => regs),
+          )
+        : busy;
 
 const sameRegistration = (a: string, b: string) => a.replace(/\s/g, '') === b.replace(/\s/g, '');
 

@@ -45,7 +45,7 @@ const SectionTabs = () => {
           variant="scrollable"
           scrollButtons="auto"
           allowScrollButtonsMobile
-          sx={{ minHeight: 44, minWidth: 0, flex: 1 }}
+          sx={{ minHeight: 40, minWidth: 0, flex: 1 }}
         >
           {menu.tabs.map((tab, index) => (
             <Tab
@@ -54,12 +54,12 @@ const SectionTabs = () => {
               label={t(tab.title)}
               component={Link}
               href={tab.href}
-              sx={{ minHeight: 44, textTransform: "none", fontWeight: 600 }}
+              sx={{ minHeight: 40, textTransform: "none", fontWeight: 500, fontSize: "0.875rem" }}
             />
           ))}
         </Tabs>
       ) : (
-        <Box sx={{ minHeight: 44 }} />
+        <Box sx={{ minHeight: 40 }} />
       )}
     </Box>
   );

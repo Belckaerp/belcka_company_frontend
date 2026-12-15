@@ -94,7 +94,7 @@ export const applyTypes = (types?: FleetVehicleType[] | null) => {
     if (types) FLEET_TYPES.splice(0, FLEET_TYPES.length, ...types);
 };
 
-// A company member for the driver pickers; drives: registration of the vehicle they drive now
+// A company member for the driver pickers; drives: registrations of the vehicles they drive now ("AB12 CDE, XY34 ZZZ")
 export interface DriverOption {
     id: number;
     name: string;

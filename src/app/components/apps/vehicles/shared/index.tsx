@@ -162,8 +162,6 @@ export const DriverPicker: React.FC<{
             }}
             getOptionLabel={(o) => o.name}
             isOptionEqualToValue={(o, v) => (o.typed || v.typed ? !!o.typed && !!v.typed && o.name === v.name : o.id === v.id)}
-            // one vehicle per driver: anyone already driving another vehicle can't be picked
-            getOptionDisabled={(o) => !o.typed && !!busyDriverIds?.has(o.id)}
             noOptionsText={onName ? 'Type the name of a driver without an account' : 'No employees found'}
             renderOption={(props, option) => {
                 const {key, ...rest} = props as any;

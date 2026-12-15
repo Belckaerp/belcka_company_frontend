@@ -315,9 +315,14 @@ const FuelCardsPage: React.FC = () => {
         autoResetPageIndex: true,
     });
 
-    const vehicleOn = (driverId: number, date: string) =>
-        driverLogs.find((l) => l.driver_id === driverId && l.from <= date && (l.to ?? '9999') >= date)
-            ?.vehicle_id ?? null;
+    // the vehicles the person drove that day (a driver can have more than one)
+    const vehiclesOn = (driverId: number, date: string) => [
+        ...new Set(
+            driverLogs
+                .filter((l) => l.driver_id === driverId && l.from <= date && (l.to ?? '9999') >= date)
+                .map((l) => l.vehicle_id),
+        ),
+    ];
 
     const sampleCsv = (_source: Connection) => {
         const d = (n: number) => dayjs().subtract(n, 'day').format('DD/MM/YYYY');
@@ -384,13 +389,18 @@ const FuelCardsPage: React.FC = () => {
         const c = cards.find((x) => x.number === card);
         if (!c) return {...base, vehicleId: null, status: 'unlinked_card' as const, reason: 'Card not in your list'};
         if (c.driver_id) {
-            const vid = vehicleOn(c.driver_id, date);
-            if (vid) return {...base, vehicleId: vid, status: 'ready' as const};
+            const own = vehiclesOn(c.driver_id, date);
+            if (own.length === 1) return {...base, vehicleId: own[0], status: 'ready' as const};
+            // more than one vehicle that day: the registration tells which
+            if (own.length > 1 && byReg && own.includes(byReg.id))
+                return {...base, vehicleId: byReg.id, status: 'ready' as const, reason: 'Matched by registration'};
             return {
                 ...base,
                 vehicleId: byReg?.id ?? null,
                 status: 'unknown' as const,
-                reason: `${c.driver_name} had no vehicle that day`,
+                reason: own.length
+                    ? `${c.driver_name} drove more than one vehicle that day`
+                    : `${c.driver_name} had no vehicle that day`,
             };
         }
         if (byReg) return {...base, vehicleId: byReg.id, status: 'ready' as const, reason: 'Matched by registration'};
