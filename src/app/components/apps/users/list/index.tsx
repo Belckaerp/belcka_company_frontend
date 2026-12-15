@@ -60,7 +60,6 @@ import {
     IconChevronUp,
     IconChevronDown,
     IconLock,
-    IconSettings,
 } from '@tabler/icons-react';
 import api from '@/utils/axios';
 import { isHiddenPermission } from '@/lib/permissions';
@@ -84,7 +83,6 @@ import {AxiosResponse} from 'axios';
 import {usePersistentColumnVisibility} from '@/hooks/usePersistentColumnVisibility';
 import Image from 'next/image';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
-import UserSettingDrawer from './user-setting-drawer';
 
 dayjs.extend(customParseFormat);
 
@@ -331,7 +329,6 @@ const TablePagination = () => {
     const openMenu = Boolean(anchorEl);
     // Permissions drawer state
     const [permissionsDrawerOpen, setPermissionsDrawerOpen] = useState(false);
-    const [userSettingDrawerOpen, setUserSettingDrawerOpen] = useState(false);
     const [selectedUserPermissions, setSelectedUserPermissions] =
         useState<UserList | null>(null);
     const [permissionSearch, setPermissionSearch] = useState('');
@@ -2085,15 +2082,6 @@ const TablePagination = () => {
                                 <IconEye/>
                             </IconButton>
                         )}
-                        {isAuthenticatedUserAdmin && (
-                            <IconButton
-                                onClick={() => setUserSettingDrawerOpen(true)}
-                                color="primary"
-                                aria-label={t('Open user permission settings')}
-                            >
-                                <IconSettings/>
-                            </IconButton>
-                        )}
                         <Popover
                             open={Boolean(anchorEl2)}
                             anchorEl={anchorEl2}
@@ -2259,11 +2247,6 @@ const TablePagination = () => {
                     </Stack>
                 </Stack>
                 <Divider/>
-
-                <UserSettingDrawer
-                    open={isAuthenticatedUserAdmin && userSettingDrawerOpen}
-                    onClose={() => setUserSettingDrawerOpen(false)}
-                />
 
                 {/* Permissions Drawer */}
                 <Drawer

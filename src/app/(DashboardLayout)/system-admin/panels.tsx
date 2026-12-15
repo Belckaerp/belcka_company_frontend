@@ -2,12 +2,14 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
+import { SettingsAccessProvider } from "@/app/components/apps/surveys/settings/access";
 
 // System Administration screens: the panels that were inside the Admin Panel and the module settings drawers.
 // Keyed by "<group>/<tab>" as in the /system-admin/[group]/[tab] route (see SectionItems.ts).
 
 type PanelContext = {
   companyId: number;
+  isAdmin: boolean;
   onSaveSuccess: () => void;
 };
 
@@ -23,7 +25,6 @@ const RemoveUsers = load(() => import("@/app/components/apps/settings/remove-use
 const RequestAction = load(() => import("@/app/components/apps/settings/request-action/list"));
 const HistoryList = load(() => import("@/app/components/apps/settings/history"));
 const UserSettings = load(() => import("@/app/components/apps/settings/user-settings"));
-const TaskUserCheckinSettings = load(() => import("@/app/components/apps/tasks/settings/user-checkin-tasks"));
 const UserGroupSettings = load(() => import("@/app/components/apps/settings/user-groups"));
 const AdminProjects = load(() => import("@/app/components/apps/settings/projects"));
 // Users list settings drawer (User Permissions, Archive Settings, IP Address)
@@ -46,6 +47,21 @@ const HolidayList = load(() => import("@/app/components/apps/leaves/settings/hol
 
 // Commercial settings
 const CommercialGeneral = load(() => import("@/app/components/apps/projects/setting/menus/general"));
+const ProjectRolesList = load(() => import("@/app/components/apps/projects/setting/menus/roles"));
+
+// Knowledge Base (tasks) settings
+const TaskPricingMatrix = load(() => import("@/app/components/apps/tasks/settings/task-pricing"));
+const TaskTradeSettings = load(() => import("@/app/components/apps/tasks/settings/trades"));
+const TaskCategories = load(() => import("@/app/components/apps/tasks/settings/task-categories"));
+const TaskSubCategories = load(() => import("@/app/components/apps/tasks/settings/task-sub-categories"));
+
+// Survey settings: anyone given the tab may view them; only a company admin may change them (the API checks it too).
+const SurveyTemplates = load(() => import("@/app/components/apps/surveys/settings/templates"));
+const SurveyNhfRates = load(() => import("@/app/components/apps/surveys/settings/nhf-rates"));
+const SurveyUnits = load(() => import("@/app/components/apps/surveys/settings/units"));
+const surveySettings = (isAdmin: boolean, panel: React.ReactNode) => (
+  <SettingsAccessProvider canEdit={isAdmin}>{panel}</SettingsAccessProvider>
+);
 
 // Health & Safety settings
 const HazardList = load(() => import("@/app/components/apps/health-safety/setting/menus/hazards"));
@@ -71,7 +87,6 @@ const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
   "admin/history": () => <HistoryList />,
   "admin/users-permissions": () => <UserSettings />,
   "admin/user-settings": () => <UserSettingDrawer open onClose={noop} embedded />,
-  "admin/user-access": () => <TaskUserCheckinSettings />,
   "admin/groups": () => <UserGroupSettings />,
 
   "bookkeeper/general": ({ onSaveSuccess }) => <BookkeeperGeneral onSaveSuccess={onSaveSuccess} />,
@@ -90,7 +105,15 @@ const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
   "leaves/holiday": () => <HolidayList />,
 
   "commercial/general": ({ onSaveSuccess }) => <CommercialGeneral onSaveSuccess={onSaveSuccess} />,
+  "commercial/role": () => <ProjectRolesList />,
   "commercial/project": () => <AdminProjects />,
+  "commercial/price-work": ({ onSaveSuccess }) => <TaskPricingMatrix onSaveSuccess={onSaveSuccess} />,
+  "commercial/trades": () => <TaskTradeSettings />,
+  "commercial/task-categories": () => <TaskCategories />,
+  "commercial/sub-categories": () => <TaskSubCategories />,
+  "commercial/survey-templates": ({ isAdmin }) => surveySettings(isAdmin, <SurveyTemplates />),
+  "commercial/nhf-rates": ({ isAdmin }) => surveySettings(isAdmin, <SurveyNhfRates />),
+  "commercial/survey-units": ({ isAdmin }) => surveySettings(isAdmin, <SurveyUnits />),
 
   "health-safety/hazards": ({ companyId }) => <HazardList companyId={companyId} />,
   "health-safety/incident-types": ({ companyId }) => <IncidentTypeList companyId={companyId} />,

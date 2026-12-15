@@ -31,16 +31,13 @@ import {
 } from '@mui/material';
 import {
     IconCalendar,
-    IconCalendarOff,
     IconChevronLeft,
     IconChevronRight,
-    IconDoorExit,
     IconDotsVertical,
     IconEye,
     IconNotes,
     IconPlus,
     IconSearch,
-    IconSettings,
     IconX,
 } from '@tabler/icons-react';
 import {
@@ -71,12 +68,9 @@ import {flexRender} from '@/utils/flexRender';
 
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
 import api from '@/utils/axios';
-import LeaveList from '@/app/components/apps/leaves/settings/leaves/list';
-import HolidayList from '@/app/components/apps/leaves/settings/holidays/list';
 import AddLeave from '@/app/components/apps/time-clock/time-clock-details/leaves/add-leave';
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
-import GeneralSetting from '@/app/components/apps/leaves/settings/general';
 import Link from 'next/link';
 import { getUserDetailsHref } from '@/utils/userDetailsRoute';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
@@ -333,87 +327,6 @@ const getLeaveUnitCount = (leave: any) => {
 
     return 1;
 };
-
-function LeaveSettingsDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-    const [activeMenuItem, setActiveMenuItem] = useState<'General' | 'Leaves' | 'Holidays'>('General');
-
-    const menuItems = [
-        { icon: <IconSettings size={18} />, label: 'General' },
-        { icon: <IconDoorExit size={18} />, label: 'Leaves' },
-        { icon: <IconCalendarOff size={18} />, label: 'Holidays' },
-    ] as const;
-
-    return (
-        <Drawer
-            anchor="bottom"
-            open={open}
-            onClose={onClose}
-            PaperProps={{
-                sx: {
-                    borderTopLeftRadius: 12,
-                    borderTopRightRadius: 12,
-                    height: '90vh',
-                    display: 'flex',
-                    flexDirection: 'column',
-                },
-            }}
-        >
-            <Box
-                display="flex"
-                justifyContent="center"
-                alignItems="center"
-                sx={{
-                    borderBottom: '1px solid #e0e0e0',
-                    p: 2,
-                    gap: 1,
-                    color: '#7D92A9',
-                    position: 'sticky',
-                    top: 0,
-                    zIndex: 1000,
-                    bgcolor: '#fff',
-                }}
-            >
-                <IconSettings size={24} />
-                <Typography>Leave Settings</Typography>
-                <IconButton onClick={onClose} size="small" sx={{ position: 'absolute', right: 16 }}>
-                    <IconX size={18} />
-                </IconButton>
-            </Box>
-
-            <Box display="flex" flex="1" sx={{ overflow: 'hidden' }}>
-                <Box sx={{ width: 240, borderRight: '1px solid #e0e0e0', p: 1, overflowY: 'auto', bgcolor: '#fff' }}>
-                    {menuItems.map((item) => (
-                        <Box
-                            key={item.label}
-                            sx={{
-                                p: 1,
-                                borderRadius: 1,
-                                cursor: 'pointer',
-                                bgcolor: activeMenuItem === item.label ? '#eaf5ff' : 'transparent',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 1,
-                                '&:hover': { bgcolor: '#f6f7f7' },
-                                fontSize: 14,
-                                color: activeMenuItem === item.label ? '#203040' : '#7D92A9',
-                            }}
-                            onClick={() => setActiveMenuItem(item.label)}
-                        >
-                            {item.icon}
-                            {item.label}
-                        </Box>
-                    ))}
-                </Box>
-
-                <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                    {activeMenuItem === 'Leaves' && <LeaveList />}
-                    {activeMenuItem === 'Holidays' && <HolidayList />}
-                    {activeMenuItem === 'General' && <GeneralSetting />}
-                </Box>
-            </Box>
-        </Drawer>
-    );
-}
 
 function LeaveActivityDrawer({
     open,
@@ -747,7 +660,6 @@ const Leaves = () => {
     const [calendarOpen, setCalendarOpen] = useState(false);
     const [calendarMonth, setCalendarMonth] = useState<Date>(startOfMonth(today));
     const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date>(today);
-    const [settingsOpen, setSettingsOpen] = useState(false);
     const [activityOpen, setActivityOpen] = useState(false);
     const [addLeaveOpen, setAddLeaveOpen] = useState(false);
     const [archivedLeaveOpen, setArchivedLeaveOpen] = useState(false);
@@ -1445,11 +1357,6 @@ const Leaves = () => {
                         </Tooltip>
                         { user.user_role_id === 1 && (
                         <>
-                        <Tooltip title="Settings">
-                            <IconButton color="primary" onClick={() => setSettingsOpen(true)}>
-                                <IconSettings size={20} />
-                            </IconButton>
-                        </Tooltip>
                         <Tooltip title="More">
                             <IconButton
                                 color="primary"
@@ -2002,11 +1909,6 @@ const Leaves = () => {
                 open={activityOpen}
                 onClose={() => setActivityOpen(false)}
                 startDate={startDate} endDate={endDate}
-            />
-
-            <LeaveSettingsDrawer
-                open={settingsOpen}
-                onClose={() => setSettingsOpen(false)}
             />
 
             <ArchivedUserLeavesDrawer

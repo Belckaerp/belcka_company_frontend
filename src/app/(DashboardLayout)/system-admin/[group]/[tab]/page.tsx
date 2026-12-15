@@ -43,6 +43,7 @@ export default function SystemAdminPanelPage() {
   ) : (
     panel({
       companyId: Number(user?.company_id),
+      isAdmin,
       onSaveSuccess: () => toast.success(t("Settings saved!")),
     })
   );

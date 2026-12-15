@@ -46,7 +46,7 @@ import {
     IconChevronDown,
     IconDotsVertical,
     IconNotes, IconExclamationCircle, IconX,
-    IconSettings, IconRestore, IconTrash,
+    IconRestore, IconTrash,
     IconClock,
     IconFilter,
 } from '@tabler/icons-react';
@@ -558,7 +558,6 @@ const TimeClock = ({queryParams}: Props) => {
     const isCompanyAdmin = user?.user_role_id === 1;
     // Same access as the old Request Action page: Admins, or users with the
     // "RequestActions" web permission, can manage who may Lock/Unlock/Pay timesheets.
-    const canManageTimesheetAccess = isCompanyAdmin || hasPermission(permissions, 'RequestActions');
     // Which toolbar actions the signed-in user can run (Bookkeeper Setting). Admins can run all.
     const [timesheetActionAccess, setTimesheetActionAccess] = useState({
         lock: false,
@@ -1249,14 +1248,6 @@ const TimeClock = ({queryParams}: Props) => {
         } catch (error) {
             console.error('Error fetching time clock data after closing conflict sidebar:', error);
         }
-    };
-
-    const handleSettingOpen = () => {
-        setSettingsInitialMenu(null);
-        setSettingsInitialProjectId(null);
-        settingsSavedRef.current = false;
-        settingsReturnToRef.current = null;
-        setSettingOpen(true);
     };
 
     const handleSettingClose = async () => {
@@ -3176,14 +3167,8 @@ const TimeClock = ({queryParams}: Props) => {
                                 </IconButton>
                             </Tooltip>
 
-                            {canManageTimesheetAccess && (
-                            <Tooltip title={t('Settings')}>
-                                <IconButton onClick={handleSettingOpen} color="primary" size="small">
-                                    <IconSettings size={20}/>
-                                </IconButton>
-                            </Tooltip>
-                            )}
-
+                            {/* Settings live under System Administration → Bookkeeper General; this drawer only
+                                opens from a project's Shift Management shortcut. */}
                             {settingsMounted && (
                                 <Settings
                                     settingOpen={settingOpen}

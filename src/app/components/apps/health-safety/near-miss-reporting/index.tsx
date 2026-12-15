@@ -8,7 +8,7 @@ import {
 } from '@mui/material';
 import {
     IconSearch, IconX, IconPlus,
-    IconSettings, IconPencil, IconTrash,
+    IconPencil, IconTrash,
     IconPhoto, IconVideo, IconMusic, IconFileText, IconFile,
     IconCloudUpload, IconPaperclip, IconDownload, IconExternalLink,
 } from '@tabler/icons-react';
@@ -19,7 +19,6 @@ import CustomSelect from '@/app/components/forms/theme-elements/CustomSelect';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
-import Settings from '../setting/settings';
 import { useServerTable } from '@/hooks/useServerTable';
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
 import { useTranslation } from 'react-i18next';
@@ -481,7 +480,6 @@ const NearMissReporting = ({ companyId }: Props) => {
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [deletingId, setDeletingId]   = useState<number | null>(null);
     const [deleteLoading, setDeleteLoading] = useState(false);
-    const [settingOpen, setSettingOpen] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const { successMessage, errorMessage, showSuccess, showError, clear: clearMessages } = useSnackbar();
@@ -860,12 +858,6 @@ const NearMissReporting = ({ companyId }: Props) => {
                         InputProps={{ endAdornment: <InputAdornment position="end"><IconSearch size={16} /></InputAdornment> }}
                     />
                 </Box>
-                <Tooltip title={t('Settings')}>
-                    <IconButton onClick={() => setSettingOpen(true)} color="primary" size="small">
-                        <IconSettings size={20} />
-                    </IconButton>
-                </Tooltip>
-                <Settings settingOpen={settingOpen} companyId={companyId} onClose={() => { setSettingOpen(false); fetchData(); }} />
                 <Button size="small" variant="contained" color="primary"
                         startIcon={<IconPlus size={16} />} onClick={openCreateDrawer}
                         sx={{ textTransform: 'none', fontWeight: 600 }}>

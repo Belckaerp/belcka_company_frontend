@@ -1,8 +1,8 @@
 import { usePathname } from "next/navigation";
-import { Box, List, ListSubheader, useMediaQuery } from "@mui/material";
-import { IconDots } from "@tabler/icons-react";
+import { Box, Collapse, List, ListSubheader, useMediaQuery } from "@mui/material";
+import { IconChevronDown, IconDots } from "@tabler/icons-react";
 import NavItem from "./NavItem";
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { CustomizerContext } from "@/app/context/customizerContext";
 import React from "react";
 import { useSession } from "next-auth/react";
@@ -10,6 +10,18 @@ import { User } from "next-auth";
 import { useTranslation } from "react-i18next";
 import { usePermissions } from "@/hooks/usePermissions";
 import { getMenuHref, getMenuRoutes, getVisibleSections } from "./SectionItems";
+
+// Collapsed section headers are remembered in this browser only.
+const COLLAPSED_STORAGE_KEY = "sidebar_collapsed_sections";
+
+const readCollapsed = (): string[] => {
+  try {
+    const value = JSON.parse(localStorage.getItem(COLLAPSED_STORAGE_KEY) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+};
 
 const SidebarItems = () => {
   const pathname = usePathname() ?? "/";
@@ -35,6 +47,21 @@ const SidebarItems = () => {
   // Section headers with their menu items; a menu's screens open as tabs above the page (SectionTabs).
   const sections = getVisibleSections(permissions, isAdmin);
 
+  // Section headers collapse / expand their menu items (keyed by title).
+  const [collapsed, setCollapsed] = useState<string[]>([]);
+  useEffect(() => setCollapsed(readCollapsed()), []);
+  const toggleSection = (title: string) => {
+    setCollapsed((prev) => {
+      const next = prev.includes(title) ? prev.filter((item) => item !== title) : [...prev, title];
+      try {
+        localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // storage unavailable: the state just isn't remembered
+      }
+      return next;
+    });
+  };
+
   return (
     <Box
       sx={{
@@ -45,38 +72,79 @@ const SidebarItems = () => {
         overflowY: "auto",
       }}
     >
-      <List sx={{ pt: 0 }} className="sidebarNav">
+      <List
+        sx={{
+          pt: 0,
+          // Menu item labels at 12px.
+          "& .MuiListItemText-root, & .MuiListItemText-root *": { fontSize: "12px" },
+        }}
+        className="sidebarNav"
+      >
         {sections.map((section) => (
           <React.Fragment key={section.id}>
             <ListSubheader
               disableSticky
+              component="div"
+              role={hideMenu ? undefined : "button"}
+              aria-expanded={hideMenu ? undefined : !collapsed.includes(section.title)}
+              onClick={hideMenu ? undefined : () => toggleSection(section.title)}
               sx={(theme) => ({
-                ...theme.typography.overline,
+                fontSize: "10px",
                 fontWeight: 700,
+                letterSpacing: "0.5px",
+                textTransform: "uppercase",
                 lineHeight: "26px",
                 padding: "3px 12px",
                 mt: 1,
                 ml: hideMenu ? "" : "-10px",
                 color: theme.palette.text.primary,
+                backgroundColor: "transparent",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                cursor: hideMenu ? "default" : "pointer",
+                userSelect: "none",
               })}
             >
-              {hideMenu ? <IconDots size="14" /> : t(section.title)}
+              {hideMenu ? (
+                <IconDots size="14" />
+              ) : (
+                <>
+                  {t(section.title)}
+                  <IconChevronDown
+                    size={14}
+                    style={{
+                      transition: "transform 0.2s",
+                      transform: collapsed.includes(section.title) ? "rotate(-90deg)" : "none",
+                    }}
+                  />
+                </>
+              )}
             </ListSubheader>
-            {section.menus.map((menu) => (
-              <NavItem
-                item={{
-                  id: menu.id,
-                  title: menu.title,
-                  icon: menu.icon,
-                  href: getMenuHref(menu),
-                  matchRoutes: getMenuRoutes(menu),
-                }}
-                key={menu.id}
-                pathDirect={pathDirect}
-                hideMenu={hideMenu}
-                onClick={() => setIsMobileSidebar(!isMobileSidebar)}
-              />
-            ))}
+            {/* The mini sidebar shows every item (its headers are only dots). */}
+            <Collapse
+              component="li"
+              in={!!hideMenu || !collapsed.includes(section.title)}
+              timeout="auto"
+            >
+              <List disablePadding>
+              {section.menus.map((menu) => (
+                <NavItem
+                  item={{
+                    id: menu.id,
+                    title: menu.title,
+                    icon: menu.icon,
+                    href: getMenuHref(menu),
+                    matchRoutes: getMenuRoutes(menu),
+                  }}
+                  key={menu.id}
+                  pathDirect={pathDirect}
+                  hideMenu={hideMenu}
+                  onClick={() => setIsMobileSidebar(!isMobileSidebar)}
+                />
+              ))}
+              </List>
+            </Collapse>
           </React.Fragment>
         ))}
       </List>

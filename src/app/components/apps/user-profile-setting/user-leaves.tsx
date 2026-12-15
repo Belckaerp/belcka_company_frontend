@@ -52,7 +52,6 @@ import {
     IconHistory,
     IconNotes,
     IconSearch,
-    IconSettings,
     IconX,
 } from '@tabler/icons-react';
 import { useSession } from "next-auth/react";
@@ -79,7 +78,6 @@ import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Image from "next/image";
 import DateRangePickerBox from "../../common/DateRangePickerBox";
 import AddLeave from "../time-clock/time-clock-details/leaves/add-leave";
-import LeaveSetting from "./leave-settings/leave-setting";
 import { useSearchParams } from "next/navigation";
 
 interface UserLeaveProps {
@@ -228,9 +226,6 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
     const defaultStart = new Date(today.getFullYear(), 0, 1);
     const defaultEnd = new Date(today.getFullYear(), 11, 31);
 
-    const [settingOpen, setSettingOpen] = useState(false);
-    const handleSettingOpen = () => setSettingOpen(true);
-    const handleSettingClose = async () => setSettingOpen(false);
     const [calendarOpen, setCalendarOpen] = useState(false);
     const [calendarMonth, setCalendarMonth] = useState<Date>(startOfMonth(new Date()));
     const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date>(new Date());
@@ -994,17 +989,6 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
             </Popover>
                                 </Grid>
 
-                                <Grid size="auto">
-                                    <IconButton
-                                        onClick={handleSettingOpen}
-                                        color="primary"
-                                        size="small"
-                                    >
-                                        <IconSettings size={20} />
-                                    </IconButton>
-    
-                                    <LeaveSetting open={settingOpen} onClose={handleSettingClose} />
-                                </Grid>
                             </Grid>
                         </Grid>
                     </Grid>

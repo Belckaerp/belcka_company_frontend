@@ -1,5 +1,5 @@
 'use client';
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
     Avatar,
     Box,
@@ -30,6 +30,7 @@ import {getCoreRowModel, getPaginationRowModel, useReactTable} from '@tanstack/r
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
 import api from '@/utils/axios';
 import {AccessUser, apiMessage, Layout, SetSummary} from './lib';
+import {useUserAccessControls} from './user-access-controls';
 
 const initials = (name: string) =>
     name
@@ -191,6 +192,13 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
 
     useEffect(load, []);
 
+    // User Access columns (check-in, admin, penalty / geofence, remove account); a change to admin or an archive
+    // changes the user's set or the list, so both lists reload.
+    const access = useUserAccessControls(() => {
+        load();
+        onChanged();
+    });
+
     // Memoised: a new array every render makes the table reset its page every render (endless re-render loop).
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
@@ -212,6 +220,20 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
         getRowId: (row) => String(row.id),
     });
     const pageRows = table.getRowModel().rows.map((r) => r.original);
+    const listedIds = useMemo(() => filtered.map((u) => u.id), [filtered]);
+
+    // The second header row (penalty / geofence settings) sticks right under the first one.
+    const firstHeaderRowRef = useRef<HTMLTableRowElement | null>(null);
+    const [firstHeaderRowHeight, setFirstHeaderRowHeight] = useState(0);
+    useLayoutEffect(() => {
+        const row = firstHeaderRowRef.current;
+        if (!row) return;
+        const measure = () => setFirstHeaderRowHeight(row.getBoundingClientRect().height);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(row);
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
         setPagination((p) => ({...p, pageIndex: 0}));
@@ -262,14 +284,16 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
             <TableContainer sx={{flex: 1, minHeight: 0, overflowX: 'auto', overflowY: 'auto', border: 1, borderColor: 'divider', borderRadius: 2}}>
                 <Table size="small" stickyHeader>
                     <TableHead>
-                        <TableRow>
-                            <TableCell>Name</TableCell>
-                            <TableCell>Trade</TableCell>
-                            <TableCell sx={{minWidth: 200}}>Permission set</TableCell>
-                            <TableCell align="right">Web</TableCell>
-                            <TableCell align="right">App</TableCell>
-                            <TableCell />
+                        <TableRow ref={firstHeaderRowRef}>
+                            <TableCell rowSpan={2}>Name</TableCell>
+                            <TableCell rowSpan={2}>Trade</TableCell>
+                            <TableCell rowSpan={2} sx={{minWidth: 200}}>Permission set</TableCell>
+                            <TableCell rowSpan={2} align="right">Web</TableCell>
+                            <TableCell rowSpan={2} align="right">App</TableCell>
+                            {access.headerTop}
+                            <TableCell rowSpan={2} />
                         </TableRow>
+                        <TableRow>{access.headerBottom(listedIds, firstHeaderRowHeight)}</TableRow>
                     </TableHead>
                     <TableBody>
                         {pageRows.map((u) => {
@@ -317,6 +341,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                                     </TableCell>
                                     <TableCell align="right">{u.web_count}</TableCell>
                                     <TableCell align="right">{u.app_count}</TableCell>
+                                    {access.rowCells(u.id)}
                                     <TableCell align="right">
                                         <Button size="small" startIcon={<IconEye size={16} />} onClick={() => setViewing(u)}>
                                             View
@@ -327,7 +352,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                         })}
                         {!loading && !filtered.length && (
                             <TableRow>
-                                <TableCell colSpan={6} align="center" sx={{py: 4}}>
+                                <TableCell colSpan={6 + access.columnCount} align="center" sx={{py: 4}}>
                                     No users found.
                                 </TableCell>
                             </TableRow>
@@ -338,6 +363,8 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
             <Box flexShrink={0}>
                 <TablePaginationFooter table={table} totalRows={filtered.length} />
             </Box>
+
+            {access.dialogs}
 
             <ViewDrawer
                 user={viewing}

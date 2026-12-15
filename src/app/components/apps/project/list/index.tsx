@@ -25,7 +25,6 @@ import {
   TableHead,
   TableRow,
   TextField,
-  Tooltip,
   Typography,
 } from "@mui/material";
 import {
@@ -78,16 +77,13 @@ import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { IconSettings } from "@tabler/icons-react";
 import { Grid } from "@mui/system";
 import IconArrowLeft from "@mui/icons-material/ArrowBack";
 import { usePermissions } from "@/hooks/usePermissions";
 import { hasPermission } from "@/lib/permissions";
 import dynamic from "next/dynamic";
-import { useHasOpened } from "@/hooks/useHasOpened";
 
 // Settings and module panels only render after a click, so load them on demand.
-const Setting = dynamic(() => import("@/app/components/apps/projects/setting"), { ssr: false });
 const AddressWorkspace = dynamic(() => import("@/app/components/apps/addresses/list/address-workspace"), { ssr: false });
 const CasesList = dynamic(() => import("@/app/components/apps/cases/list"), { ssr: false });
 const CheckinsList = dynamic(() => import("@/app/components/apps/checkins"), { ssr: false });
@@ -567,7 +563,6 @@ const ProjectDashboard = () => {
   const [exportEndDate, setExportEndDate] = useState<Date | null>(null);
   const exportPreviewRequestId = useRef(0);
 
-  const [settingOpen, setSettingOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [moduleDrawer, setModuleDrawer] = useState<ProjectModuleKey | null>(
     null,
@@ -586,7 +581,6 @@ const ProjectDashboard = () => {
     (item) => item.key === moduleDrawer,
   );
 
-  const settingMounted = useHasOpened(settingOpen);
   const handleSelectAllRows = (checked: boolean) => {
     if (checked) {
       setSelectedRowIds(new Set(data.map((item) => item.id)));
@@ -1577,18 +1571,6 @@ const ProjectDashboard = () => {
               <IconFileExport width={18} /> Export
             </Button>
 
-            {Number(user?.user_role_id) === 1 && (
-              <Tooltip title="Settings">
-                <IconButton
-                  color="primary"
-                  sx={{ ml: 1 }}
-                  onClick={() => setSettingOpen(true)}
-                >
-                  <IconSettings />
-                </IconButton>
-              </Tooltip>
-            )}
-
             <IconButton
               onClick={(e) => setAnchorEl(e.currentTarget)}
               sx={{ ml: 1 }}
@@ -1721,13 +1703,6 @@ const ProjectDashboard = () => {
             </Popover>
           </Box>
         </Stack>
-
-        {settingMounted && (
-          <Setting
-            settingOpen={settingOpen}
-            onClose={() => setSettingOpen(false)}
-          />
-        )}
 
         <Drawer
           anchor="bottom"

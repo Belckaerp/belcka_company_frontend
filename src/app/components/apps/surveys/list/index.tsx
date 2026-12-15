@@ -25,7 +25,6 @@ import {
   IconPlus,
   IconProgress,
   IconSend,
-  IconSettings,
   IconTrash,
   IconUserCheck,
   IconUsers,
@@ -44,7 +43,6 @@ import FilterButton from "@/app/components/apps/inventory-new/shared/FilterButto
 import ConfirmDialog from "@/app/components/apps/inventory-new/shared/ConfirmDialog";
 import { CARD_TONE, StatCard } from "@/app/components/apps/vehicles/shared/common";
 import { DriverName } from "@/app/components/apps/vehicles/shared";
-import SurveySettings from "../settings";
 import { HowItWorksButton, HowItWorksNotes } from "../shared/HowItWorks";
 import { apiMessage } from "../settings/nhf-rates/types";
 import SurveyForm from "./SurveyForm";
@@ -95,13 +93,11 @@ const SurveyList: React.FC = () => {
   const [data, setData] = useState<SurveyRow[]>([]);
   const [counts, setCounts] = useState<Record<Tile, number>>({ all: 0, draft: 0, assigned: 0, in_progress: 0, review: 0, completed: 0, awaiting: 0, vo: 0 });
   const [manage, setManage] = useState<boolean | null>(null);
-  const [settingsEdit, setSettingsEdit] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tile, setTile] = useState<Tile>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState<{ project_id: string; surveyor_id: string }>({ project_id: "", surveyor_id: "" });
   const [options, setOptions] = useState<SurveyOptions | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [help, setHelp] = useState(false);
   const [formFor, setFormFor] = useState<{ id: number | null } | null>(null);
   const [assignFor, setAssignFor] = useState<SurveyRow | null>(null);
@@ -142,7 +138,6 @@ const SurveyList: React.FC = () => {
       setData(res.data.data);
       setCounts(res.data.counts);
       setManage(!!res.data.access?.manage);
-      setSettingsEdit(!!res.data.access?.settings);
       // pagination like the other list APIs: { totalItems, itemCount, itemsPerPage, totalPages, currentPage }
       const total = res.data.pagination?.totalItems ?? res.data.data.length;
       setTotalRows(total);
@@ -374,13 +369,6 @@ const SurveyList: React.FC = () => {
             </Button>
           )}
           <ColumnVisibilityButton table={table} />
-          {manage && (
-            <Tooltip title="Settings: templates, NHF rates and units">
-              <IconButton aria-label="Settings" onClick={() => setSettingsOpen(true)}>
-                <IconSettings size={20} />
-              </IconButton>
-            </Tooltip>
-          )}
         </Stack>
       </Stack>
       <HowItWorksNotes
@@ -402,7 +390,7 @@ const SurveyList: React.FC = () => {
                 <>An approved survey waits under <b>Awaiting client</b> until you record the client&apos;s approval (the <b>✓</b> button on its row: <b>Mark client approved</b>).</>,
                 <>Extra or removed work after approval is a <b>variation</b> (VO-001, VO-002 …), made on the survey page. The surveyor checks it in the app, then it shows under <b>VOs to price</b>.</>,
                 <>The tiles filter the list. When a survey has a <b>next step</b> (e.g. Start review, Price VO-001), its row shows a button with an orange dot for it.</>,
-                <>⚙ <b>Settings</b> holds the templates, NHF rates and units. Only a company admin can change them.</>,
+                <>The templates, NHF rates and units are under <b>System Administration → Commercial General</b>. Only a company admin can change them.</>,
               ]
         }
       />
@@ -468,14 +456,6 @@ const SurveyList: React.FC = () => {
             ""
           )
         }
-      />
-      <SurveySettings
-        open={settingsOpen}
-        canEdit={settingsEdit}
-        onClose={() => {
-          setSettingsOpen(false);
-          loadOptions();
-        }}
       />
     </Box>
   );

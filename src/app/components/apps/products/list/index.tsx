@@ -43,7 +43,6 @@ import {
   IconSearch,
   IconTrash,
   IconX,
-  IconSettings,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
@@ -69,7 +68,6 @@ import SetList from "../sets/list";
 import ManagePriceDrawer from "../manage-price";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import HireOrderHistory from "../hire-history";
-import Settings from "../settings";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 import ExcelImportModal from "@/app/components/common/ExcelImportModal";
 import ListConfirmDialog from "@/app/components/common/ListConfirmDialog";
@@ -277,7 +275,6 @@ const ProductList = () => {
   const [openPreview, setOpenPreview] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [currency, setCurrency] = useState("");
-  const [settingOpen, setSettingOpen] = useState(false);
   const [formData, setFormData] = useState<ProductFormData>({
     id: 0,
     company_id: user?.company_id,
@@ -2551,17 +2548,6 @@ const ProductList = () => {
             >
               <IconEye />
             </IconButton>
-            {user.user_role_id === 1 && (
-              <Tooltip title="Settings">
-                <IconButton
-                  color="primary"
-                  onClick={() => setSettingOpen(true)}
-                  sx={{ ml: 1 }}
-                >
-                  <IconSettings width={18} />
-                </IconButton>
-              </Tooltip>
-            )}
             <ColumnVisibilityPopover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -3055,10 +3041,6 @@ const ProductList = () => {
             />
           </>
         )}
-        <Settings
-          settingOpen={settingOpen}
-          onClose={() => setSettingOpen(false)}
-        />
       </Box>
     </PermissionGuard>
   );

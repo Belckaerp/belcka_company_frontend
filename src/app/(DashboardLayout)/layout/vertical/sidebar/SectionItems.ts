@@ -201,7 +201,6 @@ const SectionItems: Section[] = [
           { title: "History", slug: "admin_history", href: sa("admin", "history") },
           { title: "Users Permissions", slug: "admin_users_permissions", href: sa("admin", "users-permissions") },
           { title: "User Settings", slug: "admin_user_settings", href: sa("admin", "user-settings") },
-          { title: "User Access", slug: "admin_user_access", href: sa("admin", "user-access") },
           { title: "Groups", slug: "admin_groups", href: sa("admin", "groups") },
           { title: "Permission Access", slug: "permission_access", href: "/apps/permission-access" },
           { title: "Teams", slug: "teams", href: "/apps/teams/list" },
@@ -241,8 +240,18 @@ const SectionItems: Section[] = [
         icon: IconBriefcase,
         tabs: [
           { title: "General", slug: "commercial_settings_general", href: sa("commercial", "general") },
-          { title: "Knowledge Base", slug: "tasks", href: "/apps/tasks/list" },
+          { title: "Role", slug: "commercial_settings_role", href: sa("commercial", "role") },
           { title: "Project", slug: "commercial_settings_project", href: sa("commercial", "project") },
+          { title: "Knowledge Base", slug: "tasks", href: "/apps/tasks/list" },
+          // Knowledge Base settings (were behind the gear on the Knowledge Base screen)
+          { title: "Price Work", slug: "kb_settings_price_work", href: sa("commercial", "price-work") },
+          { title: "Trades", slug: "kb_settings_trades", href: sa("commercial", "trades") },
+          { title: "Task Categories", slug: "kb_settings_task_categories", href: sa("commercial", "task-categories") },
+          { title: "Sub Categories", slug: "kb_settings_sub_categories", href: sa("commercial", "sub-categories") },
+          // Survey settings (were behind the gear on the Survey screen)
+          { title: "Survey Templates", slug: "survey_settings_templates", href: sa("commercial", "survey-templates") },
+          { title: "NHF Rates", slug: "survey_settings_nhf_rates", href: sa("commercial", "nhf-rates") },
+          { title: "Units (UOM)", slug: "survey_settings_units", href: sa("commercial", "survey-units") },
         ],
       },
       {

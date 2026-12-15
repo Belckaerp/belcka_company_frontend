@@ -70,9 +70,7 @@ import Image from 'next/image';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import PermissionGuard from '@/app/auth/PermissionGuard';
-import {IconSettings} from '@tabler/icons-react';
 import {usePersistentColumnVisibility} from '@/hooks/usePersistentColumnVisibility';
-import Settings from './settings';
 import Link from 'next/link';
 import ExcelImportModal from '@/app/components/common/ExcelImportModal';
 import TaskAddEdit from './create-edit';
@@ -186,7 +184,6 @@ const TaskLists = () => {
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [editDrawerOpen, setEditDrawerOpen] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
-    const [settingOpen, setSettingOpen] = useState(false);
     const [openDialog, setOpenDialog] = useState(false);
     const [hoveredRow, setHoveredRow] = useState<number | null>(null);
     const [openModel, setOpenModel] = useState(false);
@@ -1280,15 +1277,6 @@ const TaskLists = () => {
                                 Archive
                             </Button>
                         )}
-                        <Tooltip title="Settings">
-                            <IconButton
-                                color="primary"
-                                sx={{ml: 1}}
-                                onClick={() => setSettingOpen(true)}
-                            >
-                                <IconSettings/>
-                            </IconButton>
-                        </Tooltip>
                         <IconButton
                             onClick={handlePopoverOpen}
                             sx={{ml: 1}}
@@ -1779,11 +1767,6 @@ const TaskLists = () => {
                         </Button>
                     </DialogActions>
                 </Dialog>
-
-                <Settings
-                    settingOpen={settingOpen}
-                    onClose={() => setSettingOpen(false)}
-                />
 
                 {/* Add task */}
                 <TaskAddEdit
