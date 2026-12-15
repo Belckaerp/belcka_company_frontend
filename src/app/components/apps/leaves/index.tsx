@@ -1522,16 +1522,21 @@ const Leaves = () => {
                 <Table
                     stickyHeader
                     sx={{
-                        minWidth: 1600,
                         tableLayout: 'auto',
                     }}
                 >
                     <TableHead>
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id}>
-                                {headerGroup.headers.map((header) => {
+                                {headerGroup.headers.map((header, index) => {
                                     const isActive = header.column.getIsSorted();
                                     const isAsc = header.column.getIsSorted() === 'asc';
+                                    // The last column takes the spare width, so the columns sit together with a little room:
+                                    // Name 260px, the select box its own size, every other column 140px.
+                                    const isLast = index === headerGroup.headers.length - 1;
+                                    const minColumnWidth = header.column.id === 'select'
+                                        ? header.getSize()
+                                        : header.column.id === 'user_name' ? 260 : 140;
                                     const isSortable = header.column.getCanSort();
                                     return (
                                         <TableCell
@@ -1542,7 +1547,8 @@ const Leaves = () => {
                                                 top: 0,
                                                 zIndex: 11,
                                                 p: 0,
-                                                width: header.getSize(),
+                                                width: isLast ? '100%' : minColumnWidth,
+                                                minWidth: minColumnWidth,
                                                 whiteSpace: 'nowrap',
                                             }}
                                         >

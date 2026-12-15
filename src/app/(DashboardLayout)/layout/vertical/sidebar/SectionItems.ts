@@ -132,8 +132,6 @@ const SectionItems: Section[] = [
           { title: "Documents", slug: "documents", href: "/apps/certificates" },
           { title: "Contracts", slug: "contracts", href: "/apps/contracts" },
           { title: "Contract Approvals", slug: "contract_approvals", href: "/apps/contract-approvals" },
-          // Not placed in the new layout; kept here so it stays reachable.
-          { title: "Time Tracking", slug: "time_tracking", href: "/apps/time-tracking/list" },
         ],
       },
     ],

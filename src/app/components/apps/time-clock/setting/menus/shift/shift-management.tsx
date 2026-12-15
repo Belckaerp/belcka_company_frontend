@@ -589,6 +589,7 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                         <Table
                             stickyHeader
                             size="small"
+                            className="keep-column-widths"
                             sx={{
                                 tableLayout: 'fixed',
                                 width: tableMinWidth,

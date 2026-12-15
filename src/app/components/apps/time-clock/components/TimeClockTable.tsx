@@ -546,7 +546,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                 height: '100%',
                 overflow: 'auto',
             }}>
-                <Table size="small" stickyHeader sx={{ tableLayout: 'fixed', width: '100%', paddingBottom: '2rem' }}>
+                <Table size="small" stickyHeader className="keep-column-widths" sx={{ tableLayout: 'fixed', width: '100%', paddingBottom: '2rem' }}>
                     <TableHead>
                         {table.getHeaderGroups().map((hg: any) => (
                             <TableRow key={hg.id}>

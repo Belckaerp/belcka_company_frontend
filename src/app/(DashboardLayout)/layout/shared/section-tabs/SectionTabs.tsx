@@ -14,7 +14,8 @@ import {
 } from "@/app/(DashboardLayout)/layout/vertical/sidebar/SectionItems";
 
 // Tabs for the screens of the sidebar menu item the current page belongs to.
-const SectionTabs = () => {
+// inHeader: shown in the top bar (desktop), so the page has no separate tab row.
+const SectionTabs = ({ inHeader = false }: { inHeader?: boolean }) => {
   const pathname = usePathname() ?? "/";
   const { t } = useTranslation();
   const { permissions } = usePermissions();
@@ -31,9 +32,9 @@ const SectionTabs = () => {
   return (
     <Box
       sx={{
-        mb: 2,
-        borderBottom: 1,
-        borderColor: "divider",
+        ...(inHeader
+          ? { flex: 1, alignSelf: "stretch" }
+          : { mb: 2, borderBottom: 1, borderColor: "divider" }),
         display: "flex",
         alignItems: "center",
         minWidth: 0,
@@ -45,7 +46,12 @@ const SectionTabs = () => {
           variant="scrollable"
           scrollButtons="auto"
           allowScrollButtonsMobile
-          sx={{ minHeight: 40, minWidth: 0, flex: 1 }}
+          sx={{
+            minHeight: 40,
+            minWidth: 0,
+            flex: 1,
+            ...(inHeader && { alignSelf: "stretch", "& .MuiTabs-flexContainer": { height: "100%" } }),
+          }}
         >
           {menu.tabs.map((tab, index) => (
             <Tab

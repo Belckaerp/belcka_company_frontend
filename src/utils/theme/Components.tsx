@@ -388,10 +388,15 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
       styleOverrides: {
         root: {
           borderBottom: `1px solid ${theme.palette.divider}`,
+          padding: "10px 12px",
+        },
+        sizeSmall: {
+          padding: "6px 10px",
         },
         head: {
           fontSize: "0.8125rem",
           fontWeight: 500,
+          // List table column widths: see "List tables" in app/global.css.
         },
       },
     },

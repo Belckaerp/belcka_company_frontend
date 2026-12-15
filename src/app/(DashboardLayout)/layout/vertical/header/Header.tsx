@@ -13,6 +13,7 @@ import Profile from "./Profile";
 import Search from "./Search";
 import Company from "./Company";
 import Language from "./Language";
+import TimeTracking from "./TimeTracking";
 import { useContext } from "react";
 import config from "@/app/context/config";
 import {
@@ -26,6 +27,7 @@ import { CustomizerContext } from "@/app/context/customizerContext";
 import { useTheme } from "@mui/material/styles";
 import { useState } from "react";
 import Navigation from "./Navigation";
+import SectionTabs from "../../shared/section-tabs/SectionTabs";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import Cookies from "js-cookie";
@@ -113,10 +115,14 @@ const Header = () => {
           </>
         ) : null}
 
-        <Box flexGrow={1} />
+        {/* Desktop: the current menu's tabs sit in the top bar (no separate tab row). */}
+        <Box sx={{ flexGrow: 1, minWidth: 0, alignSelf: "stretch", display: "flex", mx: lgUp ? 1 : 0 }}>
+          {lgUp && <SectionTabs inHeader />}
+        </Box>
         <Stack direction="row" alignItems="center">
           <Language />
           <Company />
+          <TimeTracking />
 
           {/* <IconButton color="inherit">
             {activeMode === "light" ? (

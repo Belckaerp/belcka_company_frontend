@@ -1,6 +1,6 @@
 "use client";
 
-import { styled, Container, Box, useTheme } from "@mui/material";
+import { styled, Container, Box, useTheme, useMediaQuery } from "@mui/material";
 import React, { useContext, useEffect, useState } from "react";
 import { clearLegacyListingStateCookies } from "@/utils/listingTableStateStorage";
 import { useSession } from "next-auth/react";
@@ -42,6 +42,7 @@ export default function DashboardLayout({ children }: Props) {
     const MiniSidebarWidth = config.miniSidebarWidth;
 
     const theme = useTheme();
+    const lgUp = useMediaQuery(theme.breakpoints.up("lg"));
     const { data: session, status } = useSession();
 
     useEffect(() => {
@@ -75,7 +76,8 @@ export default function DashboardLayout({ children }: Props) {
                                 isLayout === "boxed" ? "(7700px !important" : "100%!important",
                         }}
                     >
-                        {activeLayout === "horizontal" ? "" : <SectionTabs />}
+                        {/* Below lg the tabs stay above the page; on desktop they are in the Header. */}
+                        {activeLayout === "horizontal" || lgUp ? "" : <SectionTabs />}
                         <Box sx={{ minHeight: "calc(100vh - 170px)" }}>{children}</Box>
                     </Container>
                     <Customizer />

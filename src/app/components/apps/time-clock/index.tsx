@@ -3760,7 +3760,6 @@ const TimeClock = ({queryParams}: Props) => {
                     <Table
                         stickyHeader
                         sx={{
-                            minWidth: 1600,
                             tableLayout: 'auto',
                         }}
                     >
