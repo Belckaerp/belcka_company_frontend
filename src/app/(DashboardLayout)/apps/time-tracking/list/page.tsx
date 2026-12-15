@@ -7,7 +7,8 @@ import PermissionGuard from '@/app/auth/PermissionGuard';
 const TimeTracking = () => {
     return (
         <PageContainer title="Time Tracking" description="This is user time-track">
-            <PermissionGuard permission="Time Tracking">
+            {/* Same check as the top bar icon (slug), so the icon and the page always agree. */}
+            <PermissionGuard permissions={["time_tracking", "Time Tracking"]} requireAll={false}>
                 <BlankCard>
                     <TimeTrack />
                 </BlankCard>
