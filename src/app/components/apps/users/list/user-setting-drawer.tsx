@@ -55,6 +55,8 @@ import {useTranslation} from 'react-i18next';
 interface UserSettingDrawerProps {
     open: boolean;
     onClose: () => void;
+    /** Shown as a page (System Administration tab) instead of a bottom drawer. */
+    embedded?: boolean;
 }
 
 interface CompanyUser {
@@ -96,7 +98,8 @@ const isValidIpInput = (value: string) => {
 
 const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                                                                  open,
-                                                                 onClose
+                                                                 onClose,
+                                                                 embedded = false,
 }) => {
     const {t} = useTranslation();
     const {data: session} = useSession();
@@ -494,8 +497,16 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                 anchor="bottom"
                 open={open}
                 onClose={onClose}
+                variant={embedded ? 'permanent' : 'temporary'}
+                sx={embedded ? {height: '100%'} : undefined}
                 PaperProps={{
-                    sx: {
+                    sx: embedded ? {
+                        position: 'static',
+                        height: '100%',
+                        border: 0,
+                        display: 'flex',
+                        flexDirection: 'column',
+                    } : {
                         borderTopLeftRadius: 12,
                         borderTopRightRadius: 12,
                         height: '90vh',
@@ -504,6 +515,7 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                     },
                 }}
             >
+                {!embedded && (
                 <Box
                     display="flex"
                     justifyContent="center"
@@ -519,6 +531,7 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                     <IconSettings size={24}/>
                     <Typography>{t('Settings')}</Typography>
                 </Box>
+                )}
 
                 <Box display="flex" flex="1" sx={{overflow: 'hidden'}}>
                     <Box

@@ -656,6 +656,21 @@ const TimeClock = ({queryParams}: Props) => {
     const penaltyHistoryMounted = useHasOpened(openPenaltyHistory);
     const [relatedListView, setRelatedListView] = useState<RelatedListView>(null);
 
+    // The Finance tabs "Activity" and "Group Report" open their panel here through ?panel=.
+    useEffect(() => {
+        const panel = searchParams?.get('panel');
+        if (!searchParams || !panel) return;
+        if (panel === 'group' && !canViewGroupReport) return;
+
+        if (panel === 'activity') setOpenDrawer(true);
+        if (panel === 'group') setRelatedListView('group');
+
+        const nextSearchParams = new URLSearchParams(searchParams.toString());
+        nextSearchParams.delete('panel');
+        const currentPath = pathname || '/apps/time-clock/list';
+        router.replace(nextSearchParams.toString() ? `${currentPath}?${nextSearchParams.toString()}` : currentPath);
+    }, [searchParams, canViewGroupReport, pathname, router]);
+
     const [selectedConflictUserId, setSelectedConflictUserId] = useState<any>(null);
 
     // Pay Rate Permission

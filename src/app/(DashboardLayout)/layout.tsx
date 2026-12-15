@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import Header from "./layout/vertical/header/Header";
 import Sidebar from "./layout/vertical/sidebar/Sidebar";
 import Customizer from "./layout/shared/customizer/Customizer";
+import SectionTabs from "./layout/shared/section-tabs/SectionTabs";
 import Navigation from "./layout/horizontal/navbar/Navigation";
 import HorizontalHeader from "./layout/horizontal/header/Header";
 import { CustomizerContext } from "@/app/context/customizerContext";
@@ -74,6 +75,7 @@ export default function DashboardLayout({ children }: Props) {
                                 isLayout === "boxed" ? "(7700px !important" : "100%!important",
                         }}
                     >
+                        {activeLayout === "horizontal" ? "" : <SectionTabs />}
                         <Box sx={{ minHeight: "calc(100vh - 170px)" }}>{children}</Box>
                     </Container>
                     <Customizer />

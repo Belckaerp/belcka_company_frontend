@@ -76,7 +76,8 @@ interface SupplierFormData {
   product_ids?: string;
 }
 
-const StoreList = () => {
+// openCreateOnLoad: the "Add Store" tab (System Administration) opens the create form straight away.
+const StoreList = ({ openCreateOnLoad = false }: { openCreateOnLoad?: boolean }) => {
   const [data, setData] = useState<any[]>([]);
   const [fetchStore, setFetchStore] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -188,6 +189,13 @@ const StoreList = () => {
     });
     setDrawerOpen(true);
   };
+
+  const openedCreateOnLoadRef = React.useRef(false);
+  useEffect(() => {
+    if (!openCreateOnLoad || openedCreateOnLoadRef.current || !user?.company_id) return;
+    openedCreateOnLoadRef.current = true;
+    handleOpenCreateDrawer();
+  }, [openCreateOnLoad, user?.company_id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

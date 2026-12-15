@@ -1,21 +1,20 @@
-import MenuItems from "./MenuItems";
 import { usePathname } from "next/navigation";
-import { Box, List, useMediaQuery } from "@mui/material";
+import { Box, List, ListSubheader, useMediaQuery } from "@mui/material";
+import { IconDots } from "@tabler/icons-react";
 import NavItem from "./NavItem";
-import NavCollapse from "./NavCollapse";
-import NavGroup from "./NavGroup/NavGroup";
 import { useContext } from "react";
 import { CustomizerContext } from "@/app/context/customizerContext";
 import React from "react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
+import { useTranslation } from "react-i18next";
 import { usePermissions } from "@/hooks/usePermissions";
-import { filterSidebarMenuItems } from "@/lib/permissions";
+import { getMenuHref, getMenuRoutes, getVisibleSections } from "./SectionItems";
 
 const SidebarItems = () => {
   const pathname = usePathname() ?? "/";
   const pathDirect = pathname;
-  const pathWithoutLastPart = pathname.slice(0, pathname.lastIndexOf("/"));
+  const { t } = useTranslation();
 
   const { isSidebarHover, isCollapse, isMobileSidebar, setIsMobileSidebar } =
     useContext(CustomizerContext);
@@ -29,24 +28,12 @@ const SidebarItems = () => {
   } & { id: number } & { user_role_id: number };
 
   const isAdmin = user?.user_role_id === 1;
-  const filteredMenuItems = filterSidebarMenuItems(
-    MenuItems,
-    permissions,
-    isAdmin,
-  );
 
   const lgUp = useMediaQuery((theme) => theme.breakpoints.up("lg"));
   const hideMenu = lgUp ? isCollapse == "mini-sidebar" && !isSidebarHover : "";
 
-  // The settings item ("Admin Panel") is always shown last, pinned below every section.
-  const isSettingsItem = (item: any) =>
-    item.slug === "settings" || item.title === "Settings";
-
-  const mainMenuItems = filteredMenuItems.filter(
-    (item: any) => !isSettingsItem(item),
-  );
-
-  const bottomMenuItems = filteredMenuItems.filter(isSettingsItem);
+  // Section headers with their menu items; a menu's screens open as tabs above the page (SectionTabs).
+  const sections = getVisibleSections(permissions, isAdmin);
 
   return (
     <Box
@@ -55,60 +42,44 @@ const SidebarItems = () => {
         display: "flex",
         flexDirection: "column",
         height: "calc(100vh - 77px)",
+        overflowY: "auto",
       }}
     >
-      {/* TOP MENU */}
-      <Box sx={{ flexGrow: 1 }}>
-        <List sx={{ pt: 0 }} className="sidebarNav">
-          {mainMenuItems.map((item: any) => {
-            if (item.subheader) {
-              return (
-                <NavGroup
-                  item={item}
-                  hideMenu={hideMenu}
-                  key={item.subheader}
-                />
-              );
-            } else if (item.children) {
-              return (
-                <NavCollapse
-                  menu={item}
-                  pathDirect={pathDirect}
-                  hideMenu={hideMenu}
-                  pathWithoutLastPart={pathWithoutLastPart}
-                  level={1}
-                  key={item.id}
-                  onClick={() => setIsMobileSidebar(!isMobileSidebar)}
-                />
-              );
-            } else {
-              return (
-                <NavItem
-                  item={item}
-                  key={item.id}
-                  pathDirect={pathDirect}
-                  hideMenu={hideMenu}
-                  onClick={() => setIsMobileSidebar(!isMobileSidebar)}
-                />
-              );
-            }
-          })}
-        </List>
-      </Box>
-
-      <Box>
-        <List className="sidebarNav">
-          {bottomMenuItems.map((item: any) => (
-            <NavItem
-              item={item}
-              key={item.id}
-              pathDirect={pathDirect}
-              hideMenu={hideMenu}
-              onClick={() => setIsMobileSidebar(!isMobileSidebar)}
-            />
-          ))}
-        </List>
-      </Box>
+      <List sx={{ pt: 0 }} className="sidebarNav">
+        {sections.map((section) => (
+          <React.Fragment key={section.id}>
+            <ListSubheader
+              disableSticky
+              sx={(theme) => ({
+                ...theme.typography.overline,
+                fontWeight: 700,
+                lineHeight: "26px",
+                padding: "3px 12px",
+                mt: 1,
+                ml: hideMenu ? "" : "-10px",
+                color: theme.palette.text.primary,
+              })}
+            >
+              {hideMenu ? <IconDots size="14" /> : t(section.title)}
+            </ListSubheader>
+            {section.menus.map((menu) => (
+              <NavItem
+                item={{
+                  id: menu.id,
+                  title: menu.title,
+                  icon: menu.icon,
+                  href: getMenuHref(menu),
+                  matchRoutes: getMenuRoutes(menu),
+                }}
+                key={menu.id}
+                pathDirect={pathDirect}
+                hideMenu={hideMenu}
+                onClick={() => setIsMobileSidebar(!isMobileSidebar)}
+              />
+            ))}
+          </React.Fragment>
+        ))}
+      </List>
     </Box>
   );
 };
