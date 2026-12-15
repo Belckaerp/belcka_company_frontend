@@ -78,7 +78,27 @@ export default function DashboardLayout({ children }: Props) {
                     >
                         {/* Below lg the tabs stay above the page; on desktop they are in the Header. */}
                         {activeLayout === "horizontal" || lgUp ? "" : <SectionTabs />}
-                        <Box sx={{ minHeight: "calc(100vh - 170px)" }}>{children}</Box>
+                        <Box
+                            sx={{
+                                // Every screen fills the height under the top bar: the page (PageContainer) grows,
+                                // and its last block (usually the card) stretches to the bottom. Taller pages scroll.
+                                minHeight: { xs: "calc(100vh - 150px)", lg: "calc(100vh - 90px)" },
+                                display: "flex",
+                                flexDirection: "column",
+                                // flexGrow (not flex: 1): a card with its own height keeps it, so panels inside
+                                // it that use height: 100% still fill it.
+                                "& > div:only-child": {
+                                    flexGrow: 1,
+                                    display: "flex",
+                                    flexDirection: "column",
+                                },
+                                "& > div:only-child > :last-child": {
+                                    flexGrow: 1,
+                                },
+                            }}
+                        >
+                            {children}
+                        </Box>
                     </Container>
                     <Customizer />
                 </PageWrapper>

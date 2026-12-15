@@ -51,7 +51,8 @@ export default function SystemAdminPanelPage() {
     <PageContainer title={tab?.title || "System Administration"} description="System Administration">
       <BlankCard
         sx={{
-          height: "calc(100vh - 190px)",
+          // Fills the screen under the top bar (desktop: tabs are in the top bar; below lg they have their own row).
+          height: { xs: "calc(100vh - 150px)", lg: "calc(100vh - 90px)" },
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
