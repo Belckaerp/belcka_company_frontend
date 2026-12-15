@@ -5,7 +5,7 @@ import {IconCash, IconFileInvoice, IconHelpCircle, IconLayoutDashboard, IconList
 import {usePathname, useRouter} from 'next/navigation';
 import {useCan} from './access';
 
-export const PAYPILOT_PAGE_SX = {minHeight: 'calc(100vh - 100px)', display: 'flex', flexDirection: 'column'} as const;
+export const PAYPILOT_PAGE_SX = {minHeight: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column'} as const;
 
 const PaypilotNav = () => {
     const router = useRouter();

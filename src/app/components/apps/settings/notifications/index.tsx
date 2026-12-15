@@ -132,7 +132,8 @@ export default function NotificationSettings() {
   };
 
   return (
-    <Box>
+    // Fills the space it is given (System Administration card, Admin Panel tab); only the table scrolls.
+    <Box sx={{ height: "100%", minHeight: 0, display: "flex", flexDirection: "column" }}>
       <Box display={"flex"} justifyContent={"space-between"} p={2} pb={0}>
         <Typography fontWeight={500} ml={2}>
           Notification Settings
@@ -147,7 +148,7 @@ export default function NotificationSettings() {
       </Box>
       <TableContainer
         component={Paper}
-        sx={{ p: 2, pt: 0, height: "calc(93vh - 100px)" }}
+        sx={{ p: 2, pt: 0, flex: 1, minHeight: 0 }}
       >
         <Table stickyHeader aria-label="sticky table">
           <TableHead>

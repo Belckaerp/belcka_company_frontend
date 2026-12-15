@@ -40,7 +40,7 @@ const PermissionAccess = () => {
 
     return (
         // Fixed to the screen like the Users list: tabs stay, the content scrolls inside.
-        <Box sx={{height: 'calc(100vh - 100px)', display: 'flex', flexDirection: 'column'}}>
+        <Box sx={{height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column'}}>
             <Tabs
                 value={tab}
                 onChange={(_, v) => {

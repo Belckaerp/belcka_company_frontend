@@ -497,7 +497,7 @@ const Index = () => {
         <PermissionGuard permission="Forms">
             <Box
                 sx={{
-                    height: {xs: 'auto', md: 'calc(100vh - 100px)'},
+                    height: {xs: 'auto', md: 'calc(100vh - var(--page-offset, 100px))'},
                     minHeight: {xs: '100vh', md: 'unset'},
                     display: 'flex',
                     flexDirection: 'column',

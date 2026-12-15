@@ -1387,7 +1387,7 @@ const Leaves = () => {
          <Box sx={{
             // Keep scrolling inside the table, matching the Time Clock screen.
             // This lets MUI's sticky table header remain anchored while rows scroll.
-            height: 'calc(100vh - 100px)',
+            height: 'calc(100vh - var(--page-offset, 100px))',
             display: 'flex',
             flexDirection: 'column',
             bgcolor: '#fff',

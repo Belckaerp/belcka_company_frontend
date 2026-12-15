@@ -543,7 +543,7 @@ const ContractApprovals = () => {
       pb={{ xs: 0, md: 0 }}
       sx={{
         // Like the time clock list: the page keeps its height and only the table body scrolls.
-        height: "calc(100vh - 100px)",
+        height: "calc(100vh - var(--page-offset, 100px))",
         minHeight: 480,
         "& > *": { flexShrink: 0 },
       }}

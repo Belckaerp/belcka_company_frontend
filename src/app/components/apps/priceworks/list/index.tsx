@@ -1798,7 +1798,7 @@ const PriceworkList = ({
     return (
         <Box
             sx={{
-                height: projectId || embedded ? '100%' : 'calc(100vh - 100px)',
+                height: projectId || embedded ? '100%' : 'calc(100vh - var(--page-offset, 100px))',
                 display: 'flex',
                 flexDirection: 'column',
                 position: 'relative',

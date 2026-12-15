@@ -860,7 +860,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
   return withPermissionGuard(
       <Box
         sx={{
-          height: embedded ? "100%" : "calc(100vh - 100px)",
+          height: embedded ? "100%" : "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
           overflow: embedded ? "hidden" : undefined,

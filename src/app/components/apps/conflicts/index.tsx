@@ -200,7 +200,7 @@ import { User } from 'next-auth';
     
         return (
             <PermissionGuard permission="Conflicts">
-            <Box sx={{ height: 'calc(100vh - 100px)', display: 'flex', flexDirection: 'column', bgcolor: '#fff' }}>
+            <Box sx={{ height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column', bgcolor: '#fff' }}>
     
                 {/* Toolbar */}
                 <Box sx={{ px: 2, pt: 2, pb: 1.5, borderBottom: '1px solid #E5E7EB' }}>

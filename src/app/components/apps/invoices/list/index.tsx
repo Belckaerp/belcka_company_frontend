@@ -880,7 +880,7 @@ Team Belcka
     <PermissionGuard permission="Purchasing">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}

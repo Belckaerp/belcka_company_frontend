@@ -1,13 +1,12 @@
 "use client";
 
-import { styled, Container, Box, useTheme, useMediaQuery } from "@mui/material";
+import { styled, Container, Box, useTheme } from "@mui/material";
 import React, { useContext, useEffect, useState } from "react";
 import { clearLegacyListingStateCookies } from "@/utils/listingTableStateStorage";
 import { useSession } from "next-auth/react";
 import Header from "./layout/vertical/header/Header";
 import Sidebar from "./layout/vertical/sidebar/Sidebar";
 import Customizer from "./layout/shared/customizer/Customizer";
-import SectionTabs from "./layout/shared/section-tabs/SectionTabs";
 import Navigation from "./layout/horizontal/navbar/Navigation";
 import HorizontalHeader from "./layout/horizontal/header/Header";
 import { CustomizerContext } from "@/app/context/customizerContext";
@@ -42,7 +41,6 @@ export default function DashboardLayout({ children }: Props) {
     const MiniSidebarWidth = config.miniSidebarWidth;
 
     const theme = useTheme();
-    const lgUp = useMediaQuery(theme.breakpoints.up("lg"));
     const { data: session, status } = useSession();
 
     useEffect(() => {
@@ -76,13 +74,17 @@ export default function DashboardLayout({ children }: Props) {
                                 isLayout === "boxed" ? "(7700px !important" : "100%!important",
                         }}
                     >
-                        {/* Below lg the tabs stay above the page; on desktop they are in the Header. */}
-                        {activeLayout === "horizontal" || lgUp ? "" : <SectionTabs />}
                         <Box
                             sx={{
                                 // Every screen fills the height under the top bar: the page (PageContainer) grows,
                                 // and its last block (usually the card) stretches to the bottom. Taller pages scroll.
-                                minHeight: { xs: "calc(100vh - 150px)", lg: "calc(100vh - 90px)" },
+                                // Top bar 56px + tab row 41px + 20px bottom margin; 8px gap above the page.
+                                minHeight: "calc(100vh - 117px)",
+                                pt: 1,
+                                // Screens size their content as calc(100vh - var(--page-offset)): top bar + tab row
+                                // (97px) + this gap + their own bottom margin, so no window scrollbar appears.
+                                // Drawers and dialogs render outside this box and keep their 100px default.
+                                "--page-offset": "135px",
                                 display: "flex",
                                 flexDirection: "column",
                                 // flexGrow (not flex: 1): a card with its own height keeps it, so panels inside

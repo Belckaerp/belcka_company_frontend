@@ -47,6 +47,7 @@ const AppBarStyled = styled(AppBar)(({ theme }) => ({
 
 const ToolbarStyled = styled(Toolbar)(({ theme }) => ({
   width: "100%",
+  minHeight: "56px !important",
   color: theme.palette.text.primary,
   paddingLeft: "16px !important",
   paddingRight: "16px !important",
@@ -115,10 +116,7 @@ const Header = () => {
           </>
         ) : null}
 
-        {/* Desktop: the current menu's tabs sit in the top bar (no separate tab row). */}
-        <Box sx={{ flexGrow: 1, minWidth: 0, alignSelf: "stretch", display: "flex", mx: lgUp ? 1 : 0 }}>
-          {lgUp && <SectionTabs inHeader />}
-        </Box>
+        <Box flexGrow={1} />
         <Stack direction="row" alignItems="center">
           <Language />
           <Company />
@@ -176,6 +174,8 @@ const Header = () => {
           )}
         </Stack>
       </ToolbarStyled>
+      {/* The current menu's screens as tabs, in their own row right under the top bar. */}
+      <SectionTabs />
     </AppBarStyled>
   );
 };

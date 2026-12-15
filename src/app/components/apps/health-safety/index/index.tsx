@@ -27,7 +27,7 @@ const HealthSafety = () => {
     const companyId: number = user?.company_id;
 
     return (
-        <Box sx={{ height: 'calc(100vh - 100px)', display: 'flex', overflow: 'hidden' }}>
+        <Box sx={{ height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', overflow: 'hidden' }}>
             {/* ── Sidebar ── */}
             <Box sx={{ width: 220, minWidth: 220, pt: 1, overflowY: 'auto', backgroundColor: '#fff' }}>
                 <List disablePadding>

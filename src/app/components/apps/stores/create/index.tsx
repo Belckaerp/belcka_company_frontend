@@ -704,7 +704,7 @@ const CreateStore: React.FC<CreateStoreProps> = ({
           <Grid
             container
             spacing={2}
-            height="calc(100vh - 100px)"
+            height="calc(100vh - var(--page-offset, 100px))"
             display="flex"
             flexDirection="column"
             size={{ xs: 12, md: 8 }}

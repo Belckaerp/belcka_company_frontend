@@ -738,7 +738,7 @@ const RequestActionList = () => {
 
     return (
         <PermissionGuard permission="Settings">
-            <Box px={1} sx={{ height: 'calc(100vh - 100px)', display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Box px={1} sx={{ height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {/* View switch + search */}
                 <Stack
                     direction={{ xs: 'column', md: 'row' }}
