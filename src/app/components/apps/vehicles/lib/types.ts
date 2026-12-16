@@ -443,9 +443,6 @@ export interface Activity {
     vehicle_id: number | null;
     // the vehicle's registration (archived too), sent with the row
     registration?: string;
-    // the vehicle's type now, as on Add vehicle (null = no type or no vehicle)
-    type_id?: number | null;
-    type?: string;
     action: string;
     detail: string;
 }
