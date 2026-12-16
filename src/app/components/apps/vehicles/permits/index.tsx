@@ -48,7 +48,17 @@ import {CARD_TONE, StatCard} from '../shared/common';
 import {DriverName, NoCompany, RegPlate} from '../shared';
 import {downloadExcel} from '../lib/csv';
 import {PERMIT_ORDER, PermitDrawer, PermitRejectDialog} from '../shared/permit-forms';
-import {applyRules, formatDate, ParkingPermit, PERMIT_STATE, PermitState, permitState, Vehicle} from '../lib/types';
+import {
+    applyRules,
+    applyTypes,
+    FLEET_TYPES,
+    formatDate,
+    ParkingPermit,
+    PERMIT_STATE,
+    PermitState,
+    permitState,
+    Vehicle,
+} from '../lib/types';
 import {NewPermit} from '../lib/requests';
 import {vehicleDetailUrl} from '../lib/detail-link';
 
@@ -84,6 +94,8 @@ const PermitsPage: React.FC = () => {
         try {
             const res = await api.get('vehicles/get');
             applyRules(res.data?.data?.rules);
+            // the company's types (as on Add vehicle), for the Type filter
+            applyTypes(res.data?.data?.types);
             setVehicles(res.data?.info ?? []);
         } catch {
             // the API's message is already shown
@@ -117,7 +129,7 @@ const PermitsPage: React.FC = () => {
 
     const [focus, setFocus] = useState<Focus>('all');
     const [search, setSearch] = useState('');
-    const [filters, setFilters] = useState({state: '', vehicle: '', zone: ''});
+    const [filters, setFilters] = useState({state: '', vehicle: '', zone: '', type: ''});
     const [sorting, setSorting] = useState<SortingState>([]);
     const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
     const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -144,6 +156,9 @@ const PermitsPage: React.FC = () => {
         pending: all.filter((p) => p.status === 'pending').length,
     };
 
+    // each vehicle's type now ('' = no type); a permit's vehicle not in the list matches no type filter
+    const typeByVehicle = useMemo(() => new Map(vehicles.map((v) => [v.id, String(v.type_id ?? '')])), [vehicles]);
+
     const rows = useMemo(() => {
         const term = search.trim().toLowerCase();
         return all.filter((p) => {
@@ -153,13 +168,17 @@ const PermitsPage: React.FC = () => {
             if (filters.state && state !== filters.state) return false;
             if (filters.vehicle && String(p.vehicle_id) !== filters.vehicle) return false;
             if (filters.zone && p.zone.trim().toLowerCase() !== filters.zone) return false;
+            if (filters.type) {
+                const type = typeByVehicle.get(p.vehicle_id);
+                if (type === undefined || (filters.type === 'none' ? type !== '' : type !== filters.type)) return false;
+            }
             if (!term) return true;
             return [p.registration ?? '', p.zone, p.issuer, p.reference, p.driver ?? '', p.requested_by]
                 .join(' ')
                 .toLowerCase()
                 .includes(term);
         });
-    }, [all, focus, filters, search]);
+    }, [all, focus, filters, search, typeByVehicle]);
 
     const openVehicle = (p: ParkingPermit) => router.push(vehicleDetailUrl(p.vehicle_id, 'permits'));
 
@@ -375,6 +394,11 @@ const PermitsPage: React.FC = () => {
     const zoneOptions = [...new Map(all.map((p) => [p.zone.trim().toLowerCase(), p.zone.trim()])).entries()]
         .map(([value, label]) => ({value, label}))
         .sort((a, b) => a.label.localeCompare(b.label));
+    // the types on Add vehicle, "No type" first
+    const typeOptions = [
+        {value: 'none', label: 'No type'},
+        ...FLEET_TYPES.map((t) => ({value: String(t.id), label: t.name})),
+    ];
     const stateOptions = (Object.keys(PERMIT_STATE) as PermitState[]).map((s) => ({
         value: s,
         label: PERMIT_STATE[s].label,
@@ -468,11 +492,19 @@ const PermitsPage: React.FC = () => {
                     />
                     <FilterButton
                         value={filters}
-                        onApply={(v) => setFilters({state: v.state ?? '', vehicle: v.vehicle ?? '', zone: v.zone ?? ''})}
+                        onApply={(v) =>
+                            setFilters({
+                                state: v.state ?? '',
+                                vehicle: v.vehicle ?? '',
+                                zone: v.zone ?? '',
+                                type: v.type ?? '',
+                            })
+                        }
                         fields={[
                             {key: 'state', label: 'Status', options: stateOptions},
                             {key: 'vehicle', label: 'Vehicle', options: vehicleOptions, searchable: true},
                             {key: 'zone', label: 'Zone', options: zoneOptions, searchable: true},
+                            {key: 'type', label: 'Type', options: typeOptions},
                         ]}
                     />
                 </Stack>
