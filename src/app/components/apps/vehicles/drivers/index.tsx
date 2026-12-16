@@ -28,7 +28,7 @@ import {
     getPaginationRowModel,
     getSortedRowModel,
 } from '@tanstack/react-table';
-import {IconAlertTriangle, IconCoin, IconId, IconPlus, IconSearch, IconUsers} from '@tabler/icons-react';
+import {IconAlertTriangle, IconCamera, IconCoin, IconId, IconPlus, IconSearch, IconUsers, IconX} from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 import {useRouter} from 'next/navigation';
@@ -170,15 +170,18 @@ const DriversPage: React.FC = () => {
         setNavRefresh((n) => n + 1);
     };
 
-    const saveLicence = async (licence: Omit<DriverLicence, 'checked_by'> & {checked_by?: string}) => {
-        await api.post('vehicles/drivers/save-licence', {
-            driver_id: licence.driver_id,
-            categories: licence.categories,
-            checked_on: licence.checked_on,
-            valid_until: licence.valid_until,
-            reference: licence.reference,
-            ...(licence.checked_by ? {checked_by: licence.checked_by} : {}),
-        });
+    const saveLicence = async (licence: LicenceInput) => {
+        const body = new FormData();
+        body.append('driver_id', String(licence.driver_id));
+        body.append('categories', licence.categories);
+        body.append('checked_on', licence.checked_on);
+        body.append('valid_until', licence.valid_until);
+        body.append('reference', licence.reference);
+        if (licence.checked_by) body.append('checked_by', licence.checked_by);
+        // a side not sent keeps the photo on file
+        if (licence.front_file) body.append('front_photo', licence.front_file);
+        if (licence.back_file) body.append('back_photo', licence.back_file);
+        await api.post('vehicles/drivers/save-licence', body);
         refresh();
     };
 
@@ -570,6 +573,40 @@ const DriversPage: React.FC = () => {
                                                 </Typography>
                                             </Stack>
                                         ))}
+                                        {(open.licence.front_photo || open.licence.back_photo) && (
+                                            <Stack direction="row" spacing={1.5} pt={1}>
+                                                {(
+                                                    [
+                                                        ['Front side', open.licence.front_photo],
+                                                        ['Back side', open.licence.back_photo],
+                                                    ] as const
+                                                ).map(([label, url]) => (
+                                                    <Box key={label} flex={1}>
+                                                        <Typography variant="caption" color="textSecondary">
+                                                            {label}
+                                                        </Typography>
+                                                        {url ? (
+                                                            <Box
+                                                                component="a"
+                                                                href={url}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                sx={{display: 'block'}}
+                                                            >
+                                                                <Box
+                                                                    component="img"
+                                                                    src={url}
+                                                                    alt={`Licence ${label.toLowerCase()}`}
+                                                                    sx={LICENCE_PHOTO_SX}
+                                                                />
+                                                            </Box>
+                                                        ) : (
+                                                            <Typography variant="body2">-</Typography>
+                                                        )}
+                                                    </Box>
+                                                ))}
+                                            </Stack>
+                                        )}
                                     </Stack>
                                 ) : (
                                     <Alert severity="warning">No licence check recorded.</Alert>
@@ -662,17 +699,120 @@ const DriversPage: React.FC = () => {
     );
 };
 
+type LicenceInput = Omit<DriverLicence, 'checked_by'> & {
+    checked_by?: string;
+    front_file?: File | null;
+    back_file?: File | null;
+};
+
+const LICENCE_PHOTO_SX = {
+    width: '100%',
+    height: 110,
+    objectFit: 'cover',
+    borderRadius: 1.5,
+    border: 1,
+    borderColor: 'divider',
+    display: 'block',
+} as const;
+
+/** One side of the licence: the new photo, else the one on file, else an empty slot to pick one. */
+const LicencePhotoSlot: React.FC<{
+    label: string;
+    file: File | null;
+    url?: string | null;
+    error?: boolean;
+    onChange: (file: File | null) => void;
+}> = ({label, file, url, error, onChange}) => {
+    const input = React.useRef<HTMLInputElement>(null);
+    const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+
+    useEffect(() => () => {
+        if (preview) URL.revokeObjectURL(preview);
+    }, [preview]);
+
+    const src = preview ?? url ?? null;
+    const pick = () => input.current?.click();
+
+    return (
+        <Box flex={1} minWidth={0}>
+            <input
+                ref={input}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f && !f.type.startsWith('image/')) toast.error('Please choose a photo.');
+                    else if (f && f.size > 5 * 1024 * 1024) toast.error('The photo can be up to 5 MB.');
+                    else if (f) onChange(f);
+                    e.target.value = '';
+                }}
+            />
+            {src ? (
+                <Box position="relative">
+                    <Box component="img" src={src} alt={label} sx={{...LICENCE_PHOTO_SX, cursor: 'pointer'}} onClick={pick} />
+                    {file && (
+                        <IconButton
+                            size="small"
+                            aria-label={`Remove ${label.toLowerCase()} photo`}
+                            onClick={() => onChange(null)}
+                            sx={{position: 'absolute', top: 4, right: 4, bgcolor: 'background.paper', '&:hover': {bgcolor: 'background.paper'}}}
+                        >
+                            <IconX size={14} />
+                        </IconButton>
+                    )}
+                    <Typography variant="caption" color="textSecondary" display="block" mt={0.5} textAlign="center">
+                        {label} · <Box component="span" sx={{color: 'primary.main', cursor: 'pointer'}} onClick={pick}>Change</Box>
+                    </Typography>
+                </Box>
+            ) : (
+                <Box
+                    role="button"
+                    tabIndex={0}
+                    onClick={pick}
+                    onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && pick()}
+                    sx={{
+                        height: 110,
+                        border: '1.5px dashed',
+                        borderColor: error ? 'error.main' : 'divider',
+                        borderRadius: 1.5,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 0.5,
+                        cursor: 'pointer',
+                        '&:hover': {borderColor: 'primary.main'},
+                    }}
+                >
+                    <Box sx={{color: 'primary.main', display: 'flex'}}>
+                        <IconCamera size={26} />
+                    </Box>
+                    <Typography variant="body2" fontWeight={700}>
+                        {label}
+                    </Typography>
+                    <Typography variant="caption" color="primary">
+                        + Add photo
+                    </Typography>
+                </Box>
+            )}
+        </Box>
+    );
+};
+
 const LicenceDrawer: React.FC<{
     target: {driverId: number | null} | null;
     employees: DriverOption[];
     licences: DriverLicence[];
     onClose: () => void;
-    onSave: (l: Omit<DriverLicence, 'checked_by'> & {checked_by?: string}) => Promise<void>;
+    onSave: (l: LicenceInput) => Promise<void>;
 }> = ({target, employees, licences, onClose, onSave}) => {
     const today = dayjs().format('YYYY-MM-DD');
     const [driverId, setDriverId] = useState<number | null>(null);
     const [form, setForm] = useState({categories: '', checked_on: today, valid_until: '', reference: ''});
+    const [photos, setPhotos] = useState<{front: File | null; back: File | null}>({front: null, back: null});
     const [showErrors, setShowErrors] = useState(false);
+    const [saving, setSaving] = useState(false);
 
     React.useEffect(() => {
         if (!target) return;
@@ -684,6 +824,7 @@ const LicenceDrawer: React.FC<{
             valid_until: existing?.valid_until ?? '',
             reference: existing?.reference ?? '',
         });
+        setPhotos({front: null, back: null});
         setShowErrors(false);
     }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -704,6 +845,8 @@ const LicenceDrawer: React.FC<{
                 : showErrors && !form.valid_until
                   ? 'Enter the expiry date on the licence.'
                   : '',
+        front: showErrors && !photos.front && !existing?.front_photo,
+        back: showErrors && !photos.back && !existing?.back_photo,
     };
     const expired = !!form.valid_until && form.valid_until < today;
 
@@ -716,12 +859,15 @@ const LicenceDrawer: React.FC<{
             !form.checked_on ||
             !form.valid_until ||
             form.checked_on > today ||
-            form.valid_until <= form.checked_on
+            form.valid_until <= form.checked_on ||
+            (!photos.front && !existing?.front_photo) ||
+            (!photos.back && !existing?.back_photo)
         ) {
             toast.error('Please check the highlighted fields.');
             return;
         }
         const name = employees.find((x) => x.id === driverId)?.name ?? existing?.driver_name ?? 'Employee';
+        setSaving(true);
         try {
             await onSave({
                 driver_id: driverId,
@@ -730,9 +876,13 @@ const LicenceDrawer: React.FC<{
                 checked_on: form.checked_on,
                 valid_until: form.valid_until,
                 reference: form.reference.trim(),
+                front_file: photos.front,
+                back_file: photos.back,
             });
         } catch {
             return;
+        } finally {
+            setSaving(false);
         }
         toast.success(`Licence check saved for ${name}.`);
         onClose();
@@ -744,11 +894,11 @@ const LicenceDrawer: React.FC<{
             title={existing ? 'Update driving licence' : 'Record driving licence'}
             onClose={onClose}
             onSubmit={submit}
-            isSaving={false}
+            isSaving={saving}
             submitLabel="Save licence"
         >
             <Typography variant="body2" color="textSecondary">
-                Record that you checked the licence. Don&apos;t store the licence number or a photo of it here.
+                Record that you checked the licence. Don&apos;t store the licence number here.
             </Typography>
             <FormField label="Employee *">
                 {target.driverId ? (
@@ -813,6 +963,36 @@ const LicenceDrawer: React.FC<{
                     value={form.reference}
                     onChange={(e: any) => setForm((f) => ({...f, reference: e.target.value.slice(0, 60)}))}
                 />
+            </FormField>
+            <FormField
+                label="Driving licence photos *"
+                hint={
+                    errors.front || errors.back
+                        ? undefined
+                        : 'Upload photos of both sides of the driving licence.'
+                }
+            >
+                <Stack direction="row" spacing={2}>
+                    <LicencePhotoSlot
+                        label="Front side"
+                        file={photos.front}
+                        url={existing?.front_photo}
+                        error={errors.front}
+                        onChange={(front) => setPhotos((p) => ({...p, front}))}
+                    />
+                    <LicencePhotoSlot
+                        label="Back side"
+                        file={photos.back}
+                        url={existing?.back_photo}
+                        error={errors.back}
+                        onChange={(back) => setPhotos((p) => ({...p, back}))}
+                    />
+                </Stack>
+                {(errors.front || errors.back) && (
+                    <Typography variant="caption" color="error" display="block" mt={0.5}>
+                        Add photos of both sides of the licence.
+                    </Typography>
+                )}
             </FormField>
         </FormDrawer>
     );

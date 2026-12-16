@@ -146,8 +146,11 @@ export interface DriverLicence {
     checked_by: string;
     // photo of the company member whose name is in checked_by, when it matches one
     checked_by_image?: string | null;
-    // DVLA check code or other ref; licence image is not stored
+    // DVLA check code or other ref
     reference: string;
+    // photo URLs of both sides of the licence
+    front_photo?: string | null;
+    back_photo?: string | null;
 }
 
 export type LicenceState = 'valid' | 'soon' | 'expired' | 'missing';
