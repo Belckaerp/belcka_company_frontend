@@ -21,6 +21,10 @@ interface DateInputProps {
     sx?: SxProps<Theme>;
 }
 
+// Year view renders one button per year, so a 1900–9999 range (8,100 buttons) froze the picker.
+const MIN_DATE = dayjs('1900-01-01');
+const MAX_DATE = dayjs('2100-12-31');
+
 // Date field typed and shown as dd/mm/yyyy, whatever the browser locale.
 const DateInput: React.FC<DateInputProps> = ({
     value,
@@ -36,7 +40,7 @@ const DateInput: React.FC<DateInputProps> = ({
 }) => {
     // The picker keeps its own value so a half-typed date is not wiped while the parent only holds ''.
     const [local, setLocal] = useState<Dayjs | null>(value ? dayjs(value) : null);
-    const isComplete = (d: Dayjs | null) => !!d && d.isValid() && d.year() >= 1900 && d.year() <= 9999;
+    const isComplete = (d: Dayjs | null) => !!d && d.isValid() && d.year() >= MIN_DATE.year() && d.year() <= MAX_DATE.year();
 
     useEffect(() => {
         const current = isComplete(local) ? local!.format('YYYY-MM-DD') : '';
@@ -55,8 +59,8 @@ const DateInput: React.FC<DateInputProps> = ({
                 format="DD/MM/YYYY"
                 value={local}
                 onChange={handleChange}
-                minDate={min ? dayjs(min) : dayjs('1900-01-01')}
-                maxDate={max ? dayjs(max) : dayjs('9999-12-31')}
+                minDate={min ? dayjs(min) : MIN_DATE}
+                maxDate={max ? dayjs(max) : MAX_DATE}
                 enableAccessibleFieldDOMStructure={false}
                 slots={{textField: CustomTextField}}
                 slotProps={{
