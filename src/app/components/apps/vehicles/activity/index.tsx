@@ -70,24 +70,8 @@ const ActivityPage: React.FC = () => {
         };
     }, [companyId, range]);
 
-    // the types on Add vehicle, with "No type" first
-    const [typeOptions, setTypeOptions] = useState<{value: string; label: string}[]>([]);
-    useEffect(() => {
-        if (!companyId) return;
-        api.get('vehicles/activities/filters')
-            .then((res) =>
-                setTypeOptions(
-                    (res.data?.info?.types ?? []).map((t: {id: number | string; name: string}) => ({
-                        value: String(t.id),
-                        label: t.name,
-                    })),
-                ),
-            )
-            .catch(() => undefined);
-    }, [companyId]);
-
     const [search, setSearch] = useState('');
-    const [filters, setFilters] = useState({area: '', by: '', vehicle: '', type: ''});
+    const [filters, setFilters] = useState({area: '', by: '', vehicle: ''});
     const [sorting, setSorting] = useState<SortingState>([]);
     const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
 
@@ -98,9 +82,6 @@ const ActivityPage: React.FC = () => {
                 if (filters.area && a.area !== filters.area) return false;
                 if (filters.by && a.by !== filters.by) return false;
                 if (filters.vehicle && String(a.vehicle_id) !== filters.vehicle) return false;
-                // 'none': vehicles with no type (changes without a vehicle have no type to match)
-                if (filters.type === 'none' && (!a.vehicle_id || a.type_id)) return false;
-                if (filters.type && filters.type !== 'none' && String(a.type_id ?? '') !== filters.type) return false;
                 if (!term) return true;
                 return [a.action, a.detail, a.by, a.registration ?? '']
                     .join(' ')
@@ -222,9 +203,7 @@ const ActivityPage: React.FC = () => {
                     />
                     <FilterButton
                         value={filters}
-                        onApply={(v) =>
-                            setFilters({area: v.area ?? '', by: v.by ?? '', vehicle: v.vehicle ?? '', type: v.type ?? ''})
-                        }
+                        onApply={(v) => setFilters({area: v.area ?? '', by: v.by ?? '', vehicle: v.vehicle ?? ''})}
                         fields={[
                             {
                                 key: 'area',
@@ -245,11 +224,6 @@ const ActivityPage: React.FC = () => {
                                 label: 'Vehicle',
                                 options: vehicleOptions,
                                 searchable: true,
-                            },
-                            {
-                                key: 'type',
-                                label: 'Type',
-                                options: typeOptions,
                             },
                         ]}
                     />
