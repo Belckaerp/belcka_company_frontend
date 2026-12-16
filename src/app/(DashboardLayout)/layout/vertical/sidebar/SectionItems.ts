@@ -199,8 +199,6 @@ const SectionItems: Section[] = [
           { title: "Remove Users", slug: "admin_remove_users", href: sa("admin", "remove-users") },
           { title: "Request Settings", slug: "admin_request_settings", href: sa("admin", "request-settings") },
           { title: "History", slug: "admin_history", href: sa("admin", "history") },
-          { title: "Users Permissions", slug: "admin_users_permissions", href: sa("admin", "users-permissions") },
-          { title: "User Settings", slug: "admin_user_settings", href: sa("admin", "user-settings") },
           { title: "Groups", slug: "admin_groups", href: sa("admin", "groups") },
           { title: "Permission Access", slug: "permission_access", href: "/apps/permission-access" },
           { title: "Teams", slug: "teams", href: "/apps/teams/list" },

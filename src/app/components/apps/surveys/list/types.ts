@@ -234,5 +234,5 @@ export const RESULT_META: Record<ItemResult, { label: string; color: "default" |
 };
 
 // Shown when a surveyor picker is empty: only users with the Surveys permission "App" or "Web + App" can be surveyors.
-export const NO_SURVEYORS_TEXT = "No surveyors yet. Give a user the Surveys permission “App” or “Web + App” (Admin Panel › Users Permissions).";
-export const NO_OTHER_SURVEYOR_TEXT = "No other surveyor. Give another user the Surveys permission “App” or “Web + App” (Admin Panel › Users Permissions).";
+export const NO_SURVEYORS_TEXT = "No surveyors yet. Give a user the Surveys permission “App” or “Web + App” (Permission Access › Other Permissions › Users Permissions).";
+export const NO_OTHER_SURVEYOR_TEXT = "No other surveyor. Give another user the Surveys permission “App” or “Web + App” (Permission Access › Other Permissions › Users Permissions).";

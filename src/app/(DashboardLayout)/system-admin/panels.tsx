@@ -24,11 +24,8 @@ const ClientList = load(() => import("@/app/components/apps/clients/list"));
 const RemoveUsers = load(() => import("@/app/components/apps/settings/remove-users/list"));
 const RequestAction = load(() => import("@/app/components/apps/settings/request-action/list"));
 const HistoryList = load(() => import("@/app/components/apps/settings/history"));
-const UserSettings = load(() => import("@/app/components/apps/settings/user-settings"));
 const UserGroupSettings = load(() => import("@/app/components/apps/settings/user-groups"));
 const AdminProjects = load(() => import("@/app/components/apps/settings/projects"));
-// Users list settings drawer (User Permissions, Archive Settings, IP Address)
-const UserSettingDrawer = load(() => import("@/app/components/apps/users/list/user-setting-drawer"));
 
 // Bookkeeper settings
 const BookkeeperGeneral = load(() => import("@/app/components/apps/time-clock/setting/menus/general"));
@@ -75,8 +72,6 @@ const UnitList = load(() => import("@/app/components/apps/units/list"));
 const ProductSetting = load(() => import("@/app/components/apps/time-clock/setting/product-settings"));
 const StoreList = load(() => import("@/app/components/apps/stores/list"));
 
-const noop = () => {};
-
 const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
   "admin/notification": () => <NotificationSettings />,
   "admin/company-trades": () => <TradeList />,
@@ -85,8 +80,6 @@ const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
   "admin/remove-users": () => <RemoveUsers />,
   "admin/request-settings": () => <RequestAction />,
   "admin/history": () => <HistoryList />,
-  "admin/users-permissions": () => <UserSettings />,
-  "admin/user-settings": () => <UserSettingDrawer open onClose={noop} embedded />,
   "admin/groups": () => <UserGroupSettings />,
 
   "bookkeeper/general": ({ onSaveSuccess }) => <BookkeeperGeneral onSaveSuccess={onSaveSuccess} />,
