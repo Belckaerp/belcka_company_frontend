@@ -31,6 +31,7 @@ import {
     applyRules,
     applyTypes,
     DriverChoice,
+    DriverLicence,
     DriverLog,
     DUE_CHIP,
     EventType,
@@ -160,6 +161,7 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
     const [templates, setTemplates] = useState<OnboardingTemplate[]>([]);
     const [docs, setDocs] = useState<VehicleDocument[]>([]);
     const [logs, setLogs] = useState<DriverLog[]>([]);
+    const [licences, setLicences] = useState<DriverLicence[]>([]);
     const [changes, setChanges] = useState<Activity[]>([]);
     const hasVehicle = !!vehicle;
 
@@ -178,7 +180,10 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
                 .catch(() => undefined);
         }
         if (tab === 'drivers' || tab === 'activity')
-            read('vehicles/drivers/get', (info) => setLogs(info?.driver_logs ?? []));
+            read('vehicles/drivers/get', (info) => {
+                setLogs(info?.driver_logs ?? []);
+                setLicences(info?.licences ?? []);
+            });
         if (tab === 'activity') read('vehicles/activities/get', (info) => setChanges(info ?? []));
     }, [tab, vehicleId, version, hasVehicle]);
 
@@ -535,6 +540,7 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
                         <DriversTab
                             vehicle={vehicle}
                             logs={logs}
+                            licences={licences}
                             events={events}
                             readOnly={readOnly}
                             onAssign={() => setAssignOpen(true)}

@@ -3,19 +3,21 @@ import React from 'react';
 import {Button, Chip, Typography} from '@mui/material';
 import {IconUserPlus} from '@tabler/icons-react';
 import dayjs from 'dayjs';
-import {DriverName} from '../shared';
-import {DriverLog, formatDate, formatMiles, Vehicle, VehicleEvent} from '../lib/types';
+import {DriverName, PhotoThumbs} from '../shared';
+import {DriverLicence, DriverLog, formatDate, formatMiles, Vehicle, VehicleEvent} from '../lib/types';
 import {RecordTable, Section} from '../shared/common';
 
 interface DriversTabProps {
     vehicle: Vehicle;
     logs: DriverLog[];
+    // the company's licences (vehicles/drivers/get): each row shows its driver's licence photos
+    licences: DriverLicence[];
     events: VehicleEvent[];
     readOnly: boolean;
     onAssign: () => void;
 }
 
-const DriversTab: React.FC<DriversTabProps> = ({vehicle, logs, events, readOnly, onAssign}) => {
+const DriversTab: React.FC<DriversTabProps> = ({vehicle, logs, licences, events, readOnly, onAssign}) => {
     const today = dayjs().format('YYYY-MM-DD');
     const rows = [...logs]
         .sort((a, b) => b.from.localeCompare(a.from))
@@ -51,6 +53,20 @@ const DriversTab: React.FC<DriversTabProps> = ({vehicle, logs, events, readOnly,
                     {
                         header: 'Driver',
                         render: (r) => <DriverName name={r.driver_name} image={r.driver_image} />,
+                    },
+                    {
+                        header: 'Licence',
+                        render: (r) => {
+                            const l = r.driver_id ? licences.find((x) => x.driver_id === r.driver_id) : undefined;
+                            const photos = [l?.front_photo, l?.back_photo].filter((p): p is string => !!p);
+                            return photos.length ? (
+                                <PhotoThumbs photos={photos} size={40} />
+                            ) : (
+                                <Typography variant="body2" color="textSecondary">
+                                    -
+                                </Typography>
+                            );
+                        },
                     },
                     {header: 'From', render: (r) => formatDate(r.from)},
                     {
