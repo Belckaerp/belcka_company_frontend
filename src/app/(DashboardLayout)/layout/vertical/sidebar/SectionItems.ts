@@ -141,7 +141,15 @@ const SectionItems: Section[] = [
         title: "Health and Safety",
         icon: IconReportMedical,
         tabs: [
-          { title: "Health & Safety", slug: "health_safety", href: "/apps/health-safety/index" },
+          {
+            title: "Near Miss Reporting",
+            slug: "health_safety",
+            href: "/apps/health-safety/near-miss",
+            // The old /index link also opens Near Miss Reporting.
+            matchRoutes: ["/apps/health-safety/near-miss", "/apps/health-safety/index"],
+          },
+          { title: "Report Incident", slug: "health_safety", href: "/apps/health-safety/report-incident" },
+          { title: "Induction & Training", slug: "health_safety", href: "/apps/health-safety/induction-training" },
         ],
       },
     ],
