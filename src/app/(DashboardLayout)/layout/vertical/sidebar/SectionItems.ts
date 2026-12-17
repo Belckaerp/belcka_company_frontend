@@ -105,12 +105,7 @@ const SectionItems: Section[] = [
           { title: "Activity", slug: "bookkeeper", href: "/apps/time-clock/activity" },
           { title: "Pricework", slug: ["pricework", "priceworks"], href: "/apps/priceworks/list" },
           { title: "Expense", slug: ["expense", "expenses"], href: "/apps/expenses/list" },
-          {
-            title: "Group Report",
-            slug: "group-report",
-            href: "/apps/time-clock/list?panel=group",
-            action: true,
-          },
+          { title: "Group Report", slug: "group-report", href: "/apps/time-clock/group-report" },
           { title: "Users", slug: "users", href: "/apps/users/list" },
           { title: "Payments", slug: "payments", href: "/apps/payments/index" },
           { title: "Map", slug: "map", href: "/apps/map" },

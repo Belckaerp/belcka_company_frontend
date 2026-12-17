@@ -77,8 +77,6 @@ import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox
 import 'react-day-picker/dist/style.css';
 import '@/app/global.css';
 import {useSession} from 'next-auth/react';
-import {usePermissions} from '@/hooks/usePermissions';
-import {hasPermission} from '@/lib/permissions';
 import {User} from 'next-auth';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
 import Image from 'next/image';
@@ -112,7 +110,6 @@ const PenaltyHistory = dynamic(() => import('./penalty'), {ssr: false});
 const UserRequests = dynamic(() => import('../requests/list'), {ssr: false});
 const ExpenseList = dynamic(() => import('@/app/components/apps/expenses/list'), {ssr: false});
 const PriceworkList = dynamic(() => import('@/app/components/apps/priceworks/list'), {ssr: false});
-const GroupAnalytics = dynamic(() => import('@/app/components/apps/group-analytics'), {ssr: false});
 const AddAdjustment = dynamic(() => import('./time-clock-details/adjustments/add-adjustment'), {ssr: false});
 
 const columnHelper = createColumnHelper<Index>();
@@ -386,7 +383,7 @@ type QueryParams = {
     recordId: string | null;
 };
 
-type RelatedListView = 'expense' | 'pricework' | 'group' | null;
+type RelatedListView = 'expense' | 'pricework' | null;
 
 const EMPTY_QUERY_PARAMS: QueryParams = {
     user_id: null,
@@ -553,8 +550,6 @@ const TimeClock = ({queryParams}: Props) => {
     const open = Boolean(anchorEl);
     const session = useSession();
     const user = session.data?.user as User & { company_id: number; id?: string } & { user_role_id: number; };
-    const {permissions} = usePermissions();
-    const canViewGroupReport = user?.user_role_id === 1 || hasPermission(permissions, 'group-report');
     const isCompanyAdmin = user?.user_role_id === 1;
     // Same access as the old Request Action page: Admins, or users with the
     // "RequestActions" web permission, can manage who may Lock/Unlock/Pay timesheets.
@@ -655,8 +650,7 @@ const TimeClock = ({queryParams}: Props) => {
     const penaltyHistoryMounted = useHasOpened(openPenaltyHistory);
     const [relatedListView, setRelatedListView] = useState<RelatedListView>(null);
 
-    // The Finance tab "Group Report" opens its panel here through ?panel=.
-    // Activity is a page of its own now; an old ?panel=activity link goes there.
+    // Activity and Group Report are pages of their own now; old ?panel= links go there.
     useEffect(() => {
         const panel = searchParams?.get('panel');
         if (!searchParams || !panel) return;
@@ -664,15 +658,16 @@ const TimeClock = ({queryParams}: Props) => {
             router.replace('/apps/time-clock/activity');
             return;
         }
-        if (panel === 'group' && !canViewGroupReport) return;
-
-        if (panel === 'group') setRelatedListView('group');
+        if (panel === 'group') {
+            router.replace('/apps/time-clock/group-report');
+            return;
+        }
 
         const nextSearchParams = new URLSearchParams(searchParams.toString());
         nextSearchParams.delete('panel');
         const currentPath = pathname || '/apps/time-clock/list';
         router.replace(nextSearchParams.toString() ? `${currentPath}?${nextSearchParams.toString()}` : currentPath);
-    }, [searchParams, canViewGroupReport, pathname, router]);
+    }, [searchParams, pathname, router]);
 
     const [selectedConflictUserId, setSelectedConflictUserId] = useState<any>(null);
 
@@ -3060,7 +3055,7 @@ const TimeClock = ({queryParams}: Props) => {
                                     color="primary"
                                     variant="outlined"
                                     size="small"
-                                    onClick={() => setRelatedListView('group')}
+                                    onClick={() => router.push('/apps/time-clock/group-report')}
                                     sx={toolbarButtonSx}
                                 >
                                     {t('Group Report')}
@@ -4117,7 +4112,7 @@ const TimeClock = ({queryParams}: Props) => {
                         <Typography sx={{fontSize: '1rem', fontWeight: 700}}>
                             {relatedListView === 'expense'
                                 ? t('Expense')
-                                : relatedListView === 'group' ? t('Group Report') : t('Pricework')}
+                                : t('Pricework')}
                         </Typography>
                         <Tooltip title={t('Close')}>
                             <IconButton size="small" onClick={() => setRelatedListView(null)}>
@@ -4128,11 +4123,6 @@ const TimeClock = ({queryParams}: Props) => {
                     <Box sx={{flex: 1, minHeight: 0, overflow: 'hidden'}}>
                         {relatedListView === 'expense' && <ExpenseList embedded />}
                         {relatedListView === 'pricework' && <PriceworkList embedded />}
-                        {relatedListView === 'group' && (
-                            <Box sx={{height: '100%', overflow: 'auto', p: 2}}>
-                                <GroupAnalytics embedded />
-                            </Box>
-                        )}
                     </Box>
                 </Box>
             </Drawer>

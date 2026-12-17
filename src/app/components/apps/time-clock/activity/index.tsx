@@ -2,7 +2,7 @@
 
 // Bookkeeper Activities as a page of its own (Finance → Bookkeeper → Activity tab).
 // Same data as the activities drawer (time-clock/bookkeeper-history), shown as a list like Pricework / Expense.
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Avatar,
   Box,
@@ -140,8 +140,13 @@ const BookkeeperActivityList = () => {
 
   const hasFilters = types.length > 0;
 
+  // Only the latest request may fill the table (fast typing or filter changes
+  // can make an older, slower answer arrive last).
+  const requestIdRef = useRef(0);
+
   const fetchActivities = useCallback(async () => {
     if (!user?.company_id) return;
+    const requestId = ++requestIdRef.current;
     setLoading(true);
     try {
       const res = await api.get("time-clock/bookkeeper-history", {
@@ -159,6 +164,7 @@ const BookkeeperActivityList = () => {
             : {}),
         },
       });
+      if (requestId !== requestIdRef.current) return;
       if (res.data?.IsSuccess) {
         setRows(res.data.info || []);
         setTotalRows(res.data.data?.totalItems || 0);
@@ -167,11 +173,12 @@ const BookkeeperActivityList = () => {
         setTotalRows(0);
       }
     } catch (err) {
+      if (requestId !== requestIdRef.current) return;
       console.error("Failed to fetch bookkeeper activities", err);
       setRows([]);
       setTotalRows(0);
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) setLoading(false);
     }
   }, [user?.company_id, pagination, types, startDate, endDate, search]);
 
