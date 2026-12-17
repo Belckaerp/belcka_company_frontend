@@ -17,6 +17,7 @@
         IconBuildingStore,
         IconClock,
         IconCreditCard,
+        IconMapPinOff,
         IconReceipt,
         IconSearch,
         IconShieldExclamation,
@@ -36,6 +37,7 @@
     import UserConflicts from './sections/user-conflicts';
     import AccountIdConflicts from './sections/account-id-conflicts';
     import CollectConflicts, { CollectConflict } from './sections/collect-conflicts';
+    import CheckinConflicts from './sections/checkin-conflicts';
 
     // Types
     import type { TimesheetConflict } from './sections/timesheet-conflicts';
@@ -54,6 +56,8 @@ import { User } from 'next-auth';
         user_conflicts: { count: number; data: UserConflict[] };
         account_id_conflicts?: { count: number; data: AccountIdConflict[] };
         collect_conflicts?: { count: number; data: CollectConflict[] };
+        // Count only (employees with an open conflict today); the section loads its list itself.
+        checkin_conflicts?: { count: number };
         timesheet_conflicts: { count: number; data: TimesheetConflict[] };
         billing_conflicts?: { count: number; data: BillingConflict[] };
         team_conflicts: { count: number; data: TeamConflict[] };
@@ -80,8 +84,9 @@ import { User } from 'next-auth';
     ));
     TabLabel.displayName = 'TabLabel';
     
-    const SectionShell = React.memo(({ icon, title, count, accent, children }: {
+    const SectionShell = React.memo(({ icon, title, count, accent, children, alwaysShowChildren }: {
         icon: React.ReactNode; title: string; count: number; accent: string; children: React.ReactNode;
+        alwaysShowChildren?: boolean;
     }) => (
         <Box sx={{ mb: 2.5 }}>
             <Stack direction="row" alignItems="center" spacing={1.5}
@@ -101,7 +106,7 @@ import { User } from 'next-auth';
                     {count}
                 </Box>
             </Stack>
-            {count === 0
+            {count === 0 && !alwaysShowChildren
                 ? (
                     <Box sx={{ px: 2, py: 3, textAlign: 'center' }}>
                         <Typography sx={{ fontSize: '0.8rem', color: '#9CA3AF' }}>No conflicts in this category</Typography>
@@ -134,8 +139,9 @@ import { User } from 'next-auth';
             company_id: number;
         };
 
-        const fetchConflicts = useCallback(async (from?: Date | null, to?: Date | null) => {
-            setIsFetching(true);
+        // quiet: refresh the counts without the loading state (keeps open drawers mounted).
+        const fetchConflicts = useCallback(async (from?: Date | null, to?: Date | null, quiet = false) => {
+            if (!quiet) setIsFetching(true);
             try {
                 const s = from === undefined ? startDate : from;
                 const e = to === undefined ? endDate : to;
@@ -150,7 +156,7 @@ import { User } from 'next-auth';
             } catch (err) {
                 console.error('Failed to fetch conflicts', err);
             } finally {
-                setIsFetching(false);
+                if (!quiet) setIsFetching(false);
             }
         }, [startDate, endDate]);
     
@@ -167,6 +173,10 @@ import { User } from 'next-auth';
         const handleResolved = useCallback(async () => {
             await fetchConflicts();
         }, [fetchConflicts]);
+
+        const refreshCounts = useCallback(() => {
+            fetchConflicts(undefined, undefined, true);
+        }, [fetchConflicts]);
     
         const counts = useMemo(() => ({
             user: data?.user_conflicts?.count ?? 0,
@@ -176,6 +186,7 @@ import { User } from 'next-auth';
             health: data?.health_safety_conflicts.count ?? 0,
             store: (data?.store_conflicts.qty_conflicts.count ?? 0) + (data?.store_conflicts.amount_conflicts.count ?? 0),
             collect: data?.collect_conflicts?.count ?? 0,
+            checkin: data?.checkin_conflicts?.count ?? 0,
             total: data?.total_conflicts ?? 0,
         }), [data]);
     
@@ -189,6 +200,7 @@ import { User } from 'next-auth';
             { value: 6, label: 'H&S', count: counts.health, color: '#EF4444' },
             { value: 7, label: 'Store', count: counts.store, color: '#0891B2' },
             { value: 8, label: 'Collect', count: counts.collect, color: '#F97316' },
+            { value: 9, label: 'Check-in', count: counts.checkin, color: '#DC2626' },
         ], [counts]);
     
         const allStoreConflicts = useMemo(() => [
@@ -358,7 +370,23 @@ import { User } from 'next-auth';
                                 </SectionShell>
                             )}
     
-                            {counts.total === 0 && (
+                            {showSection(9) && (
+                                <SectionShell
+                                    icon={<IconMapPinOff size={16} color="#DC2626" />}
+                                    title="Check-in Conflicts"
+                                    count={counts.checkin}
+                                    accent="#DC2626"
+                                    alwaysShowChildren
+                                >
+                                    <CheckinConflicts
+                                        companyId={user.company_id}
+                                        searchTerm={searchTerm}
+                                        onChanged={refreshCounts}
+                                    />
+                                </SectionShell>
+                            )}
+
+                            {counts.total === 0 && activeTab !== 9 && (
                                 <Box sx={{
                                     display: 'flex', flexDirection: 'column', alignItems: 'center',
                                     justifyContent: 'center', py: 10, gap: 1.5,

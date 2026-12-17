@@ -55,7 +55,7 @@ export default function NavItem({
   const ListItemStyled = styled(ListItemButton)(() => ({
     whiteSpace: "nowrap",
     marginBottom: "2px",
-    padding: "6px 9px",
+    padding: "7px 9px",
     borderRadius: `${isBorderRadius}px`,
     backgroundColor: (level ?? 1) > 1 ? "transparent !important" : "inherit",
     color:
@@ -91,8 +91,8 @@ export default function NavItem({
         >
           <ListItemIcon
             sx={{
-              minWidth: "36px",
-              p: "3px 0",
+              minWidth: "34px",
+              p: 0,
               color:
                 (level ?? 1) > 1 && isSelected
                   ? `${theme.palette.primary.main}!important`
@@ -103,11 +103,13 @@ export default function NavItem({
           </ListItemIcon>
           <ListItemText>
             {hideMenu ? "" : <>{t(`${item?.title}`)}</>}
-            <br />
             {item?.subtitle ? (
-              <Typography variant="caption">
-                {hideMenu ? "" : item?.subtitle}
-              </Typography>
+              <>
+                <br />
+                <Typography variant="caption">
+                  {hideMenu ? "" : item?.subtitle}
+                </Typography>
+              </>
             ) : (
               ""
             )}

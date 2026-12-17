@@ -75,8 +75,9 @@ const SidebarItems = () => {
       <List
         sx={{
           pt: 0,
-          // Menu item labels at 12px.
-          "& .MuiListItemText-root, & .MuiListItemText-root *": { fontSize: "12px" },
+          // Menu item labels at 14px.
+          "& .MuiListItemText-root, & .MuiListItemText-root *": { fontSize: "14px" },
+          "& .MuiListItemText-root": { my: 0 },
         }}
         className="sidebarNav"
       >
@@ -89,13 +90,13 @@ const SidebarItems = () => {
               aria-expanded={hideMenu ? undefined : !collapsed.includes(section.title)}
               onClick={hideMenu ? undefined : () => toggleSection(section.title)}
               sx={(theme) => ({
-                fontSize: "10px",
+                fontSize: "12px",
                 fontWeight: 700,
                 letterSpacing: "0.5px",
                 textTransform: "uppercase",
-                lineHeight: "26px",
+                lineHeight: "24px",
                 padding: "3px 12px",
-                mt: 1,
+                mt: 1.5,
                 ml: hideMenu ? "" : "-10px",
                 color: theme.palette.text.primary,
                 backgroundColor: "transparent",
