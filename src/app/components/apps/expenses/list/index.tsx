@@ -2084,8 +2084,8 @@ const ExpenseList = ({
                                                     header.column.id === 'select' ? 'checkbox' : 'normal'
                                                 }
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     whiteSpace: 'nowrap',
                                                     bgcolor: 'background.paper',
                                                 }}

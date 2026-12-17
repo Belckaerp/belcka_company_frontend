@@ -639,8 +639,8 @@ const Index = () => {
                                                         key={header.id}
                                                         align="left"
                                                         sx={{
-                                                            paddingTop: '10px',
-                                                            paddingBottom: '10px',
+                                                            paddingTop: '8px',
+                                                            paddingBottom: '8px',
                                                             width: header.column.id === 'select' ? 30 : 'auto',
                                                             ...(header.column.id === 'createdAt' && {
                                                                 position: 'sticky',

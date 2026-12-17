@@ -1226,8 +1226,8 @@ const TaskUserCheckinSettings: React.FC = () => {
                                                 rowSpan={spansRows ? 2 : 1}
                                                 align={header.column.id === 'name' ? 'left' : 'center'}
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     width: isGroupHeader ? undefined : header.column.id === 'name' ? 340 : 150,
                                                     borderRight: header.column.id === 'name' ? '1px solid #e5e7eb' : 'none',
                                                     ...(isGroupHeader && {borderBottom: '1px solid #e5e7eb'}),

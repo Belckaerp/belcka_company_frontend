@@ -636,6 +636,24 @@ table:not(.keep-column-widths) .MuiTableCell-body .MuiTypography-subtitle1 {
   font-size: 0.8125rem;
   line-height: 1.5;
 }
+/* Table headers: one size and weight on every table (the theme's MuiTableCell head style), also where a
+   screen set its own; colours stay, so headers with a coloured background keep their text colour. */
+.MuiTableCell-root.MuiTableCell-head {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+/* Text placed in a header (its own Typography, the f-14 class) follows the header style too. */
+.MuiTableCell-head .MuiTypography-root,
+.MuiTableCell-head .f-14 {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit;
+  color: inherit;
+}
+/* Select-all checkbox in a header: less padding, so it does not make the header row tall. */
+.MuiTableCell-head .MuiCheckbox-root {
+  padding: 3px;
+}
 /* Icon-only filter buttons: the same 32px square on every screen, as high as the search box. */
 .MuiButton-root:has(> svg.tabler-icon-filter:only-child) {
   min-width: 32px !important;

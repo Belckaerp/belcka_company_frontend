@@ -28,6 +28,7 @@ import {
 import {flexRender} from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
 import {
+    IconArrowLeft,
     IconChevronLeft,
     IconChevronRight,
     IconFilter,
@@ -476,8 +477,21 @@ const ArchiveUserList = () => {
                     direction={{ xs: "column", sm: "row" }}
                     spacing={{ xs: 1, sm: 2, md: 4 }}
                 >
-                    {/* Left: search + filter */}
+                    {/* Left: back to Users, title, search + filter */}
                     <Grid display="flex" gap={1} alignItems={"center"}>
+                        <Tooltip title="Back to users" arrow>
+                            <IconButton
+                                component={Link}
+                                href="/apps/users/list"
+                                size="small"
+                                aria-label="Back to users"
+                            >
+                                <IconArrowLeft size={18} />
+                            </IconButton>
+                        </Tooltip>
+                        <Typography className="f-14" fontWeight={500} mr={1} noWrap>
+                            Archived users
+                        </Typography>
                         <TextField
                             id="search"
                             type="text"

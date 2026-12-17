@@ -1263,8 +1263,8 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                             <TableCell
                                                 key={header.id}
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     width:
                                                         header.column.id === 'actions' ||
                                                             header.column.id === 'price' ||

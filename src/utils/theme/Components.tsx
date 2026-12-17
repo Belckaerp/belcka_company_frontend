@@ -451,12 +451,14 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         sizeSmall: {
           padding: "6px 10px",
         },
-        // Headers like the Survey list: same size as the values, normal weight.
+        // Column headers: a little smaller than the values, medium weight, grey,
+        // so the header row stays light and the values stand out.
         head: {
-          fontSize: "0.875rem",
-          fontWeight: 400,
-          color: theme.palette.text.primary,
-          // List table column widths: see "List tables" in app/global.css.
+          fontSize: "0.8125rem",
+          fontWeight: 500,
+          lineHeight: 1.4,
+          color: theme.palette.text.secondary,
+          // List table column widths and header text: see "List tables" in app/global.css.
         },
       },
     },

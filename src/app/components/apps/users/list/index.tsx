@@ -2714,8 +2714,8 @@ const TablePagination = () => {
                                                 key={header.id}
                                                 align="center"
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     width:
                                                         header.column.id === 'actions'
                                                             ? 120

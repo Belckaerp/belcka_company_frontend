@@ -245,7 +245,7 @@ const AnalyticsScore = () => {
                         <TableHead>
                             <TableRow>
                                 {columns.map((col) => (
-                                    <TableCell key={col.id} sx={{ paddingTop: "10px", paddingBottom: "10px" }}>
+                                    <TableCell key={col.id} sx={{ paddingTop: "8px", paddingBottom: "8px" }}>
                                         {typeof col.header === 'function'
                                             ? col.header({} as any)
                                             : <Typography variant="subtitle2">{col.id}</Typography>}
