@@ -1342,12 +1342,9 @@ const TablePagination = () => {
                 <Button
                   color="primary"
                   variant="outlined"
-                  size="small"
                   onClick={handleOpenTeamHistory}
                   sx={{
                     whiteSpace: "nowrap",
-                    textTransform: "none",
-                    fontWeight: 600,
                   }}
                 >
                   Activity
@@ -1817,7 +1814,7 @@ const TablePagination = () => {
                                   "&:hover .hoverIcon": { opacity: 1 },
                                 }}
                               >
-                                <Typography variant="subtitle2">
+                                <Typography variant="subtitle2" component="div">
                                   {flexRender(
                                     header.column.columnDef.header,
                                     header.getContext(),

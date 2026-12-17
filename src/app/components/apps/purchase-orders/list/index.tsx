@@ -1355,12 +1355,9 @@ Team Belcka
             <Button
               color="primary"
               variant="outlined"
-              size="small"
               onClick={() => setOpenDrawer(true)}
               sx={{
                 whiteSpace: "nowrap",
-                textTransform: "none",
-                fontWeight: 600,
                 mr: 1,
               }}
             >
@@ -1710,7 +1707,7 @@ Team Belcka
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),

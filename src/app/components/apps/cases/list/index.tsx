@@ -1469,15 +1469,15 @@ const CasesList = ({
                 </Button>
               )}
               <Button
-                variant="contained"
+                variant="outlined"
                 onClick={exportCases}
                 sx={{ mt: { xs: 1, sm: 0 }, ml: 1 }}
-              >
-                <IconFileExport width={18} /> Export
+              startIcon={<IconFileExport size={16} />}
+            >Export
               </Button>
               <Button
-                variant="contained"
-                startIcon={<IconFileImport width={18} />}
+                variant="outlined"
+                startIcon={<IconFileImport size={16} />}
                 onClick={() => setOpenModel(true)}
                 sx={{ mt: { xs: 1, sm: 0 }, ml: 1 }}
               >
@@ -2026,7 +2026,7 @@ const CasesList = ({
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),

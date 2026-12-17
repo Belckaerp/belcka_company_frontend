@@ -195,7 +195,7 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
                   onEdit(collectId);
                   onClose();
                 }}
-                sx={{ borderRadius: 2, textTransform: "none", fontWeight: 600 }}
+                sx={{ borderRadius: 2 }}
               >
                 Edit
               </Button>
@@ -525,9 +525,9 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
               </TableContainer>
               {attachments.length > 0 && (
                 <Button
-                  startIcon={<IconFileText size={18} />}
+                  startIcon={<IconFileText size={16} />}
                   onClick={() => openReceipt(attachments[0].url)}
-                  sx={{ mt: 2, textTransform: "none", fontWeight: 600 }}
+                  sx={{ mt: 2 }}
                   color="primary"
                 >
                   {attachments.length > 1
@@ -589,7 +589,7 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
               color="primary"
               fullWidth
               size="large"
-              startIcon={<IconCheck size={20} />}
+              startIcon={<IconCheck size={16} />}
               onClick={handleReview}
               disabled={reviewing}
               sx={{

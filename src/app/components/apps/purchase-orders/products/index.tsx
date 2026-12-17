@@ -1468,8 +1468,8 @@ const PurchaseProductList: React.FC<Props> = ({
             direction={{ xs: "column", sm: "row" }}
           >
             <Button
-              variant="contained"
-              startIcon={<IconFileImport width={18} />}
+              variant="outlined"
+              startIcon={<IconFileImport size={16} />}
               onClick={handleModelOpen}
             >
               Import
@@ -1836,7 +1836,7 @@ const PurchaseProductList: React.FC<Props> = ({
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),

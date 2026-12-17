@@ -2460,16 +2460,16 @@ const ProductList = () => {
               </Button>
             )}
             <Button
-              variant="contained"
+              variant="outlined"
               onClick={exportProducts}
               sx={{ mt: { xs: 1, sm: 0 } }}
-            >
-              <IconFileExport width={18} /> Export
+              startIcon={<IconFileExport size={16} />}
+            >Export
             </Button>
             {canView && (
               <Button
-                variant="contained"
-                startIcon={<IconFileImport width={18} />}
+                variant="outlined"
+                startIcon={<IconFileImport size={16} />}
                 onClick={() => setOpenModel(true)}
               >
                 Import
@@ -2504,12 +2504,9 @@ const ProductList = () => {
             <Button
               color="primary"
               variant="outlined"
-              size="small"
               onClick={() => setOpenDrawer(true)}
               sx={{
                 whiteSpace: "nowrap",
-                textTransform: "none",
-                fontWeight: 600,
               }}
             >
               Activity
@@ -2917,7 +2914,7 @@ const ProductList = () => {
                                 "&:hover .hoverIcon": { opacity: 1 },
                               }}
                             >
-                              <Typography variant="subtitle2">
+                              <Typography variant="subtitle2" component="div">
                                 {flexRender(
                                   header.column.columnDef.header,
                                   header.getContext(),

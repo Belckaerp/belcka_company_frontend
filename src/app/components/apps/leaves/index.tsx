@@ -1383,9 +1383,8 @@ const Leaves = () => {
                         <Button
                             color="primary"
                             variant="outlined"
-                            size="small"
                             onClick={() => setActivityOpen(true)}
-                            sx={{ whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500 }}
+                            sx={{ whiteSpace: 'nowrap', textTransform: 'none', }}
                         >
                             Activity
                         </Button>

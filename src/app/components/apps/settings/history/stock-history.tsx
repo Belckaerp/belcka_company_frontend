@@ -869,12 +869,11 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
             direction={{ xs: "column", sm: "row" }}
           >
             <Button
-              variant="contained"
+              variant="outlined"
               onClick={exportStockHistory}
               sx={{ minWidth: 32, px: 0, mr: 1 }}
-            >
-              <IconFileExport size={18} />
-              Export
+              startIcon={<IconFileExport size={16} />}
+            >Export
             </Button>
             <IconButton
               onClick={handlePopoverOpen}
@@ -1115,7 +1114,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),

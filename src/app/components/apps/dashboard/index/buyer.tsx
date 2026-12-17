@@ -533,7 +533,7 @@ const BuyerDashboard = () => {
                 Cancel
               </Button>
               <Button
-                variant="contained"
+                variant="outlined"
                 onClick={() => {
                   handleExport();
                   setOpenDialog(false);
