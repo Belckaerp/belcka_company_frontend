@@ -8,7 +8,7 @@ import {
   Button,
   CircularProgress,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 
@@ -116,10 +116,10 @@ const EditProjectRole: React.FC<EditProjectRoleProps> = ({
                   alignItems={"center"}
                   flexWrap={"wrap"}
                 >
-                  <IconButton onClick={handleClose}>
-                    <IconArrowLeft />
+                  <IconButton size="small" onClick={handleClose}>
+                    <IconArrowLeft size={18} />
                   </IconButton>
-                  <Typography variant="h6" fontWeight={700}>
+                  <Typography variant="h6" fontWeight={500}>
                     Edit Role
                   </Typography>
                 </Box>
@@ -170,21 +170,14 @@ const EditProjectRole: React.FC<EditProjectRoleProps> = ({
                 size="large"
                 type="submit"
                 disabled={isSaving || loading}
-                sx={{ borderRadius: 3 }}
                 className="drawer_buttons"
               >
                 {isSaving ? "Saving..." : "Save"}
               </Button>
               <Button
                 color="inherit"
+                variant="outlined"
                 onClick={handleClose}
-                variant="contained"
-                size="large"
-                sx={{
-                  backgroundColor: "transparent",
-                  borderRadius: 3,
-                  color: "GrayText",
-                }}
               >
                 Close
               </Button>

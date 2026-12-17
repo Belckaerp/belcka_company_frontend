@@ -12,7 +12,7 @@ import {
   InputAdornment,
   CircularProgress,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import Image from "next/image";
@@ -370,10 +370,10 @@ const AddEditSet: React.FC<AddEditSetProps> = ({
     >
       <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
         <Box mb={2} display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <IconArrowLeft />
+          <IconButton size="small" onClick={onClose}>
+            <IconArrowLeft size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" fontWeight={500}>
             {setId ? "Edit Product Set" : "Create Product Set"}
           </Typography>
         </Box>
@@ -505,7 +505,6 @@ const AddEditSet: React.FC<AddEditSetProps> = ({
         <Button
           color="primary"
           variant="contained"
-          sx={{ borderRadius: 3 }}
           className="drawer_buttons"
           onClick={handleSave}
           disabled={isSaving}
@@ -514,14 +513,8 @@ const AddEditSet: React.FC<AddEditSetProps> = ({
         </Button>
         <Button
           color="inherit"
+          variant="outlined"
           onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
         >
           Close
         </Button>

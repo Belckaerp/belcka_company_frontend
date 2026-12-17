@@ -1119,7 +1119,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                     },
                 }}
             >
-                <IconButton
+                <IconButton size="small"
                     onClick={() => setOpenPreview(false)}
                     color="primary"
                     sx={{
@@ -1134,7 +1134,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                         },
                     }}
                 >
-                    <IconX/>
+                    <IconX size={18} />
                 </IconButton>
 
                 <Box

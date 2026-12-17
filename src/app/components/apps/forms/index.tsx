@@ -787,7 +787,7 @@ const Index = () => {
             <Dialog open={Boolean(confirmAction)} onClose={() => !bulkActionLoading && setConfirmAction(null)}>
                 <DialogTitle sx={{pr: 6}}>
                     {confirmAction === 'delete' ? 'Confirm Delete' : 'Confirm Archive'}
-                    <IconButton
+                    <IconButton size="small"
                         aria-label="close"
                         onClick={() => setConfirmAction(null)}
                         disabled={bulkActionLoading}
@@ -798,7 +798,7 @@ const Index = () => {
                             color: (theme) => theme.palette.grey[500],
                         }}
                     >
-                        <IconX/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

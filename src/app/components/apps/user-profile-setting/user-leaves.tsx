@@ -1301,8 +1301,8 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                     Approved and pending leave requests
                                 </Typography>
                             </Box>
-                            <IconButton onClick={closeLeaveCalendar}>
-                                <IconX />
+                            <IconButton size="small" onClick={closeLeaveCalendar}>
+                                <IconX size={18} />
                             </IconButton>
                         </Box>
 

@@ -475,10 +475,10 @@ export default function Expenses({expenseId, onClose, onMutated, attachmentsOnly
                 mb={3}
             >
                 <Box display="flex" alignItems="center">
-                    <IconButton onClick={handleBackClick}>
-                        <IconArrowLeft/>
+                    <IconButton size="small" onClick={handleBackClick}>
+                        <IconArrowLeft size={18} />
                     </IconButton>
-                    <Typography variant="h6" fontWeight={700} ml={1}>
+                    <Typography variant="h6" fontWeight={500} ml={1}>
                         {editing ? 'Edit Expense' : attachmentsOnly ? 'Attachments' : 'Expense Details'}
                     </Typography>
                 </Box>

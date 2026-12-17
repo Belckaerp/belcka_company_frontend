@@ -11,7 +11,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import Image from "next/image";
 import { useDropzone } from "react-dropzone";
 import { IconLock, IconPhoto, IconPlus, IconTrash, IconX } from "@tabler/icons-react";
@@ -168,15 +168,15 @@ const InternalItemDrawer: React.FC<InternalItemDrawerProps> = ({
           mb={1}
         >
           <Box display="flex" alignItems="center">
-            <IconButton onClick={onClose} disabled={isSaving}>
-              <ArrowBackIcon />
+            <IconButton size="small" onClick={onClose} disabled={isSaving}>
+              <ArrowBackIcon size={18} />
             </IconButton>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" fontWeight={500}>
               {isEdit ? "Edit Internal Item" : "Add Internal Item"}
             </Typography>
           </Box>
-          <IconButton onClick={onClose}>
-            <IconX />
+          <IconButton size="small" onClick={onClose}>
+            <IconX size={18} />
           </IconButton>
         </Box>
 
@@ -534,14 +534,8 @@ const InternalItemDrawer: React.FC<InternalItemDrawerProps> = ({
             </Button>
             <Button
               color="inherit"
+              variant="outlined"
               onClick={onClose}
-              variant="contained"
-              size="large"
-              sx={{
-                backgroundColor: "transparent",
-                borderRadius: 3,
-                color: "GrayText",
-              }}
             >
               Close
             </Button>

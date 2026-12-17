@@ -27,7 +27,6 @@ import {
   Tooltip,
   Chip,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {
   IconArrowLeft,
   IconDownload,
@@ -92,10 +91,25 @@ const StyledDayPicker = styled(Box)(({ theme }) => ({
   },
 }));
 
-const ReceivePurchaseOrder = () => {
+type ReceivePurchaseOrderProps = {
+  /** Order to receive. Given when the screen opens on top of the Purchasing list (no page change). */
+  orderId?: number;
+  /** Called when the drawer closes (list mode). */
+  onClose?: () => void;
+  /** Called after the order was received or cancelled, so the list can reload. */
+  onUpdated?: () => void;
+};
+
+const ReceivePurchaseOrder = ({
+  orderId: orderIdProp,
+  onClose: onCloseProp,
+  onUpdated,
+}: ReceivePurchaseOrderProps = {}) => {
   const params = useParams();
   const router = useRouter();
-  const orderId = params ? Number(params.id) : "";
+  // List mode: opened from the Purchasing list. Page mode: /apps/receive-orders/[id].
+  const embedded = orderIdProp !== undefined;
+  const orderId = embedded ? orderIdProp : params?.id ? Number(params.id) : "";
   const [isSaving, setIsSaving] = useState(false);
   const [loading, setLoading] = useState(false);
   const [menuPos, setMenuPos] = useState<{
@@ -226,20 +240,20 @@ const ReceivePurchaseOrder = () => {
       setProducts(mapped);
     } catch (error: any) {
       if (error.response?.status === 404) {
-        router.replace("/apps/purchase-orders/list");
+        leave(false);
         return;
       }
     } finally {
       setFetchOrders(false);
     }
   };
+  // Open the drawer for this order and load it. Closing does not re-open it.
   useEffect(() => {
-    if (!orderId) return;
+    if (!orderId || !user?.company_id) return; // wait for the session (company id)
     setOpen(true);
-    if (open == true) {
-      fetchOrder();
-    }
-  }, [open, orderId]);
+    fetchOrder();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderId, user?.company_id]);
 
   const filteredProducts = products.filter((item) => {
     const searchText = search.toLowerCase();
@@ -255,10 +269,18 @@ const ReceivePurchaseOrder = () => {
   const supplierIdsFromPO = [
     ...new Set(order?.purchase_orders.map((po: any) => po.supplier_name)),
   ];
-  const onClose = () => {
+  // Back to the list: close the drawer in list mode, go to the list page in page mode.
+  function leave(updated: boolean) {
     setOpen(false);
-    router.push("/apps/purchase-orders/list");
-  };
+    if (embedded) {
+      if (updated) onUpdated?.();
+      onCloseProp?.();
+      return;
+    }
+    router.replace("/apps/purchase-orders/list");
+  }
+
+  const onClose = () => leave(false);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -357,7 +379,7 @@ const ReceivePurchaseOrder = () => {
 
       if (response.data.IsSuccess) {
         toast.success(response.data.message);
-        router.replace("/apps/purchase-orders/list");
+        leave(true);
       }
     } catch (error) {
       console.error(error);
@@ -413,7 +435,7 @@ const ReceivePurchaseOrder = () => {
 
       if (response.data.IsSuccess) {
         toast.success(response.data.message);
-        router.replace("/apps/purchase-orders/list");
+        leave(true);
       }
     } catch (error) {
       console.error(error);
@@ -654,17 +676,17 @@ const ReceivePurchaseOrder = () => {
       }}
     >
       {/* HEADER */}
-      <Box p={2} display="flex" justifyContent="space-between">
+      <Box px={2} py={1.5} display="flex" justifyContent="space-between" alignItems="center">
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose} aria-label="Back">
+            <IconArrowLeft size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={600}>
-            Receive Purchase Order
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
+            Receive purchase order
           </Typography>
         </Box>
-        <IconButton onClick={onClose}>
-          <IconX />
+        <IconButton size="small" onClick={onClose} aria-label="Close">
+          <IconX size={18} />
         </IconButton>
       </Box>
 
@@ -1173,10 +1195,10 @@ const ReceivePurchaseOrder = () => {
       >
         <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
           <Box mb={2} display="flex" alignItems="center" gap={1}>
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={() => setCancelModalOpen(false)} aria-label="Back">
+              <IconArrowLeft size={18} />
             </IconButton>
-            <Typography variant="h4" fontWeight={500}>
+            <Typography fontSize="1rem" fontWeight={500} color="text.primary">
               Order {order?.order_id || ""}
             </Typography>
           </Box>
@@ -1201,13 +1223,12 @@ const ReceivePurchaseOrder = () => {
                   alignItems={"center"}
                   justifyContent={"space-between"}
                 >
-                  <Typography display={"flex"} gap={1}>
+                  <Typography display={"flex"} gap={1} component="span">
                     Status:
                     <Typography
                       color={order?.status_color}
                       variant="h5"
-                      fontWeight={600}
-                    >
+                      fontWeight={600} component="span">
                       {order?.status_text}{" "}
                     </Typography>
                   </Typography>
@@ -1494,7 +1515,6 @@ const ReceivePurchaseOrder = () => {
             <Button
               color="error"
               variant="contained"
-              sx={{ borderRadius: 3 }}
               className="drawer_buttons"
               onClick={async () => {
                 setCancelModalOpen(false);
@@ -1533,8 +1553,8 @@ const ReceivePurchaseOrder = () => {
             alignItems="center"
           >
             <Box display="flex" alignItems="center" gap={1}>
-              <IconButton onClick={() => setReceiveModalOpen(false)}>
-                <IconArrowLeft />
+              <IconButton size="small" onClick={() => setReceiveModalOpen(false)}>
+                <IconArrowLeft size={18} />
               </IconButton>
               <Typography variant="h4" fontWeight={500} color="textSecondary">
                 {supplierIdsFromPO.join(", ")}
@@ -1801,7 +1821,6 @@ const ReceivePurchaseOrder = () => {
             <Button
               color="primary"
               variant="contained"
-              sx={{ borderRadius: 3 }}
               onClick={async () => {
                 setReceiveModalOpen(false);
                 await handleReceive();
@@ -1833,8 +1852,8 @@ const ReceivePurchaseOrder = () => {
       >
         <Box display="flex" justifyContent="space-between">
           <Box display="flex" alignItems="center" gap={1}>
-            <IconButton onClick={() => setHistoryReceiveModalOpen(false)}>
-              <ArrowBackIcon />
+            <IconButton size="small" onClick={() => setHistoryReceiveModalOpen(false)}>
+              <IconArrowLeft size={18} />
             </IconButton>
             <Box>
               {/* <Typography variant="h6" fontWeight={600} lineHeight={1.2}>
@@ -1852,8 +1871,8 @@ const ReceivePurchaseOrder = () => {
               )}
             </Box>
           </Box>
-          <IconButton onClick={() => setHistoryReceiveModalOpen(false)}>
-            <IconX />
+          <IconButton size="small" onClick={() => setHistoryReceiveModalOpen(false)}>
+            <IconX size={18} />
           </IconButton>
         </Box>
         <Box sx={{ flex: 1, overflowY: "auto", p: 1 }}>
@@ -2139,15 +2158,9 @@ const ReceivePurchaseOrder = () => {
 
         <Box mt={2} display="flex" justifyContent="flex-start">
           <Button
-            variant="contained"
             color="inherit"
-            size="large"
+            variant="outlined"
             onClick={() => setHistoryReceiveModalOpen(false)}
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
           >
             Close
           </Button>

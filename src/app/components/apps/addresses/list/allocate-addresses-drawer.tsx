@@ -149,8 +149,8 @@ const AllocateAddressesDrawer: React.FC<AllocateAddressesDrawerProps> = ({
         sx={{ height: "100%", display: "flex", flexDirection: "column" }}
       >
         <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-          <IconButton onClick={onClose}>
-            <IconArrowLeft />
+          <IconButton size="small" onClick={onClose}>
+            <IconArrowLeft size={18} />
           </IconButton>
           <Typography variant="h6" color="inherit" fontWeight={700}>
             Allocate Cases
@@ -242,14 +242,8 @@ const AllocateAddressesDrawer: React.FC<AllocateAddressesDrawerProps> = ({
           </Button>
           <Button
             color="inherit"
+            variant="outlined"
             onClick={onClose}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
           >
             Cancel
           </Button>

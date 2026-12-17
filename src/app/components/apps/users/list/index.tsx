@@ -2521,7 +2521,7 @@ const TablePagination = () => {
                 <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
                     <DialogTitle>
                         {t('Confirm Deletion')}
-                        <IconButton
+                        <IconButton size="small"
                             aria-label="close"
                             onClick={() => setConfirmOpen(false)}
                             sx={{
@@ -2531,7 +2531,7 @@ const TablePagination = () => {
                                 color: (theme) => theme.palette.grey[500],
                             }}
                         >
-                            <IconX/>
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
 
@@ -2601,7 +2601,7 @@ const TablePagination = () => {
                 >
                     <DialogTitle sx={{m: 0, position: 'relative', overflow: 'visible'}}>
                         {t('Assign New Supervisor')}
-                        <IconButton
+                        <IconButton size="small"
                             aria-label="close"
                             onClick={() => setSupervisorReplacementOpen(false)}
                             sx={{
@@ -2611,7 +2611,7 @@ const TablePagination = () => {
                                 color: (theme) => theme.palette.grey[500],
                             }}
                         >
-                            <IconX/>
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
                     <DialogContent>
@@ -2858,10 +2858,10 @@ const TablePagination = () => {
                             alignItems={'center'}
                             flexWrap={'wrap'}
                         >
-                            <IconButton onClick={closeInviteDrawer} sx={{p: 0}}>
-                                <IconArrowLeft/>
+                            <IconButton size="small" onClick={closeInviteDrawer} sx={{p: 0}}>
+                                <IconArrowLeft size={18} />
                             </IconButton>
-                            <Typography variant="h6" fontWeight={700}>
+                            <Typography variant="h6" fontWeight={500}>
                                 {t('Invite User')}
                             </Typography>
                             <IconButton

@@ -327,7 +327,7 @@ export default function ProductTechnicalInformation({
           },
         }}
       >
-        <IconButton
+        <IconButton size="small"
           onClick={closePreview}
           color="primary"
           sx={{
@@ -342,7 +342,7 @@ export default function ProductTechnicalInformation({
             },
           }}
         >
-          <IconX />
+          <IconX size={18} />
         </IconButton>
 
         <Box

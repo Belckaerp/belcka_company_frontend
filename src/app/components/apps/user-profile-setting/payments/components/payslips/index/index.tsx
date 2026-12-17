@@ -1176,7 +1176,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                     },
                 }}
             >
-                <IconButton
+                <IconButton size="small"
                     onClick={() => setOpenPreview(false)}
                     color="primary"
                     sx={{
@@ -1191,7 +1191,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         },
                     }}
                 >
-                    <IconX />
+                    <IconX size={18} />
                 </IconButton>
 
                 <Box

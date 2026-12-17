@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import { Grid } from "@mui/system";
 import { IconTrash, IconX } from "@tabler/icons-react";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { useDropzone } from "react-dropzone";
 import api from "@/utils/axios";
 import Image from "next/image";
@@ -370,15 +370,15 @@ const TaskAddEdit: React.FC<TaskAddEditProps> = ({
           mb={1}
         >
           <Box display={"flex"} alignItems={"center"}>
-            <IconButton onClick={onClose} disabled={isSaving}>
-              <ArrowBackIcon />
+            <IconButton size="small" onClick={onClose} disabled={isSaving}>
+              <ArrowBackIcon size={18} />
             </IconButton>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" fontWeight={500}>
               {isEdit ? "Edit Task" : "Add Task"}
             </Typography>
           </Box>
-          <IconButton onClick={onClose}>
-            <IconX />
+          <IconButton size="small" onClick={onClose}>
+            <IconX size={18} />
           </IconButton>
         </Box>
         <Box
@@ -857,7 +857,7 @@ const TaskAddEdit: React.FC<TaskAddEditProps> = ({
             },
           }}
         >
-          <IconButton
+          <IconButton size="small"
             onClick={() => setOpenPreview(false)}
             color="primary"
             sx={{
@@ -872,7 +872,7 @@ const TaskAddEdit: React.FC<TaskAddEditProps> = ({
               },
             }}
           >
-            <IconX />
+            <IconX size={18} />
           </IconButton>
 
           <Box
@@ -927,14 +927,8 @@ const TaskAddEdit: React.FC<TaskAddEditProps> = ({
 
           <Button
             color="inherit"
+            variant="outlined"
             onClick={onClose}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
           >
             Close
           </Button>

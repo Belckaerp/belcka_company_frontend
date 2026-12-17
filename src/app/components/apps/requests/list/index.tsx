@@ -467,8 +467,8 @@ export default function UserRequests({
           >
             <Box display={"flex"} gap={3} alignItems="end">
               <Box display="flex" alignItems="center" gap={1}>
-                <IconButton onClick={onClose}>
-                  <IconArrowLeft />
+                <IconButton size="small" onClick={onClose}>
+                  <IconArrowLeft size={18} />
                 </IconButton>
                 <Typography variant="h6" fontWeight={600}>
                   {isAdmin || user?.user_role_id == 1
@@ -526,8 +526,8 @@ export default function UserRequests({
               </Stack>
             </Box>
 
-            <IconButton onClick={onClose}>
-              <IconX />
+            <IconButton size="small" onClick={onClose}>
+              <IconX size={18} />
             </IconButton>
           </Box>
 

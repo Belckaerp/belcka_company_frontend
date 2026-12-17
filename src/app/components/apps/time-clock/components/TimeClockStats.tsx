@@ -63,7 +63,7 @@ const TimeClockStats: React.FC<TimeClockStatsProps> = ({
                 <Stack direction="row" spacing={6} alignItems="center">
                     {headerDetails.map((stat, index) => (
                         <Box key={index} textAlign="center">
-                            <Typography variant="h6" fontWeight={700} color="#000000">
+                            <Typography variant="h6" fontWeight={500} color="#000000">
                                 {stat.value}
                             </Typography>
                             <Typography variant="caption" color="#000000">

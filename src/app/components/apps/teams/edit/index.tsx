@@ -314,8 +314,8 @@ const EditTeam: React.FC<Props> = ({
 
                             {/* ── Header ── */}
                             <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                                <IconButton onClick={hanleClose}>
-                                    <IconArrowLeft />
+                                <IconButton size="small" onClick={hanleClose}>
+                                    <IconArrowLeft size={18} />
                                 </IconButton>
                                 <Typography variant="h6" color="inherit" fontWeight={700}>
                                     Edit Team
@@ -538,7 +538,6 @@ const EditTeam: React.FC<Props> = ({
                     variant="contained"
                     size="large"
                     onClick={handleSave}
-                    sx={{ borderRadius: 3 }}
                     className="drawer_buttons"
                     disabled={isSaving}
                 >
@@ -546,14 +545,8 @@ const EditTeam: React.FC<Props> = ({
                 </Button>
                 <Button
                     color="inherit"
+                    variant="outlined"
                     onClick={hanleClose}
-                    variant="contained"
-                    size="large"
-                    sx={{
-                        backgroundColor: "transparent",
-                        borderRadius: 3,
-                        color: "GrayText",
-                    }}
                 >
                     Close
                 </Button>

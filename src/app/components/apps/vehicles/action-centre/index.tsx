@@ -461,7 +461,7 @@ const ActionCentre: React.FC = () => {
             {section === 'checks' && (
                 <Box p={2} display="flex" flexDirection="column" gap={3}>
                     <Box>
-                        <Typography variant="h6" fontWeight={700}>
+                        <Typography variant="h6" fontWeight={500}>
                             Today
                         </Typography>
                         <Typography variant="body2" color="textSecondary" mb={1.5}>
@@ -543,7 +543,7 @@ const ActionCentre: React.FC = () => {
                         </Grid>
                     </Box>
                     <Box>
-                        <Typography variant="h6" fontWeight={700} mb={1.5}>
+                        <Typography variant="h6" fontWeight={500} mb={1.5}>
                             Last 14 days
                         </Typography>
                         <RecordTable

@@ -236,7 +236,7 @@ const LineDialog: React.FC<{
                 Evidence from the surveyor
               </Typography>
               <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap mt={0.5}>
-                <Typography variant="h6" fontWeight={700}>
+                <Typography variant="h6" fontWeight={500}>
                   {l.work_name}
                 </Typography>
                 {l.ai_suggested && <Chip size="small" color="secondary" variant="outlined" label="AI · confirmed" />}
@@ -800,7 +800,7 @@ const QsPricing: React.FC<{ surveyId: number; ins: InspectionData | null; onChan
             <Typography variant="caption" color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 600 }}>
               Grand total
             </Typography>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" fontWeight={500}>
               {gbp(t.grand_total)}
             </Typography>
             <Typography variant="caption" color="textSecondary">

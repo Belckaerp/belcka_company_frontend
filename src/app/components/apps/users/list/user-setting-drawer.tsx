@@ -945,12 +945,12 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                     <Typography fontSize="1rem" fontWeight={500}>
                         {editingIp ? t('Edit IP Address') : t('Add IP Address')}
                     </Typography>
-                    <IconButton
+                    <IconButton size="small"
                         aria-label={t('Close')}
                         disabled={ipLoading}
                         onClick={() => setIpDialogOpen(false)}
                     >
-                        <IconX/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -1013,12 +1013,12 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
             >
                 <DialogTitle sx={{display: 'flex', justifyContent: 'space-between'}}>
                     <Typography fontSize="1rem" fontWeight={500}>{t('Select User and Permission')}</Typography>
-                    <IconButton
+                    <IconButton size="small"
                         aria-label={t('Close')}
                         disabled={loading}
                         onClick={() => setDialogOpen(false)}
                     >
-                        <IconX/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

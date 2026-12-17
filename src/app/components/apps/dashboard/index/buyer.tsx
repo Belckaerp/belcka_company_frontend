@@ -962,7 +962,7 @@ const BuyerDashboard = () => {
                   count={data?.status_overview?.delivered || 0}
                 />
                 <StatusItem
-                  icon={<IconX />}
+                  icon={<IconX size={18} />}
                   color="#F44336"
                   label="Cancelled"
                   count={data?.status_overview?.canceled || 0}

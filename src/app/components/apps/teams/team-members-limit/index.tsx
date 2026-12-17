@@ -81,10 +81,10 @@ const TeamMembersLimit: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => 
             <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
                 {/* Header */}
                 <Box display="flex" alignItems="center" mb={2}>
-                    <IconButton onClick={onClose} edge="start">
-                        <IconArrowLeft />
+                    <IconButton size="small" onClick={onClose} edge="start">
+                        <IconArrowLeft size={18} />
                     </IconButton>
-                    <Typography variant="h6" fontWeight={700} ml={1}>
+                    <Typography variant="h6" fontWeight={500} ml={1}>
                         Team Members Limit
                     </Typography>
                 </Box>
@@ -123,7 +123,6 @@ const TeamMembersLimit: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => 
                         variant="contained"
                         size="large"
                         onClick={handleApply}
-                        sx={{ borderRadius: 3 }}
                         className="drawer_buttons"
                         disabled={isDisabled}
                     >
@@ -131,15 +130,9 @@ const TeamMembersLimit: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => 
                     </Button>
 
                     <Button
-                        variant="contained"
                         color="inherit"
+                        variant="outlined"
                         onClick={onClose}
-                        size="large"
-                        sx={{
-                            backgroundColor: "transparent",
-                            borderRadius: 3,
-                            color: "GrayText",
-                        }}
                     >
                         Close
                     </Button>

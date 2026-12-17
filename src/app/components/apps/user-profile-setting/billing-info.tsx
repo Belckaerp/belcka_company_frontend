@@ -434,8 +434,8 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
           sx={{ display: "flex", flexDirection: "column", height: "100%" }}
         >
           <Box display={"flex"} alignItems={"center"} gap={1}>
-            <IconButton onClick={() => setDrawerOpen(false)}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={() => setDrawerOpen(false)}>
+              <IconArrowLeft size={18} />
             </IconButton>
             <Typography variant="h6" fontWeight={500}>
               Pending Request
@@ -596,7 +596,6 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                     handleApprove(billingInfo?.request_log_id);
                     setDrawerOpen(false);
                   }}
-                  sx={{ borderRadius: 3 }}
                   className="drawer_buttons"
                 >
                   Approve

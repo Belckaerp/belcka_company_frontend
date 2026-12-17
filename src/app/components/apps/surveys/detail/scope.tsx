@@ -310,7 +310,7 @@ export const ScopeOfWorksCard: React.FC<{
     <Paper variant="outlined" sx={{ borderRadius: 2 }} id="scope-of-works">
       <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ sm: "center" }} sx={{ px: 2, pt: 2 }}>
         <Box flex={1}>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" fontWeight={500}>
             Scope of Works
           </Typography>
           <Typography variant="caption" color="textSecondary">

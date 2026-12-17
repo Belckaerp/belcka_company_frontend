@@ -194,7 +194,7 @@ const RecoverWorklogs = ({ open, onClose, onDataRefresh, startDate, endDate }: R
                         <IconButton size="small" onClick={onClose} sx={{ mr: 0.5 }}>
                             <IconX size={18} />
                         </IconButton>
-                        <Typography variant="h6" fontWeight={700}>
+                        <Typography variant="h6" fontWeight={500}>
                             Recover Worklogs
                         </Typography>
                     </Stack>

@@ -1385,7 +1385,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
             },
           }}
         >
-          <IconButton
+          <IconButton size="small"
             onClick={() => setOpenPreview(false)}
             sx={{
               position: "fixed",
@@ -1396,7 +1396,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
               "&:hover": { backgroundColor: "#eee", color: "#1e4db7" },
             }}
           >
-            <IconX />
+            <IconX size={18} />
           </IconButton>
 
           <Box

@@ -78,7 +78,7 @@ import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { Grid } from "@mui/system";
 import SearchField from "@/app/components/apps/surveys/shared/SearchField";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import { usePermissions } from "@/hooks/usePermissions";
 import { hasPermission } from "@/lib/permissions";
 import dynamic from "next/dynamic";
@@ -1728,7 +1728,7 @@ const ProjectDashboard = () => {
                 size="small"
                 aria-label="Back"
               >
-                <IconArrowLeft />
+                <IconArrowLeft size={18} />
               </IconButton>
               <Typography fontWeight={700} fontSize={16} noWrap>
                 {activeModule?.label || ""}
@@ -1739,7 +1739,7 @@ const ProjectDashboard = () => {
               size="small"
               aria-label="Back"
             >
-              <IconX />
+              <IconX size={18} />
             </IconButton>
           </Box>
           <Box
@@ -1767,12 +1767,12 @@ const ProjectDashboard = () => {
         >
           <DialogTitle sx={{ m: 0, position: "relative" }}>
             Filters
-            <IconButton
+            <IconButton size="small"
               aria-label="close"
               onClick={() => setFilterOpen(false)}
               sx={{ position: "absolute", right: 12, top: 8 }}
             >
-              <IconX />
+              <IconX size={18} />
             </IconButton>
           </DialogTitle>
           <DialogContent>
@@ -1876,13 +1876,13 @@ const ProjectDashboard = () => {
                 )}
               </Stack>
             </Stack>
-            <IconButton
+            <IconButton size="small"
               aria-label="close"
               onClick={closeExportPreview}
               disabled={exportDownloading}
               sx={{ position: "absolute", right: 12, top: 8 }}
             >
-              <IconX />
+              <IconX size={18} />
             </IconButton>
           </DialogTitle>
           <DialogContent>

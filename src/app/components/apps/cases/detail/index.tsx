@@ -1021,7 +1021,7 @@ const CaseDetail: React.FC<Props> = ({
               <IconArrowLeft size={20} />
             </IconButton>
             <Box minWidth={0}>
-              <Typography variant="h6" fontWeight={700} noWrap>
+              <Typography variant="h6" fontWeight={500} noWrap>
                 Check ins
               </Typography>
               <Typography fontSize={13} color="text.secondary" noWrap>
@@ -1279,7 +1279,7 @@ const CaseDetail: React.FC<Props> = ({
           },
         }}
       >
-        <IconButton
+        <IconButton size="small"
           onClick={() => setOpenPreview(false)}
           sx={{
             position: "fixed",
@@ -1290,7 +1290,7 @@ const CaseDetail: React.FC<Props> = ({
             "&:hover": { backgroundColor: "#eee", color: "#1e4db7" },
           }}
         >
-          <IconX />
+          <IconX size={18} />
         </IconButton>
         <Box
           sx={{
@@ -1444,7 +1444,7 @@ const CaseDetail: React.FC<Props> = ({
               <IconArrowLeft size={20} />
             </IconButton>
             <Box minWidth={0}>
-              <Typography variant="h6" fontWeight={700} noWrap>
+              <Typography variant="h6" fontWeight={500} noWrap>
                 Activity
               </Typography>
               <Typography fontSize={13} color="text.secondary" noWrap>

@@ -48,7 +48,7 @@ import Image from "next/image";
 import { IconEye } from "@tabler/icons-react";
 import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
 import { format } from "date-fns";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
@@ -859,7 +859,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                         {/* Header */}
                         <Box display="flex" alignItems="center" mb={2} gap={1}>
                             <IconButton onClick={() => handleCloseDrawer()} size="small">
-                                <IconArrowLeft />
+                                <IconArrowLeft size={18} />
                             </IconButton>
                             <Typography variant="h6" fontWeight={500}>
                                 {payment?.week_range}
@@ -1018,14 +1018,8 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
         <Box mt={2}>
           <Button
             color="inherit"
+            variant="outlined"
             onClick={() => handleCloseDrawer()}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
           >
             Close
           </Button>

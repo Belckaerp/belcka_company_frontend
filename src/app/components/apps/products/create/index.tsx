@@ -24,7 +24,7 @@ import {
 import { flexRender } from "@/utils/flexRender";
 import { Grid, Stack } from "@mui/system";
 import { IconPlus, IconTrash, IconX } from "@tabler/icons-react";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { useDropzone } from "react-dropzone";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
@@ -669,15 +669,15 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
           mb={1}
         >
           <Box display={"flex"} alignItems={"center"}>
-            <IconButton onClick={onClose} disabled={isSaving}>
-              <ArrowBackIcon />
+            <IconButton size="small" onClick={onClose} disabled={isSaving}>
+              <ArrowBackIcon size={18} />
             </IconButton>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" fontWeight={500}>
               {isEdit ? "Edit Product" : "Add Product"}
             </Typography>
           </Box>
-          <IconButton onClick={onClose}>
-            <IconX />
+          <IconButton size="small" onClick={onClose}>
+            <IconX size={18} />
           </IconButton>
         </Box>
         <Box
@@ -1832,7 +1832,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
             },
           }}
         >
-          <IconButton
+          <IconButton size="small"
             onClick={() => setOpenPreview(false)}
             color="primary"
             sx={{
@@ -1847,7 +1847,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
               },
             }}
           >
-            <IconX />
+            <IconX size={18} />
           </IconButton>
 
           <Box
@@ -1904,14 +1904,8 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
 
           <Button
             color="inherit"
+            variant="outlined"
             onClick={onClose}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
           >
             Close
           </Button>

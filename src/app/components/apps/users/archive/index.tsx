@@ -635,7 +635,7 @@ const ArchiveUserList = () => {
                 <Dialog open={confirmOpen} onClose={handleCloseConfirm}>
                     <DialogTitle>
                         {activeDialog?.title ?? "Confirm"}
-                        <IconButton
+                        <IconButton size="small"
                             aria-label="close"
                             onClick={handleCloseConfirm}
                             sx={{
@@ -645,7 +645,7 @@ const ArchiveUserList = () => {
                                 color: (theme) => theme.palette.grey[500],
                             }}
                         >
-                            <IconX />
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
 
@@ -678,7 +678,7 @@ const ArchiveUserList = () => {
                 >
                     <DialogTitle sx={{ m: 0, position: 'relative', overflow: 'visible' }}>
                         Assign New Supervisor
-                        <IconButton
+                        <IconButton size="small"
                             aria-label="close"
                             onClick={() => setSupervisorReplacementOpen(false)}
                             sx={{
@@ -688,7 +688,7 @@ const ArchiveUserList = () => {
                                 color: (theme) => theme.palette.grey[500],
                             }}
                         >
-                            <IconX />
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
                     <DialogContent>

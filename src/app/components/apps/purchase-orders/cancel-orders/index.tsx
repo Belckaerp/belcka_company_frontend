@@ -9,7 +9,7 @@ import {
   IconButton,
   Typography,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { IconDownload, IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 
@@ -85,16 +85,16 @@ const CancelOrder: React.FC<Props> = ({ open, onClose, companyId, id }) => {
         justifyContent={"space-between"}
       >
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose}>
+            <ArrowBackIcon size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={600}>
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
             Cancel Order
           </Typography>
           {product?.order_id}
         </Box>
-        <IconButton onClick={onClose}>
-          <IconX />
+        <IconButton size="small" onClick={onClose}>
+          <IconX size={18} />
         </IconButton>
       </Box>
       <Divider sx={{ p: 1 }} />
@@ -109,7 +109,7 @@ const CancelOrder: React.FC<Props> = ({ open, onClose, companyId, id }) => {
         <Typography
           color="textSecondary"
           variant="body1"
-          fontWeight={600}
+          fontWeight={500}
           className="f-14"
           sx={{
             display: "-webkit-box",
@@ -144,7 +144,7 @@ const CancelOrder: React.FC<Props> = ({ open, onClose, companyId, id }) => {
                 <Typography
                   color="textSecondary"
                   variant="body1"
-                  fontWeight={600}
+                  fontWeight={500}
                   className="f-14"
                 >
                   {group.date}
@@ -201,13 +201,7 @@ const CancelOrder: React.FC<Props> = ({ open, onClose, companyId, id }) => {
         <Button
           color="inherit"
           onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
+          variant="outlined"
         >
           Close
         </Button>

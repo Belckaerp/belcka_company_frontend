@@ -10,7 +10,7 @@ import {
   TextField,
   Avatar,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import { useSession } from "next-auth/react";
@@ -220,11 +220,11 @@ const CreateProject: React.FC<CreateProjectProps> = ({
             <Grid container>
               <Grid size={{ xs: 12 }}>
                 <Box display="flex" alignItems="center">
-                  <IconButton onClick={onClose}>
-                    <IconArrowLeft />
+                  <IconButton size="small" onClick={onClose}>
+                    <IconArrowLeft size={18} />
                   </IconButton>
 
-                  <Typography variant="h6" fontWeight={700}>
+                  <Typography variant="h6" fontWeight={500}>
                     Add Project
                   </Typography>
                 </Box>
@@ -460,7 +460,6 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 size="large"
                 type="submit"
                 disabled={isSaving}
-                sx={{ borderRadius: 3 }}
                 className="drawer_buttons"
               >
                 {isSaving ? "Saving..." : "Save"}
@@ -468,14 +467,8 @@ const CreateProject: React.FC<CreateProjectProps> = ({
 
               <Button
                 color="inherit"
+                variant="outlined"
                 onClick={onClose}
-                variant="contained"
-                size="large"
-                sx={{
-                  backgroundColor: "transparent",
-                  borderRadius: 3,
-                  color: "GrayText",
-                }}
               >
                 Close
               </Button>

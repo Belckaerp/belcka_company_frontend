@@ -275,8 +275,8 @@ const AuthRegister = ({ open, onClose, onWorkUpdated }: Props) => {
                 mt={2}
               >
                 <DialogTitle>Invitation Link</DialogTitle>
-                <IconButton onClick={() => setInviteDialogOpen(false)}>
-                  <IconX />
+                <IconButton size="small" onClick={() => setInviteDialogOpen(false)}>
+                  <IconX size={18} />
                 </IconButton>
               </Box>
               <DialogContent sx={{ pt: 1 }}>

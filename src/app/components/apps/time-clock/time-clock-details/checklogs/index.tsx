@@ -207,10 +207,10 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
                 mb={2}
                 flexShrink={0}
             >
-                <IconButton onClick={() => onClose()}>
-                    <IconArrowLeft />
+                <IconButton size="small" onClick={() => onClose()}>
+                    <IconArrowLeft size={18} />
                 </IconButton>
-                <Typography variant="h6" fontWeight={700}>
+                <Typography variant="h6" fontWeight={500}>
                     {date} {day}
                 </Typography>
             </Box>

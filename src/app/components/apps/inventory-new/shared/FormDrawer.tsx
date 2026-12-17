@@ -1,6 +1,6 @@
 import React from "react";
 import { Drawer, Box, IconButton, Typography, Button } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 
 interface FormDrawerProps {
   open: boolean;
@@ -44,10 +44,10 @@ const FormDrawer: React.FC<FormDrawerProps> = ({
   >
     <Box display="flex" flexDirection="column" height="100%">
       <Box display="flex" alignItems="center" flexWrap="wrap" p={1}>
-        <IconButton onClick={onClose} aria-label="close drawer">
-          <ArrowBackIcon />
+        <IconButton size="small" onClick={onClose} aria-label="close drawer">
+          <ArrowBackIcon size={18} />
         </IconButton>
-        <Typography variant="h6" fontWeight={700}>
+        <Typography variant="h6" fontWeight={500}>
           {title}
         </Typography>
       </Box>
@@ -83,7 +83,6 @@ const FormDrawer: React.FC<FormDrawerProps> = ({
             size="large"
             type="submit"
             disabled={isSaving}
-            sx={{ borderRadius: 3 }}
             className="drawer_buttons"
           >
             {isSaving ? "Saving..." : submitLabel}
@@ -95,21 +94,14 @@ const FormDrawer: React.FC<FormDrawerProps> = ({
               size="large"
               disabled={isSaving}
               onClick={secondaryAction.onClick}
-              sx={{ borderRadius: 3 }}
             >
               {secondaryAction.label}
             </Button>
           )}
           <Button
             color="inherit"
+            variant="outlined"
             onClick={onClose}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
           >
             Close
           </Button>

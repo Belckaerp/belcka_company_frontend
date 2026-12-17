@@ -178,10 +178,10 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
             alignItems="center"
             justifyContent="space-between"
           >
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={onClose}>
+              <IconArrowLeft size={18} />
             </IconButton>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" fontWeight={500}>
               Collect Details
             </Typography>
           </Box>
@@ -200,8 +200,8 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
                 Edit
               </Button>
             )}
-            <IconButton onClick={onClose}>
-              <IconX />
+            <IconButton size="small" onClick={onClose}>
+              <IconX size={18} />
             </IconButton>
           </Box>
         </Box>

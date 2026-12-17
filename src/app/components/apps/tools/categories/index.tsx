@@ -6,12 +6,7 @@ import {
   IconButton,
   Typography,
   Button,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
+  CircularProgress,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -20,8 +15,13 @@ import {
   Stack,
   Tooltip,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
-import { IconEdit, IconTrash, IconPlus } from "@tabler/icons-react";
+import {
+  IconArrowLeft,
+  IconEdit,
+  IconTrash,
+  IconPlus,
+  IconX,
+} from "@tabler/icons-react";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 
@@ -145,100 +145,112 @@ const ToolCategoriesDrawer: React.FC<ToolCategoriesDrawerProps> = ({
       anchor="right"
       open={open}
       onClose={onClose}
-      sx={{
-        width: 600,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
-          width: 600,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
+      PaperProps={{
+        sx: {
+          width: 460,
+          maxWidth: "100%",
           display: "flex",
           flexDirection: "column",
         },
       }}
     >
-      <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-          mb={2}
-        >
-          <Box display="flex" alignItems="center" gap={1}>
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
-            </IconButton>
-            <Typography variant="h6" fontWeight={700}>
-              Tool Categories
-            </Typography>
-          </Box>
+      <Box
+        display="flex"
+        alignItems="center"
+        justifyContent="space-between"
+        gap={1}
+        px={2.5}
+        py={1.5}
+        borderBottom="1px solid"
+        borderColor="divider"
+      >
+        <Box display="flex" alignItems="center" gap={1} minWidth={0}>
+          <IconButton size="small" onClick={onClose} aria-label="Back">
+            <IconArrowLeft size={18} />
+          </IconButton>
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary" noWrap>
+            Tool categories{categories.length ? ` (${categories.length})` : ""}
+          </Typography>
+        </Box>
+        <Box display="flex" alignItems="center" gap={0.5}>
           <Button
             variant="contained"
-            color="primary"
-            startIcon={<IconPlus size={18} />}
+            size="small"
+            startIcon={<IconPlus size={16} />}
             onClick={openAdd}
           >
-            Add Category
+            Add category
           </Button>
+          <IconButton size="small" onClick={onClose} aria-label="Close">
+            <IconX size={18} />
+          </IconButton>
         </Box>
+      </Box>
 
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Name</TableCell>
-                <TableCell align="right">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={2} align="center">
-                    Loading...
-                  </TableCell>
-                </TableRow>
-              ) : categories.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={2} align="center">
-                    No categories found.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                categories.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell>{row.name}</TableCell>
-                    <TableCell align="right">
-                      <Stack
-                        direction="row"
-                        spacing={1}
-                        justifyContent="flex-end"
-                      >
-                        <Tooltip title="Edit">
-                          <IconButton
-                            onClick={() => openEdit(row)}
-                            color="primary"
-                            size="small"
-                          >
-                            <IconEdit size={18} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Delete">
-                          <IconButton
-                            onClick={() => openDelete(row.id)}
-                            color="error"
-                            size="small"
-                          >
-                            <IconTrash size={18} />
-                          </IconButton>
-                        </Tooltip>
-                      </Stack>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
+      <Box sx={{ flex: 1, overflowY: "auto", px: 2.5, py: 1.5 }}>
+        {loading ? (
+          <Box display="flex" justifyContent="center" py={4}>
+            <CircularProgress size={24} />
+          </Box>
+        ) : categories.length === 0 ? (
+          <Typography className="f-14" color="text.secondary" textAlign="center" py={4}>
+            No categories yet. Add one to group your tools.
+          </Typography>
+        ) : (
+          <Box
+            sx={{
+              border: "1px solid",
+              borderColor: "divider",
+              borderRadius: "8px",
+              bgcolor: "background.paper",
+              overflow: "hidden",
+            }}
+          >
+            {categories.map((row, i) => (
+              <Box
+                key={row.id}
+                display="flex"
+                alignItems="center"
+                justifyContent="space-between"
+                gap={1}
+                pl={1.5}
+                pr={0.75}
+                py={0.5}
+                sx={{
+                  borderTop: i === 0 ? "none" : "1px solid",
+                  borderColor: "divider",
+                  "&:hover": { bgcolor: "action.hover" },
+                }}
+              >
+                <Typography fontSize="0.875rem" noWrap>
+                  {row.name}
+                </Typography>
+                <Stack direction="row" spacing={0.25} flexShrink={0}>
+                  <Tooltip title="Edit">
+                    <IconButton
+                      onClick={() => openEdit(row)}
+                      color="primary"
+                      size="small"
+                      aria-label={`Edit ${row.name}`}
+                    >
+                      <IconEdit size={16} />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title="Delete">
+                    <IconButton
+                      onClick={() => openDelete(row.id)}
+                      color="error"
+                      size="small"
+                      aria-label={`Delete ${row.name}`}
+                    >
+                      <IconTrash size={16} />
+                    </IconButton>
+                  </Tooltip>
+                </Stack>
+              </Box>
+            ))}
+          </Box>
+        )}
       </Box>
 
       {/* Add / Edit Dialog */}
@@ -246,16 +258,17 @@ const ToolCategoriesDrawer: React.FC<ToolCategoriesDrawerProps> = ({
         open={openDialog}
         onClose={() => setOpenDialog(false)}
         fullWidth
-        maxWidth="sm"
+        maxWidth="xs"
       >
         <DialogTitle>
-          {editingId ? "Edit Category" : "Add Category"}
+          {editingId ? "Edit category" : "Add category"}
         </DialogTitle>
         <DialogContent>
           <TextField
             autoFocus
             margin="dense"
-            label="Category Name"
+            size="small"
+            label="Category name"
             type="text"
             fullWidth
             variant="outlined"
@@ -265,7 +278,9 @@ const ToolCategoriesDrawer: React.FC<ToolCategoriesDrawerProps> = ({
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenDialog(false)} color="error">Cancel</Button>
+          <Button onClick={() => setOpenDialog(false)} color="inherit" variant="outlined">
+            Cancel
+          </Button>
           <Button
             onClick={handleAddEdit}
             variant="contained"
@@ -277,15 +292,22 @@ const ToolCategoriesDrawer: React.FC<ToolCategoriesDrawerProps> = ({
       </Dialog>
 
       {/* Delete Dialog */}
-      <Dialog open={deleteDialog} onClose={() => setDeleteDialog(false)}>
-        <DialogTitle>Confirm Delete</DialogTitle>
+      <Dialog
+        open={deleteDialog}
+        onClose={() => setDeleteDialog(false)}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle>Delete category</DialogTitle>
         <DialogContent>
-          <Typography>
+          <Typography className="f-14" color="text.secondary">
             Are you sure you want to delete this category?
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDeleteDialog(false)}>Cancel</Button>
+          <Button onClick={() => setDeleteDialog(false)} color="inherit" variant="outlined">
+            Cancel
+          </Button>
           <Button onClick={handleDelete} color="error" variant="contained">
             Delete
           </Button>

@@ -346,8 +346,8 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
                 >
                     <Stack direction="row" alignItems="center" spacing={1.5}>
                         <Tooltip title="Back to vehicles">
-                            <IconButton onClick={() => router.push('/apps/vehicles/list')}>
-                                <IconArrowLeft />
+                            <IconButton size="small" onClick={() => router.push('/apps/vehicles/list')}>
+                                <IconArrowLeft size={18} />
                             </IconButton>
                         </Tooltip>
                         <RegPlate registration={vehicle.registration} size="medium" />

@@ -8,7 +8,7 @@ import {
   Autocomplete,
   Box,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import api from "@/utils/axios";
@@ -290,8 +290,8 @@ const CreateProjectTask: React.FC<CreateProjectTaskProps> = ({
                   flexWrap={"wrap"}
                   mb={1}
                 >
-                  <IconButton onClick={handleResetAndClose}>
-                    <IconArrowLeft />
+                  <IconButton size="small" onClick={handleResetAndClose}>
+                    <IconArrowLeft size={18} />
                   </IconButton>
                   <Autocomplete
                     fullWidth
@@ -506,22 +506,15 @@ const CreateProjectTask: React.FC<CreateProjectTaskProps> = ({
                   size="large"
                   type="submit"
                   disabled={isSaving}
-                  sx={{ borderRadius: 3 }}
                   className="drawer_buttons"
                 >
                   {isSaving ? "Saving..." : "Save"}
                 </Button>
                 <Button
                   color="inherit"
+                  variant="outlined"
                   onClick={() => {
                     onClose();
-                  }}
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    backgroundColor: "transparent",
-                    borderRadius: 3,
-                    color: "GrayText",
                   }}
                 >
                   Cancel

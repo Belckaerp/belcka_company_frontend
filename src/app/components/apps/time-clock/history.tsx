@@ -246,8 +246,8 @@ const BookkeeperHistory: React.FC<BookkeeperProps> = ({
           >
             <Box display={"flex"} gap={3} alignItems="center">
               <Box display="flex" alignItems="center" gap={1}>
-                <IconButton onClick={onClose}>
-                  <IconArrowLeft />
+                <IconButton size="small" onClick={onClose}>
+                  <IconArrowLeft size={18} />
                 </IconButton>
                 <Typography variant="h6" fontWeight={600}>
                   Bookkeeper Activities

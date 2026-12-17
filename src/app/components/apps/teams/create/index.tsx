@@ -206,8 +206,8 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
 
                             {/* ── Header ── */}
                             <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                                <IconButton onClick={onClose}>
-                                    <IconArrowLeft />
+                                <IconButton size="small" onClick={onClose}>
+                                    <IconArrowLeft size={18} />
                                 </IconButton>
                                 <Typography variant="h6" color="inherit" fontWeight={700}>
                                     Add Team
@@ -427,7 +427,6 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
                     variant="contained"
                     size="large"
                     onClick={handleSubmit}
-                    sx={{ borderRadius: 3 }}
                     className="drawer_buttons"
                     disabled={isSaving}
                 >
@@ -435,14 +434,8 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
                 </Button>
                 <Button
                     color="inherit"
+                    variant="outlined"
                     onClick={onClose}
-                    variant="contained"
-                    size="large"
-                    sx={{
-                        backgroundColor: "transparent",
-                        borderRadius: 3,
-                        color: "GrayText",
-                    }}
                 >
                     Close
                 </Button>

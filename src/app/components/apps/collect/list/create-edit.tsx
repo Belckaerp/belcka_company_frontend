@@ -29,7 +29,7 @@ import {
   IconTrash,
   IconX,
 } from "@tabler/icons-react";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { useDropzone } from "react-dropzone";
 import api from "@/utils/axios";
 import Image from "next/image";
@@ -1039,11 +1039,11 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
           borderColor="divider"
         >
           <Box display="flex" alignItems="center" gap={0.5}>
-            <IconButton onClick={onClose} disabled={isSaving}>
-              <ArrowBackIcon />
+            <IconButton size="small" onClick={onClose} disabled={isSaving}>
+              <ArrowBackIcon size={18} />
             </IconButton>
             <Box>
-              <Typography variant="h6" fontWeight={700} lineHeight={1.2}>
+              <Typography variant="h6" fontWeight={500} lineHeight={1.2}>
                 {isEdit ? "Edit Collect" : "Add Collect"}
               </Typography>
               <Typography variant="caption" color="textSecondary">
@@ -1051,8 +1051,8 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
               </Typography>
             </Box>
           </Box>
-          <IconButton onClick={onClose} disabled={isSaving}>
-            <IconX />
+          <IconButton size="small" onClick={onClose} disabled={isSaving}>
+            <IconX size={18} />
           </IconButton>
         </Box>
         {(fetching || scanning) && <LinearProgress sx={{ height: 2 }} />}
@@ -1619,7 +1619,7 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
             <Typography variant="caption" color="textSecondary" display="block">
               Total incl. VAT
             </Typography>
-            <Typography variant="h6" fontWeight={700} lineHeight={1.2}>
+            <Typography variant="h6" fontWeight={500} lineHeight={1.2}>
               {toAmount(formData.inc_tax) != null
                 ? money(formData.inc_tax)
                 : "£0.00"}

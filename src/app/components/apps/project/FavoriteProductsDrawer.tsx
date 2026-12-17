@@ -15,7 +15,7 @@ import {
   Typography,
 } from "@mui/material";
 import { IconSearch, IconX } from "@tabler/icons-react";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import Image from "next/image";
 import { Grid } from "@mui/system";
 import toast from "react-hot-toast";
@@ -187,10 +187,10 @@ const FavoriteProductsDrawer = ({
         pb={0}
       >
         <Box display="flex" alignContent="center" alignItems="center">
-          <IconButton onClick={handleClose}>
-            <IconArrowLeft />
+          <IconButton size="small" onClick={handleClose}>
+            <IconArrowLeft size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" fontWeight={500}>
             Favorite products{" "}
             {selectedProducts.length > 0 ? `(${selectedProducts.length})` : ""}
           </Typography>
@@ -377,20 +377,13 @@ const FavoriteProductsDrawer = ({
           variant="contained"
           size="large"
           disabled={isSaving || isFetchingFavorites || !projectId}
-          sx={{ borderRadius: 3 }}
         >
           {isSaving ? "Saving..." : "Save"}
         </Button>
         <Button
           color="inherit"
+          variant="outlined"
           onClick={handleClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
         >
           Cancel
         </Button>

@@ -23,7 +23,7 @@ import {
   TextField,
   Chip,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import { IconCheck, IconTrash, IconX, IconPlus } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -355,10 +355,10 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
             <Grid container>
               <Grid size={{ xs: 12 }}>
                 <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                  <IconButton onClick={onClose}>
-                    <IconArrowLeft />
+                  <IconButton size="small" onClick={onClose}>
+                    <IconArrowLeft size={18} />
                   </IconButton>
-                  <Typography variant="h6" color="inherit" fontWeight={700}>
+                  <Typography fontSize="1rem" fontWeight={500} color="text.primary">
                     Draft Purchase Orders
                   </Typography>
                 </Box>
@@ -366,20 +366,23 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
                 {data.map((item, index) => (
                   <Box
                     key={index}
-                    mt={2}
-                    p={2}
+                    mt={1}
+                    px={1.5}
+                    py={1}
                     position="relative"
                     display="flex"
                     alignItems="center"
                     justifyContent="space-between"
                     onClick={() => openEditDrawer(item)}
                     sx={{
-                      border: "1px solid #999999",
-                      borderRadius: "15px",
+                      bgcolor: "background.paper",
+                      border: "1px solid",
+                      borderColor: "divider",
+                      borderRadius: "8px",
                       cursor: "pointer",
                       "&:hover": {
-                        backgroundColor: "#f0f4ff",
-                        borderColor: "#1976d2",
+                        backgroundColor: "#f5f8ff",
+                        borderColor: "primary.main",
                       },
                       transition: "all 0.2s ease",
                     }}
@@ -392,13 +395,13 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
                     >
                       <Box display="flex" flexDirection="column" gap={0.5}>
                         <Box display="flex" alignItems="center" gap={1}>
-                          <Typography variant="subtitle1" fontWeight={600}>
+                          <Typography className="f-14" fontWeight={500} color="text.primary">
                             Order ID:
                           </Typography>
                           <Typography
                             color="textSecondary"
                             variant="body1"
-                            fontWeight={600}
+                            fontWeight={500}
                             className="f-14"
                             sx={{
                               display: "-webkit-box",
@@ -483,13 +486,7 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
           <Button
             color="inherit"
             onClick={onClose}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
+            variant="outlined"
           >
             Close
           </Button>
@@ -555,15 +552,15 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
           justifyContent="space-between"
         >
           <Box display="flex" alignItems="center" gap={1}>
-            <IconButton onClick={() => setEditOpen(false)}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={() => setEditOpen(false)}>
+              <IconArrowLeft size={18} />
             </IconButton>
-            <Typography variant="h6" fontWeight={600}>
+            <Typography fontSize="1rem" fontWeight={500} color="text.primary">
               Edit Draft Order
             </Typography>
           </Box>
-          <IconButton onClick={() => setEditOpen(false)}>
-            <IconX />
+          <IconButton size="small" onClick={() => setEditOpen(false)}>
+            <IconX size={18} />
           </IconButton>
         </Box>
 
@@ -679,7 +676,7 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
           >
             <Typography
               variant="subtitle2"
-              fontWeight={600}
+              fontWeight={500}
               mb={1}
               color="primary"
             >
@@ -955,20 +952,14 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
               size="large"
               onClick={() => handleSaveDraft(false)}
               disabled={isSaving}
-              sx={{ borderRadius: 3, minWidth: 120 }}
+              sx={{ minWidth: 120 }}
             >
               Create Order
             </Button>
             <Button
               color="inherit"
-              variant="contained"
-              size="large"
+              variant="outlined"
               onClick={() => setEditOpen(false)}
-              sx={{
-                backgroundColor: "transparent",
-                borderRadius: 3,
-                color: "GrayText",
-              }}
             >
               Close
             </Button>
@@ -979,8 +970,7 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
             size="large"
             onClick={() => handleSaveDraft(true)}
             disabled={isSaving}
-            sx={{ borderRadius: 3 }}
-          >
+            >
             Update Draft
           </Button>
         </Box>

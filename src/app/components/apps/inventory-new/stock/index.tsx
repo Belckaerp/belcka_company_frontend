@@ -53,7 +53,7 @@ const SummaryTile: React.FC<{
     <Typography variant="caption" color="textSecondary">
       {label}
     </Typography>
-    <Typography variant="h6" fontWeight={700} color={tone}>
+    <Typography variant="h6" fontWeight={500} color={tone}>
       {value}
     </Typography>
   </Box>

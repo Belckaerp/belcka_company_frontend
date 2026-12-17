@@ -250,8 +250,8 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
     <Box display="flex" flexDirection="column" height="100%">
       {/* Header */}
       <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-        <IconButton onClick={onClose}>
-          <IconArrowLeft />
+        <IconButton size="small" onClick={onClose}>
+          <IconArrowLeft size={18} />
         </IconButton>
         <Typography variant="h6" color="inherit" fontWeight={700}>
           {t("Announcement")}
@@ -539,7 +539,6 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
               size="large"
               type="submit"
               disabled={loading}
-              sx={{ borderRadius: 3 }}
               className="drawer_buttons"
             >
               {loading ? t("Saving...") : t("Save")}
@@ -547,14 +546,8 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
 
             <Button
               color="inherit"
+              variant="outlined"
               onClick={onClose}
-              variant="contained"
-              size="large"
-              sx={{
-                backgroundColor: "transparent",
-                borderRadius: 3,
-                color: "GrayText",
-              }}
             >
               {t("Close")}
             </Button>

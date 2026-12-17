@@ -313,11 +313,11 @@ const InvoicePreviewDialog: React.FC<InvoicePreviewDialogProps> = ({
   <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
     <DialogTitle>
       <Typography fontSize="1rem" fontWeight={500}>Preview</Typography>
-      <IconButton
+      <IconButton size="small"
         onClick={onClose}
         sx={{ position: "absolute", right: 8, top: 8 }}
       >
-        <IconX />
+        <IconX size={18} />
       </IconButton>
     </DialogTitle>
     <DialogContent

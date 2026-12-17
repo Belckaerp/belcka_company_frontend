@@ -16,7 +16,7 @@ import {
   TextField,
   InputAdornment,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import { IconArrowBackUp, IconSearch, IconTrash } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -161,10 +161,10 @@ const ArchiveInvoice: React.FC<ArchiveInvoiceProps> = ({
           mb={2}
         >
           <Box display="flex" alignItems="center">
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={onClose}>
+              <IconArrowLeft size={18} />
             </IconButton>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" fontWeight={500}>
               Archived Invoice List
             </Typography>
           </Box>
@@ -272,7 +272,6 @@ const ArchiveInvoice: React.FC<ArchiveInvoiceProps> = ({
         <Button
           variant="contained"
           color="primary"
-          sx={{ borderRadius: 3 }}
           className="drawer_buttons"
           startIcon={<IconArrowBackUp size={18}/>}
           disabled={selectedIds.length === 0}
@@ -287,7 +286,6 @@ const ArchiveInvoice: React.FC<ArchiveInvoiceProps> = ({
         <Button
           variant="contained"
           color="error"
-          sx={{ borderRadius: 3 }}
           className="drawer_buttons"
           startIcon={<IconTrash size={18}/>}
           disabled={selectedIds.length === 0}
@@ -301,13 +299,8 @@ const ArchiveInvoice: React.FC<ArchiveInvoiceProps> = ({
 
         <Button
           color="inherit"
+          variant="outlined"
           onClick={onClose}
-          variant="contained"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
         >
           Close
         </Button>

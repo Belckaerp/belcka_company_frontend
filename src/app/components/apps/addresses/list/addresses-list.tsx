@@ -1410,8 +1410,8 @@ const AddressesList = ({
           alignItems={"center"}
         >
           <Box display={"flex"} gap={1} alignItems={"center"}>
-            <IconButton onClick={() => onClose()}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={() => onClose()}>
+              <IconArrowLeft size={18} />
             </IconButton>
             <Typography variant="h6" fontWeight={600}>
               Cases
@@ -1488,8 +1488,8 @@ const AddressesList = ({
             <IconButton onClick={handleClick} size="small">
               <IconDotsVertical width={18} />
             </IconButton>
-            <IconButton onClick={() => onClose()}>
-              <IconX />
+            <IconButton size="small" onClick={() => onClose()}>
+              <IconX size={18} />
             </IconButton>
           </Box>
         </Stack>
@@ -1801,10 +1801,10 @@ const AddressesList = ({
                 mb={2}
               >
                 <Box display="flex" alignItems="center">
-                  <IconButton onClick={() => setSidebarData(null)}>
-                    <IconArrowLeft />
+                  <IconButton size="small" onClick={() => setSidebarData(null)}>
+                    <IconArrowLeft size={18} />
                   </IconButton>
-                  <Typography variant="h6" fontWeight={700}>
+                  <Typography variant="h6" fontWeight={500}>
                     {sidebarData.addressName}
                   </Typography>
                   <Menu
@@ -2089,8 +2089,8 @@ const AddressesList = ({
                     alignItems={"center"}
                     flexWrap={"wrap"}
                   >
-                    <IconButton onClick={() => setProgressDrawerOpen(false)}>
-                      <IconArrowLeft />
+                    <IconButton size="small" onClick={() => setProgressDrawerOpen(false)}>
+                      <IconArrowLeft size={18} />
                     </IconButton>
                     <Typography variant="h6" color="inherit" fontWeight={700}>
                       Change Progress
@@ -2143,21 +2143,14 @@ const AddressesList = ({
                   size="large"
                   type="submit"
                   disabled={progress}
-                  sx={{ borderRadius: 3 }}
                   className="drawer_buttons"
                 >
                   {progress ? "Saving..." : "Save"}
                 </Button>
                 <Button
                   color="inherit"
+                  variant="outlined"
                   onClick={() => setProgressDrawerOpen(false)}
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    backgroundColor: "transparent",
-                    borderRadius: 3,
-                    color: "GrayText",
-                  }}
                 >
                   Close
                 </Button>
@@ -2193,8 +2186,8 @@ const AddressesList = ({
                     alignItems={"center"}
                     flexWrap={"wrap"}
                   >
-                    <IconButton onClick={() => handleAddressClose()}>
-                      <IconArrowLeft />
+                    <IconButton size="small" onClick={() => handleAddressClose()}>
+                      <IconArrowLeft size={18} />
                     </IconButton>
                     <Typography variant="h6" color="inherit" fontWeight={700}>
                       {isViewOnly ? "Case Detail" : "Edit Case"}
@@ -2397,7 +2390,6 @@ const AddressesList = ({
                     variant="contained"
                     size="large"
                     type="submit"
-                    sx={{ borderRadius: 3 }}
                     className="drawer_buttons"
                     disabled={isSaving}
                   >
@@ -2405,14 +2397,8 @@ const AddressesList = ({
                   </Button>
                   <Button
                     color="inherit"
+                    variant="outlined"
                     onClick={() => handleAddressClose()}
-                    variant="contained"
-                    size="large"
-                    sx={{
-                      backgroundColor: "transparent",
-                      borderRadius: 3,
-                      color: "GrayText",
-                    }}
                   >
                     Close
                   </Button>
@@ -2448,8 +2434,8 @@ const AddressesList = ({
                     alignItems={"center"}
                     flexWrap={"wrap"}
                   >
-                    <IconButton onClick={() => setAddCaseDrawerOpen(false)}>
-                      <IconArrowLeft />
+                    <IconButton size="small" onClick={() => setAddCaseDrawerOpen(false)}>
+                      <IconArrowLeft size={18} />
                     </IconButton>
                     <Typography variant="h6" color="inherit" fontWeight={700}>
                       Add Case
@@ -2766,7 +2752,6 @@ const AddressesList = ({
                   variant="contained"
                   size="large"
                   type="submit"
-                  sx={{ borderRadius: 3 }}
                   className="drawer_buttons"
                   disabled={isSaving}
                 >
@@ -2774,14 +2759,8 @@ const AddressesList = ({
                 </Button>
                 <Button
                   color="inherit"
+                  variant="outlined"
                   onClick={() => setAddCaseDrawerOpen(false)}
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    backgroundColor: "transparent",
-                    borderRadius: 3,
-                    color: "GrayText",
-                  }}
                 >
                   Close
                 </Button>

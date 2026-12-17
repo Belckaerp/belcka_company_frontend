@@ -781,8 +781,8 @@ const TasksList = ({
             <form onSubmit={handleTaskSubmit} className="address-form">
               <Grid>
                 <Stack direction="row" alignItems="center" spacing={2} mb={2}>
-                  <IconButton onClick={() => setDrawerOpen(false)}>
-                    <IconArrowLeft />
+                  <IconButton size="small" onClick={() => setDrawerOpen(false)}>
+                    <IconArrowLeft size={18} />
                   </IconButton>
                   <Typography variant="h6">
                     {selectedTask ? "Edit Task" : "Add Task"}
@@ -876,21 +876,14 @@ const TasksList = ({
                     size="large"
                     type="submit"
                     disabled={isSaving}
-                    sx={{ borderRadius: 3 }}
                     className="drawer_buttons"
                   >
                     {isSaving ? "Saving..." : "Save"}
                   </Button>
                   <Button
                     color="inherit"
+                    variant="outlined"
                     onClick={() => setDrawerOpen(false)}
-                    variant="contained"
-                    size="large"
-                    sx={{
-                      backgroundColor: "transparent",
-                      borderRadius: 3,
-                      color: "GrayText",
-                    }}
                   >
                     Cancel
                   </Button>

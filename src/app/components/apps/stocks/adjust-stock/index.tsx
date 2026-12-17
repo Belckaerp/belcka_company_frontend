@@ -12,8 +12,8 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {
+  IconArrowLeft,
   IconClock,
   IconEdit,
   IconNotes,
@@ -299,79 +299,105 @@ const AdjustStock: React.FC<Props> = ({
       onClose={onClose}
       PaperProps={{
         sx: {
-          width: 500,
+          width: 460,
+          maxWidth: "100%",
           borderRadius: 0,
           overflow: "hidden",
+          display: "flex",
+          flexDirection: "column",
         },
       }}
     >
-      <Box p={2} display="flex" justifyContent="space-between">
+      <Box
+        px={2.5}
+        py={1.5}
+        display="flex"
+        alignItems="center"
+        justifyContent="space-between"
+        borderBottom="1px solid"
+        borderColor="divider"
+      >
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose} aria-label="Back">
+            <IconArrowLeft size={18} />
           </IconButton>
 
-          <Typography variant="h6" fontWeight={600}>
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
             {is_product ? "Add Stock" : "Edit Stock"}
           </Typography>
         </Box>
 
-        <Box display="flex" gap={1}>
+        <Box display="flex" alignItems="center" gap={0.5}>
           {editData && (
-            <Box>
-              <IconButton onClick={() => callHistory(editData.id)}>
+            <>
+              <IconButton size="small" onClick={() => callHistory(editData.id)}>
                 <IconClock size={18} />
               </IconButton>
 
-              <IconButton onClick={() => handleProductEdit(editData.id)}>
+              <IconButton size="small" onClick={() => handleProductEdit(editData.id)}>
                 <IconEdit size={18} />
               </IconButton>
-            </Box>
+            </>
           )}
 
-          <IconButton onClick={onClose}>
-            <IconX />
+          <IconButton size="small" onClick={onClose} aria-label="Close">
+            <IconX size={18} />
           </IconButton>
         </Box>
       </Box>
 
-      <Divider />
-
       <Box sx={{ flex: 1, overflowY: "auto" }}>
         {!is_product && (
           <>
-            <Box p={3} pb={1} display="flex" justifyContent="space-between">
-              <Box display="flex" gap={1}>
+            <Box px={2.5} py={2} display="flex" alignItems="center" gap={1.5}>
+              <Box
+                sx={{
+                  width: 56,
+                  height: 56,
+                  flexShrink: 0,
+                  border: "1px solid",
+                  borderColor: "divider",
+                  borderRadius: "8px",
+                  overflow: "hidden",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  bgcolor: "background.paper",
+                }}
+              >
                 <Image
                   src={editData?.image_url || "/images/products/product.svg"}
                   alt="product"
-                  width={110}
-                  height={110}
+                  width={56}
+                  height={56}
+                  style={{ objectFit: "contain" }}
                 />
+              </Box>
 
-                <Box>
-                  <Typography fontWeight={700}>
-                    {editData?.short_name}
-                  </Typography>
-
-                  <Typography fontSize={13}>
-                    {editData?.supplier_code}
-                  </Typography>
-
-                  <Typography fontSize={13}>
-                    {editData?.supplier_name}
-                  </Typography>
-                </Box>
-              <Box>
-                <Typography fontWeight="bold" variant="h3">
-                {editData?.qty}
-              </Typography>
-                <Typography variant="caption" color="textSecondary" fontWeight={600} noWrap>
-                  {editData?.is_sub_qty ? `(${editData?.sub_qty} ${editData?.pack_off_unit})` :""}
+              <Box flex={1} minWidth={0}>
+                <Typography fontSize="0.875rem" fontWeight={500} noWrap>
+                  {editData?.short_name}
+                </Typography>
+                <Typography fontSize="0.75rem" color="text.secondary" noWrap>
+                  {[editData?.supplier_code, editData?.supplier_name]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </Typography>
               </Box>
-              </Box>
 
+              <Box textAlign="right" flexShrink={0}>
+                <Typography fontSize="0.75rem" color="text.secondary">
+                  In stock
+                </Typography>
+                <Typography fontSize="1.25rem" fontWeight={500} lineHeight={1.2}>
+                  {editData?.qty}
+                </Typography>
+                {editData?.is_sub_qty ? (
+                  <Typography fontSize="0.75rem" color="text.secondary" noWrap>
+                    ({editData?.sub_qty} {editData?.pack_off_unit})
+                  </Typography>
+                ) : null}
+              </Box>
             </Box>
 
             <Divider />
@@ -379,8 +405,8 @@ const AdjustStock: React.FC<Props> = ({
         )}
 
         {is_product && (
-          <Box p={3}>
-            <Typography variant="body2" fontWeight={600} mb={1}>
+          <Box px={2.5} pt={2}>
+            <Typography variant="body2" fontWeight={500} mb={0.75}>
               Select Product
             </Typography>
             <Autocomplete
@@ -409,14 +435,15 @@ const AdjustStock: React.FC<Props> = ({
         )}
 
         {/* LOW STOCK */}
-        <Box p={3}>
-          <Typography variant="body2" fontWeight={600} mb={1}>
+        <Box px={2.5} pt={2}>
+          <Typography variant="body2" fontWeight={500} mb={0.75}>
             Low Stock Indicator
           </Typography>
 
-          <Box display="flex" gap={2} className="form_inputs">
+          <Box display="flex" gap={1} className="form_inputs">
             <TextField
               fullWidth
+              size="small"
               value={formData.cutoff || ""}
               onChange={(e) =>
                 setFormData((p: any) => ({
@@ -426,21 +453,22 @@ const AdjustStock: React.FC<Props> = ({
               }
             />
 
-            <Button variant="outlined" onClick={handleCutoff}>
+            <Button variant="outlined" onClick={handleCutoff} sx={{ minWidth: 72 }}>
               Save
             </Button>
           </Box>
         </Box>
         {/* NOTE / USER */}
-        <Box p={3} pt={0}>
-          <Typography variant="body2" fontWeight={600} mb={1}>
+        <Box px={2.5} py={2}>
+          <Typography variant="body2" fontWeight={500} mb={0.75}>
             {mode === "note" ? "Note / Reference" : "Select User"}
           </Typography>
 
-          <Box display="flex" gap={2} className="form_inputs">
+          <Box display="flex" gap={1} className="form_inputs">
             {mode === "note" ? (
               <TextField
                 fullWidth
+                size="small"
                 value={formData.note || ""}
                 onChange={(e) =>
                   setFormData((p: any) => ({
@@ -452,6 +480,7 @@ const AdjustStock: React.FC<Props> = ({
             ) : (
               <Autocomplete
                 fullWidth
+                size="small"
                 options={users}
                 value={users.find((t) => t.id === formData.user_id) ?? null}
                 onChange={(_, newValue) => {
@@ -467,7 +496,12 @@ const AdjustStock: React.FC<Props> = ({
               />
             )}
 
-            <Button variant="outlined" onClick={toggleMode}>
+            <Button
+              variant="outlined"
+              onClick={toggleMode}
+              aria-label={mode === "note" ? "Select a user instead" : "Write a note instead"}
+              sx={{ minWidth: 72 }}
+            >
               {mode === "note" ? (
                 <IconNotes size={18} />
               ) : (
@@ -480,8 +514,8 @@ const AdjustStock: React.FC<Props> = ({
         <Divider />
 
         {/* PROJECT / ADDRESS */}
-        <Box p={3}>
-          <Typography variant="body2" fontWeight={600} mb={1}>
+        <Box px={2.5} py={2}>
+          <Typography variant="body2" fontWeight={500} mb={0.75}>
             Project
           </Typography>
           <Autocomplete
@@ -501,10 +535,10 @@ const AdjustStock: React.FC<Props> = ({
             renderInput={(params) => (
               <CustomTextField {...params} placeholder="Select Project" />
             )}
-            sx={{ mb: 2 }}
+            sx={{ mb: 1.5 }}
           />
 
-          <Typography variant="body2" fontWeight={600} mb={1}>
+          <Typography variant="body2" fontWeight={500} mb={0.75}>
             Address
           </Typography>
           <Autocomplete
@@ -532,16 +566,18 @@ const AdjustStock: React.FC<Props> = ({
         <Divider />
 
         {/* STOCK ADJUST */}
-        <Box p={3}>
-          <Typography variant="body2" mb={2}>
+        <Box px={2.5} py={2}>
+          <Typography variant="body2" fontWeight={500} mb={0.75}>
             Adjust Stock
           </Typography>
 
-          <Box display="flex" gap={2} alignContent={"center"}>
+          <Box display="flex" gap={1} alignItems="stretch">
             <Button
               color="error"
               variant="outlined"
               onClick={() => submitStock("deduct")}
+              disabled={loading}
+              sx={{ minWidth: 72 }}
             >
               Deduct
             </Button>
@@ -549,6 +585,7 @@ const AdjustStock: React.FC<Props> = ({
             <Box className="input-with-unit">
               <TextField
                 fullWidth
+                size="small"
                 id="packOffQty"
                 type="text"
                 inputMode="decimal"
@@ -581,16 +618,18 @@ const AdjustStock: React.FC<Props> = ({
               color="success"
               variant="outlined"
               onClick={() => submitStock("add")}
+              disabled={loading}
+              sx={{ minWidth: 72 }}
             >
               Add
             </Button>
           </Box>
 
           {isSubQty && packOffUnit && (
-            <Box mt={2} display="flex" justifyContent="end">
+            <Box mt={1} display="flex" justifyContent="end">
               <Typography
                 variant="caption"
-                fontWeight={600}
+                fontWeight={500}
                 sx={{ cursor: "pointer", textAlign: "end" }}
                 color="primary"
                 onClick={togglePackField}
@@ -603,25 +642,16 @@ const AdjustStock: React.FC<Props> = ({
       </Box>
 
       <Box
-        sx={{
-          display: "flex",
-          justifyContent: "start",
-          gap: 2,
-          p: 2,
-          mt: "auto",
-        }}
+        display="flex"
+        gap={1}
+        px={2.5}
+        py={1.5}
+        mt="auto"
+        borderTop="1px solid"
+        borderColor="divider"
+        sx={{ bgcolor: "#fafafa" }}
       >
-        <Button
-          color="inherit"
-          onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
-        >
+        <Button color="inherit" variant="outlined" onClick={onClose}>
           Close
         </Button>
       </Box>

@@ -135,7 +135,7 @@ export default function Help() {
               team is here for you.
             </Typography>
             <Typography>
-              <Typography style={{ display: "flex", alignItems: "center" }}>
+              <Typography style={{ display: "flex", alignItems: "center" }} component="span">
                 {" "}
                 <IconMailCheck /> Email us at:{" "}
                 <a href="#" style={{ display: "flex", alignItems: "center" }}>

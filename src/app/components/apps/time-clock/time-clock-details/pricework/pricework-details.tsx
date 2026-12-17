@@ -355,10 +355,10 @@ const PriceworkDetails: React.FC<PriceworkDetailsProps> = ({
         >
             <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
                 <Box display="flex" alignItems="center">
-                    <IconButton onClick={onClose}>
-                        <IconArrowLeft/>
+                    <IconButton size="small" onClick={onClose}>
+                        <IconArrowLeft size={18} />
                     </IconButton>
-                    <Typography variant="h6" fontWeight={700} ml={1}>
+                    <Typography variant="h6" fontWeight={500} ml={1}>
                         Pricework Details
                     </Typography>
                 </Box>

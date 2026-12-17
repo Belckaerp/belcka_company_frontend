@@ -134,11 +134,11 @@ const MovementsDrawer: React.FC<MovementsDrawerProps> = ({
       <Box p={3} pt={2} height="100%" display="flex" flexDirection="column">
         <Box display="flex" alignItems="center" justifyContent="space-between">
           <Box display="flex" alignItems="center">
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={onClose}>
+              <IconArrowLeft size={18} />
             </IconButton>
             <Box>
-              <Typography variant="h6" fontWeight={700}>
+              <Typography variant="h6" fontWeight={500}>
                 Stock Movements
               </Typography>
               {row && (
@@ -148,8 +148,8 @@ const MovementsDrawer: React.FC<MovementsDrawerProps> = ({
               )}
             </Box>
           </Box>
-          <IconButton onClick={onClose}>
-            <IconX />
+          <IconButton size="small" onClick={onClose}>
+            <IconX size={18} />
           </IconButton>
         </Box>
 

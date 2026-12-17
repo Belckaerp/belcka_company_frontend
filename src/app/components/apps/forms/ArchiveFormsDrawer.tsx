@@ -15,7 +15,7 @@ import {
     Tooltip,
     Typography,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { IconArrowBackUp, IconSearch, IconTrash, IconX } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
@@ -162,10 +162,10 @@ const ArchiveFormsDrawer = ({ open, onClose, onUpdated }: ArchiveFormsDrawerProp
                 <Stack spacing={2} sx={{ height: "100%" }}>
                     <Stack direction="row" alignItems="center" justifyContent="space-between">
                         <Stack direction="row" spacing={1} alignItems="center">
-                            <IconButton onClick={onClose}>
-                                <ArrowBackIcon />
+                            <IconButton size="small" onClick={onClose}>
+                                <ArrowBackIcon size={18} />
                             </IconButton>
-                            <Typography variant="h6" fontWeight={700}>
+                            <Typography variant="h6" fontWeight={500}>
                                 Archived Forms
                             </Typography>
                         </Stack>
@@ -267,7 +267,7 @@ const ArchiveFormsDrawer = ({ open, onClose, onUpdated }: ArchiveFormsDrawerProp
             <Dialog open={Boolean(confirmAction)} onClose={() => !loading && setConfirmAction(null)}>
                 <DialogTitle sx={{ pr: 6 }}>
                     {confirmAction === "unarchive" ? "Confirm Unarchive" : "Confirm Delete"}
-                    <IconButton
+                    <IconButton size="small"
                         aria-label="close"
                         onClick={() => setConfirmAction(null)}
                         disabled={loading}
@@ -278,7 +278,7 @@ const ArchiveFormsDrawer = ({ open, onClose, onUpdated }: ArchiveFormsDrawerProp
                             color: (theme) => theme.palette.grey[500],
                         }}
                     >
-                        <IconX />
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

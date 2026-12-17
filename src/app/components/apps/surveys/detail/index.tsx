@@ -209,8 +209,8 @@ const SurveyPage: React.FC<{ surveyId: number }> = ({ surveyId }) => {
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ md: "center" }} spacing={2}>
           <Stack direction="row" alignItems="center" spacing={1.5} minWidth={0}>
             <Tooltip title="Back to surveys">
-              <IconButton onClick={() => router.push("/apps/surveys/list")}>
-                <IconArrowLeft />
+              <IconButton size="small" onClick={() => router.push("/apps/surveys/list")}>
+                <IconArrowLeft size={18} />
               </IconButton>
             </Tooltip>
             <Box minWidth={0}>

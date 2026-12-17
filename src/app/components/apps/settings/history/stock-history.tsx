@@ -56,7 +56,7 @@ import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
 import Image from "next/image";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import { IconEye } from "@tabler/icons-react";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
 dayjs.extend(customParseFormat);
@@ -674,15 +674,15 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
         pb={0}
       >
         <Box display={"flex"} alignItems={"center"}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose}>
+            <ArrowBackIcon size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" fontWeight={500}>
             Stock History
           </Typography>
         </Box>
-        <IconButton onClick={onClose}>
-          <IconX />
+        <IconButton size="small" onClick={onClose}>
+          <IconX size={18} />
         </IconButton>
       </Box>
       <Box

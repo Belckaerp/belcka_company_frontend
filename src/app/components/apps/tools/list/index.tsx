@@ -1369,7 +1369,7 @@ const ToolsList = () => {
             },
           }}
         >
-          <IconButton
+          <IconButton size="small"
             onClick={() => setOpenPreview(false)}
             color="primary"
             sx={{
@@ -1384,7 +1384,7 @@ const ToolsList = () => {
               },
             }}
           >
-            <IconX />
+            <IconX size={18} />
           </IconButton>
 
           <Box

@@ -26,7 +26,6 @@ import {
   FormGroup,
   FormControlLabel,
   Drawer,
-  Fab,
   Modal,
   LinearProgress,
   CircularProgress,
@@ -54,7 +53,7 @@ import Cookies from "js-cookie";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Image from "next/image";
 import PurchaseOrder from "../create";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { IconChevronLeft } from "@tabler/icons-react";
 import CustomSelect from "@/app/components/forms/theme-elements/CustomSelect";
 import Link from "next/link";
@@ -80,6 +79,16 @@ interface Props {
   editData?: any;
   onDraftSaved?: () => void;
 }
+// Small square -/+ buttons for the quantity stepper.
+const QTY_BTN_SX = {
+  width: 28,
+  height: 28,
+  border: "1px solid",
+  borderColor: "divider",
+  borderRadius: "6px",
+  color: "text.primary",
+} as const;
+
 const PurchaseProductList: React.FC<Props> = ({
   open,
   onClose,
@@ -772,31 +781,33 @@ const PurchaseProductList: React.FC<Props> = ({
         };
         if (!item.total_qty && item.total_qty !== "") {
           return (
-            <Fab size="small" onClick={() => updateQty(1)}>
+            <IconButton size="small" sx={QTY_BTN_SX} onClick={() => updateQty(1)} aria-label="Add">
               <IconPlus size={16} />
-            </Fab>
+            </IconButton>
           );
         }
 
         return (
           <Stack display={"block"}>
-            <Box display="flex" flexDirection="row" alignItems="center" gap={1}>
-              <Fab
+            <Box display="flex" flexDirection="row" alignItems="center" gap={0.75}>
+              <IconButton
                 size="small"
+                sx={QTY_BTN_SX}
+                aria-label="Decrease"
                 onClick={() => {
                   const newQty = Number(item.total_qty) - 1;
                   updateQty(newQty > 0 ? newQty : 0);
                 }}
               >
                 <IconMinus size={16} />
-              </Fab>
+              </IconButton>
 
               <TextField
                 size="small"
                 value={item.total_qty}
                 className="qty_input"
                 inputProps={{ style: { textAlign: "center" } }}
-                sx={{ width: 60 }}
+                sx={{ width: 56, "& .MuiInputBase-input": { py: "5px", height: "18px" } }}
                 onChange={(e) => {
                   const value = e.target.value;
                   if (!/^\d*$/.test(value)) return;
@@ -809,21 +820,21 @@ const PurchaseProductList: React.FC<Props> = ({
                 }}
               />
 
-              <Fab
+              <IconButton
                 size="small"
+                sx={QTY_BTN_SX}
+                aria-label="Increase"
                 onClick={() => updateQty(Number(item.total_qty) + 1)}
               >
                 <IconPlus size={16} />
-              </Fab>
+              </IconButton>
             </Box>
             {item.pending_qty ? (
               <Typography
-                fontSize={12}
+                fontSize="0.75rem"
                 color="error"
-                variant="h6"
                 fontWeight={500}
-                mt={1}
-                ml={"18px"}
+                mt={0.5}
               >
                 Requested Qty: {item.pending_qty}
               </Typography>
@@ -912,8 +923,8 @@ const PurchaseProductList: React.FC<Props> = ({
               src={item.image_url || image}
               style={{ cursor: "pointer" }}
               alt="Product"
-              width={50}
-              height={50}
+              width={36}
+              height={36}
             />
           </Stack>
         );
@@ -989,7 +1000,7 @@ const PurchaseProductList: React.FC<Props> = ({
                 }}
               >
                 {item.short_name ? item.short_name : "-"}
-                <Typography color="textSecondary" className="f-14">
+                <Typography color="textSecondary" className="f-14" component="span" display="block">
                   {item.name}
                 </Typography>
               </Typography>
@@ -1219,15 +1230,15 @@ const PurchaseProductList: React.FC<Props> = ({
         justifyContent={"space-between"}
       >
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose} aria-label="Back">
+            <ArrowBackIcon size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={600}>
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
             Products
           </Typography>
         </Box>
-        <IconButton onClick={onClose}>
-          <IconX />
+        <IconButton size="small" onClick={onClose} aria-label="Close">
+          <IconX size={18} />
         </IconButton>
       </Box>
       <Box
@@ -1247,9 +1258,23 @@ const PurchaseProductList: React.FC<Props> = ({
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
           <Grid display="flex" gap={1} alignItems={"center"}>
-            <Button variant="contained" color="primary">
-              PRODUCTS ({selectedTotalQty})
-            </Button>
+            {/* Selected quantity (display only) */}
+            <Box
+              sx={{
+                height: 32,
+                px: 1.5,
+                display: "flex",
+                alignItems: "center",
+                borderRadius: "8px",
+                bgcolor: "primary.light",
+                color: "primary.main",
+                fontSize: "0.8125rem",
+                fontWeight: 500,
+                whiteSpace: "nowrap",
+              }}
+            >
+              Selected qty: {selectedTotalQty}
+            </Box>
             <TextField
               id="search"
               type="text"
@@ -1278,20 +1303,17 @@ const PurchaseProductList: React.FC<Props> = ({
             >
               <IconFilter width={18} />
             </Button>
-            <Link
-              href="#"
+            {/* Low stock filter: outlined when off, filled when on */}
+            <Button
+              color="error"
+              variant={filters.lowStock ? "contained" : "outlined"}
               onClick={() => {
                 setFilters((prev) => ({ ...prev, lowStock: !prev.lowStock }));
               }}
-              style={{
-                marginTop: 1,
-                padding: 2,
-                color: filters.lowStock ? "#1e4db7" : "red",
-                fontWeight: 500,
-              }}
+              sx={{ whiteSpace: "nowrap", flexShrink: 0 }}
             >
-              Low Stock
-            </Link>
+              Low stock
+            </Button>
             <Box display={"flex"} gap={2}>
               {filters.project && (
                 <Typography display={"flex"} alignItems={"flex-start"} gap={2}>
@@ -1579,7 +1601,7 @@ const PurchaseProductList: React.FC<Props> = ({
                               fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
-                              fontWeight: 600,
+                              fontWeight: 500,
                             },
                           }}
                           onClick={(e) => e.stopPropagation()}
@@ -1946,7 +1968,7 @@ const PurchaseProductList: React.FC<Props> = ({
               <Typography
                 color="textSecondary"
                 className="f-14"
-                fontWeight={600}
+                fontWeight={500}
                 ml={1}
               >
                 {table.getState().pagination.pageIndex + 1} of{" "}
@@ -1996,7 +2018,6 @@ const PurchaseProductList: React.FC<Props> = ({
             <Button
               variant="contained"
               color="error"
-              sx={{ borderRadius: 3 }}
               disabled={selectedRowIds.size === 0 || !isSameSupplierSelected}
               onClick={() => {
                 if (hasMultipleSuppliers) {
@@ -2021,7 +2042,7 @@ const PurchaseProductList: React.FC<Props> = ({
             <Button
               variant="contained"
               color="primary"
-              sx={{ borderRadius: 3, width: "100px" }}
+              sx={{ minWidth: 88 }}
               disabled={selectedRowIds.size === 0 || !isSameSupplierSelected}
               onClick={() => {
                 if (hasMultipleSuppliers) {

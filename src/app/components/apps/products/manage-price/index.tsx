@@ -274,8 +274,8 @@ export default function ManagePriceDrawer({ open, onClose, product }: any) {
             backgroundColor: "#ffffff",
           }}
         >
-          <IconButton onClick={onClose}>
-            <IconArrowLeft />
+          <IconButton size="small" onClick={onClose}>
+            <IconArrowLeft size={18} />
           </IconButton>
 
           <Typography variant="h6" fontWeight={600}>
@@ -312,7 +312,6 @@ export default function ManagePriceDrawer({ open, onClose, product }: any) {
           size="large"
           type="submit"
           onClick={handleSave}
-          sx={{ borderRadius: 3 }}
           className="drawer_buttons"
         >
           Save
@@ -320,14 +319,8 @@ export default function ManagePriceDrawer({ open, onClose, product }: any) {
 
         <Button
           color="inherit"
+          variant="outlined"
           onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
         >
           Close
         </Button>

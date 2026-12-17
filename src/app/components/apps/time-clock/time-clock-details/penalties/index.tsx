@@ -742,10 +742,10 @@ export default function Penalties({worklogId, onClose, onMutated, requestOnly = 
         <Box p={2} sx={{height: '100%', overflowY: 'auto', overflowX: 'hidden'}}>
             {/* Header */}
             <Box display="flex" alignItems="center" mb={3}>
-                <IconButton onClick={onClose}>
-                    <IconArrowLeft/>
+                <IconButton size="small" onClick={onClose}>
+                    <IconArrowLeft size={18} />
                 </IconButton>
-                <Typography variant="h6" fontWeight={700}>
+                <Typography variant="h6" fontWeight={500}>
                     {date} {day}
                 </Typography>
             </Box>

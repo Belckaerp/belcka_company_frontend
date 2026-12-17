@@ -246,8 +246,8 @@ export default function CaseAddDrawer({
                   alignItems={"center"}
                   flexWrap={"wrap"}
                 >
-                  <IconButton onClick={handleClose}>
-                    <IconArrowLeft />
+                  <IconButton size="small" onClick={handleClose}>
+                    <IconArrowLeft size={18} />
                   </IconButton>
                   <Typography variant="h6" color="inherit" fontWeight={700}>
                     Add Case
@@ -378,7 +378,6 @@ export default function CaseAddDrawer({
                 variant="contained"
                 size="large"
                 type="submit"
-                sx={{ borderRadius: 3 }}
                 className="drawer_buttons"
                 disabled={isSaving}
               >
@@ -386,14 +385,8 @@ export default function CaseAddDrawer({
               </Button>
               <Button
                 color="inherit"
+                variant="outlined"
                 onClick={handleClose}
-                variant="contained"
-                size="large"
-                sx={{
-                  backgroundColor: "transparent",
-                  borderRadius: 3,
-                  color: "GrayText",
-                }}
               >
                 Close
               </Button>

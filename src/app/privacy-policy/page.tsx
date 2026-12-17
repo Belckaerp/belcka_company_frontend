@@ -295,8 +295,8 @@ export default function PrivacyPolicy() {
             </Typography>
             <Typography>
               <b>Belcka</b>  
-              <Typography style={{ display: "flex", alignItems:"center"}}> Email: <a href="#" style={{ display: "flex", alignItems:"center"}}> [support@belcka.com]</a></Typography> 
-              <Typography style={{ display: "flex", alignItems:"center"}}>Website: <a href="#" style={{ display: "flex", alignItems:"center"}}> [www.belcka.com]</a></Typography>
+              <Typography style={{ display: "flex", alignItems:"center"}} component="span"> Email: <a href="#" style={{ display: "flex", alignItems:"center"}}> [support@belcka.com]</a></Typography> 
+              <Typography style={{ display: "flex", alignItems:"center"}} component="span">Website: <a href="#" style={{ display: "flex", alignItems:"center"}}> [www.belcka.com]</a></Typography>
             </Typography>
           </Grid>
         </Grid>

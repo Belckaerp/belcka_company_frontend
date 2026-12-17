@@ -33,7 +33,7 @@ import api from "@/utils/axios";
 import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
 import { format, parse } from "date-fns";
 import { useRouter } from "next/navigation";
-import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
+import ActivityCard from "@/app/components/common/ActivityCard";
 
 interface PenaltyProps {
   open: boolean;
@@ -185,11 +185,11 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
               justifyContent="space-between"
             >
               <Box display="flex" alignItems="center">
-                <IconButton onClick={onClose}>
-                  <IconArrowLeft />
+                <IconButton size="small" onClick={onClose}>
+                  <IconArrowLeft size={18} />
                 </IconButton>
 
-                <Typography variant="h6" fontWeight={700}>
+                <Typography fontSize="1rem" fontWeight={500} color="text.primary">
                   Penalty Activities
                 </Typography>
               </Box>
@@ -251,48 +251,15 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
                   }
 
                   return (
-                    <Box
+                    <ActivityCard
                       key={addr.id ?? index}
-                      mt={2}
-                      p={2}
-                      position="relative"
-                      display="flex"
-                      alignItems="center"
+                      color={color}
+                      label={addr.type_name}
+                      userName={addr.user_name}
+                      message={addr.message}
+                      date={addr.date}
                       onClick={() => handlePenaltyClick(addr)}
-                      sx={{
-                        width: "100%",
-                        height: "100px",
-                        borderRadius: "25px",
-                        boxShadow: "rgb(33 33 33 / 12%) 0px 4px 4px 0px",
-                        border: "1px solid rgb(240 240 240)",
-                        background: "#fff",
-                        cursor: "pointer",
-                        transition: "0.2s",
-                        "&:hover": {
-                          boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-                          transform: "translateY(-1px)",
-                        },
-                      }}
-                    >
-                      <ActivityTagBadge floating color={color} label={addr.type_name} />
-
-                      <Box width="100%" textAlign="start">
-                        <Typography fontSize="0.875rem"className="multi-ellipsis">
-                          <b>{addr.user_name}:</b>{" "}
-                          <Tooltip title={addr.message} arrow>
-                            <span>{addr.message}</span>
-                          </Tooltip>
-                        </Typography>
-
-                        <Typography
-                          fontSize="12px"
-                          textAlign="end"
-                          color="gray"
-                        >
-                          {addr.date}
-                        </Typography>
-                      </Box>
-                    </Box>
+                    />
                   );
                 })}
 
@@ -311,8 +278,8 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
               </Box>
             ) : (
               <Box mt={3} ml={2}>
-                <Typography variant="h5">
-                  No activities are found for penalty!!
+                <Typography className="f-14" color="text.secondary">
+                  No activity found for penalty.
                 </Typography>
 
                 {hasMore && (
@@ -342,7 +309,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
           sx: {
             width: 500,
             maxWidth: "100%",
-            p: 3,
+            p: 2,
             backgroundColor: "#fff",
           },
         }}
@@ -354,14 +321,14 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
           mb={2}
         >
           <Box display="flex" alignItems="center">
-            <IconButton onClick={() => setSelectedPenalty(null)}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={() => setSelectedPenalty(null)}>
+              <IconArrowLeft size={18} />
             </IconButton>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography fontSize="1rem" fontWeight={500} color="text.primary">
               Penalty Detail
             </Typography>
           </Box>
-          <IconButton onClick={() => setSelectedPenalty(null)}>
+          <IconButton size="small" onClick={() => setSelectedPenalty(null)}>
             <IconX size={18} />
           </IconButton>
         </Box>
@@ -369,14 +336,14 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
         {selectedPenalty && (
           <Box>
             {/* Header section */}
-            <Box display="flex" alignItems="center" gap={2} mb={3}>
+            <Box display="flex" alignItems="center" gap={2} mb={2}>
               <Avatar
                 src={selectedPenalty.user_image}
-                sx={{ width: 56, height: 56 }}
+                sx={{ width: 40, height: 40 }}
               ></Avatar>
               <Box>
                 <Box display="flex" alignItems="center" gap={1}>
-                  <Typography variant="h6" fontWeight={600} lineHeight={1.2}>
+                  <Typography fontSize="0.9375rem" fontWeight={500} lineHeight={1.3}>
                     {selectedPenalty.user_name}
                   </Typography>
                   <Chip
@@ -388,7 +355,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
                     size="small"
                     color="primary"
                     variant="outlined"
-                    sx={{ height: 20, fontSize: "0.75rem", fontWeight: 600 }}
+                    sx={{ height: 20, fontSize: "0.75rem", fontWeight: 500 }}
                   />
                 </Box>
                 <Typography variant="body2" color="textSecondary" mt={0.5}>
@@ -397,7 +364,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
               </Box>
             </Box>
 
-            <Divider sx={{ mb: 3 }} />
+            <Divider sx={{ mb: 2 }} />
 
             {/* Basic Info from History */}
             <Paper
@@ -414,7 +381,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
               <Typography
                 variant="subtitle2"
                 color="primary"
-                fontWeight={600}
+                fontWeight={500}
                 mb={2}
                 display="flex"
                 alignItems="center"
@@ -509,17 +476,17 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
             ) : penaltyDetail ? (
               <Box>
                 <Typography
-                  variant="subtitle1"
-                  fontWeight={600}
+                  fontSize="0.875rem"
+                  fontWeight={500}
                   mb={2}
                   display="flex"
                   alignItems="center"
                   gap={1}
                 >
-                  <IconTimeline size={20} /> Time & Penalty Details
+                  <IconTimeline size={18} /> Time & Penalty Details
                 </Typography>
 
-                <Grid container spacing={2} mb={3}>
+                <Grid container spacing={2} mb={2}>
                   <Grid size={{ xs: 4 }}>
                     <Paper
                       elevation={0}
@@ -539,7 +506,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
                       >
                         <IconCalendarEvent size={14} /> Start Time
                       </Typography>
-                      <Typography variant="body2" fontWeight={600} mt={0.5}>
+                      <Typography variant="body2" fontWeight={500} mt={0.5}>
                         {penaltyDetail.start_time || "--"}
                       </Typography>
                     </Paper>
@@ -563,7 +530,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
                       >
                         <IconCalendarEvent size={14} /> End Time
                       </Typography>
-                      <Typography variant="body2" fontWeight={600} mt={0.5}>
+                      <Typography variant="body2" fontWeight={500} mt={0.5}>
                         {penaltyDetail.end_time || "--"}
                       </Typography>
                     </Paper>
@@ -587,7 +554,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
                       >
                         <IconCurrencyDollar size={14} /> Penalty Amount
                       </Typography>
-                      <Typography variant="body2" fontWeight={600} mt={0.5}>
+                      <Typography variant="body2" fontWeight={500} mt={0.5}>
                         {penaltyDetail.penalty_amount ?? "--"}
                       </Typography>
                     </Paper>
@@ -599,16 +566,16 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
                   penaltyDetail.approved_by_name ||
                   penaltyDetail.rejected_by_name) && (
                   <>
-                    <Divider sx={{ mb: 3 }} />
+                    <Divider sx={{ mb: 2 }} />
                     <Typography
-                      variant="subtitle1"
-                      fontWeight={600}
+                      fontSize="0.875rem"
+                      fontWeight={500}
                       mb={2}
                       display="flex"
                       alignItems="center"
                       gap={1}
                     >
-                      <IconNotes size={20} /> Additional Notes & Approvals
+                      <IconNotes size={18} /> Additional Notes & Approvals
                     </Typography>
 
                     <Stack spacing={2}>
@@ -621,7 +588,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
                           <Typography
                             variant="caption"
                             color="textSecondary"
-                            fontWeight={600}
+                            fontWeight={500}
                           >
                             Admin Note
                           </Typography>
@@ -657,7 +624,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
                           <Typography
                             variant="caption"
                             color="textSecondary"
-                            fontWeight={600}
+                            fontWeight={500}
                           >
                             Appeal Note
                           </Typography>

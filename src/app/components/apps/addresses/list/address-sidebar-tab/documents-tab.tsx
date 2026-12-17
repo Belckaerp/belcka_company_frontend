@@ -557,7 +557,6 @@ export const DocumentsTab = ({
             variant="contained"
             onClick={handleSaveChanges}
             disabled={isSaving}
-            sx={{ borderRadius: 3 }}
             className="drawer_buttons"
           >
             {isSaving ? "Saving..." : "Save Changes"}

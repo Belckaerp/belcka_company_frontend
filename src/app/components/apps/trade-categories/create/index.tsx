@@ -7,7 +7,7 @@ import {
   Typography,
   Button,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 
 interface FormData {
@@ -72,8 +72,8 @@ const CreateTradeCategory: React.FC<CreateTradeCategoryProps> = ({
                   alignItems={"center"}
                   flexWrap={"wrap"}
                 >
-                  <IconButton onClick={onClose}>
-                    <IconArrowLeft />
+                  <IconButton size="small" onClick={onClose}>
+                    <IconArrowLeft size={18} />
                   </IconButton>
                   <Typography variant="h6" color="inherit" fontWeight={700}>
                     Add category
@@ -111,21 +111,14 @@ const CreateTradeCategory: React.FC<CreateTradeCategoryProps> = ({
                 size="large"
                 type="submit"
                 disabled={isSaving}
-                sx={{ borderRadius: 3 }}
                 className="drawer_buttons"
               >
                 {isSaving ? "Saving..." : "Save"}
               </Button>
               <Button
                 color="inherit"
+                variant="outlined"
                 onClick={onClose}
-                variant="contained"
-                size="large"
-                sx={{
-                  backgroundColor: "transparent",
-                  borderRadius: 3,
-                  color: "GrayText",
-                }}
               >
                 Close
               </Button>

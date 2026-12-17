@@ -484,8 +484,9 @@ input#project_id::placeholder {
   color: #1e4db7;
 }
 
+/* Primary button in a drawer footer: normal button width, not a third of the drawer. */
 .drawer_buttons {
-  width: 30%;
+  min-width: 88px;
 }
 
 .slider_wrapper .MuiSlider-track {

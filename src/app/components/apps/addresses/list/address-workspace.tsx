@@ -1512,7 +1512,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
               sx={{ p: 2 }}
             >
               <Box>
-                <Typography variant="h6" fontWeight={700}>
+                <Typography variant="h6" fontWeight={500}>
                   {panel.mode === "address"
                     ? "Edit address"
                     : panel.caseId

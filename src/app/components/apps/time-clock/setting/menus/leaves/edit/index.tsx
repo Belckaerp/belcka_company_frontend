@@ -11,7 +11,7 @@ import {
     SelectChangeEvent,
     Divider,
 } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { IconArrowLeft as ArrowBackIcon } from '@tabler/icons-react';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import api from '@/utils/axios';
 import { Stack } from '@mui/system';
@@ -109,10 +109,10 @@ const EditLeave: React.FC<EditLeaveProps> = ({
         >
             <Box display="flex" flexDirection="column" height="100%">
                 <Box display="flex" alignItems="center" flexWrap="wrap">
-                    <IconButton onClick={onClose} aria-label="close drawer">
-                        <ArrowBackIcon /> {/* Consistent with CreateLeave */}
+                    <IconButton size="small" onClick={onClose} aria-label="close drawer">
+                        <ArrowBackIcon size={18} /> {/* Consistent with CreateLeave */}
                     </IconButton>
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant="h6" fontWeight={500}>
                         Edit Leave
                     </Typography>
                 </Box>
@@ -192,7 +192,6 @@ const EditLeave: React.FC<EditLeaveProps> = ({
                                 size="large"
                                 type="submit"
                                 disabled={isSaving}
-                                sx={{ borderRadius: 3 }}
                                 className="drawer_buttons"
                             >
                                 {isSaving ? 'Saving...' : 'Save'}

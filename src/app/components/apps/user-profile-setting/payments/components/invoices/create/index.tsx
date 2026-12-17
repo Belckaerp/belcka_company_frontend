@@ -4,7 +4,7 @@ import {
     Avatar, TextField, Select, MenuItem, Dialog, DialogTitle,
     DialogContent, Stack, Chip, CircularProgress,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import { useDropzone } from "react-dropzone";
@@ -178,8 +178,8 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({
             >
                 <Box height="100%" overflow="auto" display="flex" flexDirection="column">
                     <Box display="flex" alignItems="center" p={1}>
-                        <IconButton onClick={onClose}>
-                            <ArrowBackIcon />
+                        <IconButton size="small" onClick={onClose}>
+                            <ArrowBackIcon size={18} />
                         </IconButton>
                         <Typography variant="h6" fontWeight={500}>
                             Add Invoice
@@ -311,13 +311,12 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({
                                 <Button
                                     color="primary" variant="contained" size="large" type="submit"
                                     disabled={isSaving || isScanning}
-                                    sx={{ borderRadius: 3 }}
                                 >
                                     {isSaving ? "Saving..." : isScanning ? "Scanning..." : "Save"}
                                 </Button>
                                 <Button
-                                    color="inherit" onClick={onClose} variant="contained" size="large"
-                                    sx={{ backgroundColor: "transparent", borderRadius: 3, color: "GrayText" }}
+                                    color="inherit"
+                                    variant="outlined" onClick={onClose}
                                 >
                                     Close
                                 </Button>

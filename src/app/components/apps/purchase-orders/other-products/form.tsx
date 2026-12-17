@@ -112,7 +112,7 @@ const OtherProductForm = ({
             <IconButton onClick={onClose} size="small">
               <IconX size={20} />
             </IconButton>
-            <Typography variant="h6" fontWeight={600}>
+            <Typography fontSize="1rem" fontWeight={500} color="text.primary">
               {mode === "create" ? "Add Product" : "Edit Product"}
             </Typography>
           </Box>
@@ -144,7 +144,7 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 User
               </Typography>
               <FormControl fullWidth size="small">
@@ -246,7 +246,7 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Product Name
               </Typography>
               <TextField
@@ -274,7 +274,7 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Cost
               </Typography>
               <TextField
@@ -310,7 +310,7 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Qty
               </Typography>
               <TextField
@@ -347,7 +347,7 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Unit of Qty
               </Typography>
               <TextField
@@ -376,7 +376,7 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Supplier Name
               </Typography>
               <TextField
@@ -404,7 +404,7 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Supplier Code
               </Typography>
               <TextField
@@ -433,7 +433,7 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Project
               </Typography>
               <FormControl fullWidth size="small">
@@ -521,7 +521,7 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Address
               </Typography>
               <FormControl fullWidth>
@@ -659,8 +659,7 @@ const OtherProductForm = ({
               className="drawer_buttons"
               type="submit"
               disabled={isSaving}
-              sx={{ borderRadius: 3 }}
-            >
+                >
               {isSaving ? "Saving..." : mode === "create" ? "Submit" : "Update"}
             </Button>
           </Box>

@@ -394,7 +394,7 @@ export default function WorkDetailPage({
                       Estimated duration: ~{work.duration}{" "}
                       {work?.total_payable_seconds > 0 && (
                         <Tooltip title="user spend time" placement="top">
-                          <Typography color="primary.main" className="f-14">
+                          <Typography color="primary.main" className="f-14" component="span">
                            ({formatSeconds(work?.total_payable_seconds)})
                           </Typography>
                         </Tooltip>

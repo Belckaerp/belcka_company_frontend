@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Box, Button, Drawer, IconButton, Typography } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 
@@ -86,15 +86,15 @@ const TermsAndConditions: React.FC<Props> = ({ open, onClose, companyId }) => {
         justifyContent={"space-between"}
       >
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose}>
+            <ArrowBackIcon size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={600}>
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
             Terms and conditions
           </Typography>
         </Box>
-        <IconButton onClick={onClose}>
-          <IconX />
+        <IconButton size="small" onClick={onClose}>
+          <IconX size={18} />
         </IconButton>
       </Box>
       <Box
@@ -139,20 +139,13 @@ const TermsAndConditions: React.FC<Props> = ({ open, onClose, companyId }) => {
           type="submit"
           onClick={handleSubmit}
           disabled={isSaving}
-          sx={{ borderRadius: 3 }}
         >
           {isSaving ? "Saving..." : "Save"}
         </Button>
         <Button
           color="inherit"
           onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
+          variant="outlined"
         >
           Close
         </Button>

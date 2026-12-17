@@ -165,8 +165,8 @@ const HireHistory: React.FC<HireHistoryProps> = ({
           alignItems={"center"}
         >
           <Box display={"flex"} alignItems={"center"}>
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={onClose}>
+              <IconArrowLeft size={18} />
             </IconButton>
             <Typography fontWeight={600}>Hire</Typography>
           </Box>

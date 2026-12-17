@@ -23,7 +23,7 @@ import {
   useReactTable,
   createColumnHelper} from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { IconX } from "@tabler/icons-react";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import api from "@/utils/axios";
@@ -461,15 +461,15 @@ const PurchaseOrder: React.FC<Props> = ({
         justifyContent={"space-between"}
       >
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose}>
+            <ArrowBackIcon size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={600}>
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
             {mode === "edit" ? "Edit Purchase Order" : "Add Purchase Order"}
           </Typography>
         </Box>
-        <IconButton onClick={onClose}>
-          <IconX />
+        <IconButton size="small" onClick={onClose}>
+          <IconX size={18} />
         </IconButton>
       </Box>
       <Box
@@ -725,7 +725,7 @@ const PurchaseOrder: React.FC<Props> = ({
             type="submit"
             onClick={(e) => handleSubmit(e, false)}
             disabled={isSaving || isDisable}
-            sx={{ borderRadius: 3, minWidth: 100 }}
+            sx={{ minWidth: 100 }}
           >
             {mode === "edit" ? "Update" : "Save"}
           </Button>
@@ -733,14 +733,8 @@ const PurchaseOrder: React.FC<Props> = ({
           <Button
             color="inherit"
             onClick={onClose}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-              minWidth: 100,
-            }}
+            variant="outlined"
+            sx={{ minWidth: 88 }}
           >
             Close
           </Button>
@@ -759,8 +753,7 @@ const PurchaseOrder: React.FC<Props> = ({
               type="submit"
               onClick={(e) => handleSubmit(e, true)}
               disabled={isSaving || isDisable}
-              sx={{ borderRadius: 3 }}
-            >
+                >
               Save as Draft
             </Button>
           </Box>

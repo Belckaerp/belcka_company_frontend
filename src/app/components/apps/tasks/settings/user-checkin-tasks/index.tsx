@@ -1531,13 +1531,13 @@ const TaskUserCheckinSettings: React.FC = () => {
             <Dialog open={Boolean(bulkGeofence)} onClose={() => !bulkSaving && setBulkGeofence(null)}>
                 <DialogTitle>
                     {t('Confirmation')}
-                    <IconButton
+                    <IconButton size="small"
                         aria-label="close"
                         onClick={() => setBulkGeofence(null)}
                         disabled={bulkSaving}
                         sx={{position: 'absolute', right: 8, top: 8, color: (theme) => theme.palette.grey[500]}}
                     >
-                        <IconX/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -1601,12 +1601,12 @@ const TaskUserCheckinSettings: React.FC = () => {
             <Dialog open={Boolean(removeAdminUser)} onClose={() => setRemoveAdminUser(null)}>
                 <DialogTitle>
                     Confirmation
-                    <IconButton
+                    <IconButton size="small"
                         aria-label="close"
                         onClick={() => setRemoveAdminUser(null)}
                         sx={{position: 'absolute', right: 8, top: 8, color: (theme) => theme.palette.grey[500]}}
                     >
-                        <IconX/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -1632,12 +1632,12 @@ const TaskUserCheckinSettings: React.FC = () => {
             <Dialog open={Boolean(userToArchive) && !supervisorReplacementOpen} onClose={() => setUserToArchive(null)}>
                 <DialogTitle>
                     Confirm Deletion
-                    <IconButton
+                    <IconButton size="small"
                         aria-label="close"
                         onClick={() => setUserToArchive(null)}
                         sx={{position: 'absolute', right: 8, top: 8, color: (theme) => theme.palette.grey[500]}}
                     >
-                        <IconX/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -1669,7 +1669,7 @@ const TaskUserCheckinSettings: React.FC = () => {
             >
                 <DialogTitle sx={{m: 0, position: 'relative', overflow: 'visible'}}>
                     Assign New Supervisor
-                    <IconButton
+                    <IconButton size="small"
                         aria-label="close"
                         onClick={() => {
                             setSupervisorReplacementOpen(false);
@@ -1678,7 +1678,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                         }}
                         sx={{position: 'absolute', right: 8, top: 8, color: (theme) => theme.palette.grey[500]}}
                     >
-                        <IconX/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

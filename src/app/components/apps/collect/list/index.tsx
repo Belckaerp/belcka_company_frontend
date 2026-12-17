@@ -1057,7 +1057,7 @@ const CollectList = () => {
                 >
                   <Stack direction="row" spacing={1} alignItems="center">
                     <IconAlertTriangle size={20} color="#F97316" />
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant="h6" fontWeight={500}>
                       Collect amount conflicts
                     </Typography>
                   </Stack>

@@ -9,7 +9,7 @@ import {
   Autocomplete,
   createFilterOptions,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
@@ -173,10 +173,10 @@ const AssignUserTool: React.FC<AssignUserToolProps> = ({
     >
       <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <IconArrowLeft />
+          <IconButton size="small" onClick={onClose}>
+            <IconArrowLeft size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" fontWeight={500}>
             {setId ? "Edit Assign tool" : "Assign tool"}
           </Typography>
         </Box>
@@ -299,7 +299,6 @@ const AssignUserTool: React.FC<AssignUserToolProps> = ({
         <Button
           color="primary"
           variant="contained"
-          sx={{ borderRadius: 3 }}
           className="drawer_buttons"
           onClick={handleSave}
           disabled={isSaving}
@@ -308,14 +307,8 @@ const AssignUserTool: React.FC<AssignUserToolProps> = ({
         </Button>
         <Button
           color="inherit"
+          variant="outlined"
           onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
         >
           Close
         </Button>

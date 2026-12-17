@@ -477,10 +477,10 @@ const OtherProductsDrawer = ({
             justifyContent="space-between"
           >
             <Box display={"flex"} gap={1} alignItems={"center"}>
-              <IconButton onClick={onClose}>
-                <IconArrowLeft />
+              <IconButton size="small" onClick={onClose}>
+                <IconArrowLeft size={18} />
               </IconButton>
-              <Typography variant="h6" fontWeight={700} noWrap>
+              <Typography fontSize="1rem" fontWeight={500} color="text.primary" noWrap>
                 Other Products
               </Typography>
               <TextField
@@ -661,7 +661,7 @@ const OtherProductsDrawer = ({
                                 fontSize: "0.875rem",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
-                                fontWeight: 600,
+                                fontWeight: 500,
                               },
                             }}
                             onClick={(e) => e.stopPropagation()}
@@ -723,8 +723,8 @@ const OtherProductsDrawer = ({
                   </FormGroup>
                 </Box>
               </Popover>
-              <IconButton onClick={onClose}>
-                <IconX />
+              <IconButton size="small" onClick={onClose}>
+                <IconX size={18} />
               </IconButton>
             </Stack>
           </Box>
@@ -742,7 +742,7 @@ const OtherProductsDrawer = ({
                           align="left"
                           sx={{ py: 1.5 }}
                         >
-                          <Typography variant="subtitle2" fontWeight={600} component="div">
+                          <Typography variant="subtitle2" fontWeight={500} component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),

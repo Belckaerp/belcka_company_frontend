@@ -289,8 +289,8 @@ const ProductSetting = () => {
           }}
         >
           <Typography fontSize="1rem" fontWeight={500}>Select User and Permission</Typography>
-          <IconButton aria-label="close" onClick={() => setOpenModal(false)}>
-            <IconX />
+          <IconButton size="small" aria-label="close" onClick={() => setOpenModal(false)}>
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>

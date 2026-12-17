@@ -89,10 +89,10 @@ const PurchaseOrderDetails: React.FC<PurchaseOrderDetailsProps> = ({
       <Box p={3} pt={2} height="100%" display="flex" flexDirection="column">
         <Box display="flex" alignItems="center" justifyContent="space-between">
           <Box display="flex" alignItems="center">
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={onClose}>
+              <IconArrowLeft size={18} />
             </IconButton>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" fontWeight={500}>
               {order?.po_number ?? "Purchase Order"}
             </Typography>
           </Box>
@@ -150,8 +150,8 @@ const PurchaseOrderDetails: React.FC<PurchaseOrderDetailsProps> = ({
                 Cancel order
               </Button>
             )}
-            <IconButton onClick={onClose}>
-              <IconX />
+            <IconButton size="small" onClick={onClose}>
+              <IconX size={18} />
             </IconButton>
           </Box>
         </Box>

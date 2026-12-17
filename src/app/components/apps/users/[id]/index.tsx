@@ -1215,8 +1215,8 @@ const TablePagination = () => {
             p={2}
           >
             <Typography>Change Profile Picture</Typography>
-            <IconButton onClick={() => setOpenImageDialog(false)}>
-              <IconX />
+            <IconButton size="small" onClick={() => setOpenImageDialog(false)}>
+              <IconX size={18} />
             </IconButton>
           </Box>
           <DialogContent>

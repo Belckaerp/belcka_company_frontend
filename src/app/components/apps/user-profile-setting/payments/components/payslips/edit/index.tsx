@@ -3,7 +3,7 @@ import {
     Drawer, Box, IconButton, Typography, Button, InputLabel,
     Avatar, Select, MenuItem, Stack, Chip, CircularProgress,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
@@ -242,8 +242,8 @@ const EditPayslip: React.FC<EditPayslipProps> = ({
                 <Box display="flex" flexDirection="column" height="100%">
                     {/* Header */}
                     <Box display="flex" alignItems="center" p={1}>
-                        <IconButton onClick={onClose}>
-                            <ArrowBackIcon />
+                        <IconButton size="small" onClick={onClose}>
+                            <ArrowBackIcon size={18} />
                         </IconButton>
                         <Typography variant="h6" fontWeight={500}>
                             Edit Payslip
@@ -393,13 +393,12 @@ const EditPayslip: React.FC<EditPayslipProps> = ({
                                 <Button
                                     color="primary" variant="contained" size="large" type="submit"
                                     disabled={isSaving || isScanning}
-                                    sx={{ borderRadius: 3 }}
                                 >
                                     {isSaving ? "Saving..." : isScanning ? "Scanning..." : "Save"}
                                 </Button>
                                 <Button
-                                    color="inherit" onClick={onClose} variant="contained" size="large"
-                                    sx={{ backgroundColor: "transparent", borderRadius: 3, color: "GrayText" }}
+                                    color="inherit"
+                                    variant="outlined" onClick={onClose}
                                 >
                                     Close
                                 </Button>

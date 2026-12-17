@@ -300,16 +300,16 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                 mb={1}
             >
                 <Stack direction="row" alignItems="center" spacing={1}>
-                    <IconButton onClick={onClose}>
-                        <IconArrowLeft/>
+                    <IconButton size="small" onClick={onClose}>
+                        <IconArrowLeft size={18} />
                     </IconButton>
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant="h6" fontWeight={500}>
                         Leaves
                     </Typography>
                 </Stack>
                 <Stack direction="row" alignItems="center" spacing={1}>
-                    <IconButton onClick={onClose}>
-                        <IconX/>
+                    <IconButton size="small" onClick={onClose}>
+                        <IconX size={18} />
                     </IconButton>
                 </Stack>
             </Box>

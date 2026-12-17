@@ -1347,8 +1347,8 @@ export default function MapGantt({
           </Button>
 
           {!hideClose && onClose && (
-            <IconButton onClick={onClose}>
-              <IconX />
+            <IconButton size="small" onClick={onClose}>
+              <IconX size={18} />
             </IconButton>
           )}
         </Box>

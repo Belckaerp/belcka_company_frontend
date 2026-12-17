@@ -517,8 +517,8 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
             <Dialog open={Boolean(bulkGeofence)} onClose={() => !bulkSaving && setBulkGeofence(null)}>
                 <DialogTitle>
                     Confirmation
-                    <IconButton aria-label="close" onClick={() => setBulkGeofence(null)} disabled={bulkSaving} sx={closeIconSx}>
-                        <IconX />
+                    <IconButton size="small" aria-label="close" onClick={() => setBulkGeofence(null)} disabled={bulkSaving} sx={closeIconSx}>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -573,8 +573,8 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
             <Dialog open={Boolean(removeAdminUser)} onClose={() => setRemoveAdminUser(null)}>
                 <DialogTitle>
                     Confirmation
-                    <IconButton aria-label="close" onClick={() => setRemoveAdminUser(null)} sx={closeIconSx}>
-                        <IconX />
+                    <IconButton size="small" aria-label="close" onClick={() => setRemoveAdminUser(null)} sx={closeIconSx}>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -593,8 +593,8 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
             <Dialog open={Boolean(userToArchive) && !supervisorReplacementOpen} onClose={() => setUserToArchive(null)}>
                 <DialogTitle>
                     Confirm Deletion
-                    <IconButton aria-label="close" onClick={() => setUserToArchive(null)} sx={closeIconSx}>
-                        <IconX />
+                    <IconButton size="small" aria-label="close" onClick={() => setUserToArchive(null)} sx={closeIconSx}>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -616,8 +616,8 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
             <Dialog open={supervisorReplacementOpen} onClose={closeSupervisorReplacement} maxWidth="sm" fullWidth>
                 <DialogTitle sx={{m: 0, position: 'relative', overflow: 'visible'}}>
                     Assign New Supervisor
-                    <IconButton aria-label="close" onClick={closeSupervisorReplacement} sx={closeIconSx}>
-                        <IconX />
+                    <IconButton size="small" aria-label="close" onClick={closeSupervisorReplacement} sx={closeIconSx}>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

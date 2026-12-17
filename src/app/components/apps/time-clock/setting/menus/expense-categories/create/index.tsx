@@ -12,7 +12,7 @@ import {
   DialogContent,
   Slider,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import { useDropzone } from "react-dropzone";
@@ -173,10 +173,10 @@ const CreateExpenseCategory: React.FC<CreateExpenseCategoryProps> = ({
                     alignItems="center"
                     flexWrap="wrap"
                   >
-                    <IconButton onClick={onClose}>
-                      <IconArrowLeft />
+                    <IconButton size="small" onClick={onClose}>
+                      <IconArrowLeft size={18} />
                     </IconButton>
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant="h6" fontWeight={500}>
                       Add Expense Category
                     </Typography>
                   </Box>
@@ -267,21 +267,14 @@ const CreateExpenseCategory: React.FC<CreateExpenseCategoryProps> = ({
                   size="large"
                   type="submit"
                   disabled={isSaving}
-                  sx={{ borderRadius: 3 }}
                   className="drawer_buttons"
                 >
                   {isSaving ? "Saving..." : "Save"}
                 </Button>
                 <Button
                   color="inherit"
+                  variant="outlined"
                   onClick={onClose}
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    backgroundColor: "transparent",
-                    borderRadius: 3,
-                    color: "GrayText",
-                  }}
                 >
                   Close
                 </Button>

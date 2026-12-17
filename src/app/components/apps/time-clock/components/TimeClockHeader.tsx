@@ -457,12 +457,12 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                         },
                     }}
                 >
-                    <IconButton
+                    <IconButton size="small"
                         aria-label={t('Close dialog')}
                         onClick={handleDialogClose}
                         sx={{ position: 'absolute', right: 8, top: 8, color: '#999' }}
                     >
-                        <IconX />
+                        <IconX size={18} />
                     </IconButton>
 
                     <DialogContent sx={{ textAlign: 'center', padding: '30px' }}>

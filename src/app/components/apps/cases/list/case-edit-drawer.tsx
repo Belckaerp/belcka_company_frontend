@@ -330,8 +330,8 @@ export default function CaseEditDrawer({
                   alignItems={"center"}
                   flexWrap={"wrap"}
                 >
-                  <IconButton onClick={() => onClose()}>
-                    <IconArrowLeft />
+                  <IconButton size="small" onClick={() => onClose()}>
+                    <IconArrowLeft size={18} />
                   </IconButton>
                   <Typography variant="h6" color="inherit" fontWeight={700}>
                     {isViewOnly ? "Case Detail" : "Edit Case"}
@@ -557,7 +557,6 @@ export default function CaseEditDrawer({
                   variant="contained"
                   size="large"
                   type="submit"
-                  sx={{ borderRadius: 3 }}
                   className="drawer_buttons"
                   disabled={isSaving}
                 >
@@ -565,14 +564,8 @@ export default function CaseEditDrawer({
                 </Button>
                 <Button
                   color="inherit"
+                  variant="outlined"
                   onClick={() => onClose()}
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    backgroundColor: "transparent",
-                    borderRadius: 3,
-                    color: "GrayText",
-                  }}
                 >
                   Close
                 </Button>

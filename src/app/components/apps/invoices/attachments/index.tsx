@@ -110,10 +110,10 @@ const InvoiceAttachments = ({ invoiceId, companyId, onClose }: Props) => {
         mb={3}
       >
         <Box display="flex" alignItems="center">
-          <IconButton onClick={onClose}>
-            <IconArrowLeft />
+          <IconButton size="small" onClick={onClose}>
+            <IconArrowLeft size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={700} ml={1}>
+          <Typography variant="h6" fontWeight={500} ml={1}>
             Attachments
           </Typography>
         </Box>

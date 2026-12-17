@@ -31,7 +31,6 @@ import {
   Checkbox,
   Drawer,
   Badge,
-  Tooltip,
   CircularProgress,
   Avatar,
   Alert,
@@ -75,7 +74,7 @@ import Link from "next/link";
 import { getUserDetailsHref } from "@/utils/userDetailsRoute";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import EditTeam from "../edit";
-import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
+import ActivityCard from "@/app/components/common/ActivityCard";
 
 dayjs.extend(customParseFormat);
 
@@ -1953,10 +1952,10 @@ const TablePagination = () => {
               alignItems={"center"}
               flexWrap={"wrap"}
             >
-              <IconButton onClick={handleCloseTeamHistory}>
-                <IconArrowLeft />
+              <IconButton size="small" onClick={handleCloseTeamHistory}>
+                <IconArrowLeft size={18} />
               </IconButton>
-              <Typography variant="h6" fontWeight={700}>
+              <Typography fontSize="1rem" fontWeight={500} color="text.primary">
                 {data[0]?.team_name
                   ? `${data[0]?.team_name} Activity`
                   : "Team Activity"}
@@ -1974,47 +1973,14 @@ const TablePagination = () => {
                 >
                   {history.map((item: any, index: number) => {
                     return (
-                      <Box
+                      <ActivityCard
                         key={item.id ?? index}
-                        mb={index === history.length - 1 ? 0 : 2}
-                        pl={2}
-                        pr={2}
-                        mt={2}
-                        position="relative"
-                        display="flex"
-                        alignItems="center"
-                        sx={{
-                          width: "100%",
-                          lineHeight: "10px",
-                          height: "70px",
-                          borderRadius: "25px",
-                          boxShadow: "rgb(33 33 33 / 12%) 0px 4px 4px 0px",
-                          border: "1px solid rgb(240 240 240)",
-                        }}
-                      >
-                        <ActivityTagBadge floating color="#FF7F00" label={item.type_name || "Activity"} />
-                        <Box display="initial" width="100%" textAlign="start">
-                          <Typography
-                            fontSize="0.875rem"className="multi-ellipsis"
-                          >
-                            <b>{item.user_name}:</b>{" "}
-                            <Tooltip placement="top" title={item.message} arrow>
-                              <span>{item.message}</span>
-                            </Tooltip>
-                          </Typography>
-                          <p
-                            style={{
-                              fontSize: "12px",
-                              textAlign: "end",
-                              color: "GrayText",
-                              margin: "3px",
-                            }}
-                            color="textSecondary"
-                          >
-                            {item.date}
-                          </p>
-                        </Box>
-                      </Box>
+                        color="#FF7F00"
+                        label={item.type_name || "Activity"}
+                        userName={item.user_name}
+                        message={item.message}
+                        date={item.date}
+                      />
                     );
                   })}
                 </Box>
@@ -2038,8 +2004,8 @@ const TablePagination = () => {
               </Box>
             ) : (
               <>
-                <Typography mt={2} ml={2} variant="h5">
-                  No activities are found for team!!
+                <Typography mt={2} ml={2} className="f-14" color="text.secondary">
+                  No activity found for team.
                 </Typography>
               </>
             )}

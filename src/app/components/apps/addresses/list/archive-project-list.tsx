@@ -12,7 +12,7 @@ import {
   DialogContent,
   DialogActions,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import { IconArrowBackUp, IconTrash } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -123,8 +123,8 @@ const ArchiveProject: React.FC<ArchiveProjectProps> = ({
           <Grid container>
             <Grid size={{ xs: 12, lg: 12 }}>
               <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                <IconButton onClick={onClose}>
-                  <IconArrowLeft />
+                <IconButton size="small" onClick={onClose}>
+                  <IconArrowLeft size={18} />
                 </IconButton>
                 <Typography variant="h6" color="inherit" fontWeight={700}>
                   Archived Project List
@@ -207,14 +207,8 @@ const ArchiveProject: React.FC<ArchiveProjectProps> = ({
       <Box mt={2}>
         <Button
           color="inherit"
+          variant="outlined"
           onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
         >
           Close
         </Button>

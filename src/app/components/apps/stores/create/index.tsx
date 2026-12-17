@@ -17,7 +17,7 @@ import {
   TableCell,
   TableBody,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import "react-phone-input-2/lib/material.css";
@@ -370,8 +370,8 @@ const CreateStore: React.FC<CreateStoreProps> = ({
       }}
     >
       <Box display="flex" justifyContent={"flex-end"} m={1} mb={0}>
-        <IconButton onClick={onClose}>
-          <IconX />
+        <IconButton size="small" onClick={onClose}>
+          <IconX size={18} />
         </IconButton>
       </Box>
       <Box
@@ -395,10 +395,10 @@ const CreateStore: React.FC<CreateStoreProps> = ({
               justifyContent={"space-between"}
             >
               <Box display={"flex"} alignItems={"center"}>
-                <IconButton onClick={onClose}>
-                  <ArrowBackIcon />
+                <IconButton size="small" onClick={onClose}>
+                  <ArrowBackIcon size={18} />
                 </IconButton>
-                <Typography variant="h6" fontWeight={700}>
+                <Typography variant="h6" fontWeight={500}>
                   Add Store
                 </Typography>
               </Box>
@@ -687,14 +687,8 @@ const CreateStore: React.FC<CreateStoreProps> = ({
               </Button>
               <Button
                 color="inherit"
+                variant="outlined"
                 onClick={onClose}
-                variant="contained"
-                size="large"
-                sx={{
-                  backgroundColor: "transparent",
-                  borderRadius: 3,
-                  color: "GrayText",
-                }}
               >
                 Close
               </Button>

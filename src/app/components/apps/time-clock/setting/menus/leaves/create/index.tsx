@@ -11,7 +11,7 @@ import {
     SelectChangeEvent,
     Divider,
 } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { IconArrowLeft as ArrowBackIcon } from '@tabler/icons-react';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import { Stack } from '@mui/system';
 
@@ -82,10 +82,10 @@ const CreateLeave: React.FC<CreateLeaveProps> = ({
                     flexWrap="wrap"
                     mt={2}
                 >
-                    <IconButton onClick={onClose} aria-label="close drawer">
-                        <ArrowBackIcon />
+                    <IconButton size="small" onClick={onClose} aria-label="close drawer">
+                        <ArrowBackIcon size={18} />
                     </IconButton>
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant="h6" fontWeight={500}>
                         Add Leave
                     </Typography>
                 </Box>
@@ -171,21 +171,14 @@ const CreateLeave: React.FC<CreateLeaveProps> = ({
                                 size="large"
                                 type="submit"
                                 disabled={isSaving}
-                                sx={{ borderRadius: 3 }}
                                 className="drawer_buttons"
                             >
                                 {isSaving ? 'Saving...' : 'Save'}
                             </Button>
                             <Button
                                 color="inherit"
-                                onClick={onClose}
                                 variant="outlined"
-                                size="large"
-                                sx={{
-                                    backgroundColor: "transparent",
-                                    borderRadius: 3,
-                                    color: "GrayText",
-                                }}
+                                onClick={onClose}
                             >
                                 Close
                             </Button>

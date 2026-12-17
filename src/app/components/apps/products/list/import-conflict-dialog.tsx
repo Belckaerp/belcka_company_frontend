@@ -90,7 +90,7 @@ const ImportConflictDialog: React.FC<ImportConflictDialogProps> = ({
     <DialogTitle>
       <Stack direction="row" spacing={1} alignItems="center">
         <WarningAmberIcon color="warning" />
-        <Typography variant="h6" fontWeight={700}>
+        <Typography variant="h6" fontWeight={500}>
           Duplicate product found
         </Typography>
       </Stack>

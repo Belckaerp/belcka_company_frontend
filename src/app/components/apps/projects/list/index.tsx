@@ -55,10 +55,10 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import Autocomplete from "@mui/material/Autocomplete";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft } from "@tabler/icons-react";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import api from "@/utils/axios";
-import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
+import ActivityCard from "@/app/components/common/ActivityCard";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import toast from "react-hot-toast";
@@ -807,15 +807,15 @@ const ProjectList = ({ projectId }: { projectId?: number | null }) => {
                 alignItems="center"
                 flexWrap="wrap"
               >
-                <IconButton
+                <IconButton size="small"
                   onClick={() => {
                     setOpenDrawer(false);
                     setHistoryProjectId("all");
                   }}
                 >
-                  <IconArrowLeft />
+                  <IconArrowLeft size={18} />
                 </IconButton>
-                <Typography variant="h6" fontWeight={700}>
+                <Typography fontSize="1rem" fontWeight={500} color="text.primary">
                   Project Activities
                 </Typography>
               </Box>
@@ -855,59 +855,26 @@ const ProjectList = ({ projectId }: { projectId?: number | null }) => {
                   <Box sx={{ maxHeight: "auto", overflow: "visible", pr: 0 }}>
                     {history.map((addr, index) => {
                       return (
-                        <Box
+                        <ActivityCard
                           key={addr.id ?? index}
-                          mb={2}
-                          pl={2}
-                          pr={2}
-                          mt={2}
-                          position="relative"
-                          display="flex"
-                          alignItems="center"
-                          sx={{
-                            width: "100%",
-                            lineHeight: "10px",
-                            height: "100px",
-                            borderRadius: "25px",
-                            boxShadow: "rgb(33 33 33 / 12%) 0px 4px 4px 0px",
-                            border: "1px solid rgb(240 240 240)",
-                          }}
-                        >
-                          <ActivityTagBadge
-                            floating
-                            color={
+                          color={
                               addr.request_type === 102 && addr.status_int == 3
                                 ? "#7d54f0ff"
                                 : addr.request_type === 102 && addr.status_int == 4
                                   ? "#f53c3cff"
                                   : "#FF7F00"
                             }
-                            label={
+                          label={
                               addr.request_type === 102 && addr.status_int == 3
                                 ? "Start shift"
                                 : addr.request_type === 102 && addr.status_int == 4
                                   ? "Stop shift"
                                   : addr.type_name
                             }
-                          />
-                          <Box display="initial" width="100%" textAlign="start">
-                            <Typography
-                              fontSize="0.875rem"className="multi-ellipsis"
-                            >
-                              <b>{addr.user_name}:</b> {addr.message}
-                            </Typography>
-                            <p
-                              style={{
-                                fontSize: "12px",
-                                textAlign: "end",
-                                color: "GrayText",
-                                margin: 0,
-                              }}
-                            >
-                              {formatDate(addr.date_added)}
-                            </p>
-                          </Box>
-                        </Box>
+                          userName={addr.user_name}
+                          message={addr.message}
+                          date={formatDate(addr.date_added)}
+                        />
                       );
                     })}
                   </Box>
@@ -927,8 +894,8 @@ const ProjectList = ({ projectId }: { projectId?: number | null }) => {
                   )}
                 </Box>
               ) : (
-                <Typography mt={2} ml={2} variant="h5">
-                  No activities are found for this project!!
+                <Typography mt={2} ml={2} className="f-14" color="text.secondary">
+                  No activity found for this project.
                 </Typography>
               )}
             </Grid>

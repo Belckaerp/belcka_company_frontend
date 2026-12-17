@@ -410,7 +410,7 @@ const TeamPricing = () => {
               >
                 <Box>
                   <Stack direction="row" spacing={1} alignItems="center" mb={1}>
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant="h6" fontWeight={500}>
                       {item.name}
                     </Typography>
 
@@ -541,8 +541,8 @@ const TeamPricing = () => {
             )} */}
           </Box>
 
-          <IconButton onClick={() => setOpenDrawer(false)}>
-            <IconX />
+          <IconButton size="small" onClick={() => setOpenDrawer(false)}>
+            <IconX size={18} />
           </IconButton>
         </Box>
 

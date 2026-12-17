@@ -433,7 +433,7 @@ const ProductInformation: React.FC<ProductInformationProps> = ({
           },
         }}
       >
-        <IconButton
+        <IconButton size="small"
           onClick={() => setOpenPreview(false)}
           color="primary"
           sx={{
@@ -448,7 +448,7 @@ const ProductInformation: React.FC<ProductInformationProps> = ({
             },
           }}
         >
-          <IconX />
+          <IconX size={18} />
         </IconButton>
 
         <Box

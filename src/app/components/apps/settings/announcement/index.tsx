@@ -1126,8 +1126,8 @@ export default function AnnouncementsList({
         <Grid container>
           <Grid size={{ xs: 12, lg: 12 }}>
             <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-              <IconButton onClick={handleCloseEmojiDrawer}>
-                <IconArrowLeft />
+              <IconButton size="small" onClick={handleCloseEmojiDrawer}>
+                <IconArrowLeft size={18} />
               </IconButton>
               <Typography variant="h6" color="inherit" fontWeight={700}>
                 {t("Feed Emoji Details")}
@@ -1194,8 +1194,8 @@ export default function AnnouncementsList({
         <Grid container>
           <Grid size={{ xs: 12, lg: 12 }}>
             <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-              <IconButton onClick={handleCloseReadDrawer}>
-                <IconArrowLeft />
+              <IconButton size="small" onClick={handleCloseReadDrawer}>
+                <IconArrowLeft size={18} />
               </IconButton>
               <Typography variant="h6" color="inherit" fontWeight={700}>
                 {t("Read by")}
@@ -1264,8 +1264,8 @@ export default function AnnouncementsList({
         <Grid container>
           <Grid size={{ xs: 12, lg: 12 }}>
             <Box display="flex" alignItems="center" flexWrap="wrap" mb={1}>
-              <IconButton onClick={() => setAnnouncementDrawerOpen(false)}>
-                <IconArrowLeft />
+              <IconButton size="small" onClick={() => setAnnouncementDrawerOpen(false)}>
+                <IconArrowLeft size={18} />
               </IconButton>
               <Typography variant="h6" color="inherit" fontWeight={700} sx={{ flex: 1 }}>
                 {t("Announcement Details")}

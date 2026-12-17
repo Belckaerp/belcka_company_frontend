@@ -12,7 +12,7 @@ import {
   DialogContent,
   Slider,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import { useDropzone } from "react-dropzone";
@@ -114,10 +114,10 @@ const EditSubTaskCategory: React.FC<EditCategoryProps> = ({
       >
         <Box display="flex" flexDirection="column" height="100%">
           <Box display="flex" alignItems="center" p={1}>
-            <IconButton onClick={onClose}>
-              <ArrowBackIcon />
+            <IconButton size="small" onClick={onClose}>
+              <ArrowBackIcon size={18} />
             </IconButton>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" fontWeight={500}>
               Edit Category
             </Typography>
           </Box>
@@ -176,21 +176,14 @@ const EditSubTaskCategory: React.FC<EditCategoryProps> = ({
                   size="large"
                   type="submit"
                   disabled={isSaving}
-                  sx={{ borderRadius: 3 }}
                   className="drawer_buttons"
                 >
                   {isSaving ? "Saving..." : "Save"}
                 </Button>
                 <Button
                   color="inherit"
+                  variant="outlined"
                   onClick={onClose}
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    backgroundColor: "transparent",
-                    borderRadius: 3,
-                    color: "GrayText",
-                  }}
                 >
                   Close
                 </Button>

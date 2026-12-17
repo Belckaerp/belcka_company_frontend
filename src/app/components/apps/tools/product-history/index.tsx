@@ -6,12 +6,11 @@ import {
   IconButton,
   Typography,
   CircularProgress,
-  Tooltip,
   Button,
 } from "@mui/material";
 import { IconX, IconArrowLeft } from "@tabler/icons-react";
 import api from "@/utils/axios";
-import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
+import ActivityCard from "@/app/components/common/ActivityCard";
 
 interface ProductHistoryProps {
   open: boolean;
@@ -86,6 +85,7 @@ const ProductHistory: React.FC<ProductHistoryProps> = ({
     >
       <Box p={2}>
         <IconButton
+          size="small"
           onClick={onClose}
           sx={{
             position: "absolute",
@@ -93,15 +93,15 @@ const ProductHistory: React.FC<ProductHistoryProps> = ({
             top: 10,
           }}
         >
-          <IconX />
+          <IconX size={18} />
         </IconButton>
 
         <Box display="flex" alignItems="center">
-          <IconButton onClick={onClose}>
-            <IconArrowLeft />
+          <IconButton size="small" onClick={onClose}>
+            <IconArrowLeft size={18} />
           </IconButton>
 
-          <Typography variant="h6" fontWeight={700}>
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
             Tools Activities
           </Typography>
         </Box>
@@ -132,30 +132,14 @@ const ProductHistory: React.FC<ProductHistoryProps> = ({
               }
 
               return (
-                <Box
+                <ActivityCard
                   key={addr.id ?? index}
-                  mt={2}
-                  p={2}
-                  sx={{
-                    borderRadius: "25px",
-                    boxShadow: "0px 4px 4px #0002",
-                    bgcolor: "#fff",
-                    position: "relative",
-                  }}
-                >
-                  <ActivityTagBadge floating color={color} label={addr.type_name || "Activity"} />
-
-                  <Typography fontSize="0.875rem" mt={1}>
-                    <b>{addr.user_name || "System"}:</b>{" "}
-                    <Tooltip title={addr.message}>
-                      <span>{addr.message}</span>
-                    </Tooltip>
-                  </Typography>
-
-                  <Typography textAlign="end" fontSize={12} color="gray">
-                    {addr.date || "-"}
-                  </Typography>
-                </Box>
+                  color={color}
+                  label={addr.type_name || "Activity"}
+                  userName={addr.user_name || "System"}
+                  message={addr.message}
+                  date={addr.date || "-"}
+                />
               );
             })}
 
@@ -175,8 +159,8 @@ const ProductHistory: React.FC<ProductHistoryProps> = ({
         )}
 
         {!loading && history.length === 0 && (
-          <Typography mt={3} textAlign={"center"}>
-            No activities are found for this product!
+          <Typography mt={3} textAlign="center" className="f-14" color="text.secondary">
+            No activity found for this product.
           </Typography>
         )}
       </Box>

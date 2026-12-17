@@ -8,13 +8,12 @@ import {
   IconButton,
   Drawer,
   CircularProgress,
-  Tooltip,
 } from "@mui/material";
 import { IconX, IconArrowLeft } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import api from "@/utils/axios";
-import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
+import ActivityCard from "@/app/components/common/ActivityCard";
 
 interface PurchaseOrderProps {
   open: boolean;
@@ -113,10 +112,10 @@ const PurchaseOrderHistory: React.FC<PurchaseOrderProps> = ({
               alignItems={"center"}
               flexWrap={"wrap"}
             >
-              <IconButton onClick={() => onClose()}>
-                <IconArrowLeft />
+              <IconButton size="small" onClick={() => onClose()}>
+                <IconArrowLeft size={18} />
               </IconButton>
-              <Typography variant="h6" fontWeight={700}>
+              <Typography fontSize="1rem" fontWeight={500} color="text.primary">
                 Purchase order Activities
               </Typography>
             </Box>
@@ -141,51 +140,14 @@ const PurchaseOrderHistory: React.FC<PurchaseOrderProps> = ({
                     )
                     .map((addr, index) => {
                       return (
-                        <Box
+                        <ActivityCard
                           key={addr.id ?? index}
-                          mb={index === history.length - 1 ? 0 : 2}
-                          pl={2}
-                          pr={2}
-                          mt={2}
-                          position="relative"
-                          display="flex"
-                          alignItems="center"
-                          sx={{
-                            width: "100%",
-                            lineHeight: "10px",
-                            height: "100px",
-                            borderRadius: "25px",
-                            boxShadow: "rgb(33 33 33 / 12%) 0px 4px 4px 0px",
-                            border: "1px solid rgb(240 240 240)",
-                          }}
-                        >
-                          <ActivityTagBadge floating color="#FF7F00" label={addr.type_name} />
-                          <Box display="initial" width="100%" textAlign="start">
-                            <Typography
-                              fontSize="0.875rem"className="multi-ellipsis"
-                            >
-                              <b>{addr.user_name}:</b>{" "}
-                              <Tooltip
-                                placement="top"
-                                title={addr.message}
-                                arrow
-                              >
-                                {addr.message}
-                              </Tooltip>
-                            </Typography>
-                            <p
-                              style={{
-                                fontSize: "12px",
-                                textAlign: "end",
-                                color: "GrayText",
-                                margin: "3px",
-                              }}
-                              color="textSecondary"
-                            >
-                              {addr.date}
-                            </p>
-                          </Box>
-                        </Box>
+                          color="#FF7F00"
+                          label={addr.type_name}
+                          userName={addr.user_name}
+                          message={addr.message}
+                          date={addr.date}
+                        />
                       );
                     })}
                 </Box>
@@ -205,8 +167,8 @@ const PurchaseOrderHistory: React.FC<PurchaseOrderProps> = ({
               </Box>
             ) : (
               <>
-                <Typography mt={2} ml={2} variant="h5">
-                  No activities are found for purchase order!!
+                <Typography mt={2} ml={2} className="f-14" color="text.secondary">
+                  No activity found for this purchase order.
                 </Typography>
               </>
             )}

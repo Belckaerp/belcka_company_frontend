@@ -13,7 +13,7 @@ import {
     DialogContent,
     DialogActions,
 } from '@mui/material';
-import IconArrowLeft from '@mui/icons-material/ArrowBack';
+import { IconArrowLeft } from '@tabler/icons-react';
 import api from '@/utils/axios';
 import {useSession} from 'next-auth/react';
 import {User} from 'next-auth';
@@ -134,10 +134,10 @@ const ArchiveHoliday: React.FC<ArchiveHolidayProps> = ({open, onClose, onWorkUpd
                     <Grid size={{xs: 12, lg: 12}}>
                         {/* Header */}
                         <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                            <IconButton onClick={onClose}>
-                                <IconArrowLeft/>
+                            <IconButton size="small" onClick={onClose}>
+                                <IconArrowLeft size={18} />
                             </IconButton>
-                            <Typography variant="h6" fontWeight={700}>
+                            <Typography variant="h6" fontWeight={500}>
                                 Archived Holidays
                             </Typography>
                         </Box>

@@ -9,7 +9,7 @@ import {
     Avatar,
     Chip,
 } from '@mui/material';
-import IconArrowLeft from '@mui/icons-material/ArrowBack';
+import { IconArrowLeft } from '@tabler/icons-react';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import api from '@/utils/axios';
 
@@ -111,8 +111,8 @@ const GroupDrawer: React.FC<GroupDrawerProps> = ({
         >
             <form onSubmit={handleSubmit}>
                 <Box display={'flex'} alignItems={'center'} flexWrap={'wrap'}>
-                    <IconButton onClick={onClose}>
-                        <IconArrowLeft/>
+                    <IconButton size="small" onClick={onClose}>
+                        <IconArrowLeft size={18} />
                     </IconButton>
                     <Typography variant="h6" color="inherit" fontWeight={700}>
                         {group ? 'Edit group' : 'Add group'}

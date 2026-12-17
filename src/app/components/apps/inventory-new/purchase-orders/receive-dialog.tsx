@@ -137,12 +137,12 @@ const ReceiveDialog: React.FC<ReceiveDialogProps> = ({
         <Typography variant="body2" color="textSecondary">
           {order?.supplier_name} → {order?.store_name}
         </Typography>
-        <IconButton
+        <IconButton size="small"
           aria-label="close"
           onClick={onClose}
           sx={{ position: "absolute", right: 12, top: 12 }}
         >
-          <IconX />
+          <IconX size={18} />
         </IconButton>
       </DialogTitle>
       <DialogContent>

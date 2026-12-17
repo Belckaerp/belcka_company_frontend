@@ -676,8 +676,8 @@ const AddZone = ({
           borderBottom: "1px solid #e0e0e0",
         }}
       >
-        <IconButton onClick={onCancel}>
-          <IconArrowLeft />
+        <IconButton size="small" onClick={onCancel}>
+          <IconArrowLeft size={18} />
         </IconButton>
         <Typography variant="h6" fontWeight={600}>
           Add Zone

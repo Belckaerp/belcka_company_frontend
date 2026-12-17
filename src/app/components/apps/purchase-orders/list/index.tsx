@@ -77,6 +77,7 @@ import ListConfirmDialog from "@/app/components/common/ListConfirmDialog";
 import PurchaseOrderFiltersDialog from "./filters-dialog";
 import DeliveryDateDialog from "./delivery-date-dialog";
 import InvoicePreviewDialog from "./invoice-preview-dialog";
+import ReceivePurchaseOrder from "@/app/components/apps/receive-orders/index";
 
 dayjs.extend(customParseFormat);
 
@@ -140,6 +141,8 @@ const readPurchaseOrdersTableStateCookie = (
 };
 
 const PurchaseOrderList = () => {
+  // Order shown in the receive drawer (View button).
+  const [receiveOrderId, setReceiveOrderId] = useState<number | null>(null);
   const [data, setData] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [fetchStore, setFetchStore] = useState<boolean>(true);
@@ -891,7 +894,7 @@ const PurchaseOrderList = () => {
                 }}
               >
                 {item.date_label && (
-                  <Typography className="f-14" mr={1}>
+                  <Typography className="f-14" mr={1} component="span">
                     <Tooltip
                       title={item.dates}
                       onClick={(e) => e.stopPropagation()}
@@ -1232,8 +1235,10 @@ Team Belcka
 
             {item.status !== 5 && item.status !== 4 && (
               <Button
-                href={`/apps/receive-orders/${item.id}`}
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setReceiveOrderId(item.id);
+                }}
               >
                 View
               </Button>
@@ -1640,6 +1645,16 @@ Team Belcka
           onClose={() => setOpenConditionDrawer(false)}
           companyId={user.company_id ?? null}
         />
+
+        {/* Receive screen opens on top of this list (no page change). */}
+        {receiveOrderId !== null && (
+          <ReceivePurchaseOrder
+            key={receiveOrderId}
+            orderId={receiveOrderId}
+            onClose={() => setReceiveOrderId(null)}
+            onUpdated={() => fetchOrders()}
+          />
+        )}
 
         <CancelOrder
           open={openCancelOrder}

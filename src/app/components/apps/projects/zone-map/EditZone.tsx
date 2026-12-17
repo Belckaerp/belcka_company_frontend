@@ -756,8 +756,8 @@ const EditZone = ({
           flexShrink: 0,
         }}
       >
-        <IconButton onClick={onCancel}>
-          <IconArrowLeft />
+        <IconButton size="small" onClick={onCancel}>
+          <IconArrowLeft size={18} />
         </IconButton>
         <Typography variant="h6" fontWeight={600}>
           Edit Zone

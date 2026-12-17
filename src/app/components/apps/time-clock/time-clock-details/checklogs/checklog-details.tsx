@@ -565,10 +565,10 @@ export default function ChecklogDetailPage({checklogId, open, onClose, onUpdated
             <Box className="checklog_detail_wrapper">
                 <Box display="flex" alignItems="center" justifyContent="space-between" flexWrap="wrap" mb={2} gap={1}>
                     <Box display="flex" alignItems="center" flexWrap="wrap">
-                        <IconButton onClick={onClose}>
-                            <IconArrowLeft/>
+                        <IconButton size="small" onClick={onClose}>
+                            <IconArrowLeft size={18} />
                         </IconButton>
-                        <Typography variant="h6" fontWeight={700}>
+                        <Typography variant="h6" fontWeight={500}>
                             Checklog Details
                         </Typography>
                     </Box>
@@ -969,7 +969,7 @@ export default function ChecklogDetailPage({checklogId, open, onClose, onUpdated
                                 <Typography variant="body2" color="text.secondary">
                                     Total Checklog Amount
                                 </Typography>
-                                <Typography variant="h6" fontWeight={700} color="primary">
+                                <Typography variant="h6" fontWeight={500} color="primary">
                                     {editTotalAmount}
                                 </Typography>
                             </Box>
