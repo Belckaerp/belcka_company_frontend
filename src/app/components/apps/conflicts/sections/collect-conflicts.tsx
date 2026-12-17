@@ -81,7 +81,7 @@ const DetailRow = ({
     <Typography sx={{ fontSize: "0.78rem", color: "#6B7280" }}>
       {label}
     </Typography>
-    <Typography sx={{ fontSize: "0.78rem", fontWeight: 600, color: "#111827" }}>
+    <Typography sx={{ fontSize: "0.78rem", fontWeight: 500, color: "#111827" }}>
       {value || "-"}
     </Typography>
   </Stack>
@@ -128,7 +128,7 @@ export const CollectConflictRow = React.memo(
       </Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography
-          sx={{ fontSize: "0.85rem", fontWeight: 700, color: "#111827" }}
+          sx={{ fontSize: "0.85rem", fontWeight: 500, color: "#111827" }}
           noWrap
         >
           {item.invoice_number || `Collect #${item.id}`}
@@ -140,7 +140,7 @@ export const CollectConflictRow = React.memo(
         </Typography>
       </Box>
       <Typography
-        sx={{ fontSize: "0.8rem", fontWeight: 700, color: "#111827", mr: 0.5 }}
+        sx={{ fontSize: "0.8rem", fontWeight: 500, color: "#111827", mr: 0.5 }}
       >
         {item.formatted_inc_tax ?? "0"}
       </Typography>
@@ -181,7 +181,7 @@ const StickyActionBar = ({
           minWidth: 0,
           whiteSpace: "nowrap",
           textTransform: "none",
-          fontWeight: 600,
+          fontWeight: 500,
           borderRadius: "8px",
         }}
       >
@@ -200,7 +200,7 @@ const StickyActionBar = ({
           minWidth: 0,
           whiteSpace: "nowrap",
           textTransform: "none",
-          fontWeight: 600,
+          fontWeight: 500,
           borderRadius: "8px",
         }}
       >
@@ -249,7 +249,7 @@ const CollectDetailPanel = ({
       >
         <Box>
           <Typography
-            sx={{ fontSize: "0.92rem", fontWeight: 700, color: "#111827" }}
+            sx={{ fontSize: "0.92rem", fontWeight: 500, color: "#111827" }}
           >
             {conflict.invoice_number || `Collect #${conflict.id}`}
           </Typography>
@@ -282,7 +282,7 @@ const CollectDetailPanel = ({
         <Typography
           sx={{
             fontSize: "0.7rem",
-            fontWeight: 700,
+            fontWeight: 500,
             color: "#6B7280",
             textTransform: "uppercase",
             letterSpacing: "0.06em",

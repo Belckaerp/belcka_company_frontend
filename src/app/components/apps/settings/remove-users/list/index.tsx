@@ -357,7 +357,6 @@ const RemoveUsersList = () => {
         <Typography
           className="f-14"
           color="textPrimary"
-          sx={{ width: 100, ml: 2 }}
         >
           {info.getValue() ?? "-"}
         </Typography>
@@ -381,9 +380,8 @@ const RemoveUsersList = () => {
               WebkitLineClamp: 1,
               overflow: "hidden",
               textOverflow: "ellipsis",
-              wordBreak: "break-word",
-              width: 100,
-              ml: 2,
+              wordBreak: "break-all",
+              maxWidth: 280,
             }}
           >
             {info.getValue() ?? "-"}
@@ -410,8 +408,6 @@ const RemoveUsersList = () => {
               overflow: "hidden",
               textOverflow: "ellipsis",
               wordBreak: "break-word",
-              width: 100,
-              ml: 2,
             }}
           >
             {info.getValue() ?? "-"}
@@ -553,6 +549,7 @@ const RemoveUsersList = () => {
         }}
       >
         <Stack
+          mt={2}
           mr={2}
           ml={2}
           mb={2}

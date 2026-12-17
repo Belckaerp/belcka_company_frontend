@@ -337,7 +337,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({conflict, onClose}) =>
                     p: 2,
                     border: '1px solid #e0e0e0'
                 }}>
-                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 700}}>
+                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 500}}>
                         {conflict.formatted_date} • Split Preview
                     </Typography>
                     {splitPreview && splitPreview.length > 0 ? (
@@ -349,7 +349,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({conflict, onClose}) =>
                                 mb: 1,
                                 color: '#666',
                                 fontSize: '0.78rem',
-                                fontWeight: 600
+                                fontWeight: 500
                             }}>
                                 <Box>Shift</Box><Box>Start</Box><Box>End</Box><Box>Total</Box>
                             </Box>
@@ -403,7 +403,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({conflict, onClose}) =>
                     p: 2,
                     border: '1px solid #e0e0e0'
                 }}>
-                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 700}}>
+                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 500}}>
                         {conflict.formatted_date} • Delete Preview
                     </Typography>
                     <Box sx={{
@@ -413,7 +413,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({conflict, onClose}) =>
                         mb: 1,
                         color: '#666',
                         fontSize: '0.78rem',
-                        fontWeight: 600
+                        fontWeight: 500
                     }}>
                         <Box>Type</Box><Box>Start</Box><Box>End</Box><Box>Total</Box>
                     </Box>

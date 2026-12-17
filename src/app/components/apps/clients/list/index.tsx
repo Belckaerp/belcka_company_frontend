@@ -33,6 +33,7 @@ import {
 import { createColumnHelper } from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
 import {
+  IconCopy,
   IconDotsVertical,
   IconEdit,
   IconEye,
@@ -345,16 +346,15 @@ const ClientList = () => {
         if (!link) return "-";
 
         return (
-          <Stack
-            direction="row"
-            spacing={1}
-            alignItems="center"
-            sx={{ px: 1.5 }}
+          <Button
+            size="small"
+            variant="outlined"
+            color="primary"
+            startIcon={<IconCopy size={16} />}
+            onClick={() => handleCopy(link)}
           >
-            <Button color="primary" onClick={() => handleCopy(link)}>
-              Invite
-            </Button>
-          </Stack>
+            Copy link
+          </Button>
         );
       },
     }),
@@ -363,7 +363,7 @@ const ClientList = () => {
       header: () => "Status",
       cell: (info) => {
         return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {info.getValue() ?? "-"}
           </Typography>
         );
@@ -374,7 +374,7 @@ const ClientList = () => {
       id: "projects",
       header: () => (
         <Stack direction="row" alignItems="center">
-          <Typography variant="subtitle2" fontWeight="inherit" sx={{ px: 1.5 }}>
+          <Typography variant="subtitle2" fontWeight="inherit">
             Project
           </Typography>
         </Stack>
@@ -384,7 +384,7 @@ const ClientList = () => {
 
         const value = item.projects;
         return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {value.length <= 0 ? "-" : value}
           </Typography>
         );
@@ -396,7 +396,7 @@ const ClientList = () => {
       header: () => "Invite Date",
       cell: (info) => {
         return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {formatDate(info.getValue())}
           </Typography>
         );
@@ -439,82 +439,39 @@ const ClientList = () => {
         const isLoggedIn = !!logged_in_at;
 
         return (
-          <Box
-            display="flex"
-            flexDirection="column"
-            gap={1}
-            position="relative"
-            alignItems="baseline"
-            justifyContent="space-between"
-            width={"80%"}
-          >
-            <Stack
-              direction="row"
-              alignItems="center"
-              flexWrap="wrap"
-              position="absolute"
-              top={!isLoggedIn && isExpired ? "-15px" : ""}
-              left="44px"
-              px={0.5}
-              py={0.5}
-              borderRadius="10px"
-              zIndex={1}
-              gap="2px"
-            >
-              {(logged_in_at || expired_on === "expired") && (
-                <Chip
-                  label={
-                    logged_in_at ? `Logged in at ${formattedLogin}` : "Expired"
-                  }
-                  color={logged_in_at ? "success" : "error"}
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <Tooltip title="Edit">
+              <IconButton onClick={() => handleEdit(item.id)} color="primary">
+                <IconEdit size={18} />
+              </IconButton>
+            </Tooltip>
+
+            {isLoggedIn ? (
+              <Chip
+                label={`Logged in ${formattedLogin}`}
+                color="success"
+                size="small"
+                variant="outlined"
+              />
+            ) : isExpired ? (
+              <>
+                <Chip label="Expired" color="error" size="small" variant="outlined" />
+                <Button
                   size="small"
-                  sx={{ fontSize: 10, mb: 1, mt: 0.5, height: 22 }}
                   variant="outlined"
-                />
-              )}
-            </Stack>
-
-            <Box display="flex" gap={1} justifyContent={"space-between"}>
-              <Box>
-                <Tooltip title="Edit">
-                  <IconButton
-                    onClick={() => handleEdit(item.id)}
-                    color="primary"
-                  >
-                    <IconEdit size={18} />
-                  </IconButton>
-                </Tooltip>
-              </Box>
-
-              <Box>
-                {!isLoggedIn && isExpired && (
-                  <Tooltip title="Expired">
-                    <Button
-                      sx={{ mt: 2 }}
-                      color="primary"
-                      onClick={() => {
-                        setSelectedClientId(item.id);
-                        setOpenActiveDialog(true);
-                      }}
-                    >
-                      Re-Invite
-                    </Button>
-                  </Tooltip>
-                )}
-
-                {!isLoggedIn && !isExpired && (
-                  <Tooltip title="Invited">
-                    <Button
-                      color="success"
-                      sx={{ "&:hover": { cursor: "default" } }}
-                    >
-                      Invited
-                    </Button>
-                  </Tooltip>
-                )}
-              </Box>
-            </Box>
-          </Box>
+                  color="primary"
+                  onClick={() => {
+                    setSelectedClientId(item.id);
+                    setOpenActiveDialog(true);
+                  }}
+                >
+                  Re-Invite
+                </Button>
+              </>
+            ) : (
+              <Chip label="Invited" color="success" size="small" variant="outlined" />
+            )}
+          </Stack>
         );
       },
     }),
@@ -556,6 +513,7 @@ const ClientList = () => {
     >
       {/* Render the search and table */}
       <Stack
+        mt={2}
         mr={2}
         ml={2}
         mb={2}

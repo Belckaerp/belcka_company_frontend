@@ -75,7 +75,7 @@ const UserAvatar = React.memo(
         width: size,
         height: size,
         fontSize: `${size * 0.022}rem`,
-        fontWeight: 700,
+        fontWeight: 500,
         bgcolor: bg,
         color,
         border: `2px solid ${bg}`,
@@ -108,7 +108,7 @@ const LabelPill = React.memo(
         py: 0.25,
         borderRadius: "20px",
         fontSize: "0.68rem",
-        fontWeight: 700,
+        fontWeight: 500,
         color,
         bgcolor: bg,
         border: `1px solid ${border}`,
@@ -159,7 +159,7 @@ const DrawerHeader = React.memo(
         </Box>
         <Box>
           <Typography
-            sx={{ fontSize: "0.92rem", fontWeight: 700, color: "#111827" }}
+            sx={{ fontSize: "0.92rem", fontWeight: 500, color: "#111827" }}
           >
             {title}
           </Typography>
@@ -236,7 +236,7 @@ export const AccountIdConflictRow = React.memo(
             sx={{ mb: 0.5 }}
           >
             <Typography
-              sx={{ fontSize: "0.85rem", fontWeight: 700, color: "#111827" }}
+              sx={{ fontSize: "0.85rem", fontWeight: 500, color: "#111827" }}
             >
               Duplicate Account ID: {item.account_id}
             </Typography>
@@ -322,7 +322,7 @@ const ConflictingUserCard = React.memo(({ user, isSaving, setIsSaving, onResolve
               <Typography
                 sx={{
                   fontSize: "1rem",
-                  fontWeight: 700,
+                  fontWeight: 500,
                   color: "#111827",
                   "&:hover": { color: "#173f98" },
                 }}
@@ -467,7 +467,7 @@ const AccountIdDetailPanel = React.memo(
           <Typography
             sx={{
               fontSize: "0.7rem",
-              fontWeight: 700,
+              fontWeight: 500,
               color: "#6B7280",
               textTransform: "uppercase",
               letterSpacing: "0.06em",

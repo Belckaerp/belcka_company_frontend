@@ -469,7 +469,7 @@ const RequestActionList = () => {
                         }}
                     >
                         <IconShieldCheck size={14} />
-                        <Typography variant="caption" fontWeight={600} color="inherit">
+                        <Typography variant="caption" fontWeight={500} color="inherit">
                             Only admins
                         </Typography>
                     </Stack>
@@ -491,7 +491,7 @@ const RequestActionList = () => {
                 placement="top-start"
                 title={
                     <Box sx={{ py: 0.5 }}>
-                        <Typography variant="caption" fontWeight={700} display="block" sx={{ mb: 0.5 }}>
+                        <Typography variant="caption" fontWeight={500} display="block" sx={{ mb: 0.5 }}>
                             {tone === 'approve' ? 'Approvers' : 'Viewers'} ({people.length})
                         </Typography>
                         {people.map((person) => (
@@ -512,7 +512,7 @@ const RequestActionList = () => {
                                 width: 30,
                                 height: 30,
                                 fontSize: 12,
-                                fontWeight: 600,
+                                fontWeight: 500,
                                 ml: index === 0 ? 0 : -0.75,
                                 border: '2px solid',
                                 borderColor: 'background.paper',
@@ -529,7 +529,7 @@ const RequestActionList = () => {
                                 width: 30,
                                 height: 30,
                                 fontSize: 11,
-                                fontWeight: 700,
+                                fontWeight: 500,
                                 ml: -0.75,
                                 border: '2px solid',
                                 borderColor: 'background.paper',
@@ -625,7 +625,7 @@ const RequestActionList = () => {
                         <TypeIcon size={18} />
                     </Box>
                     <Box sx={{ minWidth: 0 }}>
-                        <Typography variant="body2" fontWeight={600} color="text.primary" noWrap>
+                        <Typography variant="body2" fontWeight={500} color="text.primary" noWrap>
                             {row.request_name}
                         </Typography>
                         {requestType?.description && (
@@ -696,7 +696,7 @@ const RequestActionList = () => {
         <Tooltip arrow title={help}>
             <Stack direction="row" spacing={0.75} alignItems="center" sx={{ width: 'fit-content', cursor: 'help' }}>
                 {icon}
-                <Typography variant="subtitle2" fontWeight={600}>{label}</Typography>
+                <Typography variant="subtitle2" fontWeight={500}>{label}</Typography>
                 <IconInfoCircle size={14} style={{ opacity: 0.5 }} />
             </Stack>
         </Tooltip>
@@ -738,7 +738,7 @@ const RequestActionList = () => {
 
     return (
         <PermissionGuard permission="Settings">
-            <Box px={1} sx={{ height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Box px={2} pb={2} sx={{ height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {/* View switch + search */}
                 <Stack
                     direction={{ xs: 'column', md: 'row' }}
@@ -755,7 +755,7 @@ const RequestActionList = () => {
                         aria-label="View"
                         sx={{
                             '& .MuiToggleButton-root': { textTransform: 'none', gap: 0.75, px: 2, color: 'text.secondary' },
-                            '& .Mui-selected': { bgcolor: 'primary.light', color: 'primary.main', fontWeight: 600 },
+                            '& .Mui-selected': { bgcolor: 'primary.light', color: 'primary.main', fontWeight: 500 },
                             '& .Mui-selected:hover': { bgcolor: 'primary.light' },
                         }}
                     >
@@ -829,7 +829,7 @@ const RequestActionList = () => {
                                     borderColor: 'divider',
                                 }}
                             >
-                                <Typography variant="subtitle2" fontWeight={600}>Request type</Typography>
+                                <Typography variant="subtitle2" fontWeight={500}>Request type</Typography>
                                 {renderColumnHeader(
                                     <Box sx={{ color: 'text.secondary', display: 'flex' }}><IconCircleCheck size={16} /></Box>,
                                     'Approvers',
@@ -902,7 +902,7 @@ const RequestActionList = () => {
                                                 >
                                                     <Typography
                                                         variant="caption"
-                                                        fontWeight={700}
+                                                        fontWeight={500}
                                                         color="text.secondary"
                                                         sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
                                                     >
@@ -935,7 +935,7 @@ const RequestActionList = () => {
                                         zIndex: 2,
                                     }}
                                 >
-                                    <Typography variant="subtitle2" fontWeight={600}>User</Typography>
+                                    <Typography variant="subtitle2" fontWeight={500}>User</Typography>
                                     {mergedRows.map((row) => {
                                         const type = REQUEST_TYPES.find((t) => t.slug === row.slug);
                                         const Icon = type?.icon ?? IconInfoCircle;
@@ -943,7 +943,7 @@ const RequestActionList = () => {
                                             <Tooltip key={row.slug} arrow title={type?.description ?? row.request_name}>
                                                 <Stack alignItems="center" spacing={0.25} sx={{ px: 0.5, textAlign: 'center' }}>
                                                     <Icon size={16} />
-                                                    <Typography variant="caption" fontWeight={600} sx={{ lineHeight: 1.2 }}>
+                                                    <Typography variant="caption" fontWeight={500} sx={{ lineHeight: 1.2 }}>
                                                         {row.request_name}
                                                     </Typography>
                                                 </Stack>
@@ -969,7 +969,7 @@ const RequestActionList = () => {
                                             <IconShieldCheck size={18} />
                                         </Avatar>
                                         <Box>
-                                            <Typography variant="body2" fontWeight={600}>All admins</Typography>
+                                            <Typography variant="body2" fontWeight={500}>All admins</Typography>
                                             <Typography variant="caption" color="text.secondary">Always every request type</Typography>
                                         </Box>
                                     </Stack>
@@ -1036,7 +1036,7 @@ const RequestActionList = () => {
                     maxWidth="sm"
                     fullWidth
                 >
-                    <DialogTitle sx={{ fontWeight: 600, fontSize: '1.2rem', pb: 1 }}>
+                    <DialogTitle sx={{ fontWeight: 500, fontSize: '1.2rem', pb: 1 }}>
                         {editingRow?.request_name}
                         {REQUEST_TYPES.find((type) => type.slug === editingRow?.slug)?.description && (
                             <Typography variant="body2" color="text.secondary" component="span" sx={{ display: 'block', mt: 0.5, fontWeight: 400 }}>
@@ -1099,14 +1099,14 @@ const RequestActionList = () => {
                                         pr: 1.5,
                                     }}
                                 >
-                                    <Typography variant="caption" sx={{ flex: 1, fontWeight: 600, color: '#666' }}>
+                                    <Typography variant="caption" sx={{ flex: 1, fontWeight: 500, color: '#666' }}>
                                         Users ({filteredUsers.length}) · {editFormData.selected_users.length} approvers ·{' '}
                                         {editFormData.view_users.length - editFormData.selected_users.length} viewers
                                     </Typography>
-                                    <Typography variant="caption" sx={{ width: 64, textAlign: 'center', fontWeight: 600, color: '#666' }}>
+                                    <Typography variant="caption" sx={{ width: 64, textAlign: 'center', fontWeight: 500, color: '#666' }}>
                                         View
                                     </Typography>
-                                    <Typography variant="caption" sx={{ width: 96, textAlign: 'center', fontWeight: 600, color: '#666' }}>
+                                    <Typography variant="caption" sx={{ width: 96, textAlign: 'center', fontWeight: 500, color: '#666' }}>
                                         Approve
                                     </Typography>
                                 </Box>

@@ -615,8 +615,8 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 600;
 }
 
-/* List tables: columns sit together with a little room (at least 110px; checkbox columns keep their own size)
-   and the last column takes the spare width, so columns are not spread over the whole screen.
+/* List tables: every column is at least 110px (checkbox columns keep their own size) and the table fills the
+   card, so the spare width is shared by the columns and no empty band is left on the right.
    :where() gives these rules no weight, so any width a screen sets itself still wins.
    A table with className "keep-column-widths" (fixed layouts) keeps its own widths. */
 :where(table:not(.keep-column-widths) .MuiTableCell-head) {
@@ -624,9 +624,6 @@ input[type="range"]::-moz-range-thumb {
 }
 :where(table:not(.keep-column-widths) .MuiTableCell-head:has(input[type="checkbox"])) {
   min-width: 0;
-}
-:where(table:not(.keep-column-widths) .MuiTableCell-head:last-of-type) {
-  width: 100%;
 }
 /* List table rows: each value stays on one line, in normal weight (screens' own bold is overridden here). */
 :where(table:not(.keep-column-widths) .MuiTableCell-body) {

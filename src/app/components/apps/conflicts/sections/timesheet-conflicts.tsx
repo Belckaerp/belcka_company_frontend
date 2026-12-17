@@ -169,7 +169,7 @@ const LabelPill = React.memo(({ label, color, bg, border }: {
 }) => (
     <Box sx={{
         display: 'inline-flex', alignItems: 'center', px: 1.25, py: 0.25,
-        borderRadius: '20px', fontSize: '0.68rem', fontWeight: 700,
+        borderRadius: '20px', fontSize: '0.68rem', fontWeight: 500,
         color, bgcolor: bg, border: `1px solid ${border}`, whiteSpace: 'nowrap',
     }}>
         {label}
@@ -182,7 +182,7 @@ const UserAvatar = React.memo(({ name, image, size = 36 }: {
 }) => (
     <Avatar src={image || ''} alt={name} sx={{
         width: size, height: size,
-        fontSize: `${size * 0.022}rem`, fontWeight: 700,
+        fontSize: `${size * 0.022}rem`, fontWeight: 500,
         bgcolor: '#EEF2FF', color: '#4F46E5',
         border: '2px solid #EEF2FF', flexShrink: 0,
     }}>
@@ -207,7 +207,7 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge, userI
                 <UserProfileLink userId={userId}>
                     <Typography sx={{
                         fontSize: '0.92rem',
-                        fontWeight: 700,
+                        fontWeight: 500,
                         color: '#111827',
                         '&:hover': userId ? { color: '#173f98' } : undefined,
                     }}>
@@ -247,11 +247,11 @@ const ShiftBar = React.memo(({ item }: { item: ConflictItem }) => {
             <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.3, px: 0.5 }}>
                 <Stack direction="row" alignItems="center" spacing={0.5}>
                     <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: isLeave ? '#EF4444' : '#3B82F6' }} />
-                    <Typography sx={{ fontSize: '0.68rem', fontWeight: 600, color: '#6B7280', fontFamily: 'monospace' }}>
+                    <Typography sx={{ fontSize: '0.68rem', fontWeight: 500, color: '#6B7280', fontFamily: 'monospace' }}>
                         {item.start}
                     </Typography>
                 </Stack>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 600, color: '#6B7280', fontFamily: 'monospace' }}>
+                <Typography sx={{ fontSize: '0.68rem', fontWeight: 500, color: '#6B7280', fontFamily: 'monospace' }}>
                     {item.end}
                 </Typography>
             </Stack>
@@ -262,12 +262,12 @@ const ShiftBar = React.memo(({ item }: { item: ConflictItem }) => {
                 px: 1.25, py: 0.5,
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             }}>
-                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: isLeave ? '#991B1B' : '#1E40AF' }}>
+                <Typography sx={{ fontSize: '0.75rem', fontWeight: 500, color: isLeave ? '#991B1B' : '#1E40AF' }}>
                     {label}
                 </Typography>
                 {isLeave && (
                     <Chip label="Leave" size="small" sx={{
-                        height: 16, fontSize: '0.6rem', fontWeight: 700,
+                        height: 16, fontSize: '0.6rem', fontWeight: 500,
                         bgcolor: '#FEE2E2', color: '#B91C1C', border: '1px solid #FECACA',
                         '& .MuiChip-label': { px: 0.75 },
                     }} />
@@ -299,7 +299,7 @@ export const TimesheetConflictRow = React.memo(({ conflict, onClick }: {
                     <UserProfileLink userId={conflict.user_id}>
                         <Typography sx={{
                             fontSize: '0.85rem',
-                            fontWeight: 700,
+                            fontWeight: 500,
                             color: '#111827',
                             '&:hover': { color: '#173f98' },
                         }}>
@@ -362,7 +362,7 @@ const TimesheetDetailPanel = React.memo(({ conflict, startDate, endDate, onClose
                         label="Conflict"
                         size="small"
                         sx={{
-                            height: 22, fontSize: '0.68rem', fontWeight: 700,
+                            height: 22, fontSize: '0.68rem', fontWeight: 500,
                             bgcolor: '#FEF3C7', color: '#92400E', border: '1px solid #FDE68A',
                             '& .MuiChip-icon': { color: '#D97706', ml: 0.75 },
                             '& .MuiChip-label': { px: 0.75 },
@@ -372,7 +372,7 @@ const TimesheetDetailPanel = React.memo(({ conflict, startDate, endDate, onClose
             />
             <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.25,
                 }}>
                     {isPriceworkTimesheet ? 'Daywork-Pricework Conflict' : 'Overlapping Shifts'}
@@ -389,7 +389,7 @@ const TimesheetDetailPanel = React.memo(({ conflict, startDate, endDate, onClose
                             }}>
                                 <IconAlertTriangle size={10} color="#D97706" />
                                 <Typography sx={{
-                                    fontSize: '0.62rem', fontWeight: 700, color: '#92400E',
+                                    fontSize: '0.62rem', fontWeight: 500, color: '#92400E',
                                     textTransform: 'uppercase', letterSpacing: '0.05em',
                                 }}>
                                     {isPriceworkTimesheet ? 'Conflict' : 'Overlap'}
@@ -403,7 +403,7 @@ const TimesheetDetailPanel = React.memo(({ conflict, startDate, endDate, onClose
 
                 <Divider sx={{ my: 2 }} />
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1,
                 }}>
                     Resolution

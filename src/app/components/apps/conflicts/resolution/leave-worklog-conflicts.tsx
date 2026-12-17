@@ -314,7 +314,7 @@ const LeaveWorklogCase: React.FC<LeaveWorklogCaseProps> = ({conflict, onClose}) 
                             }}
                         >
                             <Box>
-                                <Typography sx={{fontSize: '0.8rem', fontWeight: 600, textTransform: 'capitalize'}}>
+                                <Typography sx={{fontSize: '0.8rem', fontWeight: 500, textTransform: 'capitalize'}}>
                                     {c.worklog.shift_name} {c.worklog.start} – {c.worklog.end}
                                 </Typography>
                                 <Typography sx={{fontSize: '0.7rem', color: '#666'}}>
@@ -388,12 +388,12 @@ const LeaveWorklogCase: React.FC<LeaveWorklogCaseProps> = ({conflict, onClose}) 
             {/* Split / Cut preview */}
             {selectedCandidate && previewRows && (
                 <Card sx={{mt: 2, borderRadius: 2, boxShadow: '0 2px 8px rgba(0,0,0,0.12)', p: 2, border: '1px solid #e0e0e0'}}>
-                    <Typography sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 700}}>
+                    <Typography sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 500}}>
                         {conflict.formatted_date} • {selectedCandidate.type === 'split' ? 'Split' : 'Cut'} Preview
                     </Typography>
                     <Box sx={{
                         display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr', px: 1, mb: 1,
-                        color: '#666', fontSize: '0.78rem', fontWeight: 600,
+                        color: '#666', fontSize: '0.78rem', fontWeight: 500,
                     }}>
                         <Box>Shift</Box><Box>Start</Box><Box>End</Box><Box>Total</Box>
                     </Box>
@@ -431,12 +431,12 @@ const LeaveWorklogCase: React.FC<LeaveWorklogCaseProps> = ({conflict, onClose}) 
             {/* Delete preview */}
             {deleteItem && (
                 <Card sx={{mt: 2, borderRadius: 2, boxShadow: '0 2px 8px rgba(0,0,0,0.12)', p: 2, border: '1px solid #e0e0e0'}}>
-                    <Typography sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 700}}>
+                    <Typography sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 500}}>
                         {conflict.formatted_date} • Delete Preview
                     </Typography>
                     <Box sx={{
                         display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr', px: 1, mb: 1,
-                        color: '#666', fontSize: '0.78rem', fontWeight: 600,
+                        color: '#666', fontSize: '0.78rem', fontWeight: 500,
                     }}>
                         <Box>Type</Box><Box>Start</Box><Box>End</Box><Box>Total</Box>
                     </Box>

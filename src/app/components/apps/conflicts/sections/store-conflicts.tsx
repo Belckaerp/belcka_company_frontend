@@ -50,7 +50,7 @@ const LabelPill = React.memo(({ label, color, bg, border }: {
 }) => (
     <Box sx={{
         display: 'inline-flex', alignItems: 'center', px: 1.25, py: 0.25,
-        borderRadius: '20px', fontSize: '0.68rem', fontWeight: 700,
+        borderRadius: '20px', fontSize: '0.68rem', fontWeight: 500,
         color, bgcolor: bg, border: `1px solid ${border}`, whiteSpace: 'nowrap',
     }}>
         {label}
@@ -63,7 +63,7 @@ const UserAvatar = React.memo(({ name, image, size = 36 }: {
 }) => (
     <Avatar src={image || ''} alt={name} sx={{
         width: size, height: size,
-        fontSize: `${size * 0.022}rem`, fontWeight: 700,
+        fontSize: `${size * 0.022}rem`, fontWeight: 500,
         bgcolor: '#EEF2FF', color: '#4F46E5',
         border: '2px solid #EEF2FF', flexShrink: 0,
     }}>
@@ -83,7 +83,7 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge }: {
         <Stack direction="row" alignItems="center" spacing={1.5}>
             <UserAvatar name={title} image={image} />
             <Box>
-                <Typography sx={{ fontSize: '0.92rem', fontWeight: 700, color: '#111827' }}>{title}</Typography>
+                <Typography sx={{ fontSize: '0.92rem', fontWeight: 500, color: '#111827' }}>{title}</Typography>
                 {subtitle && <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }}>{subtitle}</Typography>}
             </Box>
         </Stack>
@@ -121,7 +121,7 @@ export const StoreConflictRow = React.memo(({ item, onClick }: {
         </Box>
         <Box sx={{ flex: 1, minWidth: 0 }}>
             <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.3, flexWrap: 'wrap' }}>
-                <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, color: '#111827' }}>
+                <Typography sx={{ fontSize: '0.85rem', fontWeight: 500, color: '#111827' }}>
                     {item.product_short_name}
                 </Typography>
                 <LabelPill label={item.store_name} color="#0E7490" bg="#ECFEFF" border="#A5F3FC" />
@@ -167,7 +167,7 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
             />
             <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.5,
                 }}>
                     Stock Overview
@@ -177,7 +177,7 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                 <Box sx={{ p: 1.5, borderRadius: '10px', bgcolor: '#FFF7ED', border: '1px solid #FED7AA', mb: 2 }}>
                     <Stack direction="row" alignItems="flex-start" spacing={1}>
                         <IconAlertTriangle size={15} color="#F97316" style={{ marginTop: 1, flexShrink: 0 }} />
-                        <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: '#9A3412' }}>
+                        <Typography sx={{ fontSize: '0.78rem', fontWeight: 500, color: '#9A3412' }}>
                             {conflict.message}
                         </Typography>
                     </Stack>
@@ -195,12 +195,12 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                             border: '1px solid #E5E7EB', textAlign: 'center',
                         }}>
                             <Typography sx={{
-                                fontSize: '0.58rem', color: '#9CA3AF', fontWeight: 700, mb: 0.5,
+                                fontSize: '0.58rem', color: '#9CA3AF', fontWeight: 500, mb: 0.5,
                                 textTransform: 'uppercase', letterSpacing: '0.05em',
                             }}>
                                 {label}
                             </Typography>
-                            <Typography sx={{ fontSize: '0.95rem', fontWeight: 800, color }}>{value}</Typography>
+                            <Typography sx={{ fontSize: '0.95rem', fontWeight: 500, color }}>{value}</Typography>
                         </Box>
                     ))}
                 </Box>
@@ -208,7 +208,7 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                 {/* Details */}
                 <Box sx={{ p: 2, borderRadius: '12px', bgcolor: '#F9FAFB', border: '1px solid #E5E7EB', mb: 2 }}>
                     <Typography sx={{
-                        fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 700, mb: 0.75,
+                        fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 500, mb: 0.75,
                         textTransform: 'uppercase', letterSpacing: '0.05em',
                     }}>
                         Store Details
@@ -220,14 +220,14 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                     ].map(({ label, value }) => (
                         <Stack key={label} direction="row" justifyContent="space-between" sx={{ py: 0.6 }}>
                             <Typography sx={{ fontSize: '0.78rem', color: '#6B7280' }}>{label}</Typography>
-                            <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: '#111827' }}>{value}</Typography>
+                            <Typography sx={{ fontSize: '0.78rem', fontWeight: 500, color: '#111827' }}>{value}</Typography>
                         </Stack>
                     ))}
                 </Box>
 
                 <Divider sx={{ my: 2 }} />
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.5,
                 }}>
                     Resolution
@@ -238,7 +238,7 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                         startIcon={<IconExternalLink size={15} />}
                         onClick={() => router.push(`/apps/stocks/list?store_id=${conflict.store_id}`)}
                         sx={{
-                            textTransform: 'none', fontWeight: 600, borderRadius: '8px',
+                            textTransform: 'none', fontWeight: 500, borderRadius: '8px',
                             justifyContent: 'flex-start', px: 2,
                         }}
                     >
@@ -249,7 +249,7 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                         disabled={isLoading}
                         onClick={handleMarkResolved}
                         sx={{
-                            textTransform: 'none', fontWeight: 600, borderRadius: '8px',
+                            textTransform: 'none', fontWeight: 500, borderRadius: '8px',
                             justifyContent: 'flex-start', px: 2,
                         }}
                     >

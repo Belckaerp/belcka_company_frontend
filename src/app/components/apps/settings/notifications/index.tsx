@@ -6,7 +6,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
   Switch,
   Typography,
   CircularProgress,
@@ -38,7 +37,7 @@ interface NotificationCategory {
 
 export default function NotificationSettings() {
   const [categories, setCategories] = useState<NotificationCategory[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [fetchNotification, setFetchNotification] = useState<boolean>(true);
 
   const session = useSession();
@@ -134,33 +133,54 @@ export default function NotificationSettings() {
   return (
     // Fills the space it is given (System Administration card, Admin Panel tab); only the table scrolls.
     <Box sx={{ height: "100%", minHeight: 0, display: "flex", flexDirection: "column" }}>
-      <Box display={"flex"} justifyContent={"space-between"} p={2} pb={0}>
-        <Typography fontWeight={500} ml={2}>
-          Notification Settings
-        </Typography>
+      <Box
+        display="flex"
+        alignItems="center"
+        justifyContent="space-between"
+        gap={2}
+        px={2}
+        pt={2}
+        pb={1.5}
+      >
+        <Box minWidth={0}>
+          <Typography fontWeight={500}>Notification Settings</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Choose which notifications are sent as a push message and shown in the feed.
+          </Typography>
+        </Box>
         {categories.length > 0 && (
-          <>
-            <Button onClick={saveNotifications} disabled={fetchNotification}>
-              {fetchNotification ? "Updating..." : "Update"}
-            </Button>
-          </>
+          <Button
+            variant="contained"
+            onClick={saveNotifications}
+            disabled={fetchNotification || loading}
+            sx={{ flexShrink: 0 }}
+          >
+            {loading ? "Saving..." : "Save"}
+          </Button>
         )}
       </Box>
-      <TableContainer
-        component={Paper}
-        sx={{ p: 2, pt: 0, flex: 1, minHeight: 0 }}
-      >
-        <Table stickyHeader aria-label="sticky table">
+      <TableContainer sx={{ px: 2, pb: 2, flex: 1, minHeight: 0 }}>
+        <Table
+          stickyHeader
+          size="small"
+          aria-label="Notification settings"
+          className="keep-column-widths"
+          sx={{
+            border: 1,
+            borderColor: "divider",
+            borderRadius: 2,
+            borderCollapse: "separate",
+            "& .MuiTableCell-root": { px: 2, py: 1 },
+          }}
+        >
           <TableHead>
-            <TableRow sx={{ background: "#e5e8ed" }}>
-              <TableCell>
-                <Typography variant="subtitle1">Titles</Typography>
+            <TableRow>
+              <TableCell>Notification</TableCell>
+              <TableCell align="center" sx={{ width: 120 }}>
+                Push
               </TableCell>
-              <TableCell align="center">
-                <Typography variant="subtitle1">Push</Typography>
-              </TableCell>
-              <TableCell align="center">
-                <Typography variant="subtitle1">Feed</Typography>
+              <TableCell align="center" sx={{ width: 120 }}>
+                Feed
               </TableCell>
             </TableRow>
           </TableHead>
@@ -202,13 +222,16 @@ export default function NotificationSettings() {
               <>
                 {categories.map((category) => (
                   <React.Fragment key={category.id}>
-                    <TableRow sx={{ background: "#f8f9fa" }}>
-                      <TableCell colSpan={1} sx={{ padding: "8px 10px" }}>
-                        <Typography fontWeight="bold" color="#7D92A9">
+                    <TableRow sx={{ bgcolor: "grey.100" }}>
+                      <TableCell>
+                        <Typography variant="body2" fontWeight={500}>
                           {category.name}
                         </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          Turn on or off for the whole group
+                        </Typography>
                       </TableCell>
-                      <TableCell align="center" sx={{ padding: "8px 10px" }}>
+                      <TableCell align="center">
                         <IOSSwitch
                           checked={
                             getCategorySwitchState(category, "is_push") === "on"
@@ -223,7 +246,7 @@ export default function NotificationSettings() {
                           }
                         />
                       </TableCell>
-                      <TableCell align="center" sx={{ padding: "8px 10px" }}>
+                      <TableCell align="center">
                         <IOSSwitch
                           checked={
                             getCategorySwitchState(category, "is_feed") === "on"
@@ -253,10 +276,10 @@ export default function NotificationSettings() {
                     ) : (
                       category.notifications.map((notification) => (
                         <TableRow key={notification.id}>
-                          <TableCell sx={{ padding: "8px 10px" }}>
+                          <TableCell sx={{ pl: "32px !important" }}>
                             {notification.name}
                           </TableCell>
-                          <TableCell align="center" sx={{ padding: "8px 10px" }}>
+                          <TableCell align="center">
                             <IOSSwitch
                               checked={notification.is_push}
                               onChange={(e) =>
@@ -269,7 +292,7 @@ export default function NotificationSettings() {
                               }
                             />
                           </TableCell>
-                          <TableCell align="center" sx={{ padding: "8px 10px" }}>
+                          <TableCell align="center">
                             <IOSSwitch
                               checked={notification.is_feed}
                               onChange={(e) =>

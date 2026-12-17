@@ -529,7 +529,7 @@ const TablePagination = () => {
       header: () => "Company",
       cell: (info) => {
         return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {info.getValue() ?? "-"}
           </Typography>
         );
@@ -552,7 +552,7 @@ const TablePagination = () => {
               alt={name}
               sx={{ width: 32, height: 32 }}
             />
-            <Box sx={{ px: 1.5 }}>
+            <Box>
               <Typography className="f-14" color="textPrimary">
                 {name ?? "-"}
               </Typography>
@@ -567,7 +567,7 @@ const TablePagination = () => {
       header: () => "Member Limit",
       cell: (info) => {
         return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {info.getValue()}
           </Typography>
         );
@@ -582,7 +582,7 @@ const TablePagination = () => {
         const users = row.working_member_count;
 
         return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {users + `/` + info.getValue()}
           </Typography>
         );
@@ -785,6 +785,7 @@ const TablePagination = () => {
       >
         {/* Render the search and table */}
         <Stack
+          mt={2}
           mr={2}
           ml={2}
           mb={2}
@@ -792,7 +793,7 @@ const TablePagination = () => {
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Grid display="flex" alignItems={"center"}>
+          <Grid display="flex" gap={1} alignItems={"center"}>
             <TextField
               id="search"
               type="text"

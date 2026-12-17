@@ -48,7 +48,7 @@ const LabelPill = React.memo(({ label, color, bg, border }: {
         py: 0.25,
         borderRadius: '20px',
         fontSize: '0.68rem',
-        fontWeight: 700,
+        fontWeight: 500,
         color,
         bgcolor: bg,
         border: `1px solid ${border}`,
@@ -69,7 +69,7 @@ const UserAvatar = React.memo(({ name, image, size = 32, color = '#DC2626', bg =
             width: size,
             height: size,
             fontSize: `${size * 0.022}rem`,
-            fontWeight: 700,
+            fontWeight: 500,
             bgcolor: bg, color,
             border: `2px solid ${bg}`,
             flexShrink: 0
@@ -96,7 +96,7 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge, userI
                 <UserProfileLink userId={userId}>
                     <Typography sx={{
                         fontSize: '0.92rem',
-                        fontWeight: 700,
+                        fontWeight: 500,
                         color: '#111827',
                         '&:hover': userId ? { color: '#173f98' } : undefined,
                     }}>
@@ -145,7 +145,7 @@ export const HSConflictRow = React.memo(({ item, onClick }: {
                         <UserProfileLink userId={item.reported_by_id}>
                             <Typography sx={{
                                 fontSize: '0.83rem',
-                                fontWeight: 700,
+                                fontWeight: 500,
                                 color: '#111827',
                                 '&:hover': { color: '#173f98' },
                             }}>
@@ -228,7 +228,7 @@ const HSDetailPanel = React.memo(({ conflict, onClose, onResolved }: {
 
                 {/* Warning */}
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.5,
                 }}>
                     Hazard Overview
@@ -236,7 +236,7 @@ const HSDetailPanel = React.memo(({ conflict, onClose, onResolved }: {
                 <Box sx={{ p: 1.5, borderRadius: '10px', bgcolor: '#FFF7ED', border: '1px solid #FED7AA', mb: 2 }}>
                     <Stack direction="row" alignItems="flex-start" spacing={1}>
                         <IconAlertTriangle size={15} color="#F97316" style={{ marginTop: 1, flexShrink: 0 }} />
-                        <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: '#9A3412' }}>
+                        <Typography sx={{ fontSize: '0.78rem', fontWeight: 500, color: '#9A3412' }}>
                             {conflict.message}
                         </Typography>
                     </Stack>
@@ -246,7 +246,7 @@ const HSDetailPanel = React.memo(({ conflict, onClose, onResolved }: {
                 {conflict.description && (
                     <Box sx={{ mb: 2 }}>
                         <Typography sx={{
-                            fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                            fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                             textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1,
                         }}>
                             Description
@@ -265,7 +265,7 @@ const HSDetailPanel = React.memo(({ conflict, onClose, onResolved }: {
                 {/* Details */}
                 <Box sx={{ p: 2, borderRadius: '12px', bgcolor: '#F9FAFB', border: '1px solid #E5E7EB', mb: 2 }}>
                     <Typography sx={{
-                        fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 700, mb: 0.75,
+                        fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 500, mb: 0.75,
                         textTransform: 'uppercase', letterSpacing: '0.05em',
                     }}>
                         Report Details
@@ -281,7 +281,7 @@ const HSDetailPanel = React.memo(({ conflict, onClose, onResolved }: {
                             <UserProfileLink userId={userId}>
                                 <Typography sx={{
                                     fontSize: '0.78rem',
-                                    fontWeight: 600,
+                                    fontWeight: 500,
                                     color: '#111827',
                                     textTransform: 'capitalize',
                                     '&:hover': userId ? { color: '#173f98' } : undefined,
@@ -295,7 +295,7 @@ const HSDetailPanel = React.memo(({ conflict, onClose, onResolved }: {
 
                 {/* Action */}
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.5,
                 }}>
                     Resolution
@@ -307,7 +307,7 @@ const HSDetailPanel = React.memo(({ conflict, onClose, onResolved }: {
                     disabled={isLoading}
                     onClick={handleMarkResolved}
                     sx={{
-                        textTransform: 'none', fontWeight: 600, borderRadius: '8px',
+                        textTransform: 'none', fontWeight: 500, borderRadius: '8px',
                         justifyContent: 'flex-start', px: 2,
                     }}
                 >

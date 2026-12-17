@@ -20,6 +20,8 @@ import {
   IconButton,
   InputAdornment,
   Stack,
+  Tab,
+  Tabs,
   TextField,
   Tooltip,
   Typography,
@@ -51,6 +53,7 @@ import {
 } from "@tabler/icons-react";
 
 import api from "@/utils/axios";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import EvidenceFilesDrawer, {
   EvidenceFile,
 } from "@/app/components/common/EvidenceFilesDrawer";
@@ -119,7 +122,7 @@ function StatusBadge({ work, small }: { work: any; small?: boolean }) {
         borderColor: color,
         color,
         bgcolor: `${color}12`,
-        fontWeight: 600,
+        fontWeight: 500,
         fontSize: small ? "0.6rem" : "0.7rem",
         textTransform: "uppercase",
         whiteSpace: "nowrap",
@@ -150,7 +153,7 @@ function SectionCard({
         mb={1.5}
         gap={1}
       >
-        <Typography variant="subtitle1" fontWeight={700}>
+        <Typography variant="subtitle1" fontWeight={500}>
           {title}
         </Typography>
         {action}
@@ -253,7 +256,7 @@ function SystemInfoRow({
           <Box
             sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: color }}
           />
-          <Typography variant="body2" fontWeight={600} sx={{ color }}>
+          <Typography variant="body2" fontWeight={500} sx={{ color }}>
             {value}
           </Typography>
         </Box>
@@ -582,7 +585,7 @@ export default function RequestsPage() {
                   >
                     <Typography
                       variant="subtitle2"
-                      fontWeight={700}
+                      fontWeight={500}
                       noWrap
                       title={work.user_name}
                     >
@@ -604,7 +607,7 @@ export default function RequestsPage() {
                   >
                     <Typography
                       variant="caption"
-                      fontWeight={600}
+                      fontWeight={500}
                       sx={{ color: getTypeColor(work) }}
                       noWrap
                     >
@@ -653,7 +656,7 @@ export default function RequestsPage() {
                           color="primary.main"
                         >
                           <IconPaperclip size={12} />
-                          <Typography variant="caption" fontWeight={600}>
+                          <Typography variant="caption" fontWeight={500}>
                             {work.files.length}
                           </Typography>
                         </Box>
@@ -720,7 +723,7 @@ export default function RequestsPage() {
           <Box flex={1} minWidth={0}>
             <Typography
               variant="h5"
-              fontWeight={700}
+              fontWeight={500}
               noWrap
               sx={{ fontSize: { xs: "1rem", sm: undefined } }}
             >
@@ -764,7 +767,7 @@ export default function RequestsPage() {
                       bgcolor: getTypeColor(work),
                       color: "#fff",
                       fontSize: 11,
-                      fontWeight: 700,
+                      fontWeight: 500,
                       textTransform: "uppercase",
                       letterSpacing: 0.5,
                     }}
@@ -827,7 +830,7 @@ export default function RequestsPage() {
                   >
                     <Typography
                       variant="caption"
-                      fontWeight={700}
+                      fontWeight={500}
                       color={getStatusColor(work)}
                       display="block"
                     >
@@ -861,11 +864,11 @@ export default function RequestsPage() {
                       gridTemplateColumns="minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr)"
                       sx={{ bgcolor: "grey.100", px: 1.5, py: 1 }}
                     >
-                      <Typography variant="caption" fontWeight={700} />
-                      <Typography variant="caption" fontWeight={700}>
+                      <Typography variant="caption" fontWeight={500} />
+                      <Typography variant="caption" fontWeight={500}>
                         {t("Current")}
                       </Typography>
-                      <Typography variant="caption" fontWeight={700}>
+                      <Typography variant="caption" fontWeight={500}>
                         {t("Requested")}
                       </Typography>
                     </Box>
@@ -893,7 +896,7 @@ export default function RequestsPage() {
                           {diff.old != null ? (
                             <Typography
                               variant="body2"
-                              fontWeight={600}
+                              fontWeight={500}
                               sx={{
                                 color: changed ? "#C62828" : "text.primary",
                                 wordBreak: "break-word",
@@ -915,7 +918,7 @@ export default function RequestsPage() {
                             <Typography
                               component="span"
                               variant="body2"
-                              fontWeight={700}
+                              fontWeight={500}
                               sx={{
                                 px: changed ? 1 : 0,
                                 py: 0.25,
@@ -1013,7 +1016,7 @@ export default function RequestsPage() {
                   <Chip
                     size="small"
                     label={t("Coming soon")}
-                    sx={{ height: 22, fontSize: 11, fontWeight: 600 }}
+                    sx={{ height: 22, fontSize: 11, fontWeight: 500 }}
                   />
                 }
                 sx={{
@@ -1077,7 +1080,7 @@ export default function RequestsPage() {
                 )
               }
               onClick={() => handleRequestAction(work, "reject")}
-              sx={{ minWidth: 130, fontWeight: 600 }}
+              sx={{ minWidth: 130, fontWeight: 500 }}
             >
               {t("Reject")}
             </Button>
@@ -1093,7 +1096,7 @@ export default function RequestsPage() {
                 )
               }
               onClick={() => handleRequestAction(work, "approve")}
-              sx={{ minWidth: 130, fontWeight: 600, color: "#fff" }}
+              sx={{ minWidth: 130, fontWeight: 500, color: "#fff" }}
             >
               {t("Approve")}
             </Button>
@@ -1136,86 +1139,59 @@ export default function RequestsPage() {
         minHeight: { md: 560 },
       }}
     >
-      {/* Toolbar: tabs on the left, search / dates / filters on the right, on one line; on phones tabs on top, search / dates / filters below. */}
+      {/* Toolbar: status tabs on the left, search and filters on the right; on phones they wrap. */}
       <Box
         display="flex"
         flexWrap={{ xs: "wrap", md: "nowrap" }}
         alignItems="center"
         justifyContent="space-between"
         columnGap={2}
-        rowGap={1.5}
+        sx={{
+          ...cardSx,
+          boxShadow: "none",
+          borderRadius: "12px",
+          px: 2,
+          minWidth: 0,
+        }}
       >
-        <Box
-          display="flex"
-          alignItems="center"
-          columnGap={2}
-          rowGap={1}
-          flexWrap="wrap"
-          minWidth={0}
-          sx={{ flex: { xs: "1 1 100%", md: "0 0 auto" } }}
+        <Tabs
+          value={statusTab}
+          onChange={(_, value: StatusTab) => setStatusTab(value)}
+          variant="scrollable"
+          scrollButtons={false}
+          sx={[pageTabsSx, { px: 0, flex: { xs: "1 1 100%", md: "0 1 auto" }, minWidth: 0 }]}
         >
-          {/* Tabs stay on one line and scroll sideways when there is no room. */}
-          <Box
-            display="flex"
-            gap={1}
-            minWidth={0}
-            sx={{
-              overflowX: "auto",
-              maxWidth: "100%",
-              pb: 0.25,
-              scrollbarWidth: "none",
-              "&::-webkit-scrollbar": { display: "none" },
-            }}
-          >
-            {STATUS_TABS.map((tab) => {
-              const active = statusTab === tab.key;
-              return (
-                <Button
-                  key={tab.key}
-                  size="small"
-                  variant={active ? "contained" : "outlined"}
-                  color="primary"
-                  onClick={() => setStatusTab(tab.key)}
-                  sx={{
-                    flexShrink: 0,
-                    whiteSpace: "nowrap",
-                    borderRadius: "10px",
-                    fontWeight: 600,
-                    px: 1.5,
-                    ...(!active && {
-                      borderColor: "#eaeaea",
-                      color: "text.primary",
-                      bgcolor: "background.paper",
-                    }),
-                    // Hover turns the button primary, so lighten the count to keep it readable.
-                    "&:hover .pending-count": {
-                      bgcolor: "rgba(255,255,255,0.25)",
-                    },
-                  }}
-                >
-                  {t(tab.label)}
+          {STATUS_TABS.map((tab) => (
+            <Tab
+              key={tab.key}
+              value={tab.key}
+              label={
+                <Stack direction="row" alignItems="center" spacing={0.75}>
+                  <span>{t(tab.label)}</span>
                   {/* Only Pending shows how many are waiting. */}
-                  {tab.key === "pending" && (
+                  {tab.key === "pending" && counts.pending > 0 && (
                     <Box
                       component="span"
-                      className="pending-count"
                       sx={{
-                        ml: 1,
+                        minWidth: 18,
+                        height: 18,
                         px: 0.75,
-                        borderRadius: "8px",
-                        fontSize: 11,
+                        borderRadius: "9px",
+                        fontSize: "0.75rem",
                         lineHeight: "18px",
-                        bgcolor: active ? "rgba(255,255,255,0.25)" : "grey.100",
+                        textAlign: "center",
+                        bgcolor: statusTab === "pending" ? "primary.main" : "grey.200",
+                        color: statusTab === "pending" ? "#fff" : "text.secondary",
                       }}
                     >
                       {counts.pending}
                     </Box>
                   )}
-                </Button>
-              );
-            })}
-          </Box>
-        </Box>
+                </Stack>
+              }
+            />
+          ))}
+        </Tabs>
 
         <Box
           display="flex"
@@ -1223,7 +1199,7 @@ export default function RequestsPage() {
           justifyContent="flex-end"
           gap={1}
           minWidth={0}
-          sx={{ flex: { xs: "1 1 100%", md: "1 1 0" } }}
+          sx={{ flex: { xs: "1 1 100%", md: "1 1 0" }, py: 1 }}
         >
           <TextField
             placeholder={t("Search...")}

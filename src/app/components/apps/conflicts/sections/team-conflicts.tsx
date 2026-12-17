@@ -46,7 +46,7 @@ const LabelPill = React.memo(({ label, color, bg, border }: {
 }) => (
     <Box sx={{
         display: 'inline-flex', alignItems: 'center', px: 1.25, py: 0.25,
-        borderRadius: '20px', fontSize: '0.68rem', fontWeight: 700,
+        borderRadius: '20px', fontSize: '0.68rem', fontWeight: 500,
         color, bgcolor: bg, border: `1px solid ${border}`, whiteSpace: 'nowrap',
     }}>
         {label}
@@ -61,7 +61,7 @@ const UserAvatar = React.memo(({ name, image, size = 36, color = '#7C3AED', bg =
 }) => (
     <Avatar src={image || ''} alt={name} sx={{
         width: size, height: size,
-        fontSize: `${size * 0.022}rem`, fontWeight: 700,
+        fontSize: `${size * 0.022}rem`, fontWeight: 500,
         bgcolor: bg, color,
         border: `2px solid ${bg}`, flexShrink: 0,
     }}>
@@ -83,7 +83,7 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge, userI
                 <UserAvatar name={title} image={image} />
             </UserProfileLink>
             <Box>
-                <Typography sx={{ fontSize: '0.92rem', fontWeight: 700, color: '#111827' }}>{title}</Typography>
+                <Typography sx={{ fontSize: '0.92rem', fontWeight: 500, color: '#111827' }}>{title}</Typography>
                 {subtitle && (
                     <UserProfileLink userId={userId}>
                         <Typography sx={{
@@ -133,7 +133,7 @@ export const TeamConflictRow = React.memo(({ item, onClick }: {
             </UserProfileLink>
             <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-                    <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, color: '#111827' }}>
+                    <Typography sx={{ fontSize: '0.85rem', fontWeight: 500, color: '#111827' }}>
                         {item.team_name}
                     </Typography>
                     <LabelPill label={`Limit exceeded: +${overBy} users`} color="#7C3AED" bg="#EDE9FE" border="#DDD6FE" />
@@ -145,7 +145,7 @@ export const TeamConflictRow = React.memo(({ item, onClick }: {
                                 '& .MuiLinearProgress-bar': { bgcolor: '#EF4444', borderRadius: 3 },
                             }} />
                         </Box>
-                        <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#374151', whiteSpace: 'nowrap' }}>
+                        <Typography sx={{ fontSize: '0.7rem', fontWeight: 500, color: '#374151', whiteSpace: 'nowrap' }}>
                             {item.current_member_count}/{item.max_member_limit}
                         </Typography>
                     </Stack>
@@ -198,7 +198,7 @@ const TeamDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved }
             />
             <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.5,
                 }}>
                   {"Member Usage"} 
@@ -208,18 +208,18 @@ const TeamDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved }
                 <Box sx={{ p: 2, borderRadius: '12px', bgcolor: '#FEF2F2', border: '1px solid #FECACA', mb: 2 }}>
                     <Stack direction="row" justifyContent="space-between" alignItems="flex-end" sx={{ mb: 1.25 }}>
                         <Box>
-                            <Typography sx={{ fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 600, mb: 0.25 }}>
+                            <Typography sx={{ fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 500, mb: 0.25 }}>
                                 CURRENT
                             </Typography>
-                            <Typography sx={{ fontSize: '1.6rem', fontWeight: 800, color: '#DC2626', lineHeight: 1 }}>
+                            <Typography sx={{ fontSize: '1.6rem', fontWeight: 500, color: '#DC2626', lineHeight: 1 }}>
                                 {conflict.current_member_count}
                             </Typography>
                         </Box>
                         <Box sx={{ textAlign: 'right' }}>
-                            <Typography sx={{ fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 600, mb: 0.25 }}>
+                            <Typography sx={{ fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 500, mb: 0.25 }}>
                                 MAX ALLOWED
                             </Typography>
-                            <Typography sx={{ fontSize: '1.6rem', fontWeight: 800, color: '#374151', lineHeight: 1 }}>
+                            <Typography sx={{ fontSize: '1.6rem', fontWeight: 500, color: '#374151', lineHeight: 1 }}>
                                 {conflict.max_member_limit}
                             </Typography>
                         </Box>
@@ -232,7 +232,7 @@ const TeamDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved }
                             '& .MuiLinearProgress-bar': { bgcolor: '#EF4444', borderRadius: 4 },
                         }}
                     />
-                    <Typography sx={{ fontSize: '0.72rem', color: '#B91C1C', fontWeight: 600, mt: 1 }}>
+                    <Typography sx={{ fontSize: '0.72rem', color: '#B91C1C', fontWeight: 500, mt: 1 }}>
                         {overBy} member{overBy > 1 ? 's' : ''} over the limit — reduce team size to resolve
                     </Typography>
                 </Box>
@@ -240,7 +240,7 @@ const TeamDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved }
                 {/* Details */}
                 <Box sx={{ p: 2, borderRadius: '12px', bgcolor: '#F9FAFB', border: '1px solid #E5E7EB', mb: 2 }}>
                     <Typography sx={{
-                        fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 700, mb: 0.75,
+                        fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 500, mb: 0.75,
                         textTransform: 'uppercase', letterSpacing: '0.05em',
                     }}>
                         Team Details
@@ -255,7 +255,7 @@ const TeamDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved }
                             <UserProfileLink userId={userId}>
                                 <Typography sx={{
                                     fontSize: '0.78rem',
-                                    fontWeight: 600,
+                                    fontWeight: 500,
                                     color: '#111827',
                                     '&:hover': userId ? { color: '#173f98' } : undefined,
                                 }}>
@@ -269,7 +269,7 @@ const TeamDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved }
                 <Divider sx={{ my: 2 }} />
 
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.5,
                 }}>
                     Resolution
@@ -280,7 +280,7 @@ const TeamDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved }
                         startIcon={<IconExternalLink size={15} />}
                         onClick={() => router.push(`/apps/teams/team?team_id=${conflict.team_id}`)}
                         sx={{
-                            textTransform: 'none', fontWeight: 600, borderRadius: '8px',
+                            textTransform: 'none', fontWeight: 500, borderRadius: '8px',
                             justifyContent: 'flex-start', px: 2,
                         }}
                     >
@@ -291,7 +291,7 @@ const TeamDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved }
                         disabled={isLoading}
                         onClick={handleMarkResolved}
                         sx={{
-                            textTransform: 'none', fontWeight: 600, borderRadius: '8px',
+                            textTransform: 'none', fontWeight: 500, borderRadius: '8px',
                             justifyContent: 'flex-start', px: 2,
                         }}
                     >

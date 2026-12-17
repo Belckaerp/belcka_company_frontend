@@ -6,7 +6,6 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    Paper,
     Typography,
     Button,
     Box,
@@ -123,32 +122,31 @@ export default function UserGroupSettings() {
     };
 
     return (
-        <Box>
-            <Box
-                display={'flex'}
-                justifyContent={'space-between'}
-                alignItems={'center'}
-                p={2}
-                pb={1}
+        <Box sx={{height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column'}}>
+            <Stack
+                direction={{xs: 'column', sm: 'row'}}
+                justifyContent="space-between"
+                alignItems={{xs: 'stretch', sm: 'center'}}
+                spacing={1}
+                px={2}
+                pt={2}
+                pb={2}
             >
-                <Stack direction="row" alignItems="center" spacing={2} ml={2}>
-                    <Typography fontWeight={500}>Groups</Typography>
-                    <TextField
-                        size="small"
-                        placeholder="Search..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        slotProps={{
-                            input: {
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconSearch size={16}/>
-                                    </InputAdornment>
-                                ),
-                            },
-                        }}
-                    />
-                </Stack>
+                <TextField
+                    size="small"
+                    placeholder="Search..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    slotProps={{
+                        input: {
+                            endAdornment: (
+                                <InputAdornment position="end">
+                                    <IconSearch size={16}/>
+                                </InputAdornment>
+                            ),
+                        },
+                    }}
+                />
                 <Button
                     variant="contained"
                     startIcon={<IconPlus size={18}/>}
@@ -156,12 +154,9 @@ export default function UserGroupSettings() {
                 >
                     Add Group
                 </Button>
-            </Box>
+            </Stack>
 
-            <TableContainer
-                component={Paper}
-                sx={{p: 2, pt: 0, height: 'calc(93vh - 100px)'}}
-            >
+            <TableContainer sx={{flex: 1, minHeight: 0}}>
                 <Table stickyHeader>
                     <TableHead>
                         <TableRow>
@@ -214,17 +209,17 @@ export default function UserGroupSettings() {
                         ) : (
                             filteredGroups.map((group) => (
                                 <TableRow key={group.id} hover>
-                                    <TableCell sx={{padding: '10px'}}>
+                                    <TableCell>
                                         <Typography className="f-14" fontWeight={500}>
                                             {group.name}
                                         </Typography>
                                     </TableCell>
-                                    <TableCell sx={{padding: '10px', maxWidth: 320}}>
+                                    <TableCell sx={{maxWidth: 320}}>
                                         <Typography className="f-14" color="textSecondary" noWrap>
                                             {group.description || '-'}
                                         </Typography>
                                     </TableCell>
-                                    <TableCell sx={{padding: '10px'}}>
+                                    <TableCell>
                                         {group.members_count === 0 ? (
                                             <Typography className="f-14" color="textSecondary">
                                                 No users
@@ -259,7 +254,7 @@ export default function UserGroupSettings() {
                                             </Tooltip>
                                         )}
                                     </TableCell>
-                                    <TableCell align="right" sx={{padding: '10px'}}>
+                                    <TableCell align="right">
                                         <Tooltip title="Edit">
                                             <IconButton
                                                 color="primary"

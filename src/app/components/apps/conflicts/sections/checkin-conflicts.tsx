@@ -99,7 +99,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const Pill = React.memo(({ label, color = RED, bg = RED_BG }: { label: string; color?: string; bg?: string }) => (
     <Box component="span" sx={{
         display: 'inline-flex', alignItems: 'center', px: 1.25, py: 0.25, borderRadius: '20px',
-        fontSize: '0.68rem', fontWeight: 700, color, bgcolor: bg, whiteSpace: 'nowrap',
+        fontSize: '0.68rem', fontWeight: 500, color, bgcolor: bg, whiteSpace: 'nowrap',
     }}>
         {label}
     </Box>
@@ -108,7 +108,7 @@ Pill.displayName = 'Pill';
 
 const Chip = ({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) => (
     <Box component="button" type="button" onClick={onClick} sx={{
-        px: 1.5, py: 0.5, borderRadius: '20px', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer',
+        px: 1.5, py: 0.5, borderRadius: '20px', fontSize: '0.72rem', fontWeight: 500, cursor: 'pointer',
         border: `1px solid ${active ? BLUE : '#E5E7EB'}`, bgcolor: active ? BLUE_BG : '#fff',
         color: active ? BLUE : '#4B5563',
     }}>
@@ -118,7 +118,7 @@ const Chip = ({ label, active, onClick }: { label: string; active: boolean; onCl
 
 const UserAvatar = React.memo(({ name, image, size = 36 }: { name: string; image?: string | null; size?: number }) => (
     <Avatar src={image || ''} alt={name} sx={{
-        width: size, height: size, fontSize: `${size * 0.022}rem`, fontWeight: 700,
+        width: size, height: size, fontSize: `${size * 0.022}rem`, fontWeight: 500,
         bgcolor: BLUE_BG, color: BLUE, flexShrink: 0,
     }}>
         {!image && mkInitials(name)}
@@ -137,7 +137,7 @@ const DrawerHeader = ({ person, subtitle, onClose, action }: {
             <UserAvatar name={person?.name ?? ''} image={person?.image} />
         </UserProfileLink>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontSize: '0.92rem', fontWeight: 700, color: '#111827' }} noWrap>{person?.name ?? '…'}</Typography>
+            <Typography sx={{ fontSize: '0.92rem', fontWeight: 500, color: '#111827' }} noWrap>{person?.name ?? '…'}</Typography>
             {subtitle && <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }} noWrap>{subtitle}</Typography>}
         </Box>
         {action}
@@ -176,7 +176,7 @@ const CheckinConflictRow = React.memo(({ item, periodText, onChat, onHistory }: 
             <UserAvatar name={item.user.name} image={item.user.image} />
         </UserProfileLink>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, color: '#111827' }}>{item.user.name}</Typography>
+            <Typography sx={{ fontSize: '0.85rem', fontWeight: 500, color: '#111827' }}>{item.user.name}</Typography>
             <Typography sx={{ fontSize: '0.72rem', color: '#6B7280' }}>
                 Foreman · {item.foreman?.name ?? 'No foreman'}
             </Typography>
@@ -328,7 +328,7 @@ const ChatDrawer = ({ chatRef, companyId, onClose, onHistory, onMessage, onStatu
                             {/* Workday details */}
                             <Box sx={{ bgcolor: '#fff', border: '1px solid #E5E7EB', borderRadius: '14px', p: 2 }}>
                                 <Stack direction="row" alignItems="center" justifyContent="space-between">
-                                    <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, color: RED }}>Check-in conflict</Typography>
+                                    <Typography sx={{ fontSize: '0.85rem', fontWeight: 500, color: RED }}>Check-in conflict</Typography>
                                     {resolved && <Pill label="Resolved" color="#047857" bg="#ECFDF5" />}
                                 </Stack>
                                 <Typography sx={{ fontSize: '0.75rem', color: '#6B7280', mb: 1.5 }}>
@@ -337,11 +337,11 @@ const ChatDrawer = ({ chatRef, companyId, onClose, onHistory, onMessage, onStatu
                                 <Stack direction="row" spacing={4} sx={{ mb: 1.5 }}>
                                     <Box>
                                         <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }}>Start Work</Typography>
-                                        <Typography sx={{ fontSize: '1rem', fontWeight: 700 }}>{day.start_time ?? '--:--'}</Typography>
+                                        <Typography sx={{ fontSize: '1rem', fontWeight: 500 }}>{day.start_time ?? '--:--'}</Typography>
                                     </Box>
                                     <Box>
                                         <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }}>Stop Work</Typography>
-                                        <Typography sx={{ fontSize: '1rem', fontWeight: 700 }}>{day.stop_time ?? '--:--'}</Typography>
+                                        <Typography sx={{ fontSize: '1rem', fontWeight: 500 }}>{day.stop_time ?? '--:--'}</Typography>
                                     </Box>
                                 </Stack>
                                 {info?.is_still_conflict
@@ -417,7 +417,7 @@ const ChatDrawer = ({ chatRef, companyId, onClose, onHistory, onMessage, onStatu
             </Box>
 
             <Dialog open={resolveOpen} onClose={() => setResolveOpen(false)} fullWidth maxWidth="xs">
-                <DialogTitle sx={{ fontSize: '1rem', fontWeight: 700 }}>Resolve check-in conflict</DialogTitle>
+                <DialogTitle sx={{ fontSize: '1rem', fontWeight: 500 }}>Resolve check-in conflict</DialogTitle>
                 <DialogContent>
                     <Typography sx={{ fontSize: '0.8rem', color: '#6B7280', mb: 1.5 }}>
                         Record why the check-in was missed. The chat stays available.
@@ -476,7 +476,7 @@ const HistoryDrawer = ({ userId, companyId, onClose, onOpenDay }: {
                             px: 2.5, py: 1.5, borderBottom: '1px solid #F3F4F6', cursor: 'pointer', '&:hover': { bgcolor: '#F9FAFB' },
                         }}>
                             <Stack direction="row" justifyContent="space-between" alignItems="center">
-                                <Typography sx={{ fontSize: '0.85rem', fontWeight: 600 }}>{dayLabel(d.date)}</Typography>
+                                <Typography sx={{ fontSize: '0.85rem', fontWeight: 500 }}>{dayLabel(d.date)}</Typography>
                                 <Stack direction="row" spacing={1} alignItems="center">
                                     {d.status === 1 && <Pill label="Resolved" color="#047857" bg="#ECFDF5" />}
                                     <Typography sx={{ fontSize: '0.75rem', color: RED }}>0 check-ins</Typography>
@@ -486,11 +486,11 @@ const HistoryDrawer = ({ userId, companyId, onClose, onOpenDay }: {
                             <Stack direction="row" spacing={4} sx={{ mt: 0.5 }}>
                                 <Box>
                                     <Typography sx={{ fontSize: '0.68rem', color: '#6B7280' }}>Start Work</Typography>
-                                    <Typography sx={{ fontSize: '0.9rem', fontWeight: 700 }}>{d.start_time ?? '--:--'}</Typography>
+                                    <Typography sx={{ fontSize: '0.9rem', fontWeight: 500 }}>{d.start_time ?? '--:--'}</Typography>
                                 </Box>
                                 <Box>
                                     <Typography sx={{ fontSize: '0.68rem', color: '#6B7280' }}>Stop Work</Typography>
-                                    <Typography sx={{ fontSize: '0.9rem', fontWeight: 700 }}>{d.stop_time ?? '--:--'}</Typography>
+                                    <Typography sx={{ fontSize: '0.9rem', fontWeight: 500 }}>{d.stop_time ?? '--:--'}</Typography>
                                 </Box>
                             </Stack>
                         </Box>

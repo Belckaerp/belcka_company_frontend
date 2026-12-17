@@ -75,7 +75,7 @@ import { User } from 'next-auth';
             {count > 0 && (
                 <Box sx={{
                     minWidth: 18, height: 18, borderRadius: '9px', bgcolor: color,
-                    color: '#fff', fontSize: '0.62rem', fontWeight: 800,
+                    color: '#fff', fontSize: '0.7rem', fontWeight: 500,
                     display: 'flex', alignItems: 'center', justifyContent: 'center', px: 0.75,
                 }}>
                     {count}
@@ -98,10 +98,10 @@ import { User } from 'next-auth';
                 }}>
                     {icon}
                 </Box>
-                <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: '#111827', flex: 1 }}>{title}</Typography>
+                <Typography sx={{ fontWeight: 500, fontSize: '0.875rem', color: 'text.primary', flex: 1 }}>{title}</Typography>
                 <Box sx={{
                     minWidth: 24, height: 22, borderRadius: '11px', bgcolor: accent,
-                    color: '#fff', fontSize: '0.7rem', fontWeight: 800,
+                    color: '#fff', fontSize: '0.75rem', fontWeight: 500,
                     display: 'flex', alignItems: 'center', justifyContent: 'center', px: 1,
                 }}>
                     {count}
@@ -240,11 +240,13 @@ import { User } from 'next-auth';
                 </Box>
     
                 {/* Tabs */}
-                <Box sx={{ borderBottom: '1px solid #E5E7EB', px: 1 }}>
+                <Box sx={{ borderBottom: '1px solid #E5E7EB' }}>
                     <Tabs
                         value={activeTab} 
                         onChange={(_, v) => setActiveTab(v)}
-                        sx={pageTabsSx}
+                        variant="scrollable"
+                        scrollButtons="auto"
+                        sx={[pageTabsSx, { px: 2 }]}
                     >
                         {tabs.map((t) => (
                             <Tab key={t.value} value={t.value} label={<TabLabel label={t.label} count={t.count} color={t.color} />} />
@@ -390,7 +392,7 @@ import { User } from 'next-auth';
                                     }}>
                                         <IconShieldExclamation size={24} color="#10B981" />
                                     </Box>
-                                    <Typography sx={{ fontSize: '0.9rem', fontWeight: 700, color: '#374151' }}>
+                                    <Typography sx={{ fontSize: '0.9rem', fontWeight: 500, color: '#374151' }}>
                                         No conflicts found
                                     </Typography>
                                     <Typography sx={{ fontSize: '0.8rem', color: '#9CA3AF' }}>
