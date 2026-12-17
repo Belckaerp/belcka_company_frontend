@@ -176,7 +176,7 @@ const OverviewUsersDrawer = ({type, title, color, companyId, onClose}: Props) =>
                                     <Avatar
                                         src={u.user_thumb_image || u.user_image || '/images/users/user.png'}
                                         alt={u.name ?? ''}
-                                        sx={{width: 36, height: 36}}
+                                        sx={{width: 32, height: 32}}
                                     />
                                     <Box minWidth={0} flex={1}>
                                         <Typography variant="body2" fontWeight={600} noWrap>

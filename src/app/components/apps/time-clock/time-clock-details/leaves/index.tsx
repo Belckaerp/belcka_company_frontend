@@ -424,7 +424,7 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                         <Avatar
                                             src={row.user_thumb_image || row.user_image || '/images/users/user.png'}
                                             alt={row.user_name || 'User'}
-                                            sx={{width: 36, height: 36, flexShrink: 0}}
+                                            sx={{width: 32, height: 32, flexShrink: 0}}
                                         />
                                         <Box sx={{minWidth: 0}}>
                                             <Typography fontWeight={800} noWrap>
@@ -598,7 +598,7 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                             <Avatar
                                                 src={work.user_image}
                                                 alt={work.user_name}
-                                                sx={{width: 36, height: 36}}
+                                                sx={{width: 32, height: 32}}
                                             />
                                             
                                             <Box display={'flex'} justifyContent={'space-between'} width={'100%'}>

@@ -957,7 +957,7 @@ const PriceworkList = ({
                             <Avatar
                                 src={row.user_thumb_image || '/images/users/user.png'}
                                 alt={name}
-                                sx={{width: 36, height: 36}}
+                                sx={{width: 32, height: 32}}
                                 imgProps={{
                                     onError: (e) => {
                                         const target = e.currentTarget;
@@ -1757,7 +1757,7 @@ const PriceworkList = ({
                 <Avatar
                     src={option.user_thumb_image || '/images/users/user.png'}
                     alt={getUserLabel(option)}
-                    sx={{width: 36, height: 36}}
+                    sx={{width: 32, height: 32}}
                 />
                 <Typography
                     component="span"
@@ -1973,7 +1973,7 @@ const PriceworkList = ({
                                     mb: 0.25,
                                     '&:hover': {backgroundColor: '#f8fafc'},
                                     '& .MuiFormControlLabel-label': {
-                                        fontSize: '14px',
+                                        fontSize: "0.875rem",
                                         fontWeight: 600,
                                     },
                                 }}
@@ -2003,7 +2003,7 @@ const PriceworkList = ({
                                         borderRadius: 1.5,
                                         '&:hover': {backgroundColor: '#f8fafc'},
                                         '& .MuiFormControlLabel-label': {
-                                            fontSize: '14px',
+                                            fontSize: "0.875rem",
                                             whiteSpace: 'nowrap',
                                         },
                                     }}

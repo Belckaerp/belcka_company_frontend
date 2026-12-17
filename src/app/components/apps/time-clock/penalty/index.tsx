@@ -277,7 +277,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
                       <ActivityTagBadge floating color={color} label={addr.type_name} />
 
                       <Box width="100%" textAlign="start">
-                        <Typography fontSize="14px" className="multi-ellipsis">
+                        <Typography fontSize="0.875rem"className="multi-ellipsis">
                           <b>{addr.user_name}:</b>{" "}
                           <Tooltip title={addr.message} arrow>
                             <span>{addr.message}</span>

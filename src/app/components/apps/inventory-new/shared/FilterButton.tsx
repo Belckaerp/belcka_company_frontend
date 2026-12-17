@@ -139,7 +139,7 @@ const FilterButton: React.FC<FilterButtonProps> = ({
                       <Box component="li" key={key} {...rest}>
                         <Stack direction="row" alignItems="center" spacing={1.5} minWidth={0}>
                           {field.avatar && (
-                            <Avatar src={o.image || "/images/users/user.png"} alt={o.label} sx={{ width: 36, height: 36 }} />
+                            <Avatar src={o.image || "/images/users/user.png"} alt={o.label} sx={{ width: 32, height: 32 }} />
                           )}
                           <Typography component="span" className="f-14" noWrap>
                             {o.label}

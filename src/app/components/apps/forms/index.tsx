@@ -604,7 +604,7 @@ const Index = () => {
                                                 closeMenu();
                                                 setArchiveOpen(true);
                                             }}
-                                            sx={{gap: 1.25, fontSize: 14, py: 1.1}}
+                                            sx={{gap: 1.25, fontSize: "0.875rem", py: 1.1}}
                                         >
                                             <IconArchive size={18}/>
                                             Archive List

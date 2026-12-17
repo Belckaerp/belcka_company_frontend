@@ -316,14 +316,14 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
             sx={{
               bgcolor: "#EEF4FF",
               color: "primary.main",
-              width: 36,
-              height: 36,
+              width: 32,
+              height: 32,
             }}
           >
             <IconCertificate size={18} />
           </Avatar>
           <Box>
-            <Typography fontWeight={600} fontSize={14}>
+            <Typography fontWeight={600} fontSize="0.875rem">
               {row.original.document_type || "Certificate"}
             </Typography>
             {row.original.expires_in_days != null &&
@@ -371,7 +371,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
               p: 0,
               cursor: "pointer",
               color: "primary.main",
-              fontSize: 14,
+              fontSize: "0.875rem",
               fontWeight: 500,
               fontFamily: "inherit",
               "&:hover": { textDecoration: "underline" },
@@ -394,7 +394,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
           >
             {(row.original.user_name || "?").charAt(0)}
           </Avatar>
-          <Typography fontSize={14}>{row.original.user_name || "-"}</Typography>
+          <Typography fontSize="0.875rem">{row.original.user_name || "-"}</Typography>
         </Stack>
       ),
     }),

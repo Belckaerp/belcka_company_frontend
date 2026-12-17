@@ -758,7 +758,7 @@ const AddZone = ({
                             }}
                           />
                           <Typography
-                            sx={{ flex: 1, fontWeight: 500, fontSize: 14 }}
+                            sx={{ flex: 1, fontWeight: 500, fontSize: "0.875rem" }}
                           >
                             {p.name}
                           </Typography>

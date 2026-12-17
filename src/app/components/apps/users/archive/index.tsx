@@ -346,7 +346,7 @@ const ArchiveUserList = () => {
                                                 : '/images/users/user.png'
                                         }
                                         alt={rowUser?.name}
-                                        sx={{ width: 36, height: 36, cursor: 'pointer' }}
+                                        sx={{ width: 32, height: 32, cursor: 'pointer' }}
                                     />
                                     <Box>
                                         <Typography

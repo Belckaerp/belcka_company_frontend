@@ -365,7 +365,7 @@ const PurchaseOrder: React.FC<Props> = ({
       columnHelper.accessor("supplier_name", {
         header: "SUPPLIER",
         cell: (info) => (
-          <Typography ml={1}>{info.getValue() ?? "-"}</Typography>
+          <Typography className="f-14" ml={1}>{info.getValue() ?? "-"}</Typography>
         ),
       }),
 

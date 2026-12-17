@@ -571,7 +571,7 @@ export default function RequestsPage() {
                 <Avatar
                   src={work.user_thumb_image || work.user_image}
                   alt={work.user_name}
-                  sx={{ width: 40, height: 40 }}
+                  sx={{ width: 32, height: 32 }}
                 />
                 <Box flex={1} minWidth={0}>
                   <Box
@@ -1252,7 +1252,7 @@ export default function RequestsPage() {
             }}
             aria-label={t("Filters")}
             title={t("Filters")}
-            sx={{ flexShrink: 0, minWidth: 40, width: 40, height: 40, p: 0 }}
+            sx={{ flexShrink: 0, minWidth: 32, width: 32, height: 32, p: 0 }}
           >
             <IconFilter size={18} />
           </Button>

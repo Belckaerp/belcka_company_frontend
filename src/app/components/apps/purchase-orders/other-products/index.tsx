@@ -348,7 +348,7 @@ const OtherProductsDrawer = ({
             <Avatar
               src={item.user_image ? item.user_image : "/images/users/user.png"}
               alt={item.user_name}
-              sx={{ width: 36, height: 36 }}
+              sx={{ width: 32, height: 32 }}
             />
             <Typography variant="subtitle2" color="textPrimary">
               {item.user_name || "-"}
@@ -388,23 +388,23 @@ const OtherProductsDrawer = ({
     }),
     columnHelper.accessor("cost", {
       header: "Cost",
-      cell: (info) => <Typography ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => <Typography className="f-14" ml={1}>{info.getValue() ?? "-"}</Typography>,
     }),
     columnHelper.accessor("qty", {
       header: "Qty",
-      cell: (info) => <Typography ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => <Typography className="f-14" ml={1}>{info.getValue() ?? "-"}</Typography>,
     }),
     columnHelper.accessor("unit_of_qty", {
       header: "Unit",
-      cell: (info) => <Typography ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => <Typography className="f-14" ml={1}>{info.getValue() ?? "-"}</Typography>,
     }),
     columnHelper.accessor("supplier_name", {
       header: "Supplier Name",
-      cell: (info) => <Typography ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => <Typography className="f-14" ml={1}>{info.getValue() ?? "-"}</Typography>,
     }),
     columnHelper.accessor("supplier_code", {
       header: "Supplier Code",
-      cell: (info) => <Typography ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => <Typography className="f-14" ml={1}>{info.getValue() ?? "-"}</Typography>,
     }),
     columnHelper.display({
       id: "actions",
@@ -658,7 +658,7 @@ const OtherProductsDrawer = ({
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "0.875rem",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                                 fontWeight: 600,
@@ -697,7 +697,7 @@ const OtherProductsDrawer = ({
                                   backgroundColor: "#f8fafc",
                                 },
                                 "& .MuiFormControlLabel-label": {
-                                  fontSize: "14px",
+                                  fontSize: "0.875rem",
                                   lineHeight: 1.35,
                                   whiteSpace: "nowrap",
                                 },

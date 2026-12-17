@@ -490,7 +490,7 @@ const TemplateDetail: React.FC<{ id: number; onBack: () => void }> = ({ id, onBa
     </Tooltip>
   );
   const badge = (content: React.ReactNode, tone: "primary" | "grey") => (
-    <Box sx={{ minWidth: 34, height: 34, px: 1, borderRadius: 2, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 14, flexShrink: 0, bgcolor: tone === "primary" ? "primary.main" : "#eef2f7", color: tone === "primary" ? "#fff" : "#5A6A85" }}>
+    <Box sx={{ minWidth: 34, height: 34, px: 1, borderRadius: 2, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.875rem", flexShrink: 0, bgcolor: tone === "primary" ? "primary.main" : "#eef2f7", color: tone === "primary" ? "#fff" : "#5A6A85" }}>
       {content}
     </Box>
   );

@@ -385,7 +385,7 @@ const EmptyState: React.FC = () => {
       >
         <IconAlertCircle size={24} color="#94a3b8" />
       </Box>
-      <Typography fontWeight={600} fontSize={14} color="text.secondary">
+      <Typography fontWeight={600} fontSize="0.875rem" color="text.secondary">
         {t("No activity found")}
       </Typography>
     </Box>
@@ -605,7 +605,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
                         undefined
                       }
                       alt={option.name}
-                      sx={{ width: 32, height: 32, fontSize: "14px" }}
+                      sx={{ width: 32, height: 32, fontSize: "0.875rem" }}
                     >
                       {option.name?.[0]?.toUpperCase()}
                     </Avatar>

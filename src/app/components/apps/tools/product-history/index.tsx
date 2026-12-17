@@ -145,7 +145,7 @@ const ProductHistory: React.FC<ProductHistoryProps> = ({
                 >
                   <ActivityTagBadge floating color={color} label={addr.type_name || "Activity"} />
 
-                  <Typography fontSize={14} mt={1}>
+                  <Typography fontSize="0.875rem" mt={1}>
                     <b>{addr.user_name || "System"}:</b>{" "}
                     <Tooltip title={addr.message}>
                       <span>{addr.message}</span>

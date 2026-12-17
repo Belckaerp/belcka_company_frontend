@@ -777,7 +777,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
                       sx={{
                         mt: { xs: 1, sm: 0 },
                         ml: 1,
-                        minWidth: "40px",
+                        minWidth: 32,
                         px: 1,
                       }}
                     >

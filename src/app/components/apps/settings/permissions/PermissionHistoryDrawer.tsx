@@ -356,9 +356,9 @@ export default function PermissionHistoryDrawer({open, onClose}: Props) {
                                         : (affectedUser ? item.affected_user_image : item.user_image) ?? undefined
                                 }
                                 sx={{
-                                    width: 38,
-                                    height: 38,
-                                    fontSize: 14,
+                                    width: 32,
+                                    height: 32,
+                                    fontSize: "0.875rem",
                                     fontWeight: 600,
                                     bgcolor: alpha(theme.palette.primary.main, 0.12),
                                     color: 'primary.main',

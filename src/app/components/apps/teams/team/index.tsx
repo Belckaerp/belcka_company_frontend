@@ -743,7 +743,7 @@ const TablePagination = () => {
                   <Avatar
                     src={item?.image ? item.image : "/images/users/user.png"}
                     alt={item?.name}
-                    sx={{ width: 36, height: 36, cursor: "pointer" }}
+                    sx={{ width: 32, height: 32, cursor: "pointer" }}
                   />
                 </Badge>
                 <Box display={"block"}>
@@ -829,7 +829,7 @@ const TablePagination = () => {
               variant="caption"
               color="error"
               display="block"
-              fontSize={14}
+              fontSize="0.875rem"
               mt={0.5}
             >
               {lastWorkedLabel ? lastWorkedLabel : "-"}
@@ -1057,7 +1057,7 @@ const TablePagination = () => {
                       flexWrap="wrap"
                       columnGap={2}
                       rowGap={0.5}
-                      sx={{ fontSize: 14, color: "text.secondary" }}
+                      sx={{ fontSize: "0.875rem", color: "text.secondary" }}
                     >
                       {pendingCapRequest?.requested_by_name && (
                         <Box>
@@ -1449,7 +1449,7 @@ const TablePagination = () => {
                                   backgroundColor: "#f8fafc",
                                 },
                                 "& .MuiFormControlLabel-label": {
-                                  fontSize: "14px",
+                                  fontSize: "0.875rem",
                                   lineHeight: 1.35,
                                   whiteSpace: "nowrap",
                                   fontWeight: 600,
@@ -1488,7 +1488,7 @@ const TablePagination = () => {
                                     backgroundColor: "#f8fafc",
                                   },
                                   "& .MuiFormControlLabel-label": {
-                                    fontSize: "14px",
+                                    fontSize: "0.875rem",
                                     lineHeight: 1.35,
                                     whiteSpace: "nowrap",
                                   },
@@ -2002,8 +2002,7 @@ const TablePagination = () => {
                         <ActivityTagBadge floating color="#FF7F00" label={item.type_name || "Activity"} />
                         <Box display="initial" width="100%" textAlign="start">
                           <Typography
-                            fontSize="14px"
-                            className="multi-ellipsis"
+                            fontSize="0.875rem"className="multi-ellipsis"
                           >
                             <b>{item.user_name}:</b>{" "}
                             <Tooltip placement="top" title={item.message} arrow>

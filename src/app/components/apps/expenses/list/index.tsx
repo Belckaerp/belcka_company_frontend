@@ -487,7 +487,7 @@ const ExpenseList = ({
                         <Avatar
                             src={row.user_thumb_image || '/images/users/user.png'}
                             alt={name}
-                            sx={{width: 36, height: 36}}
+                            sx={{width: 32, height: 32}}
                         />
                         <Box>
                             <Typography
@@ -580,7 +580,7 @@ const ExpenseList = ({
                     <Box>
                         {value ? (
                             <Tooltip title={value ?? ''}>
-                                <Typography
+                                <Typography className="f-14"
                                     component="span"
                                     sx={{
                                         display: '-webkit-box',
@@ -777,7 +777,7 @@ const ExpenseList = ({
                                     p: 0,
                                     cursor: 'pointer',
                                     color: 'primary.main',
-                                    fontSize: 14,
+                                    fontSize: "0.875rem",
                                     fontWeight: 500,
                                     fontFamily: 'inherit',
                                     '&:hover': {textDecoration: 'underline'},
@@ -1716,7 +1716,7 @@ const ExpenseList = ({
                 <Avatar
                     src={option.user_thumb_image || '/images/users/user.png'}
                     alt={getUserLabel(option)}
-                    sx={{width: 36, height: 36}}
+                    sx={{width: 32, height: 32}}
                 />
                 <Typography
                     component="span"
@@ -1948,7 +1948,7 @@ const ExpenseList = ({
                                     mb: 0.25,
                                     '&:hover': {backgroundColor: '#f8fafc'},
                                     '& .MuiFormControlLabel-label': {
-                                        fontSize: '14px',
+                                        fontSize: "0.875rem",
                                         lineHeight: 1.35,
                                         whiteSpace: 'nowrap',
                                         fontWeight: 600,
@@ -1982,7 +1982,7 @@ const ExpenseList = ({
                                         textTransform: 'none',
                                         '&:hover': {backgroundColor: '#f8fafc'},
                                         '& .MuiFormControlLabel-label': {
-                                            fontSize: '14px',
+                                            fontSize: "0.875rem",
                                             lineHeight: 1.35,
                                             whiteSpace: 'nowrap',
                                         },

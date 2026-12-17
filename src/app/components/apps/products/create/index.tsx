@@ -699,7 +699,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
             <Grid container spacing={3}>
               <Grid size={{ xs: 3 }} display={"flex"} justifyContent={"start"}>
                 {/* sub quantity */}
-                <Typography sx={{ mr:2, fontWeight: 700}}>Is Show</Typography> 
+                <Typography className="f-14" sx={{ mr:2, fontWeight: 700}}>Is Show</Typography> 
                 <IOSSwitch
                   checked={formData.status}
                   onChange={(e, value) =>

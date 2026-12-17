@@ -185,8 +185,7 @@ const HireOrderHistory: React.FC<ProductProps> = ({ open, onClose }) => {
                         <ActivityTagBadge floating color={color} label={addr.type_name} />
                         <Box display="initial" width="100%" textAlign="start">
                           <Typography
-                            fontSize="14px"
-                            className="multi-ellipsis"
+                            fontSize="0.875rem"className="multi-ellipsis"
                           >
                             <b>{addr.user_name}:</b>{" "}
                             <Tooltip placement="top" title={addr.message} arrow>

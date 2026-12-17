@@ -523,7 +523,7 @@ const TablePagination = () => {
                             backgroundColor: "#f8fafc",
                           },
                           "& .MuiFormControlLabel-label": {
-                            fontSize: "14px",
+                            fontSize: "0.875rem",
                             lineHeight: 1.35,
                             whiteSpace: "nowrap",
                             fontWeight: 600,
@@ -562,7 +562,7 @@ const TablePagination = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                             },

@@ -894,8 +894,7 @@ const ProjectList = ({ projectId }: { projectId?: number | null }) => {
                           />
                           <Box display="initial" width="100%" textAlign="start">
                             <Typography
-                              fontSize="14px"
-                              className="multi-ellipsis"
+                              fontSize="0.875rem"className="multi-ellipsis"
                             >
                               <b>{addr.user_name}:</b> {addr.message}
                             </Typography>

@@ -68,7 +68,7 @@ const SurveySettings: React.FC<Props> = ({ open, onClose, canEdit = true }) => {
                 alignItems: "center",
                 gap: 1,
                 "&:hover": { bgcolor: "#f6f7f7" },
-                fontSize: 14,
+                fontSize: "0.875rem",
                 whiteSpace: "nowrap",
                 color: active === s.key ? "#203040" : "#7D92A9",
               }}

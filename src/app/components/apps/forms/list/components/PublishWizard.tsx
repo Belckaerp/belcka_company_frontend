@@ -190,7 +190,7 @@ const SelectableUsersListDialog = ({open, title, searchPlaceholder, users, selec
                             disabled={selectableOptions.length === 0}
                             onChange={toggleAll}
                         />
-                        <Typography fontSize={14}>Select all</Typography>
+                        <Typography fontSize="0.875rem">Select all</Typography>
                     </Stack>
                     {filtered.map((option) => {
                         const checked = safeSelected.some((item) => item.id === option.id);
@@ -287,7 +287,7 @@ const SelectableTeamsListDialog = ({open, title, searchPlaceholder, teams, selec
                             indeterminate={safeSelected.length > 0 && !allSelected}
                             onChange={() => onChange(allSelected ? [] : safeOptions)}
                         />
-                        <Typography fontSize={14}>Select all</Typography>
+                        <Typography fontSize="0.875rem">Select all</Typography>
                     </Stack>
                     {filtered.map((option) => {
                         const checked = safeSelected.some((item) => item.id === option.id);
@@ -306,7 +306,7 @@ const SelectableTeamsListDialog = ({open, title, searchPlaceholder, teams, selec
                                     checked={checked}
                                     onChange={() => onChange(toggleOption(safeSelected, option))}
                                 />
-                                <Typography fontSize={14}>{option.name}</Typography>
+                                <Typography fontSize="0.875rem">{option.name}</Typography>
                             </Stack>
                         );
                     })}

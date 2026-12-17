@@ -622,3 +622,24 @@ table:not(.keep-column-widths) .MuiTableCell-root:not([colspan]) > :is(.MuiBox-r
   justify-content: flex-start !important;
   margin-left: 0 !important;
 }
+/* List tables: profile pictures 32px at most (smaller ones keep their size), 12px from the name beside them. */
+table:not(.keep-column-widths) .MuiTableCell-body .MuiAvatar-circular {
+  max-width: 32px;
+  max-height: 32px;
+  font-size: 0.875rem;
+}
+table:not(.keep-column-widths) .MuiTableCell-body .MuiStack-root > :is(.MuiAvatar-root, .MuiBadge-root) + * {
+  margin-left: 12px !important;
+}
+/* List tables: the second line under a name (trade, role) is a little smaller than the name (0.875rem). */
+table:not(.keep-column-widths) .MuiTableCell-body .MuiTypography-subtitle1 {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+/* Icon-only filter buttons: the same 32px square on every screen, as high as the search box. */
+.MuiButton-root:has(> svg.tabler-icon-filter:only-child) {
+  min-width: 32px !important;
+  width: 32px;
+  height: 32px;
+  padding: 0 !important;
+}

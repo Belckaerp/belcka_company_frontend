@@ -22,6 +22,8 @@ const MapPage = () => {
             projectId={null}
             companyId={user?.company_id ?? null}
             showAllWorkingUsers
+            // A page, not a drawer: nothing to close.
+            hideClose
           />
         </PermissionGuard>
       </BlankCard>

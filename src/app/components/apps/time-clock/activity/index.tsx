@@ -235,7 +235,7 @@ const BookkeeperActivityList = () => {
               <Avatar
                 src={row.original.user_thumb_image || undefined}
                 alt={name}
-                sx={{ width: 30, height: 30, fontSize: 13, flexShrink: 0 }}
+                sx={{ width: 32, height: 32, fontSize: 13, flexShrink: 0 }}
               >
                 {name.charAt(0).toUpperCase()}
               </Avatar>

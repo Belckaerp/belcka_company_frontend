@@ -596,7 +596,7 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                                 minWidth: tableMinWidth,
                                 maxWidth: tableMinWidth,
                                 '& .MuiTableCell-root': {
-                                    fontSize: 14,
+                                    fontSize: "0.875rem",
                                     borderBottom: '1px solid rgba(224, 224, 224, 1)',
                                     color: '#203040',
                                 },

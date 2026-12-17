@@ -2511,7 +2511,7 @@ const TimeTracking: React.FC<Props> = () => {
                                         flexDirection: 'column',
                                         gap: 2
                                     }}>
-                                        <Typography color="textSecondary" fontSize={14}>
+                                        <Typography color="textSecondary" fontSize="0.875rem">
                                             {googleMapsLoadError ? 'Failed to load map' : 'Loading map…'}
                                         </Typography>
                                         {googleMapsLoadError && (

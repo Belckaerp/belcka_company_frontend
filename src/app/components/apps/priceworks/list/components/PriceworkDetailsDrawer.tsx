@@ -78,7 +78,7 @@ const ActivityLogItem = ({item}: {item: PriceworkActivityLog}) => {
                 item.pricework_user_thumb_image || item.pricework_user_image,
             )}
             <Box minWidth={0} flex={1}>
-                <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
                     {item.action || item.title || 'Pricework updated'}
                 </Typography>
                 <Typography sx={{fontSize: 12, color: 'text.secondary'}}>
@@ -120,7 +120,7 @@ const InfoBlock = ({
 );
 
 const editableValueSx = (canEdit: boolean) => ({
-    fontSize: 14,
+    fontSize: "0.875rem",
     fontWeight: 700,
     px: 0.75,
     py: 0.25,
@@ -337,7 +337,7 @@ const PriceworkDetailsDrawer = ({
                             ? {
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                        <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
                                             {currency}
                                         </Typography>
                                     </InputAdornment>
@@ -571,7 +571,7 @@ const PriceworkDetailsDrawer = ({
                                             p: 0,
                                             cursor: 'pointer',
                                             color: 'primary.main',
-                                            fontSize: 14,
+                                            fontSize: "0.875rem",
                                             fontWeight: 500,
                                             fontFamily: 'inherit',
                                             '&:hover': {textDecoration: 'underline'},
@@ -583,7 +583,7 @@ const PriceworkDetailsDrawer = ({
                                         <IconExternalLink size={14} />
                                     </Box>
                                 ) : (
-                                    <Typography sx={{fontSize: 14, color: 'text.secondary'}}>
+                                    <Typography sx={{fontSize: "0.875rem", color: 'text.secondary'}}>
                                         No attachments
                                     </Typography>
                                 )}
@@ -600,7 +600,7 @@ const PriceworkDetailsDrawer = ({
                                         <ActivityLogItem key={item.id} item={item} />
                                     ))
                                 ) : (
-                                    <Typography sx={{fontSize: 14, color: 'text.secondary'}}>
+                                    <Typography sx={{fontSize: "0.875rem", color: 'text.secondary'}}>
                                         No activity found
                                     </Typography>
                                 )}

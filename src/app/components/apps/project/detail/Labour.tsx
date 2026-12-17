@@ -919,8 +919,8 @@ const Labour = ({projectId}: { projectId: number }) => {
                                 whiteSpace: 'nowrap',
                                 textTransform: 'none',
                                 fontWeight: 600,
-                                minWidth: 40,
-                                px: 1.5,
+                                minWidth: 32,
+                                px: 0,
                                 mt: { xs: 1, sm: 0 }
                             }}
                         >
@@ -1134,7 +1134,7 @@ const Labour = ({projectId}: { projectId: number }) => {
                                     mb: 0.25,
                                     '&:hover': {backgroundColor: '#f8fafc'},
                                     '& .MuiFormControlLabel-label': {
-                                        fontSize: '14px',
+                                        fontSize: "0.875rem",
                                         lineHeight: 1.35,
                                         whiteSpace: 'nowrap',
                                         fontWeight: 600,
@@ -1168,7 +1168,7 @@ const Labour = ({projectId}: { projectId: number }) => {
                                         textTransform: 'none',
                                         '&:hover': {backgroundColor: '#f8fafc'},
                                         '& .MuiFormControlLabel-label': {
-                                            fontSize: '14px',
+                                            fontSize: "0.875rem",
                                             lineHeight: 1.35,
                                             whiteSpace: 'nowrap',
                                         },

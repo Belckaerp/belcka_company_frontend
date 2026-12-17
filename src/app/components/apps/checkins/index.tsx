@@ -333,7 +333,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                       : "/images/users/user.png"
                   }
                   alt={user?.user_name}
-                  sx={{ width: 36, height: 36, cursor: "pointer" }}
+                  sx={{ width: 32, height: 32, cursor: "pointer" }}
                 />
                 <Tooltip title={user.user_name ?? ""}>
                   <Typography

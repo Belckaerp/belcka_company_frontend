@@ -378,7 +378,7 @@ export default function StoreSettings() {
                             <Avatar
                               src={uState.image}
                               alt={uState.name}
-                              sx={{ width: 38, height: 38 }}
+                              sx={{ width: 32, height: 32 }}
                             />
                             <Typography fontWeight={500} color="textPrimary">
                               {uState.name}

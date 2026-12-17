@@ -158,7 +158,7 @@ const EditLeave: React.FC<EditLeaveProps> = ({
                                         }}
                                         renderValue={(value) =>
                                             value ? (
-                                                <Typography sx={{ fontSize: '14px' }} component="span">
+                                                <Typography sx={{ fontSize: "0.875rem" }} component="span">
                                                     {typeMap[value] || 'Select leave type'}
                                                 </Typography>
                                             ) : (

@@ -246,7 +246,7 @@ export const EvidenceFileList: React.FC<{
                         >
                             <FileThumb file={item.file} kind={item.kind} />
                             <Box minWidth={0} flex={1}>
-                                <Typography fontSize={14} fontWeight={500} noWrap title={item.name}>
+                                <Typography fontSize="0.875rem" fontWeight={500} noWrap title={item.name}>
                                     {item.name}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
@@ -331,7 +331,7 @@ const EvidenceFilesDrawer: React.FC<EvidenceFilesDrawerProps> = ({ open, onClose
         <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', flexShrink: 0 }}>
             <Box display="flex" alignItems="center" justifyContent="space-between" gap={1}>
                 <Box display="flex" alignItems="center" gap={1.5} minWidth={0}>
-                    <Avatar src={userImage || undefined} sx={{ width: 40, height: 40 }}>
+                    <Avatar src={userImage || undefined} sx={{ width: 32, height: 32 }}>
                         {userName?.charAt(0).toUpperCase() || 'U'}
                     </Avatar>
                     <Box minWidth={0}>

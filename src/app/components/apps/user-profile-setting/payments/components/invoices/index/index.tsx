@@ -666,7 +666,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                                     user?.user_image ? user.user_image : '/images/users/user.png'
                                 }
                                 alt={user?.first_name}
-                                sx={{width: 36, height: 36}}
+                                sx={{width: 32, height: 32}}
                             />
                         </Badge>
                         <Box>
@@ -959,7 +959,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                                               backgroundColor: '#f8fafc',
                                           },
                                           '& .MuiFormControlLabel-label': {
-                                              fontSize: '14px',
+                                              fontSize: "0.875rem",
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
                                               fontWeight: 600,
@@ -998,7 +998,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                                                   backgroundColor: '#f8fafc',
                                               },
                                               '& .MuiFormControlLabel-label': {
-                                                  fontSize: '14px',
+                                                  fontSize: "0.875rem",
                                                   lineHeight: 1.35,
                                                   whiteSpace: 'nowrap',
                                               },

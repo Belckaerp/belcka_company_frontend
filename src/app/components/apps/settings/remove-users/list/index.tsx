@@ -308,7 +308,7 @@ const RemoveUsersList = () => {
                 <Avatar
                   src={user.user_image ?? ""}
                   alt={user.name}
-                  sx={{ width: 36, height: 36 }}
+                  sx={{ width: 32, height: 32 }}
                 />
                 <Box>
                   <Typography
@@ -711,7 +711,7 @@ const RemoveUsersList = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                               fontWeight: 600,
@@ -750,7 +750,7 @@ const RemoveUsersList = () => {
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "0.875rem",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                               },

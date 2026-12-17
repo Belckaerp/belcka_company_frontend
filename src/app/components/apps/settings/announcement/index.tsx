@@ -103,7 +103,7 @@ function CommentRow({
       <Avatar
         src={image}
         alt={name}
-        sx={{ width: 36, height: 36, flexShrink: 0 }}
+        sx={{ width: 32, height: 32, flexShrink: 0 }}
       />
       <Box sx={{ minWidth: 0, flex: 1 }}>
         <Typography variant="body2" fontWeight={700} sx={wrappedText}>
@@ -1723,7 +1723,7 @@ export default function AnnouncementsList({
                                 alt={feed.user_name}
                                 sx={{ width: 32, height: 32 }}
                               />
-                              <Typography fontSize={14} sx={{ flex: 1 }}>
+                              <Typography fontSize="0.875rem" sx={{ flex: 1 }}>
                                 {feed.user_name}
                               </Typography>
                               <Typography fontSize={18}>{feed.action}</Typography>

@@ -565,7 +565,7 @@ const Materials = ({ projectId }: { projectId: number }) => {
                   mb: 0.25,
                   "&:hover": { backgroundColor: "#f8fafc" },
                   "& .MuiFormControlLabel-label": {
-                    fontSize: "14px",
+                    fontSize: "0.875rem",
                     lineHeight: 1.35,
                     whiteSpace: "nowrap",
                     fontWeight: 600,
@@ -599,7 +599,7 @@ const Materials = ({ projectId }: { projectId: number }) => {
                     textTransform: "none",
                     "&:hover": { backgroundColor: "#f8fafc" },
                     "& .MuiFormControlLabel-label": {
-                      fontSize: "14px",
+                      fontSize: "0.875rem",
                       lineHeight: 1.35,
                       whiteSpace: "nowrap",
                     },

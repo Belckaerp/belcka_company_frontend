@@ -787,7 +787,7 @@ const ContractApprovals = () => {
                                 "/images/users/user.png"
                               }
                               alt={c.user_name ?? ""}
-                              sx={{ width: 36, height: 36 }}
+                              sx={{ width: 32, height: 32 }}
                             />
                             <Typography className="f-14" color="textPrimary">
                               {c.user_name ?? `User ${c.user_id}`}

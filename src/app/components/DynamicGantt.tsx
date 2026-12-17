@@ -617,7 +617,7 @@ export default function DynamicGantt({
                           border: 1,
                           borderColor: "#dfdfdfff",
                           textAlign: "center",
-                          fontSize: 14,
+                          fontSize: "0.875rem",
                           fontWeight: 600,
                           py: 0.5,
                           bgcolor: "#f5f5f5",

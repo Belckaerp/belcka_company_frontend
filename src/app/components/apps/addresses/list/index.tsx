@@ -574,7 +574,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
 
       columnHelper.accessor("cases", {
         header: "Cases",
-        cell: (info) => <Typography px={1.5}>{info.getValue()}</Typography>,
+        cell: (info) => <Typography className="f-14" px={1.5}>{info.getValue()}</Typography>,
       }),
 
       columnHelper.accessor("type", {
@@ -583,7 +583,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
           const item = info.row.original;
           return (
             <>
-              <Typography px={1.5} textTransform={"capitalize"}>
+              <Typography className="f-14" px={1.5} textTransform={"capitalize"}>
                 {item.type ?? "-"}
               </Typography>
               {/* <TextField

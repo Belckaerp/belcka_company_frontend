@@ -744,7 +744,7 @@ export default function Conflicts({
                                                             <Avatar
                                                                 src={userThumbImage || ''}
                                                                 alt={userName}
-                                                                sx={{width: 36, height: 36}}
+                                                                sx={{width: 32, height: 32}}
                                                             />
 
                                                             <Typography

@@ -75,7 +75,7 @@ const StyledDayPicker = styled(Box)(({ theme }) => ({
         "--rdp-selected-color": "#fff",
         "--rdp-selected-background": "#50ABFF",
         "--rdp-today-background": "#f0f0f0",
-        fontSize: "14px",
+        fontSize: "0.875rem",
         padding: theme.spacing(1),
         backgroundColor: "#fff",
     },
@@ -597,7 +597,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                                     <Box display="flex" alignItems="center" gap={1.5}>
                                                         <Avatar
                                                             src={user.user_image || user.image}
-                                                            sx={{ width: 32, height: 32, fontSize: "14px" }}
+                                                            sx={{ width: 32, height: 32, fontSize: "0.875rem" }}
                                                         >
                                                             {user.first_name?.[0]?.toUpperCase()}
                                                         </Avatar>
@@ -900,7 +900,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                         bgcolor: "white",
                                         color: "#1a1a1a",
                                     },
-                                    fontSize: "14px",
+                                    fontSize: "0.875rem",
                                     fontWeight: 400,
                                 }}
                             >

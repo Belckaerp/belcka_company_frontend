@@ -1562,7 +1562,7 @@ const TimeClock = ({queryParams}: Props) => {
                                         <Avatar
                                             src={option.user_thumb_image || option.user_image || undefined}
                                             alt={option.name}
-                                            sx={{width: 32, height: 32, fontSize: '14px'}}
+                                            sx={{width: 32, height: 32, fontSize: "0.875rem"}}
                                         >
                                             {option.name?.[0]?.toUpperCase()}
                                         </Avatar>
@@ -1921,7 +1921,7 @@ const TimeClock = ({queryParams}: Props) => {
                                     <Avatar
                                         src={row?.user_thumb_image || '/images/users/user.png'}
                                         alt={row?.user_name}
-                                        sx={{width: 36, height: 36, cursor: 'pointer'}}
+                                        sx={{width: 32, height: 32, cursor: 'pointer'}}
                                     />
                                 </Badge>
                             </Link>
@@ -2972,8 +2972,8 @@ const TimeClock = ({queryParams}: Props) => {
                                     onClick={handleFilterClick}
                                     sx={{
                                         ...toolbarButtonSx,
-                                        minWidth: 40,
-                                        px: 1.5,
+                                        minWidth: 32,
+                                        px: 0,
                                     }}
                                     aria-label={t('Open filters')}
                                 >
@@ -3666,7 +3666,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                     backgroundColor: '#f8fafc',
                                                 },
                                                 '& .MuiFormControlLabel-label': {
-                                                    fontSize: '14px',
+                                                    fontSize: "0.875rem",
                                                     lineHeight: 1.35,
                                                     whiteSpace: 'nowrap',
                                                     fontWeight: 600,
@@ -3705,7 +3705,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                         backgroundColor: '#f8fafc',
                                                     },
                                                     '& .MuiFormControlLabel-label': {
-                                                        fontSize: '14px',
+                                                        fontSize: "0.875rem",
                                                         lineHeight: 1.35,
                                                         whiteSpace: 'nowrap',
                                                     },

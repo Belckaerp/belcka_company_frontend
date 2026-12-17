@@ -959,7 +959,7 @@ const TablePagination = () => {
                                                 : '/images/users/user.png'
                                         }
                                         alt={user?.name}
-                                        sx={{width: 36, height: 36, cursor: 'pointer'}}
+                                        sx={{width: 32, height: 32, cursor: 'pointer'}}
                                     />
                                 </Badge>
                                 <Box>
@@ -1490,7 +1490,7 @@ const TablePagination = () => {
                                 variant="caption"
                                 color="error"
                                 display="block"
-                                fontSize={14}
+                                fontSize="0.875rem"
                                 mt={0.5}
                             >
                                 {dayjs(lastWorkedDate).format('DD/MM/YYYY')}
@@ -1795,7 +1795,7 @@ const TablePagination = () => {
                                                 undefined
                                             }
                                             alt={option.name}
-                                            sx={{width: 32, height: 32, fontSize: '14px'}}
+                                            sx={{width: 32, height: 32, fontSize: "0.875rem"}}
                                         >
                                             {option.name?.[0]?.toUpperCase()}
                                         </Avatar>
@@ -1960,7 +1960,7 @@ const TablePagination = () => {
                                 setTempFilters(filters);
                                 setOpen(true);
                             }}
-                            sx={{mt: {xs: 1, sm: 0}, ml: 1, minWidth: '40px', px: 1}}
+                            sx={{mt: {xs: 1, sm: 0}, ml: 1, minWidth: 32, px: 0}}
                         >
                             <IconFilter width={18}/>
                         </Button>

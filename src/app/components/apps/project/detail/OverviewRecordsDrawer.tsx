@@ -165,7 +165,7 @@ export const money = (currency: string, value: number) =>
 
 export const EmptyState = ({ message }: { message: string }) => (
   <Box py={6} px={2} textAlign="center">
-    <Typography fontSize={14} color="text.secondary">
+    <Typography fontSize="0.875rem" color="text.secondary">
       {message}
     </Typography>
   </Box>

@@ -349,7 +349,7 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
 
                     {/* Send As */}
                     <Box mt={2}>
-                      <Typography fontSize="14px" fontWeight={500} mb={1}>
+                      <Typography fontSize="0.875rem"fontWeight={500} mb={1}>
                         {t("Send notification as:")}
                       </Typography>
 

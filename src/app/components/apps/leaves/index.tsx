@@ -527,7 +527,7 @@ function LeaveDetailsDrawer({
                                         <>
                                             <Avatar
                                                 src={leave.user_thumb_image || leave.user_image || '/images/users/user.png'}
-                                                alt={leave.user_name || 'User'} sx={{ width: 36, height: 36 }} />
+                                                alt={leave.user_name || 'User'} sx={{ width: 32, height: 32 }} />
                                             <Box sx={{ minWidth: 0, flex: 1 }}>
                                                 <Typography fontWeight={800} noWrap>{leave.user_name || 'User'}</Typography>
                                                 <Typography variant="caption" color="text.secondary" noWrap display="block">
@@ -1179,7 +1179,7 @@ const Leaves = () => {
                                                 : '/images/users/user.png'
                                         }
                                         alt={row?.user_name}
-                                        sx={{ width: 36, height: 36, cursor: 'pointer' }}
+                                        sx={{ width: 32, height: 32, cursor: 'pointer' }}
                                     />
                                 </Badge>
                             </Link>
@@ -1226,7 +1226,7 @@ const Leaves = () => {
                     cell: (info) => {
                         const count = Number(info.getValue() ?? 0);
                         return (
-                            <Typography
+                            <Typography className="f-14"
                                 onClick={(event) => {
                                     event.stopPropagation();
                                     if (count > 0) openLeaveDetails(info.row.original, summaryColumn);
@@ -1252,7 +1252,7 @@ const Leaves = () => {
             cell: (info) => {
                 const count = Number(info.getValue() ?? 0);
                 return (
-                    <Typography
+                    <Typography className="f-14"
                         onClick={(event) => {
                             event.stopPropagation();
                             if (count > 0) openLeaveDetails(info.row.original);
@@ -1818,7 +1818,7 @@ const Leaves = () => {
                                         <Stack direction="row" alignItems="center" spacing={1}>
                                             <Avatar
                                                 src={leave.user_thumb_image || leave.user_image || '/images/users/user.png'}
-                                                alt={leave.user_name || 'User'} sx={{ width: 36, height: 36 }} />
+                                                alt={leave.user_name || 'User'} sx={{ width: 32, height: 32 }} />
                                             <Box sx={{ minWidth: 0, flex: 1 }}>
                                                 <Typography
                                                     fontWeight={900}

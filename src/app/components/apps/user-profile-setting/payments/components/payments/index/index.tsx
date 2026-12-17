@@ -360,7 +360,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
             <Avatar
               src={user.user_image ? user.user_image : ""}
               alt={user.name}
-              sx={{ width: 36, height: 36 }}
+              sx={{ width: 32, height: 32 }}
             />
             <Box>
               <Typography
@@ -609,7 +609,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                               backgroundColor: '#f8fafc',
                                           },
                                           '& .MuiFormControlLabel-label': {
-                                              fontSize: '14px',
+                                              fontSize: "0.875rem",
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
                                               fontWeight: 600,
@@ -648,7 +648,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                                   backgroundColor: '#f8fafc',
                                               },
                                               '& .MuiFormControlLabel-label': {
-                                                  fontSize: '14px',
+                                                  fontSize: "0.875rem",
                                                   lineHeight: 1.35,
                                                   whiteSpace: 'nowrap',
                                               },

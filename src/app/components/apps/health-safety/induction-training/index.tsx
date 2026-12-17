@@ -704,7 +704,7 @@ const InductionTraining = ({ companyId }: Props) => {
                 const r = row.original as TrainingRow;
                 return (
                     <Stack direction="row" alignItems="center" spacing={2}>
-                        <Avatar src={r.user_thumb_image || ''} sx={{ width: 36, height: 36 }} />
+                        <Avatar src={r.user_thumb_image || ''} sx={{ width: 32, height: 32 }} />
                         <Typography className="f-14" noWrap>{r.added_by}</Typography>
                     </Stack>
                 );
@@ -787,7 +787,7 @@ const InductionTraining = ({ companyId }: Props) => {
                                 </IconButton>
                             </Tooltip>
                         ) : (
-                            <Typography color="text.secondary">-</Typography>
+                            <Typography className="f-14" color="text.secondary">-</Typography>
                         )}
                     </Box>
                 );

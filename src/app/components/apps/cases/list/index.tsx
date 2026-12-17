@@ -1677,7 +1677,7 @@ const CasesList = ({
                           }}
                         >
                           <Box minWidth={0}>
-                            <Typography fontWeight={700} fontSize={14}>
+                            <Typography fontWeight={700} fontSize="0.875rem">
                               {order.order_id || "Order"}
                             </Typography>
                             <Typography

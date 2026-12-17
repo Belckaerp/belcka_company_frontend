@@ -856,7 +856,7 @@ const ClientList = () => {
         maxWidth="lg"
       >
         <DialogTitle>
-          <Typography color="GrayText" fontWeight={700}>
+          <Typography className="f-14" color="GrayText" fontWeight={700}>
             Add Client
           </Typography>
           <IconButton
@@ -888,7 +888,7 @@ const ClientList = () => {
         maxWidth="lg"
       >
         <DialogTitle>
-          <Typography color="GrayText" fontWeight={700}>
+          <Typography className="f-14" color="GrayText" fontWeight={700}>
             Edit Client
           </Typography>
           <IconButton
@@ -917,7 +917,7 @@ const ClientList = () => {
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
         <DialogTitle>Confirm Archive</DialogTitle>
         <DialogContent>
-          <Typography color="textSecondary">
+          <Typography className="f-14" color="textSecondary">
             Are you sure you want to archive client from company?
           </Typography>
         </DialogContent>
@@ -962,11 +962,11 @@ const ClientList = () => {
       >
         <DialogTitle>Confirm Re-activation</DialogTitle>
         <DialogContent>
-          <Typography color="textSecondary" mb={2}>
+          <Typography className="f-14" color="textSecondary" mb={2}>
             Are you sure you want to Re-activation invitation for this client?
           </Typography>
 
-          <Typography mb={1}>Login expires on</Typography>
+          <Typography className="f-14" mb={1}>Login expires on</Typography>
           <CustomTextField
             type="date"
             id="invite_date"

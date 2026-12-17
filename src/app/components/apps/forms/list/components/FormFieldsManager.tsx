@@ -623,7 +623,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                     </Box>
 
                     <Typography
-                        fontSize={14}
+                        fontSize="0.875rem"
                         color="text.primary"
                         noWrap
                         sx={{flex: 1, minWidth: 0, ml: 1.25}}
@@ -817,7 +817,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                         </Box>
 
                         <Typography
-                            fontSize={14}
+                            fontSize="0.875rem"
                             fontWeight={800}
                             color="#123044"
                             noWrap
@@ -1175,7 +1175,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                                     >
                                         <Typography 
                                             color="text.secondary"
-                                            fontSize={14}
+                                            fontSize="0.875rem"
                                         >
                                             Use <strong>Add field</strong> to start building this form.
                                         </Typography>
@@ -1202,7 +1202,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
             }}>
                 <Stack direction="row" alignItems="center" spacing={1.25}>
                     <Typography
-                        fontSize={14}
+                        fontSize="0.875rem"
                         fontWeight={800}
                         color="#123044"
                         sx={{flex: 1}}

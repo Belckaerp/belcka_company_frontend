@@ -1048,7 +1048,7 @@ const ProjectDashboard = () => {
         cell: ({ row }: { row: { original: ProjectDashboardRow } }) =>
           sectionActionsRef.current.locked ||
           sectionActionsRef.current.sorting ? (
-            <Typography color="text.disabled" textAlign="center">
+            <Typography className="f-14" color="text.disabled" textAlign="center">
               ⋮⋮
             </Typography>
           ) : (
@@ -1652,7 +1652,7 @@ const ProjectDashboard = () => {
                             py: 0.375,
                             borderBottom: "1px solid #eef2f7",
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               fontWeight: 600,
                             },
                           }}
@@ -1684,7 +1684,7 @@ const ProjectDashboard = () => {
                               px: 0.75,
                               py: 0.375,
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "0.875rem",
                               },
                             }}
                           />

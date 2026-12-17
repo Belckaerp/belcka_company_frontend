@@ -531,7 +531,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                                     disabled={!settings.isDayLimit}
                                 >
                                     {timeOptions.map((option) => (
-                                        <MenuItem key={option} value={option} sx={{ fontSize: 14 }}>{option}</MenuItem>
+                                        <MenuItem key={option} value={option} sx={{ fontSize: "0.875rem" }}>{option}</MenuItem>
                                     ))}
                                 </Select>
                             </Box>

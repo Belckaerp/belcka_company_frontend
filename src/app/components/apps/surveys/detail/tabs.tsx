@@ -674,7 +674,7 @@ export const InspectionTab: React.FC<{ s: SurveyDetail; ins: InspectionData | nu
         </Stack>
         <Collapse in={open} unmountOnExit>
           <Box sx={{ overflowX: "auto", borderTop: 1, borderColor: "divider" }}>
-            <Table size="small" className="keep-column-widths" sx={{ tableLayout: "fixed", minWidth: 720, "& td": { fontSize: 14 } }}>
+            <Table size="small" className="keep-column-widths" sx={{ tableLayout: "fixed", minWidth: 720, "& td": { fontSize: "0.875rem" } }}>
               <colgroup>
                 <col style={{ width: "30%" }} />
                 <col style={{ width: 150 }} />

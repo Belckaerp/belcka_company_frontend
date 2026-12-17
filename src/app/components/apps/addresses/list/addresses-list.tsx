@@ -1922,7 +1922,7 @@ const AddressesList = ({
                       minWidth: "auto",
                       px: 3,
                       py: 0.5,
-                      fontSize: "14px",
+                      fontSize: "0.875rem",
                       fontWeight: value === index ? "600" : "400",
                       color: value === index ? "#000 !important" : "#888",
                       backgroundColor: value === index ? "#fff" : "transparent",

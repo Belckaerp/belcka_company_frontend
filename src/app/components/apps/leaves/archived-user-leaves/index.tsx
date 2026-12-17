@@ -419,7 +419,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                                 undefined
                                             }
                                             alt={option.name}
-                                            sx={{ width: 32, height: 32, fontSize: '14px' }}
+                                            sx={{ width: 32, height: 32, fontSize: "0.875rem" }}
                                         >
                                             {option.name?.[0]?.toUpperCase()}
                                         </Avatar>
@@ -741,7 +741,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     <Avatar
                                         src={item.user_thumb_image || '/images/users/user.png'}
                                         alt={item.user_name || 'User'}
-                                        sx={{ width: 36, height: 36, flexShrink: 0 }}
+                                        sx={{ width: 32, height: 32, flexShrink: 0 }}
                                     />
                                     <Box sx={{ minWidth: 0 }}>
                                         <Typography fontWeight={800} noWrap>

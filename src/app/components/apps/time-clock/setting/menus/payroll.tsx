@@ -30,7 +30,7 @@ interface PayrollProps {
 
 const selectSx = {
     minWidth: 180,
-    fontSize: 14,
+    fontSize: "0.875rem",
     "& .MuiOutlinedInput-notchedOutline": {
         borderColor: "#d1d5db",
         borderRadius: "8px",
@@ -59,7 +59,7 @@ const dropdownMenuProps = {
             border: "1.5px solid #e5e7eb",
             mt: 0.5,
             "& .MuiMenuItem-root": {
-                fontSize: 14,
+                fontSize: "0.875rem",
                 color: "#374151",
                 "&.Mui-selected": {
                     backgroundColor: "#eaf5ff",

@@ -724,7 +724,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                 <Avatar
                                     src={item?.user_image || item?.user_thumb_image || '/images/users/user.png'}
                                     alt={item?.name}
-                                    sx={{width: 36, height: 36}}
+                                    sx={{width: 32, height: 32}}
                                 />
                             </Badge>
                             <Box>
@@ -1162,7 +1162,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                         py: 0.375,
                                         borderBottom: '1px solid #eef2f7',
                                         mb: 0.25,
-                                        '& .MuiFormControlLabel-label': {fontSize: '14px', fontWeight: 600},
+                                        '& .MuiFormControlLabel-label': {fontSize: "0.875rem", fontWeight: 600},
                                     }}
                                 />
                                 {toggleableColumns.map((column) => (
@@ -1183,7 +1183,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                             py: 0.375,
                                             borderRadius: 1.5,
                                             '&:hover': {backgroundColor: '#f8fafc'},
-                                            '& .MuiFormControlLabel-label': {fontSize: '14px', lineHeight: 1.35},
+                                            '& .MuiFormControlLabel-label': {fontSize: "0.875rem", lineHeight: 1.35},
                                         }}
                                     />
                                 ))}

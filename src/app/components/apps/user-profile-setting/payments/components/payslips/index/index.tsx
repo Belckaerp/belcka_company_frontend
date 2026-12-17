@@ -733,7 +733,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         <Avatar
                             src={user.user_image ? user.user_image : ''}
                             alt={user.name}
-                            sx={{ width: 36, height: 36 }}
+                            sx={{ width: 32, height: 32 }}
                         />
                         <Box>
                             <Typography
@@ -779,7 +779,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         className="f-14"
                     >
                         {item.date ? item.date : '-'}
-                        <Typography color="textSecondary">{item.name}</Typography>
+                        <Typography className="f-14" color="textSecondary">{item.name}</Typography>
                     </Stack>
                 );
             },
@@ -1017,7 +1017,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                               backgroundColor: '#f8fafc',
                                           },
                                           '& .MuiFormControlLabel-label': {
-                                              fontSize: '14px',
+                                              fontSize: "0.875rem",
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
                                               fontWeight: 600,
@@ -1056,7 +1056,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                                   backgroundColor: '#f8fafc',
                                               },
                                               '& .MuiFormControlLabel-label': {
-                                                  fontSize: '14px',
+                                                  fontSize: "0.875rem",
                                                   lineHeight: 1.35,
                                                   whiteSpace: 'nowrap',
                                               },

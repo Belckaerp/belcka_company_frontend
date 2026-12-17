@@ -76,7 +76,7 @@ const StyledDayPicker = styled(Box)(({ theme }) => ({
     "--rdp-selected-color": "#fff",
     "--rdp-selected-background": "#50ABFF",
     "--rdp-today-background": "#f0f0f0",
-    fontSize: "14px",
+    fontSize: "0.875rem",
     padding: theme.spacing(1),
     backgroundColor: "#fff",
   },
@@ -466,7 +466,7 @@ const ReceivePurchaseOrder = () => {
                   height={50}
                 />
                 <Box display={"block"}>
-                  <Typography>{item.short_name}</Typography>
+                  <Typography className="f-14">{item.short_name}</Typography>
                   <Typography color="text.secondary" variant="caption">
                     {item.description ? item.description : ""}
                   </Typography>
@@ -509,7 +509,7 @@ const ReceivePurchaseOrder = () => {
                 <Typography
                   variant="subtitle2"
                   sx={{
-                    fontSize: 14,
+                    fontSize: "0.875rem",
                     textAlign: "center",
                     color: item.date ? "inherit" : "text.secondary",
                   }}

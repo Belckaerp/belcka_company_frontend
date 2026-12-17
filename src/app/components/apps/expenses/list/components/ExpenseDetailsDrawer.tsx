@@ -145,7 +145,7 @@ const ActivityLogItem = ({item}: { item: ExpenseActivityLog }) => {
                 item.expense_user_thumb_image || item.expense_user_image,
             )}
             <Box minWidth={0} flex={1}>
-                <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
                     {item.action || item.title || 'Expense updated'}
                 </Typography>
                 <Typography sx={{fontSize: 12, color: 'text.secondary'}}>
@@ -537,7 +537,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                             36,
                                         )}
                                         <Box>
-                                            <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
                                                 {detail?.user_name || expense.submittedBy.name}
                                             </Typography>
                                             <Typography sx={{fontSize: 12, color: 'text.secondary'}}>
@@ -797,35 +797,35 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                         <Box>
                                             <Typography
                                                 sx={{fontSize: 12, color: 'text.secondary'}}>Project</Typography>
-                                            <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
                                                 {detail?.project_name || expense.project}
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <Typography
                                                 sx={{fontSize: 12, color: 'text.secondary'}}>Address</Typography>
-                                            <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
                                                 {detail?.address_name || expense.address}
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <Typography
                                                 sx={{fontSize: 12, color: 'text.secondary'}}>Category</Typography>
-                                            <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
                                                 {capitalizeExpenseValue(detail?.category_name || expense.category)}
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <Typography sx={{fontSize: 12, color: 'text.secondary'}}>Receipt
                                                 Date</Typography>
-                                            <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
                                                 {detail?.receipt_date || expense.receiptDate || '-'}
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <Typography
                                                 sx={{fontSize: 12, color: 'text.secondary'}}>Description</Typography>
-                                            <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
                                                 {detail?.note || expense.description}
                                             </Typography>
                                         </Box>
@@ -846,7 +846,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                         p: 0,
                                                         cursor: 'pointer',
                                                         color: 'primary.main',
-                                                        fontSize: 14,
+                                                        fontSize: "0.875rem",
                                                         fontWeight: 500,
                                                         fontFamily: 'inherit',
                                                         '&:hover': {textDecoration: 'underline'},
@@ -856,7 +856,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                     <IconExternalLink size={14}/>
                                                 </Box>
                                             ) : (
-                                                <Typography sx={{fontSize: 14, color: 'text.secondary'}}>
+                                                <Typography sx={{fontSize: "0.875rem", color: 'text.secondary'}}>
                                                     No receipt
                                                 </Typography>
                                             )}
@@ -874,7 +874,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                 {activityLogs.length > 0 ? (
                                     activityLogs.map((item) => <ActivityLogItem key={item.id} item={item}/>)
                                 ) : (
-                                    <Typography sx={{fontSize: 14, color: 'text.secondary'}}>
+                                    <Typography sx={{fontSize: "0.875rem", color: 'text.secondary'}}>
                                         No activity found
                                     </Typography>
                                 )}

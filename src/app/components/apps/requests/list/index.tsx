@@ -517,14 +517,10 @@ export default function UserRequests({
                       setTempFilters(filters);
                       setFilterOpen(true);
                     }}
-                    startIcon={<IconFilter size={18} />}
-                    sx={{
-                      minWidth: 120,
-                      height: 40,
-                      width: { xs: "100%", md: "auto" },
-                    }}
+                    aria-label="Filter requests"
+                    sx={{ minWidth: 32, px: 0 }}
                   >
-                    Filters
+                    <IconFilter size={18} />
                   </Button>
                 </Tooltip>
               </Stack>
@@ -611,7 +607,7 @@ export default function UserRequests({
                             <Avatar
                               src={work.user_image}
                               alt={work.user_name}
-                              sx={{ width: 36, height: 36 }}
+                              sx={{ width: 32, height: 32 }}
                             />
                             <Box flex={1}>
                               <Box

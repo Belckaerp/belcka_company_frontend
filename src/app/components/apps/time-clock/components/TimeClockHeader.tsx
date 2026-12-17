@@ -416,7 +416,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             >
                                 {totalConflicts}
                             </Box>
-                            <Typography sx={{ fontWeight: 600, color: '#e53935', fontSize: '14px' }}>
+                            <Typography sx={{ fontWeight: 600, color: '#e53935', fontSize: "0.875rem" }}>
                                 {t('Conflicts')}
                             </Typography>
                         </Button>
@@ -489,7 +489,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             {t('unresolvedIssues.count', {count: totalConflicts + pendingRequestCount})}
                         </Typography>
 
-                        <DialogContentText sx={{ color: '#666', fontSize: '14px', lineHeight: '1.5' }}>
+                        <DialogContentText sx={{ color: '#666', fontSize: "0.875rem", lineHeight: '1.5' }}>
                             {t('Resolve conflicts and pending requests before exporting, or choose to ignore and proceed with exporting.')}
                         </DialogContentText>
                     </DialogContent>
@@ -501,7 +501,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             sx={{
                                 color: '#666',
                                 textTransform: 'none',
-                                fontSize: '14px',
+                                fontSize: "0.875rem",
                                 fontWeight: 500,
                                 padding: '8px 24px',
                                 '&:hover': { backgroundColor: '#E7ECF7', color: '#666' },
@@ -515,7 +515,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             sx={{
                                 backgroundColor: '#0091ea',
                                 textTransform: 'none',
-                                fontSize: '14px',
+                                fontSize: "0.875rem",
                                 fontWeight: 500,
                                 padding: '8px 24px',
                                 borderRadius: '6px',

@@ -2256,7 +2256,7 @@ function MapWorkspace({
                           <div
                             style={{
                               fontWeight: 700,
-                              fontSize: 14,
+                              fontSize: "0.875rem",
                               lineHeight: 1.3,
                               color: "#111827",
                             }}

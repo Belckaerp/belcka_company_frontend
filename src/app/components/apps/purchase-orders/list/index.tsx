@@ -882,7 +882,7 @@ const PurchaseOrderList = () => {
               <Typography
                 variant="subtitle2"
                 sx={{
-                  fontSize: 14,
+                  fontSize: "0.875rem",
                   display: "flex",
                   textAlign: "center",
                   color: item.expected_delivery_date
@@ -891,7 +891,7 @@ const PurchaseOrderList = () => {
                 }}
               >
                 {item.date_label && (
-                  <Typography mr={1}>
+                  <Typography className="f-14" mr={1}>
                     <Tooltip
                       title={item.dates}
                       onClick={(e) => e.stopPropagation()}

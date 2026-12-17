@@ -1142,7 +1142,7 @@ const RequestActionList = () => {
                                                         <Avatar
                                                             src={user.user_image ?? ''}
                                                             alt={user.name}
-                                                            sx={{ width: 36, height: 36, flexShrink: 0 }}
+                                                            sx={{ width: 32, height: 32, flexShrink: 0 }}
                                                         />
                                                         <Box sx={{ flex: 1, minWidth: 0 }}>
                                                             <Typography

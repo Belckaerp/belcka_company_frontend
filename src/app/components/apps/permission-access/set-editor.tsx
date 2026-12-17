@@ -27,8 +27,8 @@ import {apiMessage, appCount, appPermissionIds, Draft, LayoutItem, Layout, SetDe
 
 // Three text levels, used on every row: department / section (header), sub-department (subheader), permission.
 const HEADER = {fontSize: 15, fontWeight: 600};
-const SUBHEADER = {fontSize: 14, fontWeight: 600};
-const ITEM = {fontSize: 14, fontWeight: 400};
+const SUBHEADER = {fontSize: "0.875rem", fontWeight: 600};
+const ITEM = {fontSize: "0.875rem", fontWeight: 400};
 const META = {fontSize: 13, fontWeight: 400, color: 'text.secondary', whiteSpace: 'nowrap'} as const;
 
 const rowSx = (level: 0 | 1 | 2, off = false) => ({

@@ -180,7 +180,7 @@ const GanttOverview = ({ items }: { items: GanttItem[] }) => {
           borderRadius: 2,
         }}
       >
-        <Typography fontSize={14} fontWeight={600}>
+        <Typography fontSize="0.875rem" fontWeight={600}>
           No case timeline yet
         </Typography>
         <Typography fontSize={12} color="text.secondary" mt={0.5}>

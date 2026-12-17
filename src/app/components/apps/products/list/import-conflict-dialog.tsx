@@ -45,7 +45,7 @@ const ProductCard = ({
       backgroundColor: title === "Imported Product" ? "#fff8f0" : "#fafafa",
     }}
   >
-    <Typography fontWeight={700} color={color} mb={1} fontSize="14px">
+    <Typography fontWeight={700} color={color} mb={1} fontSize="0.875rem">
       {title}
     </Typography>
     <Stack direction="row" spacing={2} alignItems="center">

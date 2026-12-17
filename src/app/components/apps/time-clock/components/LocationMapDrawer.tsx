@@ -610,9 +610,9 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
                                 <Avatar
                                     src={headerUserImage}
                                     sx={{
-                                        width: 42,
-                                        height: 42,
-                                        fontSize: 14,
+                                        width: 32,
+                                        height: 32,
+                                        fontSize: "0.875rem",
                                         fontWeight: 700,
                                         backgroundColor: '#1976d2',
                                     }}
@@ -803,7 +803,7 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
                         }}
                     >
                         <IconMapPin size={48} style={{ opacity: 0.3 }} />
-                        <Typography color="textSecondary" fontSize={14}>
+                        <Typography color="textSecondary" fontSize="0.875rem">
                             {isLoading ? 'Loading…' : 'No location data available'}
                         </Typography>
                     </Box>
@@ -816,7 +816,7 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
                             justifyContent: 'center',
                         }}
                     >
-                        <Typography color="textSecondary" fontSize={14}>
+                        <Typography color="textSecondary" fontSize="0.875rem">
                             Loading map…
                         </Typography>
                     </Box>
