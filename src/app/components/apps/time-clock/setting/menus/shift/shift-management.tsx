@@ -467,7 +467,7 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
     return (
         <Box
             sx={{
-                p: 2.5,
+                p: 2,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 2,
@@ -479,14 +479,10 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
             <Box
                 sx={{
                     display: 'flex',
-                    alignItems: 'flex-end',
+                    alignItems: 'center',
                     flexWrap: 'wrap',
                     justifyContent: 'space-between',
                     gap: 2,
-                    p: 2,
-                    borderRadius: 3,
-                    bgcolor: '#fff',
-                    boxShadow: '0 4px 18px rgba(0,0,0,0.04)',
                 }}
             >
                 <Box sx={{width: {xs: '100%', sm: 360}}}>
@@ -535,15 +531,9 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                     onClick={handleUpdateAssignments}
                     disabled={!hasSelectedProject || saving || loadingTeams || loadingShifts || visibleShifts.length === 0}
                     startIcon={saving ? <CircularProgress size={14} color="inherit"/> : null}
-                    sx={{
-                        borderRadius: '10px',
-                        textTransform: 'none',
-                        fontWeight: 600,
-                        boxShadow: 'none',
-                        minWidth: 100,
-                    }}
+                    sx={{ minWidth: 120 }}
                 >
-                    {saving ? t('Saving...') : t('Save Changes')}
+                    {saving ? t('Saving...') : t('Save changes')}
                 </Button>
             </Box>
 
@@ -556,7 +546,7 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                     flexDirection: 'column',
                     border: '1px solid',
                     borderColor: 'divider',
-                    borderRadius: 1,
+                    borderRadius: 2,
                     bgcolor: '#fff',
                 }}
             >
@@ -592,9 +582,10 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                             className="keep-column-widths"
                             sx={{
                                 tableLayout: 'fixed',
-                                width: tableMinWidth,
+                                // Fills the card; the shift columns share the width left after the team column,
+                                // and the table scrolls sideways only when they would be narrower than 120px.
+                                width: '100%',
                                 minWidth: tableMinWidth,
-                                maxWidth: tableMinWidth,
                                 '& .MuiTableCell-root': {
                                     fontSize: "0.875rem",
                                     borderBottom: '1px solid rgba(224, 224, 224, 1)',
@@ -605,7 +596,7 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                             <colgroup>
                                 <col style={{width: teamColumnWidth}}/>
                                 {visibleShifts.map((shift) => (
-                                    <col key={`shift-col-${shift.id}`} style={{width: shiftColumnMinWidth}}/>
+                                    <col key={`shift-col-${shift.id}`}/>
                                 ))}
                             </colgroup>
                             <TableHead>
@@ -677,7 +668,6 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                                                 align="center"
                                                 sx={{
                                                     minWidth: shiftColumnMinWidth,
-                                                    width: shiftColumnMinWidth,
                                                     bgcolor: '#f6f7f7',
                                                     position: 'sticky',
                                                     top: 0,
@@ -702,7 +692,7 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                                                                 py: 0.5,
                                                                 fontSize: 12,
                                                                 lineHeight: 1.2,
-                                                                fontWeight: 700,
+                                                                fontWeight: 500,
                                                                 color: '#001532',
                                                                 overflow: 'hidden',
                                                                 textOverflow: 'ellipsis',
@@ -791,7 +781,7 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                                             px: 1,
                                         }}
                                     >
-                                        <Typography sx={{fontSize: 12, fontWeight: 700, color: '#203040'}}>
+                                        <Typography sx={{fontSize: 12, fontWeight: 500, color: '#203040'}}>
                                             {t('Select All')}
                                         </Typography>
                                     </TableCell>
@@ -802,7 +792,6 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                                                 align="center"
                                                 sx={{
                                                     minWidth: shiftColumnMinWidth,
-                                                    width: shiftColumnMinWidth,
                                                     bgcolor: '#f6f7f7',
                                                     position: 'sticky',
                                                     top: shiftHeaderHeight,
@@ -928,7 +917,7 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
                                                                 minWidth: 0,
                                                                 fontSize: 13,
                                                                 color: '#203040',
-                                                                fontWeight: 700,
+                                                                fontWeight: 500,
                                                                 overflow: 'hidden',
                                                                 textOverflow: 'ellipsis',
                                                                 whiteSpace: 'nowrap',

@@ -116,7 +116,7 @@ const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
   "procurement/store-limit": () => <StoreLimit />,
   "procurement/units": () => <UnitList />,
   "procurement/product-permissions": () => <ProductSetting />,
-  "procurement/add-store": () => <StoreList openCreateOnLoad />,
+  "procurement/add-store": () => <StoreList />,
 };
 
 export default panels;

@@ -4,14 +4,12 @@ import {
   Button,
   TextField,
   InputAdornment,
-  Stack,
   Skeleton,
   Box,
 } from "@mui/material";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
-import Image from "next/image";
-import { IconSearch, IconCurrencyPound } from "@tabler/icons-react";
+import { IconSearch } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
@@ -119,160 +117,139 @@ export default function StoreLimit() {
 
   const isListViewEmpty = filteredStores.length === 0;
 
+  const changedCount = stores.filter((s) => {
+    const orig = originalStores.find((o) => o.id === s.id);
+    if (!orig) return false;
+    const a = orig.max_limit === null || orig.max_limit === "" ? null : Number(orig.max_limit);
+    const b = s.max_limit === null || s.max_limit === "" ? null : Number(s.max_limit);
+    return a !== b;
+  }).length;
+
   return (
-    <Box>
-      <Typography fontWeight={600} variant="h6" p={2} pb={0}>
-        Store Limits
-      </Typography>
-      <Stack
-        p={2}
-        pt={1}
-        direction="row"
-        spacing={2}
-        alignItems="center"
-        flexWrap="wrap"
-        useFlexGap
-      >
-        {/* Search Input */}
-        <TextField
-          size="small"
-          placeholder="Search stores..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          InputProps={{
-            endAdornment: (
-              <InputAdornment position="end">
-                <IconSearch size={16} />
-              </InputAdornment>
-            ),
-          }}
-          sx={{ width: 250 }}
-        />
-
-        {stores.length > 0 && (
-          <Button
-            onClick={handleSave}
-            disabled={fetchStore || saving || !hasChanges}
-            variant="contained"
-            color="primary"
-            sx={{ borderRadius: 2, minWidth: 100 }}
-          >
-            {saving ? "Updating..." : "Update Limits"}
-          </Button>
-        )}
-      </Stack>
-
-      {/* Scrollable Grouped Card List Container */}
-      <Box
-        mx={2}
-        sx={{
-          height: "calc(95vh - 160px)",
-          overflowY: "auto",
-          pr: 1,
-        }}
-      >
-        {fetchStore ? (
-          Array.from(new Array(4)).map((_, idx) => (
-            <Box key={idx} mb={2}>
-              <Skeleton
-                variant="rectangular"
-                height={65}
-                sx={{ borderRadius: 2 }}
-              />
-            </Box>
-          ))
-        ) : isListViewEmpty ? (
+    <Box sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, flex: 1 }}>
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, py: 2.5 }}>
+        <Box sx={{ border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden" }}>
+          {/* Section header: title, description and search */}
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
-              height: "100%",
-              minHeight: 300,
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: 2,
+              px: 2.5,
+              py: 1.5,
+              bgcolor: "grey.50",
+              borderBottom: 1,
+              borderColor: "divider",
             }}
           >
-            <Image
-              src="/images/no-data.png"
-              alt="No data found"
-              style={{
-                maxWidth: "100%",
-                maxHeight: "100%",
+            <Box>
+              <Typography sx={{ fontSize: "0.9375rem", fontWeight: 500 }}>Store limits</Typography>
+              <Typography variant="body2" color="text.secondary">
+                Set the most a single order can cost in each store. Leave empty for no limit.
+              </Typography>
+            </Box>
+            <TextField
+              size="small"
+              placeholder="Search stores..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconSearch size={16} />
+                  </InputAdornment>
+                ),
               }}
-              width={200}
-              height={200}
+              sx={{ width: 240, bgcolor: "background.paper" }}
             />
           </Box>
-        ) : (
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                sm: "1fr 1fr",
-                md: "repeat(3, 1fr)",
-              },
-              gap: 3,
-              pb: 4,
-            }}
-          >
-            {filteredStores.map((store) => (
+
+          {/* Rows */}
+          {fetchStore ? (
+            Array.from(new Array(4)).map((_, idx) => (
+              <Box key={idx} sx={{ px: 2.5, py: 1.25, borderTop: idx === 0 ? 0 : 1, borderColor: "divider" }}>
+                <Skeleton variant="rounded" height={32} />
+              </Box>
+            ))
+          ) : isListViewEmpty ? (
+            <Box sx={{ py: 6, textAlign: "center" }}>
+              <Typography sx={{ fontWeight: 500 }}>No stores found</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {searchTerm ? `Nothing matches "${searchTerm}".` : "Add a store first to set its limit."}
+              </Typography>
+            </Box>
+          ) : (
+            filteredStores.map((store, index) => (
               <Box
                 key={store.id}
-                p={2}
                 sx={{
-                  border: "1px solid #eef2f6",
-                  borderRadius: 2,
-                  background: "#ffffff",
-                  transition: "all 0.2s ease-in-out",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  "&:hover": {
-                    borderColor: "#cbd5e1",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
-                    background: "#fafbfc",
-                  },
+                  gap: 2,
+                  px: 2.5,
+                  py: 1,
+                  borderTop: index === 0 ? 0 : 1,
+                  borderColor: "divider",
+                  "&:hover": { bgcolor: "action.hover" },
                 }}
               >
-                <Typography fontWeight={500} color="textPrimary">
+                <Typography variant="body2" sx={{ fontWeight: 500 }} noWrap>
                   {store.name}
                 </Typography>
-
                 <CustomTextField
                   size="small"
+                  placeholder="No limit"
                   value={store.max_limit !== null ? store.max_limit : ""}
                   onChange={(e: any) => {
                     const value = e.target.value;
-
-                    if (value.length > 15) {
-                      return;
-                    }
-
-                    if (!/^(\d+)?(\.\d{0,2})?$/.test(value)) {
-                      return;
-                    }
-
+                    if (value.length > 15) return;
+                    if (!/^(\d+)?(\.\d{0,2})?$/.test(value)) return;
                     handleLimitChange(store.id, value);
                   }}
-                  sx={{ width: 150 }}
-                  inputProps={{
-                    inputMode: "decimal",
-                    style: { textAlign: "left" },
-                    maxLength: 15,
-                  }}
+                  sx={{ width: 200, flexShrink: 0 }}
+                  inputProps={{ inputMode: "decimal", maxLength: 15 }}
                   InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        {currency}
-                      </InputAdornment>
-                    ),
+                    startAdornment: <InputAdornment position="start">{currency}</InputAdornment>,
                   }}
                 />
               </Box>
-            ))}
-          </Box>
-        )}
+            ))
+          )}
+        </Box>
       </Box>
+
+      {/* Footer */}
+      {stores.length > 0 && (
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            gap: 1.5,
+            px: 3,
+            py: 1.5,
+            borderTop: 1,
+            borderColor: "divider",
+          }}
+        >
+          {hasChanges && (
+            <Typography variant="body2" color="text.secondary">
+              {changedCount} unsaved {changedCount === 1 ? "change" : "changes"}
+            </Typography>
+          )}
+          <Button
+            onClick={handleSave}
+            disabled={fetchStore || saving || !hasChanges}
+            variant="contained"
+            sx={{ minWidth: 120 }}
+          >
+            {saving ? "Saving..." : "Save changes"}
+          </Button>
+        </Box>
+      )}
     </Box>
   );
 }

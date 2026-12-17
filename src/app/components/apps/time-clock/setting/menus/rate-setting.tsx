@@ -3,7 +3,6 @@ import api from "@/utils/axios";
 import {
   Box,
   Button,
-  Divider,
   MenuItem,
   Select,
   Typography,
@@ -15,12 +14,9 @@ import {
   InputLabel,
   IconButton,
   Avatar,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  ListItemSecondaryAction,
+  Tooltip,
 } from "@mui/material";
+import { SettingsPage, SettingsSection, SettingsRow } from "@/app/components/common/SettingsLayout";
 import { IconPlus, IconX, IconTrash } from "@tabler/icons-react";
 import { User } from "next-auth";
 import { useSession } from "next-auth/react";
@@ -246,157 +242,104 @@ const RateSetting = () => {
   }, [user?.company_id]);
 
   return (
-    <Box display={"flex"} overflow="auto">
-      <Box sx={{ p: 3 }} m="auto" width={"60%"}>
-        <Box
-          display="flex"
-          flexDirection="column"
-          justifyContent="space-between"
-        >
-          <Box
-            display="flex"
-            alignItems="center"
-            gap={1}
-            justifyContent={"space-between"}
-            mb={3}
-          >
-            <Typography variant="h1" fontSize={"20px !important"}>
-              {t('Enable pay rates')}
-            </Typography>
-            {enabled !== null && (
+    <>
+      <SettingsPage>
+        <SettingsSection
+          title={t('Enable pay rates')}
+          description={t('Turn on to record pay rates for employees and use them in payroll.')}
+          action={
+            enabled !== null && (
               <IOSSwitch
                 color="primary"
                 checked={enabled}
                 onChange={handleToggle}
                 disabled={loading}
               />
-            )}
-          </Box>
-          <Divider sx={{ borderWidth: 1 }} />
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            mt={3}
-            className={enabled ? "" : "disabled_location"}
-          >
-            <Box display="flex" alignItems="center" gap={1} sx={{ height: 32 }}>
-              <Typography variant="h1" fontSize={"20px !important"}>
-                {t('Pay rate currency')}
-              </Typography>
-            </Box>
-            <Box>
+            )
+          }
+        />
+
+        <SettingsSection sx={{ opacity: enabled ? 1 : 0.6, pointerEvents: enabled ? "auto" : "none" }}>
+          <SettingsRow
+            title={t('Pay rate currency')}
+            description={t('Select the currency in which you pay your employees')}
+            action={
               <Select
                 size="small"
-                sx={{
-                  width: 130,
-                  "& .MuiOutlinedInput-root": {
-                    height: 32,
-                    fontSize: "0.875rem",
-                  },
-                  "& .MuiSelect-select": {
-                    padding: "8px 12px",
-                  },
-                }}
+                sx={{ width: 240 }}
                 value={currency ?? ""}
                 onChange={(e: any) => handleCurrencyChange(e)}
               >
                 <MenuItem value={1}>{t('£ - British Pound Sterling')}</MenuItem>
                 <MenuItem value={2}>{t('$ - USD Dollar')}</MenuItem>
               </Select>
-            </Box>
-          </Box>
+            }
+          />
+        </SettingsSection>
 
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            mb={3}
-            className={enabled ? "" : "disabled_location"}
-          >
-            {t('Select the currency in which you pay your employees')}
-          </Typography>
-          <Divider sx={{ borderWidth: 1 }} />
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            mt={3}
-            className={enabled ? "" : "disabled_location"}
-          >
-            <Box display="flex" alignItems="center" gap={1} sx={{ height: 32 }}>
-              <Typography variant="h1" fontSize={"20px !important"}>
-                {t('Admin Permissions')}
-              </Typography>
-            </Box>
-            <Box>
-              <Button
-                variant="contained"
-                startIcon={<IconPlus size={16} />}
-                sx={{ borderRadius: 30 }}
-                color="primary"
-                onClick={() => setOpenModal(true)}
-              >
-                {t('Add')}
-              </Button>
-            </Box>
-          </Box>
-
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            mb={3}
-            className={enabled ? "" : "disabled_location"}
-          >
-            {t('Select which admin or users will have permissions to the pay rate, and what level of permission')}
-          </Typography>
-        </Box>
-
-        {/* Displaying Pay Rate Users */}
-        <List className={enabled ? "" : "disabled_location"}>
-          {data
-            .filter((item: any) => item?.permission !== null).map((user: any) => (
-            <Box key={user.id}>
-              <ListItem
-                key={user.id}
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  mb: 2,
-                  mt: 2,
-                }}
-              >
-                <ListItemAvatar>
-                  <Avatar alt={user.name} src={user.user_image}>
-                    {user.name ? user.name.charAt(0) : ""}
-                  </Avatar>
-                </ListItemAvatar>
-                <ListItemText primary={user.name} />
-                <ListItemSecondaryAction sx={{ mb: 2 }}>
-                  <Select
-                    value={user.permission}
-                    onChange={(e) =>
-                      handlePermissionChange(user.user_id, e.target.value)
-                    }
-                  >
-                    <MenuItem value="view">{t('View only')}</MenuItem>
-                    <MenuItem value="view_edit">{t('View & Edit')}</MenuItem>
-                  </Select>
-                  {!loading && (
-                    <IconButton
-                      edge="end"
-                      disabled={loading}
-                      aria-label="delete"
-                      onClick={() => handleDeleteUser(user.id)}
-                    >
-                      <IconTrash />
-                    </IconButton>
-                  )}
-                </ListItemSecondaryAction>
-              </ListItem>
-              <Divider sx={{ borderWidth: 1 }} />
-            </Box>
-          ))}
-        </List>
-      </Box>
+        <SettingsSection
+          title={t('Admin Permissions')}
+          description={t('Select which admin or users will have permissions to the pay rate, and what level of permission')}
+          action={
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={16} />}
+              onClick={() => setOpenModal(true)}
+              disabled={!enabled}
+            >
+              {t('Add')}
+            </Button>
+          }
+          sx={{ opacity: enabled ? 1 : 0.6, pointerEvents: enabled ? "auto" : "none" }}
+        >
+          {data.filter((item: any) => item?.permission !== null).length === 0 ? (
+            <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, py: 3, textAlign: "center" }}>
+              {t('No users added yet')}
+            </Typography>
+          ) : (
+            data
+              .filter((item: any) => item?.permission !== null)
+              .map((user: any) => (
+                <SettingsRow
+                  key={user.id}
+                  control={
+                    <Avatar alt={user.name} src={user.user_image} sx={{ width: 32, height: 32 }}>
+                      {user.name ? user.name.charAt(0) : ""}
+                    </Avatar>
+                  }
+                  title={user.name}
+                  action={
+                    <>
+                      <Select
+                        size="small"
+                        sx={{ width: 160 }}
+                        value={user.permission}
+                        onChange={(e) =>
+                          handlePermissionChange(user.user_id, e.target.value)
+                        }
+                      >
+                        <MenuItem value="view">{t('View only')}</MenuItem>
+                        <MenuItem value="view_edit">{t('View & Edit')}</MenuItem>
+                      </Select>
+                      <Tooltip title={t('Remove')}>
+                        <span>
+                          <IconButton
+                            color="error"
+                            disabled={loading}
+                            aria-label="delete"
+                            onClick={() => handleDeleteUser(user.id)}
+                          >
+                            <IconTrash size={18} />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                    </>
+                  }
+                />
+              ))
+          )}
+        </SettingsSection>
+      </SettingsPage>
 
       {/* Modal for adding users */}
       <Dialog
@@ -445,19 +388,19 @@ const RateSetting = () => {
           </FormControl>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenModal(false)} color="primary">
+          <Button onClick={() => setOpenModal(false)} color="inherit" variant="outlined">
             {t('Cancel')}
           </Button>
           <Button
             onClick={handleSave}
-            color="primary"
+            variant="contained"
             disabled={loading || !selectedUser}
           >
             {loading ? t('Saving...') : t('Save')}
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </>
   );
 };
 

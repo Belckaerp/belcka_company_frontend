@@ -11,7 +11,7 @@ import {
   Button,
   Checkbox,
   CircularProgress,
-  Divider,
+  InputAdornment,
   IconButton,
   Skeleton,
   Tooltip,
@@ -30,6 +30,7 @@ import {
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/material.css";
 import api from "@/utils/axios";
+import { SettingsPage, SettingsSection, SettingsRow, SettingsSaveButton } from "@/app/components/common/SettingsLayout";
 import toast from "react-hot-toast";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -423,7 +424,7 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
                 borderColor: "divider",
               }}
             >
-              <Typography variant="caption" fontWeight={600} color="text.secondary">
+              <Typography variant="caption" fontWeight={500} color="text.secondary">
                 {t("User")}
               </Typography>
               {TIMESHEET_ACTIONS.map((action) => {
@@ -432,7 +433,7 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
                   return (
                     <Box key={action.key} display="flex" alignItems="center" justifyContent="center" gap={0.5} sx={{ color }}>
                       <action.icon size={14} />
-                      <Typography variant="caption" fontWeight={600} color="inherit">
+                      <Typography variant="caption" fontWeight={500} color="inherit">
                         {t(action.label)}
                       </Typography>
                     </Box>
@@ -461,7 +462,7 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
                       />
                       <Typography
                         variant="caption"
-                        fontWeight={600}
+                        fontWeight={500}
                         color="inherit"
                         noWrap
                         sx={{ position: "absolute", left: "calc(50% + 16px)", top: "50%", transform: "translateY(-50%)" }}
@@ -606,78 +607,59 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
-        {/* Scrollable Content */}
-        <Box sx={{ flex: 1, overflowY: "auto", p: 3, bgcolor: "white" }}>
-          <Box sx={{ maxWidth: 900, mx: "auto" }}>
-            <Box>
-              {!limitedAccess && (
-              <>
-              {/* Billing Days */}
-              <Box>
-                <Box
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="space-between"
-                >
-                  <Box display="flex" alignItems="center">
-                    <Checkbox
-                      checked={settings.is_billing_days}
-                      onChange={createCheckboxHandler("is_billing_days")}
-                      sx={{ p: 0, mr: 1 }}
-                      size="small"
-                    />
-                    <Box>
-                      <Typography variant="body2">
-                        {t('Allow bookkeeper to start work without fill billing info')}
-                      </Typography>
-                    </Box>
-                  </Box>
-                  <Box display="flex" alignItems="center" gap={1}>
-                    <TextField
-                      variant="outlined"
-                      size="small"
-                      type="text"
-                      disabled={!settings.is_billing_days}
-                      value={settings.billing_days}
-                      onChange={(e) => {
-                        const value = Number(e.target.value.replace(/\D/g, ""));
+      <SettingsPage
+        footer={
+          <SettingsSaveButton
+            onClick={handleSave}
+            saving={settings.isSaving}
+            disabled={limitedAccess && !approversChanged}
+            label={t('Save changes')}
+            savingLabel={t('Saving...')}
+          />
+        }
+      >
+        {!limitedAccess && (
+          <SettingsSection title={t('Bookkeeper')}>
+            <SettingsRow
+              control={
+                <Checkbox
+                  checked={settings.is_billing_days}
+                  onChange={createCheckboxHandler("is_billing_days")}
+                  size="small"
+                  sx={{ p: 0 }}
+                />
+              }
+              title={t('Allow bookkeeper to start work without fill billing info')}
+              description={t('Number of days they can work before billing info is required.')}
+              action={
+                <TextField
+                  size="small"
+                  disabled={!settings.is_billing_days}
+                  value={settings.billing_days}
+                  onChange={(e) => {
+                    const value = Number(e.target.value.replace(/\D/g, ""));
 
-                        updateSettings({
-                          billing_days: Math.max(0, Math.min(365, value || 0)),
-                        });
-                      }}
-                      sx={{
-                        width: 72,
-                        "& .MuiOutlinedInput-root": { bgcolor: "#fff" },
-                      }}
-                      inputProps={{
-                        inputMode: "numeric",
-                        maxLength: 3,
-                        "aria-label": t("Days"),
-                        style: { textAlign: "center" },
-                      }}
-                    />
-                    {t('Days')}
-                  </Box>
-                </Box>
-              </Box>
-
-              <Divider sx={{ my: 3 }} />
-
-              {/* HR Contact */}
-              <Box
-                display="flex"
-                alignItems="center"
-                justifyContent="space-between"
-              >
-                <Box display="flex" alignItems="center">
-                  <Typography variant="body2">
-                    {t('HR Contact Information')}
-                  </Typography>
-                </Box>
-
-                <Box display="flex" alignItems="center" gap={1}>
+                    updateSettings({
+                      billing_days: Math.max(0, Math.min(365, value || 0)),
+                    });
+                  }}
+                  sx={{ width: 200 }}
+                  inputProps={{
+                    inputMode: "numeric",
+                    maxLength: 3,
+                    "aria-label": t("Days"),
+                  }}
+                  InputProps={{
+                    endAdornment: <InputAdornment position="end">{t('Days')}</InputAdornment>,
+                  }}
+                />
+              }
+            />
+            <SettingsRow
+              title={t('HR Contact Information')}
+              description={t('Phone number employees can call about pay and timesheets.')}
+              action={
+                <Box sx={{ width: 260 }}>
                   <PhoneInput
                     country="gb"
                     value={`${settings.extension}${settings.phone}`}
@@ -689,77 +671,28 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
                         phone: value.slice(dialCode.length),
                       });
                     }}
-                    inputStyle={{
-                      height: "47px",
-                      borderColor: "#c0d1dc9c",
-                      backgroundColor:"transparent"
-                    }}
+                    inputStyle={{ width: "100%" }}
                     enableSearch
                   />
                 </Box>
-              </Box>
+              }
+            />
+          </SettingsSection>
+        )}
 
-              <Divider sx={{ my: 3 }} />
-              </>
-              )}
-
-              {/* Time Clock actions: Lock / Unlock / Paid / Delete */}
-              <Box>
-                <Box display="flex" alignItems="center" gap={1}>
-                  <IconShieldCheck size={18} />
-                  <Typography variant="body2" fontWeight={600}>
-                    {t('Timesheet actions')}
-                  </Typography>
-                </Box>
-                <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 0.5, mb: 1.5 }}>
-                  {t('Choose who can lock, unlock, mark as paid and delete timesheets in Time Clock')}
-                </Typography>
-
-                {renderApproverPicker()}
-              </Box>
+        {/* Time Clock actions: Lock / Unlock / Paid / Delete */}
+        <SettingsSection
+          title={
+            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
+              <IconShieldCheck size={18} />
+              {t('Timesheet actions')}
             </Box>
-          </Box>
-        </Box>
-
-        {/* Fixed Footer with Save Button */}
-        <Box
-          sx={{
-            borderTop: "1px solid #e0e0e0",
-            p: 2,
-            bgcolor: "#fff",
-            position: "sticky",
-            bottom: 0,
-            zIndex: 1000,
-            textAlign: "right",
-          }}
+          }
+          description={t('Choose who can lock, unlock, mark as paid and delete timesheets in Time Clock')}
         >
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleSave}
-            disabled={settings.isSaving || (limitedAccess && !approversChanged)}
-            sx={{
-              bgcolor: "#1976d2",
-              color: "#fff",
-              "&:hover": {
-                bgcolor: "#1565c0",
-              },
-              "&:disabled": {
-                bgcolor: "#ccc",
-              },
-            }}
-          >
-            {settings.isSaving ? (
-              <>
-                <CircularProgress size={16} sx={{ mr: 1, color: "inherit" }} />
-                {t('Saving...')}
-              </>
-            ) : (
-              t('Save changes')
-            )}
-          </Button>
-        </Box>
-      </Box>
+          <Box sx={{ p: 2.5 }}>{renderApproverPicker()}</Box>
+        </SettingsSection>
+      </SettingsPage>
     </LocalizationProvider>
   );
 };

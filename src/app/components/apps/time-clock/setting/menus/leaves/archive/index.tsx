@@ -1,21 +1,16 @@
 import React, {useEffect, useState} from 'react';
+import ArchiveDrawer from "@/app/components/common/ArchiveDrawer";
 import {
-    Drawer,
-    Box,
-    Grid,
-    IconButton,
-    Typography,
-    Button,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-} from '@mui/material';
-import { IconArrowLeft } from '@tabler/icons-react';
+  Typography,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+} from "@mui/material";
 import api from '@/utils/axios';
 import {useSession} from 'next-auth/react';
 import {User} from 'next-auth';
-import {IconArrowBackUp, IconTrash} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 
 interface ArchiveLeaveProps {
@@ -95,145 +90,22 @@ const ArchiveLeave: React.FC<ArchiveLeaveProps> = ({
     };
 
     return (
-        <Drawer
-            anchor="right"
+        <ArchiveDrawer
             open={open}
             onClose={onClose}
-            sx={{
-                width: 400,
-                flexShrink: 0,
-                '& .MuiDrawer-paper': {
-                    width: 400,
-                    padding: 2,
-                    backgroundColor: '#f9f9f9',
-                    display: 'flex',
-                    flexDirection: 'column',
-                },
+            title="Archived Leave List"
+            loading={loading}
+            emptyText="No archived leave types"
+            items={data.map((item) => ({ id: item.id, name: item.name }))}
+            onRestore={(id) => {
+                setSelectedItem({ id: Number(id), action: "restore" });
+                setOpenDialog(true);
+            }}
+            onDelete={(id) => {
+                setSelectedItem({ id: Number(id), action: "delete" });
+                setOpenDialog(true);
             }}
         >
-            <Box
-                sx={{
-                    flex: 1,
-                    overflowY: 'auto',
-                    paddingRight: 1,
-                }}
-            >
-                <Box className="leave-form">
-                    <Grid container>
-                        <Grid size={{xs: 12, lg: 12}}>
-                            <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                                <IconButton size="small" onClick={onClose}>
-                                    <IconArrowLeft size={18} />
-                                </IconButton>
-                                <Typography variant="h6" color='inherit' fontWeight={700}>
-                                    Archived Leave List
-                                </Typography>
-                            </Box>
-
-                            {data.map((item, index) => (
-                                <Box
-                                    key={index}
-                                    mt={2}
-                                    p={2}
-                                    position="relative"
-                                    display="flex"
-                                    alignItems="center"
-                                    justifyContent="space-between"
-                                    sx={{
-                                        border: '1px solid #999999',
-                                        borderRadius: '15px',
-                                    }}
-                                >
-                                    <Box
-                                        display="flex"
-                                        justifyContent="space-between"
-                                        alignItems="center"
-                                        width="100%"
-                                        height="20px"
-                                    >
-                                       <Box display={"flex"} alignItems={"center"} gap={1}>
-                                            <Typography variant="subtitle1" fontWeight={600}>
-                                                Name:
-                                                </Typography>
-                                                <Typography
-                                                color="textSecondary"
-                                                variant="body1"
-                                                fontWeight={600}
-                                                className="f-14"
-                                                sx={{
-                                                    display: "-webkit-box",
-                                                    WebkitBoxOrient: "vertical",
-                                                    WebkitLineClamp: 3,
-                                                    overflow: "hidden",
-                                                    textOverflow: "ellipsis",
-                                                    lineHeight: 1.25,
-                                                    maxWidth: 180,
-                                                    wordBreak: "break-word",
-                                                }}
-                                                >
-                                                {item.name}
-                                            </Typography>
-                                        </Box>
-                                        <Box display={"flex"} alignItems={"center"} gap={1}>
-                                            <Typography variant="subtitle1" fontWeight={600}>
-                                            Type:
-                                            </Typography>
-                                            <Typography
-                                            color="textSecondary"
-                                            variant="body1"
-                                            fontWeight={600}
-                                            className="multi-ellipsis"
-                                            fontSize={"14px !important"}
-                                            >
-                                            {item.type}
-                                            </Typography>
-                                        </Box>
-                                        <Box display={'flex'} fontSize="10px">
-                                            <IconButton
-                                                color="primary"
-                                                size="small"
-                                                onClick={() => {
-                                                    setSelectedItem({id: item.id, action: 'restore'});
-                                                    setOpenDialog(true);
-                                                }}
-                                            >
-                                                <IconArrowBackUp/>
-                                            </IconButton>
-                                            <IconButton
-                                                color="error"
-                                                size="small"
-                                                onClick={() => {
-                                                    setSelectedItem({id: item.id, action: 'delete'});
-                                                    setOpenDialog(true);
-                                                }}
-                                            >
-                                                <IconTrash/>
-                                            </IconButton>
-                                        </Box>
-                                    </Box>
-                                </Box>
-                            ))}
-                        </Grid>
-                    </Grid>
-                </Box>
-            </Box>
-
-            <Box mt={2}>
-                <Button
-                    color="inherit"
-                    onClick={onClose}
-                    variant="contained"
-                    size="large"
-                    sx={{
-                        backgroundColor: 'transparent',
-                        borderRadius: 3,
-                        color: 'GrayText',
-                    }}
-                >
-                    Close
-                </Button>
-            </Box>
-
             <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
                 <DialogTitle>
                     {selectedItem?.action === 'restore'
@@ -250,7 +122,7 @@ const ArchiveLeave: React.FC<ArchiveLeaveProps> = ({
                     <Button
                         onClick={() => setOpenDialog(false)}
                         variant="outlined"
-                        color="primary"
+                        color="inherit"
                     >
                         Cancel
                     </Button>
@@ -266,7 +138,7 @@ const ArchiveLeave: React.FC<ArchiveLeaveProps> = ({
                     </Button>
                 </DialogActions>
             </Dialog>
-        </Drawer>
+        </ArchiveDrawer>
     );
 };
 

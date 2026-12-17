@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   Typography,
   CircularProgress,
-  Divider,
   Button,
   TextField,
+  InputAdornment,
 } from "@mui/material";
 import api from "@/utils/axios";
 import { useSession } from "next-auth/react";
@@ -12,9 +12,12 @@ import { User } from "next-auth";
 import toast from "react-hot-toast";
 import { Box, Grid } from "@mui/system";
 import dayjs, { Dayjs } from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
+
+// Saved times come as "HH:mm"; dayjs needs this plugin to read that format.
+dayjs.extend(customParseFormat);
 import IOSSwitch from "@/app/components/common/IOSSwitch";
-import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
-import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronUp, IconSearch } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export default function PenaltySettings() {
@@ -72,17 +75,19 @@ export default function PenaltySettings() {
         const dbTime = res.data.data.outside_boundary_penalty_minute
           ? dayjs(res.data.data.outside_boundary_penalty_minute, "HH:mm")
           : null;
+        const validTime = dbTime?.isValid() ? dbTime : null;
 
-        setValue(dbTime);
-        setTemp(dbTime ? dbTime.format("HH:mm") : "");
+        setValue(validTime);
+        setTemp(validTime ? validTime.format("HH:mm") : "");
 
         setSwEnabled(res.data.data.is_autostop_work_penalty);
         const swDbTime = res.data.data.autostop_work_penalty_minute
           ? dayjs(res.data.data.autostop_work_penalty_minute, "HH:mm")
           : null;
+        const validSwTime = swDbTime?.isValid() ? swDbTime : null;
 
-        setSwValue(swDbTime);
-        setSwTemp(swDbTime ? swDbTime.format("HH:mm") : "");
+        setSwValue(validSwTime);
+        setSwTemp(validSwTime ? validSwTime.format("HH:mm") : "");
       }
     } catch (err) {
       console.error("Failed to fetch general setting", err);
@@ -375,6 +380,123 @@ export default function PenaltySettings() {
     filteredSwUsers.length > 0 &&
     filteredSwUsers.every((u) => !!u.is_autostop_work_penalty);
 
+  // One expandable list of teams or users: search, an "All" switch and one switch per row.
+  // Update saves the switches (the row's on/off value is what the API stores).
+  const renderPenaltyList = ({
+    items,
+    search,
+    onSearch,
+    field,
+    setItems,
+    setDirty,
+    showUpdate,
+    onUpdate,
+    allOn,
+    kind,
+  }: {
+    items: any[];
+    search: string;
+    onSearch: (value: string) => void;
+    field: "is_outside_boundary_penalty" | "is_autostop_work_penalty";
+    setItems: React.Dispatch<React.SetStateAction<any[]>>;
+    setDirty: (dirty: boolean) => void;
+    showUpdate: boolean;
+    onUpdate: () => void;
+    allOn: boolean;
+    kind: "teams" | "users";
+  }) => {
+    const setChecked = (ids: Set<any>, checked: boolean) => {
+      setItems((prev) =>
+        prev.map((item) =>
+          ids.has(item.id) ? { ...item, selected: checked, [field]: checked } : item,
+        ),
+      );
+      setDirty(true);
+    };
+    const nameOf = (item: any) =>
+      kind === "teams" ? item.name : `${item.first_name ?? ""} ${item.last_name ?? ""}`.trim();
+
+    return (
+      <Box sx={{ mx: 2.5, mb: 2.5, border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden" }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1.5,
+            px: 2,
+            py: 1.25,
+            bgcolor: "grey.50",
+            borderBottom: 1,
+            borderColor: "divider",
+          }}
+        >
+          <TextField
+            size="small"
+            placeholder={kind === "teams" ? t("Search teams") : t("Search users")}
+            value={search}
+            onChange={(e) => onSearch(e.target.value)}
+            sx={{ width: 280 }}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconSearch size={16} />
+                </InputAdornment>
+              ),
+            }}
+          />
+          <Box sx={{ flex: 1 }} />
+          {showUpdate && (
+            <Button variant="contained" onClick={onUpdate}>
+              {t("Update")}
+            </Button>
+          )}
+          <Box display="flex" alignItems="center" gap={1}>
+            <Typography variant="body2" color="text.secondary">
+              {kind === "teams" ? t("All teams") : t("All users")}
+            </Typography>
+            <IOSSwitch
+              checked={allOn}
+              disabled={items.length === 0}
+              onChange={(e) => setChecked(new Set(items.map((i) => i.id)), e.target.checked)}
+            />
+          </Box>
+        </Box>
+        <Box sx={{ maxHeight: 420, overflowY: "auto" }}>
+          {items.length === 0 ? (
+            <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
+              {kind === "teams" ? t("No teams found") : t("No users found")}
+            </Typography>
+          ) : (
+            items.map((item, index) => (
+              <Box
+                key={item.id}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 2,
+                  px: 2,
+                  py: 0.75,
+                  borderTop: index === 0 ? 0 : 1,
+                  borderColor: "divider",
+                  "&:hover": { bgcolor: "action.hover" },
+                }}
+              >
+                <Typography variant="body2" noWrap>
+                  {nameOf(item)}
+                </Typography>
+                <IOSSwitch
+                  checked={!!item[field]}
+                  onChange={(e) => setChecked(new Set([item.id]), e.target.checked)}
+                />
+              </Box>
+            ))
+          )}
+        </Box>
+      </Box>
+    );
+  };
+
   const parseDigitsToTime = (digits: string): string | null => {
     if (digits.includes(":")) {
       const [hStr, mStr] = digits.split(":");
@@ -410,51 +532,30 @@ export default function PenaltySettings() {
   };
 
   return (
-    <Box display="flex" overflow="auto">
-      <Box sx={{ p: 3 }} m="auto" width="60%">
+    <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, py: 2.5 }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
         {/* ------------------------------------------------------------ */}
         {/* OUTSIDE WORKING AREA PENALTY */}
         {/* ------------------------------------------------------------ */}
-        <Box>
+        <Box sx={{ border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden" }}>
           {/* Header */}
           <Box
             display="flex"
             alignItems="center"
             justifyContent="space-between"
-            sx={{ mb: 1 }}
+            sx={{ px: 2.5, py: 1.5, bgcolor: "grey.50" }}
           >
-            <Typography
-              variant="h1"
-              fontSize="20px !important"
-              fontWeight={500}
-            >
+            <Typography sx={{ fontSize: "0.9375rem", fontWeight: 500 }}>
               {t('Enable Outside Working Penalty')}
             </Typography>
 
             <IOSSwitch checked={!!enabled} onChange={handleSwitchToggle} />
           </Box>
 
-          <Divider sx={{ my: 2 }} />
 
           {enabled && (
-            <Box
-              sx={{
-                borderRadius: 2,
-                border: "1px solid #e5e5e5",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
-                overflow: "hidden",
-              }}
-              mt={2}
-            >
-              <Typography
-                p={2}
-                sx={{
-                  backgroundColor: "#f7f7f7",
-                  fontSize: "15px !important",
-                  borderBottom: "1px solid #e5e5e5",
-                  fontWeight: 500,
-                }}
-              >
+            <Box sx={{ borderTop: 1, borderColor: "divider" }}>
+              <Typography variant="body2" sx={{ px: 2.5, pt: 2, fontWeight: 500 }}>
                 {t('Stop work outside of working area penalty')}
               </Typography>
 
@@ -463,7 +564,8 @@ export default function PenaltySettings() {
                 container
                 alignItems="center"
                 justifyContent="space-between"
-                p={2.5}
+                px={2.5}
+                py={1.5}
               >
                 <Grid size={{ sm: 2 }}>
                   <TextField
@@ -476,7 +578,7 @@ export default function PenaltySettings() {
                     }
                     onBlur={() => {
                       const formatted = parseDigitsToTime(temp);
-                      const fallback = value ? value.format("HH:mm") : "";
+                      const fallback = value?.isValid() ? value.format("HH:mm") : "";
                       setTemp(formatted || fallback || "");
                       handleToggle(true, formatted || fallback || null);
                     }}
@@ -514,297 +616,34 @@ export default function PenaltySettings() {
               </Grid>
 
               {/* ---------------- TEAMS ---------------- */}
-              {showTeamsList && (
-                <Box
-                  sx={{
-                    border: "1px solid #ececec",
-                    background: "#fafafa",
-                    borderRadius: 2,
-                  }}
-                  m={2}
-                >
-                  <Box
-                    display="flex"
-                    justifyContent="space-between"
-                    mt={2}
-                    mx={2}
-                  >
-                    <TextField
-                      placeholder={t('Search')}
-                      value={searchTeam}
-                      onChange={(e) => setSerachTeam(e.target.value)}
-                      sx={{ width: "40%" }}
-                    />
-
-                    {(filteredData.some((t) => t.selected) || isTeamsDirty) && (
-                      <Button
-                        variant="contained"
-                        onClick={handleUpdateSelectedTeams}
-                      >
-                        {t('Update')}
-                      </Button>
-                    )}
-                  </Box>
-
-                  <Box m={2} p={2.5}>
-                    {/* SELECT ALL TEAMS */}
-                    <Box
-                      display="flex"
-                      justifyContent="space-between"
-                      mb={1}
-                      ml={2}
-                      mr={2}
-                    >
-                      <Box display="flex" alignItems="center" gap={1}>
-                        <CustomCheckbox
-                          checked={
-                            filteredData.length > 0 &&
-                            filteredData.every((t) => t.selected)
-                          }
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            setTeams((prev) =>
-                              prev.map((t) =>
-                                filteredData.some((f) => f.id === t.id)
-                                  ? {
-                                      ...t,
-                                      selected: checked,
-                                      is_outside_boundary_penalty: checked,
-                                    }
-                                  : t,
-                              ),
-                            );
-                            setIsTeamsDirty(true);
-                          }}
-                        />
-                        <Typography fontWeight={600}>
-                          {t('Select All Teams')}
-                        </Typography>
-                      </Box>
-
-                      <IOSSwitch
-                        checked={!!outsideTeamsAllOn}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          setTeams((prev) =>
-                            prev.map((t) =>
-                              filteredData.some((f) => f.id === t.id)
-                                ? {
-                                    ...t,
-                                    selected: checked,
-                                    is_outside_boundary_penalty: checked,
-                                  }
-                                : t,
-                            ),
-                          );
-                          setIsTeamsDirty(true);
-                        }}
-                      />
-                    </Box>
-
-                    {/* TEAM CARDS */}
-                    {filteredData.map((team) => (
-                      <Box
-                        key={team.id}
-                        p={2}
-                        mt={2}
-                        sx={{ border: "1px solid #eee", borderRadius: 1.5 }}
-                      >
-                        <Box display="flex" justifyContent="space-between">
-                          <Box display="flex" gap={2} alignItems="center">
-                            <CustomCheckbox
-                              checked={!!team.selected}
-                              onChange={(e) => {
-                                const checked = e.target.checked;
-                                setTeams((prev) =>
-                                  prev.map((t) =>
-                                    t.id === team.id
-                                      ? {
-                                          ...t,
-                                          selected: checked,
-                                          is_outside_boundary_penalty: checked,
-                                        }
-                                      : t,
-                                  ),
-                                );
-                                setIsTeamsDirty(true);
-                              }}
-                            />
-                            <Typography>{team.name}</Typography>
-                          </Box>
-
-                          <IOSSwitch
-                            checked={!!team.is_outside_boundary_penalty}
-                            onChange={(e) => {
-                              const checked = e.target.checked;
-                              setTeams((prev) =>
-                                prev.map((t) =>
-                                  t.id === team.id
-                                    ? {
-                                        ...t,
-                                        selected: checked,
-                                        is_outside_boundary_penalty: checked,
-                                      }
-                                    : t,
-                                ),
-                              );
-                              setIsTeamsDirty(true);
-                            }}
-                          />
-                        </Box>
-                      </Box>
-                    ))}
-                  </Box>
-                </Box>
-              )}
+              {showTeamsList &&
+                renderPenaltyList({
+                  items: filteredData,
+                  search: searchTeam,
+                  onSearch: setSerachTeam,
+                  field: "is_outside_boundary_penalty",
+                  setItems: setTeams,
+                  setDirty: setIsTeamsDirty,
+                  showUpdate: filteredData.some((t) => t.selected) || isTeamsDirty,
+                  onUpdate: handleUpdateSelectedTeams,
+                  allOn: !!outsideTeamsAllOn,
+                  kind: "teams",
+                })}
 
               {/* ---------------- USERS ---------------- */}
-              {showUsersList && (
-                <Box
-                  sx={{
-                    border: "1px solid #ececec",
-                    background: "#fafafa",
-                    borderRadius: 2,
-                  }}
-                  m={2}
-                >
-                  <Box
-                    display="flex"
-                    justifyContent="space-between"
-                    mt={2}
-                    mx={2}
-                  >
-                    <TextField
-                      placeholder={t('Search')}
-                      value={searchUser}
-                      onChange={(e) => setSerachUser(e.target.value)}
-                      sx={{ width: "40%" }}
-                    />
-
-                    {(filteredUserData.some((u) => u.selected) ||
-                      isUsersDirty) && (
-                      <Button
-                        variant="contained"
-                        onClick={handleUpdateSelectedUsers}
-                      >
-                        {t('Update')}
-                      </Button>
-                    )}
-                  </Box>
-
-                  <Box m={2} p={2.5}>
-                    {/* SELECT ALL USERS */}
-                    <Box
-                      display="flex"
-                      justifyContent="space-between"
-                      mb={1}
-                      ml={2}
-                      mr={2}
-                    >
-                      <Box display="flex" alignItems="center" gap={1}>
-                        <CustomCheckbox
-                          checked={
-                            filteredUserData.length > 0 &&
-                            filteredUserData.every((u) => u.selected)
-                          }
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            setUsers((prev) =>
-                              prev.map((u) =>
-                                filteredUserData.some((f) => f.id === u.id)
-                                  ? {
-                                      ...u,
-                                      selected: checked,
-                                      is_outside_boundary_penalty: checked,
-                                    }
-                                  : u,
-                              ),
-                            );
-                            setIsUsersDirty(true);
-                          }}
-                        />
-                        <Typography fontWeight={600}>
-                          {t('Select All Users')}
-                        </Typography>
-                      </Box>
-
-                      <IOSSwitch
-                        checked={!!outsideUsersAllOn}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          setUsers((prev) =>
-                            prev.map((u) =>
-                              filteredUserData.some((f) => f.id === u.id)
-                                ? {
-                                    ...u,
-                                    selected: checked,
-                                    is_outside_boundary_penalty: checked,
-                                  }
-                                : u,
-                            ),
-                          );
-                          setIsUsersDirty(true);
-                        }}
-                      />
-                    </Box>
-
-                    {/* USER CARDS */}
-                    {filteredUserData.map((user) => (
-                      <Box
-                        key={user.id}
-                        p={2}
-                        mt={2}
-                        sx={{ border: "1px solid #eee", borderRadius: 1.5 }}
-                      >
-                        <Box display="flex" justifyContent="space-between">
-                          <Box display="flex" gap={2} alignItems="center">
-                            <CustomCheckbox
-                              checked={!!user.selected}
-                              onChange={(e) => {
-                                const checked = e.target.checked;
-                                setUsers((prev) =>
-                                  prev.map((u) =>
-                                    u.id === user.id
-                                      ? {
-                                          ...u,
-                                          selected: checked,
-                                          is_outside_boundary_penalty: checked,
-                                        }
-                                      : u,
-                                  ),
-                                );
-                                setIsUsersDirty(true);
-                              }}
-                            />
-                            <Typography>
-                              {user.first_name} {user.last_name}
-                            </Typography>
-                          </Box>
-
-                          <IOSSwitch
-                            checked={!!user.is_outside_boundary_penalty}
-                            onChange={(e) => {
-                              const checked = e.target.checked;
-                              setUsers((prev) =>
-                                prev.map((u) =>
-                                  u.id === user.id
-                                    ? {
-                                        ...u,
-                                        selected: checked,
-                                        is_outside_boundary_penalty: checked,
-                                      }
-                                    : u,
-                                ),
-                              );
-                              setIsUsersDirty(true);
-                            }}
-                          />
-                        </Box>
-                      </Box>
-                    ))}
-                  </Box>
-                </Box>
-              )}
+              {showUsersList &&
+                renderPenaltyList({
+                  items: filteredUserData,
+                  search: searchUser,
+                  onSearch: setSerachUser,
+                  field: "is_outside_boundary_penalty",
+                  setItems: setUsers,
+                  setDirty: setIsUsersDirty,
+                  showUpdate: filteredUserData.some((u) => u.selected) || isUsersDirty,
+                  onUpdate: handleUpdateSelectedUsers,
+                  allOn: !!outsideUsersAllOn,
+                  kind: "users",
+                })}
             </Box>
           )}
         </Box>
@@ -812,18 +651,14 @@ export default function PenaltySettings() {
         {/* ------------------------------------------------------------ */}
         {/* STOP WORK PENALTY */}
         {/* ------------------------------------------------------------ */}
-        <Box mt={6}>
+        <Box sx={{ border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden" }}>
           <Box
             display="flex"
             alignItems="center"
             justifyContent="space-between"
-            sx={{ mb: 1 }}
+            sx={{ px: 2.5, py: 1.5, bgcolor: "grey.50" }}
           >
-            <Typography
-              variant="h1"
-              fontSize="20px !important"
-              fontWeight={500}
-            >
+            <Typography sx={{ fontSize: "0.9375rem", fontWeight: 500 }}>
               {t('Enable Stop Work Penalty')}
             </Typography>
 
@@ -833,28 +668,11 @@ export default function PenaltySettings() {
             />
           </Box>
 
-          <Divider sx={{ my: 2 }} />
 
           {swEnabled && (
-            <Box
-              sx={{
-                borderRadius: 2,
-                border: "1px solid #e5e5e5",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
-                overflow: "hidden",
-              }}
-              mt={2}
-            >
+            <Box sx={{ borderTop: 1, borderColor: "divider" }}>
               {/* Small Header */}
-              <Typography
-                p={2}
-                sx={{
-                  backgroundColor: "#f7f7f7",
-                  fontSize: "15px !important",
-                  borderBottom: "1px solid #e5e5e5",
-                  fontWeight: 500,
-                }}
-              >
+              <Typography variant="body2" sx={{ px: 2.5, pt: 2, fontWeight: 500 }}>
                 {t('Automatic stop work')}
               </Typography>
 
@@ -863,7 +681,8 @@ export default function PenaltySettings() {
                 container
                 alignItems="center"
                 justifyContent="space-between"
-                p={2.5}
+                px={2.5}
+                py={1.5}
               >
                 <Grid size={{ sm: 2 }}>
                   <TextField
@@ -876,8 +695,8 @@ export default function PenaltySettings() {
                     }
                     onBlur={() => {
                       const formatted = parseDigitsToTime(swTemp);
-                      const fallback = swValue ? swValue.format("HH:mm") : "";
-                      setTemp(formatted || fallback || "");
+                      const fallback = swValue?.isValid() ? swValue.format("HH:mm") : "";
+                      setSwTemp(formatted || fallback || "");
                       handleToggleStopWork(
                         swEnabled,
                         formatted || fallback || null,
@@ -917,298 +736,34 @@ export default function PenaltySettings() {
               </Grid>
 
               {/* ==================== TEAMS ==================== */}
-              {showSwTeamsList && (
-                <Box
-                  sx={{
-                    border: "1px solid #ececec",
-                    background: "#fafafa",
-                    borderRadius: 2,
-                  }}
-                  m={2}
-                >
-                  <Box
-                    display="flex"
-                    justifyContent="space-between"
-                    mt={2}
-                    mx={2}
-                  >
-                    <TextField
-                      placeholder={t('Search')}
-                      value={searchSwTeam}
-                      onChange={(e) => setSearchSwTeam(e.target.value)}
-                      sx={{ width: "40%" }}
-                    />
-
-                    {(filteredSwTeams.some((t) => t.selected) ||
-                      swTeamsDirty) && (
-                      <Button
-                        variant="contained"
-                        onClick={handleUpdateStopWorkTeams}
-                      >
-                        {t('Update')}
-                      </Button>
-                    )}
-                  </Box>
-
-                  <Box m={2} p={2.5}>
-                    {/* SELECT ALL TEAMS */}
-                    <Box
-                      display="flex"
-                      justifyContent="space-between"
-                      mb={1}
-                      ml={2}
-                      mr={2}
-                    >
-                      <Box display="flex" alignItems="center" gap={1}>
-                        <CustomCheckbox
-                          checked={
-                            filteredSwTeams?.length > 0 &&
-                            filteredSwTeams.every((t) => t.selected)
-                          }
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            setSwTeams((prev) =>
-                              prev.map((t) =>
-                                filteredSwTeams.some((f) => f.id === t.id)
-                                  ? {
-                                      ...t,
-                                      selected: checked,
-                                      is_autostop_work_penalty: checked,
-                                    }
-                                  : t,
-                              ),
-                            );
-                            setSwTeamsDirty(true);
-                          }}
-                        />
-                        <Typography fontWeight={600}>
-                          {t('Select All Teams')}
-                        </Typography>
-                      </Box>
-
-                      <IOSSwitch
-                        checked={!!stopTeamsAllOn}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          setSwTeams((prev) =>
-                            prev.map((t) =>
-                              filteredSwTeams.some((f) => f.id === t.id)
-                                ? {
-                                    ...t,
-                                    selected: checked,
-                                    is_autostop_work_penalty: checked,
-                                  }
-                                : t,
-                            ),
-                          );
-                          setSwTeamsDirty(true);
-                        }}
-                      />
-                    </Box>
-
-                    {/* TEAM CARDS */}
-                    {filteredSwTeams.map((team) => (
-                      <Box
-                        key={team.id}
-                        p={2}
-                        mt={2}
-                        sx={{ border: "1px solid #eee", borderRadius: 1.5 }}
-                      >
-                        <Box display="flex" justifyContent="space-between">
-                          <Box display="flex" gap={2} alignItems="center">
-                            <CustomCheckbox
-                              checked={!!team.selected}
-                              onChange={(e) => {
-                                const checked = e.target.checked;
-                                setSwTeams((prev) =>
-                                  prev.map((t) =>
-                                    t.id === team.id
-                                      ? {
-                                          ...t,
-                                          selected: checked,
-                                          is_autostop_work_penalty: checked,
-                                        }
-                                      : t,
-                                  ),
-                                );
-                                setSwTeamsDirty(true);
-                              }}
-                            />
-                            <Typography>{team.name}</Typography>
-                          </Box>
-
-                          <IOSSwitch
-                            checked={!!team.is_autostop_work_penalty}
-                            onChange={(e) => {
-                              const checked = e.target.checked;
-                              setSwTeams((prev) =>
-                                prev.map((t) =>
-                                  t.id === team.id
-                                    ? {
-                                        ...t,
-                                        selected: checked,
-                                        is_autostop_work_penalty: checked,
-                                      }
-                                    : t,
-                                ),
-                              );
-                              setSwTeamsDirty(true);
-                            }}
-                          />
-                        </Box>
-                      </Box>
-                    ))}
-                  </Box>
-                </Box>
-              )}
+              {showSwTeamsList &&
+                renderPenaltyList({
+                  items: filteredSwTeams,
+                  search: searchSwTeam,
+                  onSearch: setSearchSwTeam,
+                  field: "is_autostop_work_penalty",
+                  setItems: setSwTeams,
+                  setDirty: setSwTeamsDirty,
+                  showUpdate: filteredSwTeams.some((t) => t.selected) || swTeamsDirty,
+                  onUpdate: handleUpdateStopWorkTeams,
+                  allOn: !!stopTeamsAllOn,
+                  kind: "teams",
+                })}
 
               {/* ==================== USERS ==================== */}
-              {showSwUsersList && (
-                <Box
-                  sx={{
-                    border: "1px solid #ececec",
-                    background: "#fafafa",
-                    borderRadius: 2,
-                  }}
-                  m={2}
-                >
-                  <Box
-                    display="flex"
-                    justifyContent="space-between"
-                    mt={2}
-                    mx={2}
-                  >
-                    <TextField
-                      placeholder={t('Search')}
-                      value={searchSwUser}
-                      onChange={(e) => setSearchSwUser(e.target.value)}
-                      sx={{ width: "40%" }}
-                    />
-
-                    {(filteredSwUsers.some((u) => u.selected) ||
-                      swUsersDirty) && (
-                      <Button
-                        variant="contained"
-                        onClick={handleUpdateStopWorkUsers}
-                      >
-                        {t('Update')}
-                      </Button>
-                    )}
-                  </Box>
-
-                  <Box m={2} p={2.5}>
-                    {/* SELECT ALL USERS */}
-                    <Box
-                      display="flex"
-                      justifyContent="space-between"
-                      mb={1}
-                      ml={2}
-                      mr={2}
-                    >
-                      <Box display="flex" alignItems="center" gap={1}>
-                        <CustomCheckbox
-                          checked={
-                            filteredSwUsers.length > 0 &&
-                            filteredSwUsers.every((u) => u.selected)
-                          }
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            setSwUsers((prev) =>
-                              prev.map((u) =>
-                                filteredSwUsers.some((f) => f.id === u.id)
-                                  ? {
-                                      ...u,
-                                      selected: checked,
-                                      is_autostop_work_penalty: checked,
-                                    }
-                                  : u,
-                              ),
-                            );
-                            setSwUsersDirty(true);
-                          }}
-                        />
-                        <Typography fontWeight={600}>
-                          {t('Select All Users')}
-                        </Typography>
-                      </Box>
-
-                      <IOSSwitch
-                        checked={!!stopUsersAllOn}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          setSwUsers((prev) =>
-                            prev.map((u) =>
-                              filteredSwUsers.some((f) => f.id === u.id)
-                                ? {
-                                    ...u,
-                                    selected: checked,
-                                    is_autostop_work_penalty: checked,
-                                  }
-                                : u,
-                            ),
-                          );
-                          setSwUsersDirty(true);
-                        }}
-                      />
-                    </Box>
-
-                    {/* USER CARDS */}
-                    {filteredSwUsers.map((user) => (
-                      <Box
-                        key={user.id}
-                        p={2}
-                        mt={2}
-                        sx={{ border: "1px solid #eee", borderRadius: 1.5 }}
-                      >
-                        <Box display="flex" justifyContent="space-between">
-                          <Box display="flex" gap={2} alignItems="center">
-                            <CustomCheckbox
-                              checked={!!user.selected}
-                              onChange={(e) => {
-                                const checked = e.target.checked;
-                                setSwUsers((prev) =>
-                                  prev.map((u) =>
-                                    u.id === user.id
-                                      ? {
-                                          ...u,
-                                          selected: checked,
-                                          is_autostop_work_penalty: checked,
-                                        }
-                                      : u,
-                                  ),
-                                );
-                                setSwUsersDirty(true);
-                              }}
-                            />
-                            <Typography>
-                              {user.first_name} {user.last_name}
-                            </Typography>
-                          </Box>
-
-                          <IOSSwitch
-                            checked={!!user.is_autostop_work_penalty}
-                            onChange={(e) => {
-                              const checked = e.target.checked;
-                              setSwUsers((prev) =>
-                                prev.map((u) =>
-                                  u.id === user.id
-                                    ? {
-                                        ...u,
-                                        selected: checked,
-                                        is_autostop_work_penalty: checked,
-                                      }
-                                    : u,
-                                ),
-                              );
-                              setSwUsersDirty(true);
-                            }}
-                          />
-                        </Box>
-                      </Box>
-                    ))}
-                  </Box>
-                </Box>
-              )}
+              {showSwUsersList &&
+                renderPenaltyList({
+                  items: filteredSwUsers,
+                  search: searchSwUser,
+                  onSearch: setSearchSwUser,
+                  field: "is_autostop_work_penalty",
+                  setItems: setSwUsers,
+                  setDirty: setSwUsersDirty,
+                  showUpdate: filteredSwUsers.some((u) => u.selected) || swUsersDirty,
+                  onUpdate: handleUpdateStopWorkUsers,
+                  allOn: !!stopUsersAllOn,
+                  kind: "users",
+                })}
             </Box>
           )}
         </Box>

@@ -1,9 +1,7 @@
 "use client";
 import api from "@/utils/axios";
 import {
-  Box,
   Button,
-  Divider,
   MenuItem,
   Select,
   Typography,
@@ -15,12 +13,9 @@ import {
   InputLabel,
   IconButton,
   Avatar,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  ListItemSecondaryAction,
+  Tooltip,
 } from "@mui/material";
+import { SettingsPage, SettingsSection, SettingsRow } from "@/app/components/common/SettingsLayout";
 import { IconPlus, IconX, IconTrash } from "@tabler/icons-react";
 import { User } from "next-auth";
 import { useSession } from "next-auth/react";
@@ -183,97 +178,71 @@ const ProductSetting = () => {
   }, [user?.company_id]);
 
   return (
-    <Box display={"flex"} overflow="auto">
-      <Box sx={{ p: 3 }} m="auto" width={"60%"}>
-        <Box
-          display="flex"
-          flexDirection="column"
-          justifyContent="space-between"
+    <>
+      <SettingsPage>
+        <SettingsSection
+          title="Product Permissions"
+          description="Select which admin or users will have permissions to the product, and what level of permission"
+          action={
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={16} />}
+              onClick={() => setOpenModal(true)}
+              disabled={!enabled}
+            >
+              Add
+            </Button>
+          }
+          sx={{ opacity: enabled ? 1 : 0.6, pointerEvents: enabled ? "auto" : "none" }}
         >
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            mt={3}
-            className={enabled ? "" : "disabled_location"}
-          >
-            <Box display="flex" alignItems="center" gap={1} sx={{ height: 32 }}>
-              <Typography variant="h1" fontSize={"20px !important"}>
-                Product Permissions
-              </Typography>
-            </Box>
-            <Box>
-              <Button
-                variant="contained"
-                startIcon={<IconPlus size={16} />}
-                sx={{ borderRadius: 30 }}
-                color="primary"
-                onClick={() => setOpenModal(true)}
-              >
-                Add
-              </Button>
-            </Box>
-          </Box>
-
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            mb={3}
-            className={enabled ? "" : "disabled_location"}
-          >
-            Select which admin or users will have permissions to the product,
-            and what level of permission
-          </Typography>
-        </Box>
-
-        {/* Displaying Pay Rate Users */}
-        <List className={enabled ? "" : "disabled_location"}>
-          {data
-            .filter((item: any) => item?.product_permission !== null)
-            .map((user: any) => (
-              <Box key={user.id}>
-                <ListItem
+          {data.filter((item: any) => item?.product_permission !== null).length === 0 ? (
+            <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, py: 3, textAlign: "center" }}>
+              No users added yet
+            </Typography>
+          ) : (
+            data
+              .filter((item: any) => item?.product_permission !== null)
+              .map((user: any) => (
+                <SettingsRow
                   key={user.id}
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    mb: 2,
-                    mt: 2,
-                  }}
-                >
-                  <ListItemAvatar>
-                    <Avatar alt={user.name} src={user.user_image}>
+                  control={
+                    <Avatar alt={user.name} src={user.user_image} sx={{ width: 32, height: 32 }}>
                       {user.name ? user.name.charAt(0) : ""}
                     </Avatar>
-                  </ListItemAvatar>
-                  <ListItemText primary={user.name} />
-                  <ListItemSecondaryAction sx={{ mb: 2 }}>
-                    <Select
-                      value={user?.product_permission || ""}
-                      onChange={(e) =>
-                        handlePermissionChange(user.user_id, e.target.value)
-                      }
-                    >
-                      <MenuItem value="view">View only</MenuItem>
-                      <MenuItem value="view_edit">View & Edit</MenuItem>
-                    </Select>
-                    {!loading && (
-                      <IconButton
-                        edge="end"
-                        disabled={loading}
-                        aria-label="delete"
-                        onClick={() => handleDeleteUser(user.id)}
+                  }
+                  title={user.name}
+                  action={
+                    <>
+                      <Select
+                        size="small"
+                        sx={{ width: 160 }}
+                        value={user?.product_permission || ""}
+                        onChange={(e) =>
+                          handlePermissionChange(user.user_id, e.target.value)
+                        }
                       >
-                        <IconTrash />
-                      </IconButton>
-                    )}
-                  </ListItemSecondaryAction>
-                </ListItem>
-                <Divider sx={{ borderWidth: 1 }} />
-              </Box>
-            ))}
-        </List>
-      </Box>
+                        <MenuItem value="view">View only</MenuItem>
+                        <MenuItem value="view_edit">View & Edit</MenuItem>
+                      </Select>
+                      <Tooltip title="Remove">
+                        <span>
+                          <IconButton
+                            color="error"
+                            disabled={loading}
+                            aria-label="delete"
+                            onClick={() => handleDeleteUser(user.id)}
+                          >
+                            <IconTrash size={18} />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                    </>
+                  }
+                />
+              ))
+          )}
+        </SettingsSection>
+      </SettingsPage>
 
       {/* Modal for adding users */}
       <Dialog
@@ -324,19 +293,19 @@ const ProductSetting = () => {
           </FormControl>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenModal(false)} color="primary">
+          <Button onClick={() => setOpenModal(false)} color="inherit" variant="outlined">
             Cancel
           </Button>
           <Button
             onClick={handleSave}
-            color="primary"
+            variant="contained"
             disabled={loading || !selectedUser}
           >
             {loading ? "Saving..." : "Save"}
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </>
   );
 };
 

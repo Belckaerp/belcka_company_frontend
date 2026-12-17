@@ -227,15 +227,14 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
         <Box sx={{height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden'}}>
 
             {/* ── Body ── */}
-            <Box sx={{ flex: 1, display: 'flex', overflow: 'hidden', bgcolor: '#f5f7fa' }}>
+            <Box sx={{ flex: 1, display: 'flex', overflow: 'hidden', bgcolor: 'background.paper' }}>
                 <Box
                     sx={{
                         flex: 1,
                         overflowY: 'auto',
                         display: 'flex',
-                        justifyContent: 'center',
-                        px: { xs: 2, sm: 4 },
-                        py: 4,
+                        px: 3,
+                        py: 2.5,
                     }}
                 >
                     {loading ? (
@@ -243,7 +242,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                             <CircularProgress />
                         </Box>
                     ) : (
-                        <Box sx={{ width: '100%', maxWidth: 720 }}>
+                        <Box sx={{ width: '100%' }}>
 
                             {/* ── Company-level toggle ── */}
                             <Box

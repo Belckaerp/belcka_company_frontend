@@ -8,13 +8,11 @@ import {
   Stack,
   Skeleton,
   MenuItem,
-  Chip,
 } from "@mui/material";
 import { Box } from "@mui/system";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
-import Image from "next/image";
 import { IconSearch } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
@@ -194,34 +192,40 @@ export default function StoreSettings() {
 
   const isListViewEmpty = filteredTeamsData.length === 0;
 
+  const changedCount = users.filter((u) => {
+    const orig = originalUsers.find((o) => o.id === u.id);
+    return orig && orig.is_show_store !== u.is_show_store;
+  }).length;
+
   return (
-    <Box>
-      {/* Top Controller Bar */}
+    <Box sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, flex: 1 }}>
+      {/* Toolbar: title on the left; team filter, search and Update on the right */}
       <Box
         display="flex"
         alignItems="center"
         justifyContent="space-between"
-        mb={3}
-        p={2}
-        pb={0}
         flexWrap="wrap"
         gap={2}
+        px={3}
+        pt={2.5}
+        pb={2}
       >
-        <Typography fontWeight={600} variant="h6" ml={1}>
-          Store Settings
-        </Typography>
+        <Box>
+          <Typography sx={{ fontSize: "0.9375rem", fontWeight: 500 }}>Store access</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Turn on the users who can see and use the Store.
+          </Typography>
+        </Box>
 
-        <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
-          {/* Team Filter Dropdown */}
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
           <TextField
             select
             size="small"
-            label="Filter Team"
             value={selectedTeam}
             onChange={(e) => setSelectedTeam(e.target.value)}
-            sx={{ minWidth: 180 }}
+            sx={{ width: 200 }}
           >
-            <MenuItem value="All">All Teams</MenuItem>
+            <MenuItem value="All">All teams</MenuItem>
             {teams.map((t) => (
               <MenuItem key={t.team_id} value={String(t.team_id)}>
                 {t.name}
@@ -229,7 +233,6 @@ export default function StoreSettings() {
             ))}
           </TextField>
 
-          {/* User Search Input */}
           <TextField
             size="small"
             placeholder="Search users..."
@@ -242,7 +245,7 @@ export default function StoreSettings() {
                 </InputAdornment>
               ),
             }}
-            sx={{ width: 200 }}
+            sx={{ width: 220 }}
           />
 
           {users.length > 0 && (
@@ -250,154 +253,121 @@ export default function StoreSettings() {
               onClick={handleSave}
               disabled={fetchUser || saving || !hasChanges}
               variant="contained"
-              color="primary"
-              sx={{ borderRadius: 2, minWidth: 100 }}
+              sx={{ minWidth: 120 }}
             >
-              {saving ? "Updating..." : "Update"}
+              {saving ? "Saving..." : hasChanges ? `Save changes (${changedCount})` : "Save changes"}
             </Button>
           )}
         </Stack>
       </Box>
 
-      {/* Scrollable Grouped Card List Container */}
-      <Box
-        mx={2}
-        sx={{
-          height: "calc(95vh - 160px)",
-          overflowY: "auto",
-          pr: 1,
-        }}
-      >
+      {/* Teams */}
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, pb: 3 }}>
         {fetchUser ? (
-          Array.from(new Array(4)).map((_, idx) => (
-            <Box key={idx} mb={3}>
-              <Skeleton variant="rectangular" height={40} sx={{ borderRadius: 1.5, mb: 1.5 }} />
-              <Skeleton variant="rectangular" height={65} sx={{ borderRadius: 2, mb: 1 }} />
-              <Skeleton variant="rectangular" height={65} sx={{ borderRadius: 2 }} />
-            </Box>
-          ))
+          <Box sx={{ columnCount: { xs: 1, md: 2, xl: 3 }, columnGap: "16px" }}>
+            {Array.from(new Array(4)).map((_, idx) => (
+              <Skeleton key={idx} variant="rounded" height={180} sx={{ mb: 2, breakInside: "avoid" }} />
+            ))}
+          </Box>
         ) : isListViewEmpty ? (
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              height: "100%",
-              minHeight: 300,
-            }}
-          >
-            <Image
-              src="/images/no-data.png"
-              alt="No data found"
-              style={{
-                maxWidth: "100%",
-                maxHeight: "100%",
-              }}
-              width={200}
-              height={200}
-            />
+          <Box sx={{ py: 8, textAlign: "center" }}>
+            <Typography sx={{ fontWeight: 500 }}>No users found</Typography>
+            <Typography variant="body2" color="text.secondary">
+              {searchTerm ? `Nobody matches "${searchTerm}".` : "There are no team members yet."}
+            </Typography>
           </Box>
         ) : (
-          <Box
-            sx={{
-              columnCount: { xs: 1, md: 2 },
-              columnGap: "24px",
-              pb: 4,
-            }}
-          >
-            {/* Render Assigned Teams */}
-            {filteredTeamsData.map((teamSection) => (
-              <Box 
-                key={teamSection.team_id}
-                sx={{
-                  breakInside: "avoid",
-                  pageBreakInside: "avoid",
-                  mb: 3,
-                  display: "inline-block",
-                  width: "100%",
-                }}
-              >
-                {/* Stunning Section Header */}
+          <Box sx={{ columnCount: { xs: 1, md: 2, xl: 3 }, columnGap: "16px" }}>
+            {filteredTeamsData.map((teamSection) => {
+              const onCount = teamSection.matchingUsers.filter(
+                (u) => getUserState(u.id, u.name, u.image).isShowStore,
+              ).length;
+              return (
                 <Box
-                  mb={1.5}
-                  p={1.5}
-                  px={2}
+                  key={teamSection.team_id}
                   sx={{
-                    background: "linear-gradient(145deg, #f6f8fa 0%, #e9ecef 100%)",
+                    breakInside: "avoid",
+                    display: "inline-block",
+                    width: "100%",
+                    mb: 2,
+                    border: 1,
+                    borderColor: "divider",
                     borderRadius: 2,
-                    borderLeft: "4px solid #1a73e8",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
+                    overflow: "hidden",
+                    bgcolor: "background.paper",
                   }}
                 >
-                  <Stack direction="row" alignItems="center" spacing={2}>
+                  {/* Team header with a switch for everyone in the team */}
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1,
+                      px: 2,
+                      py: 1,
+                      bgcolor: "grey.50",
+                      borderBottom: 1,
+                      borderColor: "divider",
+                    }}
+                  >
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 500 }} noWrap>
+                        {teamSection.name}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {onCount} of {teamSection.matchingUsers.length} users on
+                      </Typography>
+                    </Box>
+                    <Stack direction="row" alignItems="center" spacing={0.5} flexShrink={0}>
+                      <Typography variant="caption" color="text.secondary">
+                        All
+                      </Typography>
+                      <IOSSwitch
+                        checked={isTeamFullySelected(teamSection)}
+                        onChange={(e) => handleTeamToggle(teamSection, e.target.checked)}
+                        disabled={saving}
+                      />
+                    </Stack>
+                  </Box>
 
-                    <Typography variant="subtitle1" fontWeight={600} color="#1a73e8">
-                      Team: {teamSection.name}
-                    </Typography>
-
-                    <Chip
-                      label={`${teamSection.matchingUsers.length} Users`}
-                      size="small"
-                      sx={{ fontWeight: 500, bgcolor: "#ffffff", color: "#495057" }}
-                    />
-                  </Stack>
-
-                  {/* Team-wise Main Control Switch */}
-                  <IOSSwitch
-                    checked={isTeamFullySelected(teamSection)}
-                    onChange={(e) => handleTeamToggle(teamSection, e.target.checked)}
-                    disabled={saving}
-                  />
-                </Box>
-
-                {/* Team Users Array */}
-                <Stack spacing={1.2} pl={1}>
-                  {teamSection.matchingUsers.map((targetUser) => {
+                  {/* Team members */}
+                  {teamSection.matchingUsers.map((targetUser, index) => {
                     const uState = getUserState(targetUser.id, targetUser.name, targetUser.image);
                     return (
                       <Box
                         key={targetUser.id}
-                        p={1.5}
-                        px={2}
                         sx={{
-                          border: "1px solid #eef2f6",
-                          borderRadius: 2,
-                          background: "#ffffff",
-                          transition: "all 0.2s ease-in-out",
-                          "&:hover": {
-                            borderColor: "#cbd5e1",
-                            boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
-                            background: "#fafbfc",
-                          },
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: 1,
+                          px: 2,
+                          py: 0.75,
+                          borderTop: index === 0 ? 0 : 1,
+                          borderColor: "divider",
+                          "&:hover": { bgcolor: "action.hover" },
                         }}
                       >
-                        <Box display="flex" alignItems="center" justifyContent="space-between">
-                          <Stack direction="row" alignItems="center" spacing={2}>
-                            <Avatar
-                              src={uState.image}
-                              alt={uState.name}
-                              sx={{ width: 32, height: 32 }}
-                            />
-                            <Typography fontWeight={500} color="textPrimary">
-                              {uState.name}
-                            </Typography>
-                          </Stack>
-
-                          {/* Individual User Switch */}
-                          <IOSSwitch
-                            checked={uState.isShowStore}
-                            onChange={(e) => handleToggleUser(targetUser.id, e.target.checked)}
-                            disabled={saving}
-                          />
-                        </Box>
+                        <Stack direction="row" alignItems="center" spacing={1.25} sx={{ minWidth: 0 }}>
+                          <Avatar src={uState.image} alt={uState.name} sx={{ width: 28, height: 28, fontSize: 12 }}>
+                            {uState.name?.charAt(0)}
+                          </Avatar>
+                          <Typography variant="body2" noWrap>
+                            {uState.name}
+                          </Typography>
+                        </Stack>
+                        <IOSSwitch
+                          checked={uState.isShowStore}
+                          onChange={(e) => handleToggleUser(targetUser.id, e.target.checked)}
+                          disabled={saving}
+                        />
                       </Box>
                     );
                   })}
-                </Stack>
-              </Box>
-            ))}
+                </Box>
+              );
+            })}
           </Box>
         )}
       </Box>
