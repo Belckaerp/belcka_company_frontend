@@ -322,7 +322,6 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
                                 type="number"
                                 placeholder="Enter max members limit..."
                                 fullWidth
-                                size="small"
                                 value={formData.max_members}
                                 onChange={(e) => {
                                     const val = e.target.value;

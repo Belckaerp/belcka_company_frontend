@@ -1,4 +1,5 @@
 "use client";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -857,7 +858,7 @@ const ApiTimingLogs = () => {
           payrollCycle={payrollCycle}
         />
       </Stack>
-      <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={{ mb: 3, borderBottom: 1, borderColor: "divider" }}>
+      <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={[pageTabsSx, { mb: 3, borderBottom: 1, borderColor: "divider", px: 0 }]}>
         <Tab value="summary" label="Summary" />
         <Tab value="details" label="Details" />
       </Tabs>

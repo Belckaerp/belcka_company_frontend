@@ -420,7 +420,6 @@ const LeaveSetting: React.FC<LeaveSettingProps> = ({ open, onClose, onSaveSucces
                                                     }}
                                                 >
                                                     <Autocomplete
-                                                        size="small"
                                                         options={getAvailableUsers(index)}
                                                         value={selectedUser}
                                                         getOptionLabel={(opt) => opt.name || ''}
@@ -449,7 +448,6 @@ const LeaveSetting: React.FC<LeaveSettingProps> = ({ open, onClose, onSaveSucces
                                                         sx={{ flex: 1, minWidth: 160 }}
                                                     />
                                                     <TextField
-                                                        size="small"
                                                         type="text"
                                                         value={entry.limit}
                                                         onChange={(e) => handleUserLimitChange(index, 'limit', e.target.value)}

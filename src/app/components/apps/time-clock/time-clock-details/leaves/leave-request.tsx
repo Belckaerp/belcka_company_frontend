@@ -1,3 +1,4 @@
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import React, {useState, useMemo, useEffect} from 'react';
 import {
     Box,
@@ -217,9 +218,9 @@ const LeaveRequest: React.FC<LeaveRequestProps> = ({open, startDate, endDate, on
             <Tabs
                 value={activeTab}
                 onChange={handleTabChange}
-                sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}
+                sx={[pageTabsSx, { borderBottom: 1, borderColor: 'divider', px: 2 }]}
             >
-                <Tab label="Pending Approvals" sx={{ textTransform: 'none' }} />
+                <Tab label="Pending Approvals" />
             </Tabs>
 
             <Box sx={{ p: 2 }}>

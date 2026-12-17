@@ -206,7 +206,6 @@ const PurchaseOrderDrawer: React.FC<PurchaseOrderDrawerProps> = ({
               value={supplierId}
               onChange={(e: any) => changeHeader(setSupplierId, e.target.value)}
               fullWidth
-              size="small"
               slotProps={{ select: { displayEmpty: true } }}
             >
               <MenuItem value="" disabled>
@@ -227,7 +226,6 @@ const PurchaseOrderDrawer: React.FC<PurchaseOrderDrawerProps> = ({
               value={storeId}
               onChange={(e: any) => changeHeader(setStoreId, e.target.value)}
               fullWidth
-              size="small"
               slotProps={{ select: { displayEmpty: true } }}
             >
               <MenuItem value="" disabled>
@@ -252,7 +250,6 @@ const PurchaseOrderDrawer: React.FC<PurchaseOrderDrawerProps> = ({
           value={projectId}
           onChange={(e: any) => setProjectId(e.target.value)}
           fullWidth
-          size="small"
           slotProps={{ select: { displayEmpty: true } }}
         >
           <MenuItem value="">No project</MenuItem>

@@ -326,7 +326,6 @@ const LineDialog: React.FC<{
                   ) : (
                     <Stack spacing={0.75}>
                       <Autocomplete
-                        size="small"
                         options={hits}
                         value={null}
                         onChange={(_, v) => {

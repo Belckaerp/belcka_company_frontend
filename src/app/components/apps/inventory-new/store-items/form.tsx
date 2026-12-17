@@ -77,7 +77,6 @@ const StoreItemDrawer: React.FC<StoreItemDrawerProps> = ({
           value={formData.store_id}
           onChange={(e: any) => set("store_id", e.target.value)}
           fullWidth
-          size="small"
           disabled={isEdit}
           slotProps={{ select: { displayEmpty: true } }}
         >
@@ -94,7 +93,6 @@ const StoreItemDrawer: React.FC<StoreItemDrawerProps> = ({
 
       <FormField label="Internal item">
         <Autocomplete
-          size="small"
           // inactive items can't be added to a store
           options={options.internal_items.filter((i) => i.status !== false)}
           value={internalItem}

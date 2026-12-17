@@ -218,7 +218,6 @@ export const DefectReviewDrawer: React.FC<ReviewProps> = ({
                     <CustomTextField
                         select
                         slotProps={{select: {MenuProps: SELECT_MENU_PROPS}}}
-                        size="small"
                         fullWidth
                         value={severity}
                         onChange={(e: any) => setSeverity(e.target.value)}
@@ -236,7 +235,6 @@ export const DefectReviewDrawer: React.FC<ReviewProps> = ({
                 <CustomTextField
                     select
                     slotProps={{select: {MenuProps: SELECT_MENU_PROPS}}}
-                    size="small"
                     fullWidth
                     value={status}
                     onChange={(e: any) => setStatus(e.target.value)}

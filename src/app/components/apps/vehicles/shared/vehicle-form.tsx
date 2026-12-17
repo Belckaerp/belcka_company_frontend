@@ -130,7 +130,6 @@ const VehicleDrawer: React.FC<VehicleDrawerProps> = ({
                 <CustomTextField
                     select
                     fullWidth
-                    size="small"
                     value={formData.type_id ?? ''}
                     onChange={(e: any) => {
                         const t = options.types.find((x) => x.id === Number(e.target.value));
@@ -177,7 +176,6 @@ const VehicleDrawer: React.FC<VehicleDrawerProps> = ({
                             value={formData.fuel_type}
                             onChange={(e: any) => set('fuel_type', e.target.value)}
                             fullWidth
-                            size="small"
                         >
                             {options.fuel_types.map((f) => (
                                 <MenuItem key={f.value} value={f.value}>
@@ -219,7 +217,6 @@ const VehicleDrawer: React.FC<VehicleDrawerProps> = ({
                                 }
                             }}
                             fullWidth
-                            size="small"
                         >
                             {options.statuses.map((s) => (
                                 <MenuItem key={s.value} value={s.value}>

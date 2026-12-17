@@ -1,4 +1,5 @@
     'use client';
+import { pageTabsSx } from "@/utils/theme/compactTokens";
     
     import {
         Box,
@@ -243,15 +244,7 @@ import { User } from 'next-auth';
                     <Tabs
                         value={activeTab} 
                         onChange={(_, v) => setActiveTab(v)}
-                        sx={{
-                            minHeight: 40,
-                            '& .MuiTab-root': {
-                                minHeight: 40, py: 0, textTransform: 'none',
-                                fontSize: '0.8rem', fontWeight: 600, color: '#6B7280',
-                                '&.Mui-selected': { color: '#111827' },
-                            },
-                            '& .MuiTabs-indicator': { bgcolor: '#6366F1', height: 2 },
-                        }}
+                        sx={pageTabsSx}
                     >
                         {tabs.map((t) => (
                             <Tab key={t.value} value={t.value} label={<TabLabel label={t.label} count={t.count} color={t.color} />} />

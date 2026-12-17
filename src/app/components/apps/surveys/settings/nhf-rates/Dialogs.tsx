@@ -96,7 +96,6 @@ export const CodeDrawer: React.FC<{
     <FormField label={`${label}${opts.required ? " *" : ""}`} hint={err[k] ? undefined : opts.hint}>
       <CustomTextField
         fullWidth
-        size="small"
         value={f[k]}
         placeholder={opts.ph}
         multiline={opts.multiline}
@@ -180,7 +179,6 @@ export const SheetDrawer: React.FC<{ open: boolean; sheet: NhfSheet | null; onCl
       <FormField label="Name *" hint={err ? undefined : "Shown in the dropdown. First taken from the sheet tab."}>
         <CustomTextField
           fullWidth
-          size="small"
           value={name}
           onChange={(e: any) => {
             setName(e.target.value);
@@ -191,7 +189,7 @@ export const SheetDrawer: React.FC<{ open: boolean; sheet: NhfSheet | null; onCl
         />
       </FormField>
       <FormField label="Effective from" hint="When two sheets have the same code, the later date wins.">
-        <CustomTextField type="date" fullWidth size="small" value={date} onChange={(e: any) => setDate(e.target.value)} />
+        <CustomTextField type="date" fullWidth value={date} onChange={(e: any) => setDate(e.target.value)} />
       </FormField>
     </FormDrawer>
   );

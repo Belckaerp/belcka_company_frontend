@@ -201,13 +201,13 @@ const Units: React.FC = () => {
 
       <FormDrawer open={!!edit} title={editing ? `Edit unit · ${editing.label}` : "Add unit"} onClose={() => setEdit(null)} onSubmit={save} isSaving={busy} submitLabel={editing ? "Save" : "Add unit"}>
         <FormField label="Label *" hint={err.label ? undefined : "What people see, e.g. m² or litre"}>
-          <CustomTextField fullWidth size="small" autoFocus value={f.label} placeholder="e.g. litre" onChange={(e: any) => set("label", e.target.value)} error={!!err.label} helperText={err.label || undefined} />
+          <CustomTextField fullWidth autoFocus value={f.label} placeholder="e.g. litre" onChange={(e: any) => set("label", e.target.value)} error={!!err.label} helperText={err.label || undefined} />
         </FormField>
         <FormField label="Code *" hint={err.code ? undefined : codeLocked ? `Used by ${editing!.used_text}, so the code cannot change.` : "What is saved, e.g. sm or ltr. No spaces."}>
-          <CustomTextField fullWidth size="small" value={f.code} placeholder="e.g. ltr" disabled={codeLocked} onChange={(e: any) => set("code", e.target.value)} error={!!err.code} helperText={err.code || undefined} />
+          <CustomTextField fullWidth value={f.code} placeholder="e.g. ltr" disabled={codeLocked} onChange={(e: any) => set("code", e.target.value)} error={!!err.code} helperText={err.code || undefined} />
         </FormField>
         <FormField label="Other ways to write it" hint={err.aliases ? undefined : "Comma separated, e.g. l, liter, litres. Used when rows are pasted or imported from Excel."}>
-          <CustomTextField fullWidth size="small" value={f.aliases} placeholder="Optional" onChange={(e: any) => set("aliases", e.target.value)} error={!!err.aliases} helperText={err.aliases || undefined} />
+          <CustomTextField fullWidth value={f.aliases} placeholder="Optional" onChange={(e: any) => set("aliases", e.target.value)} error={!!err.aliases} helperText={err.aliases || undefined} />
         </FormField>
         <FormField label="Default unit" hint={err.is_default || "New rows start with this unit. Only one unit is the default."}>
           <FormControlLabel

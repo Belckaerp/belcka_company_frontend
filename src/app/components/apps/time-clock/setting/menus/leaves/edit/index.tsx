@@ -146,7 +146,6 @@ const EditLeave: React.FC<EditLeaveProps> = ({
                                         value={formData.type || ''}
                                         onChange={handleSelectChange}
                                         displayEmpty
-                                        size="small"
                                         sx={{
                                             '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
                                             '&:hover .MuiOutlinedInput-notchedOutline': {

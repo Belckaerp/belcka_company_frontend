@@ -271,19 +271,17 @@ const InvoiceDrawer = ({id, onClose, onChanged}: {id: number | null; onClose: ()
                                 Edit draft
                             </Typography>
                             <Stack gap={1.5}>
-                                <TextField size="small" label="PO number" value={edit.po_number} onChange={(e) => setEdit({...edit, po_number: e.target.value})} />
-                                <TextField size="small" label="Notes on the invoice" multiline minRows={2} value={edit.notes} onChange={(e) => setEdit({...edit, notes: e.target.value})} />
+                                <TextField label="PO number" value={edit.po_number} onChange={(e) => setEdit({...edit, po_number: e.target.value})} />
+                                <TextField label="Notes on the invoice" multiline minRows={2} value={edit.notes} onChange={(e) => setEdit({...edit, notes: e.target.value})} />
                                 {edit.manual.map((m, i) => (
                                     <Stack key={i} direction="row" gap={1}>
                                         <TextField
-                                            size="small"
                                             label="Description"
                                             fullWidth
                                             value={m.description}
                                             onChange={(e) => setEdit({...edit, manual: edit.manual.map((x, j) => (j === i ? {...x, description: e.target.value} : x))})}
                                         />
                                         <TextField
-                                            size="small"
                                             label="Net £"
                                             sx={{width: 140}}
                                             value={m.amount}

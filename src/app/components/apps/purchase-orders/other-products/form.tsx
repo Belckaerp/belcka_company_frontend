@@ -251,7 +251,6 @@ const OtherProductForm = ({
               </Typography>
               <TextField
                 fullWidth
-                size="small"
                 value={formData.product_name || ""}
                 inputProps={{ maxLength: 50, style: { textAlign: "left" } }}
                 onChange={(e) =>
@@ -279,7 +278,6 @@ const OtherProductForm = ({
               </Typography>
               <TextField
                 fullWidth
-                size="small"
                 value={formData.cost || ""}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -315,7 +313,6 @@ const OtherProductForm = ({
               </Typography>
               <TextField
                 fullWidth
-                size="small"
                 type="number"
                 value={formData.qty || ""}
                 onChange={(e) => {
@@ -352,7 +349,6 @@ const OtherProductForm = ({
               </Typography>
               <TextField
                 fullWidth
-                size="small"
                 placeholder="e.g. kg, pcs"
                 value={formData.unit_of_qty || ""}
                 onChange={(e) =>
@@ -381,7 +377,6 @@ const OtherProductForm = ({
               </Typography>
               <TextField
                 fullWidth
-                size="small"
                 value={formData.supplier_name || ""}
                 onChange={(e) =>
                   setFormData({ ...formData, supplier_name: e.target.value })
@@ -409,7 +404,6 @@ const OtherProductForm = ({
               </Typography>
               <TextField
                 fullWidth
-                size="small"
                 placeholder="Optional"
                 value={formData.supplier_code || ""}
                 onChange={(e) =>
@@ -531,7 +525,6 @@ const OtherProductForm = ({
                     setFormData({ ...formData, address_id: e.target.value })
                   }
                   displayEmpty
-                  size="small"
                   sx={{
                     "& .MuiOutlinedInput-notchedOutline": {
                       borderColor: "#e0e0e0",

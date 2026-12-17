@@ -202,7 +202,6 @@ const InternalOrderDrawer: React.FC<InternalOrderDrawerProps> = ({
             setLines([]);
           }}
           fullWidth
-          size="small"
           slotProps={{ select: { displayEmpty: true } }}
         >
           <MenuItem value="" disabled>
@@ -224,7 +223,6 @@ const InternalOrderDrawer: React.FC<InternalOrderDrawerProps> = ({
               value={projectId}
               onChange={(e: any) => setProjectId(e.target.value)}
               fullWidth
-              size="small"
               slotProps={{ select: { displayEmpty: true } }}
             >
               <MenuItem value="">No project</MenuItem>
@@ -239,7 +237,6 @@ const InternalOrderDrawer: React.FC<InternalOrderDrawerProps> = ({
         <Box flex={1}>
           <FormField label="For">
             <Autocomplete
-              size="small"
               options={options.users}
               value={options.users.find((u) => u.id === requestedFor) ?? null}
               onChange={(_, value) => setRequestedFor(value?.id ?? "")}

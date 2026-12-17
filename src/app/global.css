@@ -437,10 +437,8 @@ input#project_id::placeholder {
   height: 90%;
 }
 
-.address-form .MuiTextField-root .MuiAutocomplete-inputRoot,
-.MuiTextField-root .MuiAutocomplete-inputRoot {
-  padding: 5px !important;
-}
+/* Autocomplete heights come from the theme (36px / 32px, like the other inputs).
+   An old rule here added 5px padding to every Autocomplete, making them ~40px. */
 
 .map-site-label {
   font-size: 13px;

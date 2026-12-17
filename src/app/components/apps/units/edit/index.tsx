@@ -138,7 +138,6 @@ const EditUnit: React.FC<EditUnitProps> = ({
                     value={formData.type || ""}
                     onChange={handleSelectChange}
                     displayEmpty
-                    size="small"
                     sx={{
                       "& .MuiOutlinedInput-notchedOutline": {
                         borderColor: "#e0e0e0",

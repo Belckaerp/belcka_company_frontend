@@ -651,7 +651,6 @@ const CreateStore: React.FC<CreateStoreProps> = ({
                         <Chip
                           {...getTagProps({ index })}
                           key={option.id}
-                          size="small"
                           label={option.name}
                         />
                       ))

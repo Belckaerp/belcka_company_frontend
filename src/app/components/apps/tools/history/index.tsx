@@ -1,4 +1,5 @@
 "use client";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   Drawer,
@@ -175,7 +176,7 @@ const HireHistory: React.FC<HireHistoryProps> = ({
           </IconButton>
         </Box>
 
-        <Tabs value={value} onChange={handleTabChange}>
+        <Tabs sx={pageTabsSx} value={value} onChange={handleTabChange}>
           <Tab label="Available" className="hire_tabs" />
           <Tab label="Request" className="hire_tabs" />
           <Tab label="Hired" className="hire_tabs" />

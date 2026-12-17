@@ -1,4 +1,5 @@
 "use client";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import api from "@/utils/axios";
@@ -808,9 +809,9 @@ const EditZone = ({
               >
                 <Tabs
                   value={0}
-                  sx={{ borderBottom: 1, borderColor: "divider" }}
+                  sx={[pageTabsSx, { borderBottom: 1, borderColor: "divider", px: 0 }]}
                 >
-                  <Tab label="PROJECTS" sx={{ fontWeight: 600 }} />
+                  <Tab label="Projects" />
                 </Tabs>
 
                 <Box sx={{ p: 2, pb: 1 }}>

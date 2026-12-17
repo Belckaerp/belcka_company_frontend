@@ -1,4 +1,5 @@
 'use client';
+import {pageTabsSx} from '@/utils/theme/compactTokens';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
     Box,
@@ -396,7 +397,7 @@ const ActionCentre: React.FC = () => {
                 </Typography>
             </Box>
 
-            <Tabs value={section} onChange={(_, v: Section) => setSection(v)} sx={{px: 2, mt: 1}}>
+            <Tabs value={section} onChange={(_, v: Section) => setSection(v)} sx={[pageTabsSx, {mt: 1}]}>
                 <Tab value="queue" label={`To do (${summary?.actions ?? 0})`} />
                 <Tab
                     value="checks"
@@ -598,7 +599,7 @@ const ActionCentre: React.FC = () => {
                         <Typography variant="body2" color="textSecondary">
                             Every defect and accident, with what was done about it.
                         </Typography>
-                        <Tabs value={registerFilter} onChange={(_, v) => setRegisterFilter(v)} sx={{minHeight: 0}}>
+                        <Tabs value={registerFilter} onChange={(_, v) => setRegisterFilter(v)} sx={[pageTabsSx, {px: 0, minHeight: 0}]}>
                             <Tab value="open" label="Open" sx={{minHeight: 0, py: 1}} />
                             <Tab value="all" label="All" sx={{minHeight: 0, py: 1}} />
                         </Tabs>

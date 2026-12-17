@@ -1447,7 +1447,6 @@ const ReceivePurchaseOrder = ({
                 <Box mt={2} pt={2} borderTop="1px dashed #eee">
                   <TextField
                     fullWidth
-                    size="small"
                     placeholder="Enter note..."
                     inputProps={{ maxLength: 50 }}
                     value={item.note || ""}

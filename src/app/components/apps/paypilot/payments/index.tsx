@@ -1,4 +1,5 @@
 'use client';
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import React, {useCallback, useEffect, useState} from 'react';
 import {Button, Chip, InputAdornment, Stack, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Tabs, TextField, Typography} from '@mui/material';
 import {IconPlus, IconSearch} from '@tabler/icons-react';
@@ -58,9 +59,9 @@ const PaymentList = () => {
                 )
             }
         >
-            <Tabs value={status} onChange={(_, v) => (setStatus(v), setPage(0))} sx={{mb: 2, borderBottom: 1, borderColor: 'divider'}}>
+            <Tabs value={status} onChange={(_, v) => (setStatus(v), setPage(0))} sx={[pageTabsSx, {mb: 2, borderBottom: 1, borderColor: 'divider', px: 0 }]}>
                 {FILTERS.map((f) => (
-                    <Tab key={f.value} value={f.value} label={f.label} sx={{textTransform: 'none'}} />
+                    <Tab key={f.value} value={f.value} label={f.label} />
                 ))}
             </Tabs>
             <TextField

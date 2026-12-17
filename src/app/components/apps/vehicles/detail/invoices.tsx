@@ -334,7 +334,6 @@ const InvoicesTab: React.FC<InvoicesTabProps> = ({
                             <CustomTextField
                                 select
                                 slotProps={{select: {MenuProps: SELECT_MENU_PROPS}}}
-                                size="small"
                                 fullWidth
                                 disabled={keepsType}
                                 value={form.type}

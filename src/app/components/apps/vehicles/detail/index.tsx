@@ -1,4 +1,5 @@
 'use client';
+import {pageTabsSx} from '@/utils/theme/compactTokens';
 import React, {useCallback, useEffect, useState} from 'react';
 import {
     Alert,
@@ -429,7 +430,7 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
                     onChange={(_, value: TabValue) => changeTab(value)}
                     variant="scrollable"
                     scrollButtons="auto"
-                    sx={{mt: 2, flexShrink: 0, borderBottom: 1, borderColor: 'divider'}}
+                    sx={[pageTabsSx, {px: 0, mt: 2, flexShrink: 0, borderBottom: 1, borderColor: 'divider'}]}
                 >
                     {TABS.map((t) => (
                         <Tab

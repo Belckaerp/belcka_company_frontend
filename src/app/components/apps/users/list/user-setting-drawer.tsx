@@ -653,7 +653,6 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                                                     <ListItemText primary={item.name}/>
                                                     <ListItemSecondaryAction>
                                                         <Select
-                                                            size="small"
                                                             value={item.permission}
                                                             disabled={!enabled || loading}
                                                             onChange={(event) =>

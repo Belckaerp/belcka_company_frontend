@@ -1,4 +1,5 @@
 'use client';
+import {pageTabsSx} from '@/utils/theme/compactTokens';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
     Alert,
@@ -490,7 +491,7 @@ const FuelCardsPage: React.FC = () => {
                 </Stack>
             </Stack>
 
-            <Tabs value={section} onChange={(_, v: Section) => setSection(v)} sx={{px: 2, mt: 1}}>
+            <Tabs value={section} onChange={(_, v: Section) => setSection(v)} sx={[pageTabsSx, {mt: 1}]}>
                 <Tab value="cards" label={`Cards (${cards.length})`} />
                 <Tab value="reports" label={`Imported reports (${reports.length})`} />
             </Tabs>
@@ -797,7 +798,6 @@ const CardDrawer: React.FC<{
                 <CustomTextField
                     select
                     slotProps={{select: {MenuProps: SELECT_MENU_PROPS}}}
-                    size="small"
                     fullWidth
                     value={form.group}
                     onChange={(e: any) => set('group', e.target.value)}

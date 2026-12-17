@@ -201,7 +201,6 @@ const GroupDrawer: React.FC<GroupDrawerProps> = ({
                                 <Chip
                                     {...tagProps}
                                     key={option.id}
-                                    size="small"
                                     avatar={<Avatar src={option.image ?? ''} alt={option.name}/>}
                                     label={option.name}
                                     sx={{maxWidth: '100%'}}

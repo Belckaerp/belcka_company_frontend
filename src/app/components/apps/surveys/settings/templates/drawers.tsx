@@ -70,7 +70,6 @@ export const NameDrawer: React.FC<{
       <FormField label={`${label} *`} hint={err ? undefined : hint}>
         <CustomTextField
           fullWidth
-          size="small"
           autoFocus
           value={name}
           placeholder={placeholder}
@@ -291,7 +290,6 @@ export const ElementDrawer: React.FC<{
     <FormField label={label} hint={err[k] ? undefined : opts.hint}>
       <CustomTextField
         fullWidth
-        size="small"
         value={f[k]}
         placeholder={opts.ph}
         multiline={opts.multiline}
@@ -387,7 +385,6 @@ export const ElementDrawer: React.FC<{
             <FormField label="Search NHF codes *">
               <CustomTextField
                 fullWidth
-                size="small"
                 autoFocus
                 placeholder="Code, words or both, e.g. 4600, door closer, 4328 carpet"
                 value={q}
@@ -444,7 +441,7 @@ export const ElementDrawer: React.FC<{
           )}
           <FormField label="UOM" hint={mode === "nhf" ? "From the NHF code" : undefined}>
             {mode === "nhf" ? (
-              <CustomTextField fullWidth size="small" value={uomLabel(picked?.uom ?? f.uom)} slotProps={{ input: { readOnly: true } }} sx={{ "& .MuiInputBase-root": { bgcolor: "#f4f6f8" } }} />
+              <CustomTextField fullWidth value={uomLabel(picked?.uom ?? f.uom)} slotProps={{ input: { readOnly: true } }} sx={{ "& .MuiInputBase-root": { bgcolor: "#f4f6f8" } }} />
             ) : (
               <SearchSelect clearable={false} options={uomOptions(units.codes, f.uom)} value={f.uom} onChange={(v) => v && set("uom", v)} />
             )}
@@ -510,7 +507,7 @@ export const AddToNhfDrawer: React.FC<{
             Element <b>{element?.name}</b> uses code <b>{element?.code}</b>, which is not in any NHF sheet, so it has no price.
           </Typography>
           <FormField label="Code">
-            <CustomTextField fullWidth size="small" value={element?.code ?? ""} disabled />
+            <CustomTextField fullWidth value={element?.code ?? ""} disabled />
           </FormField>
           <FormField label="Add to sheet">
             <SearchSelect
@@ -521,7 +518,7 @@ export const AddToNhfDrawer: React.FC<{
             />
           </FormField>
           <FormField label="Description *">
-            <CustomTextField fullWidth size="small" value={name} onChange={(e: any) => setName(e.target.value)} error={!!err.name} helperText={err.name || undefined} />
+            <CustomTextField fullWidth value={name} onChange={(e: any) => setName(e.target.value)} error={!!err.name} helperText={err.name || undefined} />
           </FormField>
           <Grid container spacing={2}>
             <Grid size={{ xs: 6 }}>
@@ -531,7 +528,7 @@ export const AddToNhfDrawer: React.FC<{
             </Grid>
             <Grid size={{ xs: 6 }}>
               <FormField label="Base rate (£) *" hint={err.rate ? undefined : "No uplift: it is added per project"}>
-                <CustomTextField fullWidth size="small" value={rate} placeholder="0.00" onChange={(e: any) => setRate(e.target.value)} error={!!err.rate} helperText={err.rate || undefined} />
+                <CustomTextField fullWidth value={rate} placeholder="0.00" onChange={(e: any) => setRate(e.target.value)} error={!!err.rate} helperText={err.rate || undefined} />
               </FormField>
             </Grid>
           </Grid>

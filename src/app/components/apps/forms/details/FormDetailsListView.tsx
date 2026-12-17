@@ -1,3 +1,4 @@
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import React from 'react';
 import {
     Box,
@@ -99,12 +100,12 @@ const FormDetailsListView = ({
         <Tabs
             value={tab}
             onChange={(_, value) => onTabChange(value)}
-            sx={{
+            sx={[pageTabsSx, {
                 px: 2,
                 borderBottom: '1px solid',
                 borderColor: 'divider',
                 flexShrink: 0,
-            }}
+            }]}
         >
             <Tab label="Submissions" />
             <Tab label="Users" />

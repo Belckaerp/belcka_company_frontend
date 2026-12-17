@@ -1,4 +1,5 @@
 "use client";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import React, { useState } from "react";
 import {
   Box,
@@ -226,7 +227,7 @@ const StockList: React.FC = () => {
           flexDirection: "column",
         }}
       >
-        <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ px: 2, mb: 1 }}>
+        <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={[pageTabsSx, { px: 2, mb: 1 }]}>
           <Tab value="stock" label="Stock" />
           <Tab value="reorder" label="Reorder planner" />
           <Tab value="adjustments" label="Adjustments" />

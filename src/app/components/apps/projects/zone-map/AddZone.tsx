@@ -1,4 +1,5 @@
 "use client";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 
 import React, { useRef, useState, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
@@ -698,8 +699,8 @@ const AddZone = ({
                 boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
               }}
             >
-              <Tabs value={0} sx={{ borderBottom: 1, borderColor: "divider" }}>
-                <Tab label="PROJECTS" sx={{ fontWeight: 600 }} />
+              <Tabs value={0} sx={[pageTabsSx, { borderBottom: 1, borderColor: "divider", px: 0 }]}>
+                <Tab label="Projects" />
               </Tabs>
               <Box sx={{ p: 2, pb: 1 }}>
                 <TextField

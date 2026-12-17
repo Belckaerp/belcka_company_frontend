@@ -171,7 +171,6 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                     <CustomTextField
                                         select
                                         slotProps={{select: {MenuProps: SELECT_MENU_PROPS}}}
-                                        size="small"
                                         fullWidth
                                         value={sourceId}
                                         onChange={(e: any) => setSourceId(e.target.value)}
@@ -286,7 +285,6 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                             r.status === 'unknown' || r.status === 'unlinked_card' ? (
                                                 <CustomTextField
                                                     select
-                                                    size="small"
                                                     value={r.vehicleId ?? ''}
                                                     onChange={(e: any) =>
                                                         setRows((list) =>

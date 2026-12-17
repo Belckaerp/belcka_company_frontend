@@ -1,4 +1,5 @@
 'use client';
+import {pageTabsSx} from '@/utils/theme/compactTokens';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
     Alert,
@@ -486,7 +487,7 @@ const Expenses: React.FC = () => {
                     setView(v);
                     setSelected(new Set());
                 }}
-                sx={{px: 2, mt: 1}}
+                sx={[pageTabsSx, {mt: 1}]}
             >
                 <Tab value="pending" label={`Waiting (${pending.length})`} />
                 <Tab value="approved" label="Approved" />

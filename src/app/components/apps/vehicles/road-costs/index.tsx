@@ -1,4 +1,5 @@
 'use client';
+import {pageTabsSx} from '@/utils/theme/compactTokens';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
     Box,
@@ -430,7 +431,7 @@ const RoadCostsPage: React.FC = () => {
                 </Button>
             </Stack>
 
-            <Tabs value={section} onChange={(_, v: Section) => changeSection(v)} sx={{px: 2, mt: 1}}>
+            <Tabs value={section} onChange={(_, v: Section) => changeSection(v)} sx={[pageTabsSx, {mt: 1}]}>
                 <Tab value="charges" label={`Charges (${charges.length})`} />
                 <Tab value="imports" label={`Imports (${chargeImports.length})`} />
                 <Tab
@@ -636,7 +637,7 @@ const RoadCostsPage: React.FC = () => {
                             Rows from fuel and charge imports that could not be placed on a vehicle, and weeks over the
                             fuel limit.
                         </Typography>
-                        <Tabs value={conflictView} onChange={(_, v) => setConflictView(v)} sx={{minHeight: 0}}>
+                        <Tabs value={conflictView} onChange={(_, v) => setConflictView(v)} sx={[pageTabsSx, {px: 0, minHeight: 0}]}>
                             <Tab value="open" label={`Open (${openConflicts.length})`} sx={{minHeight: 0, py: 1}} />
                             <Tab value="all" label="All" sx={{minHeight: 0, py: 1}} />
                         </Tabs>

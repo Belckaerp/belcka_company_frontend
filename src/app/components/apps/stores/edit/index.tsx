@@ -699,7 +699,6 @@ const EditStore: React.FC<EditStoreProps> = ({
                         <Chip
                           {...getTagProps({ index })}
                           key={option.id}
-                          size="small"
                           label={option.name}
                         />
                       ))

@@ -1,4 +1,5 @@
 "use client";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import React, { useEffect, useState } from "react";
 import { Drawer, Box, IconButton, Typography, Tabs, Tab } from "@mui/material";
 import { Grid, Stack } from "@mui/system";
@@ -184,7 +185,7 @@ const ProductView: React.FC<ProductViewProps> = ({
           >
             <BlankCard className="tab-balnkcard">
               <Stack direction="row" mt={1} ml={2} mb={3} mr={2}>
-                <Tabs
+                <Tabs sx={pageTabsSx}
                   className="admin-settings-tabs"
                   orientation="vertical"
                   variant="scrollable"

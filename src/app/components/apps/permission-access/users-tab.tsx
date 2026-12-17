@@ -1,4 +1,5 @@
 'use client';
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
     Avatar,
@@ -130,7 +131,7 @@ const ViewDrawer = ({user, set, onClose, onEditSet}: {user: AccessUser | null; s
                         value={tab}
                         onChange={(_, v) => setTab(v)}
                         variant="fullWidth"
-                        sx={{flexShrink: 0, mx: 3, mt: 2, borderBottom: 1, borderColor: 'divider', minHeight: 40, '& .MuiTab-root': {textTransform: 'none', minHeight: 40, fontWeight: 600}}}
+                        sx={[pageTabsSx, {flexShrink: 0, mx: 3, mt: 2, borderBottom: 1, borderColor: 'divider', px: 0}]}
                     >
                         <Tab value="web" label={`Web (${user.web_count})`} disableRipple />
                         <Tab value="app" label={`App (${user.app_count})`} disableRipple />

@@ -1,4 +1,5 @@
 'use client';
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import React, {useCallback, useEffect, useState} from 'react';
 import {
     Box,
@@ -87,9 +88,9 @@ const InvoiceList = () => {
                 )
             }
         >
-            <Tabs value={status} onChange={(_, v) => (setStatus(v), setPage(0))} variant="scrollable" sx={{mb: 2, borderBottom: 1, borderColor: 'divider'}}>
+            <Tabs value={status} onChange={(_, v) => (setStatus(v), setPage(0))} variant="scrollable" sx={[pageTabsSx, {mb: 2, borderBottom: 1, borderColor: 'divider', px: 0 }]}>
                 {FILTERS.map((f) => (
-                    <Tab key={f.value} value={f.value} label={f.label} sx={{textTransform: 'none'}} />
+                    <Tab key={f.value} value={f.value} label={f.label} />
                 ))}
             </Tabs>
             <Stack direction={{xs: 'column', sm: 'row'}} gap={1.5} mb={2}>

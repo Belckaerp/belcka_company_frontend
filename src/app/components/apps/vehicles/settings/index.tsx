@@ -1169,7 +1169,6 @@ const TemplateDrawer: React.FC<{
                             </Typography>
                             <CustomTextField
                                 fullWidth
-                                size="small"
                                 value={s}
                                 placeholder="e.g. Driving licence checked"
                                 onChange={(e: any) =>
@@ -1315,7 +1314,6 @@ const DailyCheckDrawer: React.FC<{
                 {!allDrivers && (
                     <Autocomplete
                         multiple
-                        size="small"
                         sx={{mt: 1}}
                         options={employees}
                         value={employees.filter((d) => driverIds.includes(d.id))}

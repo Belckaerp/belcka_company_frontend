@@ -251,7 +251,6 @@ const PaymentDrawer = ({id, onClose, onChanged}: {id: number | null; onClose: ()
                                 {q.status !== 'closed' && can.answerQueries && (
                                     <Stack direction="row" gap={1} mt={1}>
                                         <TextField
-                                            size="small"
                                             fullWidth
                                             placeholder={q.answer ? 'Update the answer' : 'Which invoices does it cover?'}
                                             value={answers[q.id] ?? ''}

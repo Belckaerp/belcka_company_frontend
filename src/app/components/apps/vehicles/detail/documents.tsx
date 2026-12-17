@@ -198,7 +198,6 @@ const DocumentsTab: React.FC<DocumentsTabProps> = ({vehicle, documents, readOnly
                         value={form.type}
                         onChange={(e: any) => setForm((f) => ({...f, type: e.target.value}))}
                         fullWidth
-                        size="small"
                     >
                         {DOCUMENT_TYPES.map((k) => (
                             <MenuItem key={k} value={k}>

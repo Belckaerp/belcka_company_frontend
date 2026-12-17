@@ -430,7 +430,6 @@ const EditTeam: React.FC<Props> = ({
                                 type="number"
                                 placeholder="Enter max members limit..."
                                 fullWidth
-                                size="small"
                                 value={formData?.max_members ?? ""}
                                 onChange={(e) => {
                                     const val = e.target.value;

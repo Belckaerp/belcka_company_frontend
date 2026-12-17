@@ -218,7 +218,6 @@ const AssignUserTool: React.FC<AssignUserToolProps> = ({
           </Typography>
           <Autocomplete
             fullWidth
-            size="small"
             options={users}
             value={users.find((t: any) => t.id === userId) ?? null}
             onChange={(e, val) => setUserId(val?.id || "")}
@@ -237,7 +236,6 @@ const AssignUserTool: React.FC<AssignUserToolProps> = ({
           <Autocomplete
             fullWidth
             className="product_selection"
-            size="small"
             options={products}
             getOptionLabel={(option) =>
               option.short_name ?? option.name ?? "Unnamed Product"
@@ -270,7 +268,6 @@ const AssignUserTool: React.FC<AssignUserToolProps> = ({
           <Autocomplete
             multiple
             fullWidth
-            size="small"
             options={categories}
             disableCloseOnSelect
             getOptionLabel={(option) => option.name}

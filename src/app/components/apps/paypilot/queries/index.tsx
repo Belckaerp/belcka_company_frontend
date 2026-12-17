@@ -1,4 +1,5 @@
 'use client';
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import React, {useCallback, useEffect, useState} from 'react';
 import {Box, Button, Chip, FormControlLabel, Stack, Tab, Tabs, TextField, Typography} from '@mui/material';
 import toast from 'react-hot-toast';
@@ -46,11 +47,11 @@ const QueryList = () => {
     return (
         <PageShell title="Payment queries" subtitle="Payments Finance could not place. QS answers; Finance allocates.">
             <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2} flexWrap="wrap" gap={1}>
-                <Tabs value={status} onChange={(_, v) => setStatus(v)}>
-                    <Tab value="open" label="Open" sx={{textTransform: 'none'}} />
-                    <Tab value="answered" label="Answered" sx={{textTransform: 'none'}} />
-                    <Tab value="closed" label="Closed" sx={{textTransform: 'none'}} />
-                    <Tab value="all" label="All" sx={{textTransform: 'none'}} />
+                <Tabs sx={pageTabsSx} value={status} onChange={(_, v) => setStatus(v)}>
+                    <Tab value="open" label="Open" />
+                    <Tab value="answered" label="Answered" />
+                    <Tab value="closed" label="Closed" />
+                    <Tab value="all" label="All" />
                 </Tabs>
                 <FormControlLabel sx={{ml: 0, gap: 1.5}} control={<IOSSwitch checked={mine} onChange={(e) => setMine(e.target.checked)} />} label="Asked to me" />
             </Stack>

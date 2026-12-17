@@ -450,7 +450,6 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                             <TextField
                                                 value={heroAmountValue}
                                                 autoFocus
-                                                size="small"
                                                 variant="standard"
                                                 inputMode="decimal"
                                                 onChange={(e) => {
@@ -559,7 +558,6 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                     }
                                                 }}
                                                 fullWidth
-                                                size="small"
                                                 placeholder="0.00"
                                                 inputProps={{
                                                     inputMode: 'decimal',
@@ -695,7 +693,6 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                     value={form.receipt_date}
                                                     onClick={(event) => setReceiptDateAnchorEl(event.currentTarget)}
                                                     fullWidth
-                                                    size="small"
                                                     placeholder="dd/mm/yyyy"
                                                     InputProps={{
                                                         readOnly: true,
@@ -745,7 +742,6 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                 fullWidth
                                                 multiline
                                                 minRows={3}
-                                                size="small"
                                                 placeholder="Notes about the expense..."
                                                 sx={{
                                                     padding: 0,
@@ -765,7 +761,6 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                         }))
                                                     }
                                                     fullWidth
-                                                    size="small"
                                                     inputProps={{
                                                         inputMode: 'decimal',
                                                         style: {textAlign: 'left'},
