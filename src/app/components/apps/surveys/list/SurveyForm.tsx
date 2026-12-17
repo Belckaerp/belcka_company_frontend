@@ -502,7 +502,6 @@ const SurveyForm: React.FC<{
           <Grid size={{ xs: 12, sm: 6 }}>
             <Label req>Project</Label>
             <Autocomplete
-              size="small"
               options={options?.projects ?? []}
               value={project}
               onChange={(_, p) => pickProject(p?.id ?? null)}
@@ -535,7 +534,6 @@ const SurveyForm: React.FC<{
               Address
             </Label>
             <Autocomplete
-              size="small"
               options={addresses}
               value={addresses.find((a) => a.id === form.address_id) ?? null}
               onChange={(_, a) => set("address_id", a?.id ?? null)}
@@ -591,7 +589,6 @@ const SurveyForm: React.FC<{
           <Grid size={12}>
             <Label req>Template</Label>
             <Autocomplete
-              size="small"
               options={options?.templates ?? []}
               value={template}
               onChange={(_, t) => set("template_id", t?.id ?? null)}
@@ -635,7 +632,6 @@ const SurveyForm: React.FC<{
           <Grid size={{ xs: 12, sm: 6 }}>
             <Label>Surveyor</Label>
             <Autocomplete
-              size="small"
               options={options?.surveyors ?? []}
               value={surveyor}
               onChange={(_, u) => set("surveyor_id", u?.id ?? null)}

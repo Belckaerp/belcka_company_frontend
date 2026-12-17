@@ -500,7 +500,6 @@ export default function Expenses({expenseId, onClose, onMutated, attachmentsOnly
                     <TextField
                         label="Amount"
                         type="number"
-                        size="small"
                         fullWidth
                         value={form.total_amount}
                         onChange={(event) =>
@@ -542,7 +541,6 @@ export default function Expenses({expenseId, onClose, onMutated, attachmentsOnly
                             {editing ? (
                                 <Box>
                                     <TextField
-                                        size="small"
                                         fullWidth
                                         value={form.receipt_date}
                                         placeholder="dd/mm/yyyy"
@@ -639,7 +637,6 @@ export default function Expenses({expenseId, onClose, onMutated, attachmentsOnly
                                 </Stack>
                                 {editing ? (
                                     <TextField
-                                        size="small"
                                         fullWidth
                                         value={form.car_register_number}
                                         onChange={(event) =>
@@ -773,7 +770,6 @@ export default function Expenses({expenseId, onClose, onMutated, attachmentsOnly
                     </Typography>
                     {editing ? (
                         <TextField
-                            size="small"
                             fullWidth
                             multiline
                             minRows={3}

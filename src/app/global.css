@@ -308,12 +308,10 @@ input#project_id::placeholder {
 ._3KcaM {
   fill: gray !important;
 }
+/* Height comes from the theme (36px, small 32px), like every other input. */
 .form_inputs,
 .custom_input {
   width: 100%;
-  input {
-    height: 17px !important;
-  }
 }
 .share_link:hover {
   color: white !important;
@@ -423,16 +421,6 @@ input#project_id::placeholder {
 .company_rate_wrapper .Mui-disabled {
   cursor: not-allowed;
 }
-.company-trade-selection .MuiOutlinedInput-input {
-  height: 30px !important;
-
-  .mui-1vsmqk7-MuiButtonBase-root-MuiIconButton-root-MuiAutocomplete-popupIndicator,
-  .mui-1uhhrmm-MuiAutocomplete-endAdornment,
-  button.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeMedium.MuiAutocomplete-popupIndicator.mui-tcwnsx,
-  svg.MuiSvgIcon-root.MuiSvgIcon-fontSizeMedium.mui-q7mezt {
-    display: none;
-  }
-}
 .add_site_location .MuiPaper-root {
   height: 90%;
 }
@@ -498,10 +486,6 @@ input#project_id::placeholder {
   width: 20%;
 }
 
-.rate_history_wrapper .MuiPickersInputBase-sectionsContainer {
-  padding: 9.5px 0 !important;
-  width: 100px !important;
-}
 /* Same text size as every other input (theme: 0.875rem). */
 .custom_font input {
   font-size: 0.875rem !important;

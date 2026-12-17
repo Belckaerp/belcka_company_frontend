@@ -1,4 +1,5 @@
 'use client'
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 
 import * as React from 'react';
 import PageContainer from '@/app/components/container/PageContainer';
@@ -73,29 +74,30 @@ const AccountSetting = () => {
                 onChange={handleChange}
                 scrollButtons="auto"
                 aria-label="basic tabs example"
+                sx={[pageTabsSx, { px: 0, "& .MuiTab-iconWrapper": { mr: 0.75 } }]}
               >
                 <Tab
                   iconPosition="start"
-                  icon={<IconUserCircle size="22" />}
+                  icon={<IconUserCircle size={16} />}
                   label="Account"
                   {...a11yProps(0)}
                 />
 
                 <Tab
                   iconPosition="start"
-                  icon={<IconBell size="22" />}
+                  icon={<IconBell size={16} />}
                   label="Notifications"
                   {...a11yProps(1)}
                 />
                 <Tab
                   iconPosition="start"
-                  icon={<IconArticle size="22" />}
+                  icon={<IconArticle size={16} />}
                   label="Bills"
                   {...a11yProps(2)}
                 />
                 <Tab
                   iconPosition="start"
-                  icon={<IconLock size="22" />}
+                  icon={<IconLock size={16} />}
                   label="Security"
                   {...a11yProps(3)}
                 />

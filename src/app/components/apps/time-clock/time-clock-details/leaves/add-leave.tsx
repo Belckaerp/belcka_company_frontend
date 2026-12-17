@@ -546,7 +546,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                 value={formData.userId}
                                 onChange={handleChange('userId')}
                                 displayEmpty
-                                size="small"
                                 disabled={isEditMode}
                                 sx={{
                                     '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
@@ -691,7 +690,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                 value={formData.leaveId}
                                 onChange={handleChange('leaveId')}
                                 displayEmpty
-                                size="small"
                                 sx={{
                                     '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
                                     '&:hover .MuiOutlinedInput-notchedOutline': {
@@ -890,7 +888,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                         type="text"
                                         value={startTime}
                                         placeholder="HH:MM"
-                                        size="small"
                                         onChange={(e) => {
                                             const cleanValue = e.target.value.replace(/[^0-9:]/g, '');
                                             setStartTime(cleanValue);
@@ -936,7 +933,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                         type="text"
                                         value={endTime}
                                         placeholder="HH:MM"
-                                        size="small"
                                         onChange={(e) => {
                                             const cleanValue = e.target.value.replace(/[^0-9:]/g, '');
                                             setEndTime(cleanValue);

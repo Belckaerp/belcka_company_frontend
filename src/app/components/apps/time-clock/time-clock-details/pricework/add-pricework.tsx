@@ -488,7 +488,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                             <FormControl fullWidth>
                                 {fieldLabel('User')}
                                 <Select
-                                    size="small" 
                                     value={selectedUser}
                                     onChange={(event) => setSelectedUser(event.target.value)} 
                                     displayEmpty
@@ -508,7 +507,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                         <FormControl fullWidth>
                             {fieldLabel('Trade')}
                             <Select
-                                size="small"
                                 value={tradeId}
                                 onChange={(event) => setTradeId(event.target.value)}
                                 displayEmpty
@@ -526,8 +524,7 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
 
                         <FormControl fullWidth>
                             {fieldLabel('Project')}
-                            <Select 
-                                size="small" 
+                            <Select
                                 value={projectId} 
                                 onChange={(event) => {
                                     setProjectId(event.target.value);
@@ -549,8 +546,7 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
 
                         <FormControl fullWidth disabled={!projectId}>
                             {fieldLabel('Address')}
-                            <Select 
-                                size="small"
+                            <Select
                                 value={addressId}
                                 onChange={(event) => setAddressId(event.target.value)} displayEmpty sx={selectSx}
                                 MenuProps={selectMenuProps}
@@ -567,7 +563,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                         <FormControl fullWidth>
                             {fieldLabel('Team')}
                             <Select
-                                size="small" 
                                 value={teamId} 
                                 onChange={(event) => setTeamId(event.target.value)}
                                 displayEmpty 
@@ -584,7 +579,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                         <FormControl fullWidth>
                             {fieldLabel('Category')}
                             <Select
-                                size="small"
                                 value={categoryId}
                                 onChange={(event) => {
                                     setCategoryId(event.target.value);
@@ -609,7 +603,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                         <FormControl fullWidth disabled={!selectedCategory || !selectedCategory.sub_categories?.length}>
                             {fieldLabel('Sub Category')}
                             <Select
-                                size="small"
                                 value={subCategoryId}
                                 onChange={(event) => setSubCategoryId(event.target.value)}
                                 displayEmpty
@@ -641,7 +634,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                             />
                             <TextField
                                 fullWidth
-                                size="small"
                                 value={priceworkDate}
                                 onClick={openPriceworkDatePicker}
                                 onFocus={openPriceworkDatePicker}
@@ -678,7 +670,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                         <FormControl fullWidth>
                             {fieldLabel('Unit')}
                             <Select
-                                size="small" 
                                 value={unitId} 
                                 onChange={(event) => setUnitId(event.target.value)}
                                 displayEmpty 
@@ -705,7 +696,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                                 </Box>
                                 <TextField
                                     fullWidth
-                                    size="small"
                                     value={amountPerUnit}
                                     onChange={(event) => updateDecimalValue(event.target.value, setAmountPerUnit)}
                                     placeholder="0.00"
@@ -736,7 +726,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                                 </Box>
                                 <TextField
                                     fullWidth
-                                    size="small"
                                     value={workComplete}
                                     onChange={(event) => updateDecimalValue(event.target.value, setWorkComplete)}
                                     placeholder="00"
@@ -760,7 +749,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                             {fieldLabel('Pricework Amount')}
                             <TextField
                                 fullWidth
-                                size="small"
                                 value={totalAmount.toFixed(2)}
                                 placeholder="00"
                                 inputProps={{

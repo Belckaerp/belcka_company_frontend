@@ -468,7 +468,6 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
                                 value={selectedAddress}
                                 onChange={(e) => setSelectedAddress(e.target.value)}
                                 displayEmpty
-                                size="small"
                                 sx={{
                                     '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
                                     '&:hover .MuiOutlinedInput-notchedOutline': {
@@ -673,7 +672,6 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
                         </Typography>
                         <TextField
                             fullWidth
-                            size="small"
                             value={amount}
                             onChange={(e) => {
                                 const val = e.target.value;
@@ -704,7 +702,6 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
                         </Typography>
                         <TextField
                             fullWidth
-                            size="small"
                             value={formatDate(date)}
                             onClick={handleDateClick}
                             placeholder="dd/mm/yyyy"
