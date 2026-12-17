@@ -1,6 +1,7 @@
 'use client';
 
 import React, {Fragment, useEffect, useMemo, useState} from 'react';
+import FilterSelect from '@/app/components/common/FilterSelect';
 import {
     Autocomplete,
     Badge,
@@ -901,31 +902,13 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
                                 Status
                             </Typography>
                             {/* "all" shows as an "All" placeholder, like the other two fields. */}
-                            <CustomTextField
-                                select
-                                fullWidth
+                            <FilterSelect
+                                label=""
                                 value={draftStatus === 'all' ? '' : draftStatus}
-                                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                                    setDraftStatus((e.target.value || 'all') as StatusFilter)
-                                }
-                                SelectProps={{
-                                    displayEmpty: true,
-                                    renderValue: (value: unknown) =>
-                                        value ? (
-                                            STATUS_OPTIONS.find((o) => o.value === value)?.label
-                                        ) : (
-                                            <Box component="span" sx={{color: 'text.disabled'}}>
-                                                All
-                                            </Box>
-                                        ),
-                                }}
-                            >
-                                {STATUS_OPTIONS.map((option) => (
-                                    <MenuItem key={option.value} value={option.value}>
-                                        {option.label}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
+                                emptyValue="all"
+                                options={STATUS_OPTIONS}
+                                onChange={(v) => setDraftStatus(v as StatusFilter)}
+                            />
                         </Box>
                         {filterScope === 'main' && (
                             <Box>

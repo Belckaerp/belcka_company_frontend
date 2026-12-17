@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   TableContainer,
   Table,
@@ -16,7 +17,6 @@ import {
   Stack,
   TextField,
   InputAdornment,
-  MenuItem,
   Popover,
   FormGroup,
   FormControlLabel,
@@ -515,41 +515,29 @@ const HistoryList = () => {
 
           <DialogContent>
             <Stack spacing={2} mt={1}>
-              <TextField
-                select
+              <FilterSelect
                 label="History Type"
-                value={tempFilters.type}
-                onChange={(e) =>
-                  setTempFilters({ ...tempFilters, type: e.target.value })
+                value={tempFilters.type === "All" ? "" : tempFilters.type}
+                emptyValue="All"
+                options={HISTORY_TYPES.filter((type) => type.value !== "All")}
+                onChange={(v) =>
+                  setTempFilters({ ...tempFilters, type: v })
                 }
-              >
-                {HISTORY_TYPES.map((type) => (
-                  <MenuItem key={type.value} value={type.value}>
-                    {type.label}
-                  </MenuItem>
-                ))}
-              </TextField>
+              />
 
               {uniqueUsers.length > 0 ? (
-                <TextField
-                  select
+                <FilterSelect
                   label="User"
-                  value={tempFilters.user}
-                  onChange={(e) =>
+                  value={tempFilters.user === "All" ? "" : tempFilters.user}
+                  emptyValue="All"
+                  options={uniqueUsers.map((u) => ({ value: u.id, label: u.name }))}
+                  onChange={(v) =>
                     setTempFilters({
                       ...tempFilters,
-                      user: e.target.value,
+                      user: v,
                     })
                   }
-                  fullWidth
-                >
-                  <MenuItem value="All">All</MenuItem>
-                  {uniqueUsers.map((u, i) => (
-                    <MenuItem key={i} value={u.id}>
-                      {u.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                />
               ) : (
                 <></>
               )}

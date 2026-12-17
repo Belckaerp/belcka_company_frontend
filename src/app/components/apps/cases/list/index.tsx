@@ -80,6 +80,7 @@ import InternalOrderDetailDrawer, {
   type InternalOrderDetail,
 } from "@/app/components/apps/project/detail/InternalOrderDetailDrawer";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
+import FilterSelect from "@/app/components/common/FilterSelect";
 
 type CaseFilters = {
   status: string;
@@ -1805,23 +1806,21 @@ const CasesList = ({
               </DialogTitle>
               <DialogContent>
                 <Stack spacing={2} mt={1}>
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Status"
-                    value={tempFilters.status || "All"}
-                    onChange={(e) =>
+                    value={tempFilters.status === "All" ? "" : tempFilters.status}
+                    options={[
+                      { value: "Completed", label: "Completed" },
+                      { value: "To Do", label: "To Do" },
+                      { value: "In Progress", label: "In Progress" },
+                    ]}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        status: normalizeCaseFilterValue(e.target.value),
+                        status: normalizeCaseFilterValue(v),
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    <MenuItem value="Completed">Completed</MenuItem>
-                    <MenuItem value="To Do">To Do</MenuItem>
-                    <MenuItem value="In Progress">In Progress</MenuItem>
-                  </TextField>
+                  />
 
                   {!projectId && (
                     <Autocomplete
@@ -1876,18 +1875,17 @@ const CasesList = ({
                     )}
                   /> */}
 
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Type"
                     value={tempFilters.type}
-                    onChange={(e) =>
-                      setTempFilters({ ...tempFilters, type: e.target.value })
+                    options={[
+                      { value: "address", label: "Address" },
+                      { value: "location", label: "Location" },
+                    ]}
+                    onChange={(v) =>
+                      setTempFilters({ ...tempFilters, type: v })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="address">Address</MenuItem>
-                    <MenuItem value="location">Location</MenuItem>
-                  </TextField>
+                  />
                 </Stack>
               </DialogContent>
 

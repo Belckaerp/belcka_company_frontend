@@ -51,7 +51,7 @@ const ListFiltersDialog: React.FC<ListFiltersDialogProps> = ({
       </Stack>
     </DialogContent>
     <DialogActions>
-      <Button onClick={onClear} color="inherit">
+      <Button onClick={onClear} color="inherit" variant="outlined">
         Clear
       </Button>
       <Button variant="contained" onClick={onApply}>

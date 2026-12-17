@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { FilterMultiSelect } from "@/app/components/common/FilterSelect";
 import {
   Avatar,
   Box,
@@ -1387,112 +1388,34 @@ export default function MapGantt({
         </DialogTitle>
 
         <DialogContent>
-          <Stack spacing={3} mt={1}>
-            <TextField
-              select
+          <Stack spacing={2} pt={1}>
+            <FilterMultiSelect
               label="Trade"
               value={tempFilters.trades}
-              onChange={(e) =>
-                setTempFilters({
-                  ...tempFilters,
-                  trades:
-                    typeof e.target.value === "string"
-                      ? e.target.value.split(",").map(Number).filter(Boolean)
-                      : (e.target.value as number[]),
-                })
-              }
-              SelectProps={{
-                multiple: true,
-                renderValue: (selected) =>
-                  (selected as number[])
-                    .map(
-                      (id) =>
-                        resources.trades.find((t: any) => t.id === id)?.name ??
-                        id,
-                    )
-                    .join(", "),
-              }}
-              fullWidth
-            >
-              {resources.trades.map((t: any) => (
-                <MenuItem key={t.id} value={t.id}>
-                  {t.name}
-                </MenuItem>
-              ))}
-            </TextField>
+              options={resources.trades.map((x: any) => ({ value: x.id, label: x.name }))}
+              onChange={(ids) => setTempFilters({ ...tempFilters, trades: ids.map(Number) })}
+            />
 
-            <TextField
-              select
+            <FilterMultiSelect
               label="Team"
               value={tempFilters.teams}
-              onChange={(e) =>
-                setTempFilters({
-                  ...tempFilters,
-                  teams:
-                    typeof e.target.value === "string"
-                      ? e.target.value.split(",").map(Number).filter(Boolean)
-                      : (e.target.value as number[]),
-                })
-              }
-              SelectProps={{
-                multiple: true,
-                renderValue: (selected) =>
-                  (selected as number[])
-                    .map(
-                      (id) =>
-                        resources.teams.find((t: any) => t.id === id)?.name ??
-                        id,
-                    )
-                    .join(", "),
-              }}
-              fullWidth
-            >
-              {resources.teams.map((t: any) => (
-                <MenuItem key={t.id} value={t.id}>
-                  {t.name}
-                </MenuItem>
-              ))}
-            </TextField>
+              options={resources.teams.map((x: any) => ({ value: x.id, label: x.name }))}
+              onChange={(ids) => setTempFilters({ ...tempFilters, teams: ids.map(Number) })}
+            />
 
             {!projectScopeOnly && (
-              <TextField
-                select
+              <FilterMultiSelect
                 label="Project"
                 value={tempFilters.projects}
-                onChange={(e) =>
-                  setTempFilters({
-                    ...tempFilters,
-                    projects:
-                      typeof e.target.value === "string"
-                        ? e.target.value.split(",").map(Number).filter(Boolean)
-                        : (e.target.value as number[]),
-                  })
-                }
-                SelectProps={{
-                  multiple: true,
-                  renderValue: (selected) =>
-                    (selected as number[])
-                      .map(
-                        (id) =>
-                          resources.projects.find((p: any) => p.id === id)
-                            ?.name ?? id,
-                      )
-                      .join(", "),
-                }}
-                fullWidth
-              >
-                {resources.projects.map((p: any) => (
-                  <MenuItem key={p.id} value={p.id}>
-                    {p.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+                options={resources.projects.map((x: any) => ({ value: x.id, label: x.name }))}
+                onChange={(ids) => setTempFilters({ ...tempFilters, projects: ids.map(Number) })}
+              />
             )}
           </Stack>
         </DialogContent>
 
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={handleClearAppliedFilters} color="inherit">
+          <Button onClick={handleClearAppliedFilters} color="inherit" variant="outlined">
             Clear All
           </Button>
 

@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   Drawer,
   Box,
@@ -28,7 +29,6 @@ import {
   InputAdornment,
   Grid,
   Select,
-  MenuItem,
   FormControl,
 } from "@mui/material";
 import {
@@ -843,20 +843,13 @@ const OtherProductsDrawer = ({
           </DialogTitle>
           <DialogContent>
             <Stack spacing={2} mt={1}>
-              <TextField
-                select
+              <FilterSelect
                 label="Project"
+                placeholder="All Projects"
                 value={tempProject}
-                onChange={(e) => setTempProject(e.target.value)}
-                fullWidth
-              >
-                <MenuItem value="">All Projects</MenuItem>
-                {projects.map((proj) => (
-                  <MenuItem key={proj.id} value={proj.id.toString()}>
-                    {proj.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+                options={projects.map((proj) => ({ value: proj.id.toString(), label: proj.name }))}
+                onChange={(v) => setTempProject(v)}
+              />
             </Stack>
           </DialogContent>
 

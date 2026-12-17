@@ -1,4 +1,5 @@
 "use client";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import { readListingTableState, writeListingTableState } from "@/utils/listingTableStateStorage";
 import {
@@ -854,13 +855,15 @@ const CollectList = () => {
         }}
         mt={2}
       >
+        {/* Tabs sit on the divider, like Payments: no gap under this row. */}
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          px={2}
+          pb={{ xs: 1, sm: 0 }}
           justifyContent="space-between"
+          alignItems={{ sm: "center" }}
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
+          sx={{ borderBottom: 1, borderColor: "divider" }}
         >
           <Box display="flex" gap={1} alignItems="center" flexWrap="wrap">
             <Box>
@@ -1108,7 +1111,6 @@ const CollectList = () => {
             </Menu>
           </Box>
         </Stack>
-        <Divider />
 
         <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
           <TableContainer ref={tableContainerRef}>
@@ -1280,124 +1282,57 @@ const CollectList = () => {
         >
           <DialogTitle>Filters</DialogTitle>
           <DialogContent dividers>
-            <Stack spacing={2}>
-              <TextField
-                select
-                size="small"
-                value={tempFilters.projectId}
-                onChange={(e) =>
-                  setTempFilters({
-                    ...tempFilters,
-                    projectId: normalizeCollectFilterValue(e.target.value),
-                  })
-                }
+            <Stack spacing={2} pt={1}>
+              <FilterSelect
                 label="Project"
-                fullWidth
-              >
-                <MenuItem value="">All</MenuItem>
-                {tempFilters.projectId &&
-                  !projects.some(
-                    (p) => String(p.id) === String(tempFilters.projectId),
-                  ) && (
-                    <MenuItem value={tempFilters.projectId}>
-                      {tempFilters.projectId}
-                    </MenuItem>
-                  )}
-                {projects.map((p) => (
-                  <MenuItem key={p.id} value={String(p.id)}>
-                    {p.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                select
-                size="small"
-                value={tempFilters.supplierId}
-                onChange={(e) =>
+                value={tempFilters.projectId}
+                options={projects.map((p) => ({ value: String(p.id), label: p.name }))}
+                onChange={(v) =>
                   setTempFilters({
                     ...tempFilters,
-                    supplierId: normalizeCollectFilterValue(e.target.value),
+                    projectId: normalizeCollectFilterValue(v),
                   })
                 }
+              />
+              <FilterSelect
                 label="Supplier"
-                fullWidth
-              >
-                <MenuItem value="">All</MenuItem>
-                {tempFilters.supplierId &&
-                  !suppliers.some(
-                    (s) => String(s.id) === String(tempFilters.supplierId),
-                  ) && (
-                    <MenuItem value={tempFilters.supplierId}>
-                      {tempFilters.supplierId}
-                    </MenuItem>
-                  )}
-                {suppliers.map((s) => (
-                  <MenuItem key={s.id} value={String(s.id)}>
-                    {s.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                select
-                size="small"
-                value={tempFilters.addressId}
-                onChange={(e) =>
+                value={tempFilters.supplierId}
+                options={suppliers.map((s) => ({ value: String(s.id), label: s.name }))}
+                onChange={(v) =>
                   setTempFilters({
                     ...tempFilters,
-                    addressId: normalizeCollectFilterValue(e.target.value),
+                    supplierId: normalizeCollectFilterValue(v),
                   })
                 }
+              />
+              <FilterSelect
                 label="Address"
-                fullWidth
-              >
-                <MenuItem value="">All</MenuItem>
-                {tempFilters.addressId &&
-                  !addresses.some(
-                    (a) => String(a.id) === String(tempFilters.addressId),
-                  ) && (
-                    <MenuItem value={tempFilters.addressId}>
-                      {tempFilters.addressId}
-                    </MenuItem>
-                  )}
-                {addresses.map((a) => (
-                  <MenuItem key={a.id} value={String(a.id)}>
-                    {a.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                select
-                size="small"
-                value={tempFilters.createdById}
-                onChange={(e) =>
+                value={tempFilters.addressId}
+                options={addresses.map((a) => ({ value: String(a.id), label: a.name }))}
+                onChange={(v) =>
                   setTempFilters({
                     ...tempFilters,
-                    createdById: normalizeCollectFilterValue(e.target.value),
+                    addressId: normalizeCollectFilterValue(v),
                   })
                 }
-                label="Created By"
-                fullWidth
-              >
-                <MenuItem value="">All</MenuItem>
-                {tempFilters.createdById &&
-                  !users.some(
-                    (u) => String(u.id) === String(tempFilters.createdById),
-                  ) && (
-                    <MenuItem value={tempFilters.createdById}>
-                      {tempFilters.createdById}
-                    </MenuItem>
-                  )}
-                {users.map((u) => (
-                  <MenuItem key={u.id} value={String(u.id)}>
-                    {u.name ||
-                      `${u.first_name || ""} ${u.last_name || ""}`.trim()}
-                  </MenuItem>
-                ))}
-              </TextField>
+              />
+              <FilterSelect
+                label="Created by"
+                value={tempFilters.createdById}
+                options={users.map((u) => ({ value: String(u.id), label: u.name || `${u.first_name || ""} ${u.last_name || ""}`.trim() }))}
+                onChange={(v) =>
+                  setTempFilters({
+                    ...tempFilters,
+                    createdById: normalizeCollectFilterValue(v),
+                  })
+                }
+              />
             </Stack>
           </DialogContent>
           <DialogActions>
             <Button
+              color="inherit"
+              variant="outlined"
               onClick={() => {
                 handleClearAppliedFilters();
                 setOpen(false);

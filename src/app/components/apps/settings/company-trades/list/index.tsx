@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo, useCallback } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   TableContainer,
   Table,
@@ -568,22 +569,15 @@ const TradeList = () => {
             </DialogTitle>
             <DialogContent>
               <Stack spacing={2} mt={1}>
-                <TextField
-                  select
+                <FilterSelect
                   label="Trade"
-                  value={tempFilters.team}
-                  onChange={(e) =>
-                    setTempFilters({ ...tempFilters, team: e.target.value })
+                  value={tempFilters.team === "All" ? "" : tempFilters.team}
+                  emptyValue="All"
+                  options={trade.map((t) => ({ value: t.id, label: t.name }))}
+                  onChange={(v) =>
+                    setTempFilters({ ...tempFilters, team: v })
                   }
-                  fullWidth
-                >
-                  <MenuItem value="All">All</MenuItem>
-                  {trade.map((t, i) => (
-                    <MenuItem key={i} value={t.id}>
-                      {t.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                />
               </Stack>
             </DialogContent>
 

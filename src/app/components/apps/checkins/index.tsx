@@ -1,4 +1,5 @@
 "use client";
+import FilterSelect from "@/app/components/common/FilterSelect";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
@@ -25,7 +26,6 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  MenuItem,
   DialogActions,
   Avatar,
 } from "@mui/material";
@@ -1261,90 +1261,42 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
           </DialogTitle>
           <DialogContent>
             <Stack spacing={2} mt={1}>
-              <TextField
-                select
+              <FilterSelect
                 label="Project"
-                value={tempFilters.project || "All"}
-                onChange={(e) =>
+                value={tempFilters.project === "All" ? "" : tempFilters.project}
+                emptyValue="All"
+                options={projects.map((p) => ({ value: String(p.id), label: p.name }))}
+                onChange={(v) =>
                   setTempFilters({
                     ...tempFilters,
-                    project: normalizeCheckinFilterValue(e.target.value),
+                    project: normalizeCheckinFilterValue(v),
                   })
                 }
-                fullWidth
-              >
-                <MenuItem value="All">All</MenuItem>
-                {tempFilters.project &&
-                  tempFilters.project !== "All" &&
-                  !projects.some(
-                    (p) => String(p.id) === String(tempFilters.project),
-                  ) && (
-                    <MenuItem value={tempFilters.project}>
-                      {tempFilters.project}
-                    </MenuItem>
-                  )}
-                {projects.map((p) => (
-                  <MenuItem key={p.id} value={String(p.id)}>
-                    {p.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                select
+              />
+              <FilterSelect
                 label="Trade"
-                value={tempFilters.trade || "All"}
-                onChange={(e) =>
+                value={tempFilters.trade === "All" ? "" : tempFilters.trade}
+                emptyValue="All"
+                options={trades.map((p) => ({ value: String(p.id), label: p.name }))}
+                onChange={(v) =>
                   setTempFilters({
                     ...tempFilters,
-                    trade: normalizeCheckinFilterValue(e.target.value),
+                    trade: normalizeCheckinFilterValue(v),
                   })
                 }
-                fullWidth
-              >
-                <MenuItem value="All">All</MenuItem>
-                {tempFilters.trade &&
-                  tempFilters.trade !== "All" &&
-                  !trades.some(
-                    (p) => String(p.id) === String(tempFilters.trade),
-                  ) && (
-                    <MenuItem value={tempFilters.trade}>
-                      {tempFilters.trade}
-                    </MenuItem>
-                  )}
-                {trades.map((p) => (
-                  <MenuItem key={p.id} value={String(p.id)}>
-                    {p.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                select
+              />
+              <FilterSelect
                 label="User"
-                value={tempFilters.user || "All"}
-                onChange={(e) =>
+                value={tempFilters.user === "All" ? "" : tempFilters.user}
+                emptyValue="All"
+                options={users.map((p) => ({ value: String(p.id), label: p.name }))}
+                onChange={(v) =>
                   setTempFilters({
                     ...tempFilters,
-                    user: normalizeCheckinFilterValue(e.target.value),
+                    user: normalizeCheckinFilterValue(v),
                   })
                 }
-                fullWidth
-              >
-                <MenuItem value="All">All</MenuItem>
-                {tempFilters.user &&
-                  tempFilters.user !== "All" &&
-                  !users.some(
-                    (p) => String(p.id) === String(tempFilters.user),
-                  ) && (
-                    <MenuItem value={tempFilters.user}>
-                      {tempFilters.user}
-                    </MenuItem>
-                  )}
-                {users.map((p) => (
-                  <MenuItem key={p.id} value={String(p.id)}>
-                    {p.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+              />
             </Stack>
           </DialogContent>
 

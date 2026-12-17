@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
     TableContainer,
     Table,
@@ -570,41 +571,26 @@ const ArchiveUserList = () => {
                     </DialogTitle>
                     <DialogContent>
                         <Stack spacing={2} mt={1}>
-                            <TextField
-                                select
+                            <FilterSelect
                                 label="Team"
-                                value={tempFilters.team}
-                                onChange={(e) =>
-                                    setTempFilters({ ...tempFilters, team: e.target.value })
+                                value={tempFilters.team === "All" ? "" : tempFilters.team}
+                                options={uniqueTeams.map((team) => ({ value: String(team), label: String(team) }))}
+                                onChange={(v) =>
+                                    setTempFilters({ ...tempFilters, team: v })
                                 }
-                            >
-                                <MenuItem value="All">All</MenuItem>
-                                {uniqueTeams.map((team) => (
-                                    <MenuItem key={team} value={team}>
-                                        {team}
-                                    </MenuItem>
-                                ))}
-                            </TextField>
+                            />
                             {uniqueSupervisors.length > 0 && (
-                                <TextField
-                                    select
+                                <FilterSelect
                                     label="Supervisor"
-                                    value={tempFilters.supervisor}
-                                    onChange={(e) =>
+                                    value={tempFilters.supervisor === "All" ? "" : tempFilters.supervisor}
+                                    options={uniqueSupervisors.map((supervisor) => ({ value: String(supervisor), label: String(supervisor) }))}
+                                    onChange={(v) =>
                                         setTempFilters({
                                             ...tempFilters,
-                                            supervisor: e.target.value,
+                                            supervisor: v,
                                         })
                                     }
-                                    fullWidth
-                                >
-                                    <MenuItem value="All">All</MenuItem>
-                                    {uniqueSupervisors.map((supervisor, i) => (
-                                        <MenuItem key={i} value={supervisor}>
-                                            {supervisor}
-                                        </MenuItem>
-                                    ))}
-                                </TextField>
+                                />
                             )}
                         </Stack>
                     </DialogContent>

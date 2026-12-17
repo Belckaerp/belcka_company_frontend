@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo, useCallback, useRef } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   TableContainer,
   Table,
@@ -1627,63 +1628,29 @@ const StockList = () => {
               </DialogTitle>
               <DialogContent>
                 <Stack spacing={2} mt={1}>
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Suppliers"
-                    value={tempFilters.supplier || "All"}
-                    onChange={(e) => {
+                    value={normalizeStockFilterValue(tempFilters.supplier)}
+                    options={suppliers.map((item) => ({ value: item.name, label: item.name }))}
+                    onChange={(v) => {
                       setTempFilters({
                         ...tempFilters,
-                        supplier: normalizeStockFilterValue(e.target.value),
+                        supplier: normalizeStockFilterValue(v),
                       });
                     }}
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {tempFilters.supplier &&
-                      tempFilters.supplier !== "All" &&
-                      !suppliers.some(
-                        (item) => item.name === tempFilters.supplier,
-                      ) && (
-                        <MenuItem value={tempFilters.supplier}>
-                          {tempFilters.supplier}
-                        </MenuItem>
-                      )}
-                    {suppliers.map((item, i) => (
-                      <MenuItem key={i} value={item.name}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
 
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Category"
-                    value={tempFilters.category || "All"}
-                    onChange={(e) =>
+                    value={normalizeStockFilterValue(tempFilters.category)}
+                    options={categories.map((item) => ({ value: item.name, label: item.name }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        category: normalizeStockFilterValue(e.target.value),
+                        category: normalizeStockFilterValue(v),
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {tempFilters.category &&
-                      tempFilters.category !== "All" &&
-                      !categories.some(
-                        (item) => item.name === tempFilters.category,
-                      ) && (
-                        <MenuItem value={tempFilters.category}>
-                          {tempFilters.category}
-                        </MenuItem>
-                      )}
-                    {categories.map((item, i) => (
-                      <MenuItem key={i} value={item.name}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 </Stack>
               </DialogContent>
 

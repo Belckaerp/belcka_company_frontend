@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   Box,
   Button,
@@ -12,7 +13,6 @@ import {
   FormGroup,
   IconButton,
   InputAdornment,
-  MenuItem,
   Popover,
   Stack,
   Table,
@@ -784,25 +784,21 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
         </DialogTitle>
         <DialogContent>
           <Stack spacing={2} mt={1}>
-            <TextField
-              select
+            <FilterSelect
               label="Type"
-              value={tempFilters.type}
-              onChange={(e) =>
+              value={tempFilters.type === "all" ? "" : tempFilters.type}
+              emptyValue="all"
+              options={typeOptions.map((option) => ({
+                value: String(option.id),
+                label: String(option.name),
+              }))}
+              onChange={(v) =>
                 setTempFilters({
                   ...tempFilters,
-                  type: e.target.value as "all" | "store" | "collect" | "po",
+                  type: v as "all" | "store" | "collect" | "po",
                 })
               }
-              fullWidth
-            >
-              <MenuItem value="all">All</MenuItem>
-              {typeOptions.map((option) => (
-                <MenuItem key={String(option.id)} value={String(option.id)}>
-                  {option.name}
-                </MenuItem>
-              ))}
-            </TextField>
+            />
           </Stack>
         </DialogContent>
         <DialogActions>

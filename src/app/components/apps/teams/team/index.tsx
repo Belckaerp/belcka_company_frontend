@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo, useRef } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   TableContainer,
   Table,
@@ -1216,45 +1217,29 @@ const TablePagination = () => {
                   </DialogTitle>
                   <DialogContent>
                     <Stack spacing={2} mt={1}>
-                      <TextField
-                        select
+                      <FilterSelect
                         label="Team member"
-                        value={tempFilters.team}
-                        onChange={(e) =>
+                        value={tempFilters.team === "All" ? "" : tempFilters.team}
+                        options={uniqueUsers.map((member) => ({ value: member.id, label: member.name }))}
+                        onChange={(v) =>
                           setTempFilters({
                             ...tempFilters,
-                            team: e.target.value,
+                            team: v,
                           })
                         }
-                        fullWidth
-                      >
-                        <MenuItem value="All">All</MenuItem>
-                        {uniqueUsers.map((member) => (
-                          <MenuItem key={member.id} value={member.id}>
-                            {member.name}
-                          </MenuItem>
-                        ))}
-                      </TextField>
+                      />
 
-                      <TextField
-                        select
+                      <FilterSelect
                         label="Trade"
-                        value={tempFilters.trade}
-                        onChange={(e) =>
+                        value={tempFilters.trade === "All" ? "" : tempFilters.trade}
+                        options={uniqueTrades.map((tradeItem) => ({ value: tradeItem.id, label: tradeItem.name }))}
+                        onChange={(v) =>
                           setTempFilters({
                             ...tempFilters,
-                            trade: e.target.value,
+                            trade: v,
                           })
                         }
-                        fullWidth
-                      >
-                        <MenuItem value="All">All</MenuItem>
-                        {uniqueTrades.map((tradeItem) => (
-                          <MenuItem key={tradeItem.id} value={tradeItem.id}>
-                            {tradeItem.name}
-                          </MenuItem>
-                        ))}
-                      </TextField>
+                      />
                     </Stack>
                   </DialogContent>
 

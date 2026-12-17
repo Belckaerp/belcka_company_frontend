@@ -706,9 +706,32 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         loading: { fontSize: control.fontSize },
       },
     },
+    // Dropdown / three-dot menus: small card, 32px rows, 16px icons.
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          borderRadius: control.radius,
+          border: `1px solid ${theme.palette.divider}`,
+          boxShadow: "0 4px 16px rgba(0, 0, 0, 0.08)",
+          minWidth: 160,
+        },
+        list: { padding: 4 },
+      },
+    },
     MuiMenuItem: {
       styleOverrides: {
-        root: { fontSize: control.fontSize, minHeight: 34 },
+        root: {
+          fontSize: control.fontSize,
+          minHeight: 32,
+          padding: "6px 10px",
+          borderRadius: 6,
+          "& .MuiListItemIcon-root": {
+            minWidth: 26,
+            color: theme.palette.text.secondary,
+          },
+          "& .MuiListItemIcon-root svg": { width: 16, height: 16 },
+          "& a": { fontSize: "inherit", lineHeight: 1.5 },
+        },
       },
     },
     MuiFormControlLabel: {

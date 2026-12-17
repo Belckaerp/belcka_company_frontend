@@ -1,6 +1,7 @@
 'use client';
 
 import React, {useState, useEffect, useMemo, useRef} from 'react';
+import FilterSelect from '@/app/components/common/FilterSelect';
 import {
     readListingTableState,
     removeListingTableState,
@@ -1826,122 +1827,68 @@ const TaskLists = () => {
                     </DialogTitle>
                     <DialogContent>
                         <Stack spacing={2} mt={1}>
-                            <TextField
-                                select
+                            <FilterSelect
                                 label="Trade"
-                                value={tempFilters.trade || 'All'}
-                                onChange={(e) =>
+                                value={tempFilters.trade}
+                                options={trades.map((p) => ({ value: p.name, label: p.name }))}
+                                onChange={(v) =>
                                     setTempFilters({
                                         ...tempFilters,
-                                        trade: normalizeTaskFilterValue(e.target.value),
+                                        trade: normalizeTaskFilterValue(v),
                                     })
                                 }
-                                fullWidth
-                            >
-                                <MenuItem value="All">All</MenuItem>
-                                {tempFilters.trade &&
-                                    tempFilters.trade !== 'All' &&
-                                    !trades.some((p) => p.name === tempFilters.trade) && (
-                                        <MenuItem value={tempFilters.trade}>
-                                            {tempFilters.trade}
-                                        </MenuItem>
-                                    )}
-                                {trades.map((p, i) => (
-                                    <MenuItem key={i} value={p.name}>
-                                        {p.name}
-                                    </MenuItem>
-                                ))}
-                            </TextField>
+                            />
 
                             {shifts && (
-                                <TextField
-                                    select
+                                <FilterSelect
                                     label="Shift"
-                                    value={tempFilters.shift || 'All'}
-                                    onChange={(e) =>
+                                    value={tempFilters.shift}
+                                    options={(shifts || []).map((p) => ({ value: p.name, label: p.name }))}
+                                    onChange={(v) =>
                                         setTempFilters({
                                             ...tempFilters,
-                                            shift: normalizeTaskFilterValue(e.target.value),
+                                            shift: normalizeTaskFilterValue(v),
                                         })
                                     }
-                                    fullWidth
-                                >
-                                    <MenuItem value="All">All</MenuItem>
-                                    {shifts?.map((p, i) => (
-                                        <MenuItem key={i} value={p.name}>
-                                            {p.name}
-                                        </MenuItem>
-                                    ))}
-                                </TextField>
+                                />
                             )}
                             {categories && (
-                                <TextField
-                                    select
+                                <FilterSelect
                                     label="Category"
-                                    value={tempFilters.category || 'All'}
-                                    onChange={(e) =>
+                                    value={tempFilters.category}
+                                    options={(categories || []).map((p) => ({ value: p.name, label: p.name }))}
+                                    onChange={(v) =>
                                         setTempFilters({
                                             ...tempFilters,
-                                            category: normalizeTaskFilterValue(e.target.value),
+                                            category: normalizeTaskFilterValue(v),
                                         })
                                     }
-                                    fullWidth
-                                >
-                                    <MenuItem value="All">All</MenuItem>
-                                    {categories?.map((p, i) => (
-                                        <MenuItem key={i} value={p.name}>
-                                            {p.name}
-                                        </MenuItem>
-                                    ))}
-                                </TextField>
+                                />
                             )}
                             {subCategories && (
-                                <TextField
-                                    select
+                                <FilterSelect
                                     label="Sub Category"
-                                    value={tempFilters.subCategory || 'All'}
-                                    onChange={(e) =>
+                                    value={tempFilters.subCategory}
+                                    options={(subCategories || []).map((p) => ({ value: p.name, label: p.name }))}
+                                    onChange={(v) =>
                                         setTempFilters({
                                             ...tempFilters,
-                                            subCategory: normalizeTaskFilterValue(e.target.value),
+                                            subCategory: normalizeTaskFilterValue(v),
                                         })
                                     }
-                                    fullWidth
-                                >
-                                    <MenuItem value="All">All</MenuItem>
-                                    {subCategories?.map((p, i) => (
-                                        <MenuItem key={i} value={p.name}>
-                                            {p.name}
-                                        </MenuItem>
-                                    ))}
-                                </TextField>
+                                />
                             )}
-                            <TextField
-                                select
+                            <FilterSelect
                                 label="Shift Type"
-                                value={tempFilters.shiftType || 'All'}
-                                onChange={(e) =>
+                                value={tempFilters.shiftType}
+                                options={shiftTypes.map((option) => ({ value: option.id, label: option.name }))}
+                                onChange={(v) =>
                                     setTempFilters({
                                         ...tempFilters,
-                                        shiftType: normalizeTaskFilterValue(e.target.value),
+                                        shiftType: normalizeTaskFilterValue(v),
                                     })
                                 }
-                                fullWidth
-                            >
-                                <MenuItem value="All">All</MenuItem>
-                                {tempFilters.shiftType &&
-                                    tempFilters.shiftType !== 'All' &&
-                                    !shiftTypes.some((option) => option.id === tempFilters.shiftType) && (
-                                        <MenuItem value={tempFilters.shiftType}>
-                                            {tempFilters.shiftType}
-                                        </MenuItem>
-                                    )}
-                                {shiftTypes.map((option) => (
-                                    <MenuItem key={option.id} value={option.id}>
-                                        {option.name}
-                                    </MenuItem>
-                                ))}
-                            </TextField>
+                            />
                         </Stack>
                     </DialogContent>
 

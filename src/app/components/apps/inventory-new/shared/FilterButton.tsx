@@ -10,13 +10,12 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  InputAdornment,
-  MenuItem,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
 import { IconFilter, IconX } from "@tabler/icons-react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 
 export interface FilterOption {
   value: string | number;
@@ -179,50 +178,14 @@ const FilterButton: React.FC<FilterButtonProps> = ({
                   }}
                 />
               ) : (
-              <TextField
+              <FilterSelect
                 key={field.key}
-                select
                 label={field.label}
+                placeholder={placeholderOf(field)}
                 value={tempFilters[field.key] || ""}
-                onChange={(e) =>
-                  setTempFilters({ ...tempFilters, [field.key]: String(e.target.value) })
-                }
-                fullWidth
-                slotProps={{
-                  inputLabel: { shrink: true },
-                  select: {
-                    displayEmpty: true,
-                    MenuProps: SELECT_MENU_PROPS,
-                    renderValue: (v) =>
-                      v ? (
-                        field.options.find((o) => String(o.value) === v)?.label ?? String(v)
-                      ) : (
-                        <Typography component="span" color="text.secondary" sx={{ opacity: 0.8 }}>
-                          {placeholderOf(field)}
-                        </Typography>
-                      ),
-                  },
-                  input: {
-                    endAdornment: tempFilters[field.key] ? (
-                      <InputAdornment position="end" sx={{ mr: 2.5 }}>
-                        <IconButton
-                          size="small"
-                          aria-label={`Clear ${field.label}`}
-                          onClick={() => setTempFilters({ ...tempFilters, [field.key]: "" })}
-                        >
-                          <IconX size={16} />
-                        </IconButton>
-                      </InputAdornment>
-                    ) : undefined,
-                  },
-                }}
-              >
-                {field.options.map((option) => (
-                  <MenuItem key={option.value} value={String(option.value)}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </TextField>
+                options={field.options.map((o) => ({ value: String(o.value), label: o.label }))}
+                onChange={(v) => setTempFilters({ ...tempFilters, [field.key]: String(v) })}
+              />
               ),
             )}
           </Stack>

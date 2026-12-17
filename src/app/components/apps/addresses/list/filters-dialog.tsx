@@ -1,7 +1,12 @@
 "use client";
 import React from "react";
-import { MenuItem, TextField } from "@mui/material";
 import ListFiltersDialog from "@/app/components/common/ListFiltersDialog";
+import FilterSelect from "@/app/components/common/FilterSelect";
+
+const CASE_OPTIONS = [
+  { value: "with_cases", label: "With Cases" },
+  { value: "without_cases", label: "Without Cases" },
+];
 
 export type AddressListFilters = {
   status: string;
@@ -33,38 +38,26 @@ const AddressFiltersDialog: React.FC<AddressFiltersDialogProps> = ({
     onClear={onClear}
     onApply={onApply}
   >
-    <TextField
-      select
+    <FilterSelect
       label="Status"
       value={tempFilters.status}
-      onChange={(e) =>
-        setTempFilters({ ...tempFilters, status: e.target.value })
-      }
-      fullWidth
-    >
-      <MenuItem value="">All</MenuItem>
-      {statusOptions.map((statusItem, i) => (
-        <MenuItem key={i} value={statusItem}>
-          {statusItem}
-        </MenuItem>
-      ))}
-    </TextField>
-    <TextField
-      select
+      options={Array.from(new Set(statusOptions)).map((statusItem) => ({
+        value: statusItem,
+        label: statusItem,
+      }))}
+      onChange={(v) => setTempFilters({ ...tempFilters, status: v })}
+    />
+    <FilterSelect
       label="Case"
       value={tempFilters.has_cases}
-      onChange={(e) =>
+      options={CASE_OPTIONS}
+      onChange={(v) =>
         setTempFilters({
           ...tempFilters,
-          has_cases: e.target.value,
+          has_cases: v,
         })
       }
-      fullWidth
-    >
-      <MenuItem value="">All</MenuItem>
-      <MenuItem value="with_cases">With Cases</MenuItem>
-      <MenuItem value="without_cases">Without Cases</MenuItem>
-    </TextField>
+    />
   </ListFiltersDialog>
 );
 

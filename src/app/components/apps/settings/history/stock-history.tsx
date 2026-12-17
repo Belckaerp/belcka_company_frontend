@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   TableContainer,
   Table,
@@ -16,7 +17,6 @@ import {
   Stack,
   TextField,
   InputAdornment,
-  MenuItem,
   Popover,
   FormGroup,
   FormControlLabel,
@@ -763,73 +763,52 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
             <DialogContent>
               <Stack spacing={2} mt={1}>
                 {uniqueSupervisors.length > 0 ? (
-                  <TextField
-                    select
+                  <FilterSelect
                     label="User"
-                    value={tempFilters.user}
-                    onChange={(e) =>
+                    value={tempFilters.user === "All" ? "" : tempFilters.user}
+                    emptyValue="All"
+                    options={uniqueSupervisors.map((supervisor) => ({ value: supervisor, label: supervisor }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        user: e.target.value,
+                        user: v,
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {uniqueSupervisors.map((supervisor, i) => (
-                      <MenuItem key={i} value={supervisor}>
-                        {supervisor}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 ) : (
                   <></>
                 )}
 
                 {projects.length > 0 ? (
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Projects"
-                    value={tempFilters.project}
-                    onChange={(e) =>
+                    value={tempFilters.project === "All" ? "" : tempFilters.project}
+                    emptyValue="All"
+                    options={projects.map((supervisor) => ({ value: supervisor.name, label: supervisor.name }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        project: e.target.value,
+                        project: v,
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {projects.map((supervisor, i) => (
-                      <MenuItem key={i} value={supervisor.name}>
-                        {supervisor.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 ) : (
                   <></>
                 )}
 
                 {addresses.length > 0 ? (
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Location"
-                    value={tempFilters.address}
-                    onChange={(e) =>
+                    value={tempFilters.address === "All" ? "" : tempFilters.address}
+                    emptyValue="All"
+                    options={addresses.map((supervisor) => ({ value: supervisor.name, label: supervisor.name }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        address: e.target.value,
+                        address: v,
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {addresses.map((supervisor, i) => (
-                      <MenuItem key={i} value={supervisor.name}>
-                        {supervisor.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 ) : (
                   <></>
                 )}

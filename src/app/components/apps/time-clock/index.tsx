@@ -1,6 +1,7 @@
 'use client';
 
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import FilterSelect from '@/app/components/common/FilterSelect';
 import {
     Avatar,
     Box,
@@ -32,8 +33,6 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
-    Select,
-    FormControl,
     Autocomplete,
     CircularProgress,
     Backdrop,
@@ -3367,36 +3366,17 @@ const TimeClock = ({queryParams}: Props) => {
                     </DialogTitle>
                     <DialogContent sx={{overflowX: 'hidden'}}>
                         <Stack spacing={1.5} mt={1} sx={{width: '100%', minWidth: 0}}>
-                            <FormControl fullWidth>
-                                <Select
-                                    value={tempTypeFilter}
-                                    onChange={(event) => setTempTypeFilter(String(event.target.value))}
-                                    size="small"
-                                    sx={{
-                                        minHeight: 56,
-                                        '& .MuiSelect-select': {
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            minHeight: '39px !important',
-                                        },
-                                        '& .MuiOutlinedInput-notchedOutline': {
-                                            borderColor: '#e0e0e0'
-                                        },
-                                        '&:hover .MuiOutlinedInput-notchedOutline': {
-                                            borderColor: '#bdbdbd',
-                                        },
-                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                            borderColor: '#50ABFF',
-                                        },
-                                    }}
-                                >
-                                    {TIME_CLOCK_TYPE_OPTIONS.map((option) => (
-                                        <MenuItem key={option.value} value={option.value}>
-                                            {t(option.label)}
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
+                            <FilterSelect
+                                label={t('Type')}
+                                value={tempTypeFilter}
+                                options={TIME_CLOCK_TYPE_OPTIONS.map((option) => ({
+                                    value: option.value,
+                                    label: t(option.label),
+                                }))}
+                                emptyValue="all_data"
+                                placeholder={t('All Data')}
+                                onChange={(v) => setTempTypeFilter(String(v))}
+                            />
                         </Stack>
                     </DialogContent>
                     <DialogActions>

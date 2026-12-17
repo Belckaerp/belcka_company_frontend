@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   Box,
   Button,
@@ -1777,22 +1778,25 @@ const ProjectDashboard = () => {
           </DialogTitle>
           <DialogContent>
             <Stack spacing={2} mt={1}>
-              <TextField
-                select
+              <FilterSelect
                 label="Status"
-                value={normalizeProjectStatus(tempFilters.status)}
-                onChange={(e) =>
+                value={
+                  normalizeProjectStatus(tempFilters.status) === "all"
+                    ? ""
+                    : normalizeProjectStatus(tempFilters.status)
+                }
+                options={[
+                  { value: "1", label: "Active" },
+                  { value: "0", label: "Closed" },
+                ]}
+                emptyValue="all"
+                onChange={(v) =>
                   setTempFilters({
                     ...tempFilters,
-                    status: normalizeProjectStatus(e.target.value),
+                    status: normalizeProjectStatus(v),
                   })
                 }
-                fullWidth
-              >
-                <MenuItem value="all">All</MenuItem>
-                <MenuItem value="1">Active</MenuItem>
-                <MenuItem value="0">Closed</MenuItem>
-              </TextField>
+              />
             </Stack>
           </DialogContent>
           <DialogActions>

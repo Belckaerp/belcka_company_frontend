@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, useMemo, useRef } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   TableContainer,
   Table,
@@ -1388,65 +1389,44 @@ const PurchaseProductList: React.FC<Props> = ({
               </DialogTitle>
               <DialogContent>
                 <Stack spacing={2} mt={1}>
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Suppliers"
-                    value={tempFilters.supplier}
-                    onChange={(e) => {
+                    value={tempFilters.supplier === "All" ? "" : tempFilters.supplier}
+                    emptyValue="All"
+                    options={suppliers.map((item) => ({ value: item.name, label: item.name }))}
+                    onChange={(v) => {
                       setTempFilters({
                         ...tempFilters,
-                        supplier: e.target.value,
+                        supplier: v,
                       });
                     }}
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {suppliers.map((item, i) => (
-                      <MenuItem key={i} value={item.name}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
 
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Projects"
-                    value={tempFilters.project}
-                    onChange={(e) =>
+                    value={tempFilters.project === "All" ? "" : tempFilters.project}
+                    emptyValue="All"
+                    options={projects.map((item) => ({ value: item.name, label: item.name }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        project: e.target.value,
+                        project: v,
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {projects.map((item, i) => (
-                      <MenuItem key={i} value={item.name}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
 
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Addresses"
-                    value={tempFilters.address}
-                    onChange={(e) =>
+                    value={tempFilters.address === "All" ? "" : tempFilters.address}
+                    emptyValue="All"
+                    options={addresses.map((item) => ({ value: item.name, label: item.name }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        address: e.target.value,
+                        address: v,
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {addresses.map((item, i) => (
-                      <MenuItem key={i} value={item.name}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 </Stack>
               </DialogContent>
 

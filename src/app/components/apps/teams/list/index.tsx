@@ -1,4 +1,5 @@
 "use client";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import React, {
   useEffect,
   useState,
@@ -872,98 +873,41 @@ const TablePagination = () => {
               </DialogTitle>
               <DialogContent>
                 <Stack spacing={2} mt={1}>
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Project"
-                    value={tempFilters.project || "All"}
-                    onChange={(e) =>
+                    value={normalizeTeamFilterValue(tempFilters.project)}
+                    options={projects.map((project) => ({ value: String(project.id), label: project.name }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        project: normalizeTeamFilterValue(e.target.value),
+                        project: normalizeTeamFilterValue(v),
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {tempFilters.project &&
-                      tempFilters.project !== "All" &&
-                      !projects.some(
-                        (project) =>
-                          String(project.id) === String(tempFilters.project),
-                      ) && (
-                        <MenuItem value={tempFilters.project}>
-                          {tempFilters.project}
-                        </MenuItem>
-                      )}
-                    {projects.map((project) => (
-                      <MenuItem key={project.id} value={String(project.id)}>
-                        {project.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
 
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Team"
-                    value={tempFilters.team || "All"}
-                    onChange={(e) =>
+                    value={normalizeTeamFilterValue(tempFilters.team)}
+                    options={uniqueTrades.map((trade) => ({ value: String(trade.id), label: trade.name }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        team: normalizeTeamFilterValue(e.target.value),
+                        team: normalizeTeamFilterValue(v),
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {tempFilters.team &&
-                      tempFilters.team !== "All" &&
-                      !uniqueTrades.some(
-                        (trade) => String(trade.id) === String(tempFilters.team),
-                      ) && (
-                        <MenuItem value={tempFilters.team}>
-                          {tempFilters.team}
-                        </MenuItem>
-                      )}
-                    {uniqueTrades.map((trade) => (
-                      <MenuItem key={trade.id} value={String(trade.id)}>
-                        {trade.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
 
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Supervisor"
-                    value={tempFilters.supervisor || "All"}
-                    onChange={(e) =>
+                    value={normalizeTeamFilterValue(tempFilters.supervisor)}
+                    options={uniqueSupervisors.map((supervisor) => ({ value: String(supervisor.id), label: supervisor.name }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        supervisor: normalizeTeamFilterValue(e.target.value),
+                        supervisor: normalizeTeamFilterValue(v),
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {tempFilters.supervisor &&
-                      tempFilters.supervisor !== "All" &&
-                      !uniqueSupervisors.some(
-                        (supervisor) =>
-                          String(supervisor.id) ===
-                          String(tempFilters.supervisor),
-                      ) && (
-                        <MenuItem value={tempFilters.supervisor}>
-                          {tempFilters.supervisor}
-                        </MenuItem>
-                      )}
-                    {uniqueSupervisors.map((supervisor) => (
-                      <MenuItem
-                        key={supervisor.id}
-                        value={String(supervisor.id)}
-                      >
-                        {supervisor.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 </Stack>
               </DialogContent>
 

@@ -1,4 +1,5 @@
 "use client";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import React, {
   useEffect,
   useState,
@@ -1996,40 +1997,26 @@ const AddressesList = ({
         </DialogTitle>
         <DialogContent>
           <Stack spacing={2} mt={1}>
-            <TextField
-              select
+            <FilterSelect
               label="Status"
-              value={tempFilters.status}
-              onChange={(e) =>
-                setTempFilters({ ...tempFilters, status: e.target.value })
-              }
-              fullWidth
-            >
-              <MenuItem value="All">All</MenuItem>
-              {status.map((statusItem, i) => (
-                <MenuItem key={i} value={statusItem}>
-                  {statusItem}
-                </MenuItem>
-              ))}
-            </TextField>
+              value={tempFilters.status === "All" ? "" : tempFilters.status}
+              options={status.map((statusItem) => ({
+                value: statusItem,
+                label: statusItem,
+              }))}
+              onChange={(v) => setTempFilters({ ...tempFilters, status: v })}
+            />
 
             {projects && (
-              <TextField
-                select
+              <FilterSelect
                 label="Project"
-                value={tempFilters.project}
-                onChange={(e) =>
-                  setTempFilters({ ...tempFilters, project: e.target.value })
-                }
-                fullWidth
-              >
-                <MenuItem value="All">All</MenuItem>
-                {projects?.map((p, i) => (
-                  <MenuItem key={i} value={p.name}>
-                    {p.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+                value={tempFilters.project === "All" ? "" : tempFilters.project}
+                options={(projects || []).map((p) => ({
+                  value: p.name,
+                  label: p.name,
+                }))}
+                onChange={(v) => setTempFilters({ ...tempFilters, project: v })}
+              />
             )}
           </Stack>
         </DialogContent>
