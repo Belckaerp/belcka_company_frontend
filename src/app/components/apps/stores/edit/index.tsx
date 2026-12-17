@@ -784,8 +784,8 @@ const EditStore: React.FC<EditStoreProps> = ({
                               key={header.id}
                               align="center"
                               sx={{
-                                paddingTop: "10px",
-                                paddingBottom: "10px",
+                                paddingTop: "8px",
+                                paddingBottom: "8px",
                                 width:
                                   header.column.id === "actions" ? 210 : "auto",
                               }}
@@ -868,7 +868,7 @@ const EditStore: React.FC<EditStoreProps> = ({
                       table.getRowModel().rows.map((row) => (
                         <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                           {row.getVisibleCells().map((cell) => (
-                            <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                            <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                               {flexRender(
                                 cell.column.columnDef.cell,
                                 cell.getContext(),

@@ -10,11 +10,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   Drawer,
   FormControlLabel,
   FormGroup,
   IconButton,
-  InputAdornment,
   MenuItem,
   Popover,
   Stack,
@@ -36,7 +36,6 @@ import {
   IconChevronDown,
   IconChevronRight,
   IconPlus,
-  IconSearch,
   IconX,
 } from "@tabler/icons-react";
 import { createColumnHelper } from "@tanstack/react-table";
@@ -78,6 +77,7 @@ import SkeletonLoader from "@/app/components/SkeletonLoader";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { Grid } from "@mui/system";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import IconArrowLeft from "@mui/icons-material/ArrowBack";
 import { usePermissions } from "@/hooks/usePermissions";
 import { hasPermission } from "@/lib/permissions";
@@ -327,7 +327,7 @@ const getExportPreviewColumns = (extraColumns: string[] = []) => [
 const toCount = (value: unknown) => parseInt(String(value ?? 0), 10) || 0;
 
 const NumberCell = ({ value }: { value: number | string }) => (
-  <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+  <Typography className="f-14" color="textPrimary" sx={{ whiteSpace: "nowrap" }}>
     {value ?? 0}
   </Typography>
 );
@@ -383,7 +383,9 @@ function ProjectDragHandle({ id }: { id: number }) {
       onClick={(event) => event.stopPropagation()}
       sx={{ cursor: "grab", display: "inline-flex", touchAction: "none" }}
     >
-      <Typography textAlign="center">⋮⋮</Typography>
+      <Typography textAlign="center" color="text.secondary">
+        ⋮⋮
+      </Typography>
     </Box>
   );
 }
@@ -447,7 +449,10 @@ function SectionHeaderRow({
   );
 
   return (
-    <TableRow ref={setNodeRef}>
+    <TableRow
+      ref={setNodeRef}
+      sx={{ "& .MuiTableCell-body .section-name": { fontWeight: "500 !important" } }}
+    >
       <TableCell
         sx={{
           width: 46,
@@ -501,13 +506,13 @@ function SectionHeaderRow({
               <IconChevronDown size={18} />
             )}
           </IconButton>
-          <Typography fontWeight={700} fontSize={14}>
+          <Typography className="section-name f-14">
             {section.name}
           </Typography>
           <Chip
             size="small"
             label={section.projects.length}
-            sx={{ height: 22, fontWeight: 700 }}
+            sx={{ height: 22 }}
           />
           <Typography variant="body2" color="text.secondary">
             {onSite} on site
@@ -1150,7 +1155,7 @@ const ProjectDashboard = () => {
           <Typography
             className="f-14"
             fontWeight={500}
-            sx={{ px: 1.5, whiteSpace: "nowrap" }}
+            sx={{ whiteSpace: "nowrap" }}
           >
             {getValue() || "-"}
           </Typography>
@@ -1163,7 +1168,7 @@ const ProjectDashboard = () => {
           <Typography
             className="f-14"
             color="textPrimary"
-            sx={{ px: 1.5, whiteSpace: "nowrap" }}
+            sx={{ whiteSpace: "nowrap" }}
           >
             {getValue() || "-"}
           </Typography>
@@ -1239,7 +1244,7 @@ const ProjectDashboard = () => {
         cell: ({ row }) => (
           <Typography
             className="f-14"
-            sx={{ px: 1.5, whiteSpace: "nowrap", fontWeight: 600 }}
+            sx={{ whiteSpace: "nowrap", fontWeight: 600 }}
             color={
               row.original.risk < 0
                 ? "error.main"
@@ -1260,7 +1265,7 @@ const ProjectDashboard = () => {
           <Typography
             className="f-14"
             color="textPrimary"
-            sx={{ px: 1.5, whiteSpace: "nowrap" }}
+            sx={{ whiteSpace: "nowrap" }}
           >
             {formatActivityDate(getValue())}
           </Typography>
@@ -1286,7 +1291,7 @@ const ProjectDashboard = () => {
         header: () => <HeaderLabel>{`In (${currency})`}</HeaderLabel>,
         meta: { label: `In ${currency}` },
         cell: ({ row }) => (
-          <Typography className="f-14" sx={{ px: 1.5, whiteSpace: "nowrap" }}>
+          <Typography className="f-14" sx={{ whiteSpace: "nowrap" }}>
             {row.original.in_amount_formatted}
           </Typography>
         ),
@@ -1296,7 +1301,7 @@ const ProjectDashboard = () => {
         header: () => <HeaderLabel>{`Out (${currency})`}</HeaderLabel>,
         meta: { label: `Out ${currency}` },
         cell: ({ row }) => (
-          <Typography className="f-14" sx={{ px: 1.5, whiteSpace: "nowrap" }}>
+          <Typography className="f-14" sx={{ whiteSpace: "nowrap" }}>
             {row.original.out_amount_formatted}
           </Typography>
         ),
@@ -1481,26 +1486,20 @@ const ProjectDashboard = () => {
         <Stack
           mr={2}
           ml={2}
-          mb={2}
+          mb={1.5}
           justifyContent="space-between"
+          alignItems={{ xs: "stretch", sm: "center" }}
           direction={{ xs: "column", sm: "row" }}
-          spacing={{ xs: 1, sm: 2, md: 4 }}
+          spacing={{ xs: 1, sm: 2 }}
         >
           <Box display="flex" alignItems="center">
-            <TextField
-              size="small"
+            {/* Same search box as the Survey list. */}
+            <SearchField
               placeholder="Search..."
               value={searchTerm}
-              onChange={(e) => {
+              onChange={(value) => {
                 skipNextDependencyPageResetRef.current = false;
-                setSearchTerm(e.target.value);
-              }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <IconSearch size={20} />
-                  </InputAdornment>
-                ),
+                setSearchTerm(value);
               }}
               sx={{ width: { xs: "100%", sm: 300 } }}
             />
@@ -1510,7 +1509,8 @@ const ProjectDashboard = () => {
                 setTempFilters(filters);
                 setFilterOpen(true);
               }}
-              sx={{ ml: 1, minWidth: "40px", px: 1 }}
+              aria-label="Filters"
+              sx={{ ml: 1, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -1522,10 +1522,8 @@ const ProjectDashboard = () => {
                 aria-label="Clear filters"
                 sx={{
                   ml: 1,
-                  minHeight: 34,
-                  height: 34,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
               >
                 <IconX size={18} />
@@ -1537,13 +1535,7 @@ const ProjectDashboard = () => {
                 key={item.key}
                 variant="outlined"
                 onClick={() => setModuleDrawer(item.key)}
-                sx={{
-                  ml: 1,
-                  minHeight: 34,
-                  height: 34,
-                  textTransform: "none",
-                  whiteSpace: "nowrap",
-                }}
+                sx={{ ml: 1 }}
               >
                 {item.label}
               </Button>
@@ -1566,13 +1558,15 @@ const ProjectDashboard = () => {
             <Button
               variant="contained"
               onClick={openExportPreview}
+              startIcon={<IconFileExport width={18} />}
               sx={{ ml: 1 }}
             >
-              <IconFileExport width={18} /> Export
+              Export
             </Button>
 
             <IconButton
               onClick={(e) => setAnchorEl(e.currentTarget)}
+              aria-label="Show or hide columns"
               sx={{ ml: 1 }}
               color="primary"
             >
@@ -1870,13 +1864,11 @@ const ProjectDashboard = () => {
                     disabled={exportPreviewLoading || exportDownloading}
                     aria-label="Clear date range"
                     sx={{
-                      minHeight: 34,
-                      height: 34,
                       whiteSpace: "nowrap",
                       textTransform: "none",
                       fontWeight: 600,
-                      minWidth: 64,
-                      px: 1.5,
+                      minWidth: 32,
+                      px: 0,
                     }}
                   >
                     <IconX size={18} />
@@ -2101,8 +2093,8 @@ const ProjectDashboard = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width: header.column.id === "select" ? 30 : "auto",
                         }}
                       >
@@ -2114,6 +2106,7 @@ const ProjectDashboard = () => {
                             border: "2px solid transparent",
                             borderRadius: "6px",
                             display: "flex",
+                            alignItems: "center",
                             justifyContent: "flex-start",
                             "&:hover": { color: "#888" },
                             "&:hover .hoverIcon": { opacity: 1 },
@@ -2256,9 +2249,7 @@ const ProjectDashboard = () => {
                                 {row.getVisibleCells().map((cell) => (
                                   <TableCell
                                     key={cell.id}
-                                    sx={{
-                                      padding: "10px",
-                                    }}
+                                    sx={{ padding: "8px 10px" }}
                                   >
                                     {flexRender(
                                       cell.column.columnDef.cell,
@@ -2286,9 +2277,7 @@ const ProjectDashboard = () => {
                       {row.getVisibleCells().map((cell) => (
                         <TableCell
                           key={cell.id}
-                          sx={{
-                            padding: "10px",
-                          }}
+                          sx={{ padding: "8px 10px" }}
                         >
                           {flexRender(
                             cell.column.columnDef.cell,
@@ -2304,6 +2293,7 @@ const ProjectDashboard = () => {
           </DndContext>
         </TableContainer>
 
+        <Divider />
         <TablePaginationFooter
           table={table}
           totalRows={totalRows}

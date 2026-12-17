@@ -1011,8 +1011,8 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                     <TableCell
                                                         key={header.id}
                                                         sx={{
-                                                            paddingTop: "10px",
-                                                            paddingBottom: "10px",
+                                                            paddingTop: "8px",
+                                                            paddingBottom: "8px",
                                                             width:
                                                                 header.column.id == "select" ? 30 : "auto",
                                                         

@@ -1311,7 +1311,7 @@ const StockList = () => {
                 setTempFilters(normalizeStockListingFilters(filters, filters.store));
                 setOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -1322,10 +1322,8 @@ const StockList = () => {
                 onClick={handleClearAppliedFilters}
                 sx={{
                   mt: { xs: 1, sm: 0 },
-                  minHeight: 34,
-                  height: 34,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
                 aria-label="Clear filters"
               >
@@ -1749,8 +1747,8 @@ const StockList = () => {
                       <TableCell
                         key={header.id}
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions" ||
                             header.column.id === "barcode"

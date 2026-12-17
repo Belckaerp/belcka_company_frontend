@@ -1972,10 +1972,8 @@ const TablePagination = () => {
                                 sx={{
                                     mt: {xs: 1, sm: 0},
                                     ml: 1,
-                                    minHeight: 34,
-                                    height: 34,
-                                    minWidth: 64,
-                                    px: 1.5,
+                                    minWidth: 32,
+                                    px: 0,
                                 }}
                                 aria-label={t('Clear filters')}
                             >

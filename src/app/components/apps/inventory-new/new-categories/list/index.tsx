@@ -1212,8 +1212,8 @@ const CategoryList = () => {
                           key={header.id}
                           align="center"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width: header.column.id === "select" ? 30 : "auto",
 
                             ...(header.column.id === "actions" && {
@@ -1317,7 +1317,7 @@ const CategoryList = () => {
                             <TableCell
                               key={cell.id}
                               sx={{
-                                padding: "10px",
+                                padding: "8px 10px",
                                 ...(cell.column.id === "actions" && {
                                   position: "sticky",
                                   right: 0,

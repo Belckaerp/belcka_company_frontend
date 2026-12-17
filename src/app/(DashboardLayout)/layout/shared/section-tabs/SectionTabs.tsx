@@ -12,6 +12,7 @@ import {
   findActiveMenu,
   getVisibleSections,
 } from "@/app/(DashboardLayout)/layout/vertical/sidebar/SectionItems";
+import { compact } from "@/utils/theme/compactTokens";
 
 // Tabs for the screens of the sidebar menu item the current page belongs to.
 // Shown as a compact row right under the top bar (Header).
@@ -47,9 +48,12 @@ const SectionTabs = () => {
           scrollButtons="auto"
           allowScrollButtonsMobile
           sx={{
+            // Row height stays 40px (+1px border): screens size themselves with --page-offset.
             minHeight: 40,
             minWidth: 0,
             flex: 1,
+            "& .MuiTabs-indicator": { height: 2, borderRadius: "2px 2px 0 0" },
+            "& .MuiTabs-scrollButtons": { width: 28 },
           }}
         >
           {menu.tabs.map((tab, index) => (
@@ -59,7 +63,22 @@ const SectionTabs = () => {
               label={t(tab.title)}
               component={Link}
               href={tab.href}
-              sx={{ minHeight: 40, textTransform: "none", fontWeight: 500, fontSize: "0.875rem" }}
+              sx={(theme) => ({
+                minHeight: 40,
+                minWidth: 0,
+                px: 1.5,
+                py: 0,
+                mr: 0.5,
+                textTransform: "none",
+                fontSize: compact.font.body,
+                fontWeight: compact.weight.medium,
+                color: theme.palette.text.secondary,
+                transition: theme.transitions.create("color", {
+                  duration: theme.transitions.duration.shortest,
+                }),
+                "&:hover": { color: theme.palette.text.primary },
+                "&.Mui-selected": { color: theme.palette.primary.main },
+              })}
             />
           ))}
         </Tabs>

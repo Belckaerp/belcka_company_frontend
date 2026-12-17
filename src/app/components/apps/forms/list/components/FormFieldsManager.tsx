@@ -1216,7 +1216,6 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                         onClick={(event) => setBulkActionAnchorEl(event.currentTarget)} 
                         sx={{
                             borderRadius: '999px',
-                            minHeight: 38,
                             px: 2,
                             textTransform: 'none',
                             bgcolor: '#1294F6',
@@ -1229,7 +1228,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                     <Button
                         variant="outlined" 
                         onClick={() => setSelectedFieldIds(allSelectableFieldIds)}
-                        sx={{borderRadius: '999px', minHeight: 38, textTransform: 'none'}}
+                        sx={{borderRadius: '999px', textTransform: 'none'}}
                     >
                         Select all
                     </Button>

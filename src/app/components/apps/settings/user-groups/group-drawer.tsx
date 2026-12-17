@@ -218,7 +218,7 @@ const GroupDrawer: React.FC<GroupDrawerProps> = ({
                                     flexWrap: 'wrap',
                                     alignItems: 'center',
                                     height: 'auto',
-                                    minHeight: 44,
+                                    minHeight: 36,
                                     paddingTop: '6px',
                                     paddingBottom: '6px',
                                     paddingRight: '65px !important',

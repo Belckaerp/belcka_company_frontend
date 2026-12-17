@@ -728,7 +728,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
             <Button
               variant="contained"
               onClick={() => setOpen(true)}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -873,7 +873,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
             <Button
               variant="contained"
               onClick={exportStockHistory}
-              sx={{ minWidth: "40px", px: 1, mr: 1 }}
+              sx={{ minWidth: 32, px: 0, mr: 1 }}
             >
               <IconFileExport size={18} />
               Export
@@ -1094,8 +1094,8 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -1188,7 +1188,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                     onMouseLeave={() => setHoveredRow(null)}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),

@@ -9,6 +9,17 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
 
   const borderColor = theme.palette.divider;
 
+  // Compact control sizes for the whole app (buttons, inputs, icon buttons). Text in controls is
+  // 0.875rem (the html base is 14px, so 12.25px): the same size as list table values.
+  const control = {
+    fontSize: "0.875rem",
+    radius: 8,
+    height: { small: 32, medium: 36 }, // inputs, selects, autocomplete, date fields
+    button: { small: 28, medium: 32, large: 36 },
+    iconButton: { small: 28, medium: 32, large: 40 },
+    icon: { small: 14, medium: 16 }, // icons inside buttons
+  };
+
   return {
     MuiCssBaseline: {
       styleOverrides: {
@@ -202,13 +213,34 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
     MuiIconButton: {
       styleOverrides: {
         root: {
-          width: 40,
-          height: 40,
-          minHeight: 40,
+          // Autocomplete's open / clear arrows keep MUI's own size and position.
+          "&.MuiAutocomplete-popupIndicator, &.MuiAutocomplete-clearIndicator": {
+            width: "auto",
+            height: "auto",
+            minHeight: 0,
+          },
           '&:hover': {
             backgroundColor: theme.palette.primary.light,
             color: theme.palette.primary.main,
           },
+        },
+        // Square hit areas: 32px (small 28, large 40). An icon without its own size is capped so it fits.
+        sizeMedium: {
+          width: control.iconButton.medium,
+          height: control.iconButton.medium,
+          minHeight: control.iconButton.medium,
+          "& > svg": { maxWidth: 20, maxHeight: 20 },
+        },
+        sizeSmall: {
+          width: control.iconButton.small,
+          height: control.iconButton.small,
+          minHeight: control.iconButton.small,
+          "& > svg": { maxWidth: 18, maxHeight: 18 },
+        },
+        sizeLarge: {
+          width: control.iconButton.large,
+          height: control.iconButton.large,
+          minHeight: control.iconButton.large,
         },
         colorPrimary: {
           '&:hover': {
@@ -254,10 +286,36 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
           textTransform: "none",
           boxShadow: "none",
           fontWeight: 500,
-          fontSize: "0.875rem",
+          fontSize: control.fontSize,
+          lineHeight: "20px",
+          borderRadius: control.radius,
+          whiteSpace: "nowrap",
+          // Heights: medium 32px, small 28px, large 36px (outlined loses 1px of padding to its border).
+          "&.MuiButton-sizeMedium": { padding: "6px 14px", minHeight: control.button.medium },
+          "&.MuiButton-sizeMedium.MuiButton-outlined": { padding: "5px 13px" },
+          "&.MuiButton-sizeSmall": { padding: "4px 10px", minHeight: control.button.small, fontSize: "0.8125rem" },
+          "&.MuiButton-sizeSmall.MuiButton-outlined": { padding: "3px 9px" },
+          "&.MuiButton-sizeLarge": { padding: "8px 18px", minHeight: control.button.large },
+          "&.MuiButton-sizeLarge.MuiButton-outlined": { padding: "7px 17px" },
+          // Icons: 16px (small buttons 14px), 6px from the text. A smaller icon keeps its own size.
+          // The gap also spaces an icon written inline before the label (<Icon /> Export) like startIcon.
+          gap: 6,
+          "& .MuiButton-startIcon": { marginLeft: -2, marginRight: 0 },
+          "& .MuiButton-endIcon": { marginLeft: 0, marginRight: -2 },
+          "& .MuiButton-startIcon > *:nth-of-type(1), & .MuiButton-endIcon > *:nth-of-type(1)": {
+            fontSize: control.icon.medium,
+          },
+          "& > svg, & .MuiButton-startIcon > svg, & .MuiButton-endIcon > svg": {
+            maxWidth: control.icon.medium,
+            maxHeight: control.icon.medium,
+            flexShrink: 0,
+          },
+          "&.MuiButton-sizeSmall > svg, &.MuiButton-sizeSmall .MuiButton-startIcon > svg, &.MuiButton-sizeSmall .MuiButton-endIcon > svg": {
+            maxWidth: control.icon.small,
+            maxHeight: control.icon.small,
+          },
         },
         text: {
-          padding: "5px 15px",
           '&:hover': {
             backgroundColor: theme.palette.primary.light,
 
@@ -388,14 +446,16 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
       styleOverrides: {
         root: {
           borderBottom: `1px solid ${theme.palette.divider}`,
-          padding: "10px 12px",
+          padding: "8px 12px",
         },
         sizeSmall: {
           padding: "6px 10px",
         },
+        // Headers like the Survey list: same size as the values, normal weight.
         head: {
-          fontSize: "0.8125rem",
-          fontWeight: 500,
+          fontSize: "0.875rem",
+          fontWeight: 400,
+          color: theme.palette.text.primary,
           // List table column widths: see "List tables" in app/global.css.
         },
       },
@@ -512,11 +572,136 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
             borderColor: theme.palette.primary.main,
           }
         },
+        // 36px high (small 32px) with 12.25px text.
         input: {
-          padding: "12px 14px",
+          padding: "9px 14px",
         },
         inputSizeSmall: {
-          padding: "8px 14px",
+          padding: "7px 14px",
+        },
+        multiline: {
+          padding: "9px 14px",
+          "&.MuiInputBase-sizeSmall": { padding: "7px 14px" },
+        },
+      },
+    },
+    MuiInputBase: {
+      styleOverrides: {
+        root: {
+          fontSize: control.fontSize,
+          "&.MuiOutlinedInput-root": { borderRadius: control.radius },
+        },
+        input: {
+          "&::placeholder": { color: theme.palette.text.secondary, opacity: 0.7 },
+        },
+      },
+    },
+    // Labels sit in the middle of the 36px / 32px fields until they float up.
+    MuiInputLabel: {
+      styleOverrides: {
+        root: {
+          fontSize: control.fontSize,
+          "&.MuiInputLabel-outlined:not(.MuiInputLabel-shrink)": {
+            transform: "translate(14px, 9px) scale(1)",
+          },
+          "&.MuiInputLabel-outlined.MuiInputLabel-sizeSmall:not(.MuiInputLabel-shrink)": {
+            transform: "translate(14px, 7px) scale(1)",
+          },
+        },
+      },
+    },
+    // Search and other icons inside inputs: at most 16px, muted.
+    MuiInputAdornment: {
+      styleOverrides: {
+        root: {
+          "& > svg": { maxWidth: 16, maxHeight: 16 },
+          "&.MuiInputAdornment-positionStart > svg": { color: theme.palette.text.secondary },
+        },
+      },
+    },
+    // MUI X date / time pickers draw their own input: same 36px / 32px heights and text size.
+    MuiPickersInputBase: {
+      styleOverrides: {
+        root: { fontSize: control.fontSize },
+      },
+    },
+    MuiPickersOutlinedInput: {
+      styleOverrides: {
+        root: { borderRadius: control.radius },
+        sectionsContainer: ({ ownerState }: { ownerState: { inputSize?: string } }) => ({
+          padding: ownerState?.inputSize === "small" ? "7px 0" : "9px 0",
+        }),
+      },
+    },
+    MuiFormLabel: {
+      styleOverrides: {
+        root: { fontSize: control.fontSize },
+      },
+    },
+    MuiFormHelperText: {
+      styleOverrides: {
+        root: { fontSize: "0.75rem", marginTop: 4, marginLeft: 2 },
+      },
+    },
+    // Autocomplete: same 36px / 32px heights as the other inputs (chips can still make it taller).
+    MuiAutocomplete: {
+      styleOverrides: {
+        root: {
+          "& .MuiOutlinedInput-root": { paddingTop: 2, paddingBottom: 2, paddingLeft: 8 },
+          "& .MuiOutlinedInput-root .MuiAutocomplete-input": { paddingTop: 7, paddingBottom: 7 },
+          "& .MuiOutlinedInput-root.MuiInputBase-sizeSmall": { paddingTop: 1, paddingBottom: 1, paddingLeft: 6 },
+          "& .MuiOutlinedInput-root.MuiInputBase-sizeSmall .MuiAutocomplete-input": { paddingTop: 6, paddingBottom: 6 },
+        },
+        option: { fontSize: control.fontSize },
+        noOptions: { fontSize: control.fontSize },
+        loading: { fontSize: control.fontSize },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: { fontSize: control.fontSize, minHeight: 34 },
+      },
+    },
+    MuiFormControlLabel: {
+      styleOverrides: {
+        label: { fontSize: control.fontSize },
+      },
+    },
+    MuiCheckbox: {
+      styleOverrides: {
+        root: { padding: 6 },
+      },
+    },
+    MuiRadio: {
+      styleOverrides: {
+        root: { padding: 6 },
+      },
+    },
+    // Switch: 44 x 28 instead of MUI's 58 x 38 (the small size stays MUI's).
+    MuiSwitch: {
+      styleOverrides: {
+        root: {
+          "&.MuiSwitch-sizeMedium": {
+            width: 44,
+            height: 28,
+            padding: 8,
+            "& .MuiSwitch-switchBase": {
+              padding: 6,
+              "&.Mui-checked": { transform: "translateX(16px)" },
+            },
+            "& .MuiSwitch-thumb": { width: 16, height: 16 },
+            "& .MuiSwitch-track": { borderRadius: 6 },
+          },
+        },
+      },
+    },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: {
+          fontSize: control.fontSize,
+          textTransform: "none",
+          "&.MuiToggleButton-sizeMedium": { padding: "5px 12px" },
+          "&.MuiToggleButton-sizeSmall": { padding: "4px 10px" },
         },
       },
     },
@@ -539,8 +724,13 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
     MuiDialogTitle: {
       styleOverrides: {
         root: {
-          fontSize: "1.25rem",
+          fontSize: "1.125rem",
         },
+      },
+    },
+    MuiDialogActions: {
+      styleOverrides: {
+        root: { padding: "12px 24px", gap: 8, "& > :not(style) ~ :not(style)": { marginLeft: 0 } },
       },
     },
   };

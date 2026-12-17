@@ -912,7 +912,7 @@ Team Belcka
               variant="contained"
               color="primary"
               size="small"
-              sx={{ minWidth: "40px", px: 1 }}
+              sx={{ minWidth: 32, px: 0 }}
               aria-label="Open filters"
               onClick={() => {
                 setTempFilters(filters);
@@ -1104,8 +1104,8 @@ Team Belcka
                       <TableCell
                         key={header.id}
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           whiteSpace: "nowrap",
                           bgcolor: "background.paper",
                           ...(header.column.id === "actions" && {

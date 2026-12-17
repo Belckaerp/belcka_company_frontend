@@ -101,8 +101,8 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                       key={header.id}
                       align="center"
                       sx={{
-                        paddingTop: "10px",
-                        paddingBottom: "10px",
+                        paddingTop: "8px",
+                        paddingBottom: "8px",
                         whiteSpace: "nowrap",
                         // a column can set its share of the table (columnDef.meta.width, e.g. "12%")
                         width:
@@ -206,7 +206,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                         <TableCell
                           key={cell.id}
                           sx={{
-                            padding: "10px",
+                            padding: "8px 10px",
                             ...(cell.column.id === "actions" &&
                               stickyActions(isScrollable, 1)),
                           }}

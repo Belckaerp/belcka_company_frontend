@@ -17,6 +17,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { CustomizerContext } from "@/app/context/customizerContext";
 import { ItemType } from "@/app/(DashboardLayout)/types/layout/sidebar";
+import { compact } from "@/utils/theme/compactTokens";
 
 export default function NavItem({
   item,
@@ -48,14 +49,16 @@ export default function NavItem({
     (level ?? 1) > 1 ? (
       <Icon stroke={1.5} size="1rem" />
     ) : (
-      <Icon stroke={2.5} size="1.3rem" />
+      <Icon stroke={1.75} size={compact.icon.medium} />
     )
   ) : null;
 
+  // Menu items: compact rows; hover is a light grey, the open screen a soft primary tint.
   const ListItemStyled = styled(ListItemButton)(() => ({
     whiteSpace: "nowrap",
     marginBottom: "2px",
-    padding: "7px 9px",
+    padding: "6px 10px",
+    minHeight: 34,
     borderRadius: `${isBorderRadius}px`,
     backgroundColor: (level ?? 1) > 1 ? "transparent !important" : "inherit",
     color:
@@ -66,17 +69,20 @@ export default function NavItem({
       ? "6px"
       : (level ?? 2) > 2
         ? `${(level ?? 0) * 15}px`
-        : "8px",
+        : "10px",
+    transition: theme.transitions.create(["background-color", "color"], {
+      duration: theme.transitions.duration.shortest,
+    }),
     "&:hover": {
-      backgroundColor: theme.palette.primary.light,
-      color: theme.palette.primary.main,
+      backgroundColor: theme.palette.action.hover,
+      color: theme.palette.text.primary,
     },
     "&.Mui-selected": {
-      color: "white",
-      backgroundColor: theme.palette.primary.main,
+      color: theme.palette.primary.main,
+      backgroundColor: theme.palette.primary.light,
       "&:hover": {
-        backgroundColor: theme.palette.primary.main,
-        color: "white",
+        backgroundColor: theme.palette.primary.light,
+        color: theme.palette.primary.main,
       },
     },
   }));
@@ -91,7 +97,7 @@ export default function NavItem({
         >
           <ListItemIcon
             sx={{
-              minWidth: "34px",
+              minWidth: "30px",
               p: 0,
               color:
                 (level ?? 1) > 1 && isSelected

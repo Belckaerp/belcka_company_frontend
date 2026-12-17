@@ -186,7 +186,6 @@ const ShiftLists: React.FC<ShiftListsProps> = ({ onClose }) => {
                             justifyContent: "space-between",
                             width: "100%",
                             maxWidth: "600px",
-                            height: "50px",
                             gap: 1,
                         }}
                     >
@@ -231,7 +230,6 @@ const ShiftLists: React.FC<ShiftListsProps> = ({ onClose }) => {
                                 py: 0.5,
                                 fontWeight: 500,
                                 boxShadow: "none",
-                                height: "47px",
                                 whiteSpace: "nowrap",
                             }}
                         >

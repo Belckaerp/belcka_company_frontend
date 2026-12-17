@@ -1653,7 +1653,7 @@ export default function AnnouncementsList({
                         variant="contained"
                         disabled={commentSaving || !commentText.trim()}
                         onClick={submitComment}
-                        sx={{ flexShrink: 0, height: 40, mb: 0.25 }}
+                        sx={{ flexShrink: 0, mb: 0.25 }}
                       >
                         {t("Send")}
                       </Button>

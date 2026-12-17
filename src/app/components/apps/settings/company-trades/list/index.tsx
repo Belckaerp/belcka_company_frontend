@@ -536,7 +536,7 @@ const TradeList = () => {
           <Button
             variant="contained"
             onClick={() => setOpen(true)}
-            sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+            sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
           >
             <IconFilter width={18} />
           </Button>
@@ -939,8 +939,8 @@ const TradeList = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -1040,7 +1040,7 @@ const TradeList = () => {
                       <TableCell
                         key={cell.id}
                         sx={{
-                          padding: "10px",
+                          padding: "8px 10px",
                           ...(cell.column.id === "actions" && {
                             position: "sticky",
                             right: 0,

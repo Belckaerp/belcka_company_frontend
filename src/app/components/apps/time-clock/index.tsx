@@ -690,8 +690,6 @@ const TimeClock = ({queryParams}: Props) => {
         filters.projects.length;
     const activeTypeFilter = typeFilter !== 'all_data';
     const toolbarButtonSx = {
-        minHeight: 34,
-        height: 34,
         whiteSpace: 'nowrap',
         textTransform: 'none',
         fontWeight: 600,
@@ -3002,8 +3000,8 @@ const TimeClock = ({queryParams}: Props) => {
                                     onClick={handleClearAppliedToolbarFilters}
                                     sx={{
                                         ...toolbarButtonSx,
-                                        minWidth: 64,
-                                        px: 1.5,
+                                        minWidth: 32,
+                                        px: 0,
                                     }}
                                     aria-label={t('Clear filters')}
                                 >

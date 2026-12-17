@@ -708,7 +708,7 @@ const CaseDetail: React.FC<Props> = ({
             variant="outlined"
             startIcon={<IconHistory size={18} />}
             onClick={openActivityDrawer}
-            sx={{ whiteSpace: "nowrap", minHeight: 36, flexShrink: 0 }}
+            sx={{ whiteSpace: "nowrap", flexShrink: 0 }}
           >
             Activity
           </Button>

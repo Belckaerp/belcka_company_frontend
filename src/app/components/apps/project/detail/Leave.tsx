@@ -611,13 +611,11 @@ const Leave = ({ projectId }: { projectId: number }) => {
               onClick={handleOpenFilters}
               aria-label="Open filters"
               sx={{
-                minHeight: 34,
-                height: 34,
                 whiteSpace: "nowrap",
                 textTransform: "none",
                 fontWeight: 600,
-                minWidth: 64,
-                px: 1.5,
+                minWidth: 32,
+                px: 0,
               }}
             >
               <IconFilter size={18} />
@@ -630,13 +628,11 @@ const Leave = ({ projectId }: { projectId: number }) => {
                 onClick={handleClearAppliedFilters}
                 aria-label="Clear filters"
                 sx={{
-                  minHeight: 34,
-                  height: 34,
                   whiteSpace: "nowrap",
                   textTransform: "none",
                   fontWeight: 600,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
               >
                 <IconX size={18} />
@@ -695,8 +691,8 @@ const Leave = ({ projectId }: { projectId: number }) => {
                       <TableCell
                         key={header.id}
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           whiteSpace: "nowrap",
                           bgcolor: "background.paper",
                         }}

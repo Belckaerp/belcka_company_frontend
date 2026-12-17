@@ -290,7 +290,7 @@ const RateSetting = () => {
                 sx={{
                   width: 130,
                   "& .MuiOutlinedInput-root": {
-                    height: 40,
+                    height: 32,
                     fontSize: "0.875rem",
                   },
                   "& .MuiSelect-select": {

@@ -932,7 +932,7 @@ const CollectList = () => {
                 setTempFilters(normalizeCollectFilters(filters));
                 setOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -943,10 +943,8 @@ const CollectList = () => {
                 onClick={handleClearAppliedFilters}
                 sx={{
                   mt: { xs: 1, sm: 0 },
-                  minHeight: 34,
-                  height: 34,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
                 aria-label="Clear filters"
               >
@@ -982,7 +980,7 @@ const CollectList = () => {
                   variant="outlined"
                   color="error"
                   onClick={() => setConflictOpen(true)}
-                  sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1, ml: 1 }}
+                  sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0, ml: 1 }}
                 >
                   Conflicts
                 </Button>
@@ -1146,8 +1144,8 @@ const CollectList = () => {
                           key={header.id}
                           align="left"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width: header.column.id === "select" ? 30 : "auto",
                             ...(header.column.id === "actions" && {
                               position: "sticky",
@@ -1256,7 +1254,7 @@ const CollectList = () => {
                         <TableCell
                           key={cell.id}
                           sx={{
-                            padding: "10px",
+                            padding: "8px 10px",
                             ...(cell.column.id === "actions" && {
                               position: "sticky",
                               right: 0,

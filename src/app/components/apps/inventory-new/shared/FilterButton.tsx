@@ -74,7 +74,7 @@ const FilterButton: React.FC<FilterButtonProps> = ({
           setTempFilters(value);
           setOpen(true);
         }}
-        sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+        sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
       >
         <IconFilter width={18} />
       </Button>
@@ -85,10 +85,8 @@ const FilterButton: React.FC<FilterButtonProps> = ({
           onClick={() => onApply(cleared)}
           sx={{
             mt: { xs: 1, sm: 0 },
-            minHeight: 34,
-            height: 34,
-            minWidth: 64,
-            px: 1.5,
+            minWidth: 32,
+            px: 0,
           }}
           aria-label="Clear filters"
         >

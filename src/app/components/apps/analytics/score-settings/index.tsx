@@ -280,7 +280,7 @@ const AnalyticsScore = () => {
                                 row.ranges.map((range) => (
                                     <TableRow key={range.key} hover sx={{ cursor: "pointer" }}>
                                         {columns.map((col) => (
-                                            <TableCell key={col.id} sx={{ padding: "10px" }}>
+                                            <TableCell key={col.id} sx={{ padding: "8px 10px" }}>
                                                 {typeof col.cell === 'function'
                                                     ? col.cell({ row: { original: range } } as any)
                                                     : null}

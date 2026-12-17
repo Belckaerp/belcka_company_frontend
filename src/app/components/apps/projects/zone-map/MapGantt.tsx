@@ -1308,7 +1308,7 @@ export default function MapGantt({
               setFilterDialogOpen(true);
               fetchResources();
             }}
-            sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+            sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
           >
             <IconFilter width={18} />
           </Button>
@@ -1318,7 +1318,7 @@ export default function MapGantt({
               variant="outlined"
               onClick={handleClearAppliedFilters}
               aria-label="Clear filters"
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconX width={18} />
             </Button>

@@ -203,12 +203,12 @@ export default function NotificationSettings() {
                 {categories.map((category) => (
                   <React.Fragment key={category.id}>
                     <TableRow sx={{ background: "#f8f9fa" }}>
-                      <TableCell colSpan={1} sx={{ padding: "10px" }}>
+                      <TableCell colSpan={1} sx={{ padding: "8px 10px" }}>
                         <Typography fontWeight="bold" color="#7D92A9">
                           {category.name}
                         </Typography>
                       </TableCell>
-                      <TableCell align="center" sx={{ padding: "10px" }}>
+                      <TableCell align="center" sx={{ padding: "8px 10px" }}>
                         <IOSSwitch
                           checked={
                             getCategorySwitchState(category, "is_push") === "on"
@@ -223,7 +223,7 @@ export default function NotificationSettings() {
                           }
                         />
                       </TableCell>
-                      <TableCell align="center" sx={{ padding: "10px" }}>
+                      <TableCell align="center" sx={{ padding: "8px 10px" }}>
                         <IOSSwitch
                           checked={
                             getCategorySwitchState(category, "is_feed") === "on"
@@ -253,10 +253,10 @@ export default function NotificationSettings() {
                     ) : (
                       category.notifications.map((notification) => (
                         <TableRow key={notification.id}>
-                          <TableCell sx={{ padding: "10px" }}>
+                          <TableCell sx={{ padding: "8px 10px" }}>
                             {notification.name}
                           </TableCell>
-                          <TableCell align="center" sx={{ padding: "10px" }}>
+                          <TableCell align="center" sx={{ padding: "8px 10px" }}>
                             <IOSSwitch
                               checked={notification.is_push}
                               onChange={(e) =>
@@ -269,7 +269,7 @@ export default function NotificationSettings() {
                               }
                             />
                           </TableCell>
-                          <TableCell align="center" sx={{ padding: "10px" }}>
+                          <TableCell align="center" sx={{ padding: "8px 10px" }}>
                             <IOSSwitch
                               checked={notification.is_feed}
                               onChange={(e) =>

@@ -916,8 +916,6 @@ const Labour = ({projectId}: { projectId: number }) => {
                             onClick={handleOpenFilters}
                             aria-label="Open filters"
                             sx={{
-                                minHeight: 34,
-                                height: 34,
                                 whiteSpace: 'nowrap',
                                 textTransform: 'none',
                                 fontWeight: 600,
@@ -936,13 +934,11 @@ const Labour = ({projectId}: { projectId: number }) => {
                                 onClick={handleClearAppliedFilters}
                                 aria-label="Clear filters"
                                 sx={{
-                                    minHeight: 34,
-                                    height: 34,
                                     whiteSpace: 'nowrap',
                                     textTransform: 'none',
                                     fontWeight: 600,
-                                    minWidth: 64,
-                                    px: 1.5,
+                                    minWidth: 32,
+                                    px: 0,
                                 }}
                             >
                                 <IconX size={18}/>
@@ -998,7 +994,7 @@ const Labour = ({projectId}: { projectId: number }) => {
                             onClick={exportLabour}
                             disabled={exporting || totalRows === 0}
                             startIcon={<IconFileExport size={18}/>}
-                            sx={{minHeight: 34, height: 34, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 600}}
+                            sx={{whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 600}}
                         >
                             {exporting ? 'Exporting...' : 'Export'}
                         </Button>

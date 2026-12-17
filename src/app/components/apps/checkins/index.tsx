@@ -931,7 +931,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                 setTempFilters(filters);
                 setOpenFilter(true);
               }}
-              sx={{ minWidth: "40px", px: 1 }}
+              sx={{ minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -942,10 +942,8 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                 onClick={handleClearAppliedFilters}
                 aria-label="Clear filters"
                 sx={{
-                  minHeight: 34,
-                  height: 34,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
               >
                 <IconX size={18} />
@@ -987,8 +985,8 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width: header.column.id === "select" ? 30 : "auto",
 
                           ...(header.column.id === "actions" && {
@@ -1101,7 +1099,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                       <TableCell
                         key={cell.id}
                         sx={{
-                          padding: "10px",
+                          padding: "8px 10px",
                           ...(cell.column.id === "actions" && {
                             position: "sticky",
                             right: 0,

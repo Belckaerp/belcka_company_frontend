@@ -446,7 +446,7 @@ const ParentAddressFormDrawer: React.FC<ParentAddressFormDrawerProps> = ({
                     variant="contained"
                     color="primary"
                     onClick={handleSearchClick}
-                    sx={{ flexShrink: 0, minHeight: 40, px: 3 }}
+                    sx={{ flexShrink: 0, px: 3 }}
                   >
                     Search
                   </Button>

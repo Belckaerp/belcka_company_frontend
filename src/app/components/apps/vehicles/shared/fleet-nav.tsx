@@ -1,33 +1,22 @@
 'use client';
 import React, {useEffect, useState} from 'react';
-import {Badge, Tab, Tabs} from '@mui/material';
-import {
-    IconActivity,
-    IconBolt,
-    IconCar,
-    IconGasStation,
-    IconMapPin,
-    IconParking,
-    IconReceipt,
-    IconRoad,
-    IconSettings,
-    IconUsers,
-} from '@tabler/icons-react';
+import {Box, Tab, Tabs} from '@mui/material';
 import {usePathname, useRouter} from 'next/navigation';
 import api from '@/utils/axios';
 import {FleetSummary} from '../lib/types';
+import {pageTabsSx} from '@/utils/theme/compactTokens';
 
 const ITEMS = [
-    {href: '/apps/vehicles/list', label: 'Vehicles', icon: IconCar, count: '' as const},
-    {href: '/apps/vehicles/action-centre', label: 'Action Centre', icon: IconBolt, count: 'actions' as const},
-    {href: '/apps/vehicles/drivers', label: 'Drivers', icon: IconUsers, count: '' as const},
-    {href: '/apps/vehicles/expenses', label: 'Expenses', icon: IconReceipt, count: 'expenses' as const},
-    {href: '/apps/vehicles/map', label: 'Map', icon: IconMapPin, count: '' as const},
-    {href: '/apps/vehicles/fuel-cards', label: 'Fuel cards', icon: IconGasStation, count: '' as const},
-    {href: '/apps/vehicles/road-costs', label: 'Road costs', icon: IconRoad, count: 'conflicts' as const},
-    {href: '/apps/vehicles/permits', label: 'Permits', icon: IconParking, count: 'permits' as const},
-    {href: '/apps/vehicles/activity', label: 'Activity', icon: IconActivity, count: '' as const},
-    {href: '/apps/vehicles/settings', label: 'Settings', icon: IconSettings, count: '' as const},
+    {href: '/apps/vehicles/list', label: 'Vehicles', count: '' as const},
+    {href: '/apps/vehicles/action-centre', label: 'Action Centre', count: 'actions' as const},
+    {href: '/apps/vehicles/drivers', label: 'Drivers', count: '' as const},
+    {href: '/apps/vehicles/expenses', label: 'Expenses', count: 'expenses' as const},
+    {href: '/apps/vehicles/map', label: 'Map', count: '' as const},
+    {href: '/apps/vehicles/fuel-cards', label: 'Fuel cards', count: '' as const},
+    {href: '/apps/vehicles/road-costs', label: 'Road costs', count: 'conflicts' as const},
+    {href: '/apps/vehicles/permits', label: 'Permits', count: 'permits' as const},
+    {href: '/apps/vehicles/activity', label: 'Activity', count: '' as const},
+    {href: '/apps/vehicles/settings', label: 'Settings', count: '' as const},
 ];
 
 export const FLEET_PAGE_SX = {
@@ -65,7 +54,7 @@ const FleetNav: React.FC<FleetNavProps> = ({refresh = 0, onSummary}) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [refresh]);
 
-    // Count shown on the tab icon, like a notification badge.
+    // Count shown next to the tab label, like a notification badge.
     const badge = (key: (typeof ITEMS)[number]['count']): {count: number; color: 'error' | 'primary' | 'warning'} | null => {
         if (!summary) return null;
         if (key === 'actions' && summary.actions > 0)
@@ -83,22 +72,9 @@ const FleetNav: React.FC<FleetNavProps> = ({refresh = 0, onSummary}) => {
             variant="scrollable"
             scrollButtons="auto"
             allowScrollButtonsMobile
-            // Same look as the project detail tabs: icon on top, label below.
+            // Text-only tabs, same look as the Payslips / Payments / Invoices tabs.
             sx={{
-                px: 2,
-                minHeight: {xs: 56, md: 64},
-                '& .MuiTabs-flexContainer': {gap: {xs: 0, md: 0.5}},
-                '& .MuiTabs-indicator': {height: 3, bgcolor: 'primary.main'},
-                '& .MuiTab-root': {
-                    minHeight: {xs: 56, md: 64},
-                    minWidth: {xs: 72, sm: 88},
-                    px: {xs: 1, sm: 1.5},
-                    textTransform: 'none',
-                    fontSize: {xs: 12, sm: 13},
-                    fontWeight: 500,
-                    color: 'text.secondary',
-                    '&.Mui-selected': {color: 'primary.main', fontWeight: 700},
-                },
+                ...pageTabsSx,
                 borderBottom: 1,
                 borderColor: 'divider',
                 position: 'sticky',
@@ -110,24 +86,34 @@ const FleetNav: React.FC<FleetNavProps> = ({refresh = 0, onSummary}) => {
             }}
         >
             {ITEMS.map((item) => {
-                const Icon = item.icon;
                 const b = badge(item.count);
                 return (
                     <Tab
                         key={item.href}
                         value={item.href}
-                        icon={
-                            <Badge
-                                badgeContent={b?.count ?? 0}
-                                color={b?.color ?? 'primary'}
-                                max={99}
-                                sx={{'& .MuiBadge-badge': {fontSize: 10, height: 16, minWidth: 16, px: 0.5}}}
-                            >
-                                <Icon size={20} />
-                            </Badge>
+                        label={
+                            <Box component="span" sx={{display: 'inline-flex', alignItems: 'center', gap: 0.75}}>
+                                {item.label}
+                                {b && (
+                                    <Box
+                                        component="span"
+                                        sx={{
+                                            minWidth: 18,
+                                            height: 18,
+                                            px: 0.5,
+                                            borderRadius: 9,
+                                            bgcolor: `${b.color}.main`,
+                                            color: 'common.white',
+                                            fontSize: 11,
+                                            lineHeight: '18px',
+                                            textAlign: 'center',
+                                        }}
+                                    >
+                                        {b.count > 99 ? '99+' : b.count}
+                                    </Box>
+                                )}
+                            </Box>
                         }
-                        iconPosition="top"
-                        label={item.label}
                         disableRipple
                     />
                 );

@@ -1448,7 +1448,7 @@ const CasesList = ({
                   setTempFilters(filters);
                   setOpen(true);
                 }}
-                sx={{ mt: { xs: 1, sm: 0 }, ml: 1, minWidth: "40px", px: 1 }}
+                sx={{ mt: { xs: 1, sm: 0 }, ml: 1, minWidth: 32, px: 0 }}
               >
                 <IconFilter width={18} />
               </Button>
@@ -1461,10 +1461,8 @@ const CasesList = ({
                   sx={{
                     mt: { xs: 1, sm: 0 },
                     ml: 1,
-                    minHeight: 34,
-                    height: 34,
-                    minWidth: 64,
-                    px: 1.5,
+                    minWidth: 32,
+                    px: 0,
                   }}
                 >
                   <IconX size={18} />
@@ -1999,8 +1997,8 @@ const CasesList = ({
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width: header.column.id === "select" ? 30 : "auto",
 
                           ...(header.column.id === "actions" && {

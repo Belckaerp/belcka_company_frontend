@@ -500,10 +500,8 @@ const SupplierItemList: React.FC = () => {
                   onClick={clearFocus}
                   sx={{
                     mt: { xs: 1, sm: 0 },
-                    minHeight: 34,
-                    height: 34,
-                    minWidth: 64,
-                    px: 1.5,
+                    minWidth: 32,
+                    px: 0,
                   }}
                   aria-label="Show all items"
                 >

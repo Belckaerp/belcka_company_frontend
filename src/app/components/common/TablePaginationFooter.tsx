@@ -115,6 +115,7 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
           color="textSecondary"
         >
           <CustomSelect
+            size="small"
             value={table.getState().pagination.pageSize}
             onChange={(e: { target: { value: any } }) =>
               table.setPageSize(Number(e.target.value))

@@ -766,7 +766,7 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
                 startIcon={<IconPlus size={16} />}
                 onClick={handleAddItem}
                 disabled={!addProduct}
-                sx={{ borderRadius: 2, height: 40 }}
+                sx={{ borderRadius: 2 }}
               >
                 Add
               </Button>

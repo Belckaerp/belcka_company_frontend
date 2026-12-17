@@ -463,12 +463,13 @@ input#project_id::placeholder {
   padding: 9.5px 0 !important;
   width: 100px !important;
 }
+/* Same text size as every other input (theme: 0.875rem). */
 .custom_font input {
-  font-size: 14px !important;
+  font-size: 0.875rem !important;
 }
 .custom_color input,
 .custom_color label {
-  font-size: 15px !important;
+  font-size: 0.875rem !important;
 }
 
 .ellipsis {
@@ -500,7 +501,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .custom-select {
-  height: 35px;
+  height: 36px;
 }
 
 .header-checkbox {
@@ -516,7 +517,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .date_range_picker button {
-  font-size: 14px !important;
+  font-size: 0.875rem !important;
 }
 .product-form .product_input input,
 .product_input select {
@@ -537,7 +538,7 @@ input[type="range"]::-moz-range-thumb {
   width: 100%;
   padding-right: 4rem;
   box-sizing: border-box;
-  height: 41px !important;
+  height: 36px !important;
 }
 
 .input-with-unit .unit {

@@ -496,7 +496,7 @@ const ArchiveUserList = () => {
                                 },
                             }}
                         />
-                        <Button variant="contained" onClick={() => setOpen(true)}  sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}>
+                        <Button variant="contained" onClick={() => setOpen(true)}  sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}>
                             <IconFilter width={18} />
                         </Button>
                     </Grid>
@@ -841,7 +841,7 @@ const ArchiveUserList = () => {
                                     table.getRowModel().rows.map((row) => (
                                         <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                                             {row.getVisibleCells().map((cell) => (
-                                                <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                                                <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                                                     {flexRender(
                                                         cell.column.columnDef.cell,
                                                         cell.getContext(),

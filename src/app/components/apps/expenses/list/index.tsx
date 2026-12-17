@@ -1824,13 +1824,11 @@ const ExpenseList = ({
                                 setFilterOpen(true);
                             }}
                             sx={{
-                                minHeight: 34,
-                                height: 34,
                                 whiteSpace: 'nowrap',
                                 textTransform: 'none',
                                 fontWeight: 600,
-                                minWidth: 64,
-                                px: 1.5,
+                                minWidth: 32,
+                                px: 0,
                             }}
                             aria-label="Open filters"
                         >
@@ -1844,13 +1842,11 @@ const ExpenseList = ({
                                 size="small"
                                 onClick={handleClearAppliedFilters}
                                 sx={{
-                                    minHeight: 34,
-                                    height: 34,
                                     whiteSpace: 'nowrap',
                                     textTransform: 'none',
                                     fontWeight: 600,
-                                    minWidth: 64,
-                                    px: 1.5,
+                                    minWidth: 32,
+                                    px: 0,
                                 }}
                                 aria-label="Clear filters"
                             >

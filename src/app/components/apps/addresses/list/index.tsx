@@ -826,7 +826,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
             <Button
               variant="contained"
               onClick={() => setOpen(true)}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -1041,8 +1041,8 @@ const TablePagination: React.FC<ProjectListingProps> = ({
                           key={header.id}
                           align="left"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width:
                               header.column.id === "select"
                                 ? 10
@@ -1152,7 +1152,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
                           key={cell.id}
                           align="left"
                           sx={{
-                            padding: "10px",
+                            padding: "8px 10px",
                             ...(cell.column.id === "actions" && {
                               position: "sticky",
                               right: 0,

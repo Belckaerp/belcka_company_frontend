@@ -586,7 +586,7 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
                 setTempFilters(filters);
                 setFilterOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -596,7 +596,7 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
                 variant="outlined"
                 onClick={handleClearAppliedFilters}
                 aria-label="Clear filters"
-                sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+                sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
               >
                 <IconX width={18} />
               </Button>

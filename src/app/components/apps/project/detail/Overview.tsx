@@ -858,7 +858,6 @@ const Overview = ({
           }}
           sx={{
             whiteSpace: "nowrap",
-            minHeight: 40,
             minWidth: 40,
             px: 1.5,
           }}
@@ -1284,14 +1283,14 @@ const Overview = ({
                   variant="outlined"
                   startIcon={<IconFilter size={16} />}
                   onClick={openFilters}
-                  sx={{ whiteSpace: "nowrap", minHeight: 40 }}
+                  sx={{ whiteSpace: "nowrap" }}
                 >
                   Filters
                 </Button>
                 {/* <Button
                   variant="outlined"
                   onClick={() => setActivityOpen(true)}
-                  sx={{ whiteSpace: "nowrap", minHeight: 40 }}
+                  sx={{ whiteSpace: "nowrap" }}
                 >
                   Activity
                 </Button> */}
@@ -1302,7 +1301,6 @@ const Overview = ({
                     onClick={handleClearOverviewToolbarFilters}
                     sx={{
                       whiteSpace: "nowrap",
-                      minHeight: 40,
                       minWidth: 40,
                       px: 1.5,
                     }}

@@ -1214,7 +1214,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                   flexWrap="wrap"
                                   useFlexGap
                                 >
-                                  <Typography fontWeight={700}>
+                                  <Typography className="f-14" fontWeight={700}>
                                     {addressTitle(address)}
                                   </Typography>
                                 </Stack>
@@ -2106,7 +2106,7 @@ function PlaceSearch({
           variant="contained"
           onClick={runSearch}
           disabled={searching || query.trim().length < 3}
-          sx={{ minWidth: 96, height: 40 }}
+          sx={{ minWidth: 96 }}
           startIcon={
             searching ? (
               <CircularProgress size={14} color="inherit" />

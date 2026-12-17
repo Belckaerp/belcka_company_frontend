@@ -10,6 +10,7 @@ import { User } from "next-auth";
 import { useTranslation } from "react-i18next";
 import { usePermissions } from "@/hooks/usePermissions";
 import { getMenuHref, getMenuRoutes, getVisibleSections } from "./SectionItems";
+import { compact } from "@/utils/theme/compactTokens";
 
 // Collapsed section headers are remembered in this browser only.
 const COLLAPSED_STORAGE_KEY = "sidebar_collapsed_sections";
@@ -65,7 +66,8 @@ const SidebarItems = () => {
   return (
     <Box
       sx={{
-        px: 3,
+        px: 2,
+        pb: 2,
         display: "flex",
         flexDirection: "column",
         height: "calc(100vh - 77px)",
@@ -75,13 +77,17 @@ const SidebarItems = () => {
       <List
         sx={{
           pt: 0,
-          // Menu item labels at 14px.
-          "& .MuiListItemText-root, & .MuiListItemText-root *": { fontSize: "14px" },
+          // Menu item labels: 13px; the open screen's item in medium weight.
+          "& .MuiListItemText-root, & .MuiListItemText-root *": {
+            fontSize: compact.font.body,
+            lineHeight: 1.4,
+          },
           "& .MuiListItemText-root": { my: 0 },
+          "& .Mui-selected .MuiListItemText-root *": { fontWeight: compact.weight.medium },
         }}
         className="sidebarNav"
       >
-        {sections.map((section) => (
+        {sections.map((section, index) => (
           <React.Fragment key={section.id}>
             <ListSubheader
               disableSticky
@@ -90,15 +96,20 @@ const SidebarItems = () => {
               aria-expanded={hideMenu ? undefined : !collapsed.includes(section.title)}
               onClick={hideMenu ? undefined : () => toggleSection(section.title)}
               sx={(theme) => ({
-                fontSize: "12px",
-                fontWeight: 700,
-                letterSpacing: "0.5px",
+                // Section headings: small, muted capitals, lined up with the menu icons.
+                fontSize: compact.font.caption,
+                fontWeight: compact.weight.medium,
+                letterSpacing: "0.6px",
                 textTransform: "uppercase",
-                lineHeight: "24px",
-                padding: "3px 12px",
-                mt: 1.5,
-                ml: hideMenu ? "" : "-10px",
-                color: theme.palette.text.primary,
+                lineHeight: "20px",
+                padding: "4px 10px",
+                mt: index === 0 ? 0.5 : 2,
+                mb: 0.5,
+                color: theme.palette.text.secondary,
+                borderRadius: `${compact.radius}px`,
+                "&:hover": { color: theme.palette.text.primary },
+                "& svg": { opacity: 0.6, transition: "opacity 0.2s" },
+                "&:hover svg": { opacity: 1 },
                 backgroundColor: "transparent",
                 display: "flex",
                 alignItems: "center",
@@ -113,9 +124,9 @@ const SidebarItems = () => {
                 <>
                   {t(section.title)}
                   <IconChevronDown
-                    size={14}
+                    size={12}
                     style={{
-                      transition: "transform 0.2s",
+                      transition: "transform 0.2s, opacity 0.2s",
                       transform: collapsed.includes(section.title) ? "rotate(-90deg)" : "none",
                     }}
                   />

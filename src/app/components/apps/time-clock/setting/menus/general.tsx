@@ -698,7 +698,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                                     sx={{
                                         width: 200,
                                         '& .MuiOutlinedInput-root': {
-                                            height: 40,
+                                            height: 32,
                                             fontSize: '0.875rem',
                                         },
                                         '& .MuiSelect-select': {
@@ -724,7 +724,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                                     sx={{
                                         width: 200,
                                         '& .MuiOutlinedInput-root': {
-                                            height: 40,
+                                            height: 32,
                                             fontSize: '0.875rem',
                                         },
                                         '& .MuiSelect-select': {

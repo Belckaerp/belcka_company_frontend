@@ -631,9 +631,8 @@ const ContractApprovals = () => {
               onClick={() => setTemplateId("")}
               sx={{
                 alignSelf: { xs: "flex-start", sm: "center" },
-                height: 40,
-                minWidth: 64,
-                px: 1.5,
+                minWidth: 32,
+                px: 0,
               }}
               aria-label="Clear contract filter"
             >

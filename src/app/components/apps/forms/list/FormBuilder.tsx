@@ -434,7 +434,6 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                             disabled={savingTemplate || saving}
                             sx={{
                                 borderRadius: 1.5,
-                                minHeight: 38,
                                 width: {xs: '100%', sm: 'auto'},
                                 borderColor: '#0B55B7',
                                 color: '#0B55B7',
@@ -450,7 +449,6 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                             disabled={saving}
                             sx={{
                                 borderRadius: 1.5,
-                                minHeight: 38,
                                 px: 3,
                                 width: {xs: '100%', sm: 'auto'},
                                 bgcolor: '#0B55B7',

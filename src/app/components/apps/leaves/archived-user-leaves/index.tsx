@@ -636,7 +636,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     variant="contained"
                     size="small"
                     onClick={openFilterDialog}
-                    sx={{ minWidth: 40, px: 1, minHeight: 40 }}
+                    sx={{ minWidth: 32, px: 0 }}
                     aria-label="Open filters"
                 >
                     <IconFilter size={18} />
@@ -647,7 +647,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                         variant="outlined"
                         size="small"
                         onClick={handleClearAppliedFilters}
-                        sx={{ minWidth: 40, px: 1, minHeight: 40 }}
+                        sx={{ minWidth: 32, px: 0 }}
                         aria-label="Clear filters"
                     >
                         <IconX size={18} />

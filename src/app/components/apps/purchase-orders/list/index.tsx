@@ -1307,7 +1307,7 @@ Team Belcka
                 setTempFilters(normalizePurchaseOrderFilters(filters));
                 setFilterOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -1318,10 +1318,8 @@ Team Belcka
                 onClick={handleClearAppliedFilters}
                 sx={{
                   mt: { xs: 1, sm: 0 },
-                  minHeight: 34,
-                  height: 34,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
                 aria-label="Clear filters"
               >
@@ -1680,8 +1678,8 @@ Team Belcka
                           key={header.id}
                           align="center"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width:
                               header.column.id === "select"
                                 ? 30
@@ -1782,7 +1780,7 @@ Team Belcka
                           <TableCell
                             key={cell.id}
                             sx={{
-                              padding: "10px",
+                              padding: "8px 10px",
                               ...(cell.column.id === "actions" && {
                                 position: "sticky",
                                 right: 0,

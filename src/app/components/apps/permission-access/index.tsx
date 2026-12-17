@@ -2,7 +2,8 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import dynamic from 'next/dynamic';
 import {Box, Button, Tab, Tabs} from '@mui/material';
-import {IconAdjustments, IconShieldLock, IconUserCog, IconUsers} from '@tabler/icons-react';
+import {IconAdjustments} from '@tabler/icons-react';
+import {pageTabsSx} from '@/utils/theme/compactTokens';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import {notifyUserPermissionsChanged} from '@/lib/permissions';
@@ -48,21 +49,18 @@ const PermissionAccess = () => {
     return (
         // Fixed to the screen like the Users list: tabs stay, the content scrolls inside.
         <Box sx={{height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column'}}>
-            <Box sx={{flexShrink: 0, display: 'flex', alignItems: 'center', px: 2, borderBottom: 1, borderColor: 'divider'}}>
+            <Box sx={{flexShrink: 0, display: 'flex', alignItems: 'center', pr: 2, borderBottom: 1, borderColor: 'divider'}}>
                 <Tabs
                     value={tab === 'other' ? false : tab}
                     onChange={(_, v) => {
                         setTab(v);
                         setEditId(null);
                     }}
-                    sx={{
-                        flex: 1,
-                        '& .MuiTab-root': {textTransform: 'none', fontWeight: 500, minHeight: 64},
-                        '& .Mui-selected': {fontWeight: 700},
-                    }}
+                    // Text-only tabs, same look as the Payslips / Payments / Invoices tabs.
+                    sx={{flex: 1, ...pageTabsSx}}
                 >
-                    <Tab value="sets" icon={<IconShieldLock size={20} />} iconPosition="top" label="Permission Sets" disableRipple />
-                    <Tab value="users" icon={<IconUsers size={20} />} iconPosition="top" label="Users" disableRipple />
+                    <Tab value="sets" label="Permission Sets" disableRipple />
+                    <Tab value="users" label="Users" disableRipple />
                 </Tabs>
                 <Button
                     variant={tab === 'other' ? 'contained' : 'outlined'}
@@ -82,10 +80,10 @@ const PermissionAccess = () => {
                         <Tabs
                             value={otherTab}
                             onChange={(_, v) => setOtherTab(v)}
-                            sx={{flexShrink: 0, mb: 2, '& .MuiTab-root': {textTransform: 'none', fontWeight: 500}, '& .Mui-selected': {fontWeight: 700}}}
+                            sx={{flexShrink: 0, mb: 2, ...pageTabsSx, px: 0, borderBottom: 1, borderColor: 'divider'}}
                         >
-                            <Tab value="users-permissions" icon={<IconUserCog size={18} />} iconPosition="start" label="Users Permissions" disableRipple />
-                            <Tab value="user-settings" icon={<IconAdjustments size={18} />} iconPosition="start" label="User Settings" disableRipple />
+                            <Tab value="users-permissions" label="Users Permissions" disableRipple />
+                            <Tab value="user-settings" label="User Settings" disableRipple />
                         </Tabs>
                         <Box sx={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}>
                             {otherTab === 'users-permissions' ? <UsersPermissions /> : <UserSettingDrawer open onClose={noop} embedded />}

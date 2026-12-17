@@ -508,7 +508,7 @@ const OtherProductsDrawer = ({
                   setTempProject(selectedProject);
                   setFilterOpen(true);
                 }}
-                sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+                sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
               >
                 <IconFilter width={18} />
               </Button>
