@@ -33,6 +33,7 @@ import api from "@/utils/axios";
 import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
 import { format, parse } from "date-fns";
 import { useRouter } from "next/navigation";
+import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
 
 interface PenaltyProps {
   open: boolean;
@@ -273,18 +274,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
                         },
                       }}
                     >
-                      <Box
-                        position="absolute"
-                        top="-10px"
-                        left="15px"
-                        bgcolor={color}
-                        px={1.5}
-                        borderRadius="10px"
-                      >
-                        <Typography color="#fff" fontSize={12} fontWeight={700}>
-                          {addr.type_name}
-                        </Typography>
-                      </Box>
+                      <ActivityTagBadge floating color={color} label={addr.type_name} />
 
                       <Box width="100%" textAlign="start">
                         <Typography fontSize="14px" className="multi-ellipsis">

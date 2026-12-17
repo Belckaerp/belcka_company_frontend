@@ -13,6 +13,7 @@ import { IconX, IconArrowLeft } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import api from "@/utils/axios";
+import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
 
 interface ProductProps {
   open: boolean;
@@ -181,24 +182,7 @@ const HireOrderHistory: React.FC<ProductProps> = ({ open, onClose }) => {
                           border: "1px solid rgb(240 240 240)",
                         }}
                       >
-                        <Box
-                          position="absolute"
-                          top="-10px"
-                          left="15px"
-                          bgcolor={color}
-                          px={1.5}
-                          borderRadius="10px"
-                          zIndex={1}
-                        >
-                          <Typography
-                            variant="caption"
-                            fontWeight={700}
-                            fontSize={"12px !important"}
-                            color="#fff"
-                          >
-                            {addr.type_name}
-                          </Typography>
-                        </Box>
+                        <ActivityTagBadge floating color={color} label={addr.type_name} />
                         <Box display="initial" width="100%" textAlign="start">
                           <Typography
                             fontSize="14px"

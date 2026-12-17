@@ -75,6 +75,7 @@ import Link from "next/link";
 import { getUserDetailsHref } from "@/utils/userDetailsRoute";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import EditTeam from "../edit";
+import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
 
 dayjs.extend(customParseFormat);
 
@@ -1998,24 +1999,7 @@ const TablePagination = () => {
                           border: "1px solid rgb(240 240 240)",
                         }}
                       >
-                        <Box
-                          position="absolute"
-                          top="-15px"
-                          left="15px"
-                          bgcolor="#FF7F00"
-                          px={1.5}
-                          borderRadius="10px"
-                          zIndex={1}
-                        >
-                          <Typography
-                            variant="caption"
-                            fontWeight={700}
-                            fontSize={"12px !important"}
-                            color="#fff"
-                          >
-                            {item.type_name || "Activity"}
-                          </Typography>
-                        </Box>
+                        <ActivityTagBadge floating color="#FF7F00" label={item.type_name || "Activity"} />
                         <Box display="initial" width="100%" textAlign="start">
                           <Typography
                             fontSize="14px"

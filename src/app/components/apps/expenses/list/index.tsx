@@ -67,6 +67,7 @@ import {useServerTable} from '@/hooks/useServerTable';
 import {usePersistentColumnVisibility} from '@/hooks/usePersistentColumnVisibility';
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
+import {pageTabsSx} from '@/utils/theme/compactTokens';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import ExpenseAttachmentsDrawer from './components/ExpenseAttachmentsDrawer';
@@ -2010,25 +2011,8 @@ const ExpenseList = ({
                         onChange={(_, value: ExpenseTabKey) => handleTabChange(value)}
                         variant="scrollable"
                         scrollButtons="auto"
-                        sx={{
-                            minHeight: 42,
-                            flex: 1,
-                            minWidth: 0,
-                            '& .MuiTabs-indicator': {height: 2, bgcolor: 'primary.main'},
-                            '& .MuiTab-root': {
-                                minHeight: 42,
-                                textTransform: 'none',
-                                fontWeight: 500,
-                                fontSize: 14,
-                                color: 'text.secondary',
-                                px: 1.5,
-                                mr: 0.5,
-                                '&.Mui-selected': {
-                                    color: 'primary.main',
-                                    fontWeight: 600,
-                                },
-                            },
-                        }}
+                        // Same tabs as Payments (Payslips / Payments / Invoices); px 0 keeps them in line with the toolbar.
+                        sx={[pageTabsSx, {flex: 1, minWidth: 0, px: 0}]}
                     >
                         {tabs.map((tab) => (
                             <Tab

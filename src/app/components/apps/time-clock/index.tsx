@@ -655,13 +655,17 @@ const TimeClock = ({queryParams}: Props) => {
     const penaltyHistoryMounted = useHasOpened(openPenaltyHistory);
     const [relatedListView, setRelatedListView] = useState<RelatedListView>(null);
 
-    // The Finance tabs "Activity" and "Group Report" open their panel here through ?panel=.
+    // The Finance tab "Group Report" opens its panel here through ?panel=.
+    // Activity is a page of its own now; an old ?panel=activity link goes there.
     useEffect(() => {
         const panel = searchParams?.get('panel');
         if (!searchParams || !panel) return;
+        if (panel === 'activity') {
+            router.replace('/apps/time-clock/activity');
+            return;
+        }
         if (panel === 'group' && !canViewGroupReport) return;
 
-        if (panel === 'activity') setOpenDrawer(true);
         if (panel === 'group') setRelatedListView('group');
 
         const nextSearchParams = new URLSearchParams(searchParams.toString());
@@ -3019,6 +3023,8 @@ const TimeClock = ({queryParams}: Props) => {
                                 </Button>
                             )}
 
+                            {/* Activity, Pricework, Expense and Group Report are already tabs above the page
+                                (Finance section tabs), so their toolbar buttons are hidden.
                             <Button
                                 color="primary"
                                 variant="outlined"
@@ -3060,6 +3066,7 @@ const TimeClock = ({queryParams}: Props) => {
                                     {t('Group Report')}
                                 </Button>
                             )}
+                            */}
                         </Box>
 
                         <Box

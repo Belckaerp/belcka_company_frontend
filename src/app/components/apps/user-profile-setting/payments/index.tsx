@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Box, Tabs, Tab, Divider } from "@mui/material";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import PayslipsList from "./components/payslips/index";
 import InvoicesList from "./components/invoices/index";
 import PaymentsList from "./components/payments/index";
@@ -35,23 +36,14 @@ const Payments: React.FC<PayslipListingProps> = ({companyId, active, userId, isS
     const content = (
             <Box>
                 <Tabs
-                    className="user-tabs"
-                    aria-label="Sidebar Tabs"
+                    aria-label="Payment Tabs"
                     value={activeTab}
                     onChange={(_, val) => setActiveTab(val)}
-                    sx={{
-                        textTransform: "none",
-                        borderRadius: "10px",
-                        px: 3,
-                        py: 0.5,
-                        fontSize: "14px",
-                        fontWeight: 600,
-                        transition: "all 0.3s ease",
-                    }}
+                    sx={pageTabsSx}
                 >
-                    <Tab label={t("Payslips")} sx={{ fontWeight: 600 }} />
-                    <Tab label={t("Payments")} sx={{ fontWeight: 600 }} />
-                    <Tab label={t("Invoices")} sx={{ fontWeight: 600 }} />
+                    <Tab label={t("Payslips")} />
+                    <Tab label={t("Payments")} />
+                    <Tab label={t("Invoices")} />
                 </Tabs>
 
                 <Divider />

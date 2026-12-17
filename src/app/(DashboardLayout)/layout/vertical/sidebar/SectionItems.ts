@@ -102,7 +102,7 @@ const SectionItems: Section[] = [
         icon: IconTicket,
         tabs: [
           { title: "Bookkeeper", slug: "bookkeeper", href: "/apps/time-clock/list", matchRoutes: ["/apps/time-clock"] },
-          { title: "Activity", slug: "bookkeeper", href: "/apps/time-clock/list?panel=activity", action: true },
+          { title: "Activity", slug: "bookkeeper", href: "/apps/time-clock/activity" },
           { title: "Pricework", slug: ["pricework", "priceworks"], href: "/apps/priceworks/list" },
           { title: "Expense", slug: ["expense", "expenses"], href: "/apps/expenses/list" },
           {

@@ -14,6 +14,7 @@ import { IconX, IconArrowLeft } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import api from "@/utils/axios";
+import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
 
 interface PurchaseOrderProps {
   open: boolean;
@@ -160,24 +161,7 @@ const PurchaseOrderHistory: React.FC<PurchaseOrderProps> = ({
                             border: "1px solid rgb(240 240 240)",
                           }}
                         >
-                          <Box
-                            position="absolute"
-                            top="-10px"
-                            left="15px"
-                            bgcolor="#FF7F00"
-                            px={1.5}
-                            borderRadius="10px"
-                            zIndex={1}
-                          >
-                            <Typography
-                              variant="caption"
-                              fontWeight={700}
-                              fontSize={"12px !important"}
-                              color="#fff"
-                            >
-                              {addr.type_name}
-                            </Typography>
-                          </Box>
+                          <ActivityTagBadge floating color="#FF7F00" label={addr.type_name} />
                           <Box display="initial" width="100%" textAlign="start">
                             <Typography
                               fontSize="14px"

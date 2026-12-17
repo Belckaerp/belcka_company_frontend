@@ -502,9 +502,46 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
 
     MuiChip: {
       styleOverrides: {
+        // Status chips / badges: compact like the rest of the controls
+        // (MUI default is 32px / 24px high).
         root: {
           fontWeight: 500,
           fontSize: "0.75rem",
+          height: 28,
+          borderRadius: 6,
+        },
+        sizeSmall: {
+          height: 22,
+          fontSize: "0.6875rem",
+        },
+        label: {
+          paddingLeft: 10,
+          paddingRight: 10,
+        },
+        labelSmall: {
+          paddingLeft: 8,
+          paddingRight: 8,
+        },
+        icon: {
+          fontSize: 16,
+        },
+        iconSmall: {
+          fontSize: 14,
+        },
+        deleteIcon: {
+          fontSize: 16,
+        },
+        deleteIconSmall: {
+          fontSize: 14,
+        },
+        avatar: {
+          width: 20,
+          height: 20,
+          fontSize: "0.625rem",
+        },
+        avatarSmall: {
+          width: 16,
+          height: 16,
         },
       },
     },

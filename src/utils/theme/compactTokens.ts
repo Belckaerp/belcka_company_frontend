@@ -17,18 +17,21 @@ export const compact = {
 // A screen's own tabs (e.g. Payslips / Payments / Invoices in a user's Payments): text only, no icons.
 // Put it on <Tabs>; same look as the Payslips tabs (MUI tab, grey labels, the open one in primary).
 export const pageTabsSx: SystemStyleObject<Theme> = {
+  // Same spacing as the section tabs above each page: tabs only as wide as their text.
   px: "20px",
-  py: "10px",
-  minHeight: 48,
+  py: 0,
+  minHeight: 40,
   "& .MuiTab-root": {
-    minHeight: 48,
-    minWidth: 90,
-    px: 2,
-    py: 1.5,
+    minHeight: 40,
+    minWidth: 0,
+    px: 1.5,
+    py: 1,
+    mr: 0.5,
     textTransform: "none",
     fontSize: "0.875rem",
     fontWeight: compact.weight.medium,
     color: "text.secondary",
+    "&:hover": { color: "text.primary" },
     "&.Mui-selected": { color: "primary.main" },
   },
   "& .MuiTabs-indicator": { height: 2 },

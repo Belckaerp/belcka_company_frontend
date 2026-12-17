@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { IconX, IconArrowLeft } from "@tabler/icons-react";
 import api from "@/utils/axios";
+import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
 
 interface ProductHistoryProps {
   open: boolean;
@@ -142,18 +143,7 @@ const ProductHistory: React.FC<ProductHistoryProps> = ({
                     position: "relative",
                   }}
                 >
-                  <Box
-                    position="absolute"
-                    top="-10px"
-                    left="15px"
-                    bgcolor={color}
-                    px={1.5}
-                    borderRadius="10px"
-                  >
-                    <Typography color="#fff" fontSize={12}>
-                      {addr.type_name || "Activity"}
-                    </Typography>
-                  </Box>
+                  <ActivityTagBadge floating color={color} label={addr.type_name || "Activity"} />
 
                   <Typography fontSize={14} mt={1}>
                     <b>{addr.user_name || "System"}:</b>{" "}

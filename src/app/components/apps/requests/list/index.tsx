@@ -56,6 +56,7 @@ import {
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
+import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
 
 dayjs.extend(customParseFormat);
 
@@ -587,47 +588,22 @@ export default function UserRequests({
                         >
                           <Box
                             position="absolute"
-                            top="-12px"
-                            left="12px"
+                            top="-10px"
+                            left="16px"
+                            zIndex={1}
                             display="flex"
-                            gap={1}
+                            gap={0.75}
                           >
-                            <Box
-                              bgcolor={TYPE_COLOR[work.type_name] || "#757575"}
-                              px={1.5}
-                              py={0.5}
-                              borderRadius="8px"
-                              boxShadow={`0px 4px 10px ${TYPE_COLOR[work.type_name] || "#757575"}40`}
-                            >
-                              <Typography
-                                color="#fff"
-                                fontSize={11}
-                                fontWeight={700}
-                                textTransform="uppercase"
-                                letterSpacing={0.5}
-                              >
-                                {t(work.type_name)}
-                              </Typography>
-                            </Box>
+                            <ActivityTagBadge
+                              color={TYPE_COLOR[work.type_name] || "#757575"}
+                              label={t(work.type_name)}
+                            />
                             {work.project_name && (
-                              <Box
-                                bgcolor="#fff"
-                                border="1px solid"
-                                borderColor="primary.main"
-                                px={1.5}
-                                py={0.5}
-                                borderRadius="8px"
-                              >
-                                <Typography
-                                  color="primary.main"
-                                  fontSize={11}
-                                  fontWeight={700}
-                                  textTransform="uppercase"
-                                  letterSpacing={0.5}
-                                >
-                                  {t(work.project_name)}
-                                </Typography>
-                              </Box>
+                              <ActivityTagBadge
+                                outlined
+                                color="primary.main"
+                                label={t(work.project_name)}
+                              />
                             )}
                           </Box>
 

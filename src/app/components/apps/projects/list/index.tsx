@@ -58,6 +58,7 @@ import Autocomplete from "@mui/material/Autocomplete";
 import IconArrowLeft from "@mui/icons-material/ArrowBack";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import api from "@/utils/axios";
+import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import toast from "react-hot-toast";
@@ -874,36 +875,23 @@ const ProjectList = ({ projectId }: { projectId?: number | null }) => {
                             border: "1px solid rgb(240 240 240)",
                           }}
                         >
-                          <Box
-                            position="absolute"
-                            top="-10px"
-                            left="15px"
-                            bgcolor={
+                          <ActivityTagBadge
+                            floating
+                            color={
                               addr.request_type === 102 && addr.status_int == 3
                                 ? "#7d54f0ff"
-                                : addr.request_type === 102 &&
-                                    addr.status_int == 4
+                                : addr.request_type === 102 && addr.status_int == 4
                                   ? "#f53c3cff"
                                   : "#FF7F00"
                             }
-                            px={1.5}
-                            borderRadius="10px"
-                            zIndex={1}
-                          >
-                            <Typography
-                              variant="caption"
-                              fontWeight={700}
-                              fontSize="12px !important"
-                              color="#fff"
-                            >
-                              {addr.request_type === 102 && addr.status_int == 3
+                            label={
+                              addr.request_type === 102 && addr.status_int == 3
                                 ? "Start shift"
-                                : addr.request_type === 102 &&
-                                    addr.status_int == 4
+                                : addr.request_type === 102 && addr.status_int == 4
                                   ? "Stop shift"
-                                  : addr.type_name}
-                            </Typography>
-                          </Box>
+                                  : addr.type_name
+                            }
+                          />
                           <Box display="initial" width="100%" textAlign="start">
                             <Typography
                               fontSize="14px"

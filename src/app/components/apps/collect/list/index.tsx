@@ -47,6 +47,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import Image from "next/image";
@@ -874,27 +875,8 @@ const CollectList = () => {
                 }}
                 variant="scrollable"
                 scrollButtons="auto"
-                sx={{
-                  minHeight: 42,
-                  "& .MuiTabs-indicator": {
-                    height: 2,
-                    bgcolor: "primary.main",
-                  },
-                  "& .MuiTab-root": {
-                    minHeight: 42,
-                    textTransform: "none",
-                    fontWeight: 500,
-                    fontSize: 14,
-                    color: "text.secondary",
-                    px: 1.5,
-                    mr: 0.5,
-
-                    "&.Mui-selected": {
-                      color: "primary.main",
-                      fontWeight: 600,
-                    },
-                  },
-                }}
+                // Same tabs as Payments (Payslips / Payments / Invoices).
+                sx={[pageTabsSx, { px: 0 }]}
               >
                 {["All", "New", "Reviewed"].map((status) => {
                   const count = tabCounts[status as keyof typeof tabCounts];
