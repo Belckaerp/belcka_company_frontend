@@ -1377,7 +1377,7 @@ export default function MapGantt({
             justifyContent="space-between"
             alignItems="center"
           >
-            <Typography fontWeight={700} fontSize={16}>
+            <Typography fontWeight={500} fontSize="1rem">
               Filters
             </Typography>
             <IconButton size="small" onClick={() => setFilterDialogOpen(false)}>

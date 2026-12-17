@@ -248,7 +248,7 @@ const GeofencePenalty: React.FC<GeofencePenaltyProps> = ({companyId, active, use
                                     <Typography
                                         sx={{
                                             fontSize: "0.875rem",
-                                            fontWeight: 600,
+                                            fontWeight: 500,
                                             color: "#2c3e50",
                                         }}
                                     >
@@ -301,7 +301,7 @@ const GeofencePenalty: React.FC<GeofencePenaltyProps> = ({companyId, active, use
                                     <Typography
                                         sx={{
                                             fontSize: "0.875rem",
-                                            fontWeight: 600,
+                                            fontWeight: 500,
                                             color: item.key !== "geofence_main_setting" && !isGeofenceMainEnabled ? "#aab4be" : "#2c3e50", 
                                         }}
                                     >

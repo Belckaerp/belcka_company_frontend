@@ -779,7 +779,7 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
             onClick={() => setFilterOpen(false)}
             sx={{ position: "absolute", right: 12, top: 8 }}
           >
-            <IconX size={24} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>

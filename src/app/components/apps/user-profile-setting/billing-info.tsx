@@ -391,7 +391,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
         mb={2}
         justifyContent={"space-between"}
       >
-        <Typography component="div" color="#487bb3ff" fontSize="16px !important">
+        <Typography component="div" color="text.primary" fontSize="1rem" fontWeight={500}>
           General Information
           {billingInfo?.supervisor_name && (
             <Chip
@@ -437,7 +437,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
             <IconButton onClick={() => setDrawerOpen(false)}>
               <IconArrowLeft />
             </IconButton>
-            <Typography variant="h6" fontWeight={600}>
+            <Typography variant="h6" fontWeight={500}>
               Pending Request
             </Typography>
           </Box>
@@ -463,7 +463,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
 
               {requestedChanges.length > 0 && (
                   <Box sx={{ mb: 2, flexGrow: 1, overflowY: "auto", pr: 1 }}>
-                    <Typography variant="subtitle1" fontWeight={600} mb={1.5}>
+                    <Typography variant="subtitle1" fontWeight={500} mb={1.5}>
                       Requested Changes:
                     </Typography>
                     {requestedChanges.map(([key, value]) => (
@@ -480,7 +480,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                         >
                           <Typography
                             variant="body2"
-                            fontWeight={600}
+                            fontWeight={500}
                             color="primary"
                             sx={{ mb: 1, textTransform: "capitalize" }}
                           >
@@ -494,7 +494,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                                 <Typography
                                   variant="caption"
                                   color="success.main"
-                                  fontWeight={600}
+                                  fontWeight={500}
                                   display="block"
                                 >
                                   Added
@@ -517,7 +517,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                                 <Typography
                                   variant="caption"
                                   color="error.main"
-                                  fontWeight={600}
+                                  fontWeight={500}
                                   display="block"
                                 >
                                   Removed
@@ -646,7 +646,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
 
               {requestedChanges.length > 0 && (
                   <Box sx={{ flexGrow: 1, overflowY: "auto", pr: 1 }}>
-                    <Typography variant="subtitle1" fontWeight={600} mb={1.5}>
+                    <Typography variant="subtitle1" fontWeight={500} mb={1.5}>
                       Requested Changes:
                     </Typography>
                     {requestedChanges.map(([key, value]) => (
@@ -663,7 +663,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                         >
                           <Typography
                             variant="body2"
-                            fontWeight={600}
+                            fontWeight={500}
                             color="primary"
                             sx={{ mb: 1, textTransform: "capitalize" }}
                           >
@@ -677,7 +677,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                                 <Typography
                                   variant="caption"
                                   color="success.main"
-                                  fontWeight={600}
+                                  fontWeight={500}
                                   display="block"
                                 >
                                   Added
@@ -700,7 +700,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                                 <Typography
                                   variant="caption"
                                   color="error.main"
-                                  fontWeight={600}
+                                  fontWeight={500}
                                   display="block"
                                 >
                                   Removed
@@ -916,8 +916,9 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
 
       {/* Tax Info */}
       <Typography
-        color="#487bb3ff"
-        fontSize="16px !important"
+        color="text.primary"
+        fontSize="1rem"
+        fontWeight={500}
         sx={{ mt: 3, mb: 1 }}
       >
         {t("Tax Information")}
@@ -996,8 +997,9 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
 
       {/* Bank Info */}
       <Typography
-        color="#487bb3ff"
-        fontSize="16px !important"
+        color="text.primary"
+        fontSize="1rem"
+        fontWeight={500}
         sx={{ mt: 3, mb: 1 }}
       >
         Bank Information

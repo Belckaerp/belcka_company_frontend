@@ -43,7 +43,7 @@ const MoveToDialog: React.FC<{
   return (
     <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="sm" fullWidth>
       <DialogTitle component="div">
-        <Typography variant="h5">Move {label}</Typography>
+        <Typography fontSize="1rem" fontWeight={500}>Move {label}</Typography>
         <Typography variant="body2" color="textSecondary">Choose the area or group to move it to.</Typography>
       </DialogTitle>
       <DialogContent dividers sx={{ p: 0 }}>

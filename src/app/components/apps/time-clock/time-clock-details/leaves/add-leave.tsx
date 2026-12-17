@@ -491,22 +491,19 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
             <Box
                 display="flex"
                 alignItems="center"
+                justifyContent="space-between"
                 gap={1.5}
-                px={3}
-                py={2}
-                borderBottom="1px solid #f0f0f0"
+                px={2.5}
+                py={1.5}
+                borderBottom="1px solid"
+                borderColor="divider"
             >
-                <IconButton onClick={onClose} size="small" sx={{ p: 0.5, color: '#666' }}>
-                    <IconX size={20} />
-                </IconButton>
-                <Typography
-                    variant="h6"
-                    fontWeight={600}
-                    sx={{ fontSize: '18px', color: '#1a1a1a' }}
-                    component="div"
-                >
-                    {isEditMode ? 'Edit Leave' : 'Add Leave'}
+                <Typography fontSize="1rem" fontWeight={500} color="text.primary" component="div">
+                    {isEditMode ? 'Edit leave' : 'Add leave'}
                 </Typography>
+                <IconButton onClick={onClose} size="small" aria-label="Close">
+                    <IconX size={18} />
+                </IconButton>
             </Box>
 
             <Box
@@ -520,14 +517,14 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                 }}
             >
                 {error && (
-                    <Box px={3} pt={2}>
+                    <Box px={2.5} pt={2}>
                         <Alert severity="error" onClose={() => setError(null)}>
                             {error}
                         </Alert>
                     </Box>
                 )}
 
-                <Box px={3} py={2.5}>
+                <Box px={2.5} py={2}>
                     <Box
                         display="grid"
                         gridTemplateColumns="140px 1fr"
@@ -537,8 +534,8 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                     >
                         <Typography
                             variant="body2"
-                            fontWeight={600}
-                            color="#1a1a1a"
+                            fontWeight={500}
+                            color="text.primary"
                             component="div"
                         >
                             Select User
@@ -682,8 +679,8 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                     >
                         <Typography
                             variant="body2"
-                            fontWeight={600}
-                            color="#1a1a1a"
+                            fontWeight={500}
+                            color="text.primary"
                             component="div"
                         >
                             Leave Type
@@ -772,8 +769,8 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                             >
                                 <Typography
                                     variant="body2"
-                                    fontWeight={600}
-                                    color="#1a1a1a"
+                                    fontWeight={500}
+                                    color="text.primary"
                                     component="div"
                                 >
                                     All day time off
@@ -797,8 +794,8 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                             >
                                 <Typography
                                     variant="body2"
-                                    fontWeight={600}
-                                    color="#1a1a1a"
+                                    fontWeight={500}
+                                    color="text.primary"
                                     component="div"
                                 >
                                     Date and time of time off
@@ -991,22 +988,22 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                             backgroundColor: '#f6f6f6',
                             borderTop: '1px solid #e0e0e0',
                             borderBottom: '1px solid #e0e0e0',
-                            paddingX: '24px',
-                            paddingY: '16px',
+                            paddingX: '20px',
+                            paddingY: '12px',
                         }}
                     >
                         <Typography
                             variant="body2"
-                            fontWeight={600}
-                            color="#1a1a1a"
+                            fontWeight={500}
+                            color="text.primary"
                             component="div"
                         >
                             Total time off days
                         </Typography>
                         <Box textAlign="right">
                             <Typography
-                                sx={{ fontSize: "0.875rem", color: '#1a1a1a' }}
-                                fontWeight={600}
+                                sx={{ fontSize: "0.875rem", color: 'text.primary' }}
+                                fontWeight={500}
                                 component="span"
                             >
                                 {calculateTotalDays()} days
@@ -1017,14 +1014,17 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
 
                 <Box
                     sx={{
-                        paddingX: '24px',
+                        paddingX: '20px',
                         paddingY: '16px',
                     }}
                 >
+                    <Typography className="field-label" color="textSecondary" mb={0.5}>
+                        Manager note
+                    </Typography>
                     <TextField
                         fullWidth
                         multiline
-                        rows={4}
+                        rows={3}
                         name="managerNote"
                         placeholder="Add manager note"
                         value={formData.managerNote}
@@ -1042,39 +1042,21 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
 
             <Box
                 display="flex"
-                gap={2}
-                px={3}
-                py={2.5}
-                borderTop="1px solid #f0f0f0"
-                sx={{
-                    bgcolor: '#fafafa',
-                    paddingX: '24px',
-                    paddingY: '16px',
-                    boxShadow: '0 -2px 8px rgba(0,0,0,0.05)',
-                }}
+                gap={1}
+                px={2.5}
+                py={1.5}
+                borderTop="1px solid"
+                borderColor="divider"
+                sx={{ bgcolor: '#fafafa' }}
             >
                 <Button
                     variant="contained"
                     onClick={handleSubmit}
                     disabled={!formData.userId || !formData.leaveId || loading || isInvalidRange}
-                    sx={{
-                        textTransform: 'none',
-                        fontWeight: 500,
-                        bgcolor: !formData.userId || !formData.leaveId ? '#e0e0e0' : '#1e4db7',
-                        color: 'white',
-                        boxShadow: 'none',
-                        px: 3,
-                        '&:hover': {
-                            bgcolor: !formData.userId || !formData.leaveId ? '#e0e0e0' : '#1e4db7',
-                            boxShadow: 'none',
-                        },
-                        '&:disabled': {
-                            bgcolor: '#e0e0e0',
-                            color: '#999',
-                        },
-                    }}
+                    startIcon={loading ? <CircularProgress size={14} color="inherit" /> : undefined}
+                    sx={{ boxShadow: 'none', '&:hover': { boxShadow: 'none' } }}
                 >
-                    {loading ? <CircularProgress size={24} /> : isEditMode ? 'Update Leave' : 'Add Leave'}
+                    {isEditMode ? 'Update leave' : 'Add leave'}
                 </Button>
                 <Button
                     variant="outlined"

@@ -164,7 +164,7 @@ const CreatePayslip: React.FC<CreatePayslipProps> = ({
                         <IconButton onClick={onClose}>
                             <ArrowBackIcon />
                         </IconButton>
-                        <Typography variant="h6" fontWeight={700}>
+                        <Typography variant="h6" fontWeight={500}>
                             Add Payslip
                         </Typography>
                     </Box>

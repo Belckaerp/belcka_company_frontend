@@ -537,7 +537,7 @@ const BookkeeperHistory: React.FC<BookkeeperProps> = ({
             pb: 1,
           }}
         >
-          <Typography variant="h6" fontWeight={700} component="span">
+          <Typography fontWeight={500} component="span" fontSize="1rem">
             Filter Activities
           </Typography>
           <IconButton onClick={handleFilterClose} size="small">

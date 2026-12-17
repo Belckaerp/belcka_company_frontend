@@ -1981,7 +1981,7 @@ const AddressesList = ({
           <IconButton
             aria-label="close"
             onClick={() => setOpen(false)}
-            size="large"
+            size="small"
             sx={{
               position: "absolute",
               right: 12,
@@ -1989,11 +1989,9 @@ const AddressesList = ({
               color: (theme) => theme.palette.grey[900],
               backgroundColor: "transparent",
               zIndex: 10,
-              width: 50,
-              height: 50,
             }}
           >
-            <IconX size={40} style={{ width: 40, height: 40 }} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>

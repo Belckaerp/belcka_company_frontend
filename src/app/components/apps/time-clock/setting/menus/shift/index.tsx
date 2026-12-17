@@ -413,7 +413,7 @@ const ShiftLists: React.FC<ShiftListsProps> = ({ onClose }) => {
             {/* Archive Confirmation Dialog */}
             <Dialog open={openDeleteModal} onClose={() => setOpenDeleteModal(false)}>
                 <DialogTitle>
-                    <Typography color="GrayText" fontWeight={700}>
+                    <Typography color="text.primary" fontWeight={500} fontSize="1rem">
                         Archive Confirmation
                     </Typography>
                     <IconButton
@@ -425,7 +425,7 @@ const ShiftLists: React.FC<ShiftListsProps> = ({ onClose }) => {
                             backgroundColor: "transparent",
                         }}
                     >
-                        <IconX size={40} />
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

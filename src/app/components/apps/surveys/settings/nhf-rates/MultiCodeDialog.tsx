@@ -169,7 +169,7 @@ const MultiCodeDialog: React.FC<{
     <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="lg" fullWidth>
       <DialogTitle component="div" sx={{ display: "flex", alignItems: "center", gap: 1, pb: 1 }}>
         <Box sx={{ flex: 1 }}>
-          <Typography variant="h5">Add elements · {sheet?.name}</Typography>
+          <Typography fontSize="1rem" fontWeight={500}>Add elements · {sheet?.name}</Typography>
           <Typography variant="body2" color="textSecondary">
             Add one or many codes. Each code can be in this sheet once. Press <b>Enter</b> for a new row, or paste rows from Excel (Code, Short name, UOM, Base rate, Element 1).
           </Typography>

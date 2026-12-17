@@ -1490,7 +1490,7 @@ const ToolsList = () => {
               }}
             >
               <DialogTitle sx={{ p: 0 }}>
-                <Typography color="GrayText" fontWeight={700}>
+                <Typography color="text.primary" fontWeight={500} fontSize="1rem">
                   Upload Your File
                 </Typography>
                 <IconButton
@@ -1502,7 +1502,7 @@ const ToolsList = () => {
                     backgroundColor: "transparent",
                   }}
                 >
-                  <IconX size={40} />
+                  <IconX size={18} />
                 </IconButton>
               </DialogTitle>
 

@@ -790,14 +790,14 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                             >
                                 <Grid size="auto">
                                     <Typography
+                                        className="f-14"
                                         sx={{
-                                            color: "#047bff",
-                                            bgcolor: "action.hover",
-                                            borderRadius: 2,
-                                            px: 2,
-                                            py: 0.9,
+                                            color: "primary.main",
+                                            bgcolor: "primary.light",
+                                            borderRadius: "8px",
+                                            px: 1.5,
+                                            py: 0.75,
                                             whiteSpace: "nowrap",
-                                            fontSize: "0.95rem",
                                         }}
                                     >
                                         Leaves Taken ({totalLeaves})
@@ -806,16 +806,9 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
 
                                 <Grid size="auto">
                                     <Button
-                                        color="inherit"
-                                        startIcon={<IconHistory />}
-                                        variant="contained"
-                                        sx={{
-                                            backgroundColor: "transparent",
-                                            borderRadius: 3,
-                                            color: "#047bff",
-                                            textTransform: "none",
-                                            px: 2,
-                                        }}
+                                        color="primary"
+                                        startIcon={<IconHistory size={16} />}
+                                        variant="outlined"
                                         onClick={handleOpen}
                                     >
                                         Leave History
@@ -927,7 +920,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                               fontSize: "0.875rem",
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
-                                              fontWeight: 600,
+                                              fontWeight: 500,
                                           },
                                       }}
                                       onClick={(e) => e.stopPropagation()}
@@ -1174,7 +1167,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                 <Typography
                                     color="textSecondary"
                                     className="f-14"
-                                    fontWeight={600}
+                                    fontWeight={500}
                                     ml={1}
                                 >
                                     {table.getState().pagination.pageIndex + 1} of{" "}
@@ -1301,7 +1294,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                     >
                         <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                             <Box>
-                                <Typography variant="h5" fontWeight={700}>
+                                <Typography variant="h5" fontWeight={500}>
                                     {name ? `${name}'s Leave Calendar` : "Leave Calendar"}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
@@ -1346,7 +1339,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                 <IconButton onClick={() => changeCalendarMonth(subMonths(calendarMonth, 1))}>
                                     <IconChevronLeft />
                                 </IconButton>
-                                <Typography variant="h5" fontWeight={700}>
+                                <Typography variant="h5" fontWeight={500}>
                                     {format(calendarMonth, "MMMM yyyy")}
                                 </Typography>
                                 <IconButton onClick={() => changeCalendarMonth(addMonths(calendarMonth, 1))}>
@@ -1361,7 +1354,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                             sx={{
                                                 p: 1.25,
                                                 fontSize: 13,
-                                                fontWeight: 700,
+                                                fontWeight: 500,
                                                 color: day === "SUN" || day === "SAT" ? "#ff4d4f" : "text.primary",
                                                 borderBottom: "1px solid #e5e7eb",
                                             }}
@@ -1392,7 +1385,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                             >
                                                 <Typography
                                                     sx={{
-                                                        fontSize: 16,
+                                                        fontSize: "0.875rem",
                                                         fontWeight: selected ? 700 : 500,
                                                         color:
                                                             day.getDay() === 0 || day.getDay() === 6
@@ -1428,7 +1421,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                         </Box>
 
                         <Box mt={3}>
-                            <Typography variant="h6" fontWeight={700} mb={1}>
+                            <Typography variant="h6" fontWeight={500} mb={1}>
                                 {format(selectedCalendarDate, "dd/MMM/yyyy")}
                                 {selectedDateLeaves.length ? ` (${selectedDateLeaves.length} Leave${selectedDateLeaves.length > 1 ? "s" : ""})` : ""}
                             </Typography>
@@ -1451,7 +1444,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                         >
                                             <Box display="flex" justifyContent="space-between" gap={2}>
                                                 <Box>
-                                                    <Typography variant="h6" fontWeight={700}>
+                                                    <Typography variant="h6" fontWeight={500}>
                                                         {leave.leave_name || "Leave"}
                                                     </Typography>
                                                     <Typography color="text.secondary">
@@ -1474,7 +1467,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                         bgcolor: getLeaveColor(leave),
                                                         color: "#fff",
                                                         textTransform: "capitalize",
-                                                        fontWeight: 600,
+                                                        fontWeight: 500,
                                                     }}
                                                 />
                                             </Box>
@@ -1522,7 +1515,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                             <IconButton
                                 aria-label="close"
                                 onClick={handleClose}
-                                size="large"
+                                size="small"
                                 sx={{
                                     position: "absolute",
                                     right: 12,
@@ -1530,11 +1523,9 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                     color: (theme) => theme.palette.grey[900],
                                     backgroundColor: "transparent",
                                     zIndex: 10,
-                                    width: 45,
-                                    height: 45,
                                 }}
                             >
-                                <IconX size={40} style={{ width: 40, height: 40 }} />
+                                <IconX size={18} />
                             </IconButton>
                         </Box>
                         <DialogContent dividers sx={{ padding: 0 }}>
@@ -1622,8 +1613,8 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                             >
                                                                 <Typography
                                                                     variant="body2"
-                                                                    fontWeight={600}
-                                                                    fontSize={16}
+                                                                    fontWeight={500}
+                                                                    fontSize="0.875rem"
                                                                     color="text.primary"
                                                                 >
                                                                     {item.user_name}:
@@ -1649,7 +1640,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                             <Typography
                                                                 variant="body2"
                                                                 color="text.secondary"
-                                                                fontSize={16}
+                                                                fontSize="0.875rem"
                                                                 sx={{
                                                                     display: "-webkit-box",
                                                                     WebkitBoxOrient: "vertical",

@@ -295,8 +295,9 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
           "&.MuiButton-sizeMedium.MuiButton-outlined": { padding: "5px 13px" },
           "&.MuiButton-sizeSmall": { padding: "4px 10px", minHeight: control.button.small, fontSize: "0.8125rem" },
           "&.MuiButton-sizeSmall.MuiButton-outlined": { padding: "3px 9px" },
-          "&.MuiButton-sizeLarge": { padding: "8px 18px", minHeight: control.button.large },
-          "&.MuiButton-sizeLarge.MuiButton-outlined": { padding: "7px 17px" },
+          // "large" buttons (form Save / Cancel) are the standard 32px too, so every button on a page matches.
+          "&.MuiButton-sizeLarge": { padding: "6px 14px", minHeight: control.button.medium },
+          "&.MuiButton-sizeLarge.MuiButton-outlined": { padding: "5px 13px" },
           // Icons: 16px (small buttons 14px), 6px from the text. A smaller icon keeps its own size.
           // The gap also spaces an icon written inline before the label (<Icon /> Export) like startIcon.
           gap: 6,
@@ -549,6 +550,15 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
     },
     MuiAlert: {
       styleOverrides: {
+        // Compact notes: 0.8125rem text, 18px icon, less padding.
+        root: {
+          fontSize: "0.8125rem",
+          padding: "4px 12px",
+          borderRadius: control.radius,
+          alignItems: "center",
+        },
+        icon: { fontSize: 18, padding: "6px 0", marginRight: 10 },
+        message: { padding: "6px 0" },
         filledSuccess: {
           color: "white",
         },
@@ -763,7 +773,10 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
     MuiDialogTitle: {
       styleOverrides: {
         root: {
-          fontSize: "1.125rem",
+          fontSize: "1rem",
+          fontWeight: 500,
+          lineHeight: 1.5,
+          padding: "16px 24px 8px",
         },
       },
     },

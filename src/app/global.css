@@ -345,10 +345,32 @@ input#project_id::placeholder {
   text-align: center;
 }
 
+/* Phone field (react-phone-input-2): same height, text size and corners as the other inputs (36px, 0.875rem). */
+.react-tel-input .form-control,
 .phone-input {
-  height: 47px !important;
+  height: 36px !important;
+  font-size: 0.875rem !important;
+  padding: 0 12px 0 50px !important;
+  border-radius: 8px !important;
   background-color: transparent !important;
-  color: #7297be !important;
+  color: inherit !important;
+}
+.react-tel-input .selected-flag {
+  width: 42px !important;
+  padding-left: 12px !important;
+}
+.react-tel-input .special-label {
+  font-size: 0.75rem !important;
+  top: -8px !important;
+  left: 9px !important;
+  padding: 0 4px !important;
+  line-height: 1.3;
+}
+.react-tel-input .country-list {
+  font-size: 0.875rem;
+}
+.react-tel-input .country-list .country {
+  padding: 6px 10px !important;
 }
 
 .billing_wraper .special-label,
@@ -357,9 +379,27 @@ input#project_id::placeholder {
   color: #777e89;
 }
 
+/* User details: field values in the normal text colour (they were light blue). */
 .custom_color input,
 .custom_color {
-  color: #7297be !important;
+  color: inherit;
+}
+/* Small grey label above a form field. */
+.field-label {
+  font-size: 0.8125rem !important;
+  line-height: 1.5;
+}
+/* User details tabs: the phone field is as high as the other inputs, with the same text size and colour. */
+.person_info_wrapper .phone-input,
+.billing_wraper .phone-input,
+.health_info_wrapper .phone-input {
+  height: 36px !important;
+  font-size: 0.875rem !important;
+  color: inherit !important;
+}
+/* Personal details already shows "Mobile phone" above the field. */
+.person_info_wrapper .react-tel-input .special-label {
+  display: none;
 }
 
 .billing_wraper

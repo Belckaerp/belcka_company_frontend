@@ -411,7 +411,7 @@ const RateSetting = () => {
             alignItems: "center",
           }}
         >
-          <Typography>{t('Select User and Permission')}</Typography>
+          <Typography fontSize="1rem" fontWeight={500}>{t('Select User and Permission')}</Typography>
           <IconButton aria-label="close" onClick={() => setOpenModal(false)}>
             <IconX />
           </IconButton>

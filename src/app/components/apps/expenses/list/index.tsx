@@ -2389,7 +2389,7 @@ const ExpenseList = ({
                         onClick={() => setSendDateDialogOpen(false)}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -2432,7 +2432,7 @@ const ExpenseList = ({
                         disabled={isRejecting}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -2488,7 +2488,7 @@ const ExpenseList = ({
                         disabled={isUnapproving}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -2537,7 +2537,7 @@ const ExpenseList = ({
                         disabled={isDeleting}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -2579,7 +2579,7 @@ const ExpenseList = ({
                         onClick={() => setFilterOpen(false)}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

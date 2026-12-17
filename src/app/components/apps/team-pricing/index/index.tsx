@@ -348,7 +348,7 @@ const TeamPricing = () => {
         flexWrap="wrap"
         gap={2}
       >
-        <Typography variant="h4" fontWeight={700}>
+        <Typography variant="h4" fontWeight={500}>
           Team Pricing
         </Typography>
 
@@ -527,11 +527,11 @@ const TeamPricing = () => {
           p={2}
         >
           <Box display={"flex"} alignItems={"center"}>
-            <IconButton onClick={() => setOpenDrawer(false)}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={() => setOpenDrawer(false)}>
+              <IconArrowLeft size={18} />
             </IconButton>
 
-            <Typography variant="h4" fontWeight={600}>
+            <Typography fontSize="1rem" fontWeight={500}>
               {selectedTeam?.name}
             </Typography>
             {/* {teamPercentage && (

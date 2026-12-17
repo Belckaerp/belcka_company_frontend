@@ -3014,7 +3014,7 @@ const TimeClock = ({queryParams}: Props) => {
                                     variant="outlined"
                                     onClick={handleClearSessionFilter}
                                 >
-                                    <IconX size={24}/>
+                                    <IconX size={18} />
                                 </Button>
                             )}
 
@@ -3296,7 +3296,7 @@ const TimeClock = ({queryParams}: Props) => {
                         <IconButton
                             aria-label={t('Close')}
                             onClick={handleFilterClose}
-                            size="large"
+                            size="small"
                             sx={{
                                 position: 'absolute',
                                 right: 12,
@@ -3304,11 +3304,9 @@ const TimeClock = ({queryParams}: Props) => {
                                 color: (theme) => theme.palette.grey[900],
                                 backgroundColor: 'transparent',
                                 zIndex: 10,
-                                width: 50,
-                                height: 50,
                             }}
                         >
-                            <IconX size={40} style={{width: 40, height: 40}}/>
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
                     <DialogContent sx={{overflowX: 'hidden'}}>
@@ -3354,7 +3352,7 @@ const TimeClock = ({queryParams}: Props) => {
                         <IconButton
                             aria-label={t('Close')}
                             onClick={handleTypeFilterClose}
-                            size="large"
+                            size="small"
                             sx={{
                                 position: 'absolute',
                                 right: 12,
@@ -3362,11 +3360,9 @@ const TimeClock = ({queryParams}: Props) => {
                                 color: (theme) => theme.palette.grey[900],
                                 backgroundColor: 'transparent',
                                 zIndex: 10,
-                                width: 50,
-                                height: 50,
                             }}
                         >
-                            <IconX size={40} style={{width: 40, height: 40}}/>
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
                     <DialogContent sx={{overflowX: 'hidden'}}>

@@ -679,7 +679,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                             alignItems: 'center',
                                             justifyContent: 'center',
                                             fontSize: '10px',
-                                            fontWeight: 'bold',
+                                            fontWeight: 500,
                                             bottom: -5,
                                             right: -5,
                                             border: '2px solid white',
@@ -1020,7 +1020,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                               fontSize: "0.875rem",
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
-                                              fontWeight: 600,
+                                              fontWeight: 500,
                                           },
                                       }}
                                       onClick={(e) => e.stopPropagation()}

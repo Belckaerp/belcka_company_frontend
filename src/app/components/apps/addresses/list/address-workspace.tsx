@@ -907,7 +907,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
         sx={{ px: 2.5, pt: 2.5, pb: 1.5, flexShrink: 0 }}
       >
         <Box>
-          <Typography variant="h4" fontWeight={700}>
+          <Typography variant="h4" fontWeight={500}>
             Addresses
           </Typography>
           <Typography variant="body2" color="text.secondary">

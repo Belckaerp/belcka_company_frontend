@@ -283,11 +283,7 @@ const TaskBulkUpdateBar = ({
             )
           }
           sx={{
-            px: 2.5,
             flexShrink: 0,
-            height: 38,
-            textTransform: "none",
-            fontWeight: 600,
             borderRadius: "8px",
             boxShadow: "none",
             "&:hover": { boxShadow: "none" },

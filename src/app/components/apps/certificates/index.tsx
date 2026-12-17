@@ -210,8 +210,8 @@ const StatusChip = ({ status }: { status: string }) => {
         borderRadius: "999px",
         bgcolor: style.bg,
         color: style.color,
-        fontSize: 12,
-        fontWeight: 600,
+        fontSize: "0.75rem",
+        fontWeight: 500,
         whiteSpace: "nowrap",
       }}
     >
@@ -323,7 +323,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
             <IconCertificate size={18} />
           </Avatar>
           <Box>
-            <Typography fontWeight={600} fontSize="0.875rem">
+            <Typography fontWeight={500} fontSize="0.875rem">
               {row.original.document_type || "Certificate"}
             </Typography>
             {row.original.expires_in_days != null &&
@@ -778,7 +778,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
                   color="primary"
                   size="small"
                 >
-                  <IconEye size={20} />
+                  <IconEye size={18} />
                 </IconButton>
               </Tooltip>
               {canUpload && (
@@ -819,18 +819,17 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
                   key={item.key}
                   onClick={() => setFilter(selected ? "all" : item.key)}
                   sx={{
-                    position: "relative",
-                    minHeight: 92,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.25,
                     px: 1.5,
-                    py: 1.25,
-                    borderRadius: "14px",
+                    py: 1,
+                    borderRadius: "8px",
                     cursor: "pointer",
                     bgcolor: "#fff",
                     border: "1px solid",
-                    borderColor: selected ? item.accent : "#E6E8EC",
-                    boxShadow: selected
-                      ? `0 0 0 3px ${item.bg}`
-                      : "0 1px 2px rgba(16, 24, 40, 0.04)",
+                    borderColor: selected ? item.accent : "divider",
+                    boxShadow: selected ? `0 0 0 2px ${item.bg}` : "none",
                     transition: "border-color 0.15s, box-shadow 0.15s",
                     "&:hover": {
                       borderColor: item.accent,
@@ -841,6 +840,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
                     sx={{
                       width: 28,
                       height: 28,
+                      flexShrink: 0,
                       borderRadius: "8px",
                       bgcolor: item.bg,
                       color: item.accent,
@@ -851,23 +851,25 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
                   >
                     <Icon size={16} stroke={1.75} />
                   </Box>
-                  <Typography
-                    sx={{
-                      mt: 0.75,
-                      fontSize: 22,
-                      fontWeight: 700,
-                      lineHeight: 1,
-                      color: item.accent,
-                    }}
-                  >
-                    {counts[item.countKey] || 0}
-                  </Typography>
-                  <Typography
-                    noWrap
-                    sx={{ mt: 0.4, fontSize: 12.5, color: "#667085" }}
-                  >
-                    {item.label}
-                  </Typography>
+                  <Box minWidth={0}>
+                    <Typography
+                      sx={{
+                        fontSize: "1rem",
+                        fontWeight: 500,
+                        lineHeight: 1.2,
+                        color: item.accent,
+                        fontVariantNumeric: "tabular-nums",
+                      }}
+                    >
+                      {counts[item.countKey] || 0}
+                    </Typography>
+                    <Typography
+                      noWrap
+                      sx={{ fontSize: "0.75rem", lineHeight: 1.3, color: "text.secondary" }}
+                    >
+                      {item.label}
+                    </Typography>
+                  </Box>
                 </Box>
               );
             })}
@@ -1059,7 +1061,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
               onClick={() => setFilterOpen(false)}
               sx={{ position: "absolute", right: 12, top: 8 }}
             >
-              <IconX size={24} />
+              <IconX size={18} />
             </IconButton>
           </DialogTitle>
           <DialogContent>
@@ -1137,7 +1139,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
               <IconButton onClick={() => setDetailOpen(false)}>
                 <IconArrowLeft size={18} />
               </IconButton>
-              <Typography variant="h6" fontWeight={700}>
+              <Typography fontSize="1rem" fontWeight={500}>
                 Document details
               </Typography>
             </Box>
@@ -1160,7 +1162,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
                     justifyContent="space-between"
                     alignItems="center"
                   >
-                    <Typography fontWeight={700}>
+                    <Typography fontWeight={500}>
                       {detail.document_type}
                     </Typography>
                     <StatusChip status={detail.status} />
@@ -1185,7 +1187,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
                       value={detail.uploaded_date || "-"}
                     />
                   </Stack>
-                  <Typography fontWeight={600}>Preview</Typography>
+                  <Typography fontWeight={500}>Preview</Typography>
                   {detail.file_url ? (
                     isPdf(detail.file_url) ? (
                       <Box
@@ -1308,7 +1310,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
               <IconButton onClick={() => setUploadOpen(false)}>
                 <IconArrowLeft size={18} />
               </IconButton>
-              <Typography variant="h6" fontWeight={700}>
+              <Typography fontSize="1rem" fontWeight={500}>
                 Upload certificate
               </Typography>
             </Box>
@@ -1460,7 +1462,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
 const DetailLine = ({ label, value }: { label: string; value: string }) => (
   <Stack direction="row" justifyContent="space-between" spacing={2}>
     <Typography color="text.secondary">{label}</Typography>
-    <Typography fontWeight={600} textAlign="right">
+    <Typography fontWeight={500} textAlign="right">
       {value}
     </Typography>
   </Stack>

@@ -274,7 +274,7 @@ const activityTableSx = {
     verticalAlign: "top",
   },
   "& .MuiTableCell-head": {
-    fontWeight: 700,
+    fontWeight: 500,
     color: "text.secondary",
     fontSize: 11,
     letterSpacing: 0.3,
@@ -299,7 +299,7 @@ const ActorCell: React.FC<{ actor: Actor; role: ActorRole }> = ({
           width: 22,
           height: 22,
           fontSize: 9,
-          fontWeight: 600,
+          fontWeight: 500,
           flexShrink: 0,
           bgcolor: isRejected
             ? "#FEE2E2"
@@ -319,19 +319,13 @@ const ActorCell: React.FC<{ actor: Actor; role: ActorRole }> = ({
       >
         {getInitials(actor.name)}
       </Avatar>
-      <Box minWidth={0}>
-        <Typography fontSize={11} color="text.disabled" noWrap>
-          {role}
-        </Typography>
-        <Typography
-          fontSize={12}
-          color="text.secondary"
-          fontWeight={500}
-          noWrap
-        >
-          {actor.name}
-        </Typography>
-      </Box>
+      {/* One line, so the row stays as short as the others. */}
+      <Typography fontSize="0.8125rem" color="text.primary" noWrap minWidth={0}>
+        <Box component="span" color="text.secondary">
+          {role}{" "}
+        </Box>
+        {actor.name}
+      </Typography>
     </Box>
   );
 };
@@ -346,7 +340,7 @@ const TypeChip: React.FC<{ module: string }> = ({ module }) => {
       sx={{
         height: 18,
         fontSize: 10,
-        fontWeight: 600,
+        fontWeight: 500,
         bgcolor: mc.chipBg,
         color: mc.chipColor,
         border: `0.5px solid ${mc.chipBorder}`,
@@ -385,7 +379,7 @@ const EmptyState: React.FC = () => {
       >
         <IconAlertCircle size={24} color="#94a3b8" />
       </Box>
-      <Typography fontWeight={600} fontSize="0.875rem" color="text.secondary">
+      <Typography fontWeight={500} fontSize="0.875rem" color="text.secondary">
         {t("No activity found")}
       </Typography>
     </Box>
@@ -563,8 +557,6 @@ const UserActivity: React.FC<UserActivityProps> = ({
                   {...tagProps}
                   sx={{
                     borderRadius: "4px",
-                    fontSize: "0.9rem",
-                    height: 32,
                     "& .MuiChip-deleteIcon": {
                       color: "rgba(255,255,255,0.85)",
                       "&:hover": { color: "#fff" },
@@ -627,7 +619,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
                   {selected && (
                     <Typography
                       component="span"
-                      sx={{ fontSize: 22, lineHeight: 1 }}
+                      sx={{ fontSize: 16, lineHeight: 1 }}
                     >
                       ✓
                     </Typography>
@@ -651,8 +643,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
                 maxHeight: 360,
                 py: 0,
                 "& .MuiAutocomplete-option": {
-                  minHeight: 54,
-                  fontSize: "1rem",
+                  minHeight: 36,
                 },
               },
             },
@@ -668,7 +659,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
             flex: 1,
             minWidth: 0,
             "& .MuiOutlinedInput-root": {
-              minHeight: 56,
+              minHeight: 36,
               alignItems: "center",
               borderTopRightRadius: 0,
               borderBottomRightRadius: 0,
@@ -685,7 +676,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
           }}
           sx={{
             width: { xs: 100, sm: 110 },
-            minHeight: 56,
+            minHeight: 36,
             display: "flex",
             alignItems: "center",
             gap: 1.5,
@@ -716,7 +707,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
               pointerEvents: "none",
             }}
           />
-          <Typography component="span" variant="body1">
+          <Typography component="span" className="f-14">
             {t("All")}
           </Typography>
         </Box>
@@ -736,9 +727,8 @@ const UserActivity: React.FC<UserActivityProps> = ({
       {/* ── Top bar ── */}
       <Box
         sx={{
-          px: 2.5,
-          py: 1.5,
-          pt: 0,
+          px: 2,
+          py: 1,
           bgcolor: "background.paper",
           borderBottom: "0.5px solid",
           borderColor: "divider",
@@ -756,9 +746,10 @@ const UserActivity: React.FC<UserActivityProps> = ({
             setTempFilters(filters);
             setOpen(true);
           }}
-          sx={{ mt: { xs: 1, sm: 0 }, ml: 1, minWidth: 32, px: 0 }}
+          aria-label="Open filters"
+          sx={{ minWidth: 32, px: 0 }}
         >
-          <IconFilter width={18} />
+          <IconFilter size={18} />
         </Button>
       </Box>
 
@@ -782,19 +773,15 @@ const UserActivity: React.FC<UserActivityProps> = ({
           <IconButton
             aria-label="close"
             onClick={() => setOpen(false)}
-            size="large"
+            size="small"
             sx={{
               position: "absolute",
-              right: 12,
-              top: 8,
-              color: (theme) => theme.palette.grey[900],
-              backgroundColor: "transparent",
+              right: 16,
+              top: 14,
               zIndex: 10,
-              width: 50,
-              height: 50,
             }}
           >
-            <IconX size={40} style={{ width: 40, height: 40 }} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
 
@@ -896,13 +883,13 @@ const UserActivity: React.FC<UserActivityProps> = ({
                         >
                           <Box
                             display="flex"
-                            alignItems="flex-start"
+                            alignItems="center"
                             justifyContent="space-between"
                             gap={1}
                           >
                             <Box minWidth={0} flex={1}>
                               <Typography
-                                fontSize={13}
+                                className="f-14"
                                 color="text.primary"
                                 lineHeight={1.5}
                               >
@@ -910,12 +897,11 @@ const UserActivity: React.FC<UserActivityProps> = ({
                               </Typography>
                               {item.note && (
                                 <Typography
-                                  fontSize={12}
+                                  fontSize="0.75rem"
                                   color="text.secondary"
-                                  mt={0.5}
-                                  fontWeight={500}
+                                  mt={0.25}
                                 >
-                                  NOTE : {item.note}
+                                  Note: {item.note}
                                 </Typography>
                               )}
                             </Box>

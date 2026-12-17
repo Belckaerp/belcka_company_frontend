@@ -331,8 +331,9 @@ const HealthInfoComponent: React.FC<ProjectListingProps> = ({
       {canViewHealthInfo ? (
         <Box ml={5} p={2} className="health_info_wrapper">
           <Typography
-            color="#487bb3ff"
-            fontSize="16px !important"
+            color="text.primary"
+            fontSize="1rem"
+            fontWeight={500}
             sx={{ mb: 2 }}
           >
             {t("Emergency Contact")}
@@ -385,8 +386,9 @@ const HealthInfoComponent: React.FC<ProjectListingProps> = ({
           <Divider />
 
           <Typography
-            color="#487bb3ff"
-            fontSize="16px !important"
+            color="text.primary"
+            fontSize="1rem"
+            fontWeight={500}
             sx={{ mt: 4, mb: 2 }}
           >
             {t("Health Info")}
@@ -428,8 +430,9 @@ const HealthInfoComponent: React.FC<ProjectListingProps> = ({
           <Divider />
 
           <Typography
-            color="#487bb3ff"
-            fontSize="16px !important"
+            color="text.primary"
+            fontSize="1rem"
+            fontWeight={500}
             sx={{ mt: 4, mb: 2 }}
           >
             {t("Questions")}

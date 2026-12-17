@@ -1835,7 +1835,7 @@ const ProjectDashboard = () => {
               spacing={1.5}
               pr={4}
             >
-              <Typography variant="h6" component="span">
+              <Typography component="span" fontSize="1rem" fontWeight={500}>
                 Export Preview
               </Typography>
               <Stack direction="row" alignItems="center" spacing={1}>

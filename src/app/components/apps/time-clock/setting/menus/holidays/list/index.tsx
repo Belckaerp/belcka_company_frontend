@@ -609,14 +609,14 @@ const HolidayList = () => {
         maxWidth="sm"
       >
         <DialogTitle>
-          <Typography color="GrayText" fontWeight={700}>
+          <Typography color="text.primary" fontWeight={500} fontSize="1rem">
             Add Holiday
           </Typography>
           <IconButton
             onClick={() => setOpenAdd(false)}
             sx={{ position: "absolute", right: 12, top: 8 }}
           >
-            <IconX size={24} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>
@@ -639,14 +639,14 @@ const HolidayList = () => {
         maxWidth="sm"
       >
         <DialogTitle>
-          <Typography color="GrayText" fontWeight={700}>
+          <Typography color="text.primary" fontWeight={500} fontSize="1rem">
             Edit Holiday
           </Typography>
           <IconButton
             onClick={() => setOpenEdit(false)}
             sx={{ position: "absolute", right: 12, top: 8 }}
           >
-            <IconX size={24} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>

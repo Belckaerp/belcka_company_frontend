@@ -36,6 +36,7 @@ import { useSession } from 'next-auth/react';
 import { User } from 'next-auth';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
+import ActivityTagBadge from '@/app/components/common/ActivityTagBadge';
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
 import CustomSelect from '@/app/components/forms/theme-elements/CustomSelect';
 
@@ -130,6 +131,23 @@ const leaveTypeChipSx = (leaveType?: string | null) => {
     }
     return { backgroundColor: '#e5e7eb', color: '#334155' };
 };
+
+// Colour of a leave type: paid green, unpaid orange, others grey.
+const leaveTypeColor = (leaveType?: string | null) => {
+    const type = String(leaveType || '').toLowerCase();
+    if (type === 'paid') return '#39af43';
+    if (type === 'unpaid') return '#f59e0b';
+    return '#94a3b8';
+};
+
+const initialsOf = (name?: string | null) =>
+    String(name || '')
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase() || '?';
 
 const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
     open,
@@ -384,8 +402,6 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     {...tagProps}
                                     sx={{
                                         borderRadius: '4px',
-                                        fontSize: '0.9rem',
-                                        height: 32,
                                         '& .MuiChip-deleteIcon': {
                                             color: 'rgba(255,255,255,0.85)',
                                             '&:hover': { color: '#fff' },
@@ -438,7 +454,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                         {option.name}
                                     </Typography>
                                     {selected ? (
-                                        <Typography component="span" sx={{ fontSize: 22, lineHeight: 1 }}>
+                                        <Typography component="span" sx={{ fontSize: 16, lineHeight: 1 }}>
                                             ✓
                                         </Typography>
                                     ) : null}
@@ -459,8 +475,8 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                 maxHeight: 360,
                                 py: 0,
                                 '& .MuiAutocomplete-option': {
-                                    minHeight: 54,
-                                    fontSize: '1rem',
+                                    minHeight: 36,
+                                    fontSize: '0.875rem',
                                 },
                             },
                         },
@@ -476,7 +492,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                         flex: 1,
                         minWidth: 0,
                         '& .MuiOutlinedInput-root': {
-                            minHeight: 56,
+                            minHeight: 36,
                             alignItems: 'center',
                             borderTopRightRadius: 0,
                             borderBottomRightRadius: 0,
@@ -495,7 +511,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     }}
                     sx={{
                         width: { xs: 100, sm: 110 },
-                        minHeight: 56,
+                        minHeight: 36,
                         display: 'flex',
                         alignItems: 'center',
                         gap: 1.5,
@@ -579,10 +595,10 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     width: '100%',
                     height: { xs: '92vh', md: '88vh' },
                     maxHeight: '100vh',
-                    padding: { xs: 2, md: 3 },
+                    padding: { xs: 2, md: 2.5 },
                     backgroundColor: '#f9f9f9',
-                    borderTopLeftRadius: { xs: 16, md: 24 },
-                    borderTopRightRadius: { xs: 16, md: 24 },
+                    borderTopLeftRadius: 12,
+                    borderTopRightRadius: 12,
                     display: 'flex',
                     flexDirection: 'column',
                 },
@@ -590,22 +606,27 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
         >
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
                 <Stack direction="row" alignItems="center" spacing={1}>
-                    <IconButton onClick={onClose}>
-                        <IconArrowLeft />
+                    <IconButton size="small" onClick={onClose} aria-label="Back">
+                        <IconArrowLeft size={18} />
                     </IconButton>
-                    <Typography variant="h6" fontWeight={700}>
-                        Archived Leave
+                    <Typography fontSize="1rem" fontWeight={500} color="text.primary">
+                        Archived leave
                     </Typography>
+                    {!loading && totalItems > 0 && (
+                        <Typography fontSize="0.8125rem" color="text.secondary">
+                            ({totalItems})
+                        </Typography>
+                    )}
                 </Stack>
-                <IconButton onClick={onClose}>
-                    <IconX />
+                <IconButton size="small" onClick={onClose} aria-label="Close">
+                    <IconX size={18} />
                 </IconButton>
             </Box>
 
             <Box
-                mb={2}
+                mb={1.5}
                 display="flex"
-                gap={1.5}
+                gap={1}
                 alignItems="center"
                 flexWrap="wrap"
                 sx={{ flexShrink: 0, width: '100%' }}
@@ -661,14 +682,15 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     minHeight: 0,
                     width: '100%',
                     backgroundColor: '#fff',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: 2,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: '8px',
                     overflow: 'auto',
                 }}
             >
                 {loading ? (
                     <Box display="flex" justifyContent="center" py={8}>
-                        <CircularProgress size={28} />
+                        <CircularProgress size={22} />
                     </Box>
                 ) : error ? (
                     <Box p={3} textAlign="center">
@@ -685,7 +707,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     </Box>
                 ) : data.length === 0 ? (
                     <Box p={3} textAlign="center">
-                        <Typography color="text.secondary">No archived leaves found.</Typography>
+                        <Typography className="f-14" color="text.secondary">No archived leaves found.</Typography>
                     </Box>
                 ) : (
                     <Box sx={{ width: '100%', minWidth: 1100 }}>
@@ -706,14 +728,14 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     key={label || `action-${index}`}
                                     sx={{
                                         px: 2,
-                                        py: 1.25,
+                                        py: 1,
                                         textAlign:
                                             label === 'Type' || label === 'Days' || label === ''
                                                 ? 'center'
                                                 : 'left',
                                     }}
                                 >
-                                    <Typography variant="subtitle2" fontWeight={800}>
+                                    <Typography fontSize="0.8125rem" fontWeight={500} color="text.secondary">
                                         {label}
                                     </Typography>
                                 </Box>
@@ -736,33 +758,31 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     direction="row"
                                     spacing={1.25}
                                     alignItems="center"
-                                    sx={{ px: 2, py: 1.25, minWidth: 0 }}
+                                    sx={{ px: 2, py: 1, minWidth: 0 }}
                                 >
                                     <Avatar
-                                        src={item.user_thumb_image || '/images/users/user.png'}
+                                        src={item.user_thumb_image || undefined}
                                         alt={item.user_name || 'User'}
-                                        sx={{ width: 32, height: 32, flexShrink: 0 }}
-                                    />
+                                        sx={{ width: 32, height: 32, flexShrink: 0, fontSize: '0.75rem' }}
+                                    >
+                                        {initialsOf(item.user_name || `${item.first_name ?? ''} ${item.last_name ?? ''}`)}
+                                    </Avatar>
                                     <Box sx={{ minWidth: 0 }}>
-                                        <Typography fontWeight={800} noWrap>
+                                        <Typography className="f-14" fontWeight={500} color="text.primary" noWrap>
                                             {item.user_name ||
                                                 `${item.first_name} ${item.last_name}`.trim() ||
                                                 'User'}
                                         </Typography>
-                                        <Typography
-                                            variant="caption"
-                                            color="text.secondary"
-                                            noWrap
-                                            display="block"
-                                        >
+                                        <Typography fontSize="0.75rem" color="text.secondary" noWrap>
                                             {item.trade_name || '-'}
                                         </Typography>
                                     </Box>
                                 </Stack>
 
-                                <Box sx={{ px: 2, py: 1.25, minWidth: 0 }}>
+                                <Box sx={{ px: 2, py: 1, minWidth: 0 }}>
                                     <Typography
-                                        fontWeight={700}
+                                        className="f-14"
+                                        color="text.primary"
                                         noWrap
                                         title={item.leave_name || 'Leave'}
                                     >
@@ -773,29 +793,23 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                 <Box
                                     sx={{
                                         px: 1.5,
-                                        py: 1.25,
+                                        py: 1,
                                         display: 'flex',
                                         justifyContent: 'center',
                                     }}
                                 >
-                                    <Typography
-                                        variant="body2"
-                                        sx={{
-                                            px: 1.2,
-                                            py: 0.2,
-                                            borderRadius: '12px',
-                                            fontSize: '0.75rem',
-                                            fontWeight: 600,
-                                            textTransform: 'capitalize',
-                                            whiteSpace: 'nowrap',
-                                            ...leaveTypeChipSx(item.leave_type),
-                                        }}
-                                    >
-                                        {item.leave_type || '-'}
-                                    </Typography>
+                                    {item.leave_type ? (
+                                        <ActivityTagBadge
+                                            label={item.leave_type}
+                                            color={leaveTypeColor(item.leave_type)}
+                                            outlined
+                                        />
+                                    ) : (
+                                        '-'
+                                    )}
                                 </Box>
 
-                                <Box sx={{ px: 2, py: 1.25, minWidth: 0 }}>
+                                <Box sx={{ px: 2, py: 1, minWidth: 0 }}>
                                     <Typography
                                         variant="body2"
                                         color="text.secondary"
@@ -806,19 +820,19 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     </Typography>
                                 </Box>
 
-                                <Box sx={{ px: 1.5, py: 1.25, textAlign: 'center' }}>
-                                    <Typography variant="body2" fontWeight={700}>
+                                <Box sx={{ px: 1.5, py: 1, textAlign: 'center' }}>
+                                    <Typography variant="body2" color="text.primary">
                                         {formatDuration(item)}
                                     </Typography>
                                 </Box>
 
-                                <Box sx={{ px: 2, py: 1.25, minWidth: 0 }}>
+                                <Box sx={{ px: 2, py: 1, minWidth: 0 }}>
                                     <Typography variant="body2" color="text.secondary" noWrap>
                                         {formatTime(item)}
                                     </Typography>
                                 </Box>
 
-                                <Box sx={{ px: 2, py: 1.25, minWidth: 0 }}>
+                                <Box sx={{ px: 2, py: 1, minWidth: 0 }}>
                                     <Typography
                                         variant="body2"
                                         color="text.secondary"
@@ -829,7 +843,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     </Typography>
                                 </Box>
 
-                                <Box sx={{ px: 2, py: 1.25, minWidth: 0 }}>
+                                <Box sx={{ px: 2, py: 1, minWidth: 0 }}>
                                     <Typography variant="body2" color="text.secondary" noWrap>
                                         {item.deleted_at || '-'}
                                     </Typography>
@@ -838,7 +852,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                 <Box
                                     sx={{
                                         px: 1,
-                                        py: 1.25,
+                                        py: 1,
                                         display: 'flex',
                                         justifyContent: 'center',
                                     }}
@@ -863,18 +877,21 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
 
             <Box sx={{ flexShrink: 0, pt: 1.5 }}>
                 {legendItems.length > 0 ? (
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap mb={1.5}>
+                    <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap mb={1}>
                         {legendItems.map((item) => (
-                            <Chip
-                                key={item.name}
-                                size="small"
-                                label={item.name}
-                                sx={{
-                                    fontWeight: 600,
-                                    textTransform: 'capitalize',
-                                    ...leaveTypeChipSx(item.leaveType),
-                                }}
-                            />
+                            <Stack key={item.name} direction="row" spacing={0.75} alignItems="center">
+                                <Box
+                                    sx={{
+                                        width: 8,
+                                        height: 8,
+                                        borderRadius: '50%',
+                                        bgcolor: leaveTypeColor(item.leaveType),
+                                    }}
+                                />
+                                <Typography fontSize="0.75rem" color="text.secondary" sx={{ textTransform: 'capitalize' }}>
+                                    {item.name}
+                                </Typography>
+                            </Stack>
                         ))}
                     </Stack>
                 ) : null}
@@ -958,7 +975,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     <IconButton
                         aria-label="close"
                         onClick={() => setFilterDialogOpen(false)}
-                        size="large"
+                        size="small"
                         sx={{
                             position: 'absolute',
                             right: 12,
@@ -967,7 +984,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                             zIndex: 10,
                         }}
                     >
-                        <IconX size={28} />
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

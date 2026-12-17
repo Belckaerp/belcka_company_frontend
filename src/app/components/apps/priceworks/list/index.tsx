@@ -2442,7 +2442,7 @@ const PriceworkList = ({
                         onClick={() => setSendDateDialogOpen(false)}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -2487,7 +2487,7 @@ const PriceworkList = ({
                         disabled={isUnapproving}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -2539,7 +2539,7 @@ const PriceworkList = ({
                         disabled={isRejecting}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -2598,7 +2598,7 @@ const PriceworkList = ({
                         disabled={isDeleting}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -2640,7 +2640,7 @@ const PriceworkList = ({
                         onClick={() => setFilterOpen(false)}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

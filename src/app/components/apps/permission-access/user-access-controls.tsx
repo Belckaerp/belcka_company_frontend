@@ -549,11 +549,11 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
 
             <Dialog fullWidth open={otpModalOpen} onClose={() => closeOtpModal(null)}>
                 <DialogTitle>
-                    <Typography color="GrayText" fontWeight={700}>
+                    <Typography color="text.primary" fontWeight={500} fontSize="1rem">
                         Verify OTP
                     </Typography>
                     <IconButton onClick={() => closeOtpModal(null)} sx={{position: 'absolute', right: 12, top: 8, backgroundColor: 'transparent'}}>
-                        <IconX size={40} />
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

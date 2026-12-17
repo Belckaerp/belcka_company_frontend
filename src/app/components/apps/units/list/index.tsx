@@ -394,7 +394,7 @@ const UnitList: React.FC = () => {
         p: 2,
       }}
     >
-      <Typography variant="h4" fontWeight={700} mb={1}>
+      <Typography variant="h4" fontWeight={500} mb={1}>
         Units
       </Typography>
 

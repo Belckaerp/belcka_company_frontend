@@ -274,7 +274,7 @@ const MultiAddDialog: React.FC<{
     <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="lg" fullWidth>
       <DialogTitle component="div" sx={{ display: "flex", alignItems: "center", gap: 1, pb: 1 }}>
         <Box sx={{ flex: 1 }}>
-          <Typography variant="h5">Add elements</Typography>
+          <Typography fontSize="1rem" fontWeight={500}>Add elements</Typography>
           <Typography variant="body2" color="textSecondary">Add one or many. Press <b>Enter</b> for a new row.</Typography>
         </Box>
         <IconButton onClick={onClose} disabled={busy} aria-label="Close"><IconX size={20} /></IconButton>

@@ -1347,8 +1347,6 @@ const TaskUserCheckinSettings: React.FC = () => {
                                 color: (theme) => theme.palette.grey[900],
                                 backgroundColor: 'transparent',
                                 zIndex: 10,
-                                width: 50,
-                                height: 50,
                             }}
                         >
                             <IconX size={18}/>
@@ -1571,14 +1569,14 @@ const TaskUserCheckinSettings: React.FC = () => {
 
             <Dialog fullWidth open={otpModalOpen} onClose={() => closeOtpModal(null)}>
                 <DialogTitle>
-                    <Typography color="GrayText" fontWeight={700}>
+                    <Typography color="text.primary" fontWeight={500} fontSize="1rem">
                         {t('Verify OTP')}
                     </Typography>
                     <IconButton
                         onClick={() => closeOtpModal(null)}
                         sx={{position: 'absolute', right: 12, top: 8, backgroundColor: 'transparent'}}
                     >
-                        <IconX size={40}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

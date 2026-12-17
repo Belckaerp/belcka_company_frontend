@@ -11,7 +11,7 @@ import {
     IconButton,
 } from '@mui/material';
 import axios from 'axios';
-import CloseIcon from '@mui/icons-material/Close';
+import { IconX } from '@tabler/icons-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
@@ -41,6 +41,8 @@ interface DigitalIDCardProps {
 
 const CARD_WIDTH  = 480;
 const CARD_HEIGHT = 300;
+// The card keeps its own design; on screen it is shown a bit smaller to match the rest of the app.
+const MAX_SCALE = 0.8;
 
 const DigitalIDCard: React.FC<DigitalIDCardProps> = ({
     open,
@@ -60,7 +62,7 @@ const DigitalIDCard: React.FC<DigitalIDCardProps> = ({
         const computeScale = () => {
             const padding   = window.innerWidth < 600 ? 0 : 96;
             const available = window.innerWidth - padding;
-            setScale(Math.min(1, available / CARD_WIDTH));
+            setScale(Math.min(MAX_SCALE, available / CARD_WIDTH));
         };
         computeScale();
         window.addEventListener('resize', computeScale);
@@ -232,23 +234,25 @@ const DigitalIDCard: React.FC<DigitalIDCardProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    px: 3,
-                    py: 1.5,
+                    pl: 2.5,
+                    pr: 1.5,
+                    py: 1,
                     borderBottom: '1px solid',
                     borderColor: 'divider',
                 }}
             >
-                <Typography fontWeight={600} fontSize={15} color="text.primary">
+                <Typography fontWeight={500} fontSize="1rem" color="text.primary">
                     {cardData.first_name} {cardData.last_name}&apos;s Digital ID Card
                 </Typography>
                 <IconButton onClick={onClose} size="small" aria-label="Close">
-                    <CloseIcon fontSize="small" />
+                    <IconX size={18} />
                 </IconButton>
             </Box>
 
             <DialogContent
                 sx={{
-                    p: 3,
+                    p: 2.5,
+                    pt: '20px !important',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 2,
@@ -425,8 +429,6 @@ const DigitalIDCard: React.FC<DigitalIDCardProps> = ({
                             onClick={handleDownloadPdf}
                             variant="contained"
                             color="primary"
-                            size="medium"
-                            sx={{ textTransform: 'none', fontWeight: 600, px: 3 }}
                         >
                             Save as PDF
                         </Button>

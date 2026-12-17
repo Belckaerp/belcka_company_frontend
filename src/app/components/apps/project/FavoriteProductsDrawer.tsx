@@ -206,8 +206,6 @@ const FavoriteProductsDrawer = ({
             color: (theme) => theme.palette.grey[900],
             backgroundColor: "transparent",
             zIndex: 10,
-            width: 50,
-            height: 50,
           }}
         >
           <IconX size={18} />

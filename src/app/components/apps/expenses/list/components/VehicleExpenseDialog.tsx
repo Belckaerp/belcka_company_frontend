@@ -59,7 +59,7 @@ const VehicleExpenseDialog: React.FC<Props> = ({expense, onClose, onApprove, onR
         <Dialog open onClose={onClose} fullWidth maxWidth="sm">
             <DialogTitle>
                 <Stack direction="row" alignItems="center" spacing={1}>
-                    <Typography variant="h6">{vehicle.type_label}</Typography>
+                    <Typography fontSize="1rem" fontWeight={500}>{vehicle.type_label}</Typography>
                     <Chip size="small" label="Vehicle" color="primary" variant="outlined"/>
                     <ExpenseStatusBadge status={expense.status}/>
                 </Stack>

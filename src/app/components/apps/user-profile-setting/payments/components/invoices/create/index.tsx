@@ -181,7 +181,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({
                         <IconButton onClick={onClose}>
                             <ArrowBackIcon />
                         </IconButton>
-                        <Typography variant="h6" fontWeight={700}>
+                        <Typography variant="h6" fontWeight={500}>
                             Add Invoice
                         </Typography>
                     </Box>
@@ -336,7 +336,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({
                 disableEscapeKeyDown
             >
                 <DialogTitle>
-                    <Typography fontWeight={700}>Select Invoice Amount</Typography>
+                    <Typography fontWeight={500} fontSize="1rem">Select Invoice Amount</Typography>
                     <Typography variant="body2" color="textSecondary" mt={0.5}>
                         Multiple amounts were detected. You must select one to continue.
                     </Typography>
@@ -365,7 +365,7 @@ const CreateInvoice: React.FC<CreateInvoiceProps> = ({
                                 <Typography variant="body2" color="text.secondary" fontWeight={500}>
                                     {match.label}
                                 </Typography>
-                                <Typography variant="body1" color="primary" fontWeight={700}>
+                                <Typography variant="body1" color="primary" fontWeight={500}>
                                     {match.value}
                                 </Typography>
                             </Button>

@@ -288,7 +288,7 @@ const ProductSetting = () => {
             alignItems: "center",
           }}
         >
-          <Typography>Select User and Permission</Typography>
+          <Typography fontSize="1rem" fontWeight={500}>Select User and Permission</Typography>
           <IconButton aria-label="close" onClick={() => setOpenModal(false)}>
             <IconX />
           </IconButton>

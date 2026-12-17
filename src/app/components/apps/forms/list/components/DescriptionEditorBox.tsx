@@ -939,7 +939,7 @@ const DescriptionEditorBox = ({
             <Dialog open={tablePropertiesOpen} onClose={() => setTablePropertiesOpen(false)} fullWidth maxWidth="sm">
                 <DialogTitle>
                     <Stack direction="row" alignItems="center" justifyContent="space-between">
-                        <Typography fontSize={20}>Table Properties</Typography>
+                        <Typography fontSize="1rem" fontWeight={500}>Table Properties</Typography>
                         <IconButton size="small" onClick={() => setTablePropertiesOpen(false)}>
                             <IconX size={18}/>
                         </IconButton>

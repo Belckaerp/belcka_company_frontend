@@ -856,7 +856,7 @@ const ClientList = () => {
         maxWidth="lg"
       >
         <DialogTitle>
-          <Typography className="f-14" color="GrayText" fontWeight={700}>
+          <Typography color="text.primary" fontWeight={500} fontSize="1rem">
             Add Client
           </Typography>
           <IconButton
@@ -868,7 +868,7 @@ const ClientList = () => {
               backgroundColor: "transparent",
             }}
           >
-            <IconX size={40} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>
@@ -888,7 +888,7 @@ const ClientList = () => {
         maxWidth="lg"
       >
         <DialogTitle>
-          <Typography className="f-14" color="GrayText" fontWeight={700}>
+          <Typography color="text.primary" fontWeight={500} fontSize="1rem">
             Edit Client
           </Typography>
           <IconButton
@@ -900,7 +900,7 @@ const ClientList = () => {
               backgroundColor: "transparent",
             }}
           >
-            <IconX size={40} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>

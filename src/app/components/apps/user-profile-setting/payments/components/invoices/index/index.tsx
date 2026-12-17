@@ -962,7 +962,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                                               fontSize: "0.875rem",
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
-                                              fontWeight: 600,
+                                              fontWeight: 500,
                                           },
                                       }}
                                       onClick={(e) => e.stopPropagation()}

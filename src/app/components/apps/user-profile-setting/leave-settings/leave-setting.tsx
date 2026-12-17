@@ -249,7 +249,7 @@ const LeaveSetting: React.FC<LeaveSettingProps> = ({ open, onClose, onSaveSucces
                 }}
             >
                 <Box display="flex" alignItems="center" gap={1}>
-                    <Typography fontWeight={600} fontSize={15} color="text.primary">
+                    <Typography fontWeight={500} fontSize="0.875rem" color="text.primary">
                         ⚙ Settings
                     </Typography>
                 </Box>
@@ -379,7 +379,7 @@ const LeaveSetting: React.FC<LeaveSettingProps> = ({ open, onClose, onSaveSucces
                                         sx={{
                                             borderRadius: '20px',
                                             textTransform: 'none',
-                                            fontWeight: 600,
+                                            fontWeight: 500,
                                             px: 2,
                                             flexShrink: 0,
                                         }}
@@ -511,7 +511,7 @@ const LeaveSetting: React.FC<LeaveSettingProps> = ({ open, onClose, onSaveSucces
                     sx={{
                         borderRadius: '8px',
                         textTransform: 'none',
-                        fontWeight: 600,
+                        fontWeight: 500,
                         px: 4,
                         boxShadow: 'none',
                         '&:hover': { boxShadow: 'none' },

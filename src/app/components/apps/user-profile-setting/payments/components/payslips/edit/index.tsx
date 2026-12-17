@@ -245,7 +245,7 @@ const EditPayslip: React.FC<EditPayslipProps> = ({
                         <IconButton onClick={onClose}>
                             <ArrowBackIcon />
                         </IconButton>
-                        <Typography variant="h6" fontWeight={700}>
+                        <Typography variant="h6" fontWeight={500}>
                             Edit Payslip
                         </Typography>
                     </Box>
