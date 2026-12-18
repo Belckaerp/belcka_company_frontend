@@ -367,8 +367,26 @@ input#project_id::placeholder {
 .react-tel-input .country-list {
   font-size: 0.875rem;
 }
+/* Compact country rows; the left padding leaves room for the flag, which the library places absolutely. */
 .react-tel-input .country-list .country {
-  padding: 6px 10px !important;
+  padding: 7px 10px 7px 44px !important;
+}
+.react-tel-input .country-list .country .flag {
+  top: 50% !important;
+  left: 14px !important;
+  margin-top: 0 !important;
+  transform: translateY(-50%);
+}
+.react-tel-input .country-list .search {
+  padding: 8px 10px 6px !important;
+}
+.react-tel-input .country-list .search-box {
+  width: 100%;
+  box-sizing: border-box;
+  margin-left: 0 !important;
+  font-size: 0.875rem !important;
+  line-height: 1.4 !important;
+  padding: 5px 8px !important;
 }
 
 .billing_wraper .special-label,
