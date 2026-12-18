@@ -21,7 +21,10 @@ export interface EventUploads {
 
 export type NewEvent = Omit<VehicleEvent, 'id' | 'created_by' | 'created_at'> & EventUploads;
 export type NewDocument = Omit<VehicleDocument, 'id' | 'uploaded_by' | 'uploaded_at'>;
-export type NewPermit = Pick<ParkingPermit, 'vehicle_id' | 'zone' | 'issuer' | 'reference' | 'valid_from' | 'valid_until'>;
+export type NewPermit = Pick<
+    ParkingPermit,
+    'vehicle_id' | 'zone' | 'issuer' | 'reference' | 'valid_from' | 'valid_until'
+>;
 
 const VEHICLE_API_FIELDS = [
     'registration',

@@ -170,7 +170,10 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
         if (!hasVehicle) return;
         const params = {vehicle_id: vehicleId};
         const read = (url: string, set: (info: any) => void) =>
-            api.get(url, {params}).then((res) => set(res.data?.info)).catch(() => undefined);
+            api
+                .get(url, {params})
+                .then((res) => set(res.data?.info))
+                .catch(() => undefined);
         if (EVENT_TABS.includes(tab)) read('vehicles/events/get', (info) => setEvents(info ?? []));
         if (tab === 'permits') read('vehicles/permits/get', (info) => setPermits(info ?? []));
         if (tab === 'documents') read('vehicles/documents/get', (info) => setDocs(info ?? []));

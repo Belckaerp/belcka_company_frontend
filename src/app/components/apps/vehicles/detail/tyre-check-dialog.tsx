@@ -18,15 +18,7 @@ import {IconCamera, IconX} from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
-import {
-    FLEET_RULES,
-    formatMiles,
-    TYRE_STATE,
-    TYRE_WHEELS,
-    TyreState,
-    TyreWheel,
-    Vehicle,
-} from '../lib/types';
+import {FLEET_RULES, formatMiles, TYRE_STATE, TYRE_WHEELS, TyreState, TyreWheel, Vehicle} from '../lib/types';
 import {NewEvent} from '../lib/requests';
 import {SELECT_MENU_PROPS} from '../shared';
 

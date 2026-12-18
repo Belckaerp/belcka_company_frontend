@@ -103,7 +103,10 @@ const fromCompanyExpense = (x: CompanyExpense): Row => {
         decided_by_image: x.decided_by_image,
         decided_at: x.decided_at ?? undefined,
         photos: images,
-        ...(file && {file_url: file.url, file_name: decodeURIComponent(file.url.split('?')[0].split('/').pop() || 'Receipt')}),
+        ...(file && {
+            file_url: file.url,
+            file_name: decodeURIComponent(file.url.split('?')[0].split('/').pop() || 'Receipt'),
+        }),
         attachment_count: x.attachments.length,
         created_by: '',
         created_at: '',
@@ -212,14 +215,7 @@ const Expenses: React.FC = () => {
             if (filters.category && String(e.category_id ?? '') !== filters.category) return false;
             if (!inDateRange(e.date, dates)) return false;
             if (!term) return true;
-            return [
-                e.registration ?? '',
-                e.submitted_by ?? '',
-                e.supplier,
-                e.note,
-                e.project ?? '',
-                e.category ?? '',
-            ]
+            return [e.registration ?? '', e.submitted_by ?? '', e.supplier, e.note, e.project ?? '', e.category ?? '']
                 .join(' ')
                 .toLowerCase()
                 .includes(term);
@@ -426,13 +422,12 @@ const Expenses: React.FC = () => {
         value: registration,
         label: registration,
     }));
-    
+
     const categoryOptions = [
         ...new Map(all.filter((e) => e.category_id).map((e) => [String(e.category_id), e.category ?? ''])).entries(),
     ]
         .map(([value, label]) => ({value, label}))
         .sort((a, b) => a.label.localeCompare(b.label));
-
 
     if (companyId === null) return <NoCompany />;
 
@@ -516,9 +511,7 @@ const Expenses: React.FC = () => {
                     />
                     <FilterButton
                         value={filters}
-                        onApply={(v) =>
-                            setFilters({vehicle: v.vehicle ?? '', category: v.category ?? ''})
-                        }
+                        onApply={(v) => setFilters({vehicle: v.vehicle ?? '', category: v.category ?? ''})}
                         fields={[
                             {key: 'vehicle', label: 'Vehicle', options: vehicleOptions, searchable: true},
                             {key: 'category', label: 'Category', options: categoryOptions},
@@ -556,7 +549,12 @@ const Expenses: React.FC = () => {
                 <Stack alignItems="center" spacing={1} py={6}>
                     <Typography variant="h6">{view === 'pending' ? 'All caught up' : 'Nothing here'}</Typography>
                     <Typography color="textSecondary">
-                        {view === 'pending' && !search && !filters.vehicle && !filters.category && !dates.start && !dates.end
+                        {view === 'pending' &&
+                        !search &&
+                        !filters.vehicle &&
+                        !filters.category &&
+                        !dates.start &&
+                        !dates.end
                             ? 'No expenses are waiting for approval.'
                             : 'No expenses match this view.'}
                     </Typography>

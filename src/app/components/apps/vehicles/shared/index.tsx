@@ -161,7 +161,9 @@ export const DriverPicker: React.FC<{
                 return shown;
             }}
             getOptionLabel={(o) => o.name}
-            isOptionEqualToValue={(o, v) => (o.typed || v.typed ? !!o.typed && !!v.typed && o.name === v.name : o.id === v.id)}
+            isOptionEqualToValue={(o, v) =>
+                o.typed || v.typed ? !!o.typed && !!v.typed && o.name === v.name : o.id === v.id
+            }
             noOptionsText={onName ? 'Type the name of a driver without an account' : 'No employees found'}
             renderOption={(props, option) => {
                 const {key, ...rest} = props as any;

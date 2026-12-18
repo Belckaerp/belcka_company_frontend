@@ -550,11 +550,7 @@ const PermitsPage: React.FC = () => {
             <ConfirmDialog
                 open={!!toRemove}
                 title="Remove permit"
-                message={
-                    toRemove
-                        ? `Remove ${toRemove.zone} from ${toRemove.registration ?? 'this vehicle'}?`
-                        : ''
-                }
+                message={toRemove ? `Remove ${toRemove.zone} from ${toRemove.registration ?? 'this vehicle'}?` : ''}
                 onClose={() => setToRemove(null)}
                 onConfirm={async () => {
                     if (!toRemove) return;

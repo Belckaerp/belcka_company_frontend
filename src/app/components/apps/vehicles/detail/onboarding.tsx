@@ -44,11 +44,7 @@ const OnboardingTab: React.FC<OnboardingTabProps> = ({
     const [switchTo, setSwitchTo] = useState<number | null>(null);
 
     if (vehicle.type === 'private') {
-        return (
-            <Alert severity="info">
-                Onboarding is for company vehicles. A private car only needs a valid MOT.
-            </Alert>
-        );
+        return <Alert severity="info">Onboarding is for company vehicles. A private car only needs a valid MOT.</Alert>;
     }
 
     const current = vehicle.driver_id

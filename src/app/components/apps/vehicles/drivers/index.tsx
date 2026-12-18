@@ -28,7 +28,16 @@ import {
     getPaginationRowModel,
     getSortedRowModel,
 } from '@tanstack/react-table';
-import {IconAlertTriangle, IconCamera, IconCoin, IconId, IconPlus, IconSearch, IconUsers, IconX} from '@tabler/icons-react';
+import {
+    IconAlertTriangle,
+    IconCamera,
+    IconCoin,
+    IconId,
+    IconPlus,
+    IconSearch,
+    IconUsers,
+    IconX,
+} from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 import {useRouter} from 'next/navigation';
@@ -556,7 +565,10 @@ const DriversPage: React.FC = () => {
                                                 open.licence.checked_by ? (
                                                     <React.Fragment key="c">
                                                         {formatDate(open.licence.checked_on)} ·{' '}
-                                                        <PersonInline name={open.licence.checked_by} image={open.licence.checked_by_image} />
+                                                        <PersonInline
+                                                            name={open.licence.checked_by}
+                                                            image={open.licence.checked_by_image}
+                                                        />
                                                     </React.Fragment>
                                                 ) : (
                                                     formatDate(open.licence.checked_on)
@@ -727,9 +739,12 @@ const LicencePhotoSlot: React.FC<{
     const input = React.useRef<HTMLInputElement>(null);
     const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
 
-    useEffect(() => () => {
-        if (preview) URL.revokeObjectURL(preview);
-    }, [preview]);
+    useEffect(
+        () => () => {
+            if (preview) URL.revokeObjectURL(preview);
+        },
+        [preview],
+    );
 
     const src = preview ?? url ?? null;
     const pick = () => input.current?.click();
@@ -751,19 +766,34 @@ const LicencePhotoSlot: React.FC<{
             />
             {src ? (
                 <Box position="relative">
-                    <Box component="img" src={src} alt={label} sx={{...LICENCE_PHOTO_SX, cursor: 'pointer'}} onClick={pick} />
+                    <Box
+                        component="img"
+                        src={src}
+                        alt={label}
+                        sx={{...LICENCE_PHOTO_SX, cursor: 'pointer'}}
+                        onClick={pick}
+                    />
                     {file && (
                         <IconButton
                             size="small"
                             aria-label={`Remove ${label.toLowerCase()} photo`}
                             onClick={() => onChange(null)}
-                            sx={{position: 'absolute', top: 4, right: 4, bgcolor: 'background.paper', '&:hover': {bgcolor: 'background.paper'}}}
+                            sx={{
+                                position: 'absolute',
+                                top: 4,
+                                right: 4,
+                                bgcolor: 'background.paper',
+                                '&:hover': {bgcolor: 'background.paper'},
+                            }}
                         >
                             <IconX size={14} />
                         </IconButton>
                     )}
                     <Typography variant="caption" color="textSecondary" display="block" mt={0.5} textAlign="center">
-                        {label} · <Box component="span" sx={{color: 'primary.main', cursor: 'pointer'}} onClick={pick}>Change</Box>
+                        {label} ·{' '}
+                        <Box component="span" sx={{color: 'primary.main', cursor: 'pointer'}} onClick={pick}>
+                            Change
+                        </Box>
                     </Typography>
                 </Box>
             ) : (
@@ -827,7 +857,7 @@ const LicenceDrawer: React.FC<{
         });
         setPhotos({front: null, back: null});
         setShowErrors(false);
-    }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [target]);
 
     if (!target) return null;
     const existing = licences.find((l) => l.driver_id === driverId);
@@ -967,11 +997,7 @@ const LicenceDrawer: React.FC<{
             </FormField>
             <FormField
                 label="Driving licence photos *"
-                hint={
-                    errors.front || errors.back
-                        ? undefined
-                        : 'Upload photos of both sides of the driving licence.'
-                }
+                hint={errors.front || errors.back ? undefined : 'Upload photos of both sides of the driving licence.'}
             >
                 <Stack direction="row" spacing={2}>
                     <LicencePhotoSlot

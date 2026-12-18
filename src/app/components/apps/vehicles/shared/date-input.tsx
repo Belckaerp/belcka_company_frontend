@@ -40,12 +40,12 @@ const DateInput: React.FC<DateInputProps> = ({
 }) => {
     // The picker keeps its own value so a half-typed date is not wiped while the parent only holds ''.
     const [local, setLocal] = useState<Dayjs | null>(value ? dayjs(value) : null);
-    const isComplete = (d: Dayjs | null) => !!d && d.isValid() && d.year() >= MIN_DATE.year() && d.year() <= MAX_DATE.year();
+    const isComplete = (d: Dayjs | null) =>
+        !!d && d.isValid() && d.year() >= MIN_DATE.year() && d.year() <= MAX_DATE.year();
 
     useEffect(() => {
         const current = isComplete(local) ? local!.format('YYYY-MM-DD') : '';
         if (value !== current) setLocal(value ? dayjs(value) : null);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [value]);
 
     const handleChange = (d: Dayjs | null) => {

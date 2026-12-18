@@ -44,21 +44,13 @@ import {useRouter} from 'next/navigation';
 import {useSession} from 'next-auth/react';
 import {User} from 'next-auth';
 import api from '@/utils/axios';
-import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import DateInput from '../shared/date-input';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
 import {GOOGLE_MAPS_SHARED_LOADER_OPTIONS} from '@/utils/googleMaps';
 import ChecklistDialog from '../shared/checklist-dialog';
 import FleetNav, {FLEET_PAGE_SX} from '../shared/fleet-nav';
 import {DriverName, NoCompany, PersonInline, RegPlate} from '../shared';
-import {
-    DailyChecklist,
-    DriverLocation,
-    FleetPlace,
-    LOCATION_TYPE,
-    LocationType,
-    PLACE_TYPE,
-} from '../lib/types';
+import {DailyChecklist, DriverLocation, FleetPlace, LOCATION_TYPE, LocationType, PLACE_TYPE} from '../lib/types';
 import {PlaceBadge, PlaceDialog, PlaceDraft, PlacePin} from './places';
 import ConfirmDialog from '../../inventory-new/shared/ConfirmDialog';
 import toast from 'react-hot-toast';
@@ -451,9 +443,7 @@ const MapPage: React.FC = () => {
                                         <Stack spacing={0.75} width="100%">
                                             <Stack direction="row" justifyContent="space-between" alignItems="center">
                                                 <DriverName name={p.driver_name} image={p.driver_image} />
-                                                {plate(p) && (
-                                                    <RegPlate registration={plate(p) as string} />
-                                                )}
+                                                {plate(p) && <RegPlate registration={plate(p) as string} />}
                                             </Stack>
                                             <Stack direction="row" spacing={1} alignItems="center">
                                                 <TypeBadge point={p} size={20} />
@@ -667,11 +657,7 @@ const MapPage: React.FC = () => {
                                     >
                                         <MapPin
                                             point={p}
-                                            label={
-                                                driverId === null
-                                                    ? (plate(p) ?? p.driver_name)
-                                                    : String(i + 1)
-                                            }
+                                            label={driverId === null ? (plate(p) ?? p.driver_name) : String(i + 1)}
                                             active={openPoint === p.id}
                                             onClick={() => {
                                                 setOpenPlace(null);

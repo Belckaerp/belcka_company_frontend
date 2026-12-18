@@ -179,17 +179,13 @@ const FuelCardsPage: React.FC = () => {
     const cardRows: CardRow[] = useMemo(
         () =>
             cards.map((c) => {
-                const fills = recentFuel.filter(
-                    (e) => e.type === 'fuel' && e.card === c.number && e.date >= monthAgo,
-                );
+                const fills = recentFuel.filter((e) => e.type === 'fuel' && e.card === c.number && e.date >= monthAgo);
                 return {
                     ...c,
                     litres30: fills.reduce((s, e) => s + (e.litres ?? 0), 0),
                     cost30: fills.reduce((s, e) => s + (e.cost ?? 0), 0),
                     vehicles: c.driver_id
-                        ? vehicles
-                              .filter((v) => v.driver_id === c.driver_id)
-                              .map((v) => v.registration)
+                        ? vehicles.filter((v) => v.driver_id === c.driver_id).map((v) => v.registration)
                         : [],
                 };
             }),

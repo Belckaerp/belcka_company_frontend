@@ -149,7 +149,7 @@ const SettingsPage: React.FC = () => {
             setTimeout(() => document.getElementById('connections')?.scrollIntoView({behavior: 'smooth'}), 100);
         setForm(toForm(settings));
         setOdometer(settings.odometerEveryFill);
-    }, [loading]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [loading]);
 
     // the daily check drawer picks from the company's people
     useEffect(() => {
@@ -357,7 +357,12 @@ const SettingsPage: React.FC = () => {
                                         <Stack direction="row" spacing={1} alignItems="center">
                                             <Typography fontWeight={600}>{t.name}</Typography>
                                             {t.is_private && (
-                                                <Chip size="small" color="secondary" variant="outlined" label="Private car" />
+                                                <Chip
+                                                    size="small"
+                                                    color="secondary"
+                                                    variant="outlined"
+                                                    label="Private car"
+                                                />
                                             )}
                                         </Stack>
                                         {t.hint && (
@@ -424,7 +429,7 @@ const SettingsPage: React.FC = () => {
 
                 <Divider />
 
-                <Section    
+                <Section
                     title="Onboarding types"
                     subtitle="Each type has its own list of steps. When a vehicle is given to a person, the list for its type starts: Manager for management cars, Driver for the rest."
                     actions={
@@ -744,7 +749,9 @@ const SettingsPage: React.FC = () => {
                                                     size="small"
                                                     variant="outlined"
                                                     disabled={syncing}
-                                                    onClick={() => setSyncRange({from: '', to: dayjs().format('YYYY-MM-DD')})}
+                                                    onClick={() =>
+                                                        setSyncRange({from: '', to: dayjs().format('YYYY-MM-DD')})
+                                                    }
                                                 >
                                                     Sync dates
                                                 </Button>
@@ -844,7 +851,10 @@ const SettingsPage: React.FC = () => {
                     try {
                         // Shell API: check Shell knows the payer before saving it
                         if (code) {
-                            const check = await api.post('vehicles/shell/check', {payer_number: payer, colco_code: code});
+                            const check = await api.post('vehicles/shell/check', {
+                                payer_number: payer,
+                                colco_code: code,
+                            });
                             const name = check.data.info?.payer_name;
                             if (name) toast.success(`Shell account found: ${name}.`);
                         }
@@ -859,7 +869,9 @@ const SettingsPage: React.FC = () => {
                 {connecting?.type === 'file' && (
                     <CustomTextField
                         fullWidth
-                        label={connecting.id === 'shell' ? 'Shell payer number (optional)' : 'Account number (optional)'}
+                        label={
+                            connecting.id === 'shell' ? 'Shell payer number (optional)' : 'Account number (optional)'
+                        }
                         helperText="Do not enter passwords or secret keys here."
                         value={account}
                         onChange={(e: any) => setAccount(e.target.value.slice(0, 40))}

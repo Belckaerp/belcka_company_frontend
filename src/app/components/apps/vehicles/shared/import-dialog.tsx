@@ -89,7 +89,7 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
             setFileName('');
             setRows(null);
         }
-    }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [open]);
 
     const source = sources.find((s) => s.id === sourceId);
 
@@ -301,7 +301,9 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                                         )
                                                     }
                                                     sx={{minWidth: 170}}
-                                                    slotProps={{select: {displayEmpty: true, MenuProps: SELECT_MENU_PROPS}}}
+                                                    slotProps={{
+                                                        select: {displayEmpty: true, MenuProps: SELECT_MENU_PROPS},
+                                                    }}
                                                 >
                                                     <MenuItem value="">Skip (add to conflicts)</MenuItem>
                                                     {vehicles.map((v) => (

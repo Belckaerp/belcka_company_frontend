@@ -190,7 +190,11 @@ const PhotoViewer: React.FC<{photos: ViewerPhoto[]; index: number | null; onClos
                 )}
                 <Tooltip title="Zoom out">
                     <span>
-                        <IconButton onClick={() => zoomTo(zoom / 1.5)} disabled={zoom <= MIN_ZOOM} aria-label="Zoom out">
+                        <IconButton
+                            onClick={() => zoomTo(zoom / 1.5)}
+                            disabled={zoom <= MIN_ZOOM}
+                            aria-label="Zoom out"
+                        >
                             <IconZoomOut size={20} />
                         </IconButton>
                     </span>

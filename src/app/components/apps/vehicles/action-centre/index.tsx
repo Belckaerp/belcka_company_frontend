@@ -105,7 +105,6 @@ const ActionCentre: React.FC = () => {
         if (tab === 'checks' || tab === 'register') setSection(tab);
         if (id) setReviewId(id);
         if (id || tab) router.replace('/apps/vehicles/action-centre', {scroll: false});
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     const [registerFilter, setRegisterFilter] = useState<'open' | 'all'>('open');
 
@@ -229,8 +228,7 @@ const ActionCentre: React.FC = () => {
         else if (a.target.type === 'expenses') router.push('/apps/vehicles/expenses');
         else if (a.target.type === 'drivers') router.push('/apps/vehicles/drivers');
         else if (a.target.type === 'conflicts') router.push('/apps/vehicles/road-costs?tab=conflicts');
-        else
-            router.push(vehicleDetailUrl(a.target.vehicleId, a.target.tab));
+        else router.push(vehicleDetailUrl(a.target.vehicleId, a.target.tab));
     };
 
     const columnHelper = createColumnHelper<ActionRow>();
@@ -599,7 +597,11 @@ const ActionCentre: React.FC = () => {
                         <Typography variant="body2" color="textSecondary">
                             Every defect and accident, with what was done about it.
                         </Typography>
-                        <Tabs value={registerFilter} onChange={(_, v) => setRegisterFilter(v)} sx={[pageTabsSx, {px: 0, minHeight: 0}]}>
+                        <Tabs
+                            value={registerFilter}
+                            onChange={(_, v) => setRegisterFilter(v)}
+                            sx={[pageTabsSx, {px: 0, minHeight: 0}]}
+                        >
                             <Tab value="open" label="Open" sx={{minHeight: 0, py: 1}} />
                             <Tab value="all" label="All" sx={{minHeight: 0, py: 1}} />
                         </Tabs>

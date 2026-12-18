@@ -351,7 +351,6 @@ const VehicleList: React.FC = () => {
                 .toLowerCase()
                 .includes(term);
         });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [vehicles, searchTerm, filters, quick, isArchiveView]);
 
     const handleAssign = async (vehicle: Vehicle, driver: DriverChoice | null) => {
@@ -838,12 +837,7 @@ const VehicleList: React.FC = () => {
                 </Stack>
                 <Divider />
 
-                <InventoryTable
-                    table={table}
-                    loading={loading}
-                    rowCount={rows.length}
-                    onRowClick={openVehicle}
-                />
+                <InventoryTable table={table} loading={loading} rowCount={rows.length} onRowClick={openVehicle} />
                 <Divider />
                 <TablePaginationFooter table={table} totalRows={rows.length} />
             </Box>

@@ -74,7 +74,8 @@ export type FleetRules = typeof DEFAULT_FLEET_RULES;
 export const FLEET_RULES: FleetRules = {...DEFAULT_FLEET_RULES};
 
 // vehicles/get and vehicles/settings/get send the company's rules with their data
-export const applyRules = (rules?: Partial<FleetRules> | null) => Object.assign(FLEET_RULES, DEFAULT_FLEET_RULES, rules ?? {});
+export const applyRules = (rules?: Partial<FleetRules> | null) =>
+    Object.assign(FLEET_RULES, DEFAULT_FLEET_RULES, rules ?? {});
 
 // A company's vehicle type (Settings).
 export interface FleetVehicleType {
@@ -363,7 +364,16 @@ export interface DriverLocation {
 }
 
 export type PlaceType =
-    'office' | 'depot' | 'site' | 'fuel' | 'garage' | 'parking' | 'hospital' | 'photo' | 'accident' | 'other';
+    | 'office'
+    | 'depot'
+    | 'site'
+    | 'fuel'
+    | 'garage'
+    | 'parking'
+    | 'hospital'
+    | 'photo'
+    | 'accident'
+    | 'other';
 
 export const PLACE_TYPE: Record<PlaceType, {label: string; color: string; hint: string}> = {
     office: {label: 'Office', color: '#1e4db7', hint: 'Head office or a branch'},
@@ -392,7 +402,14 @@ export interface FleetPlace {
 }
 
 export type LocationType =
-    'daily_check' | 'fuel' | 'mileage' | 'tyre_check' | 'photo_check' | 'accident' | 'expense' | 'mileage_claim';
+    | 'daily_check'
+    | 'fuel'
+    | 'mileage'
+    | 'tyre_check'
+    | 'photo_check'
+    | 'accident'
+    | 'expense'
+    | 'mileage_claim';
 
 export const LOCATION_TYPE: Record<LocationType, {label: string; color: string}> = {
     daily_check: {label: 'Daily check', color: '#2e7d32'},
@@ -561,9 +578,6 @@ export const fuelRangeText = (vehicle: Vehicle) => {
     if (min && max) return `${min} – ${max} L/100 km`;
     return min ? `At least ${min} L/100 km` : `Up to ${max} L/100 km`;
 };
-
-// look-back window for the Action Centre fuel use check
-export const FUEL_CHECK_DAYS = 30;
 
 export type DefectSeverity = 'minor' | 'major' | 'critical';
 export type DefectStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
@@ -751,7 +765,10 @@ export interface OnboardingTemplate {
 }
 
 // Management cars start the Manager list; other company vehicles the Driver list.
-export const defaultTemplateFor = (type: VehicleType, templates: OnboardingTemplate[]): OnboardingTemplate | undefined =>
+export const defaultTemplateFor = (
+    type: VehicleType,
+    templates: OnboardingTemplate[],
+): OnboardingTemplate | undefined =>
     templates.find((t) => t.name.toLowerCase() === (type === 'management' ? 'manager' : 'driver')) ?? templates[0];
 
 export interface VehicleOnboarding {
@@ -870,32 +887,6 @@ export const emptyVehicle: VehicleForm = {
     gps_tracker: '',
     notes: '',
 };
-
-export const VEHICLE_TYPES: {
-    value: VehicleType;
-    label: string;
-    short: string;
-    hint: string;
-}[] = [
-    {
-        value: 'company',
-        label: 'Company',
-        short: 'Company',
-        hint: 'Company van or car used for work.',
-    },
-    {
-        value: 'management',
-        label: 'Company · management',
-        short: 'Management',
-        hint: 'Company car a manager may also use privately.',
-    },
-    {
-        value: 'private',
-        label: 'Private · expenses allowed',
-        short: 'Private car',
-        hint: "Employee's own car. Only the MOT is tracked; the driver claims business mileage.",
-    },
-];
 
 export const FUEL_TYPES: {value: FuelType; label: string}[] = [
     {value: 'diesel', label: 'Diesel'},

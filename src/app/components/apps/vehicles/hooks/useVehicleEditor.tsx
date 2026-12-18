@@ -45,7 +45,16 @@ export const busyExcept = (busy: Map<number, string>, registration?: string) =>
     registration
         ? new Map(
               [...busy]
-                  .map(([id, regs]) => [id, regs.split(', ').filter((reg) => reg !== registration).join(', ')] as const)
+                  .map(
+                      ([id, regs]) =>
+                          [
+                              id,
+                              regs
+                                  .split(', ')
+                                  .filter((reg) => reg !== registration)
+                                  .join(', '),
+                          ] as const,
+                  )
                   .filter(([, regs]) => regs),
           )
         : busy;
@@ -106,9 +115,6 @@ export function useVehicleEditor({vehicles, onSaved}: Options) {
 
         if (showMissing && isPrivate && !f.driver_id) e.driver_id = 'Choose the employee who owns this car.';
 
-        // if (showMissing && !f.mot_due) e.mot_due = 'Enter the MOT date.';
-        // if (showMissing && !f.insurance_due) e.insurance_due = 'Enter the insurance date.';
-        // if (showMissing && !isPrivate && !f.tax_due) e.tax_due = 'Enter the road tax date.';
         return e;
     };
 

@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import dayjs from 'dayjs';
-import {Box, MenuItem, Stack, ToggleButton, ToggleButtonGroup, Typography} from '@mui/material';
+import {Box, MenuItem, Stack, Typography} from '@mui/material';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import FormDrawer from '../../inventory-new/shared/FormDrawer';
 import FormField from '../../inventory-new/shared/FormField';
@@ -48,7 +48,11 @@ const VehicleDrawer: React.FC<VehicleDrawerProps> = ({
             const had = !!(prev.driver_id || prev.driver_name);
             const has = !!(id || name);
             const status =
-                has && prev.status === 'inactive' ? 'active' : !has && had && prev.status === 'active' ? 'inactive' : prev.status;
+                has && prev.status === 'inactive'
+                    ? 'active'
+                    : !has && had && prev.status === 'active'
+                      ? 'inactive'
+                      : prev.status;
             return {...prev, driver_id: id, driver_name: id ? '' : name, status};
         });
     const isEdit = !!formData.id;

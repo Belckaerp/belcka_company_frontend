@@ -169,10 +169,7 @@ const RoadCostsPage: React.FC = () => {
             if (filters.vehicle && String(e.vehicle_id) !== filters.vehicle) return false;
             if (filters.source && (e.import_id ? e.supplier : 'Added by hand') !== filters.source) return false;
             if (!term) return true;
-            return [e.registration ?? '', e.supplier, e.note, e.invoice_no]
-                .join(' ')
-                .toLowerCase()
-                .includes(term);
+            return [e.registration ?? '', e.supplier, e.note, e.invoice_no].join(' ').toLowerCase().includes(term);
         });
     }, [charges, filters, search]);
 
@@ -637,7 +634,11 @@ const RoadCostsPage: React.FC = () => {
                             Rows from fuel and charge imports that could not be placed on a vehicle, and weeks over the
                             fuel limit.
                         </Typography>
-                        <Tabs value={conflictView} onChange={(_, v) => setConflictView(v)} sx={[pageTabsSx, {px: 0, minHeight: 0}]}>
+                        <Tabs
+                            value={conflictView}
+                            onChange={(_, v) => setConflictView(v)}
+                            sx={[pageTabsSx, {px: 0, minHeight: 0}]}
+                        >
                             <Tab value="open" label={`Open (${openConflicts.length})`} sx={{minHeight: 0, py: 1}} />
                             <Tab value="all" label="All" sx={{minHeight: 0, py: 1}} />
                         </Tabs>
@@ -663,12 +664,7 @@ const RoadCostsPage: React.FC = () => {
                             {header: 'Source', render: (c) => c.source},
                             {
                                 header: 'Vehicle',
-                                render: (c) =>
-                                    c.vehicle_id ? (
-                                        <RegPlate registration={c.registration ?? '-'} />
-                                    ) : (
-                                        '-'
-                                    ),
+                                render: (c) => (c.vehicle_id ? <RegPlate registration={c.registration ?? '-'} /> : '-'),
                             },
                             {header: 'Amount', render: (c) => money(c.amount)},
                             {

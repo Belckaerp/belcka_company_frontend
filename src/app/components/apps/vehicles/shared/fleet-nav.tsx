@@ -51,11 +51,12 @@ const FleetNav: React.FC<FleetNavProps> = ({refresh = 0, onSummary}) => {
         return () => {
             cancelled = true;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [refresh]);
 
     // Count shown next to the tab label, like a notification badge.
-    const badge = (key: (typeof ITEMS)[number]['count']): {count: number; color: 'error' | 'primary' | 'warning'} | null => {
+    const badge = (
+        key: (typeof ITEMS)[number]['count'],
+    ): {count: number; color: 'error' | 'primary' | 'warning'} | null => {
         if (!summary) return null;
         if (key === 'actions' && summary.actions > 0)
             return {count: summary.actions, color: summary.urgent > 0 ? 'error' : 'primary'};

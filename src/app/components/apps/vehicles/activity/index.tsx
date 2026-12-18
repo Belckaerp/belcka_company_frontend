@@ -83,10 +83,7 @@ const ActivityPage: React.FC = () => {
                 if (filters.by && a.by !== filters.by) return false;
                 if (filters.vehicle && String(a.vehicle_id) !== filters.vehicle) return false;
                 if (!term) return true;
-                return [a.action, a.detail, a.by, a.registration ?? '']
-                    .join(' ')
-                    .toLowerCase()
-                    .includes(term);
+                return [a.action, a.detail, a.by, a.registration ?? ''].join(' ').toLowerCase().includes(term);
             })
             .sort((a, b) => b.at.localeCompare(a.at) || b.id - a.id);
     }, [activities, filters, search]);
