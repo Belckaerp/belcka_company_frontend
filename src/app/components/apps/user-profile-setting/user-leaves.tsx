@@ -1386,7 +1386,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                 <Typography
                                                     sx={{
                                                         fontSize: "0.875rem",
-                                                        fontWeight: selected ? 700 : 500,
+                                                        fontWeight: selected ? 600 : 500,
                                                         color:
                                                             day.getDay() === 0 || day.getDay() === 6
                                                                 ? "#ff4d4f"

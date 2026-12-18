@@ -43,6 +43,15 @@ const AppBarStyled = styled(AppBar)(({ theme }) => ({
   [theme.breakpoints.up("lg")]: {
     minHeight: config.topbarHeight,
   },
+  // Notification / announcement counts (client's design): small pink pill.
+  "& .MuiBadge-colorError": {
+    backgroundColor: "#fc4b6c",
+    fontSize: 10,
+    lineHeight: "16px",
+    height: 18,
+    minWidth: 18,
+    padding: "1px 5px",
+  },
 }));
 
 const ToolbarStyled = styled(Toolbar)(({ theme }) => ({
@@ -146,11 +155,12 @@ const Header = () => {
           {/* ------------------------------------------- */}
 
           <Box
-            mx={1}
             sx={{
               width: "1px",
-              backgroundColor: "rgba(0,0,0,0.1)",
-              height: "25px",
+              backgroundColor: "divider",
+              height: "27px",
+              ml: "5px",
+              mr: 2,
             }}
           />
 

@@ -377,19 +377,19 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                             }}
                         >
                             <Box sx={{px: 2, py: 1.25}}>
-                                <Typography variant="subtitle2" fontWeight={800}>
+                                <Typography variant="subtitle2" fontWeight={600}>
                                     Name
                                 </Typography>
                             </Box>
                             {leaveTypes.map((leaveType) => (
                                 <Box key={leaveType.id} sx={{px: 2, py: 1.25, textAlign: 'center'}}>
-                                    <Typography variant="subtitle2" fontWeight={800} noWrap>
+                                    <Typography variant="subtitle2" fontWeight={600} noWrap>
                                         {leaveType.name}
                                     </Typography>
                                 </Box>
                             ))}
                             <Box sx={{px: 2, py: 1.25, textAlign: 'center'}}>
-                                <Typography variant="subtitle2" fontWeight={800}>
+                                <Typography variant="subtitle2" fontWeight={600}>
                                     Absence
                                 </Typography>
                             </Box>
@@ -427,7 +427,7 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                             sx={{width: 32, height: 32, flexShrink: 0}}
                                         />
                                         <Box sx={{minWidth: 0}}>
-                                            <Typography fontWeight={800} noWrap>
+                                            <Typography fontWeight={600} noWrap>
                                                 {row.user_name || 'User'}
                                             </Typography>
                                             <Typography variant="caption" color="text.secondary" noWrap display="block">
@@ -458,7 +458,7 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
                                                 color: count > 0 ? '#0b63ce' : '#64748b',
-                                                fontWeight: 800,
+                                                fontWeight: 600,
                                                 cursor: count > 0 ? 'pointer' : 'default',
                                             }}
                                         >
@@ -480,7 +480,7 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         color: Number(row.total_absence_days) > 0 ? '#0b63ce' : '#64748b',
-                                        fontWeight: 900,
+                                        fontWeight: 600,
                                         cursor: Number(row.total_absence_days) > 0 ? 'pointer' : 'default',
                                     }}
                                 >

@@ -1010,7 +1010,7 @@ const ReportIncident = ({ companyId }: Props) => {
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                         px: 3, py: 2, borderBottom: '1px solid', borderColor: 'divider',
                     }}>
-                        <Typography fontWeight={700} fontSize="1.05rem">
+                        <Typography fontWeight={600} fontSize="1.05rem">
                             {isEditing ? 'Edit Report Incident' : 'Add Report Incident'}
                         </Typography>
                         <IconButton size="small" onClick={resetAndClose} disabled={submitting}>
@@ -1159,7 +1159,7 @@ const ReportIncident = ({ companyId }: Props) => {
                                     <Stack spacing={1} mt={2}>
                                         {existingCount > 0 && (
                                             <>
-                                                <Typography variant="caption" color="text.secondary" fontWeight={700}
+                                                <Typography variant="caption" color="text.secondary" fontWeight={600}
                                                             sx={{ textTransform: 'uppercase', letterSpacing: 0.5, px: 0.5 }}>
                                                     Saved Files ({existingCount})
                                                 </Typography>
@@ -1170,7 +1170,7 @@ const ReportIncident = ({ companyId }: Props) => {
                                         )}
                                         {newCount > 0 && (
                                             <>
-                                                <Typography variant="caption" color="text.secondary" fontWeight={700}
+                                                <Typography variant="caption" color="text.secondary" fontWeight={600}
                                                             sx={{ textTransform: 'uppercase', letterSpacing: 0.5, px: 0.5, mt: existingCount > 0 ? 1 : 0 }}>
                                                     New Files ({newCount})
                                                 </Typography>
@@ -1223,7 +1223,7 @@ const ReportIncident = ({ companyId }: Props) => {
                     }}>
                         <Stack direction="row" alignItems="center" spacing={1.5}>
                             <IconPaperclip size={24} />
-                            <Typography fontWeight={700} fontSize="1.15rem">
+                            <Typography fontWeight={600} fontSize="1.15rem">
                                 Attachments ({selectedAttachments.length})
                             </Typography>
                         </Stack>
@@ -1259,7 +1259,7 @@ const ReportIncident = ({ companyId }: Props) => {
             {/* Delete Dialog */}
             <Dialog open={deleteDialogOpen} onClose={() => !deleteLoading && setDeleteDialogOpen(false)}
                     PaperProps={{ sx: { borderRadius: '14px' } }}>
-                <DialogTitle sx={{ fontWeight: 700 }}>Delete Incident Report?</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 600 }}>Delete Incident Report?</DialogTitle>
                 <DialogContent>
                     <Typography color="text.secondary">
                         Are you sure you want to delete this incident report? This action cannot be undone.

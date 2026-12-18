@@ -435,7 +435,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                             px: 1.25,
                             py: 0.75
                         }}>
-                            <Typography sx={{fontSize: 12, fontWeight: 700, color: '#123044'}}>{joinLabel}</Typography>
+                            <Typography sx={{fontSize: 12, fontWeight: 600, color: '#123044'}}>{joinLabel}</Typography>
                             <Typography
                                 sx={{
                                     fontSize: 12,
@@ -553,7 +553,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 fontSize: 12,
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 flexShrink: 0
                             }}
                         >
@@ -756,7 +756,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 fontSize: 12,
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 flexShrink: 0
                             }}
                         >
@@ -818,7 +818,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
 
                         <Typography
                             fontSize="0.875rem"
-                            fontWeight={800}
+                            fontWeight={600}
                             color="#123044"
                             noWrap
                             sx={{flex: 1, minWidth: 0, ml: 1.25}}
@@ -1203,7 +1203,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                 <Stack direction="row" alignItems="center" spacing={1.25}>
                     <Typography
                         fontSize="0.875rem"
-                        fontWeight={800}
+                        fontWeight={600}
                         color="#123044"
                         sx={{flex: 1}}
                     >
@@ -1310,7 +1310,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                         }}
                     >
                         <Stack direction="row" spacing={1.25} alignItems="center">
-                            <span style={{fontWeight: 800}}>*</span>
+                            <span style={{fontWeight: 600}}>*</span>
                             <span>Set as required</span>
                         </Stack>
                     </MenuItem>

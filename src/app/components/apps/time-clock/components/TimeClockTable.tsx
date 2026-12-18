@@ -1565,7 +1565,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         fontSize: '0.875rem',
                                                         height: '45px',
                                                         verticalAlign: 'middle',
-                                                        fontWeight: '700'
+                                                        fontWeight: 600
                                                     }}>
                                                         {rowData.payableAmount}
                                                     </TableCell>

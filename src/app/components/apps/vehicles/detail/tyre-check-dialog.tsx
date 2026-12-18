@@ -40,7 +40,7 @@ export const WheelLayout: React.FC<{render: (wheel: TyreWheel, label: string) =>
         const label = TYRE_WHEELS.find(([k]) => k === w)?.[1] ?? w;
         return (
             <Paper variant="outlined" sx={{p: 1.5, borderRadius: 2}}>
-                <Typography variant="subtitle2" fontWeight={700} mb={1}>
+                <Typography variant="subtitle2" fontWeight={600} mb={1}>
                     {label}
                 </Typography>
                 {render(w, label)}

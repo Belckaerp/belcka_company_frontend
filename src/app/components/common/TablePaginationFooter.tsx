@@ -36,11 +36,10 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
 
   return (
     <Stack
+      className="table-footer"
       gap={1}
       pr={3}
-      pt={1}
       pl={3}
-      pb={2}
       alignItems="center"
       direction={{ xs: "column", sm: "row" }}
       justifyContent="space-between"

@@ -228,7 +228,7 @@ export const TyresTab: React.FC<TabProps> = (props) => {
                                             alignItems="center"
                                             justifyContent="space-between"
                                         >
-                                            <Typography fontWeight={700} sx={{fontVariantNumeric: 'tabular-nums'}}>
+                                            <Typography fontWeight={600} sx={{fontVariantNumeric: 'tabular-nums'}}>
                                                 {typeof tread === 'number' ? `${tread} mm` : '-'}
                                             </Typography>
                                             <Chip
@@ -282,7 +282,7 @@ export const TyresTab: React.FC<TabProps> = (props) => {
                                         <Typography
                                             variant="body2"
                                             color={low <= FLEET_RULES.treadLimitMm ? 'error' : undefined}
-                                            fontWeight={low <= FLEET_RULES.treadLimitMm ? 700 : undefined}
+                                            fontWeight={low <= FLEET_RULES.treadLimitMm ? 600 : undefined}
                                         >
                                             Lowest {low} mm
                                         </Typography>
@@ -291,7 +291,7 @@ export const TyresTab: React.FC<TabProps> = (props) => {
                                     <Typography
                                         variant="body2"
                                         color={low !== null && low <= FLEET_RULES.treadLimitMm ? 'error' : undefined}
-                                        fontWeight={low !== null && low <= FLEET_RULES.treadLimitMm ? 700 : undefined}
+                                        fontWeight={low !== null && low <= FLEET_RULES.treadLimitMm ? 600 : undefined}
                                     >
                                         {(['FL', 'FR', 'RL', 'RR'] as const)
                                             .map((w) => e.tread?.[w] ?? '-')
@@ -500,7 +500,7 @@ export const FuelTab: React.FC<
                         <StatTile
                             tone="teal"
                             label="Normal range"
-                            value={<Typography fontWeight={700}>{fuelRangeText(vehicle)}</Typography>}
+                            value={<Typography fontWeight={600}>{fuelRangeText(vehicle)}</Typography>}
                             sub={
                                 rangeState !== 'not_set' ? (
                                     <Chip

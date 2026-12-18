@@ -49,7 +49,7 @@ const Breadcrumb = ({ subtitle, items, title, children }: BreadCrumbType) => (
       >
         {subtitle}
       </Typography>
-      <Typography variant="h1" fontWeight={700}>{title}</Typography>
+      <Typography variant="h1" fontWeight={600}>{title}</Typography>
       <Breadcrumbs
         separator={
           <IconCircle

@@ -249,7 +249,7 @@ export default function CaseAddDrawer({
                   <IconButton size="small" onClick={handleClose}>
                     <IconArrowLeft size={18} />
                   </IconButton>
-                  <Typography variant="h6" color="inherit" fontWeight={700}>
+                  <Typography variant="h6" color="inherit" fontWeight={600}>
                     Add Case
                   </Typography>
                 </Box>

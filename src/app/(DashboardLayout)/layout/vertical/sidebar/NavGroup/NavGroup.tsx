@@ -22,7 +22,7 @@ const NavGroup = ({ item, hideMenu }: ItemType) => {
     <ListSubheader disableSticky {...props} />
   ))(({ theme }) => ({
     ...theme.typography.overline,
-      fontWeight: '700',
+      fontWeight: 600,
       // marginTop: theme.spacing(3),
       marginBottom: theme.spacing(0),
       lineHeight: '26px',

@@ -728,7 +728,7 @@ const CutDeleteConflicts: React.FC<CutDeleteConflictsProps> = ({
                 >
                     <Typography
                         variant="subtitle1"
-                        sx={{ mb: 1.5, fontSize: "0.95rem", fontWeight: 700 }}
+                        sx={{ mb: 1.5, fontSize: "0.95rem", fontWeight: 600 }}
                     >
                         {conflict.formatted_date} • Cut Preview
                     </Typography>
@@ -811,7 +811,7 @@ const CutDeleteConflicts: React.FC<CutDeleteConflictsProps> = ({
                 >
                     <Typography
                         variant="subtitle1"
-                        sx={{ mb: 1.5, fontSize: "0.95rem", fontWeight: 700 }}
+                        sx={{ mb: 1.5, fontSize: "0.95rem", fontWeight: 600 }}
                     >
                         {conflict.formatted_date} • Delete Preview
                     </Typography>

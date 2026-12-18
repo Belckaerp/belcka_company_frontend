@@ -593,7 +593,7 @@ const LocationPermissionDialog: React.FC<LocationPermissionDialogProps> = ({open
                         <IconMapPinOff size={20} color="#ef4444"/>
                     </Box>
                     <Box>
-                        <Typography fontWeight={700} fontSize={15} lineHeight={1.2}>
+                        <Typography fontWeight={600} fontSize={15} lineHeight={1.2}>
                             {isDenied ? 'Location Access Blocked' : 'Location Unavailable'}
                         </Typography>
                         <Typography fontSize={12} color="text.secondary" mt={0.25}>
@@ -613,7 +613,7 @@ const LocationPermissionDialog: React.FC<LocationPermissionDialogProps> = ({open
                             background: '#fafafa', border: '1px solid', borderColor: 'divider',
                             borderRadius: 2, p: 1.5,
                         }}>
-                            <Typography fontSize={12} fontWeight={700} mb={1}>How to enable in Chrome:</Typography>
+                            <Typography fontSize={12} fontWeight={600} mb={1}>How to enable in Chrome:</Typography>
                             {CHROME_STEPS.map((step, i) => (
                                 <Stack key={i} direction="row" spacing={1} mb={0.5} alignItems="flex-start">
                                     <Box sx={{
@@ -623,7 +623,7 @@ const LocationPermissionDialog: React.FC<LocationPermissionDialogProps> = ({open
                                         flexShrink: 0, mt: 0.1,
                                     }}>
                                         <Typography
-                                            sx={{color: '#fff', fontSize: 10, fontWeight: 700}}>{i + 1}</Typography>
+                                            sx={{color: '#fff', fontSize: 10, fontWeight: 600}}>{i + 1}</Typography>
                                     </Box>
                                     <Typography fontSize={12} color="text.secondary"
                                                 lineHeight={1.5}>{step}</Typography>
@@ -727,7 +727,7 @@ const ClockButton: React.FC<ClockButtonProps> = ({isWorking, onClick, loading}) 
                 <IconClockPlay size={32} color="#fff" stroke={2.5}/>
             )}
             <Typography sx={{
-                color: '#fff', fontWeight: 800,
+                color: '#fff', fontWeight: 600,
                 fontSize: {xs: 11, md: 12},
                 letterSpacing: 0.5, mt: 0.25, textTransform: 'uppercase',
             }}>
@@ -782,7 +782,7 @@ const PinOverlay: React.FC<PinOverlayProps> = ({position, color, userName, userI
                     ) : (
                         <span style={{
                             color: 'white',
-                            fontWeight: 700,
+                            fontWeight: 600,
                             fontSize: 11,
                             userSelect: 'none',
                             fontFamily: 'sans-serif'
@@ -1017,7 +1017,7 @@ const StartWorkDialog: React.FC<StartWorkDialogProps> = ({
     return (
         <>
             <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth PaperProps={{sx: {borderRadius: 3}}}>
-                <DialogTitle sx={{fontWeight: 700, fontSize: 16, pb: 1}}>Start Work</DialogTitle>
+                <DialogTitle sx={{fontWeight: 600, fontSize: 16, pb: 1}}>Start Work</DialogTitle>
 
                 <DialogContent sx={{pt: 1}}>
                     <Stack spacing={2} mt={1}>
@@ -1027,7 +1027,7 @@ const StartWorkDialog: React.FC<StartWorkDialogProps> = ({
                                 variant="outlined"
                                 sx={{alignItems: 'flex-start'}}
                             >
-                                <AlertTitle sx={{fontWeight: 700, mb: 0.5}}>
+                                <AlertTitle sx={{fontWeight: 600, mb: 0.5}}>
                                     IP Restriction
                                 </AlertTitle>
                                 <Typography variant="body2" sx={{mb: 1}}>
@@ -1185,7 +1185,7 @@ const ZoneLabel: React.FC<{ zone: WorklogGeofence; onClick: () => void }> = ({zo
                 borderRadius: '4px', px: 1.25, py: 0.35,
                 boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
             }}>
-                <Typography sx={{fontSize: 12, fontWeight: 700, color: '#111', whiteSpace: 'nowrap'}}>
+                <Typography sx={{fontSize: 12, fontWeight: 600, color: '#111', whiteSpace: 'nowrap'}}>
                     {zone.name}
                 </Typography>
             </Box>
@@ -2227,7 +2227,7 @@ const TimeTracking: React.FC<Props> = () => {
             <Box sx={{width: '100%', background: '#f8f9fb'}}>
                 <Box sx={{px: {xs: 2, sm: 3, md: 4}}}>
 
-                    <Typography sx={{fontSize: {xs: 26, sm: 30, md: 32}, fontWeight: 700, color: '#1a1a1a', my: 2}}>
+                    <Typography sx={{fontSize: {xs: 26, sm: 30, md: 32}, fontWeight: 600, color: '#1a1a1a', my: 2}}>
                         Time Tracking
                     </Typography>
 
@@ -2246,7 +2246,7 @@ const TimeTracking: React.FC<Props> = () => {
                             <CardContent sx={{p: {xs: 2, sm: 3}}}>
                                 <Typography sx={{
                                     fontSize: 13,
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     color: '#666',
                                     textTransform: 'uppercase',
                                     letterSpacing: 0.5,
@@ -2261,7 +2261,7 @@ const TimeTracking: React.FC<Props> = () => {
                                             <>
                                                 <Typography sx={{
                                                     fontSize: {xs: 22, sm: 26},
-                                                    fontWeight: 700,
+                                                    fontWeight: 600,
                                                     color: '#1a1a1a',
                                                     fontVariantNumeric: 'tabular-nums',
                                                     letterSpacing: 0.5,
@@ -2348,7 +2348,7 @@ const TimeTracking: React.FC<Props> = () => {
                                     </Box>
                                     <Typography sx={{
                                         fontSize: 12,
-                                        fontWeight: 700,
+                                        fontWeight: 600,
                                         color: '#1565c0',
                                         textTransform: 'uppercase',
                                         letterSpacing: 0.5
@@ -2359,7 +2359,7 @@ const TimeTracking: React.FC<Props> = () => {
                                 {todayLoading ? <Skeleton variant="text" height={44} width={120}/> : (
                                     <Typography sx={{
                                         fontSize: {xs: 24, sm: 28},
-                                        fontWeight: 700,
+                                        fontWeight: 600,
                                         color: '#0d47a1',
                                         fontVariantNumeric: 'tabular-nums'
                                     }}>
@@ -2397,7 +2397,7 @@ const TimeTracking: React.FC<Props> = () => {
                                         </Box>
                                         <Typography sx={{
                                             fontSize: 12,
-                                            fontWeight: 700,
+                                            fontWeight: 600,
                                             color: '#1b5e20',
                                             textTransform: 'uppercase',
                                             letterSpacing: 0.5
@@ -2419,7 +2419,7 @@ const TimeTracking: React.FC<Props> = () => {
                                 </Box>
                                 {todayLoading || !currency ? <Skeleton variant="text" height={44} width={120}/> : (
                                     <Typography sx={{
-                                        fontSize: {xs: 24, sm: 28}, fontWeight: 700, color: '#1b5e20',
+                                        fontSize: {xs: 24, sm: 28}, fontWeight: 600, color: '#1b5e20',
                                         fontVariantNumeric: 'tabular-nums',
                                         letterSpacing: showPayableAmounts ? 'normal' : '3px',
                                         fontFamily: showPayableAmounts ? 'inherit' : 'monospace',
@@ -2453,7 +2453,7 @@ const TimeTracking: React.FC<Props> = () => {
                                     <Box>
                                         <Typography sx={{
                                             fontSize: 12,
-                                            fontWeight: 700,
+                                            fontWeight: 600,
                                             color: '#6a1b9a',
                                             textTransform: 'uppercase',
                                             letterSpacing: 0.5,
@@ -2492,7 +2492,7 @@ const TimeTracking: React.FC<Props> = () => {
                                 }}>
                                     <Typography sx={{
                                         fontSize: 13,
-                                        fontWeight: 700,
+                                        fontWeight: 600,
                                         color: '#666',
                                         textTransform: 'uppercase',
                                         letterSpacing: 0.5

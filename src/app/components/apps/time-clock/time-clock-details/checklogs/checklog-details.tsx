@@ -623,7 +623,7 @@ export default function ChecklogDetailPage({checklogId, open, onClose, onUpdated
                         return (
                             <Box key={taskId} mb={3}>
                                 <Box mb={3}>
-                                    <Typography variant="h4" fontWeight={700} color="primary">
+                                    <Typography variant="h4" fontWeight={600} color="primary">
                                         {getPriceworkAmountValue(checklog)}
                                     </Typography>
                                 </Box>

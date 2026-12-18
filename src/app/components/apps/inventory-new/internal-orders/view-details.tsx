@@ -150,7 +150,7 @@ const InternalOrderDetails: React.FC<InternalOrderDetailsProps> = ({
             </Stack>
 
             <Divider />
-            <Typography variant="subtitle2" fontWeight={700} mt={2} mb={1}>
+            <Typography variant="subtitle2" fontWeight={600} mt={2} mb={1}>
               Items ({order.lines?.length ?? 0})
             </Typography>
             <TableContainer

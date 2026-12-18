@@ -1214,7 +1214,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                   flexWrap="wrap"
                                   useFlexGap
                                 >
-                                  <Typography className="f-14" fontWeight={700}>
+                                  <Typography className="f-14" fontWeight={600}>
                                     {addressTitle(address)}
                                   </Typography>
                                 </Stack>
@@ -1400,7 +1400,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                                       color: "text.secondary",
                                                       fontFamily: "monospace",
                                                       fontSize: 11,
-                                                      fontWeight: 700,
+                                                      fontWeight: 600,
                                                       lineHeight: "18px",
                                                       flexShrink: 0,
                                                     }}
@@ -1661,7 +1661,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                     <Stack direction="row" spacing={1}>
                       <IconMapPin size={18} />
                       <Box>
-                        <Typography fontWeight={700}>
+                        <Typography fontWeight={600}>
                           {caseAddresses.length === 1
                             ? addressTitle(caseAddresses[0])
                             : `${caseAddresses.length} addresses`}
@@ -2255,7 +2255,7 @@ function MapWorkspace({
                         <div style={{ maxWidth: 240, padding: "2px 2px 4px" }}>
                           <div
                             style={{
-                              fontWeight: 700,
+                              fontWeight: 600,
                               fontSize: "0.875rem",
                               lineHeight: 1.3,
                               color: "#111827",
@@ -2301,7 +2301,7 @@ function MapWorkspace({
                     >
                       <Typography
                         noWrap
-                        sx={{ fontSize: 12, fontWeight: 700, color: "#111827" }}
+                        sx={{ fontSize: 12, fontWeight: 600, color: "#111827" }}
                       >
                         {addressTitle(item)}
                       </Typography>
@@ -2335,7 +2335,7 @@ function MapWorkspace({
                   flexWrap="wrap"
                   useFlexGap
                 >
-                  <Typography fontWeight={700}>
+                  <Typography fontWeight={600}>
                     {addressTitle(selected)}
                   </Typography>
                 </Stack>
@@ -2391,7 +2391,7 @@ function MapWorkspace({
                             color: "text.secondary",
                             fontFamily: "monospace",
                             fontSize: 11,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             lineHeight: "18px",
                             flexShrink: 0,
                           }}
@@ -2707,7 +2707,7 @@ function AddAddressDialog({
             <IconArrowLeft size={18} />
           </IconButton>
           <Box>
-            <Typography variant="h5" fontWeight={700}>
+            <Typography variant="h5" fontWeight={600}>
               {mode === "group" ? "Add address group" : "Add address"}
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -2754,7 +2754,7 @@ function AddAddressDialog({
               alignItems="center"
               sx={{ mt: 2, mb: 1 }}
             >
-              <Typography fontWeight={700}>
+              <Typography fontWeight={600}>
                 {mode === "group"
                   ? "Addresses in this group"
                   : "Address details"}
@@ -2802,7 +2802,7 @@ function AddAddressDialog({
                       >
                         <IconMapPin size={16} style={{ marginTop: 2 }} />
                         <Box flex={1} minWidth={0}>
-                          <Typography fontWeight={700} noWrap>
+                          <Typography fontWeight={600} noWrap>
                             {site.siteName.trim() || "New address"}
                           </Typography>
                           <Typography
@@ -2895,7 +2895,7 @@ function AddAddressDialog({
                 alignItems="center"
                 mb={1}
               >
-                <Typography fontWeight={700}>
+                <Typography fontWeight={600}>
                   {mode === "group"
                     ? "Group location preview"
                     : "Location preview"}
@@ -2965,7 +2965,7 @@ function AddAddressDialog({
                     <IconMapPin size={18} />
                   </Box>
                   <Box>
-                    <Typography fontWeight={700}>{allocationLabel}</Typography>
+                    <Typography fontWeight={600}>{allocationLabel}</Typography>
                     <Typography variant="body2" color="text.secondary">
                       {selectedProject
                         ? selectedProject.name

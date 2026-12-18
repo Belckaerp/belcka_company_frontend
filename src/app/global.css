@@ -1,12 +1,23 @@
 /* global.css or any global stylesheet */
 * {
-  font-family: "Roboto", "Roboto Fallback";
+  font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   font-style: normal;
-  /* Only Regular and Medium are loaded (app/layout.tsx): bolder weights show as Medium, never a fake bold. */
+  /* No fake bold: a weight the font does not have is never drawn by thickening the letters. */
   font-synthesis-weight: none;
   h5 {
     font-weight: normal;
   }
+}
+/* Bold text is 600 at most, as in the client's design. */
+b,
+strong {
+  font-weight: 600;
+}
+/* Client's new design: slightly tighter, smoother text. */
+body {
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 .toast-success {
   background-color: #4caf50 !important;
@@ -308,7 +319,7 @@ input#project_id::placeholder {
 ._3KcaM {
   fill: gray !important;
 }
-/* Height comes from the theme (36px, small 32px), like every other input. */
+/* Height comes from the theme (40px, small 36px), like every other input. */
 .form_inputs,
 .custom_input {
   width: 100%;
@@ -343,13 +354,13 @@ input#project_id::placeholder {
   text-align: center;
 }
 
-/* Phone field (react-phone-input-2): same height, text size and corners as the other inputs (36px, 0.875rem). */
+/* Phone field (react-phone-input-2): same height, text size and corners as the other inputs (40px, 0.875rem). */
 .react-tel-input .form-control,
 .phone-input {
-  height: 36px !important;
+  height: 40px !important;
   font-size: 0.875rem !important;
   padding: 0 12px 0 50px !important;
-  border-radius: 8px !important;
+  border-radius: 9px !important;
   background-color: transparent !important;
   color: inherit !important;
 }
@@ -409,7 +420,7 @@ input#project_id::placeholder {
 .person_info_wrapper .phone-input,
 .billing_wraper .phone-input,
 .health_info_wrapper .phone-input {
-  height: 36px !important;
+  height: 40px !important;
   font-size: 0.875rem !important;
   color: inherit !important;
 }
@@ -443,12 +454,12 @@ input#project_id::placeholder {
   height: 90%;
 }
 
-/* Autocomplete heights come from the theme (36px / 32px, like the other inputs).
+/* Autocomplete heights come from the theme (40px / 36px, like the other inputs).
    An old rule here added 5px padding to every Autocomplete, making them ~40px. */
 
 .map-site-label {
   font-size: 13px;
-  font-weight: bold;
+  font-weight: 600;
   background: white;
   padding: 2px 6px;
   border-radius: 4px;
@@ -479,13 +490,22 @@ input#project_id::placeholder {
   display: flex;
 }
 
+/* Top bar icons (client's design): 21px dark grey icons, a light blue circle on hover. */
 .header-icons {
   cursor: pointer;
-  color: #1c1c1dbb;
+  color: #474c52;
+  width: 21px;
+  height: 21px;
+  box-sizing: content-box;
+  padding: 7px 4px;
+  margin: 0 1px;
+  border-radius: 50%;
+  transition: background-color 0.12s, color 0.12s;
 }
 
 .header-icons:hover {
   color: #1e4db7;
+  background-color: #e7ecf7;
 }
 
 /* Primary button in a drawer footer: normal button width, not a third of the drawer. */
@@ -542,7 +562,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .custom-select {
-  height: 36px;
+  height: 40px;
 }
 
 .header-checkbox {
@@ -579,7 +599,7 @@ input[type="range"]::-moz-range-thumb {
   width: 100%;
   padding-right: 4rem;
   box-sizing: border-box;
-  height: 36px !important;
+  height: 40px !important;
 }
 
 .input-with-unit .unit {
@@ -662,23 +682,35 @@ table:not(.keep-column-widths) .MuiTableCell-root:not([colspan]) > :is(.MuiBox-r
 }
 /* List tables: profile pictures 32px at most (smaller ones keep their size), 12px from the name beside them. */
 table:not(.keep-column-widths) .MuiTableCell-body .MuiAvatar-circular {
-  max-width: 32px;
-  max-height: 32px;
+  max-width: 35px;
+  max-height: 35px;
   font-size: 0.875rem;
+}
+/* Initials (no photo): light blue circle with primary letters, as in the client's list. */
+table:not(.keep-column-widths) .MuiTableCell-body .MuiAvatar-colorDefault {
+  background-color: #e7ecf7;
+  color: #1e4db7;
+  font-size: 0.88rem;
 }
 table:not(.keep-column-widths) .MuiTableCell-body .MuiStack-root > :is(.MuiAvatar-root, .MuiBadge-root) + * {
   margin-left: 12px !important;
 }
-/* List tables: the second line under a name (trade, role) is a little smaller than the name (0.875rem). */
+/* List tables: the second line under a name (trade, role) is smaller and grey (client's design). */
 table:not(.keep-column-widths) .MuiTableCell-body .MuiTypography-subtitle1 {
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   line-height: 1.5;
+  color: #777e89;
+}
+/* The name beside a profile picture is semibold (client's design); other values stay regular. */
+table:not(.keep-column-widths) .MuiTableCell-body .MuiStack-root > :is(.MuiAvatar-root, .MuiBadge-root) + * > .MuiTypography-root:first-child:not(.MuiTypography-subtitle1),
+table:not(.keep-column-widths) .MuiTableCell-body .MuiStack-root > :is(.MuiAvatar-root, .MuiBadge-root) + .MuiTypography-root:not(.MuiTypography-subtitle1) {
+  font-weight: 600 !important;
 }
 /* Table headers: one size and weight on every table (the theme's MuiTableCell head style), also where a
    screen set its own; colours stay, so headers with a coloured background keep their text colour. */
 .MuiTableCell-root.MuiTableCell-head {
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: 0.83rem;
+  font-weight: 600;
 }
 /* Text placed in a header (its own Typography, the f-14 class) follows the header style too. */
 .MuiTableCell-head .MuiTypography-root,
@@ -692,10 +724,89 @@ table:not(.keep-column-widths) .MuiTableCell-body .MuiTypography-subtitle1 {
 .MuiTableCell-head .MuiCheckbox-root {
   padding: 3px;
 }
-/* Icon-only filter buttons: the same 32px square on every screen, as high as the search box. */
+/* Icon-only filter buttons: the same size on every screen (40 x 36), as high as the search box. */
 .MuiButton-root:has(> svg.tabler-icon-filter:only-child) {
-  min-width: 32px !important;
-  width: 32px;
-  height: 32px;
+  min-width: 40px !important;
+  width: 40px;
+  height: 36px;
   padding: 0 !important;
+}
+
+/* ===== Client's design: list pages (toolbar, table, footer) ===== */
+/* Toolbar above a list: a 56px row (10px above and below the 36px search), 16px at the sides. */
+.list-toolbar {
+  margin: 0 !important;
+  padding: 10px 16px;
+  min-height: 56px;
+  gap: 8px;
+}
+@media (min-width: 600px) {
+  .list-toolbar {
+    align-items: center;
+  }
+  .list-toolbar .MuiTextField-root:has(.tabler-icon-search) {
+    width: 219px;
+    max-width: 100%;
+  }
+}
+/* Groups inside the toolbar add no height of their own. */
+.list-toolbar > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+/* Header row 47px; body rows at least 53px (a name with a second line grows to about 57px). */
+table:not(.keep-column-widths) .MuiTableCell-head:not(.MuiTableCell-sizeSmall) {
+  height: 47px;
+}
+table:not(.keep-column-widths) .MuiTableCell-body:not(.MuiTableCell-sizeSmall):not([colspan]) {
+  height: 53px;
+}
+/* Thin divider between header cells, like the client's column handles. */
+table:not(.keep-column-widths) .MuiTableCell-head:not(.MuiTableCell-stickyHeader) {
+  position: relative;
+}
+table:not(.keep-column-widths) .MuiTableCell-head:not(:last-child):not(:has(input[type="checkbox"]))::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  top: 26%;
+  height: 48%;
+  width: 1px;
+  background: #e0e3e6;
+  pointer-events: none;
+}
+/* Footer under a list: 58px row, smaller grey text. */
+.table-footer {
+  min-height: 58px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.table-footer .f-14 {
+  font-size: 0.8125rem !important;
+}
+
+/* ===== Client's design: forms ===== */
+/* A text label placed straight above a field (Name, Email, ...): 12.25px medium, dark, 5px above it. */
+:is(.MuiTypography-body1, .MuiTypography-body2, .MuiTypography-subtitle1, .MuiTypography-subtitle2):has(
+    + :is(.MuiTextField-root, .MuiFormControl-root, .MuiAutocomplete-root, .react-tel-input, .MuiInputBase-root)
+  ) {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #11142d;
+  margin-bottom: 5px;
+}
+/* Drawer title beside its back arrow: medium weight (client's drawer header). */
+.MuiDrawer-paper .MuiIconButton-root:has(.tabler-icon-arrow-left) + .MuiTypography-root {
+  font-weight: 500;
+}
+/* Close / Cancel in drawers and pop-ups: a plain grey text button next to the primary one (client's design). */
+:is(.MuiDrawer-paper, .MuiDialog-paper) .MuiButton-outlinedInherit {
+  border-color: transparent;
+  color: #777e89;
+  min-width: 80px;
+}
+:is(.MuiDrawer-paper, .MuiDialog-paper) .MuiButton-outlinedInherit:hover {
+  border-color: transparent;
+  background-color: #e7ecf7;
+  color: #1e4db7;
 }

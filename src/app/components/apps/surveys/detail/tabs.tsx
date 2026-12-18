@@ -222,7 +222,7 @@ export const OverviewTab: React.FC<{
                   ].map((t) => (
                     <Grid key={t.l} size={{ xs: 6, sm: 3 }}>
                       <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 2, textAlign: "center" }}>
-                        <Typography variant="h5" fontWeight={700} color={t.c}>
+                        <Typography variant="h5" fontWeight={600} color={t.c}>
                           {t.v}
                         </Typography>
                         <Typography variant="caption" color="textSecondary">
@@ -232,7 +232,7 @@ export const OverviewTab: React.FC<{
                     </Grid>
                   ))}
                 </Grid>
-                <Typography className="f-14" fontWeight={700} mt={2.5} mb={1}>
+                <Typography className="f-14" fontWeight={600} mt={2.5} mb={1}>
                   Areas
                 </Typography>
                 <Stack spacing={1.25}>
@@ -712,7 +712,7 @@ export const InspectionTab: React.FC<{ s: SurveyDetail; ins: InspectionData | nu
           </Typography>
         </Stack>
         <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap" mt={1.5}>
-          <Typography variant="caption" fontWeight={700} color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: ".04em", mr: 0.5 }}>Show</Typography>
+          <Typography variant="caption" fontWeight={600} color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: ".04em", mr: 0.5 }}>Show</Typography>
           {(["all", "work", "none", "na", "pending"] as const).map((k) => {
             const n = count(k);
             const on = filter === k;
@@ -784,7 +784,7 @@ export const HistoryTab: React.FC<{ s: SurveyDetail }> = ({ s }) => {
       <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} gap={1.5} alignItems={{ md: "center" }}>
           <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap" sx={{ flex: 1 }}>
-            <Typography variant="caption" fontWeight={700} color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: ".04em", mr: 0.5 }}>Show</Typography>
+            <Typography variant="caption" fontWeight={600} color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: ".04em", mr: 0.5 }}>Show</Typography>
             {chip("all", "All", s.history.length, scope === "all", () => reset(() => setScope("all")))}
             {!!vos.length && chip("survey", "Survey", surveyCount, scope === "survey", () => reset(() => setScope("survey")))}
             {vos.map((v) => chip(v, v, s.history.filter((h) => voOf(h) === v).length, scope === v, () => reset(() => setScope(v))))}
@@ -809,7 +809,7 @@ export const HistoryTab: React.FC<{ s: SurveyDetail }> = ({ s }) => {
         {days.map((d, di) => (
           <Box key={d.key}>
             <Box sx={{ px: 2, py: 0.75, bgcolor: "#f8fafc", borderTop: di ? 1 : 0, borderBottom: 1, borderColor: "divider" }}>
-              <Typography variant="caption" fontWeight={700} color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: ".04em" }}>
+              <Typography variant="caption" fontWeight={600} color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: ".04em" }}>
                 {d.label}
               </Typography>
             </Box>

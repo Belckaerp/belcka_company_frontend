@@ -112,7 +112,7 @@ const PaymentList = () => {
                                     </Stack>
                                 </TableCell>
                                 <TableCell align="right">{money(p.amount_pence)}</TableCell>
-                                <TableCell align="right" sx={{fontWeight: p.unallocated_pence ? 700 : undefined, color: p.unallocated_pence ? 'warning.main' : undefined}}>
+                                <TableCell align="right" sx={{fontWeight: p.unallocated_pence ? 600 : undefined, color: p.unallocated_pence ? 'warning.main' : undefined}}>
                                     {money(p.unallocated_pence)}
                                 </TableCell>
                                 <TableCell>{p.recorded_by_name}</TableCell>

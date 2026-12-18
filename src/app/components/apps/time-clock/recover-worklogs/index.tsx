@@ -348,7 +348,7 @@ const WorklogCard = ({ item, onRestore, isRestoring }: WorklogCardProps) => {
                         <Chip
                             label={item.shift_name}
                             size="small"
-                            sx={{ fontSize: 11, fontWeight: 700, height: 22, backgroundColor: '#e8f4fd', color: '#1565c0' }}
+                            sx={{ fontSize: 11, fontWeight: 600, height: 22, backgroundColor: '#e8f4fd', color: '#1565c0' }}
                         />
                     )}
                     {item.project_name && (
@@ -414,7 +414,7 @@ const WorklogCard = ({ item, onRestore, isRestoring }: WorklogCardProps) => {
                 <Chip
                     label={duration}
                     size="small"
-                    sx={{ fontSize: 11, fontWeight: 700, height: 20, backgroundColor: '#f1f5f9', color: '#475569', ml: 'auto' }}
+                    sx={{ fontSize: 11, fontWeight: 600, height: 20, backgroundColor: '#f1f5f9', color: '#475569', ml: 'auto' }}
                 />
             </Stack>
 

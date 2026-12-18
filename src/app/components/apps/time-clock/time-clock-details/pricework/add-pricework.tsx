@@ -474,7 +474,7 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                 py: 2,
                 borderBottom: '1px solid #e5e7eb'
             }}>
-                <Typography variant="h6" sx={{fontWeight: 700}}>{isEditMode ? 'Edit Pricework' : 'Add Pricework'}</Typography>
+                <Typography variant="h6" sx={{fontWeight: 600}}>{isEditMode ? 'Edit Pricework' : 'Add Pricework'}</Typography>
                 <IconButton onClick={onClose}><IconX size={20}/></IconButton>
             </Box>
 

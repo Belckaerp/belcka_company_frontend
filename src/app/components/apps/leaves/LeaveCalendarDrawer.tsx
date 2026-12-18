@@ -210,7 +210,7 @@ const LeaveCalendarDrawer = ({
                             <IconChevronLeft size={18} />
                         </IconButton>
 
-                        <Typography fontWeight={800} sx={{ minWidth: 170, textAlign: 'center' }}>
+                        <Typography fontWeight={600} sx={{ minWidth: 170, textAlign: 'center' }}>
                             {format(month, 'MMMM yyyy')}
                         </Typography>
 
@@ -248,7 +248,7 @@ const LeaveCalendarDrawer = ({
                         }}>
                             <Typography sx={{
                                 fontSize: 12,
-                                fontWeight: 800,
+                                fontWeight: 600,
                                 color: day === 'SUN' || day === 'SAT' ? '#ff4d4f' : '#475569',
                             }}>
                                 {day}
@@ -283,14 +283,14 @@ const LeaveCalendarDrawer = ({
                                     <Typography
                                         sx={{
                                             fontSize: { xs: 13, md: 15 },
-                                            fontWeight: selected ? 900 : 700,
+                                            fontWeight: selected ? 600 : 600,
                                             color: day.getDay() === 0 || day.getDay() === 6 ? '#ff4d4f' : '#0f172a',
                                         }}
                                     >
                                         {format(day, 'd')}
                                     </Typography>
                                     {dayLeaves.length > 0 && (
-                                        <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 800 }}>
+                                        <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600 }}>
                                             {dayLeaves.length}
                                         </Typography>
                                     )}
@@ -312,14 +312,14 @@ const LeaveCalendarDrawer = ({
                                             }}
                                         >
                                             <Typography variant="caption" noWrap
-                                                sx={{ color: '#0f172a', fontWeight: 700, lineHeight: 1 }}>
+                                                sx={{ color: '#0f172a', fontWeight: 600, lineHeight: 1 }}>
                                                 {getCalendarLeaveLabel(leave)}
                                             </Typography>
                                         </Box>
                                     ))}
                                     {dayLeaves.length > 2 && (
                                         <Typography variant="caption" noWrap
-                                            sx={{ color: '#64748b', fontWeight: 700, pl: 0.5 }}>
+                                            sx={{ color: '#64748b', fontWeight: 600, pl: 0.5 }}>
                                             +{dayLeaves.length - 2} more
                                         </Typography>
                                     )}
@@ -340,7 +340,7 @@ const LeaveCalendarDrawer = ({
                     display: 'flex',
                     flexDirection: 'column',
                 }}>
-                    <Typography fontWeight={900} noWrap>
+                    <Typography fontWeight={600} noWrap>
                         {format(selectedDate, 'dd MMM yyyy')}
                     </Typography>
                     <Typography variant="caption" color="text.secondary" noWrap mb={1.25}>
@@ -382,7 +382,7 @@ const LeaveCalendarDrawer = ({
                                                     src={leave.user_thumb_image || leave.user_image || '/images/users/user.png'}
                                                     alt={leave.user_name || 'User'} sx={{ width: 32, height: 32 }} />
                                                 <Box sx={{ minWidth: 0, flex: 1 }}>
-                                                    <Typography fontWeight={900} noWrap>
+                                                    <Typography fontWeight={600} noWrap>
                                                         {leave.user_name || 'User'}
                                                     </Typography>
                                                     <Typography variant="caption" color="text.secondary" display="block" noWrap>
@@ -393,7 +393,7 @@ const LeaveCalendarDrawer = ({
                                                     backgroundColor: getLeaveColor(leave),
                                                     color: '#fff',
                                                     textTransform: 'capitalize',
-                                                    fontWeight: 700,
+                                                    fontWeight: 600,
                                                 }} />
                                             </Stack>
 

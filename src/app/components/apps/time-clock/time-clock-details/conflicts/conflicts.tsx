@@ -228,7 +228,7 @@ const ConflictItemDisplay = React.memo(
                         {item.message && (
                             <Typography
                                 variant="body2"
-                                fontWeight={700}
+                                fontWeight={600}
                                 sx={{mb: 1, color: '#1F2A37', textAlign: 'center'}}
                             >
                                 {item.message}
@@ -265,7 +265,7 @@ const ConflictItemDisplay = React.memo(
                                         width: '100%',
                                     }}
                                 >
-                                    <Typography fontWeight={700} sx={{color: '#1F2A37'}}>
+                                    <Typography fontWeight={600} sx={{color: '#1F2A37'}}>
                                         {formatFieldLabel(key)}
                                     </Typography>
 

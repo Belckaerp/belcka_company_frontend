@@ -23,7 +23,7 @@ interface VehicleDrawerProps {
 }
 
 const SectionTitle: React.FC<{children: React.ReactNode}> = ({children}) => (
-    <Typography variant="subtitle1" fontWeight={700} sx={{mt: 1}}>
+    <Typography variant="subtitle1" fontWeight={600} sx={{mt: 1}}>
         {children}
     </Typography>
 );

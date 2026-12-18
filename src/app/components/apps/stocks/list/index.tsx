@@ -1277,10 +1277,7 @@ const StockList = () => {
       >
         {/* Render the search and table */}
         <Stack
-          mt={2}
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -1911,7 +1908,7 @@ const StockList = () => {
                 p: 2,
               }}
             >
-              <Typography variant="h6" fontWeight="bold">
+              <Typography variant="h6" fontWeight={600}>
                 Stock History
               </Typography>
               <Box display={"flex"} gap={2} alignItems={"center"}>
@@ -2003,14 +2000,14 @@ const StockList = () => {
 
                         <TableCell
                           sx={{
-                            fontWeight: "bold",
+                            fontWeight: 600,
                           }}
                         >
                           <Box display="flex" alignItems="center">
                             <Typography
                               className="f-14"
                               sx={{
-                                fontWeight: "bold",
+                                fontWeight: 600,
                               }}
                             >
                               {isSubQty && h.qty_in_pack
@@ -2021,7 +2018,7 @@ const StockList = () => {
                             <Typography
                               color="text.secondary"
                               className="f-14"
-                              fontWeight={"bold"}
+                              fontWeight={600}
                               ml={0.5}
                             >
                               {isSubQty &&
@@ -2031,7 +2028,7 @@ const StockList = () => {
                           </Box>
                         </TableCell>
                         <TableCell>
-                          <Typography className="f-14" fontWeight={"bold"}>
+                          <Typography className="f-14" fontWeight={600}>
                             {h.order_type ?? "-"}
                           </Typography>
                         </TableCell>
@@ -2040,7 +2037,7 @@ const StockList = () => {
                             <Typography
                               color="text.secondary"
                               className="f-14"
-                              fontWeight={"bold"}
+                              fontWeight={600}
                               ml={0.5}
                               sx={{
                                 display: "-webkit-box",
@@ -2063,7 +2060,7 @@ const StockList = () => {
                             <Typography
                               color="text.secondary"
                               className="f-14"
-                              fontWeight={"bold"}
+                              fontWeight={600}
                               ml={0.5}
                               sx={{
                                 display: "-webkit-box",
@@ -2116,33 +2113,33 @@ const StockList = () => {
                             : (h.price ?? "-")}
                         </TableCell>
 
-                        <TableCell sx={{ fontWeight: "bold" }}>
+                        <TableCell sx={{ fontWeight: 600 }}>
                           {isSubQty && h.new_qty_in_pack ? (
                             <Box display="flex" alignItems="center" gap={1}>
                               <Typography
                                 color={qtyColor}
                                 className="f-14"
-                                sx={{ fontWeight: "bold" }}
+                                sx={{ fontWeight: 600 }}
                               >
                                 {Number(h.qty_in_pack || 0).toFixed(2)}
                               </Typography>
-                              <Typography className="f-14" fontWeight="bold">
+                              <Typography className="f-14" fontWeight={600}>
                                 ({Number(h.new_qty_in_pack || 0).toFixed(2)})
                               </Typography>
                             </Box>
                           ) : (
-                            // <Typography color={qtyColor} className="f-14" sx={{ fontWeight: "bold" }}>
+                            // <Typography color={qtyColor} className="f-14" sx={{ fontWeight: 600 }}>
                             //   {Number(h.new_qty || 0).toFixed(2)}
                             // </Typography>
                             <Box display="flex" alignItems="center" gap={1}>
                               <Typography
                                 color={qtyColor}
                                 className="f-14"
-                                sx={{ fontWeight: "bold" }}
+                                sx={{ fontWeight: 600 }}
                               >
                                 {Number(h.qty_in_pack || 0).toFixed(2)}
                               </Typography>
-                              <Typography className="f-14" fontWeight="bold">
+                              <Typography className="f-14" fontWeight={600}>
                                 ({Number(h.new_qty || 0).toFixed(2)})
                               </Typography>
                             </Box>

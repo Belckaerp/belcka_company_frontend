@@ -490,7 +490,7 @@ const TemplateDetail: React.FC<{ id: number; onBack: () => void }> = ({ id, onBa
     </Tooltip>
   );
   const badge = (content: React.ReactNode, tone: "primary" | "grey") => (
-    <Box sx={{ minWidth: 34, height: 34, px: 1, borderRadius: 2, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.875rem", flexShrink: 0, bgcolor: tone === "primary" ? "primary.main" : "#eef2f7", color: tone === "primary" ? "#fff" : "#5A6A85" }}>
+    <Box sx={{ minWidth: 34, height: 34, px: 1, borderRadius: 2, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, fontSize: "0.875rem", flexShrink: 0, bgcolor: tone === "primary" ? "primary.main" : "#eef2f7", color: tone === "primary" ? "#fff" : "#5A6A85" }}>
       {content}
     </Box>
   );
@@ -741,7 +741,7 @@ const TemplateDetail: React.FC<{ id: number; onBack: () => void }> = ({ id, onBa
                         <Stack direction="row" alignItems="center" gap={1.25} sx={{ flex: 1, minWidth: 180 }}>
                           {badge(sel.size, "primary")}
                           <Box sx={{ minWidth: 0 }}>
-                            <Typography className="f-14" fontWeight={700} lineHeight={1.3}>{sel.size === 1 ? "element selected" : "elements selected"}</Typography>
+                            <Typography className="f-14" fontWeight={600} lineHeight={1.3}>{sel.size === 1 ? "element selected" : "elements selected"}</Typography>
                             <Typography variant="caption" color="textSecondary" noWrap display="block">{preview(selNames)}</Typography>
                           </Box>
                         </Stack>
@@ -764,7 +764,7 @@ const TemplateDetail: React.FC<{ id: number; onBack: () => void }> = ({ id, onBa
                         <Stack direction="row" alignItems="center" gap={1.25} sx={{ flex: 1, minWidth: 200 }}>
                           {badge(<IconClipboard size={18} />, "primary")}
                           <Box sx={{ minWidth: 0 }}>
-                            <Typography className="f-14" fontWeight={700} lineHeight={1.3}>{clip.label} copied</Typography>
+                            <Typography className="f-14" fontWeight={600} lineHeight={1.3}>{clip.label} copied</Typography>
                             <Typography variant="caption" color="textSecondary" noWrap display="block">
                               {clip.names.length ? `${preview(clip.names)} · ` : ""}use Paste here on any group or area
                             </Typography>
@@ -783,7 +783,7 @@ const TemplateDetail: React.FC<{ id: number; onBack: () => void }> = ({ id, onBa
                         <Stack direction="row" alignItems="center" gap={1.25} sx={{ flex: 1, minWidth: 200 }}>
                           {badge(<IconHistory size={18} />, "grey")}
                           <Box sx={{ minWidth: 0 }}>
-                            <Typography className="f-14" fontWeight={700} lineHeight={1.3}>Last change</Typography>
+                            <Typography className="f-14" fontWeight={600} lineHeight={1.3}>Last change</Typography>
                             <Typography variant="caption" color="textSecondary" noWrap display="block">
                               {lastUndo.label.charAt(0).toUpperCase() + lastUndo.label.slice(1)}
                               {undo.length > 1 ? ` · ${undo.length} changes can be undone` : ""}

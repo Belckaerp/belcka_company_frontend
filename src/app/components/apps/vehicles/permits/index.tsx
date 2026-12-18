@@ -456,7 +456,7 @@ const PermitsPage: React.FC = () => {
             <FleetNav refresh={navRefresh} />
 
             <Box px={2} pt={2}>
-                <Typography variant="h5" fontWeight={700}>
+                <Typography variant="h5" fontWeight={600}>
                     Parking permits
                 </Typography>
                 <Typography variant="body2" color="textSecondary">

@@ -65,7 +65,7 @@ const QueryList = () => {
                     <Box key={q.id} sx={{p: 2, border: 1, borderColor: q.status === 'open' ? 'warning.main' : 'divider', borderRadius: 2}}>
                         <Stack direction={{xs: 'column', sm: 'row'}} justifyContent="space-between" gap={1}>
                             <Box>
-                                <Button sx={{p: 0, minWidth: 0, fontWeight: 700}} onClick={() => setPaymentId(q.payment.id)}>
+                                <Button sx={{p: 0, minWidth: 0, fontWeight: 600}} onClick={() => setPaymentId(q.payment.id)}>
                                     {money(q.payment.amount_pence)} from {q.payment.customer.name}
                                 </Button>
                                 <Typography variant="caption" color="text.secondary" display="block">

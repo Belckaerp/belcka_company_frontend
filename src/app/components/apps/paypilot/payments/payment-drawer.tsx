@@ -129,7 +129,7 @@ const PaymentDrawer = ({id, onClose, onChanged}: {id: number | null; onClose: ()
                                 <Typography variant="caption" color="text.secondary">
                                     {l}
                                 </Typography>
-                                <Typography fontWeight={700} color={l === 'Unallocated' && p.unallocated_pence > 0 ? 'warning.main' : undefined}>
+                                <Typography fontWeight={600} color={l === 'Unallocated' && p.unallocated_pence > 0 ? 'warning.main' : undefined}>
                                     {v}
                                 </Typography>
                             </Box>

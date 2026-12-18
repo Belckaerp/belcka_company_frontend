@@ -143,7 +143,7 @@ const TimeClockStats: React.FC<TimeClockStatsProps> = ({
                             <Typography
                                 sx={{
                                     fontSize: { xs: '0.95rem', sm: '1.1rem' },
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     color: '#8b939c',
                                     lineHeight: 1.2,
                                 }}

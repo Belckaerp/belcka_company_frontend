@@ -45,7 +45,7 @@ const AdjustmentActivitySidebar: React.FC<AdjustmentActivitySidebarProps> = ({
                 }}
             >
                 <Box>
-                    <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 700 }}>
+                    <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
                         Adjustment Activity
                     </Typography>
                     <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
@@ -82,7 +82,7 @@ const AdjustmentActivitySidebar: React.FC<AdjustmentActivitySidebarProps> = ({
                                     }}
                                 >
                                     <Box sx={{ minWidth: 0, flex: 1 }}>
-                                        <Typography variant="body2" sx={{ fontWeight: 700, color: '#203040' }}>
+                                        <Typography variant="body2" sx={{ fontWeight: 600, color: '#203040' }}>
                                             {activity.actor_name}
                                         </Typography>
                                         <Typography variant="caption" sx={{ display: 'block', mt: 0.75, color: 'text.secondary' }}>
@@ -93,7 +93,7 @@ const AdjustmentActivitySidebar: React.FC<AdjustmentActivitySidebarProps> = ({
                                         </Typography>
                                         {activityNote && (
                                             <Box sx={{ mt: 1.25 }}>
-                                                <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 700 }}>
+                                                <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 600 }}>
                                                     Note
                                                 </Typography>
                                                 <Typography
@@ -109,7 +109,7 @@ const AdjustmentActivitySidebar: React.FC<AdjustmentActivitySidebarProps> = ({
                                     <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
                                         <Typography
                                             variant="body2"
-                                            sx={{ fontWeight: 700, color: deltaColor, mb: 0.5 }}
+                                            sx={{ fontWeight: 600, color: deltaColor, mb: 0.5 }}
                                         >
                                             {formatActivityAmount(activity.delta_amount, currency)}
                                         </Typography>
@@ -126,7 +126,7 @@ const AdjustmentActivitySidebar: React.FC<AdjustmentActivitySidebarProps> = ({
 
                                             <Typography
                                                 variant="body2"
-                                                sx={{ fontWeight: 700, color: totalColor }}
+                                                sx={{ fontWeight: 600, color: totalColor }}
                                             >
                                                 {formatUpdatedAmount(activity.updated_amount, currency)}
                                             </Typography>

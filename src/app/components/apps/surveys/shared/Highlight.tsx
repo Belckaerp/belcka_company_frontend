@@ -16,7 +16,7 @@ export const Highlight: React.FC<{ text: string | null | undefined; words: strin
     <>
       {text.split(re).map((part, i) =>
         i % 2 ? (
-          <Box component="mark" key={i} sx={{ bgcolor: "#fff1b8", color: "inherit", fontWeight: 700, borderRadius: 0.5, px: 0.15 }}>
+          <Box component="mark" key={i} sx={{ bgcolor: "#fff1b8", color: "inherit", fontWeight: 600, borderRadius: 0.5, px: 0.15 }}>
             {part}
           </Box>
         ) : (

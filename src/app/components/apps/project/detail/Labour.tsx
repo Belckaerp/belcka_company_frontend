@@ -983,7 +983,7 @@ const Labour = ({projectId}: { projectId: number }) => {
                                 <Typography variant="caption" color="text.secondary" noWrap>
                                     {label}
                                 </Typography>
-                                <Typography variant="subtitle2" fontWeight={700} noWrap>
+                                <Typography variant="subtitle2" fontWeight={600} noWrap>
                                     {formatAmount(currency, amount)}
                                 </Typography>
                             </Box>

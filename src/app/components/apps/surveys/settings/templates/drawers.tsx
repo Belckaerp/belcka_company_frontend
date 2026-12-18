@@ -399,7 +399,7 @@ export const ElementDrawer: React.FC<{
                 {hits.map((h, i) => (
                   <React.Fragment key={h.code}>
                   {queryWords(q).length > 1 && (i === 0 || hits[i - 1].match !== h.match) && (
-                    <Typography variant="caption" fontWeight={700} color="textSecondary" display="block" sx={{ px: 1.5, py: 0.5, bgcolor: "#f4f6f8", borderBottom: 1, borderColor: "divider" }}>
+                    <Typography variant="caption" fontWeight={600} color="textSecondary" display="block" sx={{ px: 1.5, py: 0.5, bgcolor: "#f4f6f8", borderBottom: 1, borderColor: "divider" }}>
                       {matchGroup(h)}
                     </Typography>
                   )}

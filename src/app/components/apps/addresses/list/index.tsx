@@ -789,10 +789,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
         }}
       >
         <Stack
-          mt={2}
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}

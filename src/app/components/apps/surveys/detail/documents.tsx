@@ -123,7 +123,7 @@ const DocBox: React.FC<{ info: DocInfo; completed: boolean; onView: (version: nu
       <Stack direction="row" spacing={1.25} alignItems="center">
         <Box sx={{ color: "primary.main", display: "flex" }}>{info.kind === "sow" ? <IconCurrencyPound size={18} /> : <IconCamera size={18} />}</Box>
         <Box flex={1} minWidth={0}>
-          <Typography fontWeight={700} className="f-14">
+          <Typography fontWeight={600} className="f-14">
             {info.name}
           </Typography>
           <Typography variant="caption" color="textSecondary">
@@ -245,7 +245,7 @@ export const DocumentsTab: React.FC<{ s: SurveyDetail; onChanged: () => void }> 
               <IconListDetails size={18} />
             </Box>
             <Box flex={1}>
-              <Typography fontWeight={700} className="f-14">
+              <Typography fontWeight={600} className="f-14">
                 Variations
               </Typography>
               <Typography variant="caption" color="textSecondary">
@@ -319,7 +319,7 @@ export const DocumentsTab: React.FC<{ s: SurveyDetail; onChanged: () => void }> 
                   <Typography className="f-14" color="textSecondary">
                     Total ex VAT
                   </Typography>
-                  <Typography className="f-14" fontWeight={700}>
+                  <Typography className="f-14" fontWeight={600}>
                     {money(s.scope.initial.total)}
                   </Typography>
                 </Box>

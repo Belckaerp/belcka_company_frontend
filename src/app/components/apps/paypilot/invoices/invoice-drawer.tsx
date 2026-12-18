@@ -258,7 +258,7 @@ const InvoiceDrawer = ({id, onClose, onChanged}: {id: number | null; onClose: ()
                                 <Typography variant="caption" color="text.secondary">
                                     {l}
                                 </Typography>
-                                <Typography fontWeight={700} color={l === 'Balance' && inv.overdue ? 'error.main' : undefined}>
+                                <Typography fontWeight={600} color={l === 'Balance' && inv.overdue ? 'error.main' : undefined}>
                                     {v}
                                 </Typography>
                             </Box>
@@ -344,11 +344,11 @@ const InvoiceDrawer = ({id, onClose, onChanged}: {id: number | null; onClose: ()
                                     </TableRow>
                                 ))}
                             <TableRow>
-                                <TableCell sx={{fontWeight: 700}}>Total (VAT {inv.vat_rate_bp / 100}%)</TableCell>
-                                <TableCell align="right" sx={{fontWeight: 700}}>
+                                <TableCell sx={{fontWeight: 600}}>Total (VAT {inv.vat_rate_bp / 100}%)</TableCell>
+                                <TableCell align="right" sx={{fontWeight: 600}}>
                                     {money(inv.net_pence)}
                                 </TableCell>
-                                <TableCell align="right" sx={{fontWeight: 700}}>
+                                <TableCell align="right" sx={{fontWeight: 600}}>
                                     {money(inv.vat_pence)}
                                 </TableCell>
                                 {edit && <TableCell />}

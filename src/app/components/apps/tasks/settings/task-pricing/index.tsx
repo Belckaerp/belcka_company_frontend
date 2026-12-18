@@ -1314,7 +1314,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                             onClick={deleteSelectedRows}
                             disabled={deleting}
                             startIcon={<IconTrash size={18}/>}
-                            sx={{textTransform: 'none', borderRadius: '8px', px: 2.25, py: 0.8, fontWeight: 700}}
+                            sx={{textTransform: 'none', borderRadius: '8px', px: 2.25, py: 0.8, fontWeight: 600}}
                         >
                             {deleting ? 'Deleting...' : `Delete selected (${selectedRowIds.size})`}
                         </Button>
@@ -1347,7 +1347,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                             minWidth: 146,
                             px: 3,
                             py: 0.8,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             boxShadow: '0 2px 6px rgba(25, 118, 210, 0.3)',
                             '&:hover': {bgcolor: '#1565c0'},
                         }}
@@ -1386,7 +1386,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                                     align={label ? 'left' : 'center'}
                                     sx={{
                                         bgcolor: '#f8fafc',
-                                        fontWeight: 700,
+                                        fontWeight: 600,
                                         borderRight: '1px solid #e2e8f0',
                                         minWidth: width,
                                         color: '#1e293b',
@@ -1413,7 +1413,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                                     align="center"
                                     sx={{
                                         bgcolor: '#f8fafc',
-                                        fontWeight: 700,
+                                        fontWeight: 600,
                                         minWidth: 165,
                                         color: '#1e293b',
                                         borderRight: '1px solid #e2e8f0',
@@ -1431,7 +1431,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                                                 overflow: 'hidden',
                                                 textOverflow: 'ellipsis',
                                                 fontSize: '0.82rem',
-                                                fontWeight: 700,
+                                                fontWeight: 600,
                                                 lineHeight: 1.2,
                                                 maxWidth: 145,
                                                 mx: 'auto',
@@ -1447,7 +1447,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                                 align="center"
                                 sx={{
                                     bgcolor: '#f8fafc',
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     minWidth: 80,
                                     color: '#1e293b',
                                 }}

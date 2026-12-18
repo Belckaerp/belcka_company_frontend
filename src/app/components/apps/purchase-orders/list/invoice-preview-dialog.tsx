@@ -269,7 +269,7 @@ const PRINT_STYLES = `
         }
 
         .bold {
-          font-weight: bold;
+          font-weight: 600;
         }
       }
 
@@ -385,22 +385,22 @@ const InvoicePreviewDialog: React.FC<InvoicePreviewDialogProps> = ({
             gap={1}
           >
             <Box display="flex" gap={2} className="info-table">
-              <Typography variant="body2" fontWeight="bold">
+              <Typography variant="body2" fontWeight={600}>
                 PO:
               </Typography>
               <Typography variant="body2">{purchaseOrder?.order_id}</Typography>
             </Box>
             <Box display="flex" gap={2} className="info-table">
-              <Typography variant="body2" fontWeight="bold">
+              <Typography variant="body2" fontWeight={600}>
                 Date:
               </Typography>
               <Typography variant="body2">{purchaseOrder?.date}</Typography>
             </Box>
             <Box display="flex" gap={2} className="info-table">
-              <Typography variant="body2" fontWeight="bold">
+              <Typography variant="body2" fontWeight={600}>
                 Account No:
               </Typography>
-              <Typography variant="body2" fontWeight="bold">
+              <Typography variant="body2" fontWeight={600}>
                 {purchaseOrder?.supplier?.account_number}
               </Typography>
             </Box>
@@ -539,7 +539,7 @@ const InvoicePreviewDialog: React.FC<InvoicePreviewDialogProps> = ({
                   justifyContent="space-between"
                   className="amount-section-label"
                 >
-                  <Typography variant="body2" fontWeight="bold" className="bold">
+                  <Typography variant="body2" fontWeight={600} className="bold">
                     Sub Total
                   </Typography>
                   <Typography variant="body2">
@@ -552,7 +552,7 @@ const InvoicePreviewDialog: React.FC<InvoicePreviewDialogProps> = ({
                   justifyContent="space-between"
                   className="amount-section-label"
                 >
-                  <Typography variant="body2" fontWeight="bold" className="bold">
+                  <Typography variant="body2" fontWeight={600} className="bold">
                     Add VAT @20%
                   </Typography>
                   <Typography variant="body2">
@@ -565,10 +565,10 @@ const InvoicePreviewDialog: React.FC<InvoicePreviewDialogProps> = ({
                   justifyContent="space-between"
                   className="amount-section-label"
                 >
-                  <Typography variant="body2" fontWeight="bold" className="bold">
+                  <Typography variant="body2" fontWeight={600} className="bold">
                     Total
                   </Typography>
-                  <Typography variant="body2" fontWeight="bold">
+                  <Typography variant="body2" fontWeight={600}>
                     {purchaseOrder?.currency}
                     {(
                       (Number(purchaseOrder?.total_amount) || 0) +

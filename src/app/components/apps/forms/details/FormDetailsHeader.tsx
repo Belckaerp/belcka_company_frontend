@@ -51,7 +51,7 @@ const FormDetailsHeader = ({
                     
                     <Box minWidth={0}>
                         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-                            <Typography variant="h5" fontWeight={700} noWrap>
+                            <Typography variant="h5" fontWeight={600} noWrap>
                                 {form.name || 'Untitled form'}
                             </Typography>
                             {statusChip(form.status)}

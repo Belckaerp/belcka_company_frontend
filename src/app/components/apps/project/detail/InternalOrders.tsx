@@ -326,7 +326,7 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
                       {pdf ? (
                         <Typography
                           fontSize={9}
-                          fontWeight={700}
+                          fontWeight={600}
                           color="text.secondary"
                         >
                           PDF
@@ -370,7 +370,7 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
                   >
                     <Typography
                       fontSize={12}
-                      fontWeight={700}
+                      fontWeight={600}
                       color="primary.main"
                     >
                       +{hidden.length}
@@ -620,7 +620,7 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
               <Typography variant="caption" color="text.secondary" noWrap>
                 Total
               </Typography>
-              <Typography variant="subtitle2" fontWeight={700} noWrap>
+              <Typography variant="subtitle2" fontWeight={600} noWrap>
                 {recordsCurrency}
                 {recordsTotal}
               </Typography>

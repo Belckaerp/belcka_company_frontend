@@ -321,7 +321,7 @@ const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
   return (
     <>
       {title && (
-        <Typography fontWeight="700" variant="h3" mb={1}>
+        <Typography fontWeight={600} variant="h3" mb={1}>
           {title}
         </Typography>
       )}

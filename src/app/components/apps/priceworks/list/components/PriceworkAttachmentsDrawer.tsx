@@ -206,7 +206,7 @@ const PriceworkAttachmentsDrawer = ({open, pricework, onClose}: Props) => {
                         borderColor: 'divider',
                     }}
                 >
-                    <Typography sx={{fontSize: 18, fontWeight: 700}}>Attachments</Typography>
+                    <Typography sx={{fontSize: 18, fontWeight: 600}}>Attachments</Typography>
                     <IconButton size="small" onClick={onClose} aria-label="Close">
                         <IconX size={20} />
                     </IconButton>

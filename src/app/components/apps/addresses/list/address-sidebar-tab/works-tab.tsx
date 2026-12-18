@@ -538,7 +538,7 @@ export const WorksTab = ({
                   >
                     Pricework
                   </Box>
-                  <Typography fontWeight="bold">{work.work_type}</Typography>
+                  <Typography fontWeight={600}>{work.work_type}</Typography>
                   <Typography variant="body2" color="text.secondary" mt={0.5}>
                     {work.user_name} · {work.team_name}
                   </Typography>
@@ -549,7 +549,7 @@ export const WorksTab = ({
                   </Typography>
                 </Box>
                 <Typography
-                  fontWeight="bold"
+                  fontWeight={600}
                   fontSize="1.1rem"
                   sx={{ whiteSpace: "nowrap" }}
                 >
@@ -717,12 +717,12 @@ export const WorksTab = ({
                 >
                   <Box sx={{ flexGrow: 1 }}>
                     <Typography
-                      fontWeight="bold"
+                      fontWeight={600}
                       sx={{ fontSize: { xs: "1rem", sm: "1.125rem" } }}
                     >
                       {work.name}
                     </Typography>
-                    <Typography fontWeight="bold" color="textSecondary">
+                    <Typography fontWeight={600} color="textSecondary">
                       {work.user_name}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
@@ -750,14 +750,14 @@ export const WorksTab = ({
                   )}
 
                   <Stack>
-                    <Typography fontWeight="bold" fontSize="1.25rem">
+                    <Typography fontWeight={600} fontSize="1.25rem">
                       {work.pricework_amount
                         ? formatCurrencyAmount(work, work.pricework_amount)
                         : null}
                     </Typography>
                     {parseFloat(work.total_work_hours) > 0 && (
                       <Stack direction="row" spacing={1} alignItems="center">
-                        <Typography fontWeight="bold" fontSize="1.25rem">
+                        <Typography fontWeight={600} fontSize="1.25rem">
                           {formatHour(work.total_work_hours)} H
                         </Typography>
                         <IconButton>

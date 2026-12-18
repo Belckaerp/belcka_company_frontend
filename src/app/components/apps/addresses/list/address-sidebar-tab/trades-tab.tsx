@@ -246,7 +246,7 @@ export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) =
                                     alignItems: 'center',
                                     justifyContent: 'center',
                                     fontSize: '0.75rem',
-                                    fontWeight: 'bold',
+                                    fontWeight: 600,
                                 }}
                             >
                                 {trade.total_checklogs}
@@ -277,12 +277,12 @@ export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) =
                                     sx={{ width: 56, height: 56 }}
                                 />
                                 <Box>
-                                    <Typography fontWeight="bold">{trade.user_name}</Typography>
+                                    <Typography fontWeight={600}>{trade.user_name}</Typography>
                                 </Box>
                             </Stack>
 
                             <Stack direction="row" spacing={1} alignItems="center">
-                                <Typography fontWeight="bold" fontSize="1.25rem">
+                                <Typography fontWeight={600} fontSize="1.25rem">
                                     {formatHour(trade.total_work_hours)} H
                                 </Typography>
                                 {/* <IconButton>

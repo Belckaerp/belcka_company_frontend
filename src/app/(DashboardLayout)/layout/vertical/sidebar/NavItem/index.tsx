@@ -17,7 +17,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { CustomizerContext } from "@/app/context/customizerContext";
 import { ItemType } from "@/app/(DashboardLayout)/types/layout/sidebar";
-import { compact } from "@/utils/theme/compactTokens";
 
 export default function NavItem({
   item,
@@ -49,16 +48,16 @@ export default function NavItem({
     (level ?? 1) > 1 ? (
       <Icon stroke={1.5} size="1rem" />
     ) : (
-      <Icon stroke={1.75} size={compact.icon.medium} />
+      <Icon stroke={1.8} size={17} />
     )
   ) : null;
 
-  // Menu items: compact rows; hover is a light grey, the open screen a soft primary tint.
+  // Menu items (client's design): 38px rows; hover is light blue, the open screen a filled primary bar.
   const ListItemStyled = styled(ListItemButton)(() => ({
     whiteSpace: "nowrap",
     marginBottom: "2px",
-    padding: "6px 10px",
-    minHeight: 34,
+    padding: "0 8px",
+    minHeight: 38,
     borderRadius: `${isBorderRadius}px`,
     backgroundColor: (level ?? 1) > 1 ? "transparent !important" : "inherit",
     color:
@@ -69,20 +68,20 @@ export default function NavItem({
       ? "6px"
       : (level ?? 2) > 2
         ? `${(level ?? 0) * 15}px`
-        : "10px",
+        : "8px",
     transition: theme.transitions.create(["background-color", "color"], {
       duration: theme.transitions.duration.shortest,
     }),
     "&:hover": {
-      backgroundColor: theme.palette.action.hover,
-      color: theme.palette.text.primary,
+      backgroundColor: theme.palette.primary.light,
+      color: theme.palette.primary.main,
     },
     "&.Mui-selected": {
-      color: theme.palette.primary.main,
-      backgroundColor: theme.palette.primary.light,
+      color: "#fff",
+      backgroundColor: theme.palette.primary.main,
       "&:hover": {
-        backgroundColor: theme.palette.primary.light,
-        color: theme.palette.primary.main,
+        backgroundColor: theme.palette.primary.main,
+        color: "#fff",
       },
     },
   }));
@@ -97,7 +96,7 @@ export default function NavItem({
         >
           <ListItemIcon
             sx={{
-              minWidth: "30px",
+              minWidth: hideMenu ? "30px" : "35px", // 17px icon + 18px to the label
               p: 0,
               color:
                 (level ?? 1) > 1 && isSelected

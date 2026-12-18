@@ -390,7 +390,7 @@ const PriceworkDetails: React.FC<PriceworkDetailsProps> = ({
             ) : (
                 <>
                     <Box mb={3}>
-                        <Typography variant="h4" fontWeight={700} color="primary">
+                        <Typography variant="h4" fontWeight={600} color="primary">
                             {formatCurrencyValue(currency, details?.pricework_amount || details?.pricework_total_amount)}
                         </Typography>
                     </Box>

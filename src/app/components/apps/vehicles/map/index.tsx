@@ -145,7 +145,7 @@ const MapPin: React.FC<{point: DriverLocation; label: string; active: boolean; o
             }}
         >
             <TypeBadge point={point} size={24} />
-            <Typography variant="caption" fontWeight={700} color="#111">
+            <Typography variant="caption" fontWeight={600} color="#111">
                 {label}
             </Typography>
         </ButtonBase>
@@ -339,7 +339,7 @@ const MapPage: React.FC = () => {
                 pt={2}
             >
                 <Box>
-                    <Typography variant="h5" fontWeight={700}>
+                    <Typography variant="h5" fontWeight={600}>
                         Map
                     </Typography>
                     <Typography variant="body2" color="textSecondary">
@@ -399,7 +399,7 @@ const MapPage: React.FC = () => {
                                 }}
                             >
                                 <Box>
-                                    <Typography fontWeight={700}>All drivers</Typography>
+                                    <Typography fontWeight={600}>All drivers</Typography>
                                     <Typography variant="caption" color="textSecondary">
                                         Last place of each driver
                                     </Typography>
@@ -461,7 +461,7 @@ const MapPage: React.FC = () => {
                         {selected && (
                             <Box p={2}>
                                 <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1.5}>
-                                    <Typography fontWeight={700}>Stops</Typography>
+                                    <Typography fontWeight={600}>Stops</Typography>
                                     <DateInput
                                         size="small"
                                         value={day}
@@ -491,7 +491,7 @@ const MapPage: React.FC = () => {
                                                 <Stack direction="row" spacing={1.5} alignItems="center">
                                                     <Typography
                                                         variant="caption"
-                                                        fontWeight={700}
+                                                        fontWeight={600}
                                                         color="textSecondary"
                                                         width={14}
                                                         textAlign="right"
@@ -590,7 +590,7 @@ const MapPage: React.FC = () => {
                                                 <Box sx={{minWidth: 210, maxWidth: 260}}>
                                                     <Stack direction="row" spacing={1} alignItems="center" mb={0.75}>
                                                         <PlaceBadge type={pl.type} size={22} />
-                                                        <Typography variant="body2" fontWeight={700} flex={1}>
+                                                        <Typography variant="body2" fontWeight={600} flex={1}>
                                                             {pl.name}
                                                         </Typography>
                                                         <IconButton
@@ -679,7 +679,7 @@ const MapPage: React.FC = () => {
                                             <Box sx={{minWidth: 210, maxWidth: 260}}>
                                                 <Stack direction="row" spacing={1} alignItems="center" mb={0.75}>
                                                     <TypeBadge point={p} size={22} />
-                                                    <Typography variant="body2" fontWeight={700} flex={1}>
+                                                    <Typography variant="body2" fontWeight={600} flex={1}>
                                                         {LOCATION_TYPE[p.type].label}
                                                     </Typography>
                                                     <IconButton
@@ -736,7 +736,7 @@ const MapPage: React.FC = () => {
                                     }}
                                 >
                                     <Stack direction="row" alignItems="center" justifyContent="space-between" mb={1}>
-                                        <Typography variant="subtitle2" fontWeight={700}>
+                                        <Typography variant="subtitle2" fontWeight={600}>
                                             What the icons mean
                                         </Typography>
                                         <Tooltip title="Hide">

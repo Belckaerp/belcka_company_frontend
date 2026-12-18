@@ -36,6 +36,7 @@ const SectionTabs = () => {
         px: 2,
         borderBottom: 1,
         borderColor: "divider",
+        borderRadius: "0 0 9px 9px",
         display: "flex",
         alignItems: "center",
         minWidth: 0,
@@ -52,7 +53,8 @@ const SectionTabs = () => {
             minHeight: 40,
             minWidth: 0,
             flex: 1,
-            "& .MuiTabs-indicator": { height: 2, borderRadius: "2px 2px 0 0" },
+            // Client's design: the open tab is shown by its blue text only, no underline.
+            "& .MuiTabs-indicator": { display: "none" },
             "& .MuiTabs-scrollButtons": { width: 28 },
           }}
         >
@@ -65,18 +67,17 @@ const SectionTabs = () => {
               href={tab.href}
               sx={(theme) => ({
                 minHeight: 40,
-                minWidth: 0,
-                px: 1.5,
+                minWidth: 90,
+                px: 2,
                 py: 0,
-                mr: 0.5,
                 textTransform: "none",
-                fontSize: compact.font.body,
+                fontSize: "0.875rem",
                 fontWeight: compact.weight.medium,
                 color: theme.palette.text.secondary,
-                transition: theme.transitions.create("color", {
+                transition: theme.transitions.create(["color", "background-color"], {
                   duration: theme.transitions.duration.shortest,
                 }),
-                "&:hover": { color: theme.palette.text.primary },
+                "&:hover": { color: theme.palette.primary.main, backgroundColor: theme.palette.primary.light },
                 "&.Mui-selected": { color: theme.palette.primary.main },
               })}
             />

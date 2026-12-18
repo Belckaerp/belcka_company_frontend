@@ -91,7 +91,7 @@ const EditTradeCategory: React.FC<EditTradeCategoryProps> = ({
                   <IconButton size="small" onClick={onClose}>
                     <IconArrowLeft size={18} />
                   </IconButton>
-                  <Typography variant="h6" color="inherit" fontWeight={700}>
+                  <Typography variant="h6" color="inherit" fontWeight={600}>
                     Edit Category
                   </Typography>
                 </Box>

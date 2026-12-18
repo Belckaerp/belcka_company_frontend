@@ -216,7 +216,7 @@ const InvoiceView = ({
         ) : (
           <Box sx={{ overflowY: "auto", flex: 1, pr: 0.5 }}>
             <Box mb={1.5}>
-              <Typography variant="h4" fontWeight={700} color="primary">
+              <Typography variant="h4" fontWeight={600} color="primary">
                 {formatMoney(invoice.totalInclVat)}
               </Typography>
               <Typography variant="body2" color="text.secondary" mt={0.5}>

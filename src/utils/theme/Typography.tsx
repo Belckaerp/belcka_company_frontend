@@ -1,26 +1,26 @@
-import { DM_Sans } from "next/font/google";
-
-export const dm = DM_Sans({
-  weight: ["400", "500", "700"],
-  subsets: ["latin"],
-  display: "swap",
-  fallback: ["Helvetica", "Arial", "sans-serif"],
-});
+// System font stack of the client's design: Segoe UI on Windows, San Francisco on Mac, Roboto on Android.
+export const fontStack =
+  '"Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
 
 const typography: any = {
-  fontFamily: dm.style.fontFamily,
+  fontFamily: fontStack,
+  // The client's design never goes above 600 for text.
+  fontWeightBold: 600,
   h1: {
-    fontWeight: 500,
+    fontWeight: 600,
+    letterSpacing: "-0.025em",
     fontSize: "1.875rem",
     lineHeight: "1.5",
   },
   h2: {
-    fontWeight: 500,
+    fontWeight: 600,
+    letterSpacing: "-0.025em",
     fontSize: "1.5rem",
     lineHeight: "1.5",
   },
   h3: {
-    fontWeight: 500,
+    fontWeight: 600,
+    letterSpacing: "-0.025em",
     fontSize: "1.3125rem",
     lineHeight: "1.5",
   },

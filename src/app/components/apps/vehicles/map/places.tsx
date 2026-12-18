@@ -169,7 +169,7 @@ export const PlaceDialog: React.FC<{
                                         <PlaceBadge type={k} size={30} />
                                         <Typography
                                             variant="caption"
-                                            fontWeight={active ? 700 : 500}
+                                            fontWeight={active ? 600 : 500}
                                             textAlign="center"
                                             lineHeight={1.2}
                                         >

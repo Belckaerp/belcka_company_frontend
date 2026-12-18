@@ -55,7 +55,7 @@ const StatusStepper: React.FC<{ survey: SurveyDetail }> = ({ survey: s }) => {
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   bgcolor: done || current ? color : "background.paper",
                   color: done || current ? "#fff" : "text.secondary",
                   border: done || current ? "none" : `2px solid ${grey}`,
@@ -64,7 +64,7 @@ const StatusStepper: React.FC<{ survey: SurveyDetail }> = ({ survey: s }) => {
               >
                 {done ? <IconCheck size={17} stroke={3} /> : warn ? <IconArrowBackUp size={17} stroke={2.5} /> : i + 1}
               </Box>
-              <Typography className="f-14" mt={0.75} lineHeight={1.4} fontWeight={current ? 700 : done ? 600 : 500} color={done || current ? "textPrimary" : "textSecondary"} noWrap>
+              <Typography className="f-14" mt={0.75} lineHeight={1.4} fontWeight={current ? 600 : done ? 600 : 500} color={done || current ? "textPrimary" : "textSecondary"} noWrap>
                 {STATUS_META[k].label}
               </Typography>
               <Typography variant="caption" display="block" noWrap lineHeight={1.4} sx={{ color: warn ? WARN_TEXT : current ? blue : "text.secondary", fontWeight: current ? 600 : 400 }}>

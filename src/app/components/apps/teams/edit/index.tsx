@@ -317,7 +317,7 @@ const EditTeam: React.FC<Props> = ({
                                 <IconButton size="small" onClick={hanleClose}>
                                     <IconArrowLeft size={18} />
                                 </IconButton>
-                                <Typography variant="h6" color="inherit" fontWeight={700}>
+                                <Typography variant="h6" color="inherit" fontWeight={600}>
                                     Edit Team
                                 </Typography>
                             </Box>

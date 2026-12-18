@@ -106,7 +106,7 @@ const GenerateCodeDialog: React.FC<GenerateCodeDialogProps> = ({
               borderRadius: 2,
               border: "1px solid #ccc",
               fontSize: 24,
-              fontWeight: "bold",
+              fontWeight: 600,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

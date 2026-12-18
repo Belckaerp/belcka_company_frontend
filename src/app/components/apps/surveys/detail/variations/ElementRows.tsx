@@ -364,7 +364,7 @@ export const ElementRows: React.FC<{ areas: VoArea[]; rows: ElRow[]; setRows: (r
                             slotProps={{ input: { startAdornment: <InputAdornment position="start">£</InputAdornment> } }}
                           />
                         </TableCell>
-                        <TableCell align="right" sx={{ pt: "14px !important", fontWeight: 700 }}>
+                        <TableCell align="right" sx={{ pt: "14px !important", fontWeight: 600 }}>
                           {amount === null ? "–" : money(amount)}
                         </TableCell>
                       </>

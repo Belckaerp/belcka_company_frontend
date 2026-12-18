@@ -223,7 +223,7 @@ const MapPinOverlay = ({point}: { point: PenaltyMapPoint }) => (
                     border: `1px solid ${point.color}`,
                     boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
                     fontSize: 11,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     color: point.color,
                     whiteSpace: 'nowrap',
                 }}
@@ -292,7 +292,7 @@ const ZoneLabel = ({zone, color}: { zone: PenaltyGeofence; color?: string }) => 
                 boxShadow: '0 1px 4px rgba(0,0,0,0.2)',
             }}
         >
-            <Typography noWrap sx={{fontSize: 10, fontWeight: 700, color: '#222'}}>{zone.name}</Typography>
+            <Typography noWrap sx={{fontSize: 10, fontWeight: 600, color: '#222'}}>{zone.name}</Typography>
         </Box>
     </OverlayView>
 );
@@ -769,7 +769,7 @@ export default function Penalties({worklogId, onClose, onMutated, requestOnly = 
                         <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={2}>
                             <Box display="flex" flexDirection="column" gap={0.75} minWidth={0}>
                                 <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
-                                    <Typography fontWeight={800} color="#0f172a">
+                                    <Typography fontWeight={600} color="#0f172a">
                                         {penalty.penalty_type || 'Penalty'}
                                     </Typography>
 
@@ -794,7 +794,7 @@ export default function Penalties({worklogId, onClose, onMutated, requestOnly = 
                                                     textTransform: 'none',
                                                     bgcolor: '#10b981',
                                                     boxShadow: 'none',
-                                                    fontWeight: 700,
+                                                    fontWeight: 600,
                                                     '&:hover': {bgcolor: '#059669', boxShadow: 'none'},
                                                 }}
                                             >
@@ -810,7 +810,7 @@ export default function Penalties({worklogId, onClose, onMutated, requestOnly = 
                                                     textTransform: 'none',
                                                     borderColor: '#fb7185',
                                                     color: '#e11d48',
-                                                    fontWeight: 700,
+                                                    fontWeight: 600,
                                                     '&:hover': {borderColor: '#e11d48', bgcolor: '#fff1f2'},
                                                 }}
                                             >
@@ -833,7 +833,7 @@ export default function Penalties({worklogId, onClose, onMutated, requestOnly = 
                                                     textTransform: 'none',
                                                     bgcolor: '#10b981',
                                                     boxShadow: 'none',
-                                                    fontWeight: 700,
+                                                    fontWeight: 600,
                                                     '&:hover': {bgcolor: '#059669', boxShadow: 'none'},
                                                 }}
                                             >
@@ -849,7 +849,7 @@ export default function Penalties({worklogId, onClose, onMutated, requestOnly = 
                                                     textTransform: 'none',
                                                     borderColor: '#fb7185',
                                                     color: '#e11d48',
-                                                    fontWeight: 700,
+                                                    fontWeight: 600,
                                                     '&:hover': {borderColor: '#e11d48', bgcolor: '#fff1f2'},
                                                 }}
                                             >
@@ -919,10 +919,10 @@ export default function Penalties({worklogId, onClose, onMutated, requestOnly = 
                                         border: '1px solid #e2e8f0',
                                     }}
                                 >
-                                    <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                                    <Typography variant="caption" color="text.secondary" fontWeight={600}>
                                         Worklog Time
                                     </Typography>
-                                    <Typography variant="body2" fontWeight={800} color="#0f172a">
+                                    <Typography variant="body2" fontWeight={600} color="#0f172a">
                                         {formatHourOrZero(penalty.payable_hours)}
                                     </Typography>
                                 </Box>
@@ -935,10 +935,10 @@ export default function Penalties({worklogId, onClose, onMutated, requestOnly = 
                                         border: '1px solid #e2e8f0',
                                     }}
                                 >
-                                    <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                                    <Typography variant="caption" color="text.secondary" fontWeight={600}>
                                         Current Penalty
                                     </Typography>
-                                    <Typography variant="body2" fontWeight={800} color="#0f172a">
+                                    <Typography variant="body2" fontWeight={600} color="#0f172a">
                                         {formatPenaltyMinutes(penalty.penalty_minutes)}
                                     </Typography>
                                 </Box>
@@ -965,7 +965,7 @@ export default function Penalties({worklogId, onClose, onMutated, requestOnly = 
                                         border: '1px solid #fde68a',
                                     }}
                                 >
-                                    <Typography variant="caption" color="#92400e" fontWeight={700}>
+                                    <Typography variant="caption" color="#92400e" fontWeight={600}>
                                         Appeal Note
                                     </Typography>
                                     <Typography variant="body2" color="#451a03">

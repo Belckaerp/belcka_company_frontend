@@ -106,7 +106,7 @@ function CommentRow({
         sx={{ width: 32, height: 32, flexShrink: 0 }}
       />
       <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography variant="body2" fontWeight={700} sx={wrappedText}>
+        <Typography variant="body2" fontWeight={600} sx={wrappedText}>
           {name}
         </Typography>
         <Typography variant="body2" sx={{ ...wrappedText, mt: 0.25 }}>
@@ -1129,7 +1129,7 @@ export default function AnnouncementsList({
               <IconButton size="small" onClick={handleCloseEmojiDrawer}>
                 <IconArrowLeft size={18} />
               </IconButton>
-              <Typography variant="h6" color="inherit" fontWeight={700}>
+              <Typography variant="h6" color="inherit" fontWeight={600}>
                 {t("Feed Emoji Details")}
               </Typography>
             </Box>
@@ -1197,7 +1197,7 @@ export default function AnnouncementsList({
               <IconButton size="small" onClick={handleCloseReadDrawer}>
                 <IconArrowLeft size={18} />
               </IconButton>
-              <Typography variant="h6" color="inherit" fontWeight={700}>
+              <Typography variant="h6" color="inherit" fontWeight={600}>
                 {t("Read by")}
               </Typography>
             </Box>
@@ -1267,7 +1267,7 @@ export default function AnnouncementsList({
               <IconButton size="small" onClick={() => setAnnouncementDrawerOpen(false)}>
                 <IconArrowLeft size={18} />
               </IconButton>
-              <Typography variant="h6" color="inherit" fontWeight={700} sx={{ flex: 1 }}>
+              <Typography variant="h6" color="inherit" fontWeight={600} sx={{ flex: 1 }}>
                 {t("Announcement Details")}
               </Typography>
               {announcementDetails?.id && Number(roleId) === 1 ? (
@@ -1506,7 +1506,7 @@ export default function AnnouncementsList({
                 )}
                 {announcementDetails?.allow_comments !== false && (
                   <Box mt={2} sx={{ minWidth: 0, maxWidth: "100%" }}>
-                    <Typography fontWeight={700} fontSize={16} sx={{ mb: 1.5 }}>
+                    <Typography fontWeight={600} fontSize={16} sx={{ mb: 1.5 }}>
                       {t("Comments")} (
                       {comments.reduce(
                         (total, comment) =>

@@ -183,7 +183,7 @@ const ProjectActivityDrawer = ({
                       >
                         <Typography
                           variant="caption"
-                          fontWeight={700}
+                          fontWeight={600}
                           fontSize="12px !important"
                           color="#fff"
                         >

@@ -1049,7 +1049,7 @@ const TablePagination = () => {
                   alignItems={{ xs: "stretch", md: "center" }}
                 >
                   <Box>
-                    <Typography fontWeight={700} sx={{ mb: 0.75 }}>
+                    <Typography fontWeight={600} sx={{ mb: 0.75 }}>
                       Cap increase request pending
                     </Typography>
                     <Stack
@@ -1083,7 +1083,7 @@ const TablePagination = () => {
                           sx={{
                             height: 22,
                             fontSize: 12,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             bgcolor: "#E8F5E9",
                             color: "#2E7D32",
                           }}
@@ -1155,10 +1155,7 @@ const TablePagination = () => {
             )}
 
             <Stack
-              mt={2}
-              mr={2}
-              ml={2}
-              mb={2}
+              className="list-toolbar"
               justifyContent="space-between"
               direction={{ xs: "column", sm: "row" }}
               spacing={{ xs: 1, sm: 2, md: 4 }}

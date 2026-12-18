@@ -132,7 +132,7 @@ const ArchiveAddress: React.FC<ArchiveAddressProps> = ({
                 <IconButton size="small" onClick={onClose}>
                   <IconArrowLeft size={18} />
                 </IconButton>
-                <Typography variant="h6" color="inherit" fontWeight={700}>
+                <Typography variant="h6" color="inherit" fontWeight={600}>
                   Archived Cases List
                 </Typography>
               </Box>

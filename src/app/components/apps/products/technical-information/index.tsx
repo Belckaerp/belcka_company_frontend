@@ -212,7 +212,7 @@ export default function ProductTechnicalInformation({
 
   return (
     <Stack spacing={3} p={2}>
-      <Typography fontWeight={700} fontSize={16}>
+      <Typography fontWeight={600} fontSize={16}>
         Attachments
       </Typography>
 

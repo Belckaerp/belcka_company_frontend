@@ -281,9 +281,7 @@ export default function LookupList({ companyId, config }: { companyId: number; c
         <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, flex: 1 }}>
             {/* Toolbar */}
             <Stack
-                mt={2}
-                mx={2}
-                mb={2}
+                className="list-toolbar"
                 direction={{ xs: 'column', sm: 'row' }}
                 justifyContent="space-between"
                 alignItems={{ xs: 'stretch', sm: 'center' }}

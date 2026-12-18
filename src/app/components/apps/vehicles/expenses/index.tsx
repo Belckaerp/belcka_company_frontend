@@ -347,7 +347,7 @@ const Expenses: React.FC = () => {
         columnHelper.accessor('cost', {
             header: 'Amount',
             cell: ({row}) => (
-                <Typography className="f-14" fontWeight={700} sx={{pl: 1, fontVariantNumeric: 'tabular-nums'}}>
+                <Typography className="f-14" fontWeight={600} sx={{pl: 1, fontVariantNumeric: 'tabular-nums'}}>
                     {money(row.original.cost)}
                 </Typography>
             ),
@@ -436,7 +436,7 @@ const Expenses: React.FC = () => {
             <FleetNav refresh={navRefresh} />
 
             <Box px={2} pt={2}>
-                <Typography variant="h5" fontWeight={700}>
+                <Typography variant="h5" fontWeight={600}>
                     Expenses
                 </Typography>
                 <Typography variant="body2" color="textSecondary">
@@ -585,7 +585,7 @@ const Expenses: React.FC = () => {
                         </Stack>
                     </DialogTitle>
                     <DialogContent>
-                        <Typography variant="h4" fontWeight={700} mb={1}>
+                        <Typography variant="h4" fontWeight={600} mb={1}>
                             {money(open.cost)}
                         </Typography>
                         <Stack spacing={0.75}>

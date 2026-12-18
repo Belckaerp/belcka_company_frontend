@@ -102,7 +102,7 @@ const NewAddressPanel: React.FC<{
     <Box sx={{ p: 2, borderRadius: 2, border: "1px solid", borderColor: "primary.main", backgroundColor: "primary.light" }}>
       <Stack direction="row" spacing={1} alignItems="center" mb={1.5}>
         <IconMapPin size={18} />
-        <Typography fontWeight={700} className="f-14">
+        <Typography fontWeight={600} className="f-14">
           New address in {project.name}
         </Typography>
         <Typography variant="caption" color="textSecondary">

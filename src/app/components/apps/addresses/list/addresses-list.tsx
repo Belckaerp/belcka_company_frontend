@@ -258,7 +258,7 @@ const ClickToEditProgress: React.FC<ClickToEditProgressProps> = ({
         />
       ) : (
         <Typography
-          fontWeight={700}
+          fontWeight={600}
           color={color}
           sx={{ px: 1.5, cursor: "pointer" }}
           onMouseEnter={() => setIsHovering(true)}
@@ -1236,7 +1236,7 @@ const AddressesList = ({
           <Typography
             className="f-14"
             color={"#007AFF"}
-            fontWeight={700}
+            fontWeight={600}
             sx={{ px: 1.5 }}
           >
             {info.getValue() ?? "-"}
@@ -2079,7 +2079,7 @@ const AddressesList = ({
                     <IconButton size="small" onClick={() => setProgressDrawerOpen(false)}>
                       <IconArrowLeft size={18} />
                     </IconButton>
-                    <Typography variant="h6" color="inherit" fontWeight={700}>
+                    <Typography variant="h6" color="inherit" fontWeight={600}>
                       Change Progress
                     </Typography>
                   </Box>
@@ -2176,7 +2176,7 @@ const AddressesList = ({
                     <IconButton size="small" onClick={() => handleAddressClose()}>
                       <IconArrowLeft size={18} />
                     </IconButton>
-                    <Typography variant="h6" color="inherit" fontWeight={700}>
+                    <Typography variant="h6" color="inherit" fontWeight={600}>
                       {isViewOnly ? "Case Detail" : "Edit Case"}
                     </Typography>
                   </Box>
@@ -2424,7 +2424,7 @@ const AddressesList = ({
                     <IconButton size="small" onClick={() => setAddCaseDrawerOpen(false)}>
                       <IconArrowLeft size={18} />
                     </IconButton>
-                    <Typography variant="h6" color="inherit" fontWeight={700}>
+                    <Typography variant="h6" color="inherit" fontWeight={600}>
                       Add Case
                     </Typography>
                   </Box>

@@ -29,7 +29,7 @@ const SurveyAlert = React.forwardRef<HTMLDivElement, AlertProps>(function Survey
           borderLeft: `4px solid ${main}`,
           "& .MuiAlert-icon": { color: `${main} !important`, opacity: 1 },
           "& .MuiAlert-message": { fontWeight: 500, lineHeight: 1.5 },
-          "& .MuiAlert-message b": { fontWeight: 700 },
+          "& .MuiAlert-message b": { fontWeight: 600 },
           "& .MuiAlert-action": { color: TEXT[severity], pt: 0 },
         },
         ...(Array.isArray(sx) ? sx : [sx]),

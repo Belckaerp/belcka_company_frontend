@@ -38,7 +38,7 @@ const AddFieldPopover = ({anchorEl, onClose, onAdd}: AddFieldPopoverProps) => (
                 <Box>
                     <Typography
                         variant="caption"
-                        fontWeight={700}
+                        fontWeight={600}
                         color="text.secondary"
                         sx={{textTransform: 'uppercase', letterSpacing: 0.6, mb: 0.75, display: 'block'}}
                     >
@@ -74,7 +74,7 @@ const AddFieldPopover = ({anchorEl, onClose, onAdd}: AddFieldPopoverProps) => (
                 <Box>
                     <Typography
                         variant="caption"
-                        fontWeight={700}
+                        fontWeight={600}
                         color="text.secondary"
                         sx={{textTransform: 'uppercase', letterSpacing: 0.6, mb: 0.75, display: 'block'}}
                     >

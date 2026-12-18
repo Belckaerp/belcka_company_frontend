@@ -276,7 +276,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
               <IconButton size="small" onClick={prevMonth} sx={{ p: 0.5 }}>
                 <IconChevronLeft size={18} />
               </IconButton>
-              <Typography fontWeight={700} fontSize="0.875rem" color="#222">
+              <Typography fontWeight={600} fontSize="0.875rem" color="#222">
                 {MONTHS[viewMonth]}&nbsp;&nbsp;{viewYear}
               </Typography>
               <IconButton size="small" onClick={nextMonth} sx={{ p: 0.5 }}>
@@ -291,7 +291,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
                   align="center"
                   sx={{
                     fontSize: 11,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     color: "#999",
                     py: 0.25,
                   }}
@@ -320,7 +320,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
                       borderRadius: "50%",
                       cursor: "pointer",
                       fontSize: 13,
-                      fontWeight: selected ? 700 : today ? 600 : 400,
+                      fontWeight: selected ? 600 : today ? 600 : 400,
                       color: selected
                         ? "#fff"
                         : faded
@@ -386,7 +386,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
               sx={{ width: 110 }}
             />
             <Typography
-              sx={{ fontSize: 26, fontWeight: 700, color: "#666", mx: 0.5 }}
+              sx={{ fontSize: 26, fontWeight: 600, color: "#666", mx: 0.5 }}
             >
               :
             </Typography>
@@ -433,7 +433,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
               }}
               sx={{
                 textTransform: "none",
-                fontWeight: 700,
+                fontWeight: 600,
                 fontSize: "0.875rem",
                 borderRadius: 1.5,
                 minWidth: 72,
@@ -1506,7 +1506,7 @@ export default function MapGantt({
                   height: 36,
                   py: 0.5,
                   fontSize: 11,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   lineHeight: 1.2,
                   color: "#64748b",
                   textTransform: "uppercase",
@@ -1666,7 +1666,7 @@ export default function MapGantt({
                                       alignItems: "center",
                                       justifyContent: "center",
                                       fontSize: 11.5,
-                                      fontWeight: 700,
+                                      fontWeight: 600,
                                       color: projectCount
                                         ? "#1d4ed8"
                                         : "#94a3b8",
@@ -2306,7 +2306,7 @@ const UserMarker = ({
                 borderTop: "7px solid white",
               }}
             />
-            <Typography variant="body2" fontWeight={700} sx={{ mb: 0.25 }}>
+            <Typography variant="body2" fontWeight={600} sx={{ mb: 0.25 }}>
               {user.user_name ||
                 `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()}
             </Typography>
@@ -2431,7 +2431,7 @@ const UserMarker = ({
               <Typography
                 sx={{
                   color: "white",
-                  fontWeight: 700,
+                  fontWeight: 600,
                   fontSize: 13,
                   lineHeight: 1,
                   userSelect: "none",
@@ -2523,7 +2523,7 @@ const UserClusterMarker = ({
               justifyContent: "center",
               cursor: "pointer",
               color: "white",
-              fontWeight: 700,
+              fontWeight: 600,
               fontSize: 15,
               userSelect: "none",
               "&:hover": { transform: "scale(1.08)" },
@@ -2636,7 +2636,7 @@ const ZonePin = ({
           title={
             <Box sx={{ py: 0.25 }}>
               <Typography
-                sx={{ fontSize: 12.5, fontWeight: 700, lineHeight: 1.3 }}
+                sx={{ fontSize: 12.5, fontWeight: 600, lineHeight: 1.3 }}
               >
                 {zone.name}
               </Typography>
@@ -2773,7 +2773,7 @@ const ZoneClusterMarker = ({
                 }}
                 sx={{ cursor: "pointer" }}
               >
-                <Typography sx={{ fontSize: 12, fontWeight: 700, mb: 0.25 }}>
+                <Typography sx={{ fontSize: 12, fontWeight: 600, mb: 0.25 }}>
                   {members.length} cases here
                 </Typography>
                 {names.slice(0, 5).map((n, i) => (
@@ -2798,7 +2798,7 @@ const ZoneClusterMarker = ({
                     borderRadius: 1,
                     backgroundColor: "rgba(255,255,255,0.16)",
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     textAlign: "center",
                     "&:hover": { backgroundColor: "rgba(255,255,255,0.28)" },
                   }}
@@ -2850,7 +2850,7 @@ const ZoneClusterMarker = ({
                 color: open ? "#fff" : PIN_RED_DARK,
                 border: `1.5px solid ${open ? "#2563eb" : PIN_RED}`,
                 fontSize: 11,
-                fontWeight: 800,
+                fontWeight: 600,
                 lineHeight: "17px",
                 textAlign: "center",
                 boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
@@ -2929,7 +2929,7 @@ const ZoneClusterList = ({
         >
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
-              sx={{ fontSize: 13, fontWeight: 700, color: PIN_RED_DARK }}
+              sx={{ fontSize: 13, fontWeight: 600, color: PIN_RED_DARK }}
             >
               {members.length} cases at this location
             </Typography>
@@ -3005,7 +3005,7 @@ const ZoneClusterList = ({
                 <Typography
                   sx={{
                     fontSize: 12.5,
-                    fontWeight: isActive ? 700 : 500,
+                    fontWeight: isActive ? 600 : 500,
                     color: isActive ? "#1d4ed8" : "text.primary",
                     whiteSpace: "nowrap",
                     overflow: "hidden",

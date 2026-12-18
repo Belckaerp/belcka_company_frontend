@@ -226,7 +226,7 @@ export const StatCard: React.FC<{
         <Box minWidth={0}>
             <Typography
                 variant="h5"
-                fontWeight={700}
+                fontWeight={600}
                 lineHeight={1.1}
                 color={alert ? TONES[tone].fg : undefined}
                 sx={{fontVariantNumeric: 'tabular-nums'}}

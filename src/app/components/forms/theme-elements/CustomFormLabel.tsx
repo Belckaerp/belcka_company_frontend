@@ -7,6 +7,7 @@ const CustomFormLabel = styled((props: any) => (
   <Typography
     variant="subtitle1"
     fontWeight={500}
+    fontSize="0.875rem"
     {...props}
     component="label"
     htmlFor={props.htmlFor}

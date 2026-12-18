@@ -189,7 +189,7 @@ const MapToolbar = ({
             backgroundColor: "#1976d2",
             color: "#fff",
             fontSize: 11,
-            fontWeight: 700,
+            fontWeight: 600,
             lineHeight: 1.6,
             whiteSpace: "nowrap",
           }}

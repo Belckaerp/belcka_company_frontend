@@ -612,7 +612,7 @@ const TeamPricing = () => {
                         <Box>
                           <Typography
                             component="div"
-                            fontWeight={700}
+                            fontWeight={600}
                             sx={{
                               display: "-webkit-box",
                               WebkitBoxOrient: "vertical",

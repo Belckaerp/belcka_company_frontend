@@ -2047,7 +2047,7 @@ const ExpenseList = ({
                         <Typography variant="caption" color="text.secondary" noWrap>
                             Total
                         </Typography>
-                        <Typography variant="subtitle2" fontWeight={700} noWrap>
+                        <Typography variant="subtitle2" fontWeight={600} noWrap>
                             {formatAmount(tabAmountCurrency, tabAmountTotal)}
                         </Typography>
                     </Box>

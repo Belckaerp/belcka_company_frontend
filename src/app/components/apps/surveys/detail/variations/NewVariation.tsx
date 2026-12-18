@@ -103,10 +103,10 @@ const NewVariation: React.FC<{
           <React.Fragment key={l}>
             {i > 0 && <Box sx={{ flex: "0 0 32px", height: 2, bgcolor: done || on ? "primary.main" : "divider" }} />}
             <Stack direction="row" spacing={0.75} alignItems="center">
-              <Box sx={{ width: 22, height: 22, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 12, fontWeight: 700, bgcolor: on || done ? "primary.main" : "grey.200", color: on || done ? "#fff" : "text.secondary" }}>
+              <Box sx={{ width: 22, height: 22, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 12, fontWeight: 600, bgcolor: on || done ? "primary.main" : "grey.200", color: on || done ? "#fff" : "text.secondary" }}>
                 {done ? "✓" : i + 1}
               </Box>
-              <Typography className="f-14" fontWeight={on ? 700 : 500} color={on ? "textPrimary" : "textSecondary"}>
+              <Typography className="f-14" fontWeight={on ? 600 : 500} color={on ? "textPrimary" : "textSecondary"}>
                 {l}
               </Typography>
             </Stack>
@@ -183,7 +183,7 @@ const NewVariation: React.FC<{
           <>
             {stepper}
             <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2, mb: 1.5, display: "flex", gap: 1.5, alignItems: "baseline", flexWrap: "wrap" }}>
-              <Typography fontWeight={700}>{title}</Typography>
+              <Typography fontWeight={600}>{title}</Typography>
               <Typography variant="body2" color="textSecondary" sx={{ flex: 1, minWidth: 200 }} noWrap>
                 {desc}
               </Typography>

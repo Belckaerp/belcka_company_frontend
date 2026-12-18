@@ -144,7 +144,7 @@ const ActivityLogItem = ({item}: { item: ExpenseActivityLog }) => {
                 item.expense_user_thumb_image || item.expense_user_image,
             )}
             <Box minWidth={0} flex={1}>
-                <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
+                <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                     {item.action || item.title || 'Expense updated'}
                 </Typography>
                 <Typography sx={{fontSize: 12, color: 'text.secondary'}}>
@@ -511,7 +511,7 @@ export default function Expenses({expenseId, onClose, onMutated, attachmentsOnly
                         }}
                     />
                 ) : (
-                    <Typography variant="h4" fontWeight={700} color="primary">
+                    <Typography variant="h4" fontWeight={600} color="primary">
                         {expenseDetail.currency}{expenseDetail.total_amount.toFixed(2)}
                     </Typography>
                 )}

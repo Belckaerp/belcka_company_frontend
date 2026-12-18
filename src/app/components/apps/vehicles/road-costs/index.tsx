@@ -254,7 +254,7 @@ const RoadCostsPage: React.FC = () => {
         columnHelper.accessor('cost', {
             header: 'Amount',
             cell: ({row}) => (
-                <Typography className="f-14" fontWeight={700} sx={{pl: 1, fontVariantNumeric: 'tabular-nums'}}>
+                <Typography className="f-14" fontWeight={600} sx={{pl: 1, fontVariantNumeric: 'tabular-nums'}}>
                     {money(row.original.cost)}
                 </Typography>
             ),
@@ -412,7 +412,7 @@ const RoadCostsPage: React.FC = () => {
                 spacing={1}
             >
                 <Box>
-                    <Typography variant="h5" fontWeight={700}>
+                    <Typography variant="h5" fontWeight={600}>
                         Road costs
                     </Typography>
                     <Typography variant="body2" color="textSecondary">

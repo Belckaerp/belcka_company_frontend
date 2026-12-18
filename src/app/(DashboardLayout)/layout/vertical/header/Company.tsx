@@ -639,7 +639,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
   ]);
 
   return (
-    <Box display={"flex"} alignItems={"center"} gap={1}>
+    <Box display={"flex"} alignItems={"center"} gap="2px">
       {user?.id && (
         <Tooltip title={user.company_name || "Select Company"}>
           <Avatar
@@ -752,7 +752,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
                       <IconArrowLeft />
                     </IconButton>
 
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant="h6" fontWeight={600}>
                       {t("Feeds")} ({feedCountLabel})
                     </Typography>
 
@@ -1175,7 +1175,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
                       <IconArrowLeft />
                     </IconButton>
 
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant="h6" fontWeight={600}>
                       {t("Announcement")}
                     </Typography>
                   </Box>

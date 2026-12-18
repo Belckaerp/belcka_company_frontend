@@ -79,15 +79,15 @@ const Profile = () => {
             color="textprimary"
             variant="h5"
             fontWeight="400"
-            sx={{ ml: 1 }}
+            sx={{ ml: 1, fontSize: 12 }}
           >
             {t("Hi")},
           </Typography>
           <Typography
             variant="h5"
-            fontWeight="700"
-            className="f-14"
+            fontWeight={400}
             sx={{
+              fontSize: 12,
               display: "-webkit-box",
               WebkitBoxOrient: "vertical",
               WebkitLineClamp: 3,
@@ -101,7 +101,7 @@ const Profile = () => {
           >
             {contact.name}
           </Typography>
-          <IconChevronDown width="20" height="20" />
+          <IconChevronDown width="15" height="15" style={{ marginLeft: 2 }} />
         </Box>
       </Button>
       {/* ------------------------------------------- */}

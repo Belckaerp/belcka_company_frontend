@@ -104,7 +104,7 @@ const ViewDrawer = ({user, set, onClose, onEditSet}: {user: AccessUser | null; s
                                         <Typography variant="caption" color="text.secondary">
                                             Permission set
                                         </Typography>
-                                        <Typography fontWeight={700} noWrap>
+                                        <Typography fontWeight={600} noWrap>
                                             {set?.name ?? 'No set'}
                                         </Typography>
                                     </Box>
@@ -150,7 +150,7 @@ const ViewDrawer = ({user, set, onClose, onEditSet}: {user: AccessUser | null; s
                                 {shown.map((g) => (
                                     <Box key={g.id} sx={{border: 1, borderColor: 'divider', borderRadius: 2, p: 1.75}}>
                                         <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1.25}>
-                                            <Typography variant="subtitle2" fontWeight={700}>
+                                            <Typography variant="subtitle2" fontWeight={600}>
                                                 {g.name}
                                             </Typography>
                                             <Typography variant="caption" color="text.secondary">

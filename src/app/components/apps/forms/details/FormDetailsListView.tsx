@@ -154,7 +154,7 @@ const FormDetailsListView = ({
                         </Stack>
 
                         <Box sx={{overflow: 'auto', p: 1.5, flex: 1, minHeight: 0}}>
-                            <Typography fontWeight={800} mb={1.25}>Submissions {filteredSubmissionItems.length}</Typography>
+                            <Typography fontWeight={600} mb={1.25}>Submissions {filteredSubmissionItems.length}</Typography>
 
                             <Stack spacing={1}>
                             {filteredSubmissionItems.length === 0 ? (
@@ -343,7 +343,7 @@ const FormDetailsListView = ({
                         }}
                     >
                         <Box minWidth={0}>
-                            <Typography color="success.main" fontWeight={800} lineHeight={1.1}>{submittedCount}/{userRowsLength}</Typography>
+                            <Typography color="success.main" fontWeight={600} lineHeight={1.1}>{submittedCount}/{userRowsLength}</Typography>
                             <Typography color="success.main" variant="body2" fontWeight={600} noWrap>Submitted</Typography>
                         </Box>
                     </Paper>
@@ -373,7 +373,7 @@ const FormDetailsListView = ({
                         }}
                     >
                         <Box minWidth={0}>
-                            <Typography color="error.main" fontWeight={800} lineHeight={1.1}>{pendingCount}/{userRowsLength}</Typography>
+                            <Typography color="error.main" fontWeight={600} lineHeight={1.1}>{pendingCount}/{userRowsLength}</Typography>
                             <Typography variant="body2" fontWeight={600} noWrap>Did not submit</Typography>
                         </Box>
                     </Paper>

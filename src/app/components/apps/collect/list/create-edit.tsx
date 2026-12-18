@@ -1588,7 +1588,7 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
                         </Typography>
                       </TableCell>
                       <TableCell align="right" sx={{ borderBottom: 0 }}>
-                        <Typography variant="body2" fontWeight={700}>
+                        <Typography variant="body2" fontWeight={600}>
                           {money(itemsTotal)}
                         </Typography>
                       </TableCell>

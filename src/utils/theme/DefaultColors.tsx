@@ -24,9 +24,9 @@ const baselightTheme = {
       contrastText: "#ffffff",
     },
     error: {
-      main: "#fc4b6c",
+      main: "#e33e42", // client's design (was #fc4b6c)
       light: "#fdf3f5",
-      dark: "#e45a68",
+      dark: "#c9363a",
       contrastText: "#ffffff",
     },
     warning: {
@@ -59,7 +59,7 @@ const baselightTheme = {
       hoverOpacity: 0.02,
       hover: "#f6f9fc",
     },
-    divider: '#e9e9e9',
+    divider: '#e0e3e6', // client's design: one border colour
 
     background: {
       default: "#fafbfb",

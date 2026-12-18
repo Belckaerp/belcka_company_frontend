@@ -260,7 +260,7 @@ const InternalOrderDrawer: React.FC<InternalOrderDrawerProps> = ({
       </FormField>
 
       <Divider />
-      <Typography variant="subtitle2" fontWeight={700}>
+      <Typography variant="subtitle2" fontWeight={600}>
         Items
       </Typography>
       {storeId ? (
@@ -401,12 +401,12 @@ const InternalOrderDrawer: React.FC<InternalOrderDrawerProps> = ({
       {lines.length > 0 && (
         <Stack direction="row" justifyContent="space-between" px={0.5}>
           <Box>
-            <Typography fontWeight={700}>Estimated value</Typography>
+            <Typography fontWeight={600}>Estimated value</Typography>
             <Typography variant="caption" color="textSecondary">
               Charged at the base price when it is issued
             </Typography>
           </Box>
-          <Typography fontWeight={700}>{money(total)}</Typography>
+          <Typography fontWeight={600}>{money(total)}</Typography>
         </Stack>
       )}
     </FormDrawer>

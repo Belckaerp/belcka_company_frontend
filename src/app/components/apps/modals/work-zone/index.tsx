@@ -412,7 +412,7 @@ export default function WorkZone({
                   }}
                 >
                   <Box>
-                    <Typography variant="subtitle1" fontWeight="bold">
+                    <Typography variant="subtitle1" fontWeight={600}>
                       {s.name}
                     </Typography>
                   </Box>

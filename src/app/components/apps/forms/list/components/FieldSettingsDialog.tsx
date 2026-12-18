@@ -643,7 +643,7 @@ const FieldSettingsDialog = ({
                     {isYesNo && (
                         <>
                             <Divider sx={{my: 1}}/>
-                            <Typography fontWeight={700} fontSize="0.875rem">
+                            <Typography fontWeight={600} fontSize="0.875rem">
                                 Values
                             </Typography>
                             <Stack direction={{xs: 'column', sm: 'row'}} spacing={2}>
@@ -666,7 +666,7 @@ const FieldSettingsDialog = ({
                         <>
                             <Divider sx={{my: 1}}/>
                             <Box>
-                                <Typography fontWeight={700} fontSize="0.875rem" mb={0.75}>
+                                <Typography fontWeight={600} fontSize="0.875rem" mb={0.75}>
                                     Image source
                                 </Typography>
                                 <RadioGroup
@@ -697,7 +697,7 @@ const FieldSettingsDialog = ({
                         <>
                             <Divider sx={{my: 1}}/>
                             <Box>
-                                <Typography fontWeight={700} fontSize="0.875rem" mb={0.75}>
+                                <Typography fontWeight={600} fontSize="0.875rem" mb={0.75}>
                                     Video source
                                 </Typography>
                                 <RadioGroup
@@ -728,7 +728,7 @@ const FieldSettingsDialog = ({
                         <>
                             <Divider sx={{my: 1}}/>
                             <Box>
-                                <Typography fontWeight={700} fontSize="0.875rem" mb={0.75}>
+                                <Typography fontWeight={600} fontSize="0.875rem" mb={0.75}>
                                     Image source
                                 </Typography>
                                 <RadioGroup
@@ -759,7 +759,7 @@ const FieldSettingsDialog = ({
                         <>
                             <Divider sx={{my: 1}}/>
                             <Box>
-                                <Typography fontWeight={700} fontSize="0.875rem" mb={0.75}>
+                                <Typography fontWeight={600} fontSize="0.875rem" mb={0.75}>
                                     Format
                                 </Typography>
                                 <FormControlLabel
@@ -790,7 +790,7 @@ const FieldSettingsDialog = ({
                         <>
                             <Divider sx={{my: 1}}/>
                             <Box>
-                                <Typography fontWeight={700} fontSize="0.875rem" mb={0.75}>
+                                <Typography fontWeight={600} fontSize="0.875rem" mb={0.75}>
                                     Select by
                                 </Typography>
                                 <RadioGroup
@@ -815,7 +815,7 @@ const FieldSettingsDialog = ({
                     {isNumbersSlider && (
                         <>
                             <Divider sx={{my: 1}}/>
-                            <Typography fontWeight={700} fontSize="0.875rem">
+                            <Typography fontWeight={600} fontSize="0.875rem">
                                 Range of values
                             </Typography>
                             
@@ -855,7 +855,7 @@ const FieldSettingsDialog = ({
                         <>
                             <Divider sx={{my: 1}}/>
                             <Box>
-                                <Typography fontWeight={700} fontSize="0.875rem" mb={1.5}>
+                                <Typography fontWeight={600} fontSize="0.875rem" mb={1.5}>
                                     Choose number of stars
                                 </Typography>
                                 
@@ -932,7 +932,7 @@ const FieldSettingsDialog = ({
                             <Stack direction={{xs: 'column', sm: 'row'}} alignItems={{sm: 'center'}}
                                    justifyContent="space-between" spacing={1}>
                                 <Stack direction="row" spacing={1} alignItems="center">
-                                    <Typography fontWeight={700} fontSize="0.875rem">
+                                    <Typography fontWeight={600} fontSize="0.875rem">
                                         Options
                                     </Typography>
                                     <Typography color="text.secondary" fontSize={13}>
@@ -1155,7 +1155,7 @@ const FieldSettingsDialog = ({
                         <>
                             <Divider sx={{my: 1}}/>
                             <Stack direction="row" alignItems="center" justifyContent="space-between">
-                                <Typography fontWeight={700} fontSize="0.875rem">
+                                <Typography fontWeight={600} fontSize="0.875rem">
                                     Items
                                 </Typography>
                                 
@@ -1337,7 +1337,7 @@ const FieldSettingsDialog = ({
                         <>
                             <Divider sx={{my: 1}}/>
                             <Box>
-                                <Typography fontWeight={700} fontSize="0.875rem">
+                                <Typography fontWeight={600} fontSize="0.875rem">
                                     Formula builder
                                     <Box component="span" sx={{color: '#8A99A8', display: 'inline-flex', ml: 0.5, verticalAlign: 'middle'}}>
                                         <IconHelpCircle size={15}/>
@@ -1538,7 +1538,7 @@ const FieldSettingsDialog = ({
                                                             bgcolor: '#E91E8C',
                                                             color: '#fff',
                                                             fontSize: 10,
-                                                            fontWeight: 700,
+                                                            fontWeight: 600,
                                                         }}
                                                     />
                                                 )}
@@ -1615,7 +1615,7 @@ const FieldSettingsDialog = ({
                                                             >
                                                                 <Typography sx={{
                                                                     fontSize: "0.875rem",
-                                                                    fontWeight: conditionIndex === 0 ? 700 : 600,
+                                                                    fontWeight: conditionIndex === 0 ? 600 : 600,
                                                                     color: '#123044'
                                                                 }}>
                                                                     {joinLabel}
@@ -1627,7 +1627,7 @@ const FieldSettingsDialog = ({
                                                                                alignItems="center">
                                                                             <Typography component="span" sx={{
                                                                                 fontSize: 12,
-                                                                                fontWeight: 700
+                                                                                fontWeight: 600
                                                                             }}>
                                                                                 {fieldIndex || conditionIndex + 1}
                                                                             </Typography>
@@ -1752,7 +1752,7 @@ const FieldSettingsDialog = ({
                                                                     {conditionIndex === 0 ? (
                                                                         <Typography sx={{
                                                                             fontSize: "0.875rem",
-                                                                            fontWeight: 700,
+                                                                            fontWeight: 600,
                                                                             color: '#123044'
                                                                         }}>
                                                                             Show only if
@@ -1802,7 +1802,7 @@ const FieldSettingsDialog = ({
                                                                                             alignItems: 'center',
                                                                                             justifyContent: 'center',
                                                                                             fontSize: 12,
-                                                                                            fontWeight: 800,
+                                                                                            fontWeight: 600,
                                                                                             flexShrink: 0,
                                                                                         }}
                                                                                     >
@@ -2199,7 +2199,7 @@ const FieldSettingsDialog = ({
                 </Stack>
 
                 <Box sx={{px: 3, pt: 2.5, pb: 2}}>
-                    <Typography fontSize={15} fontWeight={800} color="#123044" lineHeight={1.45} mb={1.75}>
+                    <Typography fontSize={15} fontWeight={600} color="#123044" lineHeight={1.45} mb={1.75}>
                         There are {filledOptions.length} item{filledOptions.length === 1 ? '' : 's'} in this list already.<br/>
                         What would you like to do with those items?
                     </Typography>

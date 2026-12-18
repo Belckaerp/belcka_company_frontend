@@ -49,7 +49,7 @@ export const RegPlate: React.FC<{registration: string; size?: 'small' | 'medium'
                 px: size === 'small' ? 1 : 1.5,
                 py: size === 'small' ? 0.25 : 0.5,
                 color: 'text.primary',
-                fontWeight: 700,
+                fontWeight: 600,
                 fontSize: size === 'small' ? 13 : 16,
                 letterSpacing: 1,
                 lineHeight: 1.4,

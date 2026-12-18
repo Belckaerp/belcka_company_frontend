@@ -256,7 +256,7 @@ const AdminProgressField = ({
   return (
     <Typography
       fontSize="0.875rem"
-      fontWeight={700}
+      fontWeight={600}
       color={statusColor(statusInt)}
       sx={{ cursor: "pointer", width: "fit-content" }}
       onClick={() => setIsEditing(true)}
@@ -696,7 +696,7 @@ const CaseDetail: React.FC<Props> = ({
           <IconArrowLeft size={20} />
         </IconButton>
         <Box minWidth={0} flex={1}>
-          <Typography fontWeight={700} fontSize={18} noWrap>
+          <Typography fontWeight={600} fontSize={18} noWrap>
             {detail?.name || "Case details"}
           </Typography>
           <Typography fontSize={13} color="text.secondary">
@@ -766,7 +766,7 @@ const CaseDetail: React.FC<Props> = ({
           >
             <Box minWidth={0}>
               <Typography
-                fontWeight={700}
+                fontWeight={600}
                 fontSize={13}
                 letterSpacing={0.4}
                 mb={2}
@@ -940,7 +940,7 @@ const CaseDetail: React.FC<Props> = ({
                   value={
                     <Typography
                       fontSize="0.875rem"
-                      fontWeight={700}
+                      fontWeight={600}
                       color="#007AFF"
                       sx={{ cursor: "pointer", width: "fit-content" }}
                       onClick={openCheckinsDrawer}
@@ -965,7 +965,7 @@ const CaseDetail: React.FC<Props> = ({
                 }}
               >
                 <Typography
-                  fontWeight={700}
+                  fontWeight={600}
                   fontSize={13}
                   letterSpacing={0.4}
                   mb={2}
@@ -1522,7 +1522,7 @@ const CaseDetail: React.FC<Props> = ({
                           >
                             <Typography
                               variant="caption"
-                              fontWeight={700}
+                              fontWeight={600}
                               fontSize="12px !important"
                               color="#fff"
                             >

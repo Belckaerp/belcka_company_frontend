@@ -152,7 +152,7 @@ const SurveyList: React.FC = () => {
     columnHelper.accessor("reference", {
       header: "Reference",
       cell: ({ row }) => (
-        <Typography className="f-14" fontWeight={700} noWrap>
+        <Typography className="f-14" fontWeight={600} noWrap>
           {row.original.reference}
         </Typography>
       ),

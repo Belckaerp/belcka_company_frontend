@@ -59,7 +59,7 @@ const Meta = ({ label, value }: { label: string; value?: React.ReactNode }) => (
     <Typography
       fontSize={11}
       color="text.secondary"
-      fontWeight={700}
+      fontWeight={600}
       textTransform="uppercase"
     >
       {label}
@@ -130,7 +130,7 @@ export default function InternalOrderDetailDrawer({
               <IconButton onClick={onClose} aria-label="Close order">
                 <IconArrowLeft size={20} />
               </IconButton>
-              <Typography fontWeight={800} fontSize={{ xs: 16, sm: 18 }} noWrap>
+              <Typography fontWeight={600} fontSize={{ xs: 16, sm: 18 }} noWrap>
                 {order?.order_id || "Order"}
               </Typography>
               <Chip
@@ -182,7 +182,7 @@ export default function InternalOrderDetailDrawer({
                   <Typography
                     fontSize={11}
                     color="text.secondary"
-                    fontWeight={700}
+                    fontWeight={600}
                     textTransform="uppercase"
                   >
                     User
@@ -193,7 +193,7 @@ export default function InternalOrderDetailDrawer({
                   <Typography
                     fontSize={11}
                     color="text.secondary"
-                    fontWeight={700}
+                    fontWeight={600}
                     textTransform="uppercase"
                   >
                     Order by
@@ -212,7 +212,7 @@ export default function InternalOrderDetailDrawer({
                     <Typography
                       fontSize={11}
                       color="text.secondary"
-                      fontWeight={700}
+                      fontWeight={600}
                       textTransform="uppercase"
                       mb={1}
                     >
@@ -328,7 +328,7 @@ export default function InternalOrderDetailDrawer({
                               />
                               <Typography
                                 fontSize={13}
-                                fontWeight={700}
+                                fontWeight={600}
                                 sx={{ wordBreak: "break-word", whiteSpace: "normal" }}
                               >
                                 {item.product_name || "-"}

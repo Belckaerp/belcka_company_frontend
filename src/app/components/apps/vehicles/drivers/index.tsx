@@ -433,7 +433,7 @@ const DriversPage: React.FC = () => {
                 spacing={1}
             >
                 <Box>
-                    <Typography variant="h5" fontWeight={700}>
+                    <Typography variant="h5" fontWeight={600}>
                         Drivers
                     </Typography>
                     <Typography variant="body2" color="textSecondary">
@@ -537,7 +537,7 @@ const DriversPage: React.FC = () => {
                         <Stack spacing={2}>
                             <Box>
                                 <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-                                    <Typography fontWeight={700}>Driving licence</Typography>
+                                    <Typography fontWeight={600}>Driving licence</Typography>
                                     <Button
                                         size="small"
                                         variant="outlined"
@@ -628,7 +628,7 @@ const DriversPage: React.FC = () => {
                             <Divider />
                             <Box>
                                 <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-                                    <Typography fontWeight={700}>Reimbursement</Typography>
+                                    <Typography fontWeight={600}>Reimbursement</Typography>
                                     <Button size="small" variant="outlined" onClick={() => setReimburseFor(open)}>
                                         Change
                                     </Button>
@@ -639,7 +639,7 @@ const DriversPage: React.FC = () => {
                             </Box>
                             <Divider />
                             <Box>
-                                <Typography fontWeight={700} mb={1}>
+                                <Typography fontWeight={600} mb={1}>
                                     Vehicles
                                 </Typography>
                                 <RecordTable
@@ -819,7 +819,7 @@ const LicencePhotoSlot: React.FC<{
                     <Box sx={{color: 'primary.main', display: 'flex'}}>
                         <IconCamera size={26} />
                     </Box>
-                    <Typography variant="body2" fontWeight={700}>
+                    <Typography variant="body2" fontWeight={600}>
                         {label}
                     </Typography>
                     <Typography variant="caption" color="primary">

@@ -135,7 +135,7 @@ export const overviewTableSx = {
     borderColor: "#EEF2F7",
   },
   "& .MuiTableCell-head": {
-    fontWeight: 700,
+    fontWeight: 600,
     color: "text.secondary",
     fontSize: 11,
     letterSpacing: 0.3,
@@ -146,14 +146,14 @@ export const overviewTableSx = {
 
 export const totalRowSx = {
   "& td": {
-    fontWeight: 700,
+    fontWeight: 600,
     borderTop: "2px solid #D9E4F1",
     bgcolor: "#F8FBFF",
   },
 };
 
 export const totalMoneyCellSx = {
-  fontWeight: 800,
+  fontWeight: 600,
   color: OVERVIEW_COLORS.total,
 };
 
@@ -497,7 +497,7 @@ export const LabourTeamTable = ({
                           : row.risk >= 20
                             ? "warning.main"
                             : "success.main",
-                      fontWeight: 700,
+                      fontWeight: 600,
                     }}
                   >
                     +{row.risk}%
@@ -720,7 +720,7 @@ export const OverviewFullListView = ({
         <IconButton onClick={onClose} size="small" aria-label="Back">
           <IconArrowLeft size={18} />
         </IconButton>
-        <Typography fontWeight={700} fontSize={16} noWrap>
+        <Typography fontWeight={600} fontSize={16} noWrap>
           {title}
         </Typography>
       </Box>

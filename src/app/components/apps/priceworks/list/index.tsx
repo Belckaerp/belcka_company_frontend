@@ -2073,7 +2073,7 @@ const PriceworkList = ({
                                 <Typography variant="caption" color="text.secondary" noWrap>
                                     {label}
                                 </Typography>
-                                <Typography variant="subtitle2" fontWeight={700} noWrap>
+                                <Typography variant="subtitle2" fontWeight={600} noWrap>
                                     {formatAmount(tabAmountCurrency, amount)}
                                 </Typography>
                             </Box>

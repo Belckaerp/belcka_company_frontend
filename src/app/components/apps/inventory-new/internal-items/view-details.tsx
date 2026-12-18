@@ -227,7 +227,7 @@ const InternalItemDetails: React.FC<InternalItemDetailsProps> = ({
               mt={2}
               mb={1}
             >
-              <Typography variant="subtitle2" fontWeight={700}>
+              <Typography variant="subtitle2" fontWeight={600}>
                 Supplier items ({supplierItems.length})
               </Typography>
               <Button
@@ -253,7 +253,7 @@ const InternalItemDetails: React.FC<InternalItemDetailsProps> = ({
 
             <Divider />
 
-            <Typography variant="subtitle2" fontWeight={700} mt={2} mb={1}>
+            <Typography variant="subtitle2" fontWeight={600} mt={2} mb={1}>
               Stores ({storeItems.length})
             </Typography>
             {storeItems.length === 0 ? (

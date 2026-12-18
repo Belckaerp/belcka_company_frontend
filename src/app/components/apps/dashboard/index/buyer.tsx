@@ -592,7 +592,7 @@ const BuyerDashboard = () => {
 
       {/* Quick Actions */}
       <Box mb={3}>
-        {/* <Typography variant="h3" fontWeight={700} mb={3} color="#11142D">
+        {/* <Typography variant="h3" fontWeight={600} mb={3} color="#11142D">
           Here's What's Happening With your purchasing today.
         </Typography> */}
         <Grid container spacing={3}>
@@ -623,7 +623,7 @@ const BuyerDashboard = () => {
               <Box flex={1}>
                 <Typography
                   variant="subtitle2"
-                  fontWeight={700}
+                  fontWeight={600}
                   color="#11142D"
                 >
                   Create Purchase Order
@@ -676,7 +676,7 @@ const BuyerDashboard = () => {
               <Box flex={1}>
                 <Typography
                   variant="subtitle2"
-                  fontWeight={700}
+                  fontWeight={600}
                   color="#11142D"
                 >
                   Create Internal Order
@@ -723,7 +723,7 @@ const BuyerDashboard = () => {
                 <Box>
                   <Typography
                     variant="subtitle2"
-                    fontWeight={700}
+                    fontWeight={600}
                     color="#11142D"
                   >
                     Invoices
@@ -740,7 +740,7 @@ const BuyerDashboard = () => {
                     color: "white",
                     height: 20,
                     fontSize: "0.65rem",
-                    fontWeight: 700,
+                    fontWeight: 600,
                   }}
                 />
               </Box>
@@ -774,7 +774,7 @@ const BuyerDashboard = () => {
               <Box flex={1}>
                 <Typography
                   variant="subtitle2"
-                  fontWeight={700}
+                  fontWeight={600}
                   color="#11142D"
                 >
                   Reports
@@ -803,7 +803,7 @@ const BuyerDashboard = () => {
             }}
           >
             <Box p={3}>
-              <Typography variant="h4" fontWeight={700} mb={3}>
+              <Typography variant="h4" fontWeight={600} mb={3}>
                 Orders Summary
               </Typography>
               <Grid container spacing={2}>

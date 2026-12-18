@@ -622,7 +622,7 @@ export default function UserRequests({
                                 >
                                   <Typography
                                     variant="subtitle2"
-                                    fontWeight={700}
+                                    fontWeight={600}
                                   >
                                     {work.user_name}
                                   </Typography>
@@ -700,7 +700,7 @@ export default function UserRequests({
                             >
                               <Typography
                                 variant="caption"
-                                fontWeight={700}
+                                fontWeight={600}
                                 color={STATUS_COLOR.rejected}
                                 display="block"
                               >

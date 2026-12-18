@@ -152,7 +152,7 @@ const AllocateAddressesDrawer: React.FC<AllocateAddressesDrawerProps> = ({
           <IconButton size="small" onClick={onClose}>
             <IconArrowLeft size={18} />
           </IconButton>
-          <Typography variant="h6" color="inherit" fontWeight={700}>
+          <Typography variant="h6" color="inherit" fontWeight={600}>
             Allocate Cases
           </Typography>
         </Box>
@@ -180,9 +180,9 @@ const AllocateAddressesDrawer: React.FC<AllocateAddressesDrawerProps> = ({
           <Table stickyHeader>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: "bold" }}>Case Id</TableCell>
-                <TableCell sx={{ fontWeight: "bold" }}>Address</TableCell>
-                <TableCell sx={{ fontWeight: "bold" }}>Ref</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Case Id</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Address</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Ref</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

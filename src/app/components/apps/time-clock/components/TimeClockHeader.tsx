@@ -405,7 +405,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                                     backgroundColor: '#e53935',
                                     color: 'white',
                                     fontSize: '12px',
-                                    fontWeight: 'bold',
+                                    fontWeight: 600,
                                     width: 20,
                                     height: 20,
                                     display: 'flex',

@@ -60,7 +60,7 @@ export const TotalsCards: React.FC<{ scope: ScopeOfWorks; onVariations: () => vo
         <Typography variant="caption" color="textSecondary" fontWeight={600}>
           {label}
         </Typography>
-        <Typography variant="h5" fontWeight={700} lineHeight={1.2}>
+        <Typography variant="h5" fontWeight={600} lineHeight={1.2}>
           {value}
         </Typography>
         <Typography variant="caption" color="textSecondary" display="block">
@@ -134,7 +134,7 @@ const AreaTable: React.FC<{ areas: ScopeOfWorks["initial"]["areas"]; priced: boo
             <TableCell align="right">{priced ? money(g.value) : "–"}</TableCell>
           </TableRow>
         ))}
-        <TableRow sx={{ "& td": { fontWeight: 700, borderBottom: 0 } }}>
+        <TableRow sx={{ "& td": { fontWeight: 600, borderBottom: 0 } }}>
           <TableCell colSpan={2}>Total</TableCell>
           <TableCell align="right">{n}</TableCell>
           <TableCell align="right">{priced ? money(total) : "–"}</TableCell>
@@ -163,7 +163,7 @@ const SowRow: React.FC<{
         {open ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
         <IconBox tone="#5A6A85" bg="#f4f6f8"><IconFileText size={18} /></IconBox>
         <Box minWidth={0}>
-          <Typography className="f-14" fontWeight={700} noWrap>
+          <Typography className="f-14" fontWeight={600} noWrap>
             {title}
           </Typography>
           <Typography variant="caption" color="textSecondary" noWrap display="block">
@@ -171,7 +171,7 @@ const SowRow: React.FC<{
           </Typography>
         </Box>
       </Stack>
-      <Typography className="f-14" fontWeight={700} sx={{ minWidth: 90, textAlign: "right" }}>
+      <Typography className="f-14" fontWeight={600} sx={{ minWidth: 90, textAlign: "right" }}>
         {amount}
       </Typography>
       <Stack direction="row" gap={0.75} alignItems="center">
@@ -237,7 +237,7 @@ const VoRow: React.FC<{ v: ScopeVariation; open: boolean; onToggle: () => void; 
       title={
         <>
           Variation {v.number}{" "}
-          <Typography component="span" variant="caption" sx={{ px: 0.75, py: 0.1, borderRadius: 1, bgcolor: "#f3e8ff", color: "#7c3aed", fontWeight: 700 }}>
+          <Typography component="span" variant="caption" sx={{ px: 0.75, py: 0.1, borderRadius: 1, bgcolor: "#f3e8ff", color: "#7c3aed", fontWeight: 600 }}>
             {v.label}
           </Typography>
         </>
@@ -329,7 +329,7 @@ export const ScopeOfWorksCard: React.FC<{
         columnGap={2}
         rowGap={0.5}
         alignItems="center"
-        sx={{ mx: 2, mt: 1.5, px: 1.5, py: 1, bgcolor: "#f8fafc", borderRadius: 1.5, "& b": { fontWeight: 700 } }}
+        sx={{ mx: 2, mt: 1.5, px: 1.5, py: 1, bgcolor: "#f8fafc", borderRadius: 1.5, "& b": { fontWeight: 600 } }}
       >
         <Typography className="f-14">
           Initial Scope: <b>{money(ini.total)}</b>

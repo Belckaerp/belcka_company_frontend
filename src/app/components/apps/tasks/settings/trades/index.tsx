@@ -121,8 +121,8 @@ const TaskTradeCheckinSettings: React.FC = () => {
                 <Table stickyHeader>
                     <TableHead>
                         <TableRow>
-                            <TableCell sx={{fontWeight: 700, bgcolor: '#f8fafc'}}>Trade</TableCell>
-                            <TableCell align="center" sx={{fontWeight: 700, bgcolor: '#f8fafc'}}>
+                            <TableCell sx={{fontWeight: 600, bgcolor: '#f8fafc'}}>Trade</TableCell>
+                            <TableCell align="center" sx={{fontWeight: 600, bgcolor: '#f8fafc'}}>
                                 Show in Check-in
                             </TableCell>
                         </TableRow>

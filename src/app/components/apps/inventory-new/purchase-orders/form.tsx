@@ -286,7 +286,7 @@ const PurchaseOrderDrawer: React.FC<PurchaseOrderDrawerProps> = ({
 
       <Divider />
 
-      <Typography variant="subtitle2" fontWeight={700}>
+      <Typography variant="subtitle2" fontWeight={600}>
         Items
       </Typography>
       {supplierId && storeId ? (
@@ -420,8 +420,8 @@ const PurchaseOrderDrawer: React.FC<PurchaseOrderDrawerProps> = ({
 
       {lines.length > 0 && (
         <Stack direction="row" justifyContent="space-between" px={0.5}>
-          <Typography fontWeight={700}>Total</Typography>
-          <Typography fontWeight={700}>{money(total)}</Typography>
+          <Typography fontWeight={600}>Total</Typography>
+          <Typography fontWeight={600}>{money(total)}</Typography>
         </Stack>
       )}
     </FormDrawer>

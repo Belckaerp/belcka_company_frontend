@@ -11,11 +11,13 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
 
   // Compact control sizes for the whole app (buttons, inputs, icon buttons). Text in controls is
   // 0.875rem (the html base is 14px, so 12.25px): the same size as list table values.
+  // Sizes follow the client's design (Belcka Design Playground): 9px corners, 36px toolbar fields,
+  // 40px form fields, 34px buttons.
   const control = {
     fontSize: "0.875rem",
-    radius: 8,
-    height: { small: 32, medium: 36 }, // inputs, selects, autocomplete, date fields
-    button: { small: 28, medium: 32, large: 36 },
+    radius: 9,
+    height: { small: 36, medium: 40 }, // inputs, selects, autocomplete, date fields
+    button: { small: 28, medium: 34, large: 36 },
     iconButton: { small: 28, medium: 32, large: 40 },
     icon: { small: 14, medium: 16 }, // icons inside buttons
   };
@@ -285,19 +287,26 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         root: {
           textTransform: "none",
           boxShadow: "none",
-          fontWeight: 500,
+          fontWeight: 600,
+          letterSpacing: "-0.012em",
           fontSize: control.fontSize,
           lineHeight: "20px",
           borderRadius: control.radius,
           whiteSpace: "nowrap",
-          // Heights: medium 32px, small 28px, large 36px (outlined loses 1px of padding to its border).
-          "&.MuiButton-sizeMedium": { padding: "6px 14px", minHeight: control.button.medium },
-          "&.MuiButton-sizeMedium.MuiButton-outlined": { padding: "5px 13px" },
+          // Heights: medium 34px, small 28px, large 36px (outlined loses 1px of padding to its border).
+          "&.MuiButton-sizeMedium": { padding: "7px 16px", minHeight: control.button.medium },
+          "&.MuiButton-sizeMedium.MuiButton-outlined": { padding: "6px 15px" },
           "&.MuiButton-sizeSmall": { padding: "4px 10px", minHeight: control.button.small, fontSize: "0.8125rem" },
           "&.MuiButton-sizeSmall.MuiButton-outlined": { padding: "3px 9px" },
-          // "large" buttons (form Save / Cancel) are the standard 32px too, so every button on a page matches.
-          "&.MuiButton-sizeLarge": { padding: "6px 14px", minHeight: control.button.medium },
-          "&.MuiButton-sizeLarge.MuiButton-outlined": { padding: "5px 13px" },
+          // "large" buttons (form Save / Cancel) are the standard 34px too, so every button on a page matches.
+          "&.MuiButton-sizeLarge": { padding: "7px 16px", minHeight: control.button.medium },
+          "&.MuiButton-sizeLarge.MuiButton-outlined": { padding: "6px 15px" },
+          // Outlined buttons: soft blue border, light blue on hover (client's design).
+          "&.MuiButton-outlinedPrimary": { borderColor: "#a0a8ce" },
+          "&.MuiButton-outlinedPrimary:hover": {
+            borderColor: theme.palette.primary.main,
+            backgroundColor: theme.palette.primary.light,
+          },
           // Icons: 16px (small buttons 14px), 6px from the text. A smaller icon keeps its own size.
           // The gap also spaces an icon written inline before the label (<Icon /> Export) like startIcon.
           gap: 6,
@@ -452,13 +461,13 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         sizeSmall: {
           padding: "6px 10px",
         },
-        // Column headers: a little smaller than the values, medium weight, grey,
-        // so the header row stays light and the values stand out.
+        // Column headers (client's design): light grey row, dark 600 text a little smaller than the values.
         head: {
-          fontSize: "0.8125rem",
-          fontWeight: 500,
+          fontSize: "0.83rem",
+          fontWeight: 600,
           lineHeight: 1.4,
-          color: theme.palette.text.secondary,
+          color: theme.palette.text.primary,
+          backgroundColor: "#f3f5f6",
           // List table column widths and header text: see "List tables" in app/global.css.
         },
       },
@@ -469,6 +478,7 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
           "&:last-child td": {
             borderBottom: 0,
           },
+          "&.MuiTableRow-hover:hover": { backgroundColor: "#f0f5fa" },
         },
       },
     },
@@ -508,15 +518,20 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         // Status chips / badges: compact like the rest of the controls
         // (MUI default is 32px / 24px high).
         root: {
-          fontWeight: 500,
-          fontSize: "0.75rem",
+          fontWeight: 600,
+          fontSize: "0.77rem",
           height: 28,
           borderRadius: 6,
         },
         sizeSmall: {
           height: 22,
-          fontSize: "0.6875rem",
+          fontSize: "0.72rem",
         },
+        // Status badges (client's design): soft tinted background with coloured text, not a solid fill.
+        filledSuccess: { backgroundColor: "#e3f2e9", color: "#30775b" },
+        filledWarning: { backgroundColor: "#fff0d4", color: "#956208" },
+        filledError: { backgroundColor: "#fae6e9", color: "#b74653" },
+        filledInfo: { backgroundColor: "#e5edfb", color: "#315a9b" },
         label: {
           paddingLeft: 10,
           paddingRight: 10,
@@ -615,22 +630,22 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
             borderColor:
               theme.palette.mode === "dark"
                 ? theme.palette.grey[200]
-                : theme.palette.grey[300],
+                : "#e0e3e6",
           },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline, &:hover .MuiOutlinedInput-notchedOutline': {
             borderColor: theme.palette.primary.main,
           }
         },
-        // 36px high (small 32px) with 12.25px text.
+        // 40px high (small 36px) with 12.25px text.
         input: {
-          padding: "9px 14px",
+          padding: "11px 14px",
         },
         inputSizeSmall: {
-          padding: "7px 14px",
+          padding: "9px 13px",
         },
         multiline: {
-          padding: "9px 14px",
-          "&.MuiInputBase-sizeSmall": { padding: "7px 14px" },
+          padding: "11px 14px",
+          "&.MuiInputBase-sizeSmall": { padding: "9px 13px" },
         },
       },
     },
@@ -645,16 +660,16 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         },
       },
     },
-    // Labels sit in the middle of the 36px / 32px fields until they float up.
+    // Labels sit in the middle of the 40px / 36px fields until they float up.
     MuiInputLabel: {
       styleOverrides: {
         root: {
           fontSize: control.fontSize,
           "&.MuiInputLabel-outlined:not(.MuiInputLabel-shrink)": {
-            transform: "translate(14px, 9px) scale(1)",
+            transform: "translate(14px, 11px) scale(1)",
           },
           "&.MuiInputLabel-outlined.MuiInputLabel-sizeSmall:not(.MuiInputLabel-shrink)": {
-            transform: "translate(14px, 7px) scale(1)",
+            transform: "translate(13px, 9px) scale(1)",
           },
         },
       },
@@ -668,7 +683,7 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         },
       },
     },
-    // MUI X date / time pickers draw their own input: same 36px / 32px heights and text size.
+    // MUI X date / time pickers draw their own input: same 40px / 36px heights and text size.
     MuiPickersInputBase: {
       styleOverrides: {
         root: { fontSize: control.fontSize },
@@ -678,7 +693,7 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
       styleOverrides: {
         root: { borderRadius: control.radius },
         sectionsContainer: ({ ownerState }: { ownerState: { inputSize?: string } }) => ({
-          padding: ownerState?.inputSize === "small" ? "7px 0" : "9px 0",
+          padding: ownerState?.inputSize === "small" ? "9px 0" : "11px 0",
         }),
       },
     },
@@ -692,14 +707,14 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         root: { fontSize: "0.75rem", marginTop: 4, marginLeft: 2 },
       },
     },
-    // Autocomplete: same 36px / 32px heights as the other inputs (chips can still make it taller).
+    // Autocomplete: same 40px / 36px heights as the other inputs (chips can still make it taller).
     MuiAutocomplete: {
       styleOverrides: {
         root: {
           "& .MuiOutlinedInput-root": { paddingTop: 2, paddingBottom: 2, paddingLeft: 8 },
-          "& .MuiOutlinedInput-root .MuiAutocomplete-input": { paddingTop: 7, paddingBottom: 7 },
+          "& .MuiOutlinedInput-root .MuiAutocomplete-input": { paddingTop: 9, paddingBottom: 9 },
           "& .MuiOutlinedInput-root.MuiInputBase-sizeSmall": { paddingTop: 1, paddingBottom: 1, paddingLeft: 6 },
-          "& .MuiOutlinedInput-root.MuiInputBase-sizeSmall .MuiAutocomplete-input": { paddingTop: 6, paddingBottom: 6 },
+          "& .MuiOutlinedInput-root.MuiInputBase-sizeSmall .MuiAutocomplete-input": { paddingTop: 8, paddingBottom: 8 },
         },
         option: { fontSize: control.fontSize },
         noOptions: { fontSize: control.fontSize },
@@ -793,19 +808,26 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         },
       },
     },
+    // Pop-ups (client's design): 9px corners, 17.5px semibold title, compact button row.
+    MuiDialog: {
+      styleOverrides: {
+        paper: { borderRadius: 9 },
+      },
+    },
     MuiDialogTitle: {
       styleOverrides: {
         root: {
-          fontSize: "1rem",
-          fontWeight: 500,
-          lineHeight: 1.5,
-          padding: "16px 24px 8px",
+          fontSize: "1.25rem",
+          fontWeight: 600,
+          letterSpacing: "-0.025em",
+          lineHeight: 1.4,
+          padding: "18px 18px 12px 24px",
         },
       },
     },
     MuiDialogActions: {
       styleOverrides: {
-        root: { padding: "12px 24px", gap: 8, "& > :not(style) ~ :not(style)": { marginLeft: 0 } },
+        root: { padding: "8px 16px 16px", gap: 6, "& > :not(style) ~ :not(style)": { marginLeft: 0 } },
       },
     },
   };

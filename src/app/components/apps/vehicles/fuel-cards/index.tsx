@@ -217,7 +217,7 @@ const FuelCardsPage: React.FC = () => {
             header: 'Card',
             cell: ({row}) => (
                 <Box sx={{pl: 1}}>
-                    <Typography className="f-14" fontWeight={700} sx={{fontVariantNumeric: 'tabular-nums'}}>
+                    <Typography className="f-14" fontWeight={600} sx={{fontVariantNumeric: 'tabular-nums'}}>
                         •••• {row.original.number}
                     </Typography>
                     <Typography variant="caption" color="textSecondary">
@@ -452,7 +452,7 @@ const FuelCardsPage: React.FC = () => {
                 spacing={1}
             >
                 <Box>
-                    <Typography variant="h5" fontWeight={700}>
+                    <Typography variant="h5" fontWeight={600}>
                         Fuel cards
                     </Typography>
                     <Typography variant="body2" color="textSecondary">

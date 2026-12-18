@@ -66,8 +66,10 @@ const SidebarItems = () => {
   return (
     <Box
       sx={{
-        px: 2,
-        pb: 2,
+        // Client's design: 18px from the logo, 24px at the sides.
+        px: 3,
+        pt: "18px",
+        pb: 3,
         display: "flex",
         flexDirection: "column",
         height: "calc(100vh - 77px)",
@@ -77,13 +79,14 @@ const SidebarItems = () => {
       <List
         sx={{
           pt: 0,
-          // Menu item labels: 13px; the open screen's item in medium weight.
+          // Menu item labels (client's design): 12.6px medium; the open screen's item semibold.
           "& .MuiListItemText-root, & .MuiListItemText-root *": {
-            fontSize: compact.font.body,
+            fontSize: "0.9rem",
+            fontWeight: 500,
             lineHeight: 1.4,
           },
           "& .MuiListItemText-root": { my: 0 },
-          "& .Mui-selected .MuiListItemText-root *": { fontWeight: compact.weight.medium },
+          "& .Mui-selected .MuiListItemText-root *": { fontWeight: 600 },
         }}
         className="sidebarNav"
       >
@@ -96,20 +99,18 @@ const SidebarItems = () => {
               aria-expanded={hideMenu ? undefined : !collapsed.includes(section.title)}
               onClick={hideMenu ? undefined : () => toggleSection(section.title)}
               sx={(theme) => ({
-                // Section headings: small, muted capitals, lined up with the menu icons.
-                fontSize: compact.font.caption,
-                fontWeight: compact.weight.medium,
-                letterSpacing: "0.6px",
+                // Section headings (client's design): small dark semibold capitals, 14px between sections.
+                fontSize: "0.72rem",
+                fontWeight: 600,
+                letterSpacing: "0.045em",
                 textTransform: "uppercase",
-                lineHeight: "20px",
-                padding: "4px 10px",
-                mt: index === 0 ? 0.5 : 2,
-                mb: 0.5,
-                color: theme.palette.text.secondary,
+                lineHeight: "25px",
+                minHeight: 25,
+                padding: "0 10px 0 2px",
+                mt: index === 0 ? 0 : "14px",
+                mb: 0,
+                color: theme.palette.text.primary,
                 borderRadius: `${compact.radius}px`,
-                "&:hover": { color: theme.palette.text.primary },
-                "& svg": { opacity: 0.6, transition: "opacity 0.2s" },
-                "&:hover svg": { opacity: 1 },
                 backgroundColor: "transparent",
                 display: "flex",
                 alignItems: "center",
@@ -124,7 +125,7 @@ const SidebarItems = () => {
                 <>
                   {t(section.title)}
                   <IconChevronDown
-                    size={12}
+                    size={14}
                     style={{
                       transition: "transform 0.2s, opacity 0.2s",
                       transform: collapsed.includes(section.title) ? "rotate(-90deg)" : "none",
@@ -139,7 +140,7 @@ const SidebarItems = () => {
               in={!!hideMenu || !collapsed.includes(section.title)}
               timeout="auto"
             >
-              <List disablePadding>
+              <List disablePadding sx={{ pt: "3px" }}>
               {section.menus.map((menu) => (
                 <NavItem
                   item={{

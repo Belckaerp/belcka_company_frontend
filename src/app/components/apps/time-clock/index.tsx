@@ -2373,7 +2373,7 @@ const TimeClock = ({queryParams}: Props) => {
                 const displayValue = value === 0 ? '0' : value ? `${currency}${value}` : '-';
 
                 return (
-                    <Typography variant="h6" sx={{fontWeight: 700}}>
+                    <Typography variant="h6" sx={{fontWeight: 600}}>
                         {displayValue}
                     </Typography>
                 );
@@ -3132,7 +3132,7 @@ const TimeClock = ({queryParams}: Props) => {
                                             backgroundColor: '#e53935',
                                             color: 'white',
                                             fontSize: '11px',
-                                            fontWeight: 'bold',
+                                            fontWeight: 600,
                                             width: 18,
                                             height: 18,
                                             display: 'flex',
@@ -4085,7 +4085,7 @@ const TimeClock = ({queryParams}: Props) => {
                             flexShrink: 0,
                         }}
                     >
-                        <Typography sx={{fontSize: '1rem', fontWeight: 700}}>
+                        <Typography sx={{fontSize: '1rem', fontWeight: 600}}>
                             {relatedListView === 'expense'
                                 ? t('Expense')
                                 : t('Pricework')}

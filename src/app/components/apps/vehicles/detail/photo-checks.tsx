@@ -100,7 +100,7 @@ const PhotoChecksTab: React.FC<{
                                     useFlexGap
                                     mb={1}
                                 >
-                                    <Typography fontWeight={700}>{formatDate(c.date)}</Typography>
+                                    <Typography fontWeight={600}>{formatDate(c.date)}</Typography>
                                     <Typography variant="body2" color="textSecondary">
                                         · <PersonInline name={c.created_by} image={c.created_by_image} /> ·{' '}
                                         {formatMiles(c.mileage)}

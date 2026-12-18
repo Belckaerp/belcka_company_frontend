@@ -977,7 +977,7 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
                             sx={{px: 2, py: 1.5, borderBottom: '1px solid', borderColor: 'divider'}}
                         >
                             <Box>
-                                <Typography fontWeight={700}>{usersGroup.group_name}</Typography>
+                                <Typography fontWeight={600}>{usersGroup.group_name}</Typography>
                                 <Typography variant="body2" color="textSecondary">
                                     {usersGroup.users_count} user{usersGroup.users_count === 1 ? '' : 's'} ·{' '}
                                     {money(usersGroup.gross_amount)} gross

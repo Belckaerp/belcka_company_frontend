@@ -422,10 +422,10 @@ const VariationDialog: React.FC<{
                 <React.Fragment key={l}>
                   {i > 0 && <Box sx={{ width: 28, height: 2, bgcolor: isDone || on ? "primary.main" : "divider" }} />}
                   <Stack direction="row" spacing={0.75} alignItems="center">
-                    <Box sx={{ width: 22, height: 22, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 12, fontWeight: 700, bgcolor: isDone ? "success.main" : on ? "primary.main" : "grey.200", color: isDone || on ? "#fff" : "text.secondary" }}>
+                    <Box sx={{ width: 22, height: 22, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 12, fontWeight: 600, bgcolor: isDone ? "success.main" : on ? "primary.main" : "grey.200", color: isDone || on ? "#fff" : "text.secondary" }}>
                       {isDone ? <IconCheck size={13} /> : i + 1}
                     </Box>
-                    <Typography className="f-14" fontWeight={on ? 700 : 500} color={on || isDone ? "textPrimary" : "textSecondary"}>
+                    <Typography className="f-14" fontWeight={on ? 600 : 500} color={on || isDone ? "textPrimary" : "textSecondary"}>
                       {l}
                     </Typography>
                   </Stack>
@@ -445,7 +445,7 @@ const VariationDialog: React.FC<{
             <Grid size={{ xs: 12, md: showSum ? 7 : 12 }}>
               <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, height: "100%" }}>
                 <Stack direction="row" alignItems="center" mb={1}>
-                  <Typography fontWeight={700} flex={1}>
+                  <Typography fontWeight={600} flex={1}>
                     {editing ? "Edit details" : "Details"}
                   </Typography>
                   {editing ? (
@@ -564,7 +564,7 @@ const VariationDialog: React.FC<{
             {showSum && (
               <Grid size={{ xs: 12, md: 5 }}>
                 <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, height: "100%" }}>
-                  <Typography fontWeight={700} mb={1}>
+                  <Typography fontWeight={600} mb={1}>
                     Approval summary
                   </Typography>
                   {[
@@ -573,7 +573,7 @@ const VariationDialog: React.FC<{
                   ].map(([l, x]) => (
                     <Stack key={l} direction="row" justifyContent="space-between" sx={{ py: 0.75, borderBottom: 1, borderColor: "divider" }}>
                       <Typography className="f-14">{l}</Typography>
-                      <Typography className="f-14" fontWeight={700}>
+                      <Typography className="f-14" fontWeight={600}>
                         {x}
                       </Typography>
                     </Stack>
@@ -587,13 +587,13 @@ const VariationDialog: React.FC<{
                         {money(t.add)} added · {money(t.om)} omitted
                       </Typography>
                     </Box>
-                    <Typography className="f-14" fontWeight={700} color={t.total < 0 ? "error" : "textPrimary"}>
+                    <Typography className="f-14" fontWeight={600} color={t.total < 0 ? "error" : "textPrimary"}>
                       {money(t.total)}
                     </Typography>
                   </Stack>
                   <Stack direction="row" justifyContent="space-between" sx={{ pt: 1 }}>
-                    <Typography fontWeight={700}>{st === "approved" ? "Revised total (approved)" : "Proposed revised total"}</Typography>
-                    <Typography fontWeight={700}>{money(d.summary.revised)}</Typography>
+                    <Typography fontWeight={600}>{st === "approved" ? "Revised total (approved)" : "Proposed revised total"}</Typography>
+                    <Typography fontWeight={600}>{money(d.summary.revised)}</Typography>
                   </Stack>
                   <Typography variant="caption" color="textSecondary" display="block" mt={1}>
                     Amounts include the {d.uplift}% project uplift.
@@ -607,12 +607,12 @@ const VariationDialog: React.FC<{
           <Paper variant="outlined" sx={{ borderRadius: 2, overflow: "hidden" }}>
             <Stack direction={{ xs: "column", md: "row" }} spacing={1} alignItems={{ md: "center" }} sx={{ p: 1.5, px: 2, borderBottom: 1, borderColor: "divider", bgcolor: "#fff" }}>
               <Box flex={1}>
-                <Typography fontWeight={700}>{prep ? "Elements to check" : "Items"}</Typography>
+                <Typography fontWeight={600}>{prep ? "Elements to check" : "Items"}</Typography>
                 <Typography variant="caption" color="textSecondary">
                   {plural(d.items.length, "item")}
                   {st === "surveyor" ? ` · ${t.checks - t.todo} / ${t.checks} checked` : ""}
                   {price && t.open ? (
-                    <Box component="span" sx={{ color: WARN_TEXT, fontWeight: 700 }}>
+                    <Box component="span" sx={{ color: WARN_TEXT, fontWeight: 600 }}>
                       {" "}
                       · {t.open} to price
                     </Box>
@@ -750,7 +750,7 @@ const VariationDialog: React.FC<{
                               )}
                             </TableCell>
                             <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
-                              <Typography className="f-14" fontWeight={700} color={it.amount !== null && it.amount < 0 ? "error" : "textPrimary"}>
+                              <Typography className="f-14" fontWeight={600} color={it.amount !== null && it.amount < 0 ? "error" : "textPrimary"}>
                                 {it.is_work ? money(it.amount) : "–"}
                               </Typography>
                               {canP && !it.priced && <Chip size="small" color="warning" variant="outlined" label="To price" sx={{ mt: 0.5 }} />}

@@ -141,7 +141,7 @@ const Section: React.FC<{
           alignItems: "center",
           justifyContent: "center",
           fontSize: 13,
-          fontWeight: 700,
+          fontWeight: 600,
           color: done ? "#fff" : "primary.main",
           backgroundColor: done ? "success.main" : "primary.light",
         }}
@@ -150,7 +150,7 @@ const Section: React.FC<{
       </Box>
       <Box>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Typography fontSize={15} fontWeight={700} lineHeight={1.4}>
+          <Typography fontSize={15} fontWeight={600} lineHeight={1.4}>
             {title}
           </Typography>
           {optional && <Chip size="small" label="Optional" sx={{ height: 20, fontSize: 11 }} />}
@@ -789,7 +789,7 @@ const SurveyForm: React.FC<{
         mt: 2,
         "& .MuiStepButton-root": { py: 0.5, my: 0, borderRadius: 1.5 },
         "& .MuiStepIcon-root": { color: "grey.200", width: 26, height: 26 },
-        "& .MuiStepIcon-root .MuiStepIcon-text": { fill: theme.palette.text.secondary, fontWeight: 700 },
+        "& .MuiStepIcon-root .MuiStepIcon-text": { fill: theme.palette.text.secondary, fontWeight: 600 },
         "& .MuiStepIcon-root.Mui-active": { color: "primary.main" },
         "& .MuiStepIcon-root.Mui-active .MuiStepIcon-text": { fill: "#fff" },
         "& .MuiStepIcon-root.Mui-completed": { color: "success.main" },
@@ -837,7 +837,7 @@ const SurveyForm: React.FC<{
             <IconClipboardCheck size={24} />
           </Box>
           <Box flex={1} minWidth={0}>
-            <Typography fontSize={19} fontWeight={700} noWrap>
+            <Typography fontSize={19} fontWeight={600} noWrap>
               {isEdit ? `Edit Survey · ${form.reference}` : "Create Survey"}
             </Typography>
             <Typography variant="body2" color="textSecondary" noWrap>

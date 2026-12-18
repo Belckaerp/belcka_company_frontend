@@ -317,7 +317,7 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                         px={{xs: 2, sm: 3}}
                         py={2}
                     >
-                        <Typography fontWeight={700} fontSize={{xs: 15, sm: 17}}>
+                        <Typography fontWeight={600} fontSize={{xs: 15, sm: 17}}>
                             Form editor
                         </Typography>
                         <IconButton onClick={requestCloseEditor} size="small" edge="end" disabled={saving || savingTemplate}>
@@ -437,7 +437,7 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                                 width: {xs: '100%', sm: 'auto'},
                                 borderColor: '#0B55B7',
                                 color: '#0B55B7',
-                                fontWeight: 700,
+                                fontWeight: 600,
                             }}
                         >
                             {savingTemplate ? 'Saving…' : 'Save as template'}
@@ -452,7 +452,7 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                                 px: 3,
                                 width: {xs: '100%', sm: 'auto'},
                                 bgcolor: '#0B55B7',
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 '&:hover': {bgcolor: '#064AA3'},
                             }}
                         >

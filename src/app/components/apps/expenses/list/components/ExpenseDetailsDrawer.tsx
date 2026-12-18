@@ -145,7 +145,7 @@ const ActivityLogItem = ({item}: { item: ExpenseActivityLog }) => {
                 item.expense_user_thumb_image || item.expense_user_image,
             )}
             <Box minWidth={0} flex={1}>
-                <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
+                <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                     {item.action || item.title || 'Expense updated'}
                 </Typography>
                 <Typography sx={{fontSize: 12, color: 'text.secondary'}}>
@@ -410,7 +410,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                             borderColor: 'divider',
                         }}
                     >
-                        <Typography sx={{fontSize: 18, fontWeight: 700}}>
+                        <Typography sx={{fontSize: 18, fontWeight: 600}}>
                             Expense Details
                         </Typography>
                         <Stack direction="row" spacing={1}>
@@ -479,15 +479,15 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                 InputProps={{
                                                     startAdornment: (
                                                         <InputAdornment position="start">
-                                                            <Typography sx={{fontSize: 28, fontWeight: 700}}>
+                                                            <Typography sx={{fontSize: 28, fontWeight: 600}}>
                                                                 {currency}
                                                             </Typography>
                                                         </InputAdornment>
                                                     ),
                                                     sx: {
                                                         fontSize: 28,
-                                                        fontWeight: 700,
-                                                        '& input': {fontSize: 28, fontWeight: 700, py: 0},
+                                                        fontWeight: 600,
+                                                        '& input': {fontSize: 28, fontWeight: 600, py: 0},
                                                     },
                                                 }}
                                             />
@@ -497,7 +497,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                     <Typography
                                         sx={{
                                             fontSize: 28,
-                                            fontWeight: 700,
+                                            fontWeight: 600,
                                             lineHeight: 1.2,
                                             px: 0.75,
                                             py: 0.25,
@@ -536,7 +536,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                             36,
                                         )}
                                         <Box>
-                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                                 {detail?.user_name || expense.submittedBy.name}
                                             </Typography>
                                             <Typography sx={{fontSize: 12, color: 'text.secondary'}}>
@@ -792,35 +792,35 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                         <Box>
                                             <Typography
                                                 sx={{fontSize: 12, color: 'text.secondary'}}>Project</Typography>
-                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                                 {detail?.project_name || expense.project}
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <Typography
                                                 sx={{fontSize: 12, color: 'text.secondary'}}>Address</Typography>
-                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                                 {detail?.address_name || expense.address}
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <Typography
                                                 sx={{fontSize: 12, color: 'text.secondary'}}>Category</Typography>
-                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                                 {capitalizeExpenseValue(detail?.category_name || expense.category)}
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <Typography sx={{fontSize: 12, color: 'text.secondary'}}>Receipt
                                                 Date</Typography>
-                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                                 {detail?.receipt_date || expense.receiptDate || '-'}
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <Typography
                                                 sx={{fontSize: 12, color: 'text.secondary'}}>Description</Typography>
-                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                                 {detail?.note || expense.description}
                                             </Typography>
                                         </Box>
@@ -862,7 +862,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
 
                             <Divider sx={{my: 2.5}}/>
 
-                            <Typography sx={{fontSize: 15, fontWeight: 700, mb: 2}}>
+                            <Typography sx={{fontSize: 15, fontWeight: 600, mb: 2}}>
                                 Activity Log
                             </Typography>
                             <Stack spacing={2.25}>

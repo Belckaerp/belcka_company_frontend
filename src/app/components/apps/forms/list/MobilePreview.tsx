@@ -1710,7 +1710,7 @@ const PreviewField = ({
                         <Typography
                             sx={{
                                 fontSize: 13,
-                                fontWeight: 800,
+                                fontWeight: 600,
                                 color: '#111827',
                             }}
                         >
@@ -1939,7 +1939,7 @@ const MobilePreview = ({fields, title = ''}: { fields: FormField[]; title?: stri
                             flexShrink: 0,
                         }}
                     >
-                        <Typography sx={{fontSize: 11, fontWeight: 700, color: '#111827'}}>
+                        <Typography sx={{fontSize: 11, fontWeight: 600, color: '#111827'}}>
                             9:41
                         </Typography>
                         <Stack direction="row" spacing={0.5} alignItems="center">
@@ -1967,7 +1967,7 @@ const MobilePreview = ({fields, title = ''}: { fields: FormField[]; title?: stri
                                 textAlign: 'center',
                             }}
                         >
-                            <Typography sx={{fontSize: 15, fontWeight: 800, color: '#111827'}} noWrap>
+                            <Typography sx={{fontSize: 15, fontWeight: 600, color: '#111827'}} noWrap>
                                 {formTitle}
                             </Typography>
                         </Box>
@@ -2069,7 +2069,7 @@ const MobilePreview = ({fields, title = ''}: { fields: FormField[]; title?: stri
                                 py: 0.95,
                                 textTransform: 'none',
                                 fontSize: 14,
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 boxShadow: 'none',
                             }}
                         >

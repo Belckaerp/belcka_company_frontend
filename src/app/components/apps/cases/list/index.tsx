@@ -409,7 +409,7 @@ const ClickToEditProgress: React.FC<ClickToEditProgressProps> = ({
         />
       ) : (
         <Typography
-          fontWeight={700}
+          fontWeight={600}
           color={color}
           sx={{ px: 1.5, cursor: "pointer" }}
           onMouseEnter={() => setIsHovering(true)}
@@ -1405,10 +1405,7 @@ const CasesList = ({
         }}
       >
         <Stack
-          mt={2}
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -1519,7 +1516,7 @@ const CasesList = ({
                   Internal Orders:
                 </Typography>
                 {internalOrdersLoaded ? (
-                  <Typography variant="subtitle2" fontWeight={700} noWrap>
+                  <Typography variant="subtitle2" fontWeight={600} noWrap>
                     {formatOrderMoney(internalOrderSum, internalOrderCurrency)}
                   </Typography>
                 ) : null}
@@ -1678,7 +1675,7 @@ const CasesList = ({
                           }}
                         >
                           <Box minWidth={0}>
-                            <Typography fontWeight={700} fontSize="0.875rem">
+                            <Typography fontWeight={600} fontSize="0.875rem">
                               {order.order_id || "Order"}
                             </Typography>
                             <Typography
@@ -1713,12 +1710,12 @@ const CasesList = ({
                           </Box>
                           <Box textAlign="right" sx={{ flexShrink: 0 }}>
                             <Typography
-                              fontWeight={700}
+                              fontWeight={600}
                               sx={{ color: order.status_color || "text.primary" }}
                             >
                               {order.status_text || "-"}
                             </Typography>
-                            <Typography fontWeight={700}>
+                            <Typography fontWeight={600}>
                               {order.total_formatted ||
                                 formatOrderMoney(
                                   order.total || 0,

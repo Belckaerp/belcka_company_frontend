@@ -253,7 +253,7 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
         <IconButton size="small" onClick={onClose}>
           <IconArrowLeft size={18} />
         </IconButton>
-        <Typography variant="h6" color="inherit" fontWeight={700}>
+        <Typography variant="h6" color="inherit" fontWeight={600}>
           {t("Announcement")}
         </Typography>
       </Box>
@@ -276,7 +276,7 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
                 <Typography
                   variant="h6"
                   sx={{
-                    fontWeight: 700,
+                    fontWeight: 600,
                     mb: 2,
                     fontSize: "24px",
                   }}
@@ -426,7 +426,7 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
                       <input {...getInputProps()} multiple />
 
                       <IconCamera />
-                      <Typography fontWeight={700} fontSize="13px">
+                      <Typography fontWeight={600} fontSize="13px">
                         {t("UPLOAD")}
                       </Typography>
                     </Box>

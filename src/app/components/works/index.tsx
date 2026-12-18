@@ -280,7 +280,7 @@ export default function WorkDetailPage({
                       <IconButton onClick={onClose}>
                         <IconArrowLeft />
                       </IconButton>
-                      <Typography variant="h6" fontWeight={700}>
+                      <Typography variant="h6" fontWeight={600}>
                         Work details
                       </Typography>
                     </Box>
@@ -513,7 +513,7 @@ export default function WorkDetailPage({
                       justifyContent={"space-between"}
                       mb={2}
                     >
-                      <Typography fontWeight="bold" mb={1}>
+                      <Typography fontWeight={600} mb={1}>
                         Photos Before
                       </Typography>
                       <Button
@@ -642,7 +642,7 @@ export default function WorkDetailPage({
                       justifyContent={"space-between"}
                       mb={2}
                     >
-                      <Typography fontWeight="bold" mb={1}>
+                      <Typography fontWeight={600} mb={1}>
                         Photos After
                       </Typography>
                       <Button

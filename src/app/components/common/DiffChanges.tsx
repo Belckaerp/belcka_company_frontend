@@ -33,7 +33,7 @@ const newChipSx = {
   ...chipSx,
   bgcolor: "#E8F5E9",
   color: "#2E7D32",
-  fontWeight: 700,
+  fontWeight: 600,
 };
 
 function ValueChip({

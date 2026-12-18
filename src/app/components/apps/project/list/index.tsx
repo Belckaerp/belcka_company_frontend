@@ -1731,7 +1731,7 @@ const ProjectDashboard = () => {
               >
                 <IconArrowLeft size={18} />
               </IconButton>
-              <Typography fontWeight={700} fontSize={16} noWrap>
+              <Typography fontWeight={600} fontSize={16} noWrap>
                 {activeModule?.label || ""}
               </Typography>
             </Box>
@@ -1952,7 +1952,7 @@ const ProjectDashboard = () => {
                           sx={{
                             backgroundColor: "#E8F1FB",
                             "& td": {
-                              fontWeight: 700,
+                              fontWeight: 600,
                               color: "#1E4E8C",
                               borderTop: "1px solid #B7D0EA",
                             },
@@ -1974,7 +1974,7 @@ const ProjectDashboard = () => {
                         <TableRow
                           sx={{
                             "& td": {
-                              fontWeight: 700,
+                              fontWeight: 600,
                             },
                           }}
                         >

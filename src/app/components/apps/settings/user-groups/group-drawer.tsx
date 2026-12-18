@@ -114,7 +114,7 @@ const GroupDrawer: React.FC<GroupDrawerProps> = ({
                     <IconButton size="small" onClick={onClose}>
                         <IconArrowLeft size={18} />
                     </IconButton>
-                    <Typography variant="h6" color="inherit" fontWeight={700}>
+                    <Typography variant="h6" color="inherit" fontWeight={600}>
                         {group ? 'Edit group' : 'Add group'}
                     </Typography>
                 </Box>

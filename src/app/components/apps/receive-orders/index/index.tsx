@@ -1914,7 +1914,7 @@ const ReceivePurchaseOrder = ({
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      fontWeight: "bold",
+                      fontWeight: 600,
                     }}
                   >
                     {order?.order_by_name?.charAt(0) || "U"}
@@ -1961,7 +1961,7 @@ const ReceivePurchaseOrder = ({
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        fontWeight: "bold",
+                        fontWeight: 600,
                       }}
                     >
                       {order?.receive_by_user_name?.charAt(0) || "U"}
@@ -2030,7 +2030,7 @@ const ReceivePurchaseOrder = ({
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
-                            fontWeight: "bold",
+                            fontWeight: 600,
                           }}
                         >
                           {receive.user_name?.charAt(0) || "U"}
@@ -2104,7 +2104,7 @@ const ReceivePurchaseOrder = ({
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          fontWeight: "bold",
+                          fontWeight: 600,
                         }}
                       >
                         {cancel.user_name?.charAt(0) || "U"}

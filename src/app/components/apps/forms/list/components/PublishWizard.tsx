@@ -462,7 +462,7 @@ const PublishWizard = ({
     const renderAssignees = () => (
         <Box sx={{width: '100%', maxWidth: 630}}>
             <Stack textAlign="center" spacing={1} mb={4}>
-                <Typography fontWeight={700} fontSize={20}>Select assignees</Typography>
+                <Typography fontWeight={600} fontSize={20}>Select assignees</Typography>
                 <Typography color="text.secondary">You can select teams, specific users, or both</Typography>
             </Stack>
             
@@ -470,7 +470,7 @@ const PublishWizard = ({
                    sx={{border: '1px solid', borderColor: 'divider', borderRadius: 3, overflow: 'hidden'}}>
                 <Stack spacing={2.5} p={3}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center">
-                        <Typography fontWeight={700}>Smart Teams</Typography>
+                        <Typography fontWeight={600}>Smart Teams</Typography>
                         <Button variant="outlined" endIcon={<IconChevronDown size={16}/>}
                                 onClick={() => setTeamDialogOpen(true)}>
                             Select Teams
@@ -512,7 +512,7 @@ const PublishWizard = ({
                 
                 <Stack spacing={2.5} p={3}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center">
-                        <Typography fontWeight={700}>Specific Users</Typography>
+                        <Typography fontWeight={600}>Specific Users</Typography>
                         <Button
                             variant="outlined" 
                             endIcon={<IconChevronDown size={16}/>}
@@ -531,9 +531,9 @@ const PublishWizard = ({
             
             <Paper elevation={0} sx={{mt: 2, p: 3, borderRadius: 3, bgcolor: '#f5f6f7'}}>
                 <Stack direction="row" spacing={2} alignItems="center">
-                    <Typography fontSize={26} fontWeight={800}>{totalAssignees}</Typography>
+                    <Typography fontSize={26} fontWeight={600}>{totalAssignees}</Typography>
                     <Box>
-                        <Typography fontWeight={700}>Total assignees</Typography>
+                        <Typography fontWeight={600}>Total assignees</Typography>
                         {state.groupAssignmentMode === 'dynamic' && state.selectedTeams.length > 0 && (
                             <Typography color="text.secondary" fontSize={13}>The current number may change when Dynamic
                                 is selected</Typography>
@@ -772,18 +772,18 @@ const PublishWizard = ({
             }}>
                 <IconArrowForwardUp size={52} color="#1294f6"/>
             </Box>
-            <Typography fontWeight={800} fontSize={20}>Your form is ready to go!</Typography>
+            <Typography fontWeight={600} fontSize={20}>Your form is ready to go!</Typography>
             <Typography color="text.secondary">This form will be assigned to</Typography>
             <Stack direction="row" spacing={1} alignItems="stretch">
                 <Stack spacing={1}>
                     <Paper elevation={0} sx={{px: 2, py: 1.5, bgcolor: '#f5f6f7', borderRadius: 2, textAlign: 'left'}}>
-                        <Typography fontWeight={700}>{state.selectedTeams.length} Smart teams</Typography>
+                        <Typography fontWeight={600}>{state.selectedTeams.length} Smart teams</Typography>
                         <Typography color="text.secondary" fontSize={12}>
                             {state.groupAssignmentMode === 'dynamic' ? 'Dynamic' : 'Fixed'} team assignment
                         </Typography>
                     </Paper>
                     <Paper elevation={0} sx={{px: 2, py: 1.5, bgcolor: '#f5f6f7', borderRadius: 2, textAlign: 'left'}}>
-                        <Typography fontWeight={700}>{state.selectedUsers.length} Specific users</Typography>
+                        <Typography fontWeight={600}>{state.selectedUsers.length} Specific users</Typography>
                     </Paper>
                 </Stack>
                 
@@ -796,14 +796,14 @@ const PublishWizard = ({
                     flexDirection: 'column',
                     justifyContent: 'center'
                 }}>
-                    <Typography fontSize={34} fontWeight={800}>{totalAssignees}</Typography>
+                    <Typography fontSize={34} fontWeight={600}>{totalAssignees}</Typography>
                     <Typography>Current assignees</Typography>
                 </Paper>
             </Stack>
             
             {state.settings.notifyUsers && (
                 <Paper elevation={0} sx={{p: 2, bgcolor: '#f5f6f7', borderRadius: 2, width: '100%', textAlign: 'left'}}>
-                    <Typography fontWeight={700}>Notification</Typography>
+                    <Typography fontWeight={600}>Notification</Typography>
                     <Typography>{state.settings.notificationMessage}</Typography>
                 </Paper>
             )}
@@ -964,7 +964,7 @@ const PublishWizard = ({
                     >
                         <IconHandStop size={36}/>
                     </Box>
-                    <Typography fontWeight={800} fontSize={20} mb={1.25}>
+                    <Typography fontWeight={600} fontSize={20} mb={1.25}>
                         Are you sure?
                     </Typography>
                     <Typography color="text.secondary" fontWeight={500} sx={{maxWidth: 360, mx: 'auto'}}>

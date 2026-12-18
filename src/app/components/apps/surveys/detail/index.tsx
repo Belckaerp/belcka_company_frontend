@@ -215,7 +215,7 @@ const SurveyPage: React.FC<{ surveyId: number }> = ({ surveyId }) => {
               </IconButton>
             </Tooltip>
             <Box minWidth={0}>
-              <Typography variant="h5" fontWeight={700} lineHeight={1.2}>
+              <Typography variant="h5" fontWeight={600} lineHeight={1.2}>
                 {s.reference} · {s.title}
               </Typography>
               <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap mt={0.5}>

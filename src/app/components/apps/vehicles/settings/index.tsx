@@ -270,7 +270,7 @@ const SettingsPage: React.FC = () => {
                         {RULES.map((g) => (
                             <Grid key={g.group} size={{xs: 12, md: 6}}>
                                 <Paper variant="outlined" sx={{p: 2, borderRadius: 2, height: '100%'}}>
-                                    <Typography fontWeight={700} mb={1.5}>
+                                    <Typography fontWeight={600} mb={1.5}>
                                         {g.group}
                                     </Typography>
                                     <Stack spacing={2}>
@@ -656,7 +656,7 @@ const SettingsPage: React.FC = () => {
                                             alignItems="center"
                                             spacing={1}
                                         >
-                                            <Typography fontWeight={700}>{c.name}</Typography>
+                                            <Typography fontWeight={600}>{c.name}</Typography>
                                             <Chip
                                                 size="small"
                                                 color={

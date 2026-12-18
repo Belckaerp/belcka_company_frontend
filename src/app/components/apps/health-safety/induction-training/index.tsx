@@ -959,7 +959,7 @@ const InductionTraining = ({ companyId }: Props) => {
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                         px: 3, py: 2, borderBottom: '1px solid', borderColor: 'divider',
                     }}>
-                        <Typography fontWeight={700} fontSize="1.05rem">
+                        <Typography fontWeight={600} fontSize="1.05rem">
                             {isEditing ? 'Edit Induction Training' : 'Add Induction Training'}
                         </Typography>
                         <IconButton size="small" onClick={resetAndClose} disabled={submitting}>
@@ -1084,7 +1084,7 @@ const InductionTraining = ({ companyId }: Props) => {
                                     <Stack spacing={1} mt={2}>
                                         {existingCount > 0 && (
                                             <>
-                                                <Typography variant="caption" color="text.secondary" fontWeight={700}
+                                                <Typography variant="caption" color="text.secondary" fontWeight={600}
                                                             sx={{ textTransform: 'uppercase', letterSpacing: 0.5, px: 0.5 }}>
                                                     Saved Files ({existingCount})
                                                 </Typography>
@@ -1095,7 +1095,7 @@ const InductionTraining = ({ companyId }: Props) => {
                                         )}
                                         {newCount > 0 && (
                                             <>
-                                                <Typography variant="caption" color="text.secondary" fontWeight={700}
+                                                <Typography variant="caption" color="text.secondary" fontWeight={600}
                                                             sx={{ textTransform: 'uppercase', letterSpacing: 0.5, px: 0.5, mt: existingCount > 0 ? 1 : 0 }}>
                                                     New Files ({newCount})
                                                 </Typography>
@@ -1147,7 +1147,7 @@ const InductionTraining = ({ companyId }: Props) => {
                     }}>
                         <Stack direction="row" alignItems="center" spacing={1.5}>
                             <IconPaperclip size={24} />
-                            <Typography fontWeight={700} fontSize="1.15rem">
+                            <Typography fontWeight={600} fontSize="1.15rem">
                                 Attachments ({selectedAttachments.length})
                             </Typography>
                         </Stack>
@@ -1183,7 +1183,7 @@ const InductionTraining = ({ companyId }: Props) => {
             {/* ── Delete Dialog ── */}
             <Dialog open={deleteDialogOpen} onClose={() => !deleteLoading && setDeleteDialogOpen(false)}
                     PaperProps={{ sx: { borderRadius: '14px' } }}>
-                <DialogTitle sx={{ fontWeight: 700 }}>Delete Induction Training?</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 600 }}>Delete Induction Training?</DialogTitle>
                 <DialogContent>
                     <Typography color="text.secondary">
                         Are you sure you want to delete this training? This action cannot be undone.

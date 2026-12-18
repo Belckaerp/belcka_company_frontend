@@ -138,7 +138,7 @@ const EvidenceGrid: React.FC<{
                                     px: 0.5,
                                     borderRadius: 0.75,
                                     fontSize: 9,
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     lineHeight: '14px',
                                     color: '#fff',
                                     bgcolor: 'rgba(15,23,42,0.7)',
@@ -156,7 +156,7 @@ const EvidenceGrid: React.FC<{
                     aria-label={expanded ? 'Show fewer files' : `Show ${hiddenCount} more files`}
                     sx={{ ...TILE_SX, bgcolor: '#F4F5F7', flexDirection: 'column', color: 'text.secondary' }}
                 >
-                    <Typography fontWeight={700} fontSize={16} color="text.primary">
+                    <Typography fontWeight={600} fontSize={16} color="text.primary">
                         {expanded ? 'Less' : `+${hiddenCount}`}
                     </Typography>
                     {!expanded && <Typography fontSize={10}>more</Typography>}

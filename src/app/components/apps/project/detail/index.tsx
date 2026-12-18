@@ -327,7 +327,7 @@ const ProjectDetail = () => {
             <IconArrowLeft size={20} />
           </IconButton>
           <Typography
-            fontWeight={700}
+            fontWeight={600}
             noWrap
             sx={{
               flexShrink: 0,

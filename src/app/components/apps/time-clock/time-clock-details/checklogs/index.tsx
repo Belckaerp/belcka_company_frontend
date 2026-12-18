@@ -417,7 +417,7 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
                             >
                                 <Box sx={{ flex: 1, minWidth: 0, wordBreak: "break-word" }}>
                                     <Typography
-                                        fontWeight="bold"
+                                        fontWeight={600}
                                         sx={{ fontSize: { xs: "1rem", sm: "1.125rem" } }}
                                     >
                                         {record.address_name || "N/A"}
@@ -434,7 +434,7 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
                                     <Box width={"100%"} alignContent={"center"}>
                                         {record?.checkout_time &&(
                                             <Box width={"100%"} alignContent={"center"}>
-                                                <Typography fontWeight="bold" fontSize="1.25rem">
+                                                <Typography fontWeight={600} fontSize="1.25rem">
                                                     {formatHour(record.total_hours)} H
                                                 </Typography>
                                                 <Typography

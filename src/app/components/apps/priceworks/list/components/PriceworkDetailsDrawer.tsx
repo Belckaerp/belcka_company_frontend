@@ -78,7 +78,7 @@ const ActivityLogItem = ({item}: {item: PriceworkActivityLog}) => {
                 item.pricework_user_thumb_image || item.pricework_user_image,
             )}
             <Box minWidth={0} flex={1}>
-                <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
+                <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                     {item.action || item.title || 'Pricework updated'}
                 </Typography>
                 <Typography sx={{fontSize: 12, color: 'text.secondary'}}>
@@ -121,7 +121,7 @@ const InfoBlock = ({
 
 const editableValueSx = (canEdit: boolean) => ({
     fontSize: "0.875rem",
-    fontWeight: 700,
+    fontWeight: 600,
     px: 0.75,
     py: 0.25,
     borderRadius: 1,
@@ -337,7 +337,7 @@ const PriceworkDetailsDrawer = ({
                             ? {
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <Typography sx={{fontSize: "0.875rem", fontWeight: 700}}>
+                                        <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                             {currency}
                                         </Typography>
                                     </InputAdornment>
@@ -388,7 +388,7 @@ const PriceworkDetailsDrawer = ({
                             borderColor: 'divider',
                         }}
                     >
-                        <Typography sx={{fontSize: 18, fontWeight: 700}}>
+                        <Typography sx={{fontSize: 18, fontWeight: 600}}>
                             Pricework Details
                         </Typography>
 
@@ -432,7 +432,7 @@ const PriceworkDetailsDrawer = ({
                                 justifyContent="space-between"
                                 mb={3}
                             >
-                                <Typography variant="h4" fontWeight={700} color="primary">
+                                <Typography variant="h4" fontWeight={600} color="primary">
                                     {formatAmount(currency, amount)}
                                 </Typography>
                                 <PriceworkStatusBadge
@@ -591,7 +591,7 @@ const PriceworkDetailsDrawer = ({
 
                             <Divider sx={{my: 2.5}} />
 
-                            <Typography sx={{fontSize: 15, fontWeight: 700, mb: 2}}>
+                            <Typography sx={{fontSize: 15, fontWeight: 600, mb: 2}}>
                                 Activity Log
                             </Typography>
                             <Stack spacing={2.25}>

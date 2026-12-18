@@ -247,7 +247,7 @@ const ProjectCapacityRequests = ({
                   key={heading || "actions"}
                   sx={{
                     ...cellSx,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     bgcolor: "background.paper",
                   }}
                 >
@@ -299,7 +299,7 @@ const ProjectCapacityRequests = ({
                     <TableCell sx={cellSx}>
                       {capacityLabel(item.current_capacity)}
                     </TableCell>
-                    <TableCell sx={{ ...cellSx, fontWeight: 700 }}>
+                    <TableCell sx={{ ...cellSx, fontWeight: 600 }}>
                       {capacityLabel(item.requested_capacity)}
                     </TableCell>
                     <TableCell sx={{ ...cellSx, maxWidth: 280 }}>
@@ -332,7 +332,7 @@ const ProjectCapacityRequests = ({
                         sx={{
                           height: 22,
                           fontSize: 12,
-                          fontWeight: 700,
+                          fontWeight: 600,
                           textTransform: "capitalize",
                         }}
                       />
@@ -372,7 +372,7 @@ const ProjectCapacityRequests = ({
                             onClick={() => runAction(item.request_id, "approve")}
                             sx={{
                               textTransform: "none",
-                              fontWeight: 700,
+                              fontWeight: 600,
                               minHeight: 28,
                               py: 0.25,
                             }}
@@ -394,7 +394,7 @@ const ProjectCapacityRequests = ({
                             onClick={() => setRejectId(item.request_id)}
                             sx={{
                               textTransform: "none",
-                              fontWeight: 700,
+                              fontWeight: 600,
                               minHeight: 28,
                               py: 0.25,
                             }}

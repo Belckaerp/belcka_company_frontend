@@ -510,12 +510,12 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
                     ))}
                     <TableRow>
                       <TableCell colSpan={3}>
-                        <Typography variant="subtitle2" fontWeight={700} mt={1}>
+                        <Typography variant="subtitle2" fontWeight={600} mt={1}>
                           Total
                         </Typography>
                       </TableCell>
                       <TableCell align="right">
-                        <Typography variant="subtitle2" fontWeight={700} mt={1}>
+                        <Typography variant="subtitle2" fontWeight={600} mt={1}>
                           £{totalAmount.toFixed(2)}
                         </Typography>
                       </TableCell>

@@ -139,7 +139,7 @@ const ArchiveTask: React.FC<ArchiveTaskProps> = ({
                 <IconButton size="small" onClick={onClose}>
                   <IconArrowLeft size={18} />
                 </IconButton>
-                <Typography variant="h6" color="inherit" fontWeight={700}>
+                <Typography variant="h6" color="inherit" fontWeight={600}>
                   Archived Task List
                 </Typography>
               </Box>

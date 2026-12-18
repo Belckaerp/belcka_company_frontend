@@ -958,7 +958,7 @@ const NearMissReporting = ({ companyId }: Props) => {
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                         px: 3, py: 2, borderBottom: '1px solid', borderColor: 'divider',
                     }}>
-                        <Typography fontWeight={700} fontSize="1.05rem">
+                        <Typography fontWeight={600} fontSize="1.05rem">
                             {isEditing ? 'Edit Near Miss Report' : 'Add Near Miss Report'}
                         </Typography>
                         <IconButton size="small" onClick={resetAndClose} disabled={submitting}>
@@ -1018,7 +1018,7 @@ const NearMissReporting = ({ companyId }: Props) => {
                                                 <Typography 
                                                     variant="caption"
                                                     color="text.secondary"
-                                                    fontWeight={700} 
+                                                    fontWeight={600} 
                                                     sx={{ textTransform: 'uppercase', letterSpacing: 0.5, px: 0.5 }}
                                                 >
                                                     Saved Files ({existingCount})
@@ -1033,7 +1033,7 @@ const NearMissReporting = ({ companyId }: Props) => {
                                                 <Typography
                                                     variant="caption"
                                                     color="text.secondary"
-                                                    fontWeight={700}
+                                                    fontWeight={600}
                                                     sx={{ textTransform: 'uppercase', letterSpacing: 0.5, px: 0.5, mt: existingCount > 0 ? 1 : 0 }}
                                                 >
                                                     New Files ({newCount})
@@ -1088,7 +1088,7 @@ const NearMissReporting = ({ companyId }: Props) => {
                     }}>
                         <Stack direction="row" alignItems="center" spacing={1.5}>
                             <IconPaperclip size={24} />
-                            <Typography fontWeight={700} fontSize="1.15rem">
+                            <Typography fontWeight={600} fontSize="1.15rem">
                                 Attachments ({selectedAttachments.length})
                             </Typography>
                         </Stack>
@@ -1129,7 +1129,7 @@ const NearMissReporting = ({ companyId }: Props) => {
 
             {/* ── Delete Dialog ── */}
             <Dialog open={deleteDialogOpen} onClose={() => !deleteLoading && setDeleteDialogOpen(false)} PaperProps={{ sx: { borderRadius: '14px' } }}>
-                <DialogTitle sx={{ fontWeight: 700 }}>Delete Near Miss Report?</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 600 }}>Delete Near Miss Report?</DialogTitle>
                 <DialogContent>
                     <Typography color="text.secondary">
                         Are you sure you want to delete this near miss report? This action cannot be undone.

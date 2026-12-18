@@ -364,7 +364,7 @@ const PinOverlay = ({
                             />
                         ) : (
                             <Typography
-                                sx={{ color: 'white', fontWeight: 700, fontSize: 13, lineHeight: 1, userSelect: 'none' }}
+                                sx={{ color: 'white', fontWeight: 600, fontSize: 13, lineHeight: 1, userSelect: 'none' }}
                             >
                                 {userInitials || <IconUsers size={16} color="white" />}
                             </Typography>
@@ -402,7 +402,7 @@ const ZoneOverlay = ({ zone }: { zone: Geofence }) => {
                         boxShadow: '0 1px 4px rgba(0,0,0,0.2)',
                     }}
                 >
-                    <Typography noWrap sx={{ fontSize: 11, fontWeight: 700, color: '#222' }}>{zone.name}</Typography>
+                    <Typography noWrap sx={{ fontSize: 11, fontWeight: 600, color: '#222' }}>{zone.name}</Typography>
                 </Box>
             </OverlayView>
         </>
@@ -613,7 +613,7 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
                                         width: 32,
                                         height: 32,
                                         fontSize: "0.875rem",
-                                        fontWeight: 700,
+                                        fontWeight: 600,
                                         backgroundColor: '#1976d2',
                                     }}
                                 >
@@ -623,7 +623,7 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
                         </Box>
 
                         <Box>
-                            <Typography fontWeight={700} fontSize={15} color="#1a1a1a">
+                            <Typography fontWeight={600} fontSize={15} color="#1a1a1a">
                                 {headerUserName}
                             </Typography>
                             <Stack direction="row" spacing={1} alignItems="center" mt={0.25}>
@@ -738,7 +738,7 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
                                     <Box display="flex" alignItems="center" justifyContent="space-between" mb={0.25}>
                                         <Typography
                                             variant="body2"
-                                            fontWeight={700}
+                                            fontWeight={600}
                                             sx={{ color, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}
                                         >
                                             {index + 1}. {loc.label}
@@ -746,7 +746,7 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
                                         {loc.time && (
                                             <Box display="flex" alignItems="center" gap={0.5}>
                                                 <IconClock size={13} color="#666" />
-                                                <Typography variant="caption" sx={{ color: '#333', fontWeight: 700, fontSize: 12 }}>
+                                                <Typography variant="caption" sx={{ color: '#333', fontWeight: 600, fontSize: 12 }}>
                                                     {loc.time}
                                                 </Typography>
                                             </Box>

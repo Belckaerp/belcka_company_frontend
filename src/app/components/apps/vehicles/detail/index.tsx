@@ -356,7 +356,7 @@ const VehicleDetail: React.FC<{vehicleId: number}> = ({vehicleId}) => {
                         </Tooltip>
                         <RegPlate registration={vehicle.registration} size="medium" />
                         <Box>
-                            <Typography variant="h5" fontWeight={700} lineHeight={1.2}>
+                            <Typography variant="h5" fontWeight={600} lineHeight={1.2}>
                                 {vehicle.make_model}
                             </Typography>
                             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" mt={0.5}>

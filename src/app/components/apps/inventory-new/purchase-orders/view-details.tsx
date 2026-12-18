@@ -200,7 +200,7 @@ const PurchaseOrderDetails: React.FC<PurchaseOrderDetailsProps> = ({
             </Stack>
 
             <Divider />
-            <Typography variant="subtitle2" fontWeight={700} mt={2} mb={1}>
+            <Typography variant="subtitle2" fontWeight={600} mt={2} mb={1}>
               Items ({lines.length})
             </Typography>
             <TableContainer
@@ -295,7 +295,7 @@ const PurchaseOrderDetails: React.FC<PurchaseOrderDetailsProps> = ({
             </TableContainer>
 
             <Divider />
-            <Typography variant="subtitle2" fontWeight={700} mt={2} mb={1}>
+            <Typography variant="subtitle2" fontWeight={600} mt={2} mb={1}>
               Deliveries ({order.receives?.length ?? 0})
             </Typography>
             {!order.receives?.length ? (

@@ -209,7 +209,7 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
                                 <IconButton size="small" onClick={onClose}>
                                     <IconArrowLeft size={18} />
                                 </IconButton>
-                                <Typography variant="h6" color="inherit" fontWeight={700}>
+                                <Typography variant="h6" color="inherit" fontWeight={600}>
                                     Add Team
                                 </Typography>
                             </Box>
