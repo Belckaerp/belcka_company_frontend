@@ -131,6 +131,8 @@ const filterDrivers = createFilterOptions<PickerOption>();
 // Employees of the company. With onName, a name can be typed for a driver without an account:
 // the list then offers 'Use "<name>"' after the employees that match. Each pick calls one of onChange
 // (an employee, or null when cleared) or onName; the parent clears the other.
+// A typed name is kept as it is typed (Enter, leaving the field or Save keep it, no pick from the list needed);
+// typing an employee's exact name picks the employee. The name is sent as typed: the parent trims it.
 export const DriverPicker: React.FC<{
     drivers: DriverOption[];
     value: number | null;
@@ -146,13 +148,38 @@ export const DriverPicker: React.FC<{
     // the typed name is an option too, so the field can show it
     const options: PickerOption[] = typed ? [...drivers, typed] : drivers;
 
+    // The text in the field as the driver: an employee with exactly that name, else the name itself ('' for none).
+    const typeName = (text: string) => {
+        if (!onName) return;
+        const raw = text.slice(0, 100);
+        const clean = raw.trim().replace(/\s+/g, ' ').toLowerCase();
+        const employee = clean ? drivers.find((d) => d.name.trim().replace(/\s+/g, ' ').toLowerCase() === clean) : null;
+        if (employee) {
+            if (employee.id !== value) onChange(employee);
+        } else {
+            onName(clean ? raw : '');
+        }
+    };
+
     return (
-        <Autocomplete<PickerOption>
+        <Autocomplete<PickerOption, false, false, boolean>
             size="small"
             disabled={disabled}
             options={options}
             value={drivers.find((d) => d.id === value) ?? typed}
-            onChange={(_, option) => (option?.typed ? onName?.(option.name) : onChange(option))}
+            // with onName, any text is a driver; the list arrow stays
+            freeSolo={!!onName}
+            forcePopupIcon
+            onChange={(_, option) =>
+                typeof option === 'string'
+                    ? typeName(option)
+                    : option?.typed
+                      ? onName?.(option.name)
+                      : onChange(option)
+            }
+            onInputChange={(_, text, reason) => {
+                if (reason === 'input') typeName(text);
+            }}
             filterOptions={(list, state) => {
                 const shown = filterDrivers(list, state);
                 const text = state.inputValue.trim().replace(/\s+/g, ' ').slice(0, 100);
@@ -160,7 +187,7 @@ export const DriverPicker: React.FC<{
                 if (onName && text && !known) shown.push({id: 0, name: text, typed: true});
                 return shown;
             }}
-            getOptionLabel={(o) => o.name}
+            getOptionLabel={(o) => (typeof o === 'string' ? o : o.name)}
             isOptionEqualToValue={(o, v) =>
                 o.typed || v.typed ? !!o.typed && !!v.typed && o.name === v.name : o.id === v.id
             }
