@@ -450,7 +450,7 @@ const SettingsPage: React.FC = () => {
                             {
                                 header: 'Steps',
                                 render: (t) => (
-                                    <Box sx={{maxWidth: 520}}>
+                                    <Box sx={{maxWidth: 520, minWidth: 280, whiteSpace: 'normal'}}>
                                         <Typography variant="body2">
                                             {t.steps.map((s) => s.title).join(' · ')}
                                         </Typography>
