@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, InputAdornment, List, ListItemButton, ListItemIcon, ListItemText, Radio, TextField, Typography } from "@mui/material";
-import { IconDoor, IconFolder, IconSearch } from "@tabler/icons-react";
+import { Box, Button, List, ListItemButton, ListItemIcon, ListItemText, Radio, Typography } from "@mui/material";
+import { IconDoor, IconFolder } from "@tabler/icons-react";
+import { ModalShell, modalPrimaryBtnSx, modalSubtitleSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { allPlaces } from "./MultiAddDialog";
 import { TemplateDetail, TplNode, pathOf } from "./types";
 
@@ -40,51 +42,62 @@ const MoveToDialog: React.FC<{
   }, [template, groupIds]);
   const places = allPlaces(template.rooms).filter((p) => !blocked.has(p.id) && (!q.trim() || p.label.toLowerCase().includes(q.trim().toLowerCase())));
 
+  const move = async () => {
+    if (!target) return;
+    setBusy(true);
+    await onMove(target);
+    setBusy(false);
+  };
+
   return (
-    <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="sm" fullWidth>
-      <DialogTitle component="div">
-        <Typography fontSize="1rem" fontWeight={500}>Move {label}</Typography>
-        <Typography variant="body2" color="textSecondary">Choose the area or group to move it to.</Typography>
-      </DialogTitle>
-      <DialogContent dividers sx={{ p: 0 }}>
-        <Box sx={{ p: 2, pb: 1 }}>
-          <TextField
-            size="small"
-            fullWidth
-            autoFocus
-            placeholder="Search areas and groups..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            slotProps={{ input: { endAdornment: <InputAdornment position="end"><IconSearch size={16} /></InputAdornment> } }}
-          />
-        </Box>
-        <List dense sx={{ maxHeight: 420, overflowY: "auto", pb: 1 }}>
-          {places.map((p) => (
-            <ListItemButton key={p.id} selected={target === p.id} onClick={() => setTarget(p.id)} sx={{ pl: 2 + (q.trim() ? 0 : p.depth * 2.5) }}>
-              <Radio size="small" checked={target === p.id} sx={{ p: 0.5, mr: 0.5 }} />
-              <ListItemIcon sx={{ minWidth: 28 }}>{p.kind === "room" ? <IconDoor size={17} /> : <IconFolder size={17} color="#7D92A9" />}</ListItemIcon>
-              <ListItemText primary={q.trim() ? p.label : p.label.split(" › ").slice(-1)[0]} slotProps={{ primary: { fontWeight: p.kind === "room" ? 600 : 400, className: "f-14" } }} />
-            </ListItemButton>
-          ))}
-          {!places.length && <Typography className="f-14" color="textSecondary" sx={{ px: 2, py: 2 }}>No area or group matches.</Typography>}
-        </List>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, py: 1.5 }}>
-        <Button color="inherit" onClick={onClose} disabled={busy}>Cancel</Button>
-        <Button
-          variant="contained"
-          disabled={!target || busy}
-          onClick={async () => {
-            if (!target) return;
-            setBusy(true);
-            await onMove(target);
-            setBusy(false);
-          }}
-        >
-          Move here
-        </Button>
-      </DialogActions>
-    </Dialog>
+    // client's centred modal: search, then the list of areas and groups
+    <ModalShell
+      open={open}
+      width={560}
+      title={`Move ${label}`}
+      subtitle="Choose the area or group to move it to."
+      onClose={onClose}
+      busy={busy}
+      contentSx={{ gap: "10px", px: 0, pb: "8px" }}
+      footer={
+        <>
+          <Button onClick={onClose} disabled={busy} sx={modalTextBtnSx}>
+            Close
+          </Button>
+          <Button variant="contained" disabled={!target || busy} onClick={move} sx={modalPrimaryBtnSx}>
+            {busy ? "Moving..." : "Move here"}
+          </Button>
+        </>
+      }
+    >
+      <Box sx={{ px: "24px" }}>
+        <SearchField value={q} onChange={setQ} placeholder="Search areas and groups..." fullWidth autoFocus iconStart />
+      </Box>
+      <List dense sx={{ maxHeight: 420, overflowY: "auto", py: 0, borderTop: "1px solid #e0e3e6", borderBottom: "1px solid #e0e3e6", bgcolor: "#fff" }}>
+        {places.map((p) => (
+          <ListItemButton
+            key={p.id}
+            selected={target === p.id}
+            onClick={() => setTarget(p.id)}
+            sx={{
+              pl: `${24 + (q.trim() ? 0 : p.depth * 20)}px`,
+              pr: "24px",
+              py: "5px",
+              "&:hover": { bgcolor: "primary.light" },
+              "&.Mui-selected, &.Mui-selected:hover": { bgcolor: "primary.light" },
+            }}
+          >
+            <Radio size="small" checked={target === p.id} sx={{ p: 0.5, mr: 0.5 }} />
+            <ListItemIcon sx={{ minWidth: 28 }}>{p.kind === "room" ? <IconDoor size={17} color="#1e4db7" /> : <IconFolder size={17} color="#7D92A9" />}</ListItemIcon>
+            <ListItemText
+              primary={q.trim() ? p.label : p.label.split(" › ").slice(-1)[0]}
+              slotProps={{ primary: { sx: { fontSize: "0.875rem", fontWeight: p.kind === "room" ? 600 : 400, color: "#11142d" } } }}
+            />
+          </ListItemButton>
+        ))}
+        {!places.length && <Typography sx={{ ...modalSubtitleSx, px: "24px", py: 2 }}>No area or group matches.</Typography>}
+      </List>
+    </ModalShell>
   );
 };
 

@@ -46,7 +46,7 @@ import { PdDetails, PdFileCard } from "./PropertyDetail";
 import { NO_SURVEYORS_TEXT, PdAiStatus, PdSection, PdUpload, STATUS_META, SurveyDetail, SurveyOptions } from "./types";
 import Chip from "@/app/components/apps/surveys/shared/SurveyChip";
 import { WARN_TEXT } from "@/app/components/apps/surveys/shared/colors";
-import ConfirmDialog from "@/app/components/apps/inventory-new/shared/ConfirmDialog";
+import { ConfirmModal as ConfirmDialog } from "@/app/components/apps/surveys/shared/FormModal";
 import { modalBackdropSx, modalCloseIconSx, modalFieldsSx, modalPaperSx, modalPrimaryBtnSx, modalTextBtnSx, modalTitleSx } from "../shared/FormModal";
 import { STATUS_TONE, pillSx, subLineSx } from "../shared/listStyle";
 

@@ -14,9 +14,13 @@ const SearchField: React.FC<{
   title?: string;
   sx?: SxProps<Theme>;
   iconStart?: boolean;
-}> = ({ value, onChange, placeholder, title, sx, iconStart }) => (
+  fullWidth?: boolean;
+  autoFocus?: boolean;
+}> = ({ value, onChange, placeholder, title, sx, iconStart, fullWidth, autoFocus }) => (
   <TextField
     size="small"
+    fullWidth={fullWidth}
+    autoFocus={autoFocus}
     placeholder={placeholder}
     title={title}
     value={value}

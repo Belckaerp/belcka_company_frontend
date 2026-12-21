@@ -48,76 +48,145 @@ export const modalFieldsSx = {
   "&& .MuiFormControlLabel-root": { ml: 0, gap: "9px" },
 };
 
-// Add / edit form in the client's centred modal: title with a round ✕, fields 17px apart, Close + Save at the bottom right.
-// Same props as FormDrawer, so a form can switch from the drawer to this one.
-const FormModal: React.FC<Props> = ({ open, title, onClose, onSubmit, isSaving, children, submitLabel = "Save", width = 600 }) => (
+// Outlined button (client's .button.outlined) and the red outlined one for delete / remove (.hr-danger-button).
+export const modalOutlinedBtnSx = { "&&&": { minHeight: 34, px: "16px", py: "7px", lineHeight: 1.5 }, borderRadius: "9px", fontWeight: 600, borderColor: "#a0a8ce", color: "primary.main", "&:hover": { bgcolor: "primary.light", borderColor: "primary.main" } };
+export const modalDangerBtnSx = { "&&&": { minHeight: 34, px: "16px", py: "7px", lineHeight: 1.5 }, borderRadius: "9px", fontWeight: 600, color: "#b74653", borderColor: "#dba0a7", "&:hover": { bgcolor: "#fbeff1", borderColor: "#b74653", color: "#b74653" } };
+// Small grey line under a modal title or a block (client's muted .82rem text).
+export const modalSubtitleSx = { fontSize: "0.85rem", lineHeight: 1.5, color: "#777e89", fontWeight: 400 };
+// Plain text in a modal: 1rem dark, like the client's modal body.
+export const modalTextSx = { fontSize: "1rem", lineHeight: 1.5, color: "#11142d" };
+
+type ShellProps = {
+  open: boolean;
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  onClose: () => void;
+  /** while saving: ✕ and backdrop do not close it */
+  busy?: boolean;
+  width?: number;
+  /** buttons at the bottom right */
+  footer?: React.ReactNode;
+  /** text or a control at the bottom left (e.g. "3 selected") */
+  footerStart?: React.ReactNode;
+  /** when given, the modal is a form and Enter submits it */
+  onSubmit?: (e: React.FormEvent) => void;
+  /** extra styles for the scrolling content (e.g. no gap, no side padding for a full-width list) */
+  contentSx?: object;
+  children: React.ReactNode;
+};
+
+// The client's centred modal (.modal): 66px heading with the title and a round ✕, scrolling content 24px in,
+// buttons bottom right. Every Survey popup uses it, so they all look the same.
+export const ModalShell: React.FC<ShellProps> = ({ open, title, subtitle, onClose, busy, width = 600, footer, footerStart, onSubmit, contentSx, children }) => (
   <Dialog
     open={open}
-    onClose={isSaving ? undefined : onClose}
+    onClose={busy ? undefined : onClose}
     maxWidth={false}
     slotProps={{
       backdrop: { sx: modalBackdropSx },
-      paper: {
-        sx: {
-          width,
-          maxWidth: "calc(100vw - 30px)",
-          m: "15px",
-          ...modalPaperSx,
-        },
-      },
+      paper: { sx: { width, maxWidth: "calc(100vw - 30px)", m: "15px", ...modalPaperSx } },
     }}
   >
-    <Box component="form" onSubmit={onSubmit} sx={{ display: "flex", flexDirection: "column", minHeight: 0, maxHeight: "calc(100vh - 30px)" }}>
+    <Box
+      component={onSubmit ? "form" : "div"}
+      onSubmit={onSubmit}
+      sx={{ display: "flex", flexDirection: "column", minHeight: 0, maxHeight: "calc(100vh - 30px)" }}
+    >
       {/* .modal-heading: 66px, title on the left, round ✕ on the right */}
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 66, py: "10px", pl: "24px", pr: "18px", flexShrink: 0 }}>
-        <Typography component="h2" sx={modalTitleSx}>
-          {title}
-        </Typography>
-        <IconButton
-          aria-label="Close"
-          onClick={onClose}
-          disabled={isSaving}
-          sx={modalCloseIconSx}
-        >
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, minHeight: 66, py: "10px", pl: "24px", pr: "18px", flexShrink: 0 }}>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography component="h2" sx={modalTitleSx}>
+            {title}
+          </Typography>
+          {subtitle && <Typography sx={modalSubtitleSx}>{subtitle}</Typography>}
+        </Box>
+        <IconButton aria-label="Close" onClick={onClose} disabled={busy} sx={{ ...modalCloseIconSx, flexShrink: 0 }}>
           <IconX size={20} />
         </IconButton>
       </Box>
 
       {/* .modal-content + .demo-form-fields: 24px at the sides, fields 17px apart, 42px inputs with 8px corners */}
-      <Box
-        sx={{
-          px: "24px",
-          pb: "20px",
-          overflowY: "auto",
-          display: "flex",
-          flexDirection: "column",
-          gap: "17px",
-          ...modalFieldsSx,
-        }}
-      >
+      <Box sx={{ px: "24px", pb: "20px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "17px", minHeight: 0, ...modalFieldsSx, ...contentSx }}>
         {children}
       </Box>
 
-      {/* .modal-footer: Close (text) and Save (blue) at the bottom right */}
-      <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "6px", p: "8px", flexShrink: 0 }}>
-        <Button
-          onClick={onClose}
-          disabled={isSaving}
-          sx={modalTextBtnSx}
-        >
-          Close
-        </Button>
-        <Button
-          type="submit"
-          variant="contained"
-          disabled={isSaving}
-          sx={modalPrimaryBtnSx}
-        >
-          {isSaving ? "Saving..." : submitLabel}
-        </Button>
-      </Box>
+      {/* .modal-footer */}
+      {(footer || footerStart) && (
+        <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "6px", p: "8px", flexShrink: 0 }}>
+          {footerStart && <Box sx={{ mr: "auto", pl: "16px", minWidth: 0 }}>{footerStart}</Box>}
+          {footer}
+        </Box>
+      )}
     </Box>
   </Dialog>
+);
+
+// Add / edit form in the client's centred modal: title with a round ✕, fields 17px apart, Close + Save at the bottom right.
+// Same props as FormDrawer, so a form can switch from the drawer to this one.
+const FormModal: React.FC<Props> = ({ open, title, onClose, onSubmit, isSaving, children, submitLabel = "Save", width = 600 }) => (
+  <ModalShell
+    open={open}
+    title={title}
+    onClose={onClose}
+    onSubmit={onSubmit}
+    busy={isSaving}
+    width={width}
+    footer={
+      <>
+        <Button onClick={onClose} disabled={isSaving} sx={modalTextBtnSx}>
+          Close
+        </Button>
+        <Button type="submit" variant="contained" disabled={isSaving} sx={modalPrimaryBtnSx}>
+          {isSaving ? "Saving..." : submitLabel}
+        </Button>
+      </>
+    }
+  >
+    {children}
+  </ModalShell>
+);
+
+// Yes / no question in the client's modal: Close + Delete (red outlined) or a blue button.
+// Same props as the inventory ConfirmDialog, so a screen can swap one for the other.
+export const ConfirmModal: React.FC<{
+  open: boolean;
+  title: string;
+  message: React.ReactNode;
+  confirmLabel?: string;
+  confirmColor?: "error" | "primary" | "success";
+  busy?: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  children?: React.ReactNode;
+}> = ({ open, title, message, confirmLabel = "Remove", confirmColor = "error", busy, onClose, onConfirm, children }) => (
+  <ModalShell
+    open={open}
+    title={title}
+    onClose={onClose}
+    busy={busy}
+    width={450}
+    footer={
+      <>
+        <Button onClick={onClose} disabled={busy} sx={modalTextBtnSx}>
+          Close
+        </Button>
+        {confirmColor === "error" ? (
+          <Button variant="outlined" onClick={onConfirm} disabled={busy} sx={modalDangerBtnSx}>
+            {busy ? "Please wait..." : confirmLabel}
+          </Button>
+        ) : (
+          <Button variant="contained" onClick={onConfirm} disabled={busy} sx={modalPrimaryBtnSx}>
+            {busy ? "Please wait..." : confirmLabel}
+          </Button>
+        )}
+      </>
+    }
+  >
+    <Typography component="div" sx={modalTextSx}>
+      {message}
+    </Typography>
+    {children}
+  </ModalShell>
 );
 
 // One field in the modal (client's .demo-form-fields label): label .875rem, 5px above the control, grey hint below.

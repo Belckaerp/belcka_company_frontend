@@ -22,7 +22,7 @@ import toast from "react-hot-toast";
 import api from "@/utils/axios";
 import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { HowItWorksButton, HowItWorksNotes } from "@/app/components/apps/surveys/shared/HowItWorks";
-import ConfirmDialog from "@/app/components/apps/inventory-new/shared/ConfirmDialog";
+import { ConfirmModal as ConfirmDialog } from "@/app/components/apps/surveys/shared/FormModal";
 import FormModal, { ModalField } from "@/app/components/apps/surveys/shared/FormModal";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import { loadUnits } from "@/app/components/apps/surveys/shared/units";

@@ -5,10 +5,6 @@ import {
   Box,
   Button,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Grid,
   Stack,
   Step,
@@ -31,6 +27,18 @@ import api from "@/utils/axios";
 import { SearchSelect } from "@/app/components/apps/surveys/shared/SearchSelect";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import { NhfSheet, apiMessage, money, uomLabel } from "./types";
+import { ModalShell, modalOutlinedBtnSx, modalPrimaryBtnSx, modalSubtitleSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import {
+  modalDropzoneSx,
+  modalHeadingSx,
+  modalLabelSx,
+  modalStatLabelSx,
+  modalStatNumberSx,
+  modalStatSx,
+  modalStepperSx,
+  modalTableSx,
+  modalToggleSx,
+} from "@/app/components/apps/surveys/shared/modalParts";
 
 type Mapping = Record<string, number>;
 type Preview = {
@@ -176,11 +184,42 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
     </Alert>
   );
 
+  const footer = (
+    <>
+        <Button onClick={onClose} disabled={busy} sx={modalTextBtnSx}>Close</Button>
+        {step === 0 && (
+          <Button variant="contained" sx={modalPrimaryBtnSx} disabled={!file || busy} onClick={() => read({ sheet: "", head: null, map: null })} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : null}>
+            Next
+          </Button>
+        )}
+        {step === 1 && (
+          <>
+            <Button variant="outlined" onClick={() => setStep(0)} disabled={busy} sx={modalOutlinedBtnSx}>Back</Button>
+            <Button variant="contained" sx={modalPrimaryBtnSx} disabled={missing || busy} onClick={() => setStep(2)}>Preview</Button>
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <Button variant="outlined" onClick={() => setStep(1)} disabled={busy} sx={modalOutlinedBtnSx}>Back</Button>
+            <Button variant="contained" sx={modalPrimaryBtnSx} disabled={!p?.stats.codes || busy} onClick={save} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : null}>
+              {p?.target && nextVersion ? `Save as v${nextVersion}` : `Import ${p?.stats.codes.toLocaleString("en-GB")} codes`}
+            </Button>
+          </>
+        )}
+    </>
+  );
+
   return (
-    <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="md" fullWidth>
-      <DialogTitle>{target ? `Import again into ${target.name}` : "Upload NHF sheet"}</DialogTitle>
-      <DialogContent dividers>
-        <Stepper activeStep={step} sx={{ mb: 3 }}>
+    // client's centred modal, wide for the column mapping and preview tables
+    <ModalShell
+      open={open}
+      width={900}
+      title={target ? `Import again into ${target.name}` : "Upload NHF sheet"}
+      onClose={onClose}
+      busy={busy}
+      footer={footer}
+    >
+        <Stepper activeStep={step} sx={modalStepperSx}>
           {["Upload", "Map columns", "Preview"].map((l) => (
             <Step key={l}>
               <StepLabel>{l}</StepLabel>
@@ -204,34 +243,26 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
               )}
             </Alert>
             <Box>
-              <Typography className="f-14" fontWeight={600} mb={0.5}>
+              <Typography component="span" sx={modalLabelSx}>
                 Effective from
               </Typography>
               <CustomTextField type="date" value={effective} onChange={(e: any) => {
                 setEffective(e.target.value);
                 setDateTouched(true);
               }} sx={{ maxWidth: 240 }} />
-              <Typography variant="body2" color="text.secondary" mt={0.5}>
+              <Typography sx={{ ...modalSubtitleSx, mt: "5px" }}>
                 The date these rates start. Used when two sheets have the same code.
               </Typography>
             </Box>
             <Box
               component="label"
-              sx={{
-                border: "1.5px dashed",
-                borderColor: "divider",
-                borderRadius: 2,
-                p: 4,
-                textAlign: "center",
-                cursor: "pointer",
-                "&:hover": { borderColor: "primary.main", bgcolor: "primary.light" },
-              }}
+              sx={modalDropzoneSx}
             >
               <IconUpload size={28} />
-              <Typography fontWeight={600} mt={1}>
+              <Typography sx={{ fontSize: "0.875rem", fontWeight: 600, color: "#11142d", mt: "8px" }}>
                 {file ? file.name : "Choose the NHF Excel file"}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography sx={modalSubtitleSx}>
                 .xlsx or .csv
               </Typography>
               <input
@@ -241,8 +272,8 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
             </Box>
-            <Typography variant="subtitle2">Expected layout (like the NHF sheet)</Typography>
-            <TableContainer sx={{ border: 1, borderColor: "divider", borderRadius: 1 }}>
+            <Typography sx={modalHeadingSx}>Expected layout (like the NHF sheet)</Typography>
+            <TableContainer sx={modalTableSx}>
               <Table size="small">
                 <TableHead>
                   <TableRow>
@@ -265,7 +296,7 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
                 </TableBody>
               </Table>
             </TableContainer>
-            <Typography variant="body2" color="text.secondary">
+            <Typography sx={modalSubtitleSx}>
               One row per code. Only <b>Code</b> and <b>Rate</b> are required. <b>Rate</b> is the base rate without
               uplift. Uplift and price columns are not imported; uplift is set on each project.
             </Typography>
@@ -277,11 +308,11 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
             {targetNote}
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, md: 6 }}>
-                <Typography className="f-14" fontWeight={600} mb={0.5}>File</Typography>
+                <Typography component="span" sx={modalLabelSx}>File</Typography>
                 <CustomTextField value={p.file_name} disabled fullWidth />
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
-                <Typography className="f-14" fontWeight={600} mb={0.5}>Sheet tab</Typography>
+                <Typography component="span" sx={modalLabelSx}>Sheet tab</Typography>
                 <SearchSelect
                   clearable={false}
                   options={p.sheets.map((s) => ({ value: s, label: s }))}
@@ -294,7 +325,7 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
                 />
               </Grid>
               <Grid size={{ xs: 12 }}>
-                <Typography className="f-14" fontWeight={600} mb={0.5}>Heading row</Typography>
+                <Typography component="span" sx={modalLabelSx}>Heading row</Typography>
                 <SearchSelect
                   clearable={false}
                   options={p.heading_options.map((o) => ({ value: o.index, label: `Row ${o.index + 1}: ${o.label}` }))}
@@ -308,7 +339,7 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
               </Grid>
               {FIELDS.map((f) => (
                 <Grid key={f.key} size={{ xs: 12, sm: 6 }}>
-                  <Typography className="f-14" fontWeight={600} mb={0.5}>
+                  <Typography component="span" sx={modalLabelSx}>
                     {f.label} {f.required && <Box component="span" color="error.main">*</Box>}
                   </Typography>
                   <SearchSelect
@@ -341,8 +372,8 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
               <Alert severity="error">Choose the <b>Code</b> and <b>Rate</b> columns to continue.</Alert>
             ) : (
               <>
-                <Typography variant="subtitle2">First rows read with this mapping</Typography>
-                <TableContainer sx={{ border: 1, borderColor: "divider", borderRadius: 1 }}>
+                <Typography sx={modalHeadingSx}>First rows read with this mapping</Typography>
+                <TableContainer sx={modalTableSx}>
                   <Table size="small">
                     <TableHead>
                       <TableRow>
@@ -375,7 +406,7 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
           <Stack spacing={2}>
             {targetNote}
             <Box>
-              <Typography className="f-14" fontWeight={600} mb={0.5}>Effective from</Typography>
+              <Typography component="span" sx={modalLabelSx}>Effective from</Typography>
               <CustomTextField type="date" value={effective} onChange={(e: any) => {
                 setEffective(e.target.value);
                 setDateTouched(true);
@@ -395,9 +426,9 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
                 ...(p.stats.duplicates ? [["Duplicate codes (first kept)", p.stats.duplicates]] : []),
               ].map(([l, n]) => (
                 <Grid key={String(l)} size={{ xs: 6, sm: 4 }}>
-                  <Box sx={{ border: 1, borderColor: "divider", borderRadius: 2, p: 1.5 }}>
-                    <Typography variant="body2" color="text.secondary">{l}</Typography>
-                    <Typography variant="h5">{Number(n).toLocaleString("en-GB")}</Typography>
+                  <Box sx={modalStatSx}>
+                    <Typography sx={modalStatLabelSx}>{l}</Typography>
+                    <Typography sx={modalStatNumberSx}>{Number(n).toLocaleString("en-GB")}</Typography>
                   </Box>
                 </Grid>
               ))}
@@ -413,7 +444,7 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
                 {p.compare.added_by_hand_not_in_file.slice(0, 4).map((x) => x.code).join(", ")}
                 {p.compare.added_by_hand_not_in_file.length > 4 ? "…" : ""}).
                 <Box mt={1}>
-                  <ToggleButtonGroup size="small" exclusive value={keepAdded ? "keep" : "remove"} onChange={(_, v) => v && setKeepAdded(v === "keep")}>
+                  <ToggleButtonGroup size="small" sx={modalToggleSx} exclusive value={keepAdded ? "keep" : "remove"} onChange={(_, v) => v && setKeepAdded(v === "keep")}>
                     <ToggleButton value="keep">Keep them</ToggleButton>
                     <ToggleButton value="remove">Remove them</ToggleButton>
                   </ToggleButtonGroup>
@@ -427,8 +458,8 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
                 under Versions.
               </Alert>
             )}
-            <Typography variant="subtitle2">{p.compare?.changes.length ? `Rate changes (first ${p.compare.changes.length})` : "Preview"}</Typography>
-            <TableContainer sx={{ border: 1, borderColor: "divider", borderRadius: 1 }}>
+            <Typography sx={modalHeadingSx}>{p.compare?.changes.length ? `Rate changes (first ${p.compare.changes.length})` : "Preview"}</Typography>
+            <TableContainer sx={modalTableSx}>
               <Table size="small">
                 <TableHead>
                   {p.compare?.changes.length ? (
@@ -473,30 +504,7 @@ const ImportDialog: React.FC<Props> = ({ open, target, onClose, onImported }) =>
             {!p.stats.codes && <Alert severity="error">No codes were found. Go back and check the column mapping.</Alert>}
           </Stack>
         )}
-      </DialogContent>
-      <DialogActions>
-        <Button color="inherit" onClick={onClose} disabled={busy}>Cancel</Button>
-        {step === 0 && (
-          <Button variant="contained" disabled={!file || busy} onClick={() => read({ sheet: "", head: null, map: null })} startIcon={busy ? <CircularProgress size={16} /> : null}>
-            Next
-          </Button>
-        )}
-        {step === 1 && (
-          <>
-            <Button onClick={() => setStep(0)} disabled={busy}>Back</Button>
-            <Button variant="contained" disabled={missing || busy} onClick={() => setStep(2)}>Preview</Button>
-          </>
-        )}
-        {step === 2 && (
-          <>
-            <Button onClick={() => setStep(1)} disabled={busy}>Back</Button>
-            <Button variant="contained" disabled={!p?.stats.codes || busy} onClick={save} startIcon={busy ? <CircularProgress size={16} /> : null}>
-              {p?.target && nextVersion ? `Save as v${nextVersion}` : `Import ${p?.stats.codes.toLocaleString("en-GB")} codes`}
-            </Button>
-          </>
-        )}
-      </DialogActions>
-    </Dialog>
+    </ModalShell>
   );
 };
 

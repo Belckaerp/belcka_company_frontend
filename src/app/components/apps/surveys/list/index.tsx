@@ -30,7 +30,7 @@ import TablePaginationFooter from "@/app/components/common/TablePaginationFooter
 import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
 import ColumnVisibilityButton from "@/app/components/apps/inventory-new/shared/ColumnVisibilityButton";
 import FilterButton from "@/app/components/apps/inventory-new/shared/FilterButton";
-import ConfirmDialog from "@/app/components/apps/inventory-new/shared/ConfirmDialog";
+import { ConfirmModal as ConfirmDialog } from "@/app/components/apps/surveys/shared/FormModal";
 import { HowItWorksButton, HowItWorksNotes } from "../shared/HowItWorks";
 import { apiMessage } from "../settings/nhf-rates/types";
 import SurveyForm from "./SurveyForm";

@@ -17,7 +17,7 @@ import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
-import ConfirmDialog from "@/app/components/apps/inventory-new/shared/ConfirmDialog";
+import { ConfirmModal as ConfirmDialog } from "@/app/components/apps/surveys/shared/FormModal";
 import { apiMessage } from "../nhf-rates/types";
 import { NameDrawer } from "./drawers";
 import ImportTemplateDialog from "./ImportTemplateDialog";

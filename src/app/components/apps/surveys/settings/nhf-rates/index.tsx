@@ -36,7 +36,7 @@ import TablePaginationFooter from "@/app/components/common/TablePaginationFooter
 import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
 import ColumnVisibilityButton from "@/app/components/apps/inventory-new/shared/ColumnVisibilityButton";
 import FilterButton from "@/app/components/apps/inventory-new/shared/FilterButton";
-import ConfirmDialog from "@/app/components/apps/inventory-new/shared/ConfirmDialog";
+import { ConfirmModal as ConfirmDialog } from "@/app/components/apps/surveys/shared/FormModal";
 import ImportDialog from "./ImportDialog";
 import { CodeDrawer, SheetDrawer, VersionsDialog } from "./Dialogs";
 import MultiCodeDialog from "./MultiCodeDialog";
@@ -494,7 +494,7 @@ const NhfRates: React.FC = () => {
         }
       >
         {toDelete?.kind === "sheet" && !!sheet?.used_by_template_lines && (
-          <Alert severity="warning" sx={{ mt: 2 }}>
+          <Alert severity="warning">
             {sheet.used_by_template_lines} template {sheet.used_by_template_lines === 1 ? "line reads its" : "lines read their"} rate from this sheet. They will show <b>no rate</b> unless another sheet has the same codes.
           </Alert>
         )}

@@ -4,13 +4,8 @@ import React, { useEffect, useState } from "react";
 import {
   Box,
   Button,
-  ButtonGroup,
   CircularProgress,
   Collapse,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Grid,
   Stack,
   Step,
@@ -33,7 +28,22 @@ import api from "@/utils/axios";
 import { SearchMultiSelect, SearchSelect } from "@/app/components/apps/surveys/shared/SearchSelect";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import { NhfSheet, apiMessage, money, uomLabel } from "../nhf-rates/types";
-import Chip from "@/app/components/apps/surveys/shared/SurveyChip";
+import { ModalShell, modalOutlinedBtnSx, modalPrimaryBtnSx, modalSubtitleSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import {
+  modalDropzoneSx,
+  modalHeadingSx,
+  modalLabelSx,
+  modalStatLabelSx,
+  modalStatNumberSx,
+  modalStatSx,
+  modalStepperSx,
+  modalTableSx,
+  modalToggleSx,
+} from "@/app/components/apps/surveys/shared/modalParts";
+import { pillSx } from "@/app/components/apps/surveys/shared/listStyle";
+
+// small text button in a box heading (Expand all / Collapse all)
+const smallTextBtnSx = { ...modalTextBtnSx, color: "primary.main", "&&&": { minHeight: 28, px: "10px", py: "3px", lineHeight: 1.5 } };
 import { plural } from "./types";
 
 type Mapping = { room: number; groups: number[]; works: number; code: number; uom: number; qty: number; comment: number; rate: number };
@@ -72,20 +82,20 @@ const TreeNode: React.FC<{ n: SowNode; path: string; depth: number; open: Record
   const isOpen = !!open[path];
   const groups = countGroups(n);
   return (
-    <Box sx={{ borderTop: depth === 0 ? 1 : 0, borderColor: "divider", "&:first-of-type": { borderTop: 0 } }}>
-      <Stack direction="row" alignItems="center" gap={1} sx={{ pl: 2 + depth * 2.5, pr: 2, py: 0.75, cursor: "pointer", "&:hover": { bgcolor: "action.hover" } }} onClick={() => toggle(path)}>
+    <Box sx={{ borderTop: depth === 0 ? "1px solid #e0e3e6" : 0, "&:first-of-type": { borderTop: 0 } }}>
+      <Stack direction="row" alignItems="center" gap={1} sx={{ pl: 2 + depth * 2.5, pr: 2, py: 0.75, cursor: "pointer", "&:hover": { bgcolor: "primary.light" } }} onClick={() => toggle(path)}>
         {isOpen ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
-        {n.kind === "room" ? <IconDoor size={16} /> : <IconFolder size={16} />}
-        <Typography className="f-14" fontWeight={n.kind === "room" ? 600 : 500} sx={{ flex: 1 }}>{n.name}</Typography>
-        <Typography variant="caption" color="textSecondary">
+        {n.kind === "room" ? <IconDoor size={16} color="#1e4db7" /> : <IconFolder size={16} color="#7D92A9" />}
+        <Typography sx={{ flex: 1, fontSize: "0.875rem", fontWeight: n.kind === "room" ? 600 : 500, color: "#11142d" }}>{n.name}</Typography>
+        <Typography sx={{ ...modalSubtitleSx, fontSize: "0.78rem" }}>
           {groups ? `${groups} ${groups === 1 ? "group" : "groups"} · ` : ""}{countEls(n)} {countEls(n) === 1 ? "element" : "elements"}
         </Typography>
       </Stack>
       <Collapse in={isOpen} unmountOnExit>
         {n.elements.map((e, i) => (
           <Stack key={i} direction="row" alignItems="center" gap={1} sx={{ pl: 2 + (depth + 1) * 2.5 + 3, pr: 2, py: 0.5 }}>
-            <Typography className="f-14" sx={{ flex: 1 }}>{e.name}</Typography>
-            {e.code ? <Chip size="small" variant="outlined" label={e.code} /> : <Typography variant="caption" color="textSecondary">no code</Typography>}
+            <Typography sx={{ flex: 1, fontSize: "0.875rem", color: "#11142d" }}>{e.name}</Typography>
+            {e.code ? <Box component="span" sx={{ ...pillSx("grey"), py: "1px" }}>{e.code}</Box> : <Typography sx={{ ...modalSubtitleSx, fontSize: "0.78rem" }}>no code</Typography>}
             <Typography variant="caption" color="textSecondary" sx={{ width: 48, textAlign: "right" }}>{uomLabel(e.uom)}</Typography>
           </Stack>
         ))}
@@ -208,18 +218,40 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
   };
 
   const tile = (label: string, value: number, sub: string, color?: string) => (
-    <Box sx={{ border: 1, borderColor: color ?? "divider", borderRadius: 2, p: 1.5, height: "100%" }}>
-      <Typography variant="body2" color="textSecondary">{label}</Typography>
-      <Typography variant="h5" sx={{ color }}>{value.toLocaleString("en-GB")}</Typography>
-      <Typography variant="caption" color="textSecondary">{sub}</Typography>
+    <Box sx={{ ...modalStatSx, borderColor: color ?? "#e0e3e6", height: "100%" }}>
+      <Typography sx={modalStatLabelSx}>{label}</Typography>
+      <Typography sx={{ ...modalStatNumberSx, ...(color ? { color } : {}) }}>{value.toLocaleString("en-GB")}</Typography>
+      <Typography sx={{ ...modalStatLabelSx, fontSize: "0.75rem" }}>{sub}</Typography>
     </Box>
   );
 
+  const footer = (
+    <>
+        <Button onClick={onClose} disabled={busy} sx={modalTextBtnSx}>Close</Button>
+        {step === 0 && (
+          <Button variant="contained" sx={modalPrimaryBtnSx} disabled={!file || busy} onClick={() => read({ sheet: null, head: null, map: null })} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : null}>Next</Button>
+        )}
+        {step === 1 && (
+          <>
+            <Button variant="outlined" onClick={() => setStep(0)} disabled={busy} sx={modalOutlinedBtnSx}>Back</Button>
+            <Button variant="contained" sx={modalPrimaryBtnSx} disabled={missingCols || busy || !p?.stats.elements} onClick={() => setStep(2)}>Preview</Button>
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <Button variant="outlined" onClick={() => setStep(1)} disabled={busy} sx={modalOutlinedBtnSx}>Back</Button>
+            <Button variant="contained" sx={modalPrimaryBtnSx} disabled={busy} onClick={() => (name.trim() ? doImport() : setNameTried(true))} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : null}>
+              {exists ? (mode === "replace" ? "Replace template" : "Update template") : "Create template"}
+            </Button>
+          </>
+        )}
+    </>
+  );
+
   return (
-    <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="md" fullWidth>
-      <DialogTitle>Import template from Excel</DialogTitle>
-      <DialogContent dividers>
-        <Stepper activeStep={step} sx={{ mb: 3 }}>
+    // client's centred modal, wide for the mapping, NHF check and tree preview
+    <ModalShell open={open} width={900} title="Import template from Excel" onClose={onClose} busy={busy} footer={footer}>
+        <Stepper activeStep={step} sx={modalStepperSx}>
           {["Upload", "Map columns", "Preview"].map((l) => (
             <Step key={l}><StepLabel>{l}</StepLabel></Step>
           ))}
@@ -231,14 +263,14 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
               Use your Scope of Works sheet. Only the <b>areas, groups and elements</b> are imported (works name, code, qty, UOM, comments).
               Descriptions and rates come from <b>NHF rates</b> through the code.
             </Alert>
-            <Box component="label" sx={{ border: "1.5px dashed", borderColor: "divider", borderRadius: 2, p: 4, textAlign: "center", cursor: "pointer", "&:hover": { borderColor: "primary.main", bgcolor: "primary.light" } }}>
+            <Box component="label" sx={modalDropzoneSx}>
               <IconUpload size={28} />
-              <Typography fontWeight={600} mt={1}>{file ? file.name : "Choose the template Excel file"}</Typography>
-              <Typography variant="body2" color="textSecondary">.xlsx or .csv</Typography>
+              <Typography sx={{ fontSize: "0.875rem", fontWeight: 600, color: "#11142d", mt: "8px" }}>{file ? file.name : "Choose the template Excel file"}</Typography>
+              <Typography sx={modalSubtitleSx}>.xlsx or .csv</Typography>
               <input type="file" hidden accept=".xlsx,.csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </Box>
-            <Typography variant="subtitle2">Expected layout</Typography>
-            <TableContainer sx={{ border: 1, borderColor: "divider", borderRadius: 1 }}>
+            <Typography sx={modalHeadingSx}>Expected layout</Typography>
+            <TableContainer sx={modalTableSx}>
               <Table size="small">
                 <TableHead>
                   <TableRow>{["Location", "Element", "Works name", "Q-ty", "UOM", "Code", "Comments"].map((h) => <TableCell key={h}>{h}</TableCell>)}</TableRow>
@@ -250,7 +282,7 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
                 </TableBody>
               </Table>
             </TableContainer>
-            <Typography variant="body2" color="textSecondary">A row with only a Location (or Location + Element) is a heading: the rows below it go into that room / group.</Typography>
+            <Typography sx={modalSubtitleSx}>A row with only a Location (or Location + Element) is a heading: the rows below it go into that room / group.</Typography>
           </Stack>
         )}
 
@@ -258,15 +290,15 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
           <Stack spacing={2}>
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, md: 6 }}>
-                <Typography className="f-14" mb={0.5}>File</Typography>
+                <Typography component="span" sx={modalLabelSx}>File</Typography>
                 <CustomTextField size="small" value={p.file_name} disabled fullWidth />
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
-                <Typography className="f-14" mb={0.5}>Sheet tab</Typography>
+                <Typography component="span" sx={modalLabelSx}>Sheet tab</Typography>
                 <SearchSelect clearable={false} options={p.sheets.map((s) => ({ value: s, label: s }))} value={p.sheet} onChange={(v) => v && read({ sheet: v, head: null, map: null })} />
               </Grid>
               <Grid size={{ xs: 12 }}>
-                <Typography className="f-14" mb={0.5}>Heading row</Typography>
+                <Typography component="span" sx={modalLabelSx}>Heading row</Typography>
                 <SearchSelect
                   clearable={false}
                   options={p.heading_options.map((o) => ({ value: o.index, label: `Row ${o.index + 1}: ${o.label}` }))}
@@ -276,7 +308,7 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
               </Grid>
               {SINGLE.map((f) => (
                 <Grid key={f.key} size={{ xs: 12, sm: 6 }}>
-                  <Typography className="f-14" mb={0.5}>{f.label}{f.required && <Box component="span" color="error.main"> *</Box>}</Typography>
+                  <Typography component="span" sx={modalLabelSx}>{f.label}{f.required && <Box component="span" color="error.main"> *</Box>}</Typography>
                   <SearchSelect
                     placeholder={f.required ? "– choose –" : "– none –"}
                     options={p.columns.map((c) => ({ value: c.index, label: c.label }))}
@@ -291,7 +323,7 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
                 </Grid>
               ))}
               <Grid size={{ xs: 12, sm: 6 }}>
-                <Typography className="f-14" mb={0.5}>Group columns (outer first)</Typography>
+                <Typography component="span" sx={modalLabelSx}>Group columns (outer first)</Typography>
                 <SearchMultiSelect
                   placeholder="– none –"
                   options={p.columns.map((c) => ({ value: c.index, label: c.label }))}
@@ -313,8 +345,8 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
                 </Alert>
                 {p.sample.length > 0 && (
                   <>
-                    <Typography variant="subtitle2">First rows with this mapping</Typography>
-                    <TableContainer sx={{ border: 1, borderColor: "divider", borderRadius: 1 }}>
+                    <Typography sx={modalHeadingSx}>First rows with this mapping</Typography>
+                    <TableContainer sx={modalTableSx}>
                       <Table size="small">
                         <TableHead>
                           <TableRow>
@@ -337,14 +369,14 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
                               <TableCell>{s.code}</TableCell>
                               <TableCell>{s.uom}</TableCell>
                               <TableCell>
-                                <Chip size="small" variant="outlined" color={s.read_as === "element" ? "default" : s.read_as === "group" ? "secondary" : "primary"} label={s.read_as === "element" ? "Element" : s.read_as === "group" ? "Group" : "Area"} />
+                                <Box component="span" sx={pillSx(s.read_as === "element" ? "grey" : s.read_as === "group" ? "violet" : "blue")}>{s.read_as === "element" ? "Element" : s.read_as === "group" ? "Group" : "Area"}</Box>
                               </TableCell>
                             </TableRow>
                           ))}
                         </TableBody>
                       </Table>
                     </TableContainer>
-                    <Typography variant="body2" color="textSecondary">A row with only an area or group is a heading; the element rows below it go inside.</Typography>
+                    <Typography sx={modalSubtitleSx}>A row with only an area or group is a heading; the element rows below it go inside.</Typography>
                   </>
                 )}
               </>
@@ -356,7 +388,7 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
           <Stack spacing={2}>
             <Grid container spacing={2}>
               <Grid size={12}>
-                <Typography className="f-14" mb={0.5}>Template name *</Typography>
+                <Typography component="span" sx={modalLabelSx}>Template name *</Typography>
                 <CustomTextField
                   size="small"
                   fullWidth
@@ -370,8 +402,8 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
               </Grid>
               {exists && (
                 <Grid size={12}>
-                  <Typography className="f-14" mb={0.5}>A template with this name exists</Typography>
-                  <ToggleButtonGroup size="small" exclusive value={mode} onChange={(_, v) => v && setMode(v)}>
+                  <Typography component="span" sx={modalLabelSx}>A template with this name exists</Typography>
+                  <ToggleButtonGroup size="small" sx={modalToggleSx} exclusive value={mode} onChange={(_, v) => v && setMode(v)}>
                     <ToggleButton value="merge">Add what is new</ToggleButton>
                     <ToggleButton value="replace">Replace it</ToggleButton>
                   </ToggleButtonGroup>
@@ -385,7 +417,7 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
               <Grid size={{ xs: 6, sm: 3 }}>{tile("Duplicates", p.stats.duplicates, "same name + code, skipped")}</Grid>
             </Grid>
             {p.warnings_total > 0 && (
-              <Alert severity="warning" action={<Button size="small" color="inherit" onClick={() => setShowWarn((x) => !x)}>{showWarn ? "Hide" : "Show"}</Button>}>
+              <Alert severity="warning" action={<Button size="small" color="inherit" sx={{ fontWeight: 600 }} onClick={() => setShowWarn((x) => !x)}>{showWarn ? "Hide" : "Show"}</Button>}>
                 {p.warnings_total} {p.warnings_total === 1 ? "row needs" : "rows need"} a look (the rest is fine).
                 <Collapse in={showWarn}>
                   <Box component="ul" sx={{ m: 0, mt: 1, pl: 2 }}>
@@ -396,38 +428,38 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
             )}
 
             {/* NHF check */}
-            <Box sx={{ border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden" }}>
-              <Box sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: "divider" }}>
-                <Typography fontWeight={600}>NHF rate check</Typography>
-                <Typography variant="body2" color="textSecondary">Every code is compared with all sheets in NHF rates. Prices in this Excel file are not used.</Typography>
+            <Box sx={{ border: "1px solid #e0e3e6", borderRadius: "9px", bgcolor: "#fff", overflow: "hidden" }}>
+              <Box sx={{ px: 2, py: 1.5, borderBottom: "1px solid #e0e3e6" }}>
+                <Typography sx={modalHeadingSx}>NHF rate check</Typography>
+                <Typography sx={modalSubtitleSx}>Every code is compared with all sheets in NHF rates. Prices in this Excel file are not used.</Typography>
               </Box>
               <Grid container spacing={1.5} sx={{ p: 2 }}>
-                <Grid size={{ xs: 4 }}>{tile("Rate found", p.nhf.ok, "priced from NHF", "#13DEB9")}</Grid>
-                <Grid size={{ xs: 4 }}>{tile("Not in NHF rates", p.nhf.missing.reduce((a, m) => a + m.count, 0), `${p.nhf.missing.length} ${p.nhf.missing.length === 1 ? "code" : "codes"} · no price yet`, p.nhf.missing.length ? "#FFAE1F" : undefined)}</Grid>
+                <Grid size={{ xs: 4 }}>{tile("Rate found", p.nhf.ok, "priced from NHF", "#267854")}</Grid>
+                <Grid size={{ xs: 4 }}>{tile("Not in NHF rates", p.nhf.missing.reduce((a, m) => a + m.count, 0), `${p.nhf.missing.length} ${p.nhf.missing.length === 1 ? "code" : "codes"} · no price yet`, p.nhf.missing.length ? "#a47108" : undefined)}</Grid>
                 <Grid size={{ xs: 4 }}>{tile("No code", p.nhf.no_code, "custom works · QS sets it")}</Grid>
               </Grid>
               {p.nhf.missing.length === 0 ? (
                 <Alert severity="success" sx={{ mx: 2, mb: 2 }}>Every code in this sheet has a price in NHF rates.</Alert>
               ) : (
                 <>
-                  <Typography variant="body2" color="textSecondary" sx={{ px: 2 }}>
+                  <Typography sx={{ ...modalSubtitleSx, px: 2 }}>
                     For each code choose: <b>Add to NHF</b> (enter the base rate; it is priced everywhere), <b>Without rate</b> (the QS or Admin adds it later) or <b>Skip</b> (not imported now; kept as a suggestion in Add element).
                   </Typography>
                   <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap" sx={{ px: 2, py: 1.5 }}>
-                    <Typography variant="body2">Set all to</Typography>
+                    <Typography sx={{ fontSize: "0.875rem", color: "#11142d" }}>Set all to</Typography>
                     {([["add", "Add to NHF"], ["norate", "Without rate"], ["skip", "Skip"]] as const).map(([k, l]) => (
-                      <Button key={k} size="small" variant="outlined" disabled={k === "add" && !sheets.length} onClick={() => setActs((a) => Object.fromEntries(Object.entries(a).map(([c, v]) => [c, { ...v, act: k }])))}>
+                      <Button key={k} size="small" variant="outlined" sx={{ ...modalOutlinedBtnSx, "&&&": { minHeight: 30, px: "12px", py: "4px", lineHeight: 1.5 } }} disabled={k === "add" && !sheets.length} onClick={() => setActs((a) => Object.fromEntries(Object.entries(a).map(([c, v]) => [c, { ...v, act: k }])))}>
                         {l}
                       </Button>
                     ))}
                     {cnt("add") > 0 && (
                       <Stack direction="row" alignItems="center" gap={1} ml="auto">
-                        <Typography variant="body2">Add new codes to</Typography>
+                        <Typography sx={{ fontSize: "0.875rem", color: "#11142d" }}>Add new codes to</Typography>
                         <SearchSelect clearable={false} fullWidth={false} sx={{ minWidth: 200 }} options={sheets.map((s) => ({ value: String(s.id), label: s.name }))} value={nhfSheet} onChange={(v) => v && setNhfSheet(v)} />
                       </Stack>
                     )}
                   </Stack>
-                  <TableContainer>
+                  <TableContainer sx={{ ...modalTableSx, border: 0, borderRadius: 0, borderTop: "1px solid #e0e3e6" }}>
                     <Table size="small">
                       <TableHead>
                         <TableRow>
@@ -443,13 +475,13 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
                           const bad = a.act === "add" && (a.rate.trim() === "" || Number.isNaN(Number(a.rate)));
                           return (
                             <TableRow key={m.code} sx={{ opacity: a.act === "skip" ? 0.6 : 1 }}>
-                              <TableCell><Chip size="small" variant="outlined" label={m.code} /></TableCell>
+                              <TableCell><Box component="span" sx={pillSx("grey")}>{m.code}</Box></TableCell>
                               <TableCell>
-                                <Typography className="f-14" fontWeight={600}>{m.name}</Typography>
-                                <Typography variant="caption" color="textSecondary">{m.where} · {uomLabel(m.uom)}{m.count > 1 ? ` · ${m.count} rows` : ""}</Typography>
+                                <Typography sx={{ fontSize: "0.875rem", fontWeight: 500, color: "#11142d" }}>{m.name}</Typography>
+                                <Typography sx={{ ...modalSubtitleSx, fontSize: "0.78rem" }}>{m.where} · {uomLabel(m.uom)}{m.count > 1 ? ` · ${m.count} rows` : ""}</Typography>
                               </TableCell>
                               <TableCell>
-                                <ToggleButtonGroup size="small" exclusive value={a.act} onChange={(_, v) => v && setActs((s) => ({ ...s, [m.code]: { ...a, act: v } }))}>
+                                <ToggleButtonGroup size="small" sx={modalToggleSx} exclusive value={a.act} onChange={(_, v) => v && setActs((s) => ({ ...s, [m.code]: { ...a, act: v } }))}>
                                   <ToggleButton value="add" disabled={!sheets.length}>Add to NHF</ToggleButton>
                                   <ToggleButton value="norate">Without rate</ToggleButton>
                                   <ToggleButton value="skip">Skip</ToggleButton>
@@ -466,7 +498,7 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
                                     helperText={bad ? "Enter the rate" : m.file_rate !== null ? `In file: ${money(m.file_rate)}` : undefined}
                                   />
                                 ) : (
-                                  <Typography variant="caption" color="textSecondary">–</Typography>
+                                  <Typography sx={{ ...modalSubtitleSx, fontSize: "0.78rem" }}>–</Typography>
                                 )}
                               </TableCell>
                             </TableRow>
@@ -475,7 +507,7 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
                       </TableBody>
                     </Table>
                   </TableContainer>
-                  <Typography variant="body2" color="textSecondary" sx={{ px: 2, py: 1.5 }}>
+                  <Typography sx={{ ...modalSubtitleSx, px: 2, py: 1.5 }}>
                     {cnt("add")} to add to NHF · {cnt("norate")} without rate · {cnt("skip")} skipped
                   </Typography>
                 </>
@@ -483,13 +515,13 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
             </Box>
 
             {/* tree preview: areas → groups (any depth) → elements */}
-            <Box sx={{ border: 1, borderColor: "divider", borderRadius: 2 }}>
-              <Stack direction="row" alignItems="center" sx={{ px: 2, py: 1, borderBottom: 1, borderColor: "divider" }}>
-                <Typography fontWeight={600} sx={{ flex: 1 }}>What will be imported</Typography>
-                <ButtonGroup size="small" variant="outlined">
-                  <Button onClick={() => setOpenRooms(Object.fromEntries(allKeys(p.tree).map((k) => [k, true])))}>Expand all</Button>
-                  <Button onClick={() => setOpenRooms({})}>Collapse all</Button>
-                </ButtonGroup>
+            <Box sx={{ border: "1px solid #e0e3e6", borderRadius: "9px", bgcolor: "#fff", overflow: "hidden" }}>
+              <Stack direction="row" alignItems="center" sx={{ px: 2, py: 1, borderBottom: "1px solid #e0e3e6" }}>
+                <Typography sx={{ ...modalHeadingSx, flex: 1 }}>What will be imported</Typography>
+                <Stack direction="row" gap="4px">
+                  <Button size="small" onClick={() => setOpenRooms(Object.fromEntries(allKeys(p.tree).map((k) => [k, true])))} sx={smallTextBtnSx}>Expand all</Button>
+                  <Button size="small" onClick={() => setOpenRooms({})} sx={smallTextBtnSx}>Collapse all</Button>
+                </Stack>
               </Stack>
               <Box sx={{ maxHeight: 360, overflowY: "auto" }}>
                 {p.tree.map((r) => (
@@ -499,28 +531,7 @@ const ImportTemplateDialog: React.FC<Props> = ({ open, templateNames, onClose, o
             </Box>
           </Stack>
         )}
-      </DialogContent>
-      <DialogActions>
-        <Button color="inherit" onClick={onClose} disabled={busy}>Cancel</Button>
-        {step === 0 && (
-          <Button variant="contained" disabled={!file || busy} onClick={() => read({ sheet: null, head: null, map: null })} startIcon={busy ? <CircularProgress size={16} /> : null}>Next</Button>
-        )}
-        {step === 1 && (
-          <>
-            <Button onClick={() => setStep(0)} disabled={busy}>Back</Button>
-            <Button variant="contained" disabled={missingCols || busy || !p?.stats.elements} onClick={() => setStep(2)}>Preview</Button>
-          </>
-        )}
-        {step === 2 && (
-          <>
-            <Button onClick={() => setStep(1)} disabled={busy}>Back</Button>
-            <Button variant="contained" disabled={busy} onClick={() => (name.trim() ? doImport() : setNameTried(true))} startIcon={busy ? <CircularProgress size={16} /> : null}>
-              {exists ? (mode === "replace" ? "Replace template" : "Update template") : "Create template"}
-            </Button>
-          </>
-        )}
-      </DialogActions>
-    </Dialog>
+    </ModalShell>
   );
 };
 

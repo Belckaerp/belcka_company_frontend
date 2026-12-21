@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, Link, Stack, Tooltip, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, IconButton, Link, Stack, Tooltip, Typography } from "@mui/material";
 import { IconCheck, IconFileText, IconUpload, IconX } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
-import FormField from "@/app/components/apps/inventory-new/shared/FormField";
+import { ModalField, ModalShell, modalOutlinedBtnSx, modalPrimaryBtnSx, modalSubtitleSx, modalTextBtnSx } from "../shared/FormModal";
+import { actionSx } from "../shared/listStyle";
 import ConfirmDialog from "@/app/components/apps/inventory-new/shared/ConfirmDialog";
 import Chip from "@/app/components/apps/surveys/shared/SurveyChip";
 import { apiMessage } from "../settings/nhf-rates/types";
@@ -88,106 +89,114 @@ export const ClientApprovalDialog: React.FC<{
     setBusy(false);
   };
 
+  const intro = variation ? (
+    <>
+      Record that the client approved{" "}
+      <b>
+        {variation.label} · {variation.title}
+      </b>
+      {variation.total !== null ? ` (${money(variation.total)})` : ""}. Use it when the client confirmed by email, phone or a signed order.
+    </>
+  ) : (
+    <>
+      Record that the client approved the Priced SOW{x?.sowVersion ? ` v${x.sowVersion}` : ""}
+      {x?.reference ? (
+        <>
+          {" "}
+          of <b>{x.reference}</b>
+        </>
+      ) : null}
+      {x?.total !== undefined && x?.total !== null ? ` (${money(x.total)})` : ""}. Use it when the client confirmed by email, phone or a signed order.
+    </>
+  );
+
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Record client approval{variation ? ` · ${variation.label}` : x?.reference ? ` · ${x.reference}` : ""}</DialogTitle>
-      <DialogContent>
-        <Typography color="textSecondary" className="f-14" mb={2}>
-          {variation ? (
-            <>
-              Record that the client approved{" "}
-              <b>
-                {variation.label} · {variation.title}
-              </b>
-              {variation.total !== null ? ` (${money(variation.total)})` : ""}. Use it when the client confirmed by email, phone or a signed order.
-            </>
-          ) : (
-            <>
-          Record that the client approved the Priced SOW{x?.sowVersion ? ` v${x.sowVersion}` : ""}
-          {x?.reference ? (
-            <>
-              {" "}
-              of <b>{x.reference}</b>
-            </>
-          ) : null}
-          {x?.total !== undefined && x?.total !== null ? ` (${money(x.total)})` : ""}. Use it when the client confirmed by email, phone or a signed order.
-            </>
-          )}
-        </Typography>
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormField label="Approved on *">
-              <CustomTextField
-                type="date"
-                fullWidth
-                value={date}
-                inputProps={{ max: localToday() }}
-                onChange={(e: any) => {
-                  setDate(e.target.value);
-                  setErr((v) => ({ ...v, date: undefined }));
-                }}
-                error={!!err.date}
-                helperText={err.date}
-              />
-            </FormField>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormField label="Approved by (optional)">
-              <CustomTextField fullWidth value={by} placeholder="e.g. L. Morgan, Camden Council" onChange={(e: any) => setBy(e.target.value.slice(0, 191))} />
-            </FormField>
-          </Grid>
-          <Grid size={12}>
-            <FormField label="Note (optional)">
-              <CustomTextField fullWidth value={note} placeholder="e.g. Approved by email on 26 Nov" onChange={(e: any) => setNote(e.target.value.slice(0, 2000))} />
-            </FormField>
-          </Grid>
-          <Grid size={12}>
-            <FormField label="Proof (optional)">
-              {file ? (
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ border: 1, borderColor: "divider", borderRadius: 2, px: 1.5, py: 0.75 }}>
-                  <IconFileText size={16} />
-                  <Typography className="f-14" noWrap flex={1}>
-                    {file.name}
-                  </Typography>
-                  <Tooltip title="Remove">
-                    <IconButton size="small" onClick={() => setFile(null)}>
-                      <IconX size={16} />
-                    </IconButton>
-                  </Tooltip>
-                </Stack>
-              ) : (
-                <Button variant="outlined" color="inherit" startIcon={<IconUpload size={16} />} onClick={() => fileRef.current?.click()} sx={{ borderStyle: "dashed" }}>
-                  Upload the email, PDF or a photo
-                </Button>
-              )}
-              {err.file && (
-                <Typography variant="caption" color="error" display="block">
-                  {err.file}
-                </Typography>
-              )}
-              <input
-                ref={fileRef}
-                type="file"
-                accept={PROOF_ACCEPT}
-                hidden
-                onChange={(e) => {
-                  pick(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-              />
-            </FormField>
-          </Grid>
-        </Grid>
-      </DialogContent>
-      <DialogActions>
-        <Button color="inherit" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button variant="contained" color="success" disabled={busy} startIcon={busy ? <CircularProgress size={14} color="inherit" /> : <IconCheck size={16} />} onClick={save}>
-          Save client approval
-        </Button>
-      </DialogActions>
-    </Dialog>
+    // client's centred modal, fields like Add unit
+    <ModalShell
+      open
+      title={`Record client approval${variation ? ` · ${variation.label}` : x?.reference ? ` · ${x.reference}` : ""}`}
+      onClose={onClose}
+      busy={busy}
+      footer={
+        <>
+          <Button onClick={onClose} disabled={busy} sx={modalTextBtnSx}>
+            Close
+          </Button>
+          <Button
+            variant="contained"
+            disabled={busy}
+            startIcon={busy ? <CircularProgress size={14} color="inherit" /> : <IconCheck size={16} />}
+            onClick={save}
+            sx={modalPrimaryBtnSx}
+          >
+            Save client approval
+          </Button>
+        </>
+      }
+    >
+      <Typography sx={{ ...modalSubtitleSx, fontSize: "0.875rem" }}>{intro}</Typography>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: "17px" }}>
+        <ModalField label="Approved on *">
+          <CustomTextField
+            type="date"
+            fullWidth
+            value={date}
+            inputProps={{ max: localToday() }}
+            onChange={(e: any) => {
+              setDate(e.target.value);
+              setErr((v) => ({ ...v, date: undefined }));
+            }}
+            error={!!err.date}
+            helperText={err.date}
+          />
+        </ModalField>
+        <ModalField label="Approved by (optional)">
+          <CustomTextField fullWidth value={by} placeholder="e.g. L. Morgan, Camden Council" onChange={(e: any) => setBy(e.target.value.slice(0, 191))} />
+        </ModalField>
+      </Box>
+      <ModalField label="Note (optional)">
+        <CustomTextField fullWidth value={note} placeholder="e.g. Approved by email on 26 Nov" onChange={(e: any) => setNote(e.target.value.slice(0, 2000))} />
+      </ModalField>
+      <ModalField label="Proof (optional)">
+        {file ? (
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ border: "1px solid #e0e3e6", borderRadius: "8px", bgcolor: "#fff", pl: "12px", pr: "6px", minHeight: 42 }}>
+            <IconFileText size={17} color="#1e4db7" />
+            <Typography noWrap flex={1} sx={{ fontSize: "0.875rem", color: "#11142d" }}>
+              {file.name}
+            </Typography>
+            <Tooltip title="Remove">
+              <IconButton size="small" onClick={() => setFile(null)} sx={actionSx}>
+                <IconX size={16} />
+              </IconButton>
+            </Tooltip>
+          </Stack>
+        ) : (
+          <Button
+            variant="outlined"
+            startIcon={<IconUpload size={16} />}
+            onClick={() => fileRef.current?.click()}
+            sx={{ ...modalOutlinedBtnSx, borderStyle: "dashed", alignSelf: "flex-start" }}
+          >
+            Upload the email, PDF or a photo
+          </Button>
+        )}
+        {err.file && (
+          <Typography variant="caption" color="error" display="block">
+            {err.file}
+          </Typography>
+        )}
+        <input
+          ref={fileRef}
+          type="file"
+          accept={PROOF_ACCEPT}
+          hidden
+          onChange={(e) => {
+            pick(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      </ModalField>
+    </ModalShell>
   );
 };
 
