@@ -2,13 +2,14 @@
 import React, { useState } from "react";
 import {
   Box,
+  Button,
   FormControlLabel,
   FormGroup,
   IconButton,
   Popover,
   TextField,
 } from "@mui/material";
-import { IconEye } from "@tabler/icons-react";
+import { IconChevronDown, IconEye, IconLayoutGrid } from "@tabler/icons-react";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 
 const labelSx = {
@@ -38,7 +39,8 @@ const columnLabel = (col: any) =>
         .trim());
 
 // Eye button + popover to show / hide columns, same as the other inventory lists.
-const ColumnVisibilityButton: React.FC<{ table: any }> = ({ table }) => {
+// label: an outlined "Columns ▾" button instead of the eye (client's toolbar look).
+const ColumnVisibilityButton: React.FC<{ table: any; label?: string; sx?: any }> = ({ table, label, sx }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [search, setSearch] = useState("");
 
@@ -55,13 +57,26 @@ const ColumnVisibilityButton: React.FC<{ table: any }> = ({ table }) => {
 
   return (
     <>
-      <IconButton
-        onClick={(e) => setAnchorEl(e.currentTarget)}
-        sx={{ ml: 1 }}
-        color="primary"
-      >
-        <IconEye />
-      </IconButton>
+      {label ? (
+        <Button
+          variant="outlined"
+          color="primary"
+          startIcon={<IconLayoutGrid size={15} />}
+          endIcon={<IconChevronDown size={13} />}
+          onClick={(e) => setAnchorEl(e.currentTarget)}
+          sx={[{ whiteSpace: "nowrap", flexShrink: 0 }, ...(Array.isArray(sx) ? sx : [sx])]}
+        >
+          {label}
+        </Button>
+      ) : (
+        <IconButton
+          onClick={(e) => setAnchorEl(e.currentTarget)}
+          sx={{ ml: 1 }}
+          color="primary"
+        >
+          <IconEye />
+        </IconButton>
+      )}
       <Popover
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}

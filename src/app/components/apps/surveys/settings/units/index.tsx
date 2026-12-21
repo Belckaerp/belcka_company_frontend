@@ -4,33 +4,32 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   Box,
   Button,
-  Chip,
   CircularProgress,
   Divider,
   FormControlLabel,
-  IconButton,
   Stack,
   Switch,
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
-  Tooltip,
   Typography,
 } from "@mui/material";
-import { IconEdit, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconPlus, IconTrash } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
 import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { HowItWorksButton, HowItWorksNotes } from "@/app/components/apps/surveys/shared/HowItWorks";
 import ConfirmDialog from "@/app/components/apps/inventory-new/shared/ConfirmDialog";
-import FormDrawer from "@/app/components/apps/inventory-new/shared/FormDrawer";
-import FormField from "@/app/components/apps/inventory-new/shared/FormField";
+import FormModal, { ModalField } from "@/app/components/apps/surveys/shared/FormModal";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import { loadUnits } from "@/app/components/apps/surveys/shared/units";
 import { apiMessage } from "../nhf-rates/types";
 import { useSettingsAccess } from "../access";
+import RowActions from "@/app/components/apps/surveys/shared/RowActions";
+import { pillSx, tableHeadSx, toolbarButtonSx, toolbarRowSx, toolbarSearchSx } from "@/app/components/apps/surveys/shared/listStyle";
 
 type Usage = { nhf_codes: number; nhf_old_versions: number; template_elements: number; skipped_rows: number; surveys: number };
 type UnitRow = { id: number; code: string; label: string; aliases: string; is_default: boolean; used: Usage; used_total: number; used_text: string };
@@ -120,18 +119,29 @@ const Units: React.FC = () => {
   const codeLocked = !!editing && editing.used_total > 0;
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
-      <Stack mx={2} mb={2} direction={{ xs: "column", sm: "row" }} justifyContent="space-between" gap={1}>
-        <SearchField placeholder="Search units..." value={q} onChange={setQ} sx={{ minWidth: { sm: 280 } }} />
-        <Stack direction="row" alignItems="center" justifyContent="end" gap={1}>
-          <HowItWorksButton open={help} onClick={() => setHelp((x) => !x)} />
-          {canEdit && <Button variant="contained" startIcon={<IconPlus width={18} />} onClick={() => open("new")}>Add unit</Button>}
+    <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
+      {/* Toolbar (client's design): search on the left; How it works, Add unit on the right */}
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        alignItems={{ xs: "stretch", sm: "center" }}
+        justifyContent="space-between"
+        gap={1}
+        sx={toolbarRowSx}
+      >
+        <SearchField iconStart placeholder="Search units..." value={q} onChange={setQ} sx={toolbarSearchSx} />
+        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px">
+          <HowItWorksButton outlined open={help} onClick={() => setHelp((x) => !x)} sx={toolbarButtonSx} />
+          {canEdit && (
+            <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => open("new")} sx={toolbarButtonSx}>
+              Add unit
+            </Button>
+          )}
         </Stack>
       </Stack>
       <HowItWorksNotes
         open={help}
         onClose={() => setHelp(false)}
-        sx={{ mx: 2, mb: 2 }}
+        sx={{ mx: 2, mb: 1.5 }}
         points={[
           <>Units are used on <b>template elements</b>, <b>NHF codes</b>, in <b>QS pricing</b> and in the <b>surveyor app</b>.</>,
           <>The <b>code</b> is what is saved (e.g. sm); the <b>label</b> is what people see (e.g. m²).</>,
@@ -145,15 +155,16 @@ const Units: React.FC = () => {
       {!rows ? (
         <Box textAlign="center" py={6}><CircularProgress size={28} /></Box>
       ) : (
-        <Box sx={{ overflowX: "auto" }}>
-          <Table size="small" sx={{ minWidth: 760 }}>
+        // The list scrolls inside the card with the header in view; 53px rows, 12px cell padding (client's units list, no footer).
+        <TableContainer sx={{ flex: 1, minHeight: 0, "--table-row-height": "53px", "& .MuiTableCell-root": { px: "12px" }, ...tableHeadSx }}>
+          <Table stickyHeader sx={{ minWidth: 760 }}>
             <TableHead>
               <TableRow>
                 <TableCell>Unit</TableCell>
                 <TableCell>Code</TableCell>
                 <TableCell>Other ways to write it</TableCell>
                 <TableCell>Used by</TableCell>
-                <TableCell align="right">Actions</TableCell>
+                <TableCell sx={{ width: 120 }}>Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -163,26 +174,25 @@ const Units: React.FC = () => {
                   <TableRow key={r.id} hover>
                     <TableCell>
                       <Stack direction="row" alignItems="center" gap={1}>
-                        <Typography className="f-14" fontWeight={600}>{r.label}</Typography>
-                        {r.is_default && <Chip size="small" color="primary" variant="outlined" label="Default" />}
+                        <Typography className="f-14" fontWeight={500}>{r.label}</Typography>
+                        {r.is_default && <Box component="span" sx={pillSx("blue")}>Default</Box>}
                       </Stack>
                     </TableCell>
-                    <TableCell><Chip size="small" variant="outlined" label={r.code} /></TableCell>
+                    <TableCell><Typography className="f-14">{r.code}</Typography></TableCell>
                     <TableCell>
-                      <Typography className="f-14" color="textSecondary">{r.aliases || "–"}</Typography>
+                      <Typography className="f-14">{r.aliases || "–"}</Typography>
                     </TableCell>
                     <TableCell>
                       <Typography className="f-14" color={r.used_total ? "textPrimary" : "textSecondary"}>{r.used_total ? r.used_text : "Not used"}</Typography>
                     </TableCell>
-                    <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
-                      {canEdit && (<>
-                      <Tooltip title="Edit"><IconButton size="small" color="primary" onClick={() => open(r)} aria-label={`Edit ${r.label}`}><IconEdit size={18} /></IconButton></Tooltip>
-                      <Tooltip title={blocked || "Delete"}>
-                        <span>
-                          <IconButton size="small" color="error" disabled={!!blocked} onClick={() => setDel(r)} aria-label={`Delete ${r.label}`}><IconTrash size={18} /></IconButton>
-                        </span>
-                      </Tooltip>
-                      </>)}
+                    <TableCell sx={{ whiteSpace: "nowrap" }}>
+                      {canEdit && (
+                        <RowActions
+                          name={r.label}
+                          onEdit={() => open(r)}
+                          more={[{ label: "Delete", icon: <IconTrash size={16} />, danger: true, disabled: !!blocked, hint: blocked || undefined, onClick: () => setDel(r) }]}
+                        />
+                      )}
                     </TableCell>
                   </TableRow>
                 );
@@ -196,26 +206,26 @@ const Units: React.FC = () => {
               )}
             </TableBody>
           </Table>
-        </Box>
+        </TableContainer>
       )}
 
-      <FormDrawer open={!!edit} title={editing ? `Edit unit · ${editing.label}` : "Add unit"} onClose={() => setEdit(null)} onSubmit={save} isSaving={busy} submitLabel={editing ? "Save" : "Add unit"}>
-        <FormField label="Label *" hint={err.label ? undefined : "What people see, e.g. m² or litre"}>
+      <FormModal open={!!edit} title={editing ? `Edit unit · ${editing.label}` : "Add unit"} onClose={() => setEdit(null)} onSubmit={save} isSaving={busy}>
+        <ModalField label="Label *" hint={err.label ? undefined : "What people see, e.g. m² or litre"}>
           <CustomTextField fullWidth autoFocus value={f.label} placeholder="e.g. litre" onChange={(e: any) => set("label", e.target.value)} error={!!err.label} helperText={err.label || undefined} />
-        </FormField>
-        <FormField label="Code *" hint={err.code ? undefined : codeLocked ? `Used by ${editing!.used_text}, so the code cannot change.` : "What is saved, e.g. sm or ltr. No spaces."}>
+        </ModalField>
+        <ModalField label="Code *" hint={err.code ? undefined : codeLocked ? `Used by ${editing!.used_text}, so the code cannot change.` : "What is saved, e.g. sm or ltr. No spaces."}>
           <CustomTextField fullWidth value={f.code} placeholder="e.g. ltr" disabled={codeLocked} onChange={(e: any) => set("code", e.target.value)} error={!!err.code} helperText={err.code || undefined} />
-        </FormField>
-        <FormField label="Other ways to write it" hint={err.aliases ? undefined : "Comma separated, e.g. l, liter, litres. Used when rows are pasted or imported from Excel."}>
+        </ModalField>
+        <ModalField label="Other ways to write it" hint={err.aliases ? undefined : "Comma separated, e.g. l, liter, litres. Used when rows are pasted or imported from Excel."}>
           <CustomTextField fullWidth value={f.aliases} placeholder="Optional" onChange={(e: any) => set("aliases", e.target.value)} error={!!err.aliases} helperText={err.aliases || undefined} />
-        </FormField>
-        <FormField label="Default unit" hint={err.is_default || "New rows start with this unit. Only one unit is the default."}>
+        </ModalField>
+        <ModalField label="Default unit" hint={err.is_default || "New rows start with this unit. Only one unit is the default."}>
           <FormControlLabel
             control={<Switch checked={f.is_default} disabled={!!editing?.is_default} onChange={(e) => set("is_default", e.target.checked)} />}
             label={f.is_default ? "Yes, the default" : "No"}
           />
-        </FormField>
-      </FormDrawer>
+        </ModalField>
+      </FormModal>
       <ConfirmDialog
         open={!!del}
         title="Delete unit"

@@ -259,12 +259,14 @@ const SectionItems: Section[] = [
           { title: "Trades", slug: "kb_settings_trades", href: sa("commercial", "trades") },
           { title: "Task Categories", slug: "kb_settings_task_categories", href: sa("commercial", "task-categories") },
           { title: "Sub Categories", slug: "kb_settings_sub_categories", href: sa("commercial", "sub-categories") },
-          // Pricework rates and the NHF rates they're priced from
           { title: "Price Work", slug: "kb_settings_price_work", href: sa("commercial", "price-work") },
-          { title: "NHF Rates", slug: "survey_settings_nhf_rates", href: sa("commercial", "nhf-rates") },
-          // Survey settings (were behind the gear on the Survey screen)
-          { title: "Survey Templates", slug: "survey_settings_templates", href: sa("commercial", "survey-templates") },
-          { title: "Units (UOM)", slug: "survey_settings_units", href: sa("commercial", "survey-units") },
+          // Survey settings in one tab (client's design): Survey Templates | Units (UOM) | NHF Rates inside it,
+          // each section shown with its own permission. The old tab addresses redirect to it.
+          {
+            title: "Survey",
+            slug: ["survey_settings_templates", "survey_settings_units", "survey_settings_nhf_rates"],
+            href: sa("commercial", "survey"),
+          },
         ],
       },
       {

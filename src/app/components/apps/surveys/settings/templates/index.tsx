@@ -5,14 +5,12 @@ import {
   Box,
   Button,
   Divider,
-  Grid,
-  IconButton,
   Stack,
   Tooltip,
   Typography,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import { IconEdit, IconEye, IconFileImport, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconPlus, IconTrash, IconUpload } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
 import SearchField from "@/app/components/apps/surveys/shared/SearchField";
@@ -20,14 +18,15 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
 import ConfirmDialog from "@/app/components/apps/inventory-new/shared/ConfirmDialog";
-import { apiMessage, shortDate } from "../nhf-rates/types";
+import { apiMessage } from "../nhf-rates/types";
 import { NameDrawer } from "./drawers";
 import ImportTemplateDialog from "./ImportTemplateDialog";
 import TemplateDetail from "./TemplateDetail";
 import { TemplateRow, plural } from "./types";
-import Chip from "@/app/components/apps/surveys/shared/SurveyChip";
 import { useSettingsAccess } from "../access";
 import { HowItWorksButton, HowItWorksNotes } from "@/app/components/apps/surveys/shared/HowItWorks";
+import RowActions from "@/app/components/apps/surveys/shared/RowActions";
+import { ddmmyyyy, pillSx, subLineSx, toolbarButtonSx, toolbarRowSx, toolbarSearchSx, tableHeadSx } from "@/app/components/apps/surveys/shared/listStyle";
 
 const columnHelper = createColumnHelper<TemplateRow>();
 const num = (v: number) => <Typography className="f-14">{v.toLocaleString("en-GB")}</Typography>;
@@ -73,9 +72,9 @@ const Templates: React.FC = () => {
     columnHelper.accessor("name", {
       header: "Template",
       cell: ({ row }) => (
-        <Box sx={{ cursor: "pointer" }} onClick={() => setOpenId(row.original.id)}>
-          <Typography className="f-14" fontWeight={600} color="primary">{row.original.name}</Typography>
-          <Typography variant="caption" color="textSecondary">
+        <Box sx={{ cursor: "pointer", minWidth: 0 }} onClick={() => setOpenId(row.original.id)}>
+          <Typography className="f-14" fontWeight={500}>{row.original.name}</Typography>
+          <Typography sx={subLineSx}>
             {row.original.source === "import" ? `Imported${row.original.source_file ? ` · ${row.original.source_file}` : ""}` : "Made by hand"}
           </Typography>
         </Box>
@@ -90,24 +89,27 @@ const Templates: React.FC = () => {
       cell: ({ row }) =>
         row.original.not_in_nhf ? (
           <Tooltip title="Elements whose code is not in any NHF sheet (no price yet)">
-            <Chip size="small" color="warning" variant="outlined" label={`${row.original.not_in_nhf} not in NHF`} />
+            <Box component="span" sx={pillSx("amber")}>{`${row.original.not_in_nhf} not in NHF`}</Box>
           </Tooltip>
         ) : row.original.elements ? (
-          <Chip size="small" color="success" variant="outlined" label="All priced" />
+          <Box component="span" sx={pillSx("green")}>All priced</Box>
         ) : (
           <Typography className="f-14">-</Typography>
         ),
     }),
-    columnHelper.accessor("updated_at", { header: "Updated", cell: ({ getValue }) => <Typography className="f-14">{shortDate(getValue())}</Typography> }),
+    columnHelper.accessor("updated_at", { header: "Updated", cell: ({ getValue }) => <Typography className="f-14">{ddmmyyyy(getValue())}</Typography> }),
     columnHelper.display({
       id: "actions",
       header: "Actions",
       cell: ({ row }) => (
-        <Stack direction="row" spacing={0.5}>
-          <Tooltip title="Open"><IconButton color="primary" onClick={() => setOpenId(row.original.id)}><IconEye size={18} /></IconButton></Tooltip>
-          {canEdit && <Tooltip title="Rename"><IconButton color="primary" onClick={() => setNameDlg({ row: row.original })}><IconEdit size={18} /></IconButton></Tooltip>}
-          {canEdit && <Tooltip title="Delete"><IconButton color="error" onClick={() => setToDelete(row.original)}><IconTrash size={18} /></IconButton></Tooltip>}
-        </Stack>
+        <RowActions
+          name={row.original.name}
+          onView={() => setOpenId(row.original.id)}
+          viewTitle="Open"
+          onEdit={canEdit ? () => setNameDlg({ row: row.original }) : undefined}
+          editTitle="Rename"
+          more={canEdit ? [{ label: "Delete", icon: <IconTrash size={16} />, danger: true, onClick: () => setToDelete(row.original) }] : undefined}
+        />
       ),
     }),
   ];
@@ -157,19 +159,24 @@ const Templates: React.FC = () => {
   if (openId) return <TemplateDetail id={openId} onBack={back} />;
 
   return (
-    <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      <Stack mx={2} mb={2} justifyContent="space-between" direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1, sm: 2 }}>
-        <Grid display="flex" gap={1} alignItems="center">
-          <SearchField placeholder="Search templates..." value={searchTerm} onChange={setSearchTerm} sx={{ minWidth: { sm: 280 } }} />
-        </Grid>
-        <Stack direction="row" alignItems="center" justifyContent="end" gap={1}>
-          <HowItWorksButton open={help} onClick={() => setHelp((x) => !x)} />
+    <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      {/* Toolbar (client's design): search on the left; How it works, Import from Excel, Add template on the right */}
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        alignItems={{ xs: "stretch", sm: "center" }}
+        justifyContent="space-between"
+        gap={1}
+        sx={toolbarRowSx}
+      >
+        <SearchField iconStart placeholder="Search templates..." value={searchTerm} onChange={setSearchTerm} sx={toolbarSearchSx} />
+        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexWrap="wrap">
+          <HowItWorksButton outlined open={help} onClick={() => setHelp((x) => !x)} sx={toolbarButtonSx} />
           {canEdit && (
             <>
-              <Button variant="outlined" startIcon={<IconFileImport width={18} />} onClick={() => setImportOpen(true)}>
+              <Button variant="outlined" startIcon={<IconUpload size={15} />} onClick={() => setImportOpen(true)} sx={toolbarButtonSx}>
                 Import from Excel
               </Button>
-              <Button variant="contained" startIcon={<IconPlus width={18} />} onClick={() => setNameDlg({ row: null })}>
+              <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setNameDlg({ row: null })} sx={toolbarButtonSx}>
                 Add template
               </Button>
             </>
@@ -179,7 +186,7 @@ const Templates: React.FC = () => {
       <HowItWorksNotes
         open={help}
         onClose={() => setHelp(false)}
-        sx={{ mx: 2, mb: 2 }}
+        sx={{ mx: 2, mb: 1.5 }}
         points={[
           <>A <b>template</b> is the checklist the surveyor works through: <b>areas</b> (e.g. Kitchen) › <b>groups</b> › <b>elements</b>, each element with its NHF code.</>,
           <>Every new survey copies the template it is created with. Changing a template later does not change surveys already made.</>,
@@ -190,7 +197,10 @@ const Templates: React.FC = () => {
         ]}
       />
       <Divider />
-      <InventoryTable table={table} loading={loading} rowCount={data.length} />
+      {/* 60px rows, 12px cell padding (client's template list) */}
+      <Box sx={{ "--table-row-height": "60px", flex: 1, minHeight: 130, display: "flex", flexDirection: "column", "& .MuiTableCell-root": { px: "12px" }, ...tableHeadSx }}>
+        <InventoryTable table={table} loading={loading} rowCount={data.length} />
+      </Box>
       <Divider />
       <TablePaginationFooter table={table} totalRows={totalRows} />
 

@@ -375,7 +375,8 @@
     "selected": {
       "count": "{{count}} вибрано"
     },
-    "selectedFrom": "{{selected}} вибрано з {{visible}} з {{total}}"
+    "selectedFrom": "{{selected}} вибрано з {{visible}} з {{total}}",
+    "showingEntries": "Показано з {{from}} по {{to}} з {{total}} записів"
   },
   "users": {
     "Admin Permissions": "Права адміністратора",

@@ -796,11 +796,34 @@ table:not(.keep-column-widths) .MuiTableCell-head:not(:last-child):not(:has(inpu
   background: #e0e3e6;
   pointer-events: none;
 }
-/* Footer under a list: 58px row, smaller grey text. */
+/* Footer under a list: compact 52px row, smaller grey text, "Showing 1 to 50 of 120 entries" on the left and
+   « ‹ 1 / 3 › » with rows per page on the right (client's footer). */
 .table-footer {
-  min-height: 58px;
-  padding-top: 8px;
-  padding-bottom: 8px;
+  min-height: 52px;
+  flex-shrink: 0;
+  padding: 6px 20px 6px 24px;
+  white-space: nowrap;
+}
+@media (max-width: 599px) {
+  .table-footer {
+    padding: 6px 12px;
+  }
+}
+/* List tables scroll inside their card with the client's scrollbar: grey thumb, no track. */
+.MuiTableContainer-root {
+  scrollbar-color: #898989 transparent;
+}
+.MuiTableContainer-root::-webkit-scrollbar {
+  width: 12px;
+  height: 11px;
+}
+.MuiTableContainer-root::-webkit-scrollbar-thumb {
+  border: 3px solid #fff;
+  border-radius: 10px;
+  background: #898989;
+}
+.MuiTableContainer-root::-webkit-scrollbar-track {
+  background: transparent;
 }
 .table-footer .f-14 {
   font-size: 0.8125rem !important;

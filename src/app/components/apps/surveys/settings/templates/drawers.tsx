@@ -23,6 +23,7 @@ import { SearchSelect } from "@/app/components/apps/surveys/shared/SearchSelect"
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import FormDrawer from "@/app/components/apps/inventory-new/shared/FormDrawer";
 import FormField from "@/app/components/apps/inventory-new/shared/FormField";
+import FormModal, { ModalField } from "@/app/components/apps/surveys/shared/FormModal";
 import { NhfSheet, apiMessage, money, uomLabel } from "../nhf-rates/types";
 import { defaultUnit, useUnits } from "@/app/components/apps/surveys/shared/units";
 import { NhfHit, TemplateDetail, TplElement, TplNode, TplSkipped, pathOf } from "./types";
@@ -66,8 +67,9 @@ export const NameDrawer: React.FC<{
     if (m) setErr(m);
   };
   return (
-    <FormDrawer open={open} title={title} onClose={onClose} onSubmit={submit} isSaving={busy} submitLabel={submitLabel}>
-      <FormField label={`${label} *`} hint={err ? undefined : hint}>
+    // client's centred modal, like Add unit
+    <FormModal open={open} title={title} onClose={onClose} onSubmit={submit} isSaving={busy} submitLabel={submitLabel}>
+      <ModalField label={`${label} *`} hint={err ? undefined : hint}>
         <CustomTextField
           fullWidth
           autoFocus
@@ -80,8 +82,8 @@ export const NameDrawer: React.FC<{
           error={!!err}
           helperText={err || undefined}
         />
-      </FormField>
-    </FormDrawer>
+      </ModalField>
+    </FormModal>
   );
 };
 

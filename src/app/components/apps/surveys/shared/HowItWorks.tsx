@@ -6,17 +6,29 @@ import { IconInfoCircle } from "@tabler/icons-react";
 import Alert from "./SurveyAlert";
 
 // "How it works" on every survey screen: a quiet button that opens a short list of how the screen works.
-export const HowItWorksButton: React.FC<{ open: boolean; onClick: () => void; sx?: SxProps<Theme> }> = ({ open, onClick, sx }) => (
-  <Button
-    color="inherit"
-    startIcon={<IconInfoCircle size={18} />}
-    onClick={onClick}
-    aria-expanded={open}
-    sx={[{ color: open ? "primary.main" : "text.secondary", whiteSpace: "nowrap", flexShrink: 0 }, ...(Array.isArray(sx) ? sx : [sx])]}
-  >
-    How it works
-  </Button>
-);
+// outlined: the client's toolbar look (outlined primary button, no icon).
+export const HowItWorksButton: React.FC<{ open: boolean; onClick: () => void; sx?: SxProps<Theme>; outlined?: boolean }> = ({ open, onClick, sx, outlined }) =>
+  outlined ? (
+    <Button
+      variant="outlined"
+      color="primary"
+      onClick={onClick}
+      aria-expanded={open}
+      sx={[{ whiteSpace: "nowrap", flexShrink: 0 }, open && { bgcolor: "primary.light", borderColor: "primary.main" }, ...(Array.isArray(sx) ? sx : [sx])]}
+    >
+      How it works
+    </Button>
+  ) : (
+    <Button
+      color="inherit"
+      startIcon={<IconInfoCircle size={18} />}
+      onClick={onClick}
+      aria-expanded={open}
+      sx={[{ color: open ? "primary.main" : "text.secondary", whiteSpace: "nowrap", flexShrink: 0 }, ...(Array.isArray(sx) ? sx : [sx])]}
+    >
+      How it works
+    </Button>
+  );
 
 export const HowItWorksNotes: React.FC<{ open: boolean; onClose: () => void; points: React.ReactNode[]; sx?: SxProps<Theme> }> = ({ open, onClose, points, sx }) => (
   <Collapse in={open} unmountOnExit>

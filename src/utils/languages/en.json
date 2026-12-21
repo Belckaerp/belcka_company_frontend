@@ -375,7 +375,8 @@
     "selected": {
       "count": "{{count}} Selected"
     },
-    "selectedFrom": "{{selected}} selected from {{visible}} out of {{total}}"
+    "selectedFrom": "{{selected}} selected from {{visible}} out of {{total}}",
+    "showingEntries": "Showing {{from}} to {{to}} of {{total}} entries"
   },
   "users": {
     "Admin Permissions": "Admin Permissions",

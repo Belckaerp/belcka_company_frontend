@@ -2,7 +2,6 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
-import { SettingsAccessProvider } from "@/app/components/apps/surveys/settings/access";
 
 // System Administration screens: the panels that were inside the Admin Panel and the module settings drawers.
 // Keyed by "<group>/<tab>" as in the /system-admin/[group]/[tab] route (see SectionItems.ts).
@@ -53,12 +52,8 @@ const TaskCategories = load(() => import("@/app/components/apps/tasks/settings/t
 const TaskSubCategories = load(() => import("@/app/components/apps/tasks/settings/task-sub-categories"));
 
 // Survey settings: anyone given the tab may view them; only a company admin may change them (the API checks it too).
-const SurveyTemplates = load(() => import("@/app/components/apps/surveys/settings/templates"));
-const SurveyNhfRates = load(() => import("@/app/components/apps/surveys/settings/nhf-rates"));
-const SurveyUnits = load(() => import("@/app/components/apps/surveys/settings/units"));
-const surveySettings = (isAdmin: boolean, panel: React.ReactNode) => (
-  <SettingsAccessProvider canEdit={isAdmin}>{panel}</SettingsAccessProvider>
-);
+// One Survey tab with sections: Survey Templates | Units (UOM) | NHF Rates.
+const SurveySettingsTabs = load(() => import("@/app/components/apps/surveys/settings/SurveySettingsTabs"));
 
 // Health & Safety settings
 const HazardList = load(() => import("@/app/components/apps/health-safety/setting/menus/hazards"));
@@ -104,9 +99,7 @@ const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
   "commercial/trades": () => <TaskTradeSettings />,
   "commercial/task-categories": () => <TaskCategories />,
   "commercial/sub-categories": () => <TaskSubCategories />,
-  "commercial/survey-templates": ({ isAdmin }) => surveySettings(isAdmin, <SurveyTemplates />),
-  "commercial/nhf-rates": ({ isAdmin }) => surveySettings(isAdmin, <SurveyNhfRates />),
-  "commercial/survey-units": ({ isAdmin }) => surveySettings(isAdmin, <SurveyUnits />),
+  "commercial/survey": ({ isAdmin }) => <SurveySettingsTabs isAdmin={isAdmin} />,
 
   "health-safety/hazards": ({ companyId }) => <HazardList companyId={companyId} />,
   "health-safety/incident-types": ({ companyId }) => <IncidentTypeList companyId={companyId} />,

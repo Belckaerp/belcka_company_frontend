@@ -6,8 +6,6 @@ import {
   Button,
   CircularProgress,
   Divider,
-  Grid,
-  IconButton,
   ListItemIcon,
   Menu,
   MenuItem,
@@ -18,8 +16,8 @@ import {
 import Alert from "@/app/components/apps/surveys/shared/SurveyAlert";
 import { createColumnHelper } from "@tanstack/react-table";
 import {
+  IconChevronDown,
   IconClock,
-  IconDotsVertical,
   IconEdit,
   IconFileImport,
   IconPlus,
@@ -31,7 +29,6 @@ import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import api from "@/utils/axios";
-import { SearchSelect } from "@/app/components/apps/surveys/shared/SearchSelect";
 import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { useServerTable } from "@/hooks/useServerTable";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
@@ -45,8 +42,16 @@ import { CodeDrawer, SheetDrawer, VersionsDialog } from "./Dialogs";
 import MultiCodeDialog from "./MultiCodeDialog";
 import { HowItWorksButton, HowItWorksNotes } from "@/app/components/apps/surveys/shared/HowItWorks";
 import { NhfCode, NhfSheet, apiMessage, money, shortDate, uomLabel } from "./types";
-import Chip from "@/app/components/apps/surveys/shared/SurveyChip";
 import { useSettingsAccess } from "../access";
+import RowActions from "@/app/components/apps/surveys/shared/RowActions";
+import {
+  pillSx,
+  subLineSx,
+  toolbarButtonSx,
+  toolbarRowSx,
+  toolbarSearchSx,
+  tableHeadSx,
+} from "@/app/components/apps/surveys/shared/listStyle";
 
 const columnHelper = createColumnHelper<NhfCode>();
 
@@ -59,6 +64,14 @@ const readSheet = () => {
     return null;
   }
 };
+// One grey line about a sheet: codes, effective date, template lines using it, last imported file.
+const sheetFacts = (s: NhfSheet) =>
+  [
+    `${s.codes_count.toLocaleString("en-GB")} codes`,
+    `Effective ${shortDate(s.effective_date)}`,
+    `Used by ${s.used_by_template_lines.toLocaleString("en-GB")} template ${s.used_by_template_lines === 1 ? "line" : "lines"}`,
+    s.current_version?.file_name ? `${s.current_version.file_name} (imported ${shortDate(s.current_version.created_at)})` : "No file imported",
+  ].join("  ·  ");
 const text = (v?: string | null) => <Typography className="f-14">{v || "-"}</Typography>;
 
 // No sheet yet: a plain empty state (the only upload button is "Upload NHF sheet" at the top right).
@@ -94,6 +107,7 @@ const NhfRates: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState<{ element_1: string }>({ element_1: "" });
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const [sheetAnchor, setSheetAnchor] = useState<HTMLElement | null>(null);
   const [showNotes, setShowNotes] = useState(false);
   // dialogs / drawers
   const [importFor, setImportFor] = useState<NhfSheet | null | undefined>(undefined);
@@ -164,10 +178,8 @@ const NhfRates: React.FC = () => {
       meta: { label: "Code" },
       cell: ({ row }) => (
         <Box>
-          <Typography className="f-14" fontWeight={600}>{row.original.code}</Typography>
-          {row.original.source !== "import" && (
-            <Chip size="small" color="secondary" variant="outlined" label={row.original.source_note || "By hand"} sx={{ mt: 0.5 }} />
-          )}
+          <Typography className="f-14" fontWeight={500}>{row.original.code}</Typography>
+          {row.original.source !== "import" && <Typography sx={subLineSx}>{row.original.source_note || "By hand"}</Typography>}
         </Box>
       ),
     }),
@@ -193,24 +205,19 @@ const NhfRates: React.FC = () => {
     columnHelper.accessor("rate", {
       header: "Rate",
       meta: { label: "Rate" },
-      cell: ({ getValue }) => <Typography className="f-14" fontWeight={600}>{money(getValue())}</Typography>,
+      cell: ({ getValue }) => <Typography className="f-14" fontWeight={500}>{money(getValue())}</Typography>,
     }),
     columnHelper.display({
       id: "actions",
       header: canEdit ? "Actions" : "",
       cell: ({ row }) => (
-        <Stack direction="row" spacing={0.5} sx={{ display: canEdit ? undefined : "none" }}>
-          <Tooltip title="Edit">
-            <IconButton color="primary" onClick={() => setCodeDrawer({ code: row.original })}>
-              <IconEdit size={18} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Delete">
-            <IconButton color="error" onClick={() => setToDelete({ kind: "code", code: row.original })}>
-              <IconTrash size={18} />
-            </IconButton>
-          </Tooltip>
-        </Stack>
+        canEdit ? (
+          <RowActions
+            name={row.original.code}
+            onEdit={() => setCodeDrawer({ code: row.original })}
+            more={[{ label: "Delete", icon: <IconTrash size={16} />, danger: true, onClick: () => setToDelete({ kind: "code", code: row.original }) }]}
+          />
+        ) : null
       ),
     }),
   ];
@@ -273,80 +280,134 @@ const NhfRates: React.FC = () => {
   }
 
   return (
-    <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      {/* Sheet bar: which sheet and its actions on one line, its facts in one grey line below */}
-      <Box mx={2} mb={1.5}>
-        <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ sm: "center" }} gap={1.5}>
-          {sheets.length > 0 && sheet && (
-            <Stack direction="row" alignItems="center" gap={1} sx={{ minWidth: 0 }}>
-              <SearchSelect
-                clearable={false}
-                fullWidth={false}
-                sx={{ width: 260 }}
-                options={sheets.map((s) => ({ value: s.id, label: s.name }))}
-                value={sheet.id}
-                onChange={(v) => {
-                  if (!v) return;
-                  setSheetId(Number(v));
-                  setSearchTerm("");
-                  setFilters({ element_1: "" });
-                }}
-              />
-              <Tooltip title={sheet.current_version?.note || `Version ${sheet.current_version?.version ?? 0} of this sheet`}>
-                <Chip size="small" variant="outlined" color="primary" label={`v${sheet.current_version?.version ?? 0}`} />
+    <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      {/* One toolbar as in the client's NHF list: the sheet (its name opens the list of sheets), How it works, Sheet options,
+          Upload NHF sheet, search and filter on the left; Add element and Columns on the right. */}
+      <Stack
+        direction={{ xs: "column", md: "row" }}
+        alignItems={{ xs: "stretch", md: "center" }}
+        justifyContent="space-between"
+        gap={1}
+        sx={toolbarRowSx}
+      >
+        <Stack direction="row" gap="7px" alignItems="center" flexWrap="wrap">
+          {sheet && (
+            <>
+              <Tooltip title={sheetFacts(sheet)}>
+                <Button
+                  variant="outlined"
+                  aria-haspopup="menu"
+                  aria-expanded={!!sheetAnchor}
+                  endIcon={<IconChevronDown size={13} />}
+                  onClick={(e) => setSheetAnchor(e.currentTarget)}
+                  sx={[toolbarButtonSx, { whiteSpace: "nowrap", gap: "2px", "& .MuiButton-endIcon": { ml: "5px" } }, !!sheetAnchor && { bgcolor: "primary.light", borderColor: "primary.main" }]}
+                >
+                  {sheet.name}
+                  <Box component="span" sx={{ ...pillSx("blue"), py: "1px", px: "6px", ml: "6px", fontSize: "0.75rem" }}>{`v${sheet.current_version?.version ?? 0}`}</Box>
+                </Button>
               </Tooltip>
-            </Stack>
+              <Menu
+                anchorEl={sheetAnchor}
+                open={!!sheetAnchor}
+                onClose={() => setSheetAnchor(null)}
+                anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+                transformOrigin={{ vertical: "top", horizontal: "left" }}
+                slotProps={{ paper: { sx: { minWidth: 280, maxWidth: 440 } } }}
+              >
+                {sheets.map((s) => (
+                  <MenuItem
+                    key={s.id}
+                    selected={s.id === sheet.id}
+                    onClick={() => {
+                      setSheetAnchor(null);
+                      if (s.id === sheet.id) return;
+                      setSheetId(s.id);
+                      setSearchTerm("");
+                      setFilters({ element_1: "" });
+                    }}
+                    sx={{ display: "block", py: "8px" }}
+                  >
+                    <Typography sx={{ fontSize: "0.875rem", fontWeight: 500 }}>
+                      {s.name} <Box component="span" sx={{ color: "#777e89", fontWeight: 400 }}>{`· v${s.current_version?.version ?? 0}`}</Box>
+                    </Typography>
+                    <Typography sx={{ ...subLineSx, whiteSpace: "normal" }}>{sheetFacts(s)}</Typography>
+                  </MenuItem>
+                ))}
+              </Menu>
+            </>
           )}
-          <Stack direction="row" gap={1} ml={{ sm: "auto" }} alignItems="center" flexShrink={0}>
-            <HowItWorksButton open={showNotes} onClick={() => setShowNotes((x) => !x)} />
-            {sheets.length > 0 && sheet && (
-              <>
-                <Tooltip title="Sheet options: versions, rename, delete">
-                  <IconButton aria-label="Sheet options" onClick={(e) => setMenuAnchor(e.currentTarget)}>
-                    <IconDotsVertical width={18} />
-                  </IconButton>
-                </Tooltip>
-                <Menu anchorEl={menuAnchor} open={!!menuAnchor} onClose={() => setMenuAnchor(null)} anchorOrigin={{ vertical: "bottom", horizontal: "right" }} transformOrigin={{ vertical: "top", horizontal: "right" }}>
-                  {canEdit && menuItem(<IconFileImport width={18} />, "Import again (new version)", () => setImportFor(sheet))}
-                  {menuItem(<IconClock width={18} />, `Versions${sheet.versions_count > 1 ? ` (${sheet.versions_count})` : ""}`, () => setVersionsOpen(true))}
-                  {canEdit && menuItem(<IconEdit width={18} />, "Edit name and date", () => setSheetDrawer(true))}
-                  {canEdit && <Divider />}
-                  {canEdit && menuItem(<IconTrash width={18} />, "Delete this sheet", () => setToDelete({ kind: "sheet" }), "#e53935")}
-                </Menu>
-              </>
-            )}
+          <HowItWorksButton outlined open={showNotes} onClick={() => setShowNotes((x) => !x)} sx={toolbarButtonSx} />
+          {sheet && (
+            <>
+              <Tooltip title="Versions, import again, rename, delete">
+                <Button
+                  variant="outlined"
+                  aria-haspopup="menu"
+                  aria-expanded={!!menuAnchor}
+                  endIcon={<IconChevronDown size={13} />}
+                  onClick={(e) => setMenuAnchor(e.currentTarget)}
+                  sx={[toolbarButtonSx, { whiteSpace: "nowrap", "& .MuiButton-endIcon": { ml: "5px" } }, !!menuAnchor && { bgcolor: "primary.light", borderColor: "primary.main" }]}
+                >
+                  Sheet options
+                </Button>
+              </Tooltip>
+              <Menu anchorEl={menuAnchor} open={!!menuAnchor} onClose={() => setMenuAnchor(null)} anchorOrigin={{ vertical: "bottom", horizontal: "left" }} transformOrigin={{ vertical: "top", horizontal: "left" }}>
+                {canEdit && menuItem(<IconFileImport width={18} />, "Import again (new version)", () => setImportFor(sheet))}
+                {menuItem(<IconClock width={18} />, `Versions${sheet.versions_count > 1 ? ` (${sheet.versions_count})` : ""}`, () => setVersionsOpen(true))}
+                {canEdit && menuItem(<IconEdit width={18} />, "Edit name and date", () => setSheetDrawer(true))}
+                {canEdit && <Divider />}
+                {canEdit && menuItem(<IconTrash width={18} />, "Delete this sheet", () => setToDelete({ kind: "sheet" }), "#e53935")}
+              </Menu>
+            </>
+          )}
+          {canEdit && (
+            <Button variant="outlined" startIcon={<IconUpload size={15} />} onClick={() => setImportFor(null)} sx={[toolbarButtonSx, { whiteSpace: "nowrap", flexShrink: 0 }]}>
+              Upload NHF sheet
+            </Button>
+          )}
+          {sheets.length > 0 && (
+            <SearchField
+              iconStart
+              placeholder="Code, words or both, e.g. 4600, door closer"
+              title="Code, words or both, e.g. 4600, door closer. Words can be in any order; a small typo is fine."
+              value={searchTerm}
+              onChange={setSearchTerm}
+              sx={toolbarSearchSx}
+            />
+          )}
+          {sheets.length > 0 && elements.length > 1 && (
+            <FilterButton
+              value={filters}
+              onApply={(v) => setFilters({ element_1: v.element_1 ?? "" })}
+              fields={[{ key: "element_1", label: "Element 1", searchable: true, options: elements.map((x) => ({ value: x, label: x })) }]}
+            />
+          )}
+        </Stack>
+        {sheets.length > 0 && (
+          <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexShrink={0}>
             {canEdit && (
-              <Button variant="contained" startIcon={<IconUpload width={18} />} onClick={() => setImportFor(null)} sx={{ whiteSpace: "nowrap", flexShrink: 0 }}>
-                Upload NHF sheet
+              <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setMultiOpen(true)} sx={[toolbarButtonSx, { whiteSpace: "nowrap" }]}>
+                Add element
               </Button>
             )}
+            <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
           </Stack>
-        </Stack>
-        {sheets.length > 0 && sheet && (
-          <Typography className="f-14" color="textSecondary" mt={1}>
-            {[
-              `${sheet.codes_count.toLocaleString("en-GB")} codes`,
-              `Effective ${shortDate(sheet.effective_date)}`,
-              `Used by ${sheet.used_by_template_lines.toLocaleString("en-GB")} template ${sheet.used_by_template_lines === 1 ? "line" : "lines"}`,
-              sheet.current_version?.file_name ? `${sheet.current_version.file_name} (imported ${shortDate(sheet.current_version.created_at)})` : "No file imported",
-            ].join("  ·  ")}
-          </Typography>
         )}
-      </Box>
+      </Stack>
 
       <HowItWorksNotes
         open={showNotes}
         onClose={() => setShowNotes(false)}
-        sx={{ mx: 2, mb: 2 }}
+        sx={{ mx: 2, mb: 1.5 }}
         points={[
           <><b>One list per uploaded NHF sheet.</b> The name is the sheet tab name in the Excel (e.g. “NHF 7.2”); you can rename it.</>,
           <><b>The code is the link.</b> Templates keep only the code; the description, UOM and rate are read from here, so a change here shows in every template at once.</>,
           <><b>Base rate only.</b> The sheet’s UPLIFT and PRICE columns are not imported. Uplift is set on each project (Project › Settings).</>,
-          <><b>Versions, nothing is lost.</b> Uploading the same sheet again makes a new version (v1 → v2). Old versions stay under ⋮ › Versions and can be restored.</>,
+          <><b>Versions, nothing is lost.</b> Uploading the same sheet again makes a new version (v1 → v2). Old versions stay under Sheet options › Versions and can be restored.</>,
           <><b>New sheet name = new entry.</b> Uploading a sheet with a new tab name (e.g. “NHF 8.0”) adds it to the dropdown. Other sheets stay as they are.</>,
           <><b>Two sheets, same code?</b> The sheet with the later effective date is used. Every code in the file is added, including the company DCK… codes; a code without a rate (e.g. DCK105) is skipped – add it with <b>Add element</b>.</>,
           <><b>Add by hand.</b> <b>Add element</b> adds one or many codes to the selected sheet only. Any code can be edited or deleted.</>,
-          <><b>Show or hide columns.</b> Use the eye button to choose the columns you see. Code is always shown, and your choice is remembered.</>,
+          <><b>Show or hide columns.</b> Use the <b>Columns</b> button to choose the columns you see. Code is always shown, and your choice is remembered.</>,
           <><b>Template import is separate.</b> A template brings only areas, groups and elements with their codes. The rate shows because the code is found here.</>,
         ]}
       />
@@ -356,35 +417,10 @@ const NhfRates: React.FC = () => {
       ) : (
         <>
           <Divider />
-          {/* Toolbar: same as the other lists */}
-          <Stack mx={2} my={2} justifyContent="space-between" direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1, sm: 2 }}>
-            <Grid display="flex" gap={1} alignItems="center">
-              <SearchField
-                placeholder="Code, words or both, e.g. 4600, door closer"
-                title="Words can be in any order; a small typo is fine."
-                value={searchTerm}
-                onChange={setSearchTerm}
-                sx={{ minWidth: { sm: 340 } }}
-              />
-              {elements.length > 1 && (
-                <FilterButton
-                  value={filters}
-                  onApply={(v) => setFilters({ element_1: v.element_1 ?? "" })}
-                  fields={[{ key: "element_1", label: "Element 1", searchable: true, options: elements.map((x) => ({ value: x, label: x })) }]}
-                />
-              )}
-            </Grid>
-            <Stack direction="row" alignItems="center" justifyContent="end">
-              {canEdit && (
-                <Button variant="contained" startIcon={<IconPlus width={18} />} onClick={() => setMultiOpen(true)} sx={{ mr: 1, whiteSpace: "nowrap" }}>
-                  Add element
-                </Button>
-              )}
-              <ColumnVisibilityButton table={table} />
-            </Stack>
-          </Stack>
-          <Divider />
-          <InventoryTable table={table} loading={loading} rowCount={data.length} />
+          {/* 61px rows, 12px cell padding (client's NHF list) */}
+          <Box sx={{ "--table-row-height": "61px", flex: 1, minHeight: 130, display: "flex", flexDirection: "column", "& .MuiTableCell-root": { px: "12px" }, ...tableHeadSx }}>
+            <InventoryTable table={table} loading={loading} rowCount={data.length} />
+          </Box>
           <Divider />
           <TablePaginationFooter table={table} totalRows={totalRows} />
         </>
