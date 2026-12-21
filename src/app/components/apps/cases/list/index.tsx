@@ -66,6 +66,8 @@ import api from "@/utils/axios";
 import { tableFilterOptions } from "@/utils/uniqueFilterOptions";
 import PermissionGuard from "@/app/auth/PermissionGuard";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import { ProgressBar } from "@/app/components/shared/page-blocks";
+import { moreButtonSx, statusBadgeSx, type StatusTone } from "@/utils/theme/compactTokens";
 import { flexRender } from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
 import Image from "next/image";
@@ -302,11 +304,6 @@ const ClickToEditProgress: React.FC<ClickToEditProgressProps> = ({
     setLocalValue(numericValue);
   }, [numericValue]);
 
-  let color = "textPrimary";
-  if (statusInt === 13) color = "#999999";
-  else if (statusInt === 4) color = "#32A852";
-  else if (statusInt === 3) color = "#FF7F00";
-
   const saveProgress = async () => {
     const clampedValue = Math.min(100, Math.max(0, localValue));
 
@@ -408,10 +405,8 @@ const ClickToEditProgress: React.FC<ClickToEditProgressProps> = ({
           }}
         />
       ) : (
-        <Typography
-          fontWeight={600}
-          color={color}
-          sx={{ px: 1.5, cursor: "pointer" }}
+        <Box
+          sx={{ cursor: "pointer" }}
           onMouseEnter={() => setIsHovering(true)}
           onMouseLeave={() => !isEditing && setIsHovering(false)}
           onMouseDown={preventRowNav}
@@ -420,12 +415,16 @@ const ClickToEditProgress: React.FC<ClickToEditProgressProps> = ({
             setIsEditing(true);
           }}
         >
-          {value}
-        </Typography>
+          <ProgressBar value={numericValue} />
+        </Box>
       )}
     </Box>
   );
 };
+
+// Case status badge colour: To Do grey, In Progress amber, Completed green, anything else blue.
+const caseStatusTone = (statusInt?: number): StatusTone =>
+  statusInt === 13 ? "grey" : statusInt === 3 ? "amber" : statusInt === 4 ? "green" : "blue";
 
 const INTERNAL_ORDER_TABLE_COLUMNS = [
   { id: "date", accessorKey: "date" },
@@ -1009,7 +1008,6 @@ const CasesList = ({
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   wordBreak: "break-word",
-                  px: 1.5,
                   borderRadius: 1,
                   cursor: "pointer",
                   border: "1px solid transparent",
@@ -1048,23 +1046,11 @@ const CasesList = ({
         accessorKey: "status",
         cell: ({ row }: any) => {
           const status = row.original.status_text;
-          const status_int = row.original.status_int;
-          let color = "text.primary";
-
-          if (status_int === 13) color = "#999999";
-          else if (status_int === 4) color = "#32A852";
-          else if (status_int === 3) color = "#FF7F00";
-
+          if (!status) return null;
           return (
-            <Typography
-              className="f-14"
-              color={color}
-              fontWeight={500}
-              sx={{ px: 1.5 }}
-              width={100}
-            >
+            <Box component="span" sx={statusBadgeSx(caseStatusTone(row.original.status_int))}>
               {status}
-            </Typography>
+            </Box>
           );
         },
       },
@@ -1087,7 +1073,6 @@ const CasesList = ({
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   wordBreak: "break-word",
-                  px: 1.5,
                   borderRadius: 1,
                   minWidth: "120px",
                   width: "100%",
@@ -1141,7 +1126,6 @@ const CasesList = ({
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   wordBreak: "break-word",
-                  px: 1.5,
                   borderRadius: 1,
                   cursor: "pointer",
                   border: "1px solid transparent",
@@ -1163,7 +1147,7 @@ const CasesList = ({
           <Typography
             className="f-14"
             color="textPrimary"
-            sx={{ px: 1.5, textTransform: "capitalize" }}
+            sx={{ textTransform: "capitalize" }}
           >
             {getValue()}
           </Typography>
@@ -1178,7 +1162,7 @@ const CasesList = ({
           <Typography
             className="f-14"
             color="textPrimary"
-            sx={{ px: 1.5, textTransform: "capitalize" }}
+            sx={{ textTransform: "capitalize" }}
           >
             {getValue()}
           </Typography>
@@ -1190,7 +1174,7 @@ const CasesList = ({
         id: "start_date",
         accessorKey: "start_date",
         cell: ({ getValue }: any) => (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {formatDate(getValue())}
           </Typography>
         ),
@@ -1201,7 +1185,7 @@ const CasesList = ({
         id: "end_date",
         accessorKey: "end_date",
         cell: ({ getValue }: any) => (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {formatDate(getValue())}
           </Typography>
         ),
@@ -1494,31 +1478,19 @@ const CasesList = ({
           >
             <Box display={"flex"}>
               <Button
-                sx={{
-                  flexShrink: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 0.75,
-                  py: 0.75,
-                  px: 1.25,
-                  border: "1px solid",
-                  borderColor: "divider",
-                  borderRadius: 1,
-                  bgcolor: "background.paper",
-                }}
+                variant="outlined"
+                sx={{ flexShrink: 0, gap: 0.75 }}
                 onClick={() => {
                   setInternalOrderSearch("");
                   setSelectedInternalOrder(null);
                   setInternalOrdersOpen(true);
                 }}
               >
-                <Typography variant="caption" color="inherit" noWrap>
-                  Internal Orders:
-                </Typography>
+                Internal Orders
                 {internalOrdersLoaded ? (
-                  <Typography variant="subtitle2" fontWeight={600} noWrap>
+                  <Box component="span" sx={{ fontWeight: 600 }}>
                     {formatOrderMoney(internalOrderSum, internalOrderCurrency)}
-                  </Typography>
+                  </Box>
                 ) : null}
               </Button>
               <IconButton
@@ -1570,7 +1542,7 @@ const CasesList = ({
                 </FormGroup>
               </Popover>
             </Box>
-            <Box>
+            <Box display="flex" alignItems="center" gap={1}>
               {selectedRowIds.size > 0 && (
                 <Button
                   variant="outlined"
@@ -1581,7 +1553,7 @@ const CasesList = ({
                   Archive
                 </Button>
               )}
-              <IconButton onClick={handleClick} size="small">
+              <IconButton onClick={handleClick} sx={moreButtonSx} aria-label="Case actions">
                 <IconDotsVertical width={18} />
               </IconButton>
 
@@ -1976,7 +1948,7 @@ const CasesList = ({
         <TableContainer
           sx={{ flex: 1, minHeight: 0, overflowX: "auto", overflowY: "auto" }}
         >
-          <Table stickyHeader aria-label="sticky table">
+          <Table stickyHeader aria-label="sticky table" sx={{ "--table-row-height": "55px" }}>
             <TableHead>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
@@ -1995,9 +1967,9 @@ const CasesList = ({
                           width: header.column.id === "select" ? 30 : "auto",
 
                           ...(header.column.id === "actions" && {
+                            // keeps the header row's own colour
                             position: "sticky",
                             right: 0,
-                            backgroundColor: "background.paper",
                             zIndex: 3,
                             boxShadow: isScrollable
                               ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
@@ -2118,7 +2090,7 @@ const CasesList = ({
                               : undefined
                           }
                           sx={{
-                            padding: "10px",
+                            padding: "8px 12px",
                             ...(cell.column.id === "actions" && {
                               position: "sticky",
                               right: 0,

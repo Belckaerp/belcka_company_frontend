@@ -48,7 +48,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
-import { pageTabsSx } from "@/utils/theme/compactTokens";
+import { pillTabsSx, statusBadgeSx } from "@/utils/theme/compactTokens";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import Image from "next/image";
@@ -670,18 +670,8 @@ const CollectList = () => {
         cell: ({ row }) => (
           <Typography
             variant="body2"
-            sx={{
-              bgcolor:
-                row.original.status === "New"
-                  ? "warning.light"
-                  : "success.light",
-              color:
-                row.original.status === "New" ? "warning.main" : "success.main",
-              px: 1,
-              py: 0.5,
-              borderRadius: 1,
-              display: "inline-block",
-            }}
+            // Client's design playground: soft amber (New) / green (Review) status badge.
+            sx={statusBadgeSx(row.original.status === "New" ? "amber" : "green")}
           >
             {row.original.status}
           </Typography>
@@ -878,8 +868,8 @@ const CollectList = () => {
                 }}
                 variant="scrollable"
                 scrollButtons="auto"
-                // Same tabs as Payments (Payslips / Payments / Invoices).
-                sx={[pageTabsSx, { px: 0 }]}
+                // Client's design playground: rounded status pills, no underline.
+                sx={pillTabsSx}
               >
                 {["All", "New", "Reviewed"].map((status) => {
                   const count = tabCounts[status as keyof typeof tabCounts];

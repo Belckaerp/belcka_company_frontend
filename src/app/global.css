@@ -754,12 +754,33 @@ table:not(.keep-column-widths) .MuiTableCell-body .MuiStack-root > :is(.MuiAvata
   margin-top: 0 !important;
   margin-bottom: 0 !important;
 }
-/* Header row 47px; body rows at least 53px (a name with a second line grows to about 57px). */
+/* Header row 47px; body rows at least 61px, and 71px when the row shows a picture thumbnail (client's playground).
+   A list whose rows are a different height in the playground sets it on its table, e.g. sx={{ "--table-row-height": "53px" }}. */
 table:not(.keep-column-widths) .MuiTableCell-head:not(.MuiTableCell-sizeSmall) {
   height: 47px;
 }
 table:not(.keep-column-widths) .MuiTableCell-body:not(.MuiTableCell-sizeSmall):not([colspan]) {
-  height: 53px;
+  height: var(--table-row-height, 61px);
+}
+table:not(.keep-column-widths) .MuiTableRow-root:has(> .MuiTableCell-body:not([colspan]) img:is([width="36"], [width="40"], [width="50"], [width="56"], [width="60"]):not(.MuiAvatar-img)) > .MuiTableCell-body:not(.MuiTableCell-sizeSmall):not([colspan]) {
+  height: 71px;
+}
+/* Row checkboxes are always shown, not only while the row is hovered (client's playground). */
+.MuiTableCell-body .MuiCheckbox-root {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+/* Pictures in list rows (products, tools, categories, suppliers, QR codes): 44px framed thumbnails with
+   rounded corners, the whole picture on a light grey tile. Avatars, icons and the "no data" picture in an
+   empty list keep their own size. */
+.MuiTableCell-body:not([colspan]) img:is([width="36"], [width="40"], [width="50"], [width="56"], [width="60"]):not(.MuiAvatar-img) {
+  width: 44px !important;
+  height: 44px !important;
+  flex: 0 0 44px;
+  border: 1px solid #e0e3e6;
+  border-radius: 5px;
+  background: #f1f2f3;
+  object-fit: contain;
 }
 /* Thin divider between header cells, like the client's column handles. */
 table:not(.keep-column-widths) .MuiTableCell-head:not(.MuiTableCell-stickyHeader) {

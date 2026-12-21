@@ -1567,6 +1567,7 @@ const ProductList = () => {
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   wordBreak: "break-word",
+                  width: 300,
                   px: 1,
                   py: 0.5,
                   borderRadius: 1,

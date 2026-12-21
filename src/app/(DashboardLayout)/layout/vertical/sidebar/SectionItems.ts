@@ -161,18 +161,28 @@ const SectionItems: Section[] = [
     menus: [
       {
         id: uniqueId(),
-        title: "Home",
+        title: "Procurement",
         icon: IconShoppingCart,
         tabs: [
-          { title: "Home", slug: "purchasing", href: "/dashboard/buyer" },
-          { title: "Purchasing", slug: "purchasing", href: "/apps/purchase-orders/list" },
-          { title: "Product", slug: "products", href: "/apps/products/list" },
+          { title: "Overview", slug: "purchasing", href: "/dashboard/buyer" },
+          { title: "Orders", slug: "purchasing", href: "/apps/purchase-orders/list" },
+          { title: "Products", slug: "products", href: "/apps/products/list" },
+          { title: "Suppliers", slug: "suppliers", href: "/apps/suppliers/list" },
           { title: "Stock", slug: "stock", href: "/apps/stocks/list" },
           { title: "Tools", slug: "tools", href: "/apps/tools/list" },
           { title: "Stores", slug: "stores", href: "/apps/stores/list" },
           { title: "Categories", slug: "categories", href: "/apps/categories/list" },
-          { title: "Suppliers", slug: "suppliers", href: "/apps/suppliers/list" },
           { title: "Collect", slug: "collect", href: "/apps/collect/list" },
+          {
+            title: "Settings",
+            slug: [
+              "procurement_settings_add_store",
+              "procurement_settings_store_limit",
+              "procurement_settings_units",
+              "procurement_settings_store",
+            ],
+            href: "/apps/procurement/settings",
+          },
         ],
       },
       {
@@ -243,15 +253,17 @@ const SectionItems: Section[] = [
           { title: "General", slug: "commercial_settings_general", href: sa("commercial", "general") },
           { title: "Role", slug: "commercial_settings_role", href: sa("commercial", "role") },
           { title: "Project", slug: "commercial_settings_project", href: sa("commercial", "project") },
+          // Grouped like the client's design playground: Knowledge Base, then Pricework, then Survey.
           { title: "Knowledge Base", slug: "tasks", href: "/apps/tasks/list" },
           // Knowledge Base settings (were behind the gear on the Knowledge Base screen)
-          { title: "Price Work", slug: "kb_settings_price_work", href: sa("commercial", "price-work") },
           { title: "Trades", slug: "kb_settings_trades", href: sa("commercial", "trades") },
           { title: "Task Categories", slug: "kb_settings_task_categories", href: sa("commercial", "task-categories") },
           { title: "Sub Categories", slug: "kb_settings_sub_categories", href: sa("commercial", "sub-categories") },
+          // Pricework rates and the NHF rates they're priced from
+          { title: "Price Work", slug: "kb_settings_price_work", href: sa("commercial", "price-work") },
+          { title: "NHF Rates", slug: "survey_settings_nhf_rates", href: sa("commercial", "nhf-rates") },
           // Survey settings (were behind the gear on the Survey screen)
           { title: "Survey Templates", slug: "survey_settings_templates", href: sa("commercial", "survey-templates") },
-          { title: "NHF Rates", slug: "survey_settings_nhf_rates", href: sa("commercial", "nhf-rates") },
           { title: "Units (UOM)", slug: "survey_settings_units", href: sa("commercial", "survey-units") },
         ],
       },
@@ -270,11 +282,7 @@ const SectionItems: Section[] = [
         title: "Procurement",
         icon: IconBuildingStore,
         tabs: [
-          { title: "Store Settings", slug: "procurement_settings_store", href: sa("procurement", "store-settings") },
-          { title: "Store Limit", slug: "procurement_settings_store_limit", href: sa("procurement", "store-limit") },
-          { title: "Units", slug: "procurement_settings_units", href: sa("procurement", "units") },
           { title: "Product Permissions", slug: "procurement_settings_product_permissions", href: sa("procurement", "product-permissions") },
-          { title: "Add Store", slug: "procurement_settings_add_store", href: sa("procurement", "add-store") },
         ],
       },
     ],
