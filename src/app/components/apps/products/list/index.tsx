@@ -1218,7 +1218,7 @@ const ProductList = () => {
                   textOverflow: "ellipsis",
                   lineHeight: 1.25,
                   maxWidth: 300,
-                  width: 250,
+                  width: 200,
                   wordBreak: "break-word",
                   "&:hover": { color: "#1976d2" },
                 }}
@@ -1567,7 +1567,7 @@ const ProductList = () => {
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   wordBreak: "break-word",
-                  width: 300,
+                  width: 200,
                   px: 1,
                   py: 0.5,
                   borderRadius: 1,

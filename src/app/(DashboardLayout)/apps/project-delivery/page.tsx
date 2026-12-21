@@ -1,21 +1,16 @@
 "use client";
 
 import React from "react";
-import { Box, Typography } from "@mui/material";
 import PageContainer from "@/app/components/container/PageContainer";
 import BlankCard from "@/app/components/shared/BlankCard";
+import { EmptyScreen } from "@/app/components/shared/page-blocks";
 
-// Project Delivery section: no screens yet.
+// Project Delivery section: no screens yet. Same empty page as the design playground.
 export default function ProjectDeliveryPage() {
   return (
     <PageContainer title="Project Delivery" description="Project Delivery">
-      <BlankCard>
-        <Box sx={{ p: 6, textAlign: "center" }}>
-          <Typography variant="h6">Project Delivery</Typography>
-          <Typography color="text.secondary" sx={{ mt: 1 }}>
-            No screens have been added to this section yet.
-          </Typography>
-        </Box>
+      <BlankCard sx={{ display: "flex", flexDirection: "column" }}>
+        <EmptyScreen title="Project Delivery" message="No screens have been added to this section yet." />
       </BlankCard>
     </PageContainer>
   );

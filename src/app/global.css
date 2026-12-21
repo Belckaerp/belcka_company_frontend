@@ -749,6 +749,11 @@ table:not(.keep-column-widths) .MuiTableCell-body .MuiStack-root > :is(.MuiAvata
     max-width: 100%;
   }
 }
+/* Search with the icon in front: the text starts right after the icon, as in the playground
+   (the theme's input padding would otherwise push it 13px further in). */
+.list-toolbar .MuiInputBase-adornedStart:has(.tabler-icon-search) .MuiInputBase-inputAdornedStart {
+  padding-left: 0;
+}
 /* Groups inside the toolbar add no height of their own. */
 .list-toolbar > * {
   margin-top: 0 !important;

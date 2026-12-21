@@ -757,7 +757,7 @@ const StockList = () => {
                 className="f-14"
                 variant="body1"
                 sx={{
-                  width: "100%",
+                  width: "200px",
                   minWidth: "150px",
                   display: "-webkit-box",
                   WebkitBoxOrient: "vertical",

@@ -959,7 +959,7 @@ const PurchaseProductList: React.FC<Props> = ({
                   textOverflow: "ellipsis",
                   lineHeight: 1.25,
                   maxWidth: 350,
-                  width: 350,
+                  width: 200,
                   wordBreak: "break-word",
                 }}
               >
@@ -988,7 +988,7 @@ const PurchaseProductList: React.FC<Props> = ({
                 variant="body1"
                 sx={{
                   minWidth: "150px",
-                  width: "100%",
+                  width: "200px",
                   maxWidth: "500px",
 
                   display: "-webkit-box",

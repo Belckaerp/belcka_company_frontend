@@ -48,7 +48,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
-import { pillTabsSx, statusBadgeSx } from "@/utils/theme/compactTokens";
+import { moreButtonSx, pillTabsSx, statusBadgeSx } from "@/utils/theme/compactTokens";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import Image from "next/image";
@@ -431,7 +431,8 @@ const CollectList = () => {
         },
       },
       columnHelper.accessor("created_at", {
-        id: "Date &Time",
+        id: "Date & Time",
+        meta: { label: "Date & Time" },
         header: () => (
           <Stack direction="row" alignItems="center" spacing={4}>
             <Typography variant="subtitle2" fontWeight="inherit">
@@ -444,7 +445,7 @@ const CollectList = () => {
           const item = row.original;
 
           return (
-            <Stack direction="row" alignItems="center" px={0.5}>
+            <Stack direction="row" alignItems="center">
               <Typography className="f-14">{item.created_at ?? "-"}</Typography>
             </Stack>
           );
@@ -453,6 +454,7 @@ const CollectList = () => {
 
       columnHelper.accessor("invoice_number", {
         id: "Invoice Number",
+        meta: { label: "Invoice Number" },
         header: () => (
           <Stack direction="row" alignItems="center" spacing={4}>
             <Typography variant="subtitle2" fontWeight="inherit">
@@ -465,7 +467,7 @@ const CollectList = () => {
           const item = row.original;
 
           return (
-            <Stack direction="row" alignItems="center" px={0.5}>
+            <Stack direction="row" alignItems="center">
               <Tooltip title={item.invoice_number ?? ""}>
                 <Typography
                   className="f-14"
@@ -476,8 +478,8 @@ const CollectList = () => {
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     wordBreak: "break-word",
-                    minWidth: "100px",
-                    width: "100px",
+                    minWidth: "110px",
+                    width: "110px",
                     maxWidth: "120px",
                   }}
                 >
@@ -491,6 +493,7 @@ const CollectList = () => {
 
       columnHelper.accessor("receipt_date", {
         id: "Receipt Date",
+        meta: { label: "Receipt Date" },
         header: () => (
           <Stack direction="row" alignItems="center" spacing={4}>
             <Typography variant="subtitle2" fontWeight="inherit">
@@ -503,7 +506,7 @@ const CollectList = () => {
           const item = row.original;
 
           return (
-            <Stack direction="row" alignItems="center" px={0.5}>
+            <Stack direction="row" alignItems="center">
               <Typography className="f-14">
                 {item.receipt_date ?? "-"}
               </Typography>
@@ -526,7 +529,7 @@ const CollectList = () => {
           const item = row.original;
 
           return (
-            <Stack direction="row" alignItems="center" px={0.5}>
+            <Stack direction="row" alignItems="center">
               <Typography className="f-14">
                 {item.project_name ?? "-"}
               </Typography>
@@ -549,7 +552,7 @@ const CollectList = () => {
           const item = row.original;
 
           return (
-            <Stack direction="row" alignItems="center" px={0.5}>
+            <Stack direction="row" alignItems="center">
               <Typography className="f-14">
                 {item.supplier_name ?? "-"}
               </Typography>
@@ -572,7 +575,7 @@ const CollectList = () => {
           const item = row.original;
 
           return (
-            <Stack direction="row" alignItems="center" px={0.5}>
+            <Stack direction="row" alignItems="center">
               <Tooltip title={item.address_name ?? ""}>
                 <Typography
                   className="f-14"
@@ -610,7 +613,7 @@ const CollectList = () => {
           const item = row.original;
 
           return (
-            <Stack direction="row" alignItems="center" px={0.5}>
+            <Stack direction="row" alignItems="center">
               <Typography className="f-14">
                 {item.order_by_name ?? "-"}
               </Typography>
@@ -621,6 +624,7 @@ const CollectList = () => {
 
       columnHelper.accessor("formatted_inc_tax", {
         id: "amount",
+        meta: { label: "Incl. Tax" },
         header: () => (
           <Stack direction="row" alignItems="center" spacing={4}>
             <Typography variant="subtitle2" fontWeight="inherit">
@@ -633,7 +637,7 @@ const CollectList = () => {
           const item = row.original;
 
           return (
-            <Stack direction="row" alignItems="center" px={0.5}>
+            <Stack direction="row" alignItems="center">
               <Typography className="f-14">
                 {item.formatted_inc_tax ?? "-"}
               </Typography>
@@ -644,6 +648,7 @@ const CollectList = () => {
 
         columnHelper.accessor("formatted_excl_tax", {
         id: "formatted_excl_tax",
+        meta: { label: "Excl. Tax" },
         header: () => (
           <Stack direction="row" alignItems="center" spacing={4}>
             <Typography variant="subtitle2" fontWeight="inherit">
@@ -656,7 +661,7 @@ const CollectList = () => {
           const item = row.original;
 
           return (
-            <Stack direction="row" alignItems="center" px={0.5}>
+            <Stack direction="row" alignItems="center">
               <Typography className="f-14">
                 {item.formatted_excl_tax ?? "-"}
               </Typography>
@@ -843,48 +848,43 @@ const CollectList = () => {
           display: "flex",
           flexDirection: "column",
         }}
-        mt={2}
       >
-        {/* Tabs sit on the divider, like Payments: no gap under this row. */}
-        <Stack
-          px={2}
-          pb={{ xs: 1, sm: 0 }}
-          justifyContent="space-between"
-          alignItems={{ sm: "center" }}
-          direction={{ xs: "column", sm: "row" }}
-          spacing={{ xs: 1, sm: 2, md: 4 }}
-          sx={{ borderBottom: 1, borderColor: "divider" }}
+        <Tabs
+          value={activeTab}
+          onChange={(_, value) => {
+            skipNextDependencyPageResetRef.current = false;
+            setActiveTab(normalizeCollectTab(value));
+            setPagination((prev) =>
+              prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
+            );
+          }}
+          variant="scrollable"
+          scrollButtons="auto"
+          sx={[
+            pillTabsSx,
+            { px: "16px", py: "9px", borderBottom: 1, borderColor: "divider", flexShrink: 0 },
+          ]}
         >
-          <Box display="flex" gap={1} alignItems="center" flexWrap="wrap">
-            <Box>
-              <Tabs
-                value={activeTab}
-                onChange={(_, value) => {
-                  skipNextDependencyPageResetRef.current = false;
-                  setActiveTab(normalizeCollectTab(value));
-                  setPagination((prev) =>
-                    prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
-                  );
-                }}
-                variant="scrollable"
-                scrollButtons="auto"
-                // Client's design playground: rounded status pills, no underline.
-                sx={pillTabsSx}
-              >
-                {["All", "New", "Reviewed"].map((status) => {
-                  const count = tabCounts[status as keyof typeof tabCounts];
+          {["All", "New", "Reviewed"].map((status) => {
+            const count = tabCounts[status as keyof typeof tabCounts];
 
-                  return (
-                    <Tab
-                      key={status}
-                      value={status}
-                      disableRipple
-                      label={`${status}${count > 0 ? ` (${count})` : ""}`}
-                    />
-                  );
-                })}
-              </Tabs>
-            </Box>
+            return (
+              <Tab
+                key={status}
+                value={status}
+                disableRipple
+                label={`${status}${count > 0 ? ` (${count})` : ""}`}
+              />
+            );
+          })}
+        </Tabs>
+        <Stack
+          className="list-toolbar"
+          direction={{ xs: "column", sm: "row" }}
+          justifyContent="space-between"
+          sx={{ borderBottom: 1, borderColor: "divider", flexShrink: 0 }}
+        >
+          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
             <TextField
               size="small"
               placeholder="Search..."
@@ -894,8 +894,8 @@ const CollectList = () => {
                 setSearchTerm(e.target.value);
               }}
               InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
+                startAdornment: (
+                  <InputAdornment position="start">
                     <IconSearch size={16} />
                   </InputAdornment>
                 ),
@@ -907,7 +907,8 @@ const CollectList = () => {
                 setTempFilters(normalizeCollectFilters(filters));
                 setOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
+              sx={{ minWidth: 32, px: 0 }}
+              aria-label="Filter"
             >
               <IconFilter width={18} />
             </Button>
@@ -916,25 +917,31 @@ const CollectList = () => {
                 color="error"
                 variant="outlined"
                 onClick={handleClearAppliedFilters}
-                sx={{
-                  mt: { xs: 1, sm: 0 },
-                  minWidth: 32,
-                  px: 0,
-                }}
+                sx={{ minWidth: 32, px: 0 }}
                 aria-label="Clear filters"
               >
                 <IconX size={18} />
               </Button>
             )}
-          </Box>
+            <Tooltip title="Amount conflicts">
+              <Badge
+                badgeContent={collectConflicts.length}
+                color="error"
+                overlap="rectangular"
+              >
+                <Button variant="outlined" onClick={() => setConflictOpen(true)}>
+                  Conflicts
+                </Button>
+              </Badge>
+            </Tooltip>
+          </Stack>
 
-          <Box display="flex" alignItems="center">
+          <Stack direction="row" spacing={1} alignItems="center">
             {selectedRowIds.size > 0 && (
               <Button
                 variant="outlined"
                 color="error"
                 startIcon={<IconTrash width={18} />}
-                sx={{ marginRight: "5px" }}
                 onClick={() => {
                   const selectedIds = Array.from(selectedRowIds);
                   setCollectsToDelete(selectedIds);
@@ -945,27 +952,10 @@ const CollectList = () => {
               </Button>
             )}
 
-            <Tooltip title="Amount conflicts">
-              <Badge
-                badgeContent={collectConflicts.length}
-                color="error"
-                overlap="circular"
-              >
-                <Button
-                  variant="outlined"
-                  color="error"
-                  onClick={() => setConflictOpen(true)}
-                  sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0, ml: 1 }}
-                >
-                  Conflicts
-                </Button>
-              </Badge>
-            </Tooltip>
-
             <IconButton
               onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
               color="primary"
+              aria-label="Columns"
             >
               <IconEye />
             </IconButton>
@@ -1081,8 +1071,8 @@ const CollectList = () => {
               </Box>
             </Drawer>
 
-            <IconButton onClick={handleClick} size="small" sx={{ ml: 1 }}>
-              <IconDotsVertical width={20} />
+            <IconButton onClick={handleClick} sx={moreButtonSx} aria-label="Collect actions">
+              <IconDotsVertical width={18} />
             </IconButton>
             <Menu anchorEl={anchorEl} open={openMenu} onClose={handleClose}>
               <MenuItem
@@ -1099,7 +1089,7 @@ const CollectList = () => {
                 Add Collect
               </MenuItem>
             </Menu>
-          </Box>
+          </Stack>
         </Stack>
 
         <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
@@ -1228,7 +1218,7 @@ const CollectList = () => {
                         <TableCell
                           key={cell.id}
                           sx={{
-                            padding: "8px 10px",
+                            padding: "8px 12px",
                             ...(cell.column.id === "actions" && {
                               position: "sticky",
                               right: 0,

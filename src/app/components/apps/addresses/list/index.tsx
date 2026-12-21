@@ -779,7 +779,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
   }));
 
   return (
-    <PermissionGuard permission="Project">
+    <PermissionGuard permission="Commercial">
       <Box
         sx={{
           height: embedded ? "100%" : "calc(100vh - var(--page-offset, 100px))",

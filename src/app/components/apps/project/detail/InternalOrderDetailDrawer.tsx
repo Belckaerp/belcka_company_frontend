@@ -107,6 +107,7 @@ export default function InternalOrderDetailDrawer({
       anchor="bottom"
       open={open}
       onClose={onClose}
+      sx={{ zIndex: (theme) => theme.zIndex.modal }}
       PaperProps={{
         sx: {
           height: { xs: "95vh" },

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Box, ButtonBase, Typography, useTheme } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
-import { IconChevronRight } from "@tabler/icons-react";
+import { IconBox, IconChevronRight } from "@tabler/icons-react";
 import { primaryTint } from "@/utils/theme/compactTokens";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
@@ -41,6 +41,36 @@ export const ProgressBar: React.FC<{ value: number; width?: number }> = ({ value
     </Box>
   );
 };
+
+/**
+ * A screen with nothing on it yet, as in the playground: the title at the top left, then a box icon
+ * and a short note in the middle of the space left. Put it in a card that is a flex column
+ * (sx={{ display: "flex", flexDirection: "column" }}) so the note sits in the middle of the card.
+ */
+export const EmptyScreen: React.FC<{ title?: React.ReactNode; message: React.ReactNode }> = ({ title, message }) => (
+  <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+    {title && (
+      <Typography component="h2" sx={{ fontSize: "1.285rem", fontWeight: 500, lineHeight: 1.5, px: "20px", pt: "17px", pb: "6px", m: 0 }}>
+        {title}
+      </Typography>
+    )}
+    <Box
+      sx={{
+        flex: 1,
+        minHeight: 170,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "6px",
+        color: "text.secondary",
+      }}
+    >
+      <IconBox size={50} stroke={1} style={{ color: "#b2bac6", marginBottom: 12 }} />
+      <Typography sx={{ fontSize: "1rem", color: "inherit", textAlign: "center" }}>{message}</Typography>
+    </Box>
+  </Box>
+);
 
 /** A title with a short line under it, optional actions on the right, and a line below. */
 export const PageHeader: React.FC<{

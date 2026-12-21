@@ -36,6 +36,7 @@ import {
   IconArrowUp,
   IconChevronDown,
   IconChevronRight,
+  IconGripVertical,
   IconPlus,
   IconX,
 } from "@tabler/icons-react";
@@ -78,6 +79,9 @@ import SkeletonLoader from "@/app/components/SkeletonLoader";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { Grid } from "@mui/system";
+import type { SystemStyleObject } from "@mui/system";
+import type { Theme } from "@mui/material/styles";
+import { primaryTint } from "@/utils/theme/compactTokens";
 import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -167,19 +171,6 @@ type ProjectDashboardCookieState = {
 };
 
 const DEFAULT_PROJECT_FILTERS: ProjectDashboardFilters = { status: "all" };
-
-type ProjectModuleKey = "addresses" | "cases" | "checkins";
-
-const PROJECT_MODULE_BUTTONS: {
-  key: ProjectModuleKey;
-  label: string;
-  permission: string;
-}[] = [
-  // All three come with the Commercial permission (slug "project"); without it none show.
-  { key: "addresses", label: "Addresses", permission: "project" },
-  { key: "cases", label: "Cases", permission: "project" },
-  { key: "checkins", label: "Check ins", permission: "project" },
-];
 
 const getProjectDashboardStateKey = (
   userId?: number | string,
@@ -374,6 +365,42 @@ type ProjectSectionGroup = {
 const sectionKey = (sectionId: number | null) =>
   sectionId == null ? "none" : String(sectionId);
 
+// Columns before Name, sized as in the client's design playground: checkbox 50px, move handle 50px,
+const CONTROL_COLUMN_SX: Record<string, SystemStyleObject<Theme>> = {
+  select: { width: 50, minWidth: 50, px: 0 },
+  drag: { width: 50, minWidth: 50, px: 0, "&::after": { display: "none !important" } },
+  order: { width: 100, minWidth: 100 },
+  section: { width: 144, minWidth: 144 },
+};
+const cellPadding = (columnId: string) =>
+  columnId === "select" || columnId === "drag" ? 0 : "8px 12px";
+const checkboxCentredSx: SystemStyleObject<Theme> = {
+  display: "flex",
+  width: "fit-content",
+  mx: "auto",
+};
+
+const gripSx: SystemStyleObject<Theme> = {
+  display: "flex",
+  width: "100%",
+  height: 32,
+  color: "primary.main",
+  "& svg": { m: "auto" },
+};
+
+const orderButtonSx: SystemStyleObject<Theme> = {
+  width: 32,
+  height: 32,
+  borderRadius: "6px",
+  color: "#7b828b",
+  "&:hover": { bgcolor: primaryTint, color: "primary.main" },
+  "&.Mui-disabled": { color: "#7b828b", opacity: 0.35 },
+};
+
+const SectionSelectIcon = (props: { className?: string }) => (
+  <IconChevronDown size={13} {...props} />
+);
+
 function ProjectDragHandle({ id }: { id: number }) {
   const { attributes, listeners } = useSortable({ id });
 
@@ -381,12 +408,16 @@ function ProjectDragHandle({ id }: { id: number }) {
     <Box
       {...attributes}
       {...listeners}
+      title="Drag to reorder project"
       onClick={(event) => event.stopPropagation()}
-      sx={{ cursor: "grab", display: "inline-flex", touchAction: "none" }}
+      sx={{
+        ...gripSx,
+        cursor: "grab",
+        touchAction: "none",
+        "&:active": { cursor: "grabbing" },
+      }}
     >
-      <Typography textAlign="center" color="text.secondary">
-        ⋮⋮
-      </Typography>
+      <IconGripVertical size={15} />
     </Box>
   );
 }
@@ -452,12 +483,16 @@ function SectionHeaderRow({
   return (
     <TableRow
       ref={setNodeRef}
-      sx={{ "& .MuiTableCell-body .section-name": { fontWeight: "500 !important" } }}
+      sx={{
+        "--table-row-height": "49px",
+        "& .MuiTableCell-body .section-name": { fontWeight: "500 !important" },
+      }}
     >
       <TableCell
         sx={{
-          width: 46,
-          py: 0.75,
+          width: 50,
+          px: 0,
+          py: "5px",
           backgroundColor: isOver ? "action.hover" : "grey.100",
           borderTop: "1px solid",
           borderColor: "divider",
@@ -474,12 +509,14 @@ function SectionHeaderRow({
             onCheck(event.target.checked);
           }}
           inputProps={{ "aria-label": `Select projects in ${section.name}` }}
+          sx={checkboxCentredSx}
         />
       </TableCell>
       <TableCell
         colSpan={Math.max(colSpan - 1, 1)}
         sx={{
-          py: 0.75,
+          py: "5px",
+          pl: "7px",
           backgroundColor: isOver ? "action.hover" : "grey.100",
           borderTop: "1px solid",
           borderColor: "divider",
@@ -496,15 +533,18 @@ function SectionHeaderRow({
               onToggle();
             }}
             sx={{
-              border: "1px solid",
-              borderColor: "divider",
+              width: 36,
+              height: 36,
+              border: "1px solid #e2e6e7",
               bgcolor: "background.paper",
+              color: "#747d86",
+              "&:hover": { bgcolor: "background.paper", color: "primary.main" },
             }}
           >
             {collapsed ? (
-              <IconChevronRight size={18} />
+              <IconChevronRight size={16} />
             ) : (
-              <IconChevronDown size={18} />
+              <IconChevronDown size={16} />
             )}
           </IconButton>
           <Typography className="section-name f-14">
@@ -513,9 +553,16 @@ function SectionHeaderRow({
           <Chip
             size="small"
             label={section.projects.length}
-            sx={{ height: 22 }}
+            sx={{
+              height: 21,
+              minWidth: 21,
+              bgcolor: "#d9dddf",
+              color: "#374151",
+              fontSize: 11,
+              "& .MuiChip-label": { px: "4px" },
+            }}
           />
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="#7c8794">
             {onSite} on site
           </Typography>
         </Stack>
@@ -569,23 +616,12 @@ const ProjectDashboard = () => {
   const [exportEndDate, setExportEndDate] = useState<Date | null>(null);
   const exportPreviewRequestId = useRef(0);
 
-  const [isSaving, setIsSaving] = useState(false);
-  const [moduleDrawer, setModuleDrawer] = useState<ProjectModuleKey | null>(
-    null,
-  );
-
   const session = useSession();
   const user = session.data?.user as User & { company_id?: number | null } & {
     id: number;
   } & { user_role_id: number };
   const { permissions } = usePermissions();
   const isAdmin = Number(user?.user_role_id) === 1;
-  const moduleButtons = PROJECT_MODULE_BUTTONS.filter(
-    (item) => isAdmin || hasPermission(permissions, item.permission),
-  );
-  const activeModule = PROJECT_MODULE_BUTTONS.find(
-    (item) => item.key === moduleDrawer,
-  );
 
   const handleSelectAllRows = (checked: boolean) => {
     if (checked) {
@@ -987,7 +1023,9 @@ const ProjectDashboard = () => {
         enableSorting: false,
         enableHiding: false,
         header: () => (
-          <Stack direction="row" alignItems="center">
+          // As wide as the column (50px less the header box's 2px borders), so the checkbox sits
+          // centred above the row checkboxes.
+          <Stack direction="row" alignItems="center" sx={{ width: 46 }}>
             <CustomCheckbox
               className="header-checkbox"
               checked={data.length > 0 && selectedRowIds.size === data.length}
@@ -1000,6 +1038,7 @@ const ProjectDashboard = () => {
                 e.preventDefault();
                 handleSelectAllRows(e.target.checked);
               }}
+              sx={checkboxCentredSx}
             />
           </Stack>
         ),
@@ -1015,7 +1054,6 @@ const ProjectDashboard = () => {
               alignItems="center"
               onMouseEnter={() => setHoveredRow(item.id)}
               onMouseLeave={() => setHoveredRow(null)}
-              sx={{ pl: 1 }}
             >
               <CustomCheckbox
                 checked={isChecked}
@@ -1032,6 +1070,7 @@ const ProjectDashboard = () => {
                   setSelectedRowIds(newSelected);
                 }}
                 sx={{
+                  ...checkboxCentredSx,
                   opacity: showCheckbox ? 1 : 0,
                   pointerEvents: showCheckbox ? "auto" : "none",
                   transition: "opacity 0.2s ease",
@@ -1049,9 +1088,9 @@ const ProjectDashboard = () => {
         cell: ({ row }: { row: { original: ProjectDashboardRow } }) =>
           sectionActionsRef.current.locked ||
           sectionActionsRef.current.sorting ? (
-            <Typography className="f-14" color="text.disabled" textAlign="center">
-              ⋮⋮
-            </Typography>
+            <Box sx={{ ...gripSx, color: "text.disabled" }}>
+              <IconGripVertical size={15} />
+            </Box>
           ) : (
             <ProjectDragHandle id={row.original.id} />
           ),
@@ -1075,21 +1114,23 @@ const ProjectDashboard = () => {
           return (
             <Stack
               direction="row"
-              spacing={0.25}
+              sx={{ gap: "12px" }}
               onClick={(event) => event.stopPropagation()}
             >
               <IconButton
                 size="small"
+                sx={orderButtonSx}
                 aria-label={`Move ${row.original.name} up`}
                 disabled={locked || index <= 0}
                 onClick={() =>
                   sectionActionsRef.current.move(row.original.id, -1)
                 }
               >
-                <IconArrowUp size={16} />
+                <IconArrowUp size={14} />
               </IconButton>
               <IconButton
                 size="small"
+                sx={orderButtonSx}
                 aria-label={`Move ${row.original.name} down`}
                 disabled={
                   locked ||
@@ -1101,7 +1142,7 @@ const ProjectDashboard = () => {
                   sectionActionsRef.current.move(row.original.id, 1)
                 }
               >
-                <IconArrowDown size={16} />
+                <IconArrowDown size={14} />
               </IconButton>
             </Stack>
           );
@@ -1135,7 +1176,20 @@ const ProjectDashboard = () => {
                   value === "none" ? null : Number(value),
                 );
               }}
-              sx={{ minWidth: 140, maxWidth: 180 }}
+              slotProps={{ select: { IconComponent: SectionSelectIcon } }}
+              sx={{
+                width: 120,
+                "& .MuiInputBase-root.MuiOutlinedInput-root": {
+                  height: 34,
+                  borderRadius: "7px",
+                  fontSize: "0.875rem",
+                },
+                "& .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "#d9e0ee",
+                },
+                "& .MuiSelect-select": { pl: "11px", pr: "26px !important" },
+                "& .MuiSelect-icon": { color: "#80848a", right: 9 },
+              }}
             >
               <MenuItem value="none">Unsectioned</MenuItem>
               {sectionActionsRef.current.sections
@@ -1530,17 +1584,6 @@ const ProjectDashboard = () => {
                 <IconX size={18} />
               </Button>
             )}
-
-            {moduleButtons.map((item) => (
-              <Button
-                key={item.key}
-                variant="outlined"
-                onClick={() => setModuleDrawer(item.key)}
-                sx={{ ml: 1 }}
-              >
-                {item.label}
-              </Button>
-            ))}
           </Box>
 
           <Box display="flex" alignItems="center">
@@ -1698,67 +1741,6 @@ const ProjectDashboard = () => {
             </Popover>
           </Box>
         </Stack>
-
-        <Drawer
-          anchor="bottom"
-          open={Boolean(moduleDrawer)}
-          onClose={() => setModuleDrawer(null)}
-          ModalProps={{ disableEnforceFocus: true }}
-          PaperProps={{
-            sx: {
-              height: "95vh",
-              boxShadow: "none",
-              borderTopLeftRadius: 12,
-              borderTopRightRadius: 12,
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-            },
-          }}
-        >
-          <Box
-            display={"flex"}
-            alignContent={"space-between"}
-            gap={1}
-            px={2}
-            py={1.25}
-          >
-            <Box width={"100%"} display={"flex"} alignItems={"center"}>
-              <IconButton
-                onClick={() => setModuleDrawer(null)}
-                size="small"
-                aria-label="Back"
-              >
-                <IconArrowLeft size={18} />
-              </IconButton>
-              <Typography fontWeight={600} fontSize={16} noWrap>
-                {activeModule?.label || ""}
-              </Typography>
-            </Box>
-            <IconButton
-              onClick={() => setModuleDrawer(null)}
-              size="small"
-              aria-label="Back"
-            >
-              <IconX size={18} />
-            </IconButton>
-          </Box>
-          <Box
-            sx={{
-              flex: 1,
-              minHeight: 0,
-              display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
-            }}
-          >
-            {moduleDrawer === "addresses" ? (
-              <AddressWorkspace embedded />
-            ) : null}
-            {moduleDrawer === "cases" ? <CasesList embedded /> : null}
-            {moduleDrawer === "checkins" ? <CheckinsList embedded /> : null}
-          </Box>
-        </Drawer>
 
         <Dialog
           open={filterOpen}
@@ -2083,7 +2065,7 @@ const ProjectDashboard = () => {
             collisionDetection={closestCenter}
             onDragEnd={handleSectionDragEnd}
           >
-          <Table stickyHeader>
+          <Table stickyHeader sx={{ "--table-row-height": "55px" }}>
             <TableHead>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
@@ -2097,9 +2079,9 @@ const ProjectDashboard = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "8px",
-                          paddingBottom: "8px",
-                          width: header.column.id === "select" ? 30 : "auto",
+                          py: "8px",
+                          px: "12px",
+                          ...CONTROL_COLUMN_SX[header.column.id],
                         }}
                       >
                         <Box
@@ -2253,7 +2235,7 @@ const ProjectDashboard = () => {
                                 {row.getVisibleCells().map((cell) => (
                                   <TableCell
                                     key={cell.id}
-                                    sx={{ padding: "8px 10px" }}
+                                    sx={{ padding: cellPadding(cell.column.id) }}
                                   >
                                     {flexRender(
                                       cell.column.columnDef.cell,
@@ -2281,7 +2263,7 @@ const ProjectDashboard = () => {
                       {row.getVisibleCells().map((cell) => (
                         <TableCell
                           key={cell.id}
-                          sx={{ padding: "8px 10px" }}
+                          sx={{ padding: cellPadding(cell.column.id) }}
                         >
                           {flexRender(
                             cell.column.columnDef.cell,

@@ -976,7 +976,7 @@ const CasesList = ({
                   textOverflow: "ellipsis",
                   wordBreak: "break-word",
                   minWidth: "150px",
-                  width: "100%",
+                  width: "250px",
                   maxWidth: "500px",
                   borderRadius: 1,
                   border: "1px solid transparent",
@@ -1487,11 +1487,6 @@ const CasesList = ({
                 }}
               >
                 Internal Orders
-                {internalOrdersLoaded ? (
-                  <Box component="span" sx={{ fontWeight: 600 }}>
-                    {formatOrderMoney(internalOrderSum, internalOrderCurrency)}
-                  </Box>
-                ) : null}
               </Button>
               <IconButton
                 onClick={handleClickMenu}
@@ -1594,10 +1589,10 @@ const CasesList = ({
               >
                 <DialogTitle sx={{ pr: 7, position: "relative" }}>
                   Internal orders
-                  <Typography variant="body2" color="text.secondary" mt={0.5}>
+                  <Typography variant="h4" color="text.secondary" mt={0.5}>
                     {internalOrdersTotal}{" "}
                     {internalOrdersTotal === 1 ? "order" : "orders"} ·{" "}
-                    {formatOrderMoney(internalOrderSum, internalOrderCurrency)}
+                    <b>{formatOrderMoney(internalOrderSum, internalOrderCurrency)}</b>
                   </Typography>
                   <IconButton
                     aria-label="Close"
