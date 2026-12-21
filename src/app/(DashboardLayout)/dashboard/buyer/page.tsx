@@ -1,14 +1,15 @@
 "use client";
-import { Box } from "@mui/material";
 import PageContainer from "@/app/components/container/PageContainer";
+import BlankCard from "@/app/components/shared/BlankCard";
 import BuyerDashboard from "@/app/components/apps/dashboard/index/buyer";
 
+// Procurement › Overview: on a card like the other Procurement tabs (client's design playground).
 export default function Dashboard() {
   return (
     <PageContainer title="Buyer Dashboard" description="this is Dashboard">
-      <Box>
+      <BlankCard>
         <BuyerDashboard />
-      </Box>
+      </BlankCard>
     </PageContainer>
   );
 }

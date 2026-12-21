@@ -26,12 +26,14 @@ import {
   Slider,
   Stack,
   Switch,
+  Tab,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
+  Tabs,
   TextField,
   Tooltip,
   ToggleButton,
@@ -54,7 +56,6 @@ import {
   IconDotsVertical,
   IconFileExport,
   IconFileImport,
-  IconList,
   IconMap,
   IconMapPin,
   IconNotes,
@@ -78,6 +79,12 @@ import ExcelImportModal from "@/app/components/common/ExcelImportModal";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { useServerTable } from "@/hooks/useServerTable";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
+import {
+  moreButtonSx,
+  pillTabsSx,
+  statusBadgeSx,
+  type StatusTone,
+} from "@/utils/theme/compactTokens";
 
 dayjs.extend(customParseFormat);
 
@@ -435,18 +442,29 @@ export function resolvePrediction(item: Prediction): Promise<{
   });
 }
 
+const STATUS_TONE: Record<ReturnType<typeof statusColor>, StatusTone> = {
+  success: "green",
+  warning: "amber",
+  default: "grey",
+};
+
 function StatusChip({ label }: { label?: string | null }) {
   const text = label?.trim();
   if (!text) return null;
   return (
-    <Chip
-      size="small"
-      color={statusColor(text)}
-      label={text}
-      sx={{ fontWeight: 600 }}
-    />
+    <Box component="span" sx={statusBadgeSx(STATUS_TONE[statusColor(text)])}>
+      {text}
+    </Box>
   );
 }
+
+// The address group filter, drawn like the playground's outlined dropdown button.
+const addressGroupSelectSx = {
+  minWidth: 190,
+  "& .MuiOutlinedInput-root": { borderRadius: "9px", color: "primary.main", fontWeight: 500 },
+  "& .MuiOutlinedInput-notchedOutline": { borderColor: "#a0a8ce" },
+  "& .MuiSelect-icon": { color: "primary.main" },
+} as const;
 
 function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
   const { data: session } = useSession();
@@ -899,24 +917,110 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
         bgcolor: "background.paper",
       }}
     >
-      <Stack
-        direction={{ xs: "column", lg: "row" }}
-        spacing={1.5}
-        alignItems={{ lg: "center" }}
-        justifyContent="space-between"
-        sx={{ px: 2.5, pt: 2.5, pb: 1.5, flexShrink: 0 }}
+      {/* Title, List / Map tabs and one toolbar row, as in the client's design playground */}
+      <Typography
+        component="h2"
+        sx={{
+          px: "20px",
+          pt: "17px",
+          pb: "6px",
+          fontSize: "1.285rem",
+          fontWeight: 500,
+          lineHeight: 1.3,
+          flexShrink: 0,
+        }}
       >
-        <Box>
-          <Typography variant="h4" fontWeight={500}>
-            Addresses
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Manage locations and their project cases in one place.
-          </Typography>
-        </Box>
+        Addresses
+      </Typography>
+      <Tabs
+        value={view}
+        onChange={(_event, next: "list" | "map") => setView(next)}
+        sx={[
+          pillTabsSx,
+          { px: "16px", py: "9px", borderBottom: 1, borderColor: "divider", flexShrink: 0 },
+        ]}
+      >
+        <Tab value="list" label="List" disableRipple />
+        <Tab value="map" label="Map" disableRipple />
+      </Tabs>
+      <Stack
+        className="list-toolbar"
+        direction={{ xs: "column", sm: "row" }}
+        justifyContent="space-between"
+        sx={{ borderBottom: 1, borderColor: "divider", flexShrink: 0 }}
+      >
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+          <TextField
+            size="small"
+            placeholder="Search addresses or postcodes"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <IconSearch size={16} />
+                </InputAdornment>
+              ),
+            }}
+          />
+          <TextField
+            select
+            size="small"
+            value={typeFilter}
+            onChange={(event) => {
+              setTypeFilter(event.target.value);
+              setPagination((current) =>
+                current.pageIndex === 0 ? current : { ...current, pageIndex: 0 },
+              );
+            }}
+            SelectProps={{
+              MenuProps: {
+                sx: { zIndex: 1600 },
+              },
+            }}
+            sx={addressGroupSelectSx}
+          >
+            <MenuItem value="all">All address groups</MenuItem>
+            {addressGroups.map((group) => (
+              <MenuItem key={group.id} value={`group:${group.id}`}>
+                {group.name}
+              </MenuItem>
+            ))}
+          </TextField>
+          {selectedAddresses.length > 0 && view === "list" ? (
+            <>
+              <Typography variant="body2" sx={{ ml: 0.5 }}>
+                {selectedAddresses.length} selected
+              </Typography>
+              <Button
+                size="small"
+                variant="contained"
+                onClick={() =>
+                  openCreatePanel(selectedAddresses.map((item) => item.id))
+                }
+              >
+                Create case
+              </Button>
+              <Button
+                size="small"
+                color="inherit"
+                onClick={() => setArchiveConfirm(true)}
+              >
+                Archive
+              </Button>
+              <Button
+                size="small"
+                color="inherit"
+                onClick={() => setSelectedById({})}
+              >
+                Clear
+              </Button>
+            </>
+          ) : null}
+        </Stack>
         <Stack direction="row" spacing={1} alignItems="center">
           <Button
-            variant="outlined"
+            variant="contained"
             startIcon={<IconPlus size={18} />}
             onClick={() => {
               setAddMode("single");
@@ -925,9 +1029,8 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
           >
             Add address
           </Button>
-
           <Button
-            variant="outlined"
+            variant="contained"
             startIcon={<IconPlus size={18} />}
             onClick={() => {
               setAddMode("group");
@@ -938,6 +1041,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
           </Button>
           <IconButton
             aria-label="Address actions"
+            sx={moreButtonSx}
             onClick={(event) => setMenuAnchor(event.currentTarget)}
           >
             <IconDotsVertical size={18} />
@@ -984,113 +1088,6 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
         </Stack>
       </Stack>
 
-      <Stack
-        direction={{ xs: "column", md: "row" }}
-        spacing={1.5}
-        alignItems={{ md: "center" }}
-        sx={{ px: 2.5, pb: 1.5 }}
-      >
-        <TextField
-          size="small"
-          placeholder="Search addresses or postcodes"
-          value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
-          sx={{ minWidth: { md: 320 } }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <IconSearch size={16} />
-              </InputAdornment>
-            ),
-          }}
-        />
-        <TextField
-          select
-          size="small"
-          value={typeFilter}
-          onChange={(event) => {
-            setTypeFilter(event.target.value);
-            setPagination((current) =>
-              current.pageIndex === 0 ? current : { ...current, pageIndex: 0 },
-            );
-          }}
-          SelectProps={{
-            MenuProps: {
-              sx: { zIndex: 1600 },
-            },
-          }}
-          sx={{ minWidth: 240 }}
-        >
-          <MenuItem value="all">All address groups</MenuItem>
-          {addressGroups.map((group) => (
-            <MenuItem key={group.id} value={`group:${group.id}`}>
-              {group.name}
-            </MenuItem>
-          ))}
-        </TextField>
-        <Box flex={1} />
-        <Typography variant="body2" color="text.secondary">
-          {totalRows} addresses
-        </Typography>
-        <ToggleButtonGroup
-          exclusive
-          size="small"
-          value={view}
-          onChange={(_event, next) => {
-            if (next) setView(next);
-          }}
-        >
-          <ToggleButton value="list">
-            <IconList size={16} />
-            <Box component="span" sx={{ ml: 0.75 }}>
-              List
-            </Box>
-          </ToggleButton>
-          <ToggleButton value="map">
-            <IconMap size={16} />
-            <Box component="span" sx={{ ml: 0.75 }}>
-              Map
-            </Box>
-          </ToggleButton>
-        </ToggleButtonGroup>
-      </Stack>
-
-      {selectedAddresses.length > 0 && view === "list" ? (
-        <Stack
-          direction="row"
-          spacing={1}
-          alignItems="center"
-          sx={{ px: 2.5, pb: 1.5, flexShrink: 0 }}
-        >
-          <Typography variant="body2">
-            {selectedAddresses.length} selected
-          </Typography>
-          <Button
-            size="small"
-            variant="contained"
-            onClick={() =>
-              openCreatePanel(selectedAddresses.map((item) => item.id))
-            }
-          >
-            Create case
-          </Button>
-          <Button
-            size="small"
-            color="inherit"
-            onClick={() => setArchiveConfirm(true)}
-          >
-            Archive
-          </Button>
-          <Button
-            size="small"
-            color="inherit"
-            onClick={() => setSelectedById({})}
-          >
-            Clear
-          </Button>
-        </Stack>
-      ) : null}
-
       <Box sx={{ flex: 1, minHeight: 0, display: "flex", overflow: "hidden" }}>
         <Box
           sx={{
@@ -1109,7 +1106,8 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
               overflow: "hidden",
               display: "flex",
               flexDirection: "column",
-              px: 2.5,
+              // The list runs edge to edge like the other lists; the map keeps a margin.
+              ...(view === "map" && { px: 2.5, pt: 1.5 }),
             }}
           >
             {view === "map" ? (
@@ -1134,16 +1132,15 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
               />
             ) : (
               <TableContainer sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-                <Table stickyHeader size="small">
+                <Table stickyHeader sx={{ "--table-row-height": "53px" }}>
                   <TableHead>
                     <TableRow>
-                      <TableCell padding="checkbox" sx={stickyHeadCell} />
-                      <TableCell width={48} sx={stickyHeadCell} />
+                      {/* checkbox and arrow columns only as wide as their controls */}
+                      <TableCell padding="checkbox" sx={{ ...stickyHeadCell, width: 52, minWidth: 0 }} />
+                      <TableCell sx={{ ...stickyHeadCell, width: 44, minWidth: 0, px: 0 }} />
                       <TableCell sx={stickyHeadCell}>Address</TableCell>
                       <TableCell sx={stickyHeadCell}>Location</TableCell>
-                      <TableCell align="right" sx={stickyHeadCell}>
-                        Cases
-                      </TableCell>
+                      <TableCell sx={stickyHeadCell}>Cases</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -1214,7 +1211,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                   flexWrap="wrap"
                                   useFlexGap
                                 >
-                                  <Typography className="f-14" fontWeight={600}>
+                                  <Typography className="f-14">
                                     {addressTitle(address)}
                                   </Typography>
                                 </Stack>
@@ -1223,20 +1220,22 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                 sx={{ cursor: "pointer" }}
                                 onClick={() => toggleExpanded(address)}
                               >
-                                <Typography
-                                  variant="body2"
-                                  color="text.secondary"
-                                >
+                                <Typography className="f-14">
                                   {addressSubtitle(address)}
                                 </Typography>
                               </TableCell>
-                              <TableCell align="right">
+                              <TableCell>
                                 <Stack
                                   direction="row"
-                                  spacing={0.5}
-                                  justifyContent="flex-end"
+                                  spacing={1}
                                   alignItems="center"
                                 >
+                                  <Box
+                                    component="span"
+                                    sx={statusBadgeSx(address.cases ? "blue" : "grey")}
+                                  >
+                                    {`${address.cases ?? 0} ${address.cases === 1 ? "case" : "cases"}`}
+                                  </Box>
                                   <Button
                                     size="small"
                                     variant="outlined"
@@ -1268,11 +1267,6 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                       <IconMap size={18} />
                                     </IconButton>
                                   </Tooltip>
-                                  <Chip
-                                    size="small"
-                                    variant="outlined"
-                                    label={`${address.cases ?? 0} ${address.cases === 1 ? "case" : "cases"}`}
-                                  />
                                 </Stack>
                               </TableCell>
                             </TableRow>

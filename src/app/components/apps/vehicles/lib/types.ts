@@ -113,6 +113,9 @@ export interface DriverChoice {
 export const typedDriverName = (v: {driver_id: number | null; driver_name: string | null}) =>
     !v.driver_id && v.driver_name ? v.driver_name : '';
 
+// A driver typed by name is one person whatever the case or spacing of the name (as vehicles/admin/drivers/stats).
+export const typedDriverKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+
 // Add / edit vehicle dropdowns (vehicles/form-options/get)
 export interface VehicleFormOptions {
     types: FleetVehicleType[];
