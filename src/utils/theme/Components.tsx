@@ -365,10 +365,10 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
             color: "white",
           },
         },
+        // Hover look (light blue fill, blue border) is set in root above; the label stays blue so it stays readable.
         outlinedPrimary: {
           "&:hover": {
-            backgroundColor: theme.palette.primary.main,
-            color: "white",
+            color: theme.palette.primary.main,
           },
         },
         outlinedSecondary: {

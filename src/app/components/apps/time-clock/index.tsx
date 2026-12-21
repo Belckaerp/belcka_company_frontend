@@ -687,10 +687,18 @@ const TimeClock = ({queryParams}: Props) => {
         filters.users.length +
         filters.projects.length;
     const activeTypeFilter = typeFilter !== 'all_data';
+    // Every toolbar control is 36px high (the global filter-button height); icon-only ones are 36px squares.
     const toolbarButtonSx = {
         whiteSpace: 'nowrap',
         textTransform: 'none',
         fontWeight: 600,
+        flexShrink: 0,
+        height: 36,
+        minHeight: 36,
+    };
+    const toolbarIconButtonSx = {
+        width: 36,
+        height: 36,
         flexShrink: 0,
     };
 
@@ -1882,11 +1890,11 @@ const TimeClock = ({queryParams}: Props) => {
                 const row = info.row.original;
 
                 return (
-                    <Stack direction="row" alignItems="center" spacing={4}>
+                    <Stack direction="row" alignItems="center">
                         <Stack
                             direction="row"
                             alignItems="center"
-                            spacing={4}
+                            spacing={1.75}
                         >
                             <Link
                                 href={getUserDetailsHref(row?.user_id, {
@@ -1920,7 +1928,7 @@ const TimeClock = ({queryParams}: Props) => {
                                     <Avatar
                                         src={row?.user_thumb_image || '/images/users/user.png'}
                                         alt={row?.user_name}
-                                        sx={{width: 32, height: 32, cursor: 'pointer'}}
+                                        sx={{width: 36, height: 36, cursor: 'pointer'}}
                                     />
                                 </Badge>
                             </Link>
@@ -2935,6 +2943,7 @@ const TimeClock = ({queryParams}: Props) => {
                                         '& .MuiButtonBase-root, & .MuiInputBase-root': {
                                             maxWidth: '100%',
                                         },
+                                        '& > .MuiButton-root': {height: 36},
                                     }}
                                 >
                                     <DateRangePickerBox
@@ -2953,10 +2962,14 @@ const TimeClock = ({queryParams}: Props) => {
                                     skipNextDependencyPageResetRef.current = false;
                                     setSearchTerm(e.target.value);
                                 }}
-                                sx={{width: {xs: '100%', sm: 220, lg: 180}}}
+                                sx={{
+                                    width: {xs: '100%', sm: 220, lg: 219},
+                                    '& .MuiOutlinedInput-root': {height: 36, borderRadius: '9px'},
+                                    '& .MuiOutlinedInput-notchedOutline': {borderColor: '#e0e3e6'},
+                                }}
                                 InputProps={{
-                                    endAdornment: (
-                                        <InputAdornment position="end">
+                                    startAdornment: (
+                                        <InputAdornment position="start" sx={{color: '#777e89'}}>
                                             <IconSearch size={16}/>
                                         </InputAdornment>
                                     ),
@@ -2971,8 +2984,9 @@ const TimeClock = ({queryParams}: Props) => {
                                     onClick={handleFilterClick}
                                     sx={{
                                         ...toolbarButtonSx,
-                                        minWidth: 32,
                                         px: 0,
+                                        // Beats the global 40px filter-button rule in global.css so it matches the 36px icon buttons.
+                                        '&&&&': {width: '36px !important', minWidth: '36px !important'},
                                     }}
                                     aria-label={t('Open filters')}
                                 >
@@ -2998,8 +3012,9 @@ const TimeClock = ({queryParams}: Props) => {
                                     onClick={handleClearAppliedToolbarFilters}
                                     sx={{
                                         ...toolbarButtonSx,
-                                        minWidth: 32,
                                         px: 0,
+                                        // Beats the global 40px filter-button rule in global.css so it matches the 36px icon buttons.
+                                        '&&&&': {width: '36px !important', minWidth: '36px !important'},
                                     }}
                                     aria-label={t('Clear filters')}
                                 >
@@ -3012,6 +3027,7 @@ const TimeClock = ({queryParams}: Props) => {
                                     color="error"
                                     variant="outlined"
                                     onClick={handleClearSessionFilter}
+                                    sx={{...toolbarButtonSx, width: 36, minWidth: 36, px: 0}}
                                 >
                                     <IconX size={18} />
                                 </Button>
@@ -3155,13 +3171,13 @@ const TimeClock = ({queryParams}: Props) => {
                                 color="error"
                                 overlap="circular"
                             >
-                                <IconButton onClick={() => setRequestList(true)} color="primary" size="small">
+                                <IconButton onClick={() => setRequestList(true)} color="primary" size="small" sx={toolbarIconButtonSx}>
                                     <IconNotes size={20} />
                                 </IconButton>
                             </Badge>
                             
                             <Tooltip title={t('Column visibility')}>
-                                <IconButton onClick={(e) => setAnchorEl2(e.currentTarget)} color="primary" size="small">
+                                <IconButton onClick={(e) => setAnchorEl2(e.currentTarget)} color="primary" size="small" sx={toolbarIconButtonSx}>
                                     <IconEye size={20}/>
                                 </IconButton>
                             </Tooltip>
@@ -3189,6 +3205,7 @@ const TimeClock = ({queryParams}: Props) => {
                                 aria-haspopup="true"
                                 aria-expanded={openMenu ? 'true' : undefined}
                                 onClick={handleClick}
+                                sx={toolbarIconButtonSx}
                             >
                                 <IconDotsVertical width={18}/>
                             </IconButton>
@@ -3708,7 +3725,7 @@ const TimeClock = ({queryParams}: Props) => {
                     </Box>
                 </Popover>
 
-                <Divider/>
+                <Divider sx={{borderColor: '#e0e3e6'}}/>
 
                 <TableContainer
                     sx={{
@@ -3739,8 +3756,12 @@ const TimeClock = ({queryParams}: Props) => {
                                                     position: 'sticky',
                                                     top: 0,
                                                     zIndex: 11,
-                                                    p: 0,
+                                                    py: 0,
+                                                    px: 1,
+                                                    height: 47,
                                                     whiteSpace: 'nowrap',
+                                                    backgroundColor: '#f1f3f4',
+                                                    borderBottom: '1px solid #e0e3e6',
                                                 }}
                                             >
                                                 <Box
@@ -3749,9 +3770,9 @@ const TimeClock = ({queryParams}: Props) => {
                                                         cursor: isSortable ? 'pointer' : 'default',
                                                         border: '2px solid transparent',
                                                         borderRadius: '6px',
-                                                        py: 1.5,
-                                                        ml: 0.5,
-                                                        fontWeight: isActive ? 600 : 500,
+                                                        py: 1,
+                                                        fontWeight: 500,
+                                                        color: '#11142d',
                                                         display: 'inline-flex',
                                                         alignItems: 'center',
                                                         justifyContent: 'center',
@@ -3759,7 +3780,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                         '&:hover .hoverIcon': {opacity: 1},
                                                     }}
                                                 >
-                                                    <Typography variant="body2" component="span">
+                                                    <Typography variant="body2" component="span" sx={{fontSize: '0.8125rem', fontWeight: 500}}>
                                                         {typeof header.column.columnDef.header === 'string'
                                                             ? t(header.column.columnDef.header)
                                                             : flexRender(header.column.columnDef.header, header.getContext())}
@@ -3773,7 +3794,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                                 transition: 'opacity 0.2s',
                                                                 opacity: isActive ? 1 : 0,
                                                                 fontSize: '0.9rem',
-                                                                color: isActive ? '#000' : '#888',
+                                                                color: 'primary.main',
                                                             }}
                                                         >
                                                             {isActive ? (isAsc ? '↑' : '↓') : '↑'}
@@ -3825,12 +3846,19 @@ const TimeClock = ({queryParams}: Props) => {
                                         sx={{
                                             cursor: 'pointer',
                                             transition: 'background-color 0.2s ease',
+                                            '&.MuiTableRow-hover:hover': {backgroundColor: '#f0f5fa'},
                                         }}
                                     >
                                         {row.getVisibleCells().map((cell) => (
                                             <TableCell
                                                 key={cell.id}
-                                                sx={{padding: '10px'}}
+                                                sx={{
+                                                    height: 61,
+                                                    py: 1,
+                                                    px: 1,
+                                                    fontSize: '0.875rem',
+                                                    borderBottom: '1px solid #e0e3e6',
+                                                }}
                                                 align="left"
                                             >
                                                 {flexRender(
