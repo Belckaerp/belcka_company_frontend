@@ -18,7 +18,8 @@ import {
     Alert,
 } from '@mui/material';
 import { SettingsPage, SettingsSection, SettingsRow, SettingsSaveButton } from '@/app/components/common/SettingsLayout';
-import { IconHelp } from '@tabler/icons-react';
+import { IconCheck, IconHelp } from '@tabler/icons-react';
+import { modalPrimaryBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
 import SearchIcon from '@mui/icons-material/Search';
 import api from '@/utils/axios';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -262,6 +263,9 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
 
     const timezoneDropdown = useSearchableDropdown();
     const userDropdown = useSearchableDropdown();
+    // Time zone page: Save stays off until the zone differs from the saved one; "Saved" shows after a save.
+    const [savedTimeZone, setSavedTimeZone] = useState<string | null>(null);
+    const [justSaved, setJustSaved] = useState(false);
 
     useEffect(() => {
         const fetchCompanySettings = async () => {
@@ -271,6 +275,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
                     const fetchedSettings = response.data.data || {};
                     const payRateUsers = response.data.pay_rate_users || [];
                     const defaults = getDefaultSettings();
+                    setSavedTimeZone(fetchedSettings.timezone_id ? String(fetchedSettings.timezone_id) : '');
 
                     updateSettings({
                         dailyLimit: fetchedSettings.daily_limit || defaults.dailyLimit,
@@ -471,6 +476,8 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
 
             if (response.data?.IsSuccess) {
                 toast.success(response.data.message);
+                setSavedTimeZone(String(settings.timeZone));
+                setJustSaved(true);
                 onSaveSuccess();
             }
         } catch (error) {
@@ -515,6 +522,159 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
         />
     );
 
+    const timezoneSelect = (sx: object, menuProps: object = styles.selectMenuProps) => (
+        <Select
+            value={settings.timeZone}
+            onChange={createSelectHandler('timeZone')}
+            open={timezoneDropdown.isOpen}
+            onOpen={timezoneDropdown.handleOpen}
+            onClose={timezoneDropdown.handleClose}
+            size="small"
+            displayEmpty
+            sx={sx}
+            MenuProps={menuProps}
+        >
+            <MenuItem value="" disabled sx={{ display: 'none' }}>
+                Select Timezone
+            </MenuItem>
+
+            <ListSubheader
+                sx={{
+                    bgcolor: 'background.paper',
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 1,
+                    padding: '8px 16px',
+                    borderBottom: '1px solid #e0e0e0',
+                }}
+            >
+                <TextField
+                    size="small"
+                    placeholder={t('Search timezone...')}
+                    fullWidth
+                    value={timezoneDropdown.searchText}
+                    onChange={timezoneDropdown.handleSearchChange}
+                    variant="outlined"
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon sx={{ color: 'action.active', fontSize: 20 }} />
+                            </InputAdornment>
+                        ),
+                    }}
+                    sx={{
+                        '& .MuiOutlinedInput-root': {
+                            height: 36,
+                            fontSize: '0.875rem',
+                            '& fieldset': {
+                                borderColor: '#e0e0e0',
+                            },
+                            '&:hover fieldset': {
+                                borderColor: '#bdbdbd',
+                            },
+                            '&.Mui-focused fieldset': {
+                                borderColor: '#1976d2',
+                                borderWidth: 1,
+                            },
+                        },
+                        '& .MuiOutlinedInput-input': {
+                            padding: '8px 12px',
+                        },
+                    }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                />
+            </ListSubheader>
+
+            {filteredTimezones.length > 0 ? (
+                filteredTimezones.map((tz) => (
+                    <MenuItem
+                        key={tz.id}
+                        value={tz.id}
+                        sx={{
+                            fontSize: '0.875rem',
+                            padding: '10px 16px',
+                            '&:hover': {
+                                backgroundColor: 'rgba(25, 118, 210, 0.08)',
+                            },
+                            '&.Mui-selected': {
+                                backgroundColor: 'rgba(25, 118, 210, 0.12)',
+                                '&:hover': {
+                                    backgroundColor: 'rgba(25, 118, 210, 0.16)',
+                                },
+                            },
+                        }}
+                    >
+                        {tz.value}
+                    </MenuItem>
+                ))
+            ) : (
+                <MenuItem disabled sx={{ fontSize: '0.875rem', padding: '10px 16px' }}>
+                    No timezones found
+                </MenuItem>
+            )}
+        </Select>
+    );
+
+    if (part === 'timezone') {
+        const dirty = savedTimeZone !== null && String(settings.timeZone) !== savedTimeZone;
+        const line = '1px solid #e0e3e6';
+        return (
+            <Box sx={{ p: { xs: '12px', md: '24px' }, overflow: 'auto', flex: 1 }}>
+                <Box sx={{ maxWidth: 700, border: line, borderRadius: '12px', overflow: 'hidden' }}>
+                    <Box component="header" sx={{ p: { xs: '14px', md: '20px' }, borderBottom: line, borderRadius: 0 }}>
+                        <Typography component="h3" sx={{ fontSize: '1.08rem', fontWeight: 500, lineHeight: 1.5, m: '0 0 5px', color: '#11142d' }}>
+                            {t('Time zone')}
+                        </Typography>
+                        <Typography sx={{ fontSize: '.84rem', lineHeight: 1.5, color: '#777e89', m: 0 }}>
+                            {t('Set the time zone used for company dates, shifts and reports.')}
+                        </Typography>
+                    </Box>
+                    <Box sx={{ p: { xs: '14px', md: '20px' } }}>
+                        <Box component="label" sx={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '.85rem', fontWeight: 500, lineHeight: 1.5, color: '#11142d' }}>
+                            {t('Company time zone')}
+                            {timezoneSelect({
+                                width: '100%',
+                                height: 40,
+                                fontSize: '.85rem',
+                                bgcolor: '#fafbfb',
+                                '&&': { borderRadius: '7px' },
+                                '& .MuiSelect-select': { py: '7px', pl: '14px' },
+                                '&& .MuiOutlinedInput-notchedOutline': { borderColor: '#dce0e4', borderRadius: '7px' },
+                                '&&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#a0a8ce' },
+                                '&&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: 'primary.main', borderWidth: 1 },
+                            }, {
+                                // under the field, as wide as it
+                                ...styles.selectMenuProps,
+                                PaperProps: { sx: { ...styles.selectMenuProps.PaperProps.sx, mt: 0.5 } },
+                                anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
+                                transformOrigin: { vertical: 'top', horizontal: 'left' },
+                            })}
+                        </Box>
+                    </Box>
+                    <Box component="footer" sx={{ borderTop: line, borderRadius: 0, p: '13px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                        <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#777e89', fontSize: '.8rem', lineHeight: 1.5 }}>
+                            {justSaved && !dirty && (
+                                <>
+                                    <IconCheck size={16} stroke={2} />
+                                    {t('Saved')}
+                                </>
+                            )}
+                        </Box>
+                        <Button
+                            variant="contained"
+                            disableElevation
+                            onClick={handleSave}
+                            disabled={!dirty || settings.isSaving}
+                            sx={[modalPrimaryBtnSx, { '&.Mui-disabled': { bgcolor: 'primary.main', color: '#fff', opacity: 0.4 } }]}
+                        >
+                            {settings.isSaving ? t('Saving...') : t('Save changes')}
+                        </Button>
+                    </Box>
+                </Box>
+            </Box>
+        );
+    }
+
     return (
         <LocalizationProvider dateAdapter={AdapterDayjs}>
             <SettingsPage
@@ -528,8 +688,6 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
                     />
                 }
             >
-                {part !== 'timezone' && (
-                <>
                 <SettingsSection
                     title={t('Working hours')}
                     description={t('Daily limits and automatic clock out for all employees.')}
@@ -674,13 +832,10 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
                         )}
                     </SettingsRow>
                 </SettingsSection>
-                </>
-                )}
 
                 <SettingsSection
-                    title={part === 'timezone' ? t('Time zone') : part === 'working-hours' ? t('Export') : t('Export & time zone')}
+                    title={part === 'working-hours' ? t('Export') : t('Export & time zone')}
                 >
-                    {part !== 'timezone' && (
                     <SettingsRow
                         title={t('Timesheet & payroll export format')}
                         description={t('How hours are written in exported timesheets and payroll.')}
@@ -696,103 +851,11 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
                             </Select>
                         }
                     />
-                    )}
                     {part !== 'working-hours' && (
                     <SettingsRow
                         title={t('Time zone')}
                         description={t('Used for clock in and out times and reports.')}
-                        action={
-                            <Select
-                                value={settings.timeZone}
-                                onChange={createSelectHandler('timeZone')}
-                                open={timezoneDropdown.isOpen}
-                                onOpen={timezoneDropdown.handleOpen}
-                                onClose={timezoneDropdown.handleClose}
-                                size="small"
-                                displayEmpty
-                                sx={{ width: CONTROL_WIDTH }}
-                                MenuProps={styles.selectMenuProps}
-                            >
-                                <MenuItem value="" disabled sx={{ display: 'none' }}>
-                                    Select Timezone
-                                </MenuItem>
-
-                                <ListSubheader
-                                    sx={{
-                                        bgcolor: 'background.paper',
-                                        position: 'sticky',
-                                        top: 0,
-                                        zIndex: 1,
-                                        padding: '8px 16px',
-                                        borderBottom: '1px solid #e0e0e0',
-                                    }}
-                                >
-                                    <TextField
-                                        size="small"
-                                        placeholder={t('Search timezone...')}
-                                        fullWidth
-                                        value={timezoneDropdown.searchText}
-                                        onChange={timezoneDropdown.handleSearchChange}
-                                        variant="outlined"
-                                        InputProps={{
-                                            startAdornment: (
-                                                <InputAdornment position="start">
-                                                    <SearchIcon sx={{ color: 'action.active', fontSize: 20 }} />
-                                                </InputAdornment>
-                                            ),
-                                        }}
-                                        sx={{
-                                            '& .MuiOutlinedInput-root': {
-                                                height: 36,
-                                                fontSize: '0.875rem',
-                                                '& fieldset': {
-                                                    borderColor: '#e0e0e0',
-                                                },
-                                                '&:hover fieldset': {
-                                                    borderColor: '#bdbdbd',
-                                                },
-                                                '&.Mui-focused fieldset': {
-                                                    borderColor: '#1976d2',
-                                                    borderWidth: 1,
-                                                },
-                                            },
-                                            '& .MuiOutlinedInput-input': {
-                                                padding: '8px 12px',
-                                            },
-                                        }}
-                                        onKeyDown={(e) => e.stopPropagation()}
-                                    />
-                                </ListSubheader>
-
-                                {filteredTimezones.length > 0 ? (
-                                    filteredTimezones.map((tz) => (
-                                        <MenuItem
-                                            key={tz.id}
-                                            value={tz.id}
-                                            sx={{
-                                                fontSize: '0.875rem',
-                                                padding: '10px 16px',
-                                                '&:hover': {
-                                                    backgroundColor: 'rgba(25, 118, 210, 0.08)',
-                                                },
-                                                '&.Mui-selected': {
-                                                    backgroundColor: 'rgba(25, 118, 210, 0.12)',
-                                                    '&:hover': {
-                                                        backgroundColor: 'rgba(25, 118, 210, 0.16)',
-                                                    },
-                                                },
-                                            }}
-                                        >
-                                            {tz.value}
-                                        </MenuItem>
-                                    ))
-                                ) : (
-                                    <MenuItem disabled sx={{ fontSize: '0.875rem', padding: '10px 16px' }}>
-                                        No timezones found
-                                    </MenuItem>
-                                )}
-                            </Select>
-                        }
+                        action={timezoneSelect({ width: CONTROL_WIDTH })}
                     />
                     )}
                 </SettingsSection>
