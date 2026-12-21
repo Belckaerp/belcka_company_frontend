@@ -67,6 +67,8 @@ import {
     LicenceState,
     money,
     Reimbursement,
+    typedDriverKey,
+    typedDriverName,
     Vehicle,
 } from '../lib/types';
 import {useDrivers} from '../hooks/useDrivers';
@@ -83,6 +85,8 @@ interface DriverStats {
     expenses: number;
     accidents: number;
 }
+// a driver typed by name (no account) in the same reply's data.typed_drivers; driver_key: typedDriverKey of the name
+type TypedDriverStats = Omit<DriverStats, 'driver_id'> & {driver_key: string};
 type Focus = 'all' | 'ok' | 'soon' | 'problem';
 
 const DRIVER_HINT: Record<Focus, string> = {
@@ -93,7 +97,12 @@ const DRIVER_HINT: Record<Focus, string> = {
 };
 
 interface DriverRow {
+    // the row: "user:<id>", or "typed:<name key>" for a driver typed by name
+    key: string;
+    // the employee; 0 for a driver typed by name (never an employee id)
     id: number;
+    // typed by name: no account, so no licence, reimbursement or driver app
+    typed: boolean;
     name: string;
     image?: string | null;
     current: Vehicle[];
@@ -110,6 +119,14 @@ interface DriverRow {
 const reimbursementText = (r?: Reimbursement) =>
     !r ? '-' : r.method === 'per_mile' ? `${r.rate_pence}p per mile` : `${money(r.fixed_amount)} a month`;
 
+const typedRowKey = (name: string) => `typed:${typedDriverKey(name)}`;
+
+// A driver log of the row's driver: the employee, or the name typed for someone without an account.
+const isOwnLog = (d: DriverRow, l: DriverLog) =>
+    d.typed ? !l.driver_id && !!l.driver_name && typedRowKey(l.driver_name) === d.key : l.driver_id === d.id;
+
+const NO_ACCOUNT_HINT = 'Not an employee: no account or driver app. Licences and reimbursements are kept for employees.';
+
 const DriversPage: React.FC = () => {
     const router = useRouter();
     const session = useSession();
@@ -125,6 +142,7 @@ const DriversPage: React.FC = () => {
     const [reimbursements, setReimbursements] = useState<Reimbursement[]>([]);
     // each driver's miles, fuel, expenses and accidents in the period, worked out by the API
     const [stats, setStats] = useState<DriverStats[]>([]);
+    const [typedStats, setTypedStats] = useState<TypedDriverStats[]>([]);
     const [loading, setLoading] = useState(true);
     const [navRefresh, setNavRefresh] = useState(0);
 
@@ -134,7 +152,8 @@ const DriversPage: React.FC = () => {
     const [search, setSearch] = useState('');
     const [sorting, setSorting] = useState<SortingState>([]);
     const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
-    const [openId, setOpenId] = useState<number | null>(null);
+    // the open driver's row key
+    const [openKey, setOpenKey] = useState<string | null>(null);
     const [licenceFor, setLicenceFor] = useState<{driverId: number | null} | null>(null);
     const [reimburseFor, setReimburseFor] = useState<DriverRow | null>(null);
 
@@ -169,7 +188,10 @@ const DriversPage: React.FC = () => {
         if (!companyId) return;
         const params = period === 'custom' ? {start_date: dates.start, end_date: dates.end} : {period};
         api.get('vehicles/admin/drivers/stats', {params})
-            .then((res) => setStats(res.data?.info ?? []))
+            .then((res) => {
+                setStats(res.data?.info ?? []);
+                setTypedStats(res.data?.data?.typed_drivers ?? []);
+            })
             .catch(() => undefined); // the API's message is already shown
     }, [companyId, period, dates]);
 
@@ -209,15 +231,48 @@ const DriversPage: React.FC = () => {
         refresh();
     };
 
-    // A driver: any employee who had a vehicle, or has a licence or reimbursement recorded
-    // (drivers typed by name have no account, so are not listed here).
+    // A driver: any employee who had a vehicle, or has a licence or reimbursement recorded,
+    // and anyone typed by name for a vehicle (no account): one row per name whatever its case.
     const drivers: DriverRow[] = useMemo(() => {
         const ids = new Set<number>([
             ...driverLogs.flatMap((l) => (l.driver_id ? [l.driver_id] : [])),
             ...licences.map((l) => l.driver_id),
             ...reimbursements.map((r) => r.driver_id),
         ]);
-        return [...ids].map((id) => {
+
+        // the name as on their vehicle now, else as last typed
+        const typedNames = new Map<string, string>();
+        for (const v of vehicles) {
+            const name = typedDriverName(v);
+            if (name && !typedNames.has(typedRowKey(name))) typedNames.set(typedRowKey(name), name);
+        }
+        for (const l of [...driverLogs].sort((a, b) => b.from.localeCompare(a.from))) {
+            if (!l.driver_id && l.driver_name && !typedNames.has(typedRowKey(l.driver_name))) {
+                typedNames.set(typedRowKey(l.driver_name), l.driver_name);
+            }
+        }
+        const typedRows: DriverRow[] = [...typedNames].map(([key, name]) => {
+            const s = typedStats.find((x) => typedRowKey(x.driver_key) === key);
+            return {
+                key,
+                id: 0,
+                typed: true,
+                name,
+                image: null,
+                current: vehicles.filter((v) => {
+                    const typedName = typedDriverName(v);
+                    return !!typedName && typedRowKey(typedName) === key;
+                }),
+                licenceState: 'missing',
+                miles: s?.miles ?? 0,
+                litres: s?.litres ?? 0,
+                fuelCost: s?.fuel_cost ?? 0,
+                expenses: s?.expenses ?? 0,
+                accidents: s?.accidents ?? 0,
+            };
+        });
+
+        const employeeRows: DriverRow[] = [...ids].map((id) => {
             const emp = employees.find((e) => e.id === id);
             const logs = driverLogs.filter((l) => l.driver_id === id);
             const name =
@@ -228,7 +283,9 @@ const DriversPage: React.FC = () => {
             const s = stats.find((x) => x.driver_id === id);
             const licence = licences.find((l) => l.driver_id === id);
             return {
+                key: `user:${id}`,
                 id,
+                typed: false,
                 name,
                 image: emp?.image ?? logs.find((l) => l.driver_image)?.driver_image,
                 current: vehicles.filter((v) => v.driver_id === id),
@@ -242,19 +299,23 @@ const DriversPage: React.FC = () => {
                 accidents: s?.accidents ?? 0,
             };
         });
-    }, [driverLogs, licences, reimbursements, stats, vehicles, employees]);
+        return [...employeeRows, ...typedRows];
+    }, [driverLogs, licences, reimbursements, stats, typedStats, vehicles, employees]);
 
+    // A licence is kept for employees only, so drivers typed by name are not counted by licence.
+    const employeeDrivers = drivers.filter((d) => !d.typed);
     const counts = {
         all: drivers.length,
-        ok: drivers.filter((d) => d.licenceState === 'valid').length,
-        soon: drivers.filter((d) => d.licenceState === 'soon').length,
-        problem: drivers.filter((d) => d.licenceState === 'expired' || d.licenceState === 'missing').length,
+        ok: employeeDrivers.filter((d) => d.licenceState === 'valid').length,
+        soon: employeeDrivers.filter((d) => d.licenceState === 'soon').length,
+        problem: employeeDrivers.filter((d) => d.licenceState === 'expired' || d.licenceState === 'missing').length,
     };
 
     const rows = useMemo(() => {
         const term = search.trim().toLowerCase();
         return drivers
             .filter((d) => {
+                if (focus !== 'all' && d.typed) return false;
                 if (focus === 'ok' && d.licenceState !== 'valid') return false;
                 if (focus === 'soon' && d.licenceState !== 'soon') return false;
                 if (focus === 'problem' && d.licenceState !== 'expired' && d.licenceState !== 'missing') return false;
@@ -294,6 +355,15 @@ const DriversPage: React.FC = () => {
             id: 'licence',
             header: 'Driving licence',
             cell: ({row}) => {
+                if (row.original.typed) {
+                    return (
+                        <Tooltip title={NO_ACCOUNT_HINT}>
+                            <Box sx={{pl: 1}}>
+                                <Chip size="small" variant="outlined" label="No account" />
+                            </Box>
+                        </Tooltip>
+                    );
+                }
                 const s = LICENCE_STATE[row.original.licenceState];
                 return (
                     <Box sx={{pl: 1}}>
@@ -362,20 +432,33 @@ const DriversPage: React.FC = () => {
         columnHelper.display({
             id: 'actions',
             header: 'Actions',
-            cell: ({row}) => (
-                <Stack direction="row" spacing={0.5}>
-                    <Tooltip title={row.original.licence ? 'Update licence' : 'Record licence'}>
-                        <IconButton color="primary" onClick={() => setLicenceFor({driverId: row.original.id})}>
-                            <IconId size={18} />
-                        </IconButton>
+            cell: ({row}) =>
+                row.original.typed ? (
+                    // the row still opens the driver's vehicles
+                    <Tooltip title={NO_ACCOUNT_HINT}>
+                        <Stack direction="row" spacing={0.5}>
+                            <IconButton color="primary" disabled>
+                                <IconId size={18} />
+                            </IconButton>
+                            <IconButton color="primary" disabled>
+                                <IconCoin size={18} />
+                            </IconButton>
+                        </Stack>
                     </Tooltip>
-                    <Tooltip title="Reimbursement">
-                        <IconButton color="primary" onClick={() => setReimburseFor(row.original)}>
-                            <IconCoin size={18} />
-                        </IconButton>
-                    </Tooltip>
-                </Stack>
-            ),
+                ) : (
+                    <Stack direction="row" spacing={0.5}>
+                        <Tooltip title={row.original.licence ? 'Update licence' : 'Record licence'}>
+                            <IconButton color="primary" onClick={() => setLicenceFor({driverId: row.original.id})}>
+                                <IconId size={18} />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Reimbursement">
+                            <IconButton color="primary" onClick={() => setReimburseFor(row.original)}>
+                                <IconCoin size={18} />
+                            </IconButton>
+                        </Tooltip>
+                    </Stack>
+                ),
         }),
     ];
 
@@ -416,7 +499,7 @@ const DriversPage: React.FC = () => {
         },
     ];
 
-    const open = drivers.find((d) => d.id === openId) ?? null;
+    const open = drivers.find((d) => d.key === openKey) ?? null;
 
     if (companyId === null) return <NoCompany />;
 
@@ -523,128 +606,137 @@ const DriversPage: React.FC = () => {
                 table={table}
                 loading={loading}
                 rowCount={rows.length}
-                onRowClick={(d: DriverRow) => setOpenId(d.id)}
+                onRowClick={(d: DriverRow) => setOpenKey(d.key)}
             />
             <Divider />
             <TablePaginationFooter table={table} totalRows={rows.length} />
 
             {open && (
-                <Dialog open onClose={() => setOpenId(null)} fullWidth maxWidth="sm">
+                <Dialog open onClose={() => setOpenKey(null)} fullWidth maxWidth="sm">
                     <DialogTitle>
                         <DriverName name={open.name} image={open.image} />
                     </DialogTitle>
                     <DialogContent>
                         <Stack spacing={2}>
-                            <Box>
-                                <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-                                    <Typography fontWeight={600}>Driving licence</Typography>
-                                    <Button
-                                        size="small"
-                                        variant="outlined"
-                                        onClick={() => setLicenceFor({driverId: open.id})}
-                                    >
-                                        {open.licence ? 'Update' : 'Record licence'}
-                                    </Button>
-                                </Stack>
-                                {open.licence ? (
-                                    <Stack spacing={0.5}>
-                                        {[
-                                            [
-                                                'Status',
-                                                <Chip
-                                                    key="s"
-                                                    size="small"
-                                                    color={LICENCE_STATE[open.licenceState].color}
-                                                    label={LICENCE_STATE[open.licenceState].label}
-                                                />,
-                                            ],
-                                            ['Categories', open.licence.categories],
-                                            ['Valid until', formatDate(open.licence.valid_until)],
-                                            [
-                                                'Checked',
-                                                open.licence.checked_by ? (
-                                                    <React.Fragment key="c">
-                                                        {formatDate(open.licence.checked_on)} ·{' '}
-                                                        <PersonInline
-                                                            name={open.licence.checked_by}
-                                                            image={open.licence.checked_by_image}
-                                                        />
-                                                    </React.Fragment>
-                                                ) : (
-                                                    formatDate(open.licence.checked_on)
-                                                ),
-                                            ],
-                                            ['Reference', open.licence.reference || '-'],
-                                        ].map(([label, value]) => (
-                                            <Stack key={String(label)} direction="row" justifyContent="space-between">
-                                                <Typography variant="body2" color="textSecondary">
-                                                    {label}
-                                                </Typography>
-                                                {/* a div, not a <p>: the Status value is a Chip */}
-                                                <Typography component="div" variant="body2" fontWeight={600}>
-                                                    {value}
-                                                </Typography>
-                                            </Stack>
-                                        ))}
-                                        {(open.licence.front_photo || open.licence.back_photo) && (
-                                            <Stack direction="row" spacing={1.5} pt={1}>
-                                                {(
+                            {open.typed ? (
+                                <>
+                                    <Alert severity="info">{NO_ACCOUNT_HINT}</Alert>
+                                    <Divider />
+                                </>
+                            ) : (
+                                <>
+                                    <Box>
+                                        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
+                                            <Typography fontWeight={600}>Driving licence</Typography>
+                                            <Button
+                                                size="small"
+                                                variant="outlined"
+                                                onClick={() => setLicenceFor({driverId: open.id})}
+                                            >
+                                                {open.licence ? 'Update' : 'Record licence'}
+                                            </Button>
+                                        </Stack>
+                                        {open.licence ? (
+                                            <Stack spacing={0.5}>
+                                                {[
                                                     [
-                                                        ['Front side', open.licence.front_photo],
-                                                        ['Back side', open.licence.back_photo],
-                                                    ] as const
-                                                ).map(([label, url]) => (
-                                                    <Box key={label} flex={1}>
-                                                        <Typography variant="caption" color="textSecondary">
+                                                        'Status',
+                                                        <Chip
+                                                            key="s"
+                                                            size="small"
+                                                            color={LICENCE_STATE[open.licenceState].color}
+                                                            label={LICENCE_STATE[open.licenceState].label}
+                                                        />,
+                                                    ],
+                                                    ['Categories', open.licence.categories],
+                                                    ['Valid until', formatDate(open.licence.valid_until)],
+                                                    [
+                                                        'Checked',
+                                                        open.licence.checked_by ? (
+                                                            <React.Fragment key="c">
+                                                                {formatDate(open.licence.checked_on)} ·{' '}
+                                                                <PersonInline
+                                                                    name={open.licence.checked_by}
+                                                                    image={open.licence.checked_by_image}
+                                                                />
+                                                            </React.Fragment>
+                                                        ) : (
+                                                            formatDate(open.licence.checked_on)
+                                                        ),
+                                                    ],
+                                                    ['Reference', open.licence.reference || '-'],
+                                                ].map(([label, value]) => (
+                                                    <Stack key={String(label)} direction="row" justifyContent="space-between">
+                                                        <Typography variant="body2" color="textSecondary">
                                                             {label}
                                                         </Typography>
-                                                        {url ? (
-                                                            <Box
-                                                                component="a"
-                                                                href={url}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                sx={{display: 'block'}}
-                                                            >
-                                                                <Box
-                                                                    component="img"
-                                                                    src={url}
-                                                                    alt={`Licence ${label.toLowerCase()}`}
-                                                                    sx={LICENCE_PHOTO_SX}
-                                                                />
-                                                            </Box>
-                                                        ) : (
-                                                            <Typography variant="body2">-</Typography>
-                                                        )}
-                                                    </Box>
+                                                        {/* a div, not a <p>: the Status value is a Chip */}
+                                                        <Typography component="div" variant="body2" fontWeight={600}>
+                                                            {value}
+                                                        </Typography>
+                                                    </Stack>
                                                 ))}
+                                                {(open.licence.front_photo || open.licence.back_photo) && (
+                                                    <Stack direction="row" spacing={1.5} pt={1}>
+                                                        {(
+                                                            [
+                                                                ['Front side', open.licence.front_photo],
+                                                                ['Back side', open.licence.back_photo],
+                                                            ] as const
+                                                        ).map(([label, url]) => (
+                                                            <Box key={label} flex={1}>
+                                                                <Typography variant="caption" color="textSecondary">
+                                                                    {label}
+                                                                </Typography>
+                                                                {url ? (
+                                                                    <Box
+                                                                        component="a"
+                                                                        href={url}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        sx={{display: 'block'}}
+                                                                    >
+                                                                        <Box
+                                                                            component="img"
+                                                                            src={url}
+                                                                            alt={`Licence ${label.toLowerCase()}`}
+                                                                            sx={LICENCE_PHOTO_SX}
+                                                                        />
+                                                                    </Box>
+                                                                ) : (
+                                                                    <Typography variant="body2">-</Typography>
+                                                                )}
+                                                            </Box>
+                                                        ))}
+                                                    </Stack>
+                                                )}
                                             </Stack>
+                                        ) : (
+                                            <Alert severity="warning">No licence check recorded.</Alert>
                                         )}
-                                    </Stack>
-                                ) : (
-                                    <Alert severity="warning">No licence check recorded.</Alert>
-                                )}
-                            </Box>
-                            <Divider />
-                            <Box>
-                                <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-                                    <Typography fontWeight={600}>Reimbursement</Typography>
-                                    <Button size="small" variant="outlined" onClick={() => setReimburseFor(open)}>
-                                        Change
-                                    </Button>
-                                </Stack>
-                                <Typography variant="body2">
-                                    {open.reimbursement ? reimbursementText(open.reimbursement) : 'None set'}
-                                </Typography>
-                            </Box>
-                            <Divider />
+                                    </Box>
+                                    <Divider />
+                                    <Box>
+                                        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
+                                            <Typography fontWeight={600}>Reimbursement</Typography>
+                                            <Button size="small" variant="outlined" onClick={() => setReimburseFor(open)}>
+                                                Change
+                                            </Button>
+                                        </Stack>
+                                        <Typography variant="body2">
+                                            {open.reimbursement ? reimbursementText(open.reimbursement) : 'None set'}
+                                        </Typography>
+                                    </Box>
+                                    <Divider />
+                                </>
+                            )}
                             <Box>
                                 <Typography fontWeight={600} mb={1}>
                                     Vehicles
                                 </Typography>
                                 <RecordTable
                                     rows={driverLogs
-                                        .filter((l) => l.driver_id === open.id)
+                                        .filter((l) => isOwnLog(open, l))
                                         .sort((a, b) => b.from.localeCompare(a.from))}
                                     empty="Has not had a vehicle."
                                     columns={[
@@ -680,7 +772,7 @@ const DriversPage: React.FC = () => {
                         </Stack>
                     </DialogContent>
                     <DialogActions>
-                        <Button variant="outlined" onClick={() => setOpenId(null)}>
+                        <Button variant="outlined" onClick={() => setOpenKey(null)}>
                             Close
                         </Button>
                     </DialogActions>
