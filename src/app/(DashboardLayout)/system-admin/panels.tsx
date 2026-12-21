@@ -2,9 +2,14 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
+import AdminGeneral from "./AdminGeneral";
+import SectionTabs from "./SectionTabs";
+import { SettingsAccessProvider } from "@/app/components/apps/surveys/settings/access";
 
-// System Administration screens: the panels that were inside the Admin Panel and the module settings drawers.
-// Keyed by "<group>/<tab>" as in the /system-admin/[group]/[tab] route (see SectionItems.ts).
+// System Administration screens, laid out like the client's design playground: one Admin General menu with
+// tabs (General, Project, Pricework, Survey, Trades, Users...), General with a left menu of pages.
+// Keyed by "<group>/<tab>" as in the /system-admin/[group]/[tab] route (see SectionItems.ts); the old
+// addresses open the new place (MOVED in [group]/[tab]/page.tsx).
 
 type PanelContext = {
   companyId: number;
@@ -25,6 +30,9 @@ const RequestAction = load(() => import("@/app/components/apps/settings/request-
 const HistoryList = load(() => import("@/app/components/apps/settings/history"));
 const UserGroupSettings = load(() => import("@/app/components/apps/settings/user-groups"));
 const AdminProjects = load(() => import("@/app/components/apps/settings/projects"));
+const Forms = load(() => import("@/app/components/apps/forms"));
+const PermissionAccess = load(() => import("@/app/components/apps/permission-access"));
+const UserSettings = load(() => import("@/app/components/apps/users/list/user-setting-drawer"));
 
 // Bookkeeper settings
 const BookkeeperGeneral = load(() => import("@/app/components/apps/time-clock/setting/menus/general"));
@@ -51,65 +59,103 @@ const TaskTradeSettings = load(() => import("@/app/components/apps/tasks/setting
 const TaskCategories = load(() => import("@/app/components/apps/tasks/settings/task-categories"));
 const TaskSubCategories = load(() => import("@/app/components/apps/tasks/settings/task-sub-categories"));
 
-// Survey settings: anyone given the tab may view them; only a company admin may change them (the API checks it too).
-// One Survey tab with sections: Survey Templates | Units (UOM) | NHF Rates.
-const SurveySettingsTabs = load(() => import("@/app/components/apps/surveys/settings/SurveySettingsTabs"));
+// Survey settings: anyone given the section may view them; only a company admin may change them (the API checks it too).
+const SurveyTemplates = load(() => import("@/app/components/apps/surveys/settings/templates"));
+const SurveyUnits = load(() => import("@/app/components/apps/surveys/settings/units"));
+const NhfRates = load(() => import("@/app/components/apps/surveys/settings/nhf-rates"));
 
-// Health & Safety settings
-const HazardList = load(() => import("@/app/components/apps/health-safety/setting/menus/hazards"));
-const IncidentTypeList = load(() => import("@/app/components/apps/health-safety/setting/menus/incident-types"));
-const ThreatLevelList = load(() => import("@/app/components/apps/health-safety/setting/menus/threat-levels"));
+// Health & Safety settings (Health and Safety › Settings tab): Hazards | Incident types | Threat levels
+const SafetySettings = load(() => import("@/app/components/apps/health-safety/setting/SafetySettings"));
 
-// Products / store settings
-const StoreSettings = load(() => import("@/app/components/apps/settings/store-settings"));
-const StoreLimit = load(() => import("@/app/components/apps/products/settings/store-limit"));
-const UnitList = load(() => import("@/app/components/apps/units/list"));
-const ProductSetting = load(() => import("@/app/components/apps/time-clock/setting/product-settings"));
-const StoreList = load(() => import("@/app/components/apps/stores/list"));
+const noop = () => {};
+
+// The pages of General's left menu (keys and permissions in generalPages.ts).
+const generalPages = ({ onSaveSuccess }: PanelContext): Record<string, () => React.ReactNode> => ({
+  notifications: () => <NotificationSettings />,
+  "time-zone": () => <BookkeeperGeneral onSaveSuccess={onSaveSuccess} part="timezone" />,
+  roles: () => <ProjectRolesList />,
+  clients: () => <ClientList />,
+  "location-radius": () => <CommercialGeneral onSaveSuccess={onSaveSuccess} />,
+  forms: () => <Forms />,
+  "ip-settings": () => <UserSettings open onClose={noop} embedded section="ip" />,
+  "archive-settings": () => <UserSettings open onClose={noop} embedded section="archive" />,
+  "penalty-settings": () => <PenaltySettings />,
+  "work-before-billing": () => <BookkeeperSetting onSaveSuccess={onSaveSuccess} limitedAccess={false} part="billing" />,
+  "payroll-cycle": () => <Payroll onSaveSuccess={onSaveSuccess} />,
+  shifts: () => <ShiftLists />,
+  "shift-management": () => <ShiftManagement initialProjectId={null} />,
+  "expense-categories": () => <ExpenseCategoryList />,
+  "pay-rates": () => <RateSetting />,
+  "working-hours": () => <BookkeeperGeneral onSaveSuccess={onSaveSuccess} part="working-hours" />,
+  "timesheet-actions": () => <BookkeeperSetting onSaveSuccess={onSaveSuccess} limitedAccess={false} part="timesheet-actions" />,
+  "hr-contact": () => <BookkeeperSetting onSaveSuccess={onSaveSuccess} limitedAccess={false} part="hr-contact" />,
+  "leave-limit": () => <LeavesGeneral />,
+  "leave-categories": () => <LeaveTypeList />,
+  holidays: () => <HolidayList />,
+  "kb-trades": () => <TaskTradeSettings />,
+  "task-categories": () => <TaskCategories />,
+  "sub-categories": () => <TaskSubCategories />,
+});
 
 const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
-  "admin/notification": () => <NotificationSettings />,
-  "admin/company-trades": () => <TradeList />,
-  "admin/trade-categories": () => <TradeCategoryList />,
-  "admin/clients": () => <ClientList />,
-  "admin/remove-users": () => <RemoveUsers />,
-  "admin/request-settings": () => <RequestAction />,
-  "admin/history": () => <HistoryList />,
-  "admin/groups": () => <UserGroupSettings />,
-
-  "bookkeeper/general": ({ onSaveSuccess }) => <BookkeeperGeneral onSaveSuccess={onSaveSuccess} />,
-  "bookkeeper/shift": () => <ShiftLists />,
-  "bookkeeper/shift-management": () => <ShiftManagement initialProjectId={null} />,
-  "bookkeeper/payroll": ({ onSaveSuccess }) => <Payroll onSaveSuccess={onSaveSuccess} />,
-  "bookkeeper/rate-settings": () => <RateSetting />,
-  "bookkeeper/penalty-setting": () => <PenaltySettings />,
-  "bookkeeper/bookkeeper-setting": ({ onSaveSuccess }) => (
-    <BookkeeperSetting onSaveSuccess={onSaveSuccess} limitedAccess={false} />
+  "admin/general": (ctx) => <AdminGeneral isAdmin={ctx.isAdmin} pages={generalPages(ctx)} />,
+  "admin/project": () => <AdminProjects />,
+  "admin/pricework": ({ isAdmin, onSaveSuccess }) => (
+    <SectionTabs
+      label="Pricework settings"
+      isAdmin={isAdmin}
+      sections={[
+        { key: "pricework", label: "Pricework", slug: "kb_settings_price_work", render: () => <TaskPricingMatrix onSaveSuccess={onSaveSuccess} /> },
+        {
+          key: "nhf",
+          label: "NHF Rates",
+          slug: "survey_settings_nhf_rates",
+          render: () => (
+            <SettingsAccessProvider canEdit={isAdmin}>
+              <NhfRates />
+            </SettingsAccessProvider>
+          ),
+        },
+      ]}
+    />
   ),
-  "bookkeeper/expense-category": () => <ExpenseCategoryList />,
+  "admin/survey": ({ isAdmin }) => (
+    <SettingsAccessProvider canEdit={isAdmin}>
+      <SectionTabs
+        label="Survey settings"
+        isAdmin={isAdmin}
+        sections={[
+          { key: "templates", label: "Survey Templates", slug: "survey_settings_templates", render: () => <SurveyTemplates /> },
+          { key: "units", label: "Units (UOM)", slug: "survey_settings_units", render: () => <SurveyUnits /> },
+        ]}
+      />
+    </SettingsAccessProvider>
+  ),
+  "admin/trades": ({ isAdmin }) => (
+    <SectionTabs
+      label="Trades"
+      isAdmin={isAdmin}
+      sections={[
+        { key: "trades", label: "Trades", slug: "admin_company_trades", render: () => <TradeList /> },
+        { key: "categories", label: "Trade categories", slug: "admin_trade_categories", render: () => <TradeCategoryList /> },
+      ]}
+    />
+  ),
+  "admin/request-settings": () => <RequestAction />,
+  "admin/groups": () => <UserGroupSettings />,
+  "admin/users": ({ isAdmin }) => (
+    <SectionTabs
+      label="Users"
+      isAdmin={isAdmin}
+      sections={[
+        { key: "users", label: "Users", slug: "permission_access", render: () => <PermissionAccess view="users" /> },
+        { key: "removed", label: "Removed users", slug: "admin_remove_users", render: () => <RemoveUsers /> },
+      ]}
+    />
+  ),
+  "admin/history": () => <HistoryList />,
 
-  "leaves/general": () => <LeavesGeneral />,
-  "leaves/leaves": () => <LeaveTypeList />,
-  "leaves/holiday": () => <HolidayList />,
-
-  "commercial/general": ({ onSaveSuccess }) => <CommercialGeneral onSaveSuccess={onSaveSuccess} />,
-  "commercial/role": () => <ProjectRolesList />,
-  "commercial/project": () => <AdminProjects />,
-  "commercial/price-work": ({ onSaveSuccess }) => <TaskPricingMatrix onSaveSuccess={onSaveSuccess} />,
-  "commercial/trades": () => <TaskTradeSettings />,
-  "commercial/task-categories": () => <TaskCategories />,
-  "commercial/sub-categories": () => <TaskSubCategories />,
-  "commercial/survey": ({ isAdmin }) => <SurveySettingsTabs isAdmin={isAdmin} />,
-
-  "health-safety/hazards": ({ companyId }) => <HazardList companyId={companyId} />,
-  "health-safety/incident-types": ({ companyId }) => <IncidentTypeList companyId={companyId} />,
-  "health-safety/threat-levels": ({ companyId }) => <ThreatLevelList companyId={companyId} />,
-
-  "procurement/store-settings": () => <StoreSettings />,
-  "procurement/store-limit": () => <StoreLimit />,
-  "procurement/units": () => <UnitList />,
-  "procurement/product-permissions": () => <ProductSetting />,
-  "procurement/add-store": () => <StoreList />,
+  "health-safety/settings": ({ isAdmin, companyId }) => <SafetySettings companyId={companyId} isAdmin={isAdmin} />,
 };
 
 export default panels;

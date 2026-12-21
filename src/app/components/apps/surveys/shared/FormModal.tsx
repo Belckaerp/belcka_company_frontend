@@ -50,7 +50,13 @@ export const modalFieldsSx = {
 
 // Outlined button (client's .button.outlined) and the red outlined one for delete / remove (.hr-danger-button).
 export const modalOutlinedBtnSx = { "&&&": { minHeight: 34, px: "16px", py: "7px", lineHeight: 1.5 }, borderRadius: "9px", fontWeight: 600, borderColor: "#a0a8ce", color: "primary.main", "&:hover": { bgcolor: "primary.light", borderColor: "primary.main" } };
-export const modalDangerBtnSx = { "&&&": { minHeight: 34, px: "16px", py: "7px", lineHeight: 1.5 }, borderRadius: "9px", fontWeight: 600, color: "#b74653", borderColor: "#dba0a7", "&:hover": { bgcolor: "#fbeff1", borderColor: "#b74653", color: "#b74653" } };
+// Colours as "&&&" too: the theme's .MuiButton-outlinedPrimary border (blue-grey, blue on hover) is two classes and would win.
+export const modalDangerBtnSx = {
+  "&&&": { minHeight: 34, px: "16px", py: "7px", lineHeight: 1.5, color: "#b74653", borderColor: "#dba0a7" },
+  "&&&:hover": { bgcolor: "#fbeff1", borderColor: "#b74653", color: "#b74653" },
+  borderRadius: "9px",
+  fontWeight: 600,
+};
 // Small grey line under a modal title or a block (client's muted .82rem text).
 export const modalSubtitleSx = { fontSize: "0.85rem", lineHeight: 1.5, color: "#777e89", fontWeight: 400 };
 // Plain text in a modal: 1rem dark, like the client's modal body.

@@ -63,6 +63,8 @@ interface CompanySettings {
 
 interface GeneralSettingProps {
     onSaveSuccess: () => void;
+    /** Show one part only (System Administration › General pages); saving still sends all the settings. */
+    part?: 'timezone' | 'working-hours';
 }
 
 interface SettingsState extends CompanySettings {
@@ -247,7 +249,7 @@ const useSearchableDropdown = () => {
     };
 };
 
-const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
+const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) => {
     const { t } = useTranslation();
     const { settings: companySettings, loading: settingsLoading, error: settingsError } = useCompanySettings();
     const { allTimezones, companyUsers, loading: resourcesLoading } = useApiData(companySettings?.users.map(id => ({
@@ -526,6 +528,8 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                     />
                 }
             >
+                {part !== 'timezone' && (
+                <>
                 <SettingsSection
                     title={t('Working hours')}
                     description={t('Daily limits and automatic clock out for all employees.')}
@@ -670,8 +674,13 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                         )}
                     </SettingsRow>
                 </SettingsSection>
+                </>
+                )}
 
-                <SettingsSection title={t('Export & time zone')}>
+                <SettingsSection
+                    title={part === 'timezone' ? t('Time zone') : part === 'working-hours' ? t('Export') : t('Export & time zone')}
+                >
+                    {part !== 'timezone' && (
                     <SettingsRow
                         title={t('Timesheet & payroll export format')}
                         description={t('How hours are written in exported timesheets and payroll.')}
@@ -687,6 +696,8 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                             </Select>
                         }
                     />
+                    )}
+                    {part !== 'working-hours' && (
                     <SettingsRow
                         title={t('Time zone')}
                         description={t('Used for clock in and out times and reports.')}
@@ -783,6 +794,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                             </Select>
                         }
                     />
+                    )}
                 </SettingsSection>
             </SettingsPage>
         </LocalizationProvider>

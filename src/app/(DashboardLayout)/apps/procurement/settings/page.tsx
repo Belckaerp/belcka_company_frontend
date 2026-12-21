@@ -18,15 +18,19 @@ const StoreSettings = dynamic(() => import("@/app/components/apps/settings/store
 const UnitList = dynamic(() => import("@/app/components/apps/units/list"), { ssr: false });
 const StoreList = dynamic(() => import("@/app/components/apps/stores/list"), { ssr: false });
 const StoreLimit = dynamic(() => import("@/app/components/apps/products/settings/store-limit"), { ssr: false });
+const ProductPermissions = dynamic(() => import("@/app/components/apps/time-clock/setting/product-settings"), { ssr: false });
 
-// Procurement › Settings (client's design playground): Stores, Store limit and Units of measure, then Store access.
-// Each section is the same screen as in System Administration › Procurement and needs the same permission
+// Procurement › Settings (client's design playground): Stores, Store limit and Units of measure, then Store access
+// and Product permissions.
+// Each section needs its own permission
 // (keep these slugs in step with the Settings tab in SectionItems.ts).
 const SECTIONS = [
   { key: "stores", title: "Stores", slug: "procurement_settings_add_store", Component: StoreList },
   { key: "store-limit", title: "Store limit", slug: "procurement_settings_store_limit", Component: StoreLimit },
   { key: "units", title: "Units of measure", slug: "procurement_settings_units", Component: UnitList },
   { key: "store-access", title: "Store access", slug: "procurement_settings_store", Component: StoreSettings },
+  // was System Administration › Procurement › Product Permissions
+  { key: "product-permissions", title: "Product permissions", slug: "procurement_settings_product_permissions", Component: ProductPermissions },
 ];
 
 // The card's height is calc(100vh - 125px); the lists inside size themselves with --page-offset.

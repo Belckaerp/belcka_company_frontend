@@ -420,7 +420,7 @@ const SurveyList: React.FC = () => {
                 <>An approved survey waits under <b>Awaiting client</b> until you record the client&apos;s approval (the <b>✓</b> button on its row: <b>Mark client approved</b>).</>,
                 <>Extra or removed work after approval is a <b>variation</b> (VO-001, VO-002 …), made on the survey page. The surveyor checks it in the app, then it shows under <b>VOs to price</b>.</>,
                 <>The tiles filter the list. When a survey has a <b>next step</b> (e.g. Start review, Price VO-001), its row shows a button with an orange dot for it.</>,
-                <>The templates, NHF rates and units are under <b>System Administration → Commercial General</b>. Only a company admin can change them.</>,
+                <>The templates and units are under <b>Admin General → Survey</b>, the NHF rates under <b>Admin General → Pricework</b>. Only a company admin can change them.</>,
               ]
         }
       />

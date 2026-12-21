@@ -57,6 +57,8 @@ interface UserSettingDrawerProps {
     onClose: () => void;
     /** Shown as a page (System Administration tab) instead of a bottom drawer. */
     embedded?: boolean;
+    /** Show one part only, without the left menu (System Administration › General pages). */
+    section?: 'permissions' | 'archive' | 'ip';
 }
 
 interface CompanyUser {
@@ -100,6 +102,7 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                                                                  open,
                                                                  onClose,
                                                                  embedded = false,
+                                                                 section,
 }) => {
     const {t} = useTranslation();
     const {data: session} = useSession();
@@ -117,7 +120,7 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
     const [archiveAfterDays, setArchiveAfterDays] = useState(60);
     const [deleteArchivedEnabled, setDeleteArchivedEnabled] = useState(false);
     const [deleteAfterDays, setDeleteAfterDays] = useState(180);
-    const [activeTab, setActiveTab] = useState<'permissions' | 'archive' | 'ip'>('permissions');
+    const [activeTab, setActiveTab] = useState<'permissions' | 'archive' | 'ip'>(section ?? 'permissions');
     const [ipFilterUser, setIpFilterUser] = useState<CompanyUser | null>(null);
     const [dialogIpUser, setDialogIpUser] = useState<CompanyUser | null>(null);
     const [allowedIps, setAllowedIps] = useState<AllowedIpRow[]>([]);
@@ -534,6 +537,7 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                 )}
 
                 <Box display="flex" flex="1" sx={{overflow: 'hidden'}}>
+                    {!section && (
                     <Box
                         sx={{
                             width: 240,
@@ -597,6 +601,7 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                             {t('IP Address')}
                         </Box>
                     </Box>
+                    )}
 
                     <Box sx={{flex: 1, overflow: 'auto'}}>
                         <Box sx={{p: 3}} mx="auto" width={activeTab === 'ip' ? '92%' : '60%'}>
