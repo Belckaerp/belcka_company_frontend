@@ -18,7 +18,7 @@ import {
 import { IconListSearch, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { ModalField, ModalShell, modalOutlinedBtnSx, modalPrimaryBtnSx, modalSubtitleSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
 import { modalToggleSx } from "@/app/components/apps/surveys/shared/modalParts";
-import { actionSx } from "@/app/components/apps/surveys/shared/listStyle";
+import { actionSx, dangerActionSx } from "@/app/components/apps/surveys/shared/listStyle";
 import api from "@/utils/axios";
 import { uomOptions } from "@/app/components/apps/surveys/shared/units";
 import { SearchSelect } from "@/app/components/apps/surveys/shared/SearchSelect";
@@ -389,7 +389,7 @@ const MultiAddDialog: React.FC<{
                     )}
                   </Box>
                   <Tooltip title="Remove row">
-                    <IconButton onClick={() => removeRow(r.key)} sx={{ ...actionSx, mt: "6px", color: "#b74653", "&:hover": { bgcolor: "#fbeff1", color: "#b74653" } }}><IconTrash size={16} /></IconButton>
+                    <IconButton onClick={() => removeRow(r.key)} sx={{ ...dangerActionSx, mt: "6px" }}><IconTrash size={16} /></IconButton>
                   </Tooltip>
                 </Stack>
                 {(r.err || r.note) && (

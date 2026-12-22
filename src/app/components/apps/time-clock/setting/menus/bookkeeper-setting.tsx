@@ -33,6 +33,7 @@ import api from "@/utils/axios";
 import { SettingsPage, SettingsSection, SettingsRow, SettingsSaveButton } from "@/app/components/common/SettingsLayout";
 import PolicyCard, { PolicyToggleRow, policyHintSx, policyInputSx, policyLabelSx } from "@/app/components/common/PolicyCard";
 import toast from "react-hot-toast";
+import TimesheetActionsList from "./timesheet-actions-list";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { useTranslation } from "react-i18next";
@@ -681,6 +682,36 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
       </>
     );
   };
+
+  // System Administration › General › Timesheet actions: full-width list (search, Add users, table, Save changes).
+  if (part === "timesheet-actions" && !limitedAccess) {
+    return (
+      <TimesheetActionsList
+        actions={TIMESHEET_ACTIONS}
+        options={approverOptions}
+        rows={accessRows}
+        adminCount={adminCount}
+        loadState={approverLoadState}
+        onRetry={fetchApprovers}
+        onAdd={(ids) => {
+          handleAccessUsersChange([...accessRows.map((row) => row.id), ...ids]);
+          setJustSaved(false);
+        }}
+        onToggle={(id, key, value) => {
+          toggleAction(id, key, value);
+          setJustSaved(false);
+        }}
+        onRemove={(id) => {
+          removeAccessUser(id);
+          setJustSaved(false);
+        }}
+        saving={settings.isSaving}
+        dirty={approversChanged}
+        justSaved={justSaved}
+        onSave={handleSave}
+      />
+    );
+  }
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>

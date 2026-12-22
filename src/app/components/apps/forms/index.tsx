@@ -23,6 +23,7 @@ import SearchField from '@/app/components/apps/surveys/shared/SearchField';
 import {ConfirmModal, modalDangerBtnSx, modalOutlinedBtnSx} from '@/app/components/apps/surveys/shared/FormModal';
 import {
     actionSx,
+    dangerActionSx,
     pillSx,
     subLineSx,
     tableHeadSx,
@@ -77,8 +78,6 @@ const getApiErrorMessage = (err: unknown, fallback: string) => {
     return fallback;
 };
 
-// Delete in a row: the 30px action button in the client's danger red.
-const dangerActionSx = {...actionSx, color: '#b74653', '&:hover': {bgcolor: '#fbeff1', color: '#b74653'}};
 // Toolbar buttons that show while rows are selected: 35px, as the toolbar.
 const toolbarHeight = {'&&&': {height: 35, minHeight: 35, py: 0}};
 const ellipsisSx = {display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'} as const;

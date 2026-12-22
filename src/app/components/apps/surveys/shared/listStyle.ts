@@ -37,6 +37,10 @@ export const actionSx = {
   "&:hover": { bgcolor: "primary.light", color: "primary.main" },
 };
 
+// Row delete / remove button: same 30px button, red trash icon, light red on hover (client's danger colours).
+// Every list uses this one, so the delete action looks the same on the whole site.
+export const dangerActionSx = { ...actionSx, color: "#b74653", "&:hover": { bgcolor: "#fbeff1", color: "#b74653" } };
+
 // Soft pills (client's .demo-status colours).
 export const PILL = {
   green: { bg: "#e1f5ec", fg: "#267854" },

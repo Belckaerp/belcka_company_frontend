@@ -16,6 +16,7 @@ import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { ConfirmModal, ModalField, ModalShell, modalPrimaryBtnSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
 import {
   actionSx,
+  dangerActionSx,
   pillSx,
   subLineSx,
   tableHeadSx,
@@ -52,7 +53,6 @@ export const isValidIpInput = (value: string) => {
 };
 
 // Red row action (client's danger colours), next to the blue Edit.
-const dangerActionSx = { ...actionSx, color: "#b74653", "&:hover": { bgcolor: "#fbeff1", color: "#b74653" } };
 // User filter in the toolbar: 36px, as the search box next to it.
 const userFilterSx = {
   width: { xs: "100%", sm: 220 },

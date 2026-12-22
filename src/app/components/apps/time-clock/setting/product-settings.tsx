@@ -24,6 +24,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { ModalShell, modalOutlinedBtnSx, modalPrimaryBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import { dangerActionSx } from "@/app/components/apps/surveys/shared/listStyle";
 
 // Procurement › Settings › Product permissions, in the client's Procurement settings look (.pa-toolbar, .pa-register):
 // a toolbar with search and Add user, a table of the users who have a product permission (User | Permission | Actions)
@@ -32,7 +33,6 @@ import { ModalShell, modalOutlinedBtnSx, modalPrimaryBtnSx } from "@/app/compone
 const LINE = "#e0e3e6";
 const MUTED = "#777e89";
 const TEXT = "#11142d";
-const DANGER = "#b74653";
 
 const PERMISSIONS = [
   { value: "view", label: "View only" },
@@ -64,7 +64,6 @@ const selectSx = (height: number) => ({
 });
 const labelSx = { fontSize: "0.85rem !important", fontWeight: "500 !important", color: TEXT, lineHeight: 1.5, mb: "0 !important" };
 // Row delete: red bin, light red on hover (direct, no ⋮ menu).
-const deleteBtnSx = { width: 33, height: 33, p: 0, color: DANGER, "&:hover": { bgcolor: "#fbeff1", color: DANGER } };
 // Disabled blue button (client's .button.primary:disabled): the same blue, faded, white text.
 const disabledPrimarySx = { "&.Mui-disabled": { bgcolor: "primary.main", color: "#fff", opacity: 0.4 } };
 
@@ -284,7 +283,7 @@ const ProductSetting = () => {
                 <TableCell>
                   <Tooltip title="Remove">
                     <span>
-                      <IconButton aria-label={`Remove ${row.name}`} disabled={loading} onClick={() => handleDeleteUser(row.id)} sx={deleteBtnSx}>
+                      <IconButton aria-label={`Remove ${row.name}`} disabled={loading} onClick={() => handleDeleteUser(row.id)} sx={dangerActionSx}>
                         <IconTrash size={16} />
                       </IconButton>
                     </span>

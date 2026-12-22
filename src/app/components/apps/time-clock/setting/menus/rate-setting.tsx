@@ -13,7 +13,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { PolicyToggleRow, policySelectMenuProps, policySelectSx } from "@/app/components/common/PolicyCard";
 import { ConfirmModal, ModalField, ModalShell, modalPrimaryBtnSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
-import { actionSx, tableHeadSx, toolbarButtonSx, toolbarRowSx, toolbarSearchSx } from "@/app/components/apps/surveys/shared/listStyle";
+import { actionSx, dangerActionSx, tableHeadSx, toolbarButtonSx, toolbarRowSx, toolbarSearchSx } from "@/app/components/apps/surveys/shared/listStyle";
 
 // System Administration › General › Pay rates, full width as the other new-UI pages: one settings row (the on/off
 // switch and the currency), then the access list as a list page (search, Add user, note, table, footer). Everything saves at once, as before
@@ -22,7 +22,6 @@ import { actionSx, tableHeadSx, toolbarButtonSx, toolbarRowSx, toolbarSearchSx }
 const LINE = "1px solid #e0e3e6";
 type PayRateUser = { id: number; user_id: number; name: string; user_image?: string | null; permission: string | null };
 const columnHelper = createColumnHelper<PayRateUser>();
-const dangerActionSx = { ...actionSx, color: "#b74653", "&:hover": { bgcolor: "#fbeff1", color: "#b74653" } };
 
 const RateSetting = () => {
   const { t } = useTranslation();

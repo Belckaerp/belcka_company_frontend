@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import { Box, Button, CircularProgress, Drawer, IconButton, Tooltip, Typography } from "@mui/material";
 import { IconArchive, IconArrowBackUp, IconArrowLeft, IconTrash, IconX } from "@tabler/icons-react";
 import SearchField from "@/app/components/apps/surveys/shared/SearchField";
-import { actionSx, subLineSx } from "@/app/components/apps/surveys/shared/listStyle";
+import { actionSx, dangerActionSx, subLineSx } from "@/app/components/apps/surveys/shared/listStyle";
 import { modalCloseIconSx } from "@/app/components/apps/surveys/shared/FormModal";
 
 /**
@@ -32,7 +32,6 @@ type Props = {
 const LINE = "#e0e3e6";
 const TEXT = "#11142d";
 const MUTED = "#777e89";
-const dangerActionSx = { ...actionSx, color: "#b74653", "&:hover": { bgcolor: "#fbeff1", color: "#b74653" } };
 const textOf = (n: React.ReactNode) => (typeof n === "string" || typeof n === "number" ? String(n) : "");
 
 export default function ArchiveDrawer({
