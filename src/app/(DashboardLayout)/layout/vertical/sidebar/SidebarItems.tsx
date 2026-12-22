@@ -1,6 +1,6 @@
 import { usePathname } from "next/navigation";
 import { Box, Collapse, List, ListSubheader, useMediaQuery } from "@mui/material";
-import { IconChevronDown, IconDots } from "@tabler/icons-react";
+import { IconChevronDown } from "@tabler/icons-react";
 import NavItem from "./NavItem";
 import { useContext, useEffect, useState } from "react";
 import { CustomizerContext } from "@/app/context/customizerContext";
@@ -66,9 +66,9 @@ const SidebarItems = () => {
   return (
     <Box
       sx={{
-        // Client's design: 18px from the logo, 24px at the sides.
-        px: 3,
-        pt: "18px",
+        // Client's design: 18px from the logo, 24px at the sides (mini sidebar: 16px, 18px at the sides).
+        px: hideMenu ? "18px" : 3,
+        pt: hideMenu ? "16px" : "18px",
         pb: 3,
         display: "flex",
         flexDirection: "column",
@@ -104,9 +104,9 @@ const SidebarItems = () => {
                 fontWeight: 600,
                 letterSpacing: "0.045em",
                 textTransform: "uppercase",
-                lineHeight: "25px",
-                minHeight: 25,
-                padding: "0 10px 0 2px",
+                lineHeight: hideMenu ? "17px" : "25px",
+                minHeight: hideMenu ? 17 : 25,
+                padding: hideMenu ? 0 : "0 10px 0 2px",
                 mt: index === 0 ? 0 : "14px",
                 mb: 0,
                 color: theme.palette.text.primary,
@@ -114,13 +114,16 @@ const SidebarItems = () => {
                 backgroundColor: "transparent",
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "space-between",
+                justifyContent: hideMenu ? "center" : "space-between",
                 cursor: hideMenu ? "default" : "pointer",
                 userSelect: "none",
               })}
             >
               {hideMenu ? (
-                <IconDots size="14" />
+                // Mini sidebar (client's design): three small grey dots for the section, centred.
+                <Box component="span" aria-hidden sx={{ fontSize: 10, letterSpacing: "2px", color: "#777e89", lineHeight: 1 }}>
+                  •••
+                </Box>
               ) : (
                 <>
                   {t(section.title)}
@@ -140,7 +143,8 @@ const SidebarItems = () => {
               in={!!hideMenu || !collapsed.includes(section.title)}
               timeout="auto"
             >
-              <List disablePadding sx={{ pt: "3px" }}>
+              {/* 2px only between items (client's .nav-items gap), none under the last one */}
+              <List disablePadding sx={{ pt: "3px", "& > li:last-of-type .MuiListItemButton-root": { mb: 0 } }}>
               {section.menus.map((menu) => (
                 <NavItem
                   item={{

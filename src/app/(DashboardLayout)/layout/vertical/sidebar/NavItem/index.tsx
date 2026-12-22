@@ -48,7 +48,9 @@ export default function NavItem({
     (level ?? 1) > 1 ? (
       <Icon stroke={1.5} size="1rem" />
     ) : (
-      <Icon stroke={1.8} size={17} />
+      // 19px / 1.6 stroke: Tabler draws inside a smaller part of its box than the client's lucide icons (17px / 1.8),
+      // so this gives the same drawn size and line width as the client's sidebar.
+      <Icon stroke={1.6} size={19} />
     )
   ) : null;
 
@@ -56,7 +58,7 @@ export default function NavItem({
   const ListItemStyled = styled(ListItemButton)(() => ({
     whiteSpace: "nowrap",
     marginBottom: "2px",
-    padding: "0 8px",
+    padding: hideMenu ? 0 : "0 8px",
     minHeight: 38,
     borderRadius: `${isBorderRadius}px`,
     backgroundColor: (level ?? 1) > 1 ? "transparent !important" : "inherit",
@@ -64,8 +66,10 @@ export default function NavItem({
       (level ?? 1) > 1 && isSelected
         ? `${theme.palette.primary.main}!important`
         : theme.palette.text.primary,
+    // Mini sidebar (client's design): the icon centred in the full-width 38px button.
+    ...(hideMenu && { justifyContent: "center" }),
     paddingLeft: hideMenu
-      ? "6px"
+      ? 0
       : (level ?? 2) > 2
         ? `${(level ?? 0) * 15}px`
         : "8px",
@@ -90,13 +94,15 @@ export default function NavItem({
     <List component="li" disablePadding key={item?.id && item.title}>
       <Link href={item.href || ""}>
         <ListItemStyled
+          // mini sidebar: the menu name on hover, as the client's design (title attribute)
+          title={hideMenu ? t(`${item?.title}`) : undefined}
           disabled={item?.disabled}
           selected={isSelected}
           onClick={lgDown ? onClick : undefined}
         >
           <ListItemIcon
             sx={{
-              minWidth: hideMenu ? "30px" : "35px", // 17px icon + 18px to the label
+              minWidth: hideMenu ? 0 : "35px", // icon + 18px to the label (as the client's 17px icon + 18px gap)
               p: 0,
               color:
                 (level ?? 1) > 1 && isSelected
@@ -106,7 +112,7 @@ export default function NavItem({
           >
             {itemIcon}
           </ListItemIcon>
-          <ListItemText>
+          <ListItemText sx={hideMenu ? { display: "none" } : undefined}>
             {hideMenu ? "" : <>{t(`${item?.title}`)}</>}
             {item?.subtitle ? (
               <>

@@ -45,7 +45,7 @@ export const CustomizerContextProvider: React.FC<CustomizerContextProps> = ({ ch
   const [isCardShadow, setIsCardShadow] = useState<boolean>(config.isCardShadow);
   const [isLayout, setIsLayout] = useState<string>(config.isLayout);
   const [isBorderRadius, setIsBorderRadius] = useState<number>(config.isBorderRadius);
-  const [isCollapse, setIsCollapse] = useState<string>(config.isCollapse);
+  const [isCollapse, setIsCollapseState] = useState<string>(config.isCollapse);
   const [isLanguage, setIsLanguage] = useState<string>(config.isLanguage);
   const [isSidebarHover, setIsSidebarHover] = useState<boolean>(false);
   const [isMobileSidebar, setIsMobileSidebar] = useState<boolean>(false);
@@ -59,6 +59,22 @@ export const CustomizerContextProvider: React.FC<CustomizerContextProps> = ({ ch
     document.documentElement.setAttribute("data-sidebar-type", isCollapse);
 
   }, [activeMode, activeDir, activeTheme, activeLayout, isLayout, isCollapse]);
+
+  // Open / mini sidebar is remembered in this browser (client's design keeps it after a refresh).
+  // Saved when it is changed (not from an effect, so the first render's default never overwrites the saved value).
+  const SIDEBAR_STORAGE_KEY = "belcka_sidebar_type";
+  useEffect(() => {
+    const stored = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
+    if (stored === "mini-sidebar" || stored === "full-sidebar") setIsCollapseState(stored);
+  }, []);
+  const setIsCollapse = (value: string) => {
+    setIsCollapseState(value);
+    try {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, value);
+    } catch {
+      // storage unavailable: the choice just isn't remembered
+    }
+  };
 
   useEffect(() => {
     const storedLanguage = window.localStorage.getItem("belcka_language");

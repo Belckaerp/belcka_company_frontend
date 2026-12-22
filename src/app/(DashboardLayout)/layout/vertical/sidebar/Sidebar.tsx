@@ -20,16 +20,11 @@ const Sidebar = () => {
   const MiniSidebarWidth = config.miniSidebarWidth;
   const SidebarWidth = config.sidebarWidth;
   const theme = useTheme();
-  const toggleWidth =
-    isCollapse == "mini-sidebar" && !isSidebarHover
-      ? MiniSidebarWidth
-      : SidebarWidth;
+  const isMini = isCollapse == "mini-sidebar" && !isSidebarHover;
+  const toggleWidth = isMini ? MiniSidebarWidth : SidebarWidth;
 
-  const onHoverEnter = () => {
-    if (isCollapse == "mini-sidebar") {
-      setIsSidebarHover(true);
-    }
-  };
+  // Mini sidebar stays mini on hover (client's design); each icon shows its name as a tooltip instead.
+  const onHoverEnter = () => {};
 
   const onHoverLeave = () => {
     setIsSidebarHover(false);
@@ -81,25 +76,23 @@ const Sidebar = () => {
               {/* ------------------------------------------- */}
               {/* Logo */}
               {/* ------------------------------------------- */}
-              <Box
-                px={2}
-                sx={{
-                  ...(isCollapse == "mini-sidebar" && {
-                    [theme.breakpoints.up("lg")]: {
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    },
-                  }),
-                  ...(!isSidebarHover && {
-                    [theme.breakpoints.up("lg")]: {
-                      justifyContent: "start",
-                    },
-                  }),
-                }}
-              >
-                <Logo />
-              </Box>
+              {isMini ? (
+                // Mini sidebar (client's design): only the "B" of the wordmark, centred in the 70px logo row,
+                // written as the client's .mini-sidebar .brand (Arial 28px regular, near-black).
+                <Box sx={{ height: 70, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <Box
+                    component="span"
+                    aria-label="Belcka"
+                    sx={{ fontFamily: "Arial, sans-serif", fontSize: 28, fontWeight: 400, lineHeight: 1, letterSpacing: "1px", color: "#090c0e" }}
+                  >
+                    B
+                  </Box>
+                </Box>
+              ) : (
+                <Box px={2}>
+                  <Logo />
+                </Box>
+              )}
               {/* <Scrollbar sx={{ flex: 1 }}> */}
                 <SidebarItems />
               {/* </Scrollbar> */}

@@ -1,10 +1,11 @@
 import uniqueId from "lodash/uniqueId";
 import type { ElementType } from "react";
+// Menu icons as the client's design (lucide PieChart, LayoutDashboard, Ticket, UsersRound, ClipboardPlus, ShoppingCart, Car, Settings).
 import {
   IconCar,
   IconChartPie,
-  IconLayoutKanban,
-  IconReportMedical,
+  IconLayoutDashboard,
+  IconClipboardPlus,
   IconSettings,
   IconTicket,
   IconShoppingCart,
@@ -81,7 +82,7 @@ const SectionItems: Section[] = [
       {
         id: uniqueId(),
         title: "Project Delivery",
-        icon: IconLayoutKanban,
+        icon: IconLayoutDashboard,
         emptyHref: "/apps/project-delivery",
         tabs: [],
       },
@@ -149,7 +150,7 @@ const SectionItems: Section[] = [
       {
         id: uniqueId(),
         title: "Health and Safety",
-        icon: IconReportMedical,
+        icon: IconClipboardPlus,
         tabs: [
           {
             title: "Near Miss Reporting",
