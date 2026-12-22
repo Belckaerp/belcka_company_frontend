@@ -32,6 +32,7 @@ const AdminProjects = load(() => import("@/app/components/apps/settings/projects
 const Forms = load(() => import("@/app/components/apps/forms"));
 const PermissionAccess = load(() => import("@/app/components/apps/permission-access"));
 const UserSettings = load(() => import("@/app/components/apps/users/list/user-setting-drawer"));
+const IpSettings = load(() => import("@/app/components/apps/users/list/IpSettings"));
 
 // Bookkeeper settings
 const BookkeeperGeneral = load(() => import("@/app/components/apps/time-clock/setting/menus/general"));
@@ -76,7 +77,7 @@ const generalPages = ({ onSaveSuccess }: PanelContext): Record<string, () => Rea
   clients: () => <ClientList />,
   "location-radius": () => <CommercialGeneral onSaveSuccess={onSaveSuccess} />,
   forms: () => <Forms />,
-  "ip-settings": () => <UserSettings open onClose={noop} embedded section="ip" />,
+  "ip-settings": () => <IpSettings />,
   "archive-settings": () => <UserSettings open onClose={noop} embedded section="archive" />,
   "penalty-settings": () => <PenaltySettings />,
   "work-before-billing": () => <BookkeeperSetting onSaveSuccess={onSaveSuccess} limitedAccess={false} part="billing" />,
