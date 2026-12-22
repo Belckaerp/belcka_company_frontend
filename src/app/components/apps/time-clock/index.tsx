@@ -2946,7 +2946,14 @@ const TimeClock = ({queryParams}: Props) => {
                         const money = (value: number) =>
                             `${currency || '£'}${value.toLocaleString('en-GB', {minimumFractionDigits: 0, maximumFractionDigits: 2})}`;
                         return (
-                            <Stack key={key} direction="row" alignItems="center" spacing={1.75} sx={{minWidth: 0}}>
+                            <Stack
+                                key={key}
+                                direction="row"
+                                alignItems="center"
+                                spacing={1.75}
+                                // Each total in its own bordered card.
+                                sx={{minWidth: 0, border: 1, borderColor: 'divider', borderRadius: '12px', bgcolor: 'background.paper', px: 2, py: 1.5}}
+                            >
                                 <Box sx={{width: 44, height: 44, borderRadius: '50%', bgcolor: bg, color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
                                     <Icon size={22} />
                                 </Box>
@@ -3238,11 +3245,16 @@ const TimeClock = ({queryParams}: Props) => {
                             <Badge
                                 badgeContent={requestCount > 0 ? requestCount : null}
                                 color="error"
-                                overlap="circular"
                             >
-                                <IconButton onClick={() => setRequestList(true)} color="primary" size="small" sx={toolbarIconButtonSx}>
-                                    <IconNotes size={20} />
-                                </IconButton>
+                                <Button
+                                    variant="outlined"
+                                    color="primary"
+                                    onClick={() => setRequestList(true)}
+                                    startIcon={<IconNotes size={16} />}
+                                    sx={{textTransform: 'none', fontWeight: 500, whiteSpace: 'nowrap', flexShrink: 0}}
+                                >
+                                    {t('Requests')}
+                                </Button>
                             </Badge>
                             
                                 <ColumnsButton onClick={(e) => setAnchorEl2(e.currentTarget)} />

@@ -15,7 +15,6 @@ import toast from "react-hot-toast";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import { useTranslation } from "react-i18next";
-import api from "@/utils/axios";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";

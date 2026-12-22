@@ -1,31 +1,45 @@
 'use client';
 import React, {createContext, useCallback, useContext, useEffect, useState} from 'react';
-import {Box, CircularProgress} from '@mui/material';
 import api from '@/utils/axios';
+import BlankCard from '@/app/components/shared/BlankCard';
 import {Access} from './lib';
 
 type Ctx = {access: Access | null; reload: () => void};
 const AccessContext = createContext<Ctx>({access: null, reload: () => undefined});
 
+// Kept between visits so coming back to PayPilot opens at once; it is refreshed in the background.
+let cachedAccess: Access | null = null;
+let pendingAccess: Promise<Access> | null = null;
+
+// Starts (or joins) the access request; the layout calls it early so it runs alongside the permission check.
+export const prefetchPaypilotAccess = () => {
+    if (!pendingAccess) {
+        pendingAccess = api
+            .get('paypilot/access/get')
+            .then((res) => (cachedAccess = res.data.info as Access))
+            .finally(() => {
+                pendingAccess = null;
+            });
+    }
+    return pendingAccess;
+};
+
 // What the signed-in user may do in PayPilot (the API checks every action too).
 export const PaypilotAccessProvider = ({children}: {children: React.ReactNode}) => {
-    const [access, setAccess] = useState<Access | null>(null);
+    const [access, setAccess] = useState<Access | null>(cachedAccess);
     const [failed, setFailed] = useState(false);
 
     const reload = useCallback(() => {
-        api.get('paypilot/access/get')
-            .then((res) => setAccess(res.data.info))
+        prefetchPaypilotAccess()
+            .then(setAccess)
             .catch(() => setFailed(true));
     }, []);
 
     useEffect(reload, [reload]);
 
     if (!access && !failed) {
-        return (
-            <Box sx={{display: 'flex', justifyContent: 'center', py: 10}}>
-                <CircularProgress />
-            </Box>
-        );
+        // Same empty card the other tabs show while loading, instead of a spinner.
+        return <BlankCard sx={{height: 'calc(100vh - var(--page-offset, 100px))'}}>{null}</BlankCard>;
     }
     return <AccessContext.Provider value={{access, reload}}>{children}</AccessContext.Provider>;
 };
