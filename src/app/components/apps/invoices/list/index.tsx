@@ -38,7 +38,6 @@ import {flexRender} from "@/utils/flexRender";
 import {
   IconDotsVertical,
   IconDownload,
-  IconEye,
   IconFilter,
   IconNotes,
   IconPlus,
@@ -70,6 +69,7 @@ import ArchiveInvoice from "@/app/components/apps/invoices/archive";
 import { InvoiceDocument, InvoiceRow, mapInvoiceApiRow } from "./mockData";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const columnHelper = createColumnHelper<InvoiceRow>();
 
 type FilterOption = {
@@ -941,14 +941,7 @@ Team Belcka
                 Archive
               </Button>
             )}
-            <IconButton
-              onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
-              sx={{ ml: 1 }}
-              color="primary"
-              aria-label="Column visibility"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={(e) => setColumnMenuAnchor(e.currentTarget)} sx={{ ml: 1 }} />
             <ColumnVisibilityPopover
               open={Boolean(columnMenuAnchor)}
               anchorEl={columnMenuAnchor}

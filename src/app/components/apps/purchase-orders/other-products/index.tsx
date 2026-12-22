@@ -36,7 +36,6 @@ import {
   IconTrash,
   IconEdit,
   IconArrowLeft,
-  IconEye,
   IconSearch,
   IconFileExport,
   IconFileImport,
@@ -54,6 +53,7 @@ import ExcelImportModal from "@/app/components/common/ExcelImportModal";
 import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 interface OtherProductsDrawerProps {
   open: boolean;
   onClose: () => void;
@@ -560,9 +560,7 @@ const OtherProductsDrawer = ({
               >
                 Add New
               </Button>
-              <IconButton onClick={handlePopoverOpen} color="primary">
-                <IconEye />
-              </IconButton>
+              <ColumnsButton onClick={handlePopoverOpen} />
               <Popover
                 open={Boolean(anchorEl2)}
                 anchorEl={anchorEl2}

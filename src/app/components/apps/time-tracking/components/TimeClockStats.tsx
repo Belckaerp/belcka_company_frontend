@@ -13,13 +13,13 @@ import {
 import {
     IconChevronDown,
     IconChevronUp,
-    IconEye,
     IconLayoutSidebarLeftExpand,
     IconLayoutSidebarRightExpand,
 } from '@tabler/icons-react';
 import {TimeClockDetailResponse} from '../types/timeClock';
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 interface TimeClockStatsProps {
     startDate: Date | null;
     endDate: Date | null;
@@ -176,9 +176,7 @@ const TimeClockStats: React.FC<TimeClockStatsProps> = ({
                     </IconButton>
 
                     <Box sx={{ position: 'relative' }}>
-                        <IconButton onClick={handlePopoverOpen} color='primary'>
-                            <IconEye />
-                        </IconButton>
+                        <ColumnsButton onClick={handlePopoverOpen} />
 
                         <Popover
                             open={Boolean(anchorEl)}

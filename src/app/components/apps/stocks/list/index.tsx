@@ -115,6 +115,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type StockListingFilters = {
   supplier: string;
   category: string;
@@ -1371,13 +1372,7 @@ const StockList = () => {
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ mr: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ mr: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}

@@ -44,10 +44,14 @@ import {
     IconChevronUp,
     IconChevronDown,
     IconDotsVertical,
-    IconNotes, IconExclamationCircle, IconX,
+    IconNotes, IconExclamationCircle, IconX, IconChevronRight,
     IconRestore, IconTrash,
     IconClock,
     IconFilter,
+    IconTrendingUp,
+    IconUser,
+    IconBox,
+    IconCurrencyPound,
 } from '@tabler/icons-react';
 import {
     createColumnHelper,
@@ -95,6 +99,7 @@ import EditableGroupCell from '@/app/components/apps/settings/user-groups/Editab
 import dynamic from 'next/dynamic';
 import {useHasOpened} from '@/hooks/useHasOpened';
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 // Drawers, dialogs and side panels only render after a click, so load them on demand instead of with the page.
 const TimeClockDetails = dynamic(() => import('./time-clock-details'), {ssr: false});
 const AddLeave = dynamic(() => import('./time-clock-details/leaves/add-leave'), {ssr: false});
@@ -1725,6 +1730,16 @@ const TimeClock = ({queryParams}: Props) => {
         return data;
     }, [data]);
 
+    // Summary cards: totals of the rows on screen, and of the selected rows once some are ticked.
+    const summaryTotals = useMemo(() => {
+        const keys = ['cis_amount', 'total_expense_amount', 'gross_amount', 'net_payable_amount'] as const;
+        const sum = (rows: any[]) =>
+            Object.fromEntries(keys.map((k) => [k, rows.reduce((total, row) => total + (Number(row?.[k]) || 0), 0)])) as Record<(typeof keys)[number], number>;
+        const shown = sum(filteredData);
+        const selectedRows = filteredData.filter((item) => selectedRowIds.has(item.user_id));
+        return {shown, current: selectedRows.length ? sum(selectedRows) : shown};
+    }, [filteredData, selectedRowIds]);
+
     // Refresh stored timesheet IDs for selected users when the current page data updates.
     useEffect(() => {
         if (!data.length || selectedRowIds.size === 0) return;
@@ -1772,10 +1787,10 @@ const TimeClock = ({queryParams}: Props) => {
     const columns = [
         {
             id: 'select',
+            // Same checkbox and offset as the rows, so the header box lines up with them.
             header: ({table}: any) => (
-                <Stack direction="row" alignItems="center" ml={0.5}>
+                <Stack direction="row" alignItems="center">
                     <CustomCheckbox
-                        className="header-checkbox"
                         checked={
                             filteredData.length > 0 &&
                             filteredData.every((item) => selectedRowIds.has(item.user_id))
@@ -1830,7 +1845,7 @@ const TimeClock = ({queryParams}: Props) => {
             },
         },
 
-        ...(hasAnyConflict ? [columnHelper.accessor('conflicts', {
+        columnHelper.accessor('conflicts', {
             id: 'conflicts',
             header: () => (
                 <span style={{display: 'block', textAlign: 'center'}}/>
@@ -1844,12 +1859,9 @@ const TimeClock = ({queryParams}: Props) => {
 
                 const conflictCount = rowConflicts.length;
 
-                if (conflictCount === 0) {
-                    return null;
-                }
-
                 return (
                     <Stack direction="row" alignItems="center" justifyContent="center">
+                        {conflictCount > 0 ? (
                         <Tooltip
                             title={`${conflictCount} Conflict${conflictCount !== 1 ? 's' : ''}`}
                             arrow
@@ -1877,6 +1889,20 @@ const TimeClock = ({queryParams}: Props) => {
                                 <IconExclamationCircle size={20}/>
                             </IconButton>
                         </Tooltip>
+                        ) : hasAnyConflict ? (
+                            <Box sx={{width: 28}}/>
+                        ) : null}
+                        <IconButton
+                            size="small"
+                            aria-label="Open details"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleRowClick(row.original);
+                            }}
+                            sx={{p: 0.5, color: 'text.secondary'}}
+                        >
+                            <IconChevronRight size={20}/>
+                        </IconButton>
                     </Stack>
                 );
             },
@@ -1884,7 +1910,7 @@ const TimeClock = ({queryParams}: Props) => {
             enableSorting: false,
             enableHiding: false,
             meta: {align: 'center'},
-        })] : []),
+        }),
 
         columnHelper.accessor('user_name', {
             id: 'user_name',
@@ -2900,6 +2926,46 @@ const TimeClock = ({queryParams}: Props) => {
                     overflow: 'hidden',
                 }}
             >
+                {/* ── SUMMARY ── */}
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: {xs: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))'},
+                        gap: 2,
+                        px: {xs: 1.25, sm: 2},
+                        pt: 1.5,
+                        pb: 1,
+                    }}
+                >
+                    {[
+                        {key: 'cis_amount' as const, label: 'CIS Amount', icon: IconTrendingUp, bg: '#e6edfb', color: '#1e4db7'},
+                        {key: 'total_expense_amount' as const, label: 'Expense', icon: IconUser, bg: '#e4f7fa', color: '#03c9d7'},
+                        {key: 'gross_amount' as const, label: 'Gross Amount', icon: IconBox, bg: '#fdeded', color: '#fa5a7d'},
+                        {key: 'net_payable_amount' as const, label: 'Net Amount', icon: IconCurrencyPound, bg: '#e6f7ee', color: '#13c16b'},
+                    ].map(({key, label, icon: Icon, bg, color}) => {
+                        const money = (value: number) =>
+                            `${currency || '£'}${value.toLocaleString('en-GB', {minimumFractionDigits: 0, maximumFractionDigits: 2})}`;
+                        return (
+                            <Stack key={key} direction="row" alignItems="center" spacing={1.75} sx={{minWidth: 0}}>
+                                <Box sx={{width: 44, height: 44, borderRadius: '50%', bgcolor: bg, color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
+                                    <Icon size={22} />
+                                </Box>
+                                <Box sx={{minWidth: 0}}>
+                                    <Typography sx={{fontSize: '0.9rem', color: 'text.secondary', lineHeight: 1.35}}>
+                                        <Box component="span" sx={{fontSize: '1.05rem', fontWeight: 600, color: 'text.primary', whiteSpace: 'nowrap'}}>
+                                            {money(summaryTotals.current[key])}
+                                        </Box>{' '}
+                                        <Box component="span" sx={{whiteSpace: 'nowrap'}}>out of {money(summaryTotals.shown[key])}</Box>
+                                    </Typography>
+                                    <Typography noWrap sx={{fontSize: '0.85rem', color: 'text.secondary'}}>
+                                        {label}
+                                    </Typography>
+                                </Box>
+                            </Stack>
+                        );
+                    })}
+                </Box>
+
                 {/* ── TOOLBAR ── */}
                 <Box
                     sx={{
@@ -3179,11 +3245,7 @@ const TimeClock = ({queryParams}: Props) => {
                                 </IconButton>
                             </Badge>
                             
-                            <Tooltip title={t('Column visibility')}>
-                                <IconButton onClick={(e) => setAnchorEl2(e.currentTarget)} color="primary" size="small" sx={toolbarIconButtonSx}>
-                                    <IconEye size={20}/>
-                                </IconButton>
-                            </Tooltip>
+                                <ColumnsButton onClick={(e) => setAnchorEl2(e.currentTarget)} />
 
                             {/* Settings live under System Administration › Admin General › General; this drawer only
                                 opens from a project's Shift Management shortcut. */}
@@ -3767,6 +3829,8 @@ const TimeClock = ({queryParams}: Props) => {
                                                     ...(header.id === 'conflicts' && {width: '1%', px: 0.5}),
                                                     borderBottom: '1px solid #e0e3e6',
                                                 }}
+                                                // Inline so it beats the global 110px header min-width (MUI styles sit in a lower CSS layer).
+                                                style={header.id === 'conflicts' ? {minWidth: 0} : undefined}
                                             >
                                                 <Box
                                                     onClick={header.column.getToggleSortingHandler()}

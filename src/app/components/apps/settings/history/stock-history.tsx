@@ -59,6 +59,7 @@ import { IconEye } from "@tabler/icons-react";
 import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 
 const STORAGE_KEY = "stock-history-date-range";
@@ -852,13 +853,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
               startIcon={<IconFileExport size={16} />}
             >Export
             </Button>
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}

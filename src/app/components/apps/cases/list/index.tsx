@@ -84,6 +84,7 @@ import InternalOrderDetailDrawer, {
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import FilterSelect from "@/app/components/common/FilterSelect";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type CaseFilters = {
   status: string;
   type: string;
@@ -1477,13 +1478,7 @@ const CasesList = ({
             mt={{ xs: 2, sm: 0 }}
           >
             <Box display={"flex"}>
-               <IconButton
-                onClick={handleClickMenu}
-                sx={{ ml: 1 ,mr:1}}
-                color="primary"
-              >
-                <IconEye />
-              </IconButton>
+               <ColumnsButton onClick={handleClickMenu} sx={{ ml: 1, mr:1 }} />
               <Popover
                 id="basic-menu"
                 anchorEl={anchorEl2}

@@ -31,7 +31,8 @@ import {
 } from "@mui/material";
 import { createColumnHelper} from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import { IconEye, IconSearch, IconUserPlus } from "@tabler/icons-react";
+import { IconSearch, IconUserPlus } from "@tabler/icons-react";
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -607,9 +608,7 @@ const RemoveUsersList = () => {
             {/*    </Button>*/}
             {/*)}*/}
 
-            <IconButton onClick={handlePopoverOpen} color="primary">
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}

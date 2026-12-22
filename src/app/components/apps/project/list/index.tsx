@@ -29,7 +29,6 @@ import {
   Typography,
 } from "@mui/material";
 import {
-  IconEye,
   IconFileExport,
   IconFilter,
   IconArrowDown,
@@ -88,6 +87,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { hasPermission } from "@/lib/permissions";
 import dynamic from "next/dynamic";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 // Settings and module panels only render after a click, so load them on demand.
 const AddressWorkspace = dynamic(() => import("@/app/components/apps/addresses/list/address-workspace"), { ssr: false });
 const CasesList = dynamic(() => import("@/app/components/apps/cases/list"), { ssr: false });
@@ -1608,14 +1608,7 @@ const ProjectDashboard = () => {
               Export
             </Button>
 
-            <IconButton
-              onClick={(e) => setAnchorEl(e.currentTarget)}
-              aria-label="Show or hide columns"
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ ml: 1 }} />
 
             <Popover
               open={Boolean(anchorEl)}

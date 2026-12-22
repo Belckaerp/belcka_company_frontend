@@ -31,7 +31,6 @@ import {
 } from "@mui/material";
 import {
   IconSearch,
-  IconEye,
   IconX,
   IconFilter,
   IconArrowLeft,
@@ -62,6 +61,7 @@ import PermissionGuard from "@/app/auth/PermissionGuard";
 import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
 import { format } from "date-fns";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const columnHelper = createColumnHelper<any>();
 
 type CheckinFilters = {
@@ -950,9 +950,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
           </Box>
 
           <Box display="flex" alignItems="center">
-            <IconButton onClick={handlePopoverOpen} color="primary">
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} />
             <ColumnVisibilityPopover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}

@@ -32,7 +32,6 @@ import {
 import {
     IconArrowLeft,
     IconDeviceMobile,
-    IconEye,
     IconHelpCircle,
     IconHistory,
     IconLock,
@@ -60,6 +59,7 @@ import {getUserDetailsHref} from '@/utils/userDetailsRoute';
 import {useServerTable} from '@/hooks/useServerTable';
 import {readListingTableState, writeListingTableState} from '@/utils/listingTableStateStorage';
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type Permission = {
     id: number;
     name: string;
@@ -1100,11 +1100,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                     >
                         {t('History')}
                     </Button>
-                    <Tooltip title={t('Show / hide columns')} arrow>
-                        <IconButton color="primary" onClick={(event) => setColumnsAnchorEl(event.currentTarget)}>
-                            <IconEye/>
-                        </IconButton>
-                    </Tooltip>
+                        <ColumnsButton onClick={(event) => setColumnsAnchorEl(event.currentTarget)} />
                     <Popover
                         open={Boolean(columnsAnchorEl)}
                         anchorEl={columnsAnchorEl}

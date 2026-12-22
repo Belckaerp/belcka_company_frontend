@@ -35,7 +35,6 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { flexRender } from "@/utils/flexRender";
 import {
   IconChevronRight,
-  IconEye,
   IconFileImport,
   IconFilter,
   IconMinus,
@@ -64,6 +63,7 @@ import { format } from "date-fns";
 import { useServerTable } from "@/hooks/useServerTable";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 interface Props {
   open: boolean;
@@ -1474,13 +1474,7 @@ const PurchaseProductList: React.FC<Props> = ({
             >
               Import
             </Button>
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}

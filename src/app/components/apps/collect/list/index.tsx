@@ -64,6 +64,7 @@ import CollectConflictList, {
 } from "@/app/components/apps/conflicts/sections/collect-conflicts";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type CollectFilters = {
   projectId: string;
   supplierId: string;
@@ -956,14 +957,7 @@ const CollectList = () => {
             </Button>
           )}
 
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ mr: 1, ml: 1 }}
-            color="primary"
-            aria-label="Columns"
-          >
-            <IconEye />
-          </IconButton>
+          <ColumnsButton onClick={handlePopoverOpen} sx={{ mr: 1, ml: 1 }} />
           <Button
             variant="contained"
             startIcon={<IconPlus size={18} />}

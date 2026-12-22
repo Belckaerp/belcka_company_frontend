@@ -29,7 +29,7 @@ import {
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import { IconEye, IconSearch, IconTrash } from "@tabler/icons-react";
+import { IconSearch, IconTrash } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -50,6 +50,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 
 interface SupplierFormData {
@@ -652,13 +653,7 @@ const StoreList = () => {
                 Remove
               </Button>
             )}
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1, mr:1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1, mr:1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}

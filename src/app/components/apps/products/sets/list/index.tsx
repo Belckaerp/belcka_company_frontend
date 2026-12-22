@@ -62,6 +62,7 @@ import TablePaginationFooter from "@/app/components/common/TablePaginationFooter
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
   const [data, setData] = useState<any[]>([]);
   const [fetchSet, setFetchSet] = useState<boolean>(true);
@@ -424,13 +425,7 @@ const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
                 Remove
               </Button>
             )}
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
             <ColumnVisibilityPopover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}

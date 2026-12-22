@@ -30,7 +30,7 @@ import {
     createColumnHelper,
     SortingState} from '@tanstack/react-table';
 import {flexRender} from '@/utils/flexRender';
-import {IconEye, IconFileExport, IconFilter, IconSearch, IconX} from '@tabler/icons-react';
+import {IconFileExport, IconFilter, IconSearch, IconX} from '@tabler/icons-react';
 import {useSession} from 'next-auth/react';
 import {User} from 'next-auth';
 import dayjs from 'dayjs';
@@ -47,6 +47,7 @@ import IOSSwitch from '@/app/components/common/IOSSwitch';
 import {usePersistentColumnVisibility} from '@/hooks/usePersistentColumnVisibility';
 import {tableFilterOptions} from '@/utils/uniqueFilterOptions';
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type LabourRow = {
     row_id?: number;
     row_key?: string;
@@ -998,15 +999,7 @@ const Labour = ({projectId}: { projectId: number }) => {
                         >
                             {exporting ? 'Exporting...' : 'Export'}
                         </Button>
-                        <Tooltip title="Column visibility">
-                            <IconButton
-                                onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
-                                color="primary"
-                                size="small"
-                            >
-                                <IconEye size={20}/>
-                            </IconButton>
-                        </Tooltip>
+                        <ColumnsButton onClick={(e) => setColumnMenuAnchor(e.currentTarget)} />
                     </Box>
                 </Stack>
 

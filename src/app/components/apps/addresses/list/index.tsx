@@ -25,7 +25,6 @@ import {
   IconFilter,
   IconSearch,
   IconTrash,
-  IconEye,
   IconEdit,
   IconFileImport,
   IconDotsVertical,
@@ -60,6 +59,7 @@ import ParentAddressFormDrawer from "./parent-address-form-drawer";
 import AddressConflictDialog from "./conflict-dialog";
 import PermissionGuard from "@/app/auth/PermissionGuard";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const columnHelper = createColumnHelper<any>();
 
 type AddressListFilters = {
@@ -873,13 +873,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
                 </Button>
               )}
 
-              <IconButton
-                onClick={(event) => setAnchorEl2(event.currentTarget)}
-                sx={{ ml: 1 }}
-                color="primary"
-              >
-                <IconEye />
-              </IconButton>
+              <ColumnsButton onClick={(event) => setAnchorEl2(event.currentTarget)} sx={{ ml: 1 }} />
               <ColumnVisibilityPopover
                 open={Boolean(anchorEl2)}
                 anchorEl={anchorEl2}

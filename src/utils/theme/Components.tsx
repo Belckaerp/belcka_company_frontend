@@ -721,6 +721,16 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
         loading: { fontSize: control.fontSize },
       },
     },
+    // Select lists open below the field (not over it) and scroll after ~8 rows, so long lists don't cover the screen.
+    MuiSelect: {
+      defaultProps: {
+        MenuProps: {
+          anchorOrigin: { vertical: "bottom", horizontal: "left" },
+          transformOrigin: { vertical: "top", horizontal: "left" },
+          PaperProps: { sx: { maxHeight: 320, mt: 0.5 } },
+        },
+      },
+    },
     // Dropdown / three-dot menus: small card, 32px rows, 16px icons.
     MuiMenu: {
       styleOverrides: {

@@ -23,7 +23,7 @@ import {
   createColumnHelper,
   SortingState} from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import { IconEye, IconSearch } from "@tabler/icons-react";
+import { IconSearch } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import dayjs from "dayjs";
@@ -36,6 +36,7 @@ import SkeletonLoader from "@/app/components/SkeletonLoader";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type StockHistoryRow = {
   id: number;
   date?: string | null;
@@ -481,15 +482,7 @@ const Materials = ({ projectId }: { projectId: number }) => {
             />
           </Box>
           <Box display="flex" justifyContent="flex-end" alignItems="center">
-            <Tooltip title="Column visibility">
-              <IconButton
-                onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
-                color="primary"
-                size="small"
-              >
-                <IconEye size={20} />
-              </IconButton>
-            </Tooltip>
+            <ColumnsButton onClick={(e) => setColumnMenuAnchor(e.currentTarget)} />
           </Box>
         </Stack>
 

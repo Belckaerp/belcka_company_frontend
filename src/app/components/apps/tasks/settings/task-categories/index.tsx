@@ -31,7 +31,7 @@ import {
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import { IconEye, IconNotes, IconSearch, IconTrash } from "@tabler/icons-react";
+import { IconNotes, IconSearch, IconTrash } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -52,6 +52,7 @@ import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibi
 import CreateTaskCategory from "./create";
 import EditTaskCategory from "./edit";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const TablePagination = () => {
   const [data, setData] = useState<any[]>([]);
   const [fetchCategory, setFetchCategory] = useState<boolean>(true);
@@ -421,13 +422,7 @@ const TablePagination = () => {
             </Button>
           )}
 
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ ml: 1 }}
-            color="primary"
-          >
-            <IconEye />
-          </IconButton>
+          <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
           <Popover
             open={Boolean(anchorEl2)}
             anchorEl={anchorEl2}

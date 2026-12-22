@@ -44,7 +44,6 @@ import {
 import { createColumnHelper } from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
 import {
-  IconEye,
   IconFilter,
   IconNotes,
   IconRotate,
@@ -113,6 +112,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type TeamFilters = {
   team: string;
   supervisor: string;
@@ -968,13 +968,7 @@ const TablePagination = () => {
               </Button>
             )}
 
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}

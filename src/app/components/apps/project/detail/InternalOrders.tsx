@@ -28,7 +28,6 @@ import {
 import { createColumnHelper, SortingState } from "@tanstack/react-table";
 import { flexRender } from "@/utils/flexRender";
 import {
-  IconEye,
   IconFilter,
   IconSearch,
   IconX,
@@ -49,6 +48,7 @@ import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPop
 import InternalOrderDetailDrawer from "./InternalOrderDetailDrawer";
 import AttachmentLightbox from "@/app/components/common/AttachmentLightbox";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 // Thumbnails shown in the File column; the rest are behind a "+N" tile.
 const MAX_FILE_THUMBS = 3;
 
@@ -625,15 +625,7 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
                 {recordsTotal}
               </Typography>
             </Box>
-            <Tooltip title="Column visibility">
-              <IconButton
-                onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
-                color="primary"
-                size="small"
-              >
-                <IconEye size={20} />
-              </IconButton>
-            </Tooltip>
+            <ColumnsButton onClick={(e) => setColumnMenuAnchor(e.currentTarget)} />
           </Box>
         </Stack>
         <ColumnVisibilityPopover

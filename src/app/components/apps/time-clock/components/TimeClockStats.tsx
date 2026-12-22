@@ -4,6 +4,7 @@ import { IconEye } from '@tabler/icons-react';
 import {TimeClockDetailResponse} from '@/app/components/apps/time-clock/types/timeClock';
 import { useTranslation } from 'react-i18next';
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 interface TimeClockStatsProps {
     headerDetail: TimeClockDetailResponse | null;
     currency: string;
@@ -74,9 +75,7 @@ const TimeClockStats: React.FC<TimeClockStatsProps> = ({
                 </Stack>
 
                 <Box sx={{ position: 'relative' }}>
-                    <IconButton onClick={handlePopoverOpen} color='primary'>
-                        <IconEye />
-                    </IconButton>
+                    <ColumnsButton onClick={handlePopoverOpen} />
 
                     <Popover
                         open={Boolean(anchorEl)}

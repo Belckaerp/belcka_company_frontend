@@ -31,7 +31,7 @@ import {
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import { IconEye, IconSearch, IconTrash, IconX } from "@tabler/icons-react";
+import { IconSearch, IconTrash, IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -51,6 +51,7 @@ import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibi
 import CreateTaskSubCategory from "./create";
 import EditSubTaskCategory from "./edit";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 
 interface CategoryFormData {
@@ -479,13 +480,7 @@ const TaskCategoryList = () => {
               Remove
             </Button>
           )}
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ ml: 1 }}
-            color="primary"
-          >
-            <IconEye />
-          </IconButton>
+          <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
           <Popover
             open={Boolean(anchorEl2)}
             anchorEl={anchorEl2}

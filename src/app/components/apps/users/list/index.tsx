@@ -56,13 +56,11 @@ import {
     IconX,
     IconDotsVertical,
     IconUsersMinus,
-    IconEye,
     IconChevronUp,
     IconChevronDown,
     IconLock,
     IconCheck,
     IconFileText,
-    IconLayoutGrid,
     IconPaperclip,
     IconPhoneCall,
     IconShieldCheck,
@@ -76,6 +74,8 @@ import customParseFormat from 'dayjs/plugin/customParseFormat';
 import {Avatar} from '@mui/material';
 import Link from 'next/link';
 import { getUserDetailsHref } from '@/utils/userDetailsRoute';
+import ColumnsButton from '@/app/components/common/ColumnsButton';
+import HrEmployeeDrawer from '@/app/components/apps/hr-employee-drawer';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import toast from 'react-hot-toast';
 import {useSession} from 'next-auth/react';
@@ -264,6 +264,8 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
     const [hrFilter, setHrFilter] = useState<'' | 'rtw' | 'missing' | 'contact'>('');
     const [hrCounts, setHrCounts] = useState<{all: number; rtw: number; missing: number; contact: number} | null>(null);
     const [rtwSaving, setRtwSaving] = useState<number | null>(null);
+    // HR mode: a row opens the employee details bottom sheet instead of the profile page.
+    const [drawerUserId, setDrawerUserId] = useState<number | null>(null);
     const {t} = useTranslation();
     const [data, setData] = useState<UserList[]>([]);
     const [isAdmin, setIsAdmin] = useState<boolean>(false);
@@ -1081,7 +1083,15 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
 
                 return (
                     <Stack direction="row" alignItems="center" spacing={4}>
-                        <Link href={getUserDetailsHref(user.id)} passHref>
+                        <Link
+                            href={getUserDetailsHref(user.id)}
+                            passHref
+                            onClick={(e) => {
+                                if (!hrMode) return;
+                                e.preventDefault();
+                                setDrawerUserId(user.id);
+                            }}
+                        >
                             <Stack
                                 direction="row"
                                 alignItems="center"
@@ -2289,26 +2299,9 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                             <IconDotsVertical width={18}/>
                         </IconButton>}
 
-                        {canShowAllColumns && (hrMode ? (
-                            <Button
-                                variant="outlined"
-                                onClick={handlePopoverOpen}
-                                startIcon={<IconLayoutGrid size={16}/>}
-                                endIcon={<IconChevronDown size={13}/>}
-                                aria-label={t('Show columns')}
-                                sx={{ml: 1, textTransform: 'none', fontWeight: 500}}
-                            >
-                                {t('Columns')}
-                            </Button>
-                        ) : (
-                            <IconButton
-                                onClick={handlePopoverOpen}
-                                sx={{ml: 1}}
-                                color="primary"
-                            >
-                                <IconEye/>
-                            </IconButton>
-                        ))}
+                        {canShowAllColumns && (
+                            <ColumnsButton onClick={handlePopoverOpen} sx={{ml: 1}}/>
+                        )}
                         <Popover
                             open={Boolean(anchorEl2)}
                             anchorEl={anchorEl2}
@@ -3035,6 +3028,11 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                         key={row.id}
                                         onMouseEnter={() => setHoveredRow(row.original.id)}
                                         onMouseLeave={() => setHoveredRow(null)}
+                                        onClick={(e) => {
+                                            // Clicks on the row's own controls (checkbox, toggles, links) keep their action.
+                                            if (!hrMode || (e.target as HTMLElement).closest('button, a, input, label, [role="combobox"]')) return;
+                                            setDrawerUserId(row.original.id);
+                                        }}
                                     >
                                         {row.getVisibleCells().map((cell) => (
                                             <TableCell key={cell.id} sx={{padding: '10px'}}>
@@ -3280,6 +3278,15 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                         </Box>
                     </Box>
                 </Drawer>
+                {hrMode && (
+                    <HrEmployeeDrawer
+                        userId={drawerUserId}
+                        onClose={() => setDrawerUserId(null)}
+                        onChanged={() => {
+                            setPagination((prev) => ({...prev}));
+                        }}
+                    />
+                )}
             </Box>
     );
 };

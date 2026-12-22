@@ -30,7 +30,7 @@ import {
   createColumnHelper,
   SortingState} from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import { IconCalendar, IconEye, IconFilter, IconSearch, IconX } from "@tabler/icons-react";
+import { IconCalendar, IconFilter, IconSearch, IconX } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import dayjs from "dayjs";
@@ -48,6 +48,7 @@ import LeaveCalendarDrawer, {
   getMonthDays,
 } from "@/app/components/apps/leaves/LeaveCalendarDrawer";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type LeaveRow = {
   id: number;
   user_id?: number | null;
@@ -649,15 +650,7 @@ const Leave = ({ projectId }: { projectId: number }) => {
                 <IconCalendar size={20} />
               </IconButton>
             </Tooltip>
-            <Tooltip title="Column visibility">
-              <IconButton
-                onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
-                color="primary"
-                size="small"
-              >
-                <IconEye size={20} />
-              </IconButton>
-            </Tooltip>
+            <ColumnsButton onClick={(e) => setColumnMenuAnchor(e.currentTarget)} />
           </Box>
         </Stack>
         

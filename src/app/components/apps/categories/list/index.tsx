@@ -27,7 +27,7 @@ import {
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
 import { flexRender } from "@/utils/flexRender";
-import { IconEye, IconSearch, IconTrash, IconX } from "@tabler/icons-react";
+import { IconSearch, IconTrash, IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -68,6 +68,7 @@ import TablePaginationFooter from "@/app/components/common/TablePaginationFooter
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 
 interface CategoryFormData {
@@ -848,13 +849,7 @@ const CategoryList = () => {
                 Remove
               </Button>
             )}
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1, mr: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1, mr: 1 }} />
             <Button
               variant="contained"
               startIcon={<IconPlus size={18} />}

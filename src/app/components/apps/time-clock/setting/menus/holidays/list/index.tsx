@@ -35,7 +35,6 @@ import {flexRender} from "@/utils/flexRender";
 import {
   IconDotsVertical,
   IconEdit,
-  IconEye,
   IconNotes,
   IconPlus,
   IconSearch,
@@ -77,6 +76,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const HolidayList = () => {
   const [data, setData] = useState<HolidayItem[]>([]);
   const [fetchingHolidays, setFetchingHolidays] = useState<boolean>(true);
@@ -381,13 +381,7 @@ const HolidayList = () => {
           )}
 
           {/* Column visibility */}
-          <IconButton
-            onClick={(e) => setAnchorElPopover(e.currentTarget)}
-            sx={{ ml: 1 }}
-            color="primary"
-          >
-            <IconEye />
-          </IconButton>
+          <ColumnsButton onClick={(e) => setAnchorElPopover(e.currentTarget)} sx={{ ml: 1 }} />
           <Popover
             open={Boolean(anchorElPopover)}
             anchorEl={anchorElPopover}

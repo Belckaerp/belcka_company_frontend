@@ -44,7 +44,6 @@ import {flexRender} from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
 import {
   IconDotsVertical,
-  IconEye,
   IconFilter,
   IconRotate,
   IconSearch,
@@ -77,6 +76,7 @@ import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibi
 import EditTeam from "../edit";
 import ActivityCard from "@/app/components/common/ActivityCard";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 
 export interface TeamList {
@@ -1314,13 +1314,7 @@ const TablePagination = () => {
                   </MenuItem>
                 </Menu>
 
-                <IconButton
-                  onClick={handlePopoverOpen}
-                  sx={{ ml: 1 }}
-                  color="primary"
-                >
-                  <IconEye />
-                </IconButton>
+                <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
                 <Button
                   color="primary"
                   variant="outlined"

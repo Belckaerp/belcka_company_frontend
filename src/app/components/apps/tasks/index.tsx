@@ -45,7 +45,6 @@ import {
     IconTrash,
     IconX,
     IconEdit,
-    IconEye,
     IconFileImport,
     IconFileExport,
     IconFilter,
@@ -79,6 +78,7 @@ import IOSSwitch from '../../common/IOSSwitch';
 import ArchiveTasks from './archive';
 import TaskBulkUpdateBar from './bulk-update-bar';
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 
 const columnHelper = createColumnHelper<any>();
@@ -1278,13 +1278,7 @@ const TaskLists = () => {
                 Archive
               </Button>
             )}
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}

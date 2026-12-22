@@ -47,7 +47,6 @@ import {
     IconChevronLeft,
     IconChevronRight,
     IconEdit,
-    IconEye,
     IconHistory,
     IconNotes,
     IconSearch,
@@ -79,6 +78,7 @@ import DateRangePickerBox from "../../common/DateRangePickerBox";
 import AddLeave from "../time-clock/time-clock-details/leaves/add-leave";
 import { useSearchParams } from "next/navigation";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 interface UserLeaveProps {
     active: boolean;
     name: string | null;
@@ -825,9 +825,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                 </Grid>
 
                                 <Grid size="auto">
-                                    <IconButton onClick={handlePopoverOpen} color="primary">
-                                        <IconEye />
-                                    </IconButton>
+                                    <ColumnsButton onClick={handlePopoverOpen} />
                                 
                                     <Popover
                                         open={Boolean(anchorEl2)}

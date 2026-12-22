@@ -36,7 +36,6 @@ import { flexRender } from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
 import {
   IconDownload,
-  IconEye,
   IconFileInvoice,
   IconFileSignal,
   IconFilter,
@@ -79,6 +78,7 @@ import DeliveryDateDialog from "./delivery-date-dialog";
 import InvoicePreviewDialog from "./invoice-preview-dialog";
 import ReceivePurchaseOrder from "@/app/components/apps/receive-orders/index";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 
 interface TableRow {
@@ -1355,13 +1355,7 @@ Team Belcka
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
-            <IconButton
-              onClick={(event) => setAnchorEl2(event.currentTarget)}
-              sx={{ mr: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={(event) => setAnchorEl2(event.currentTarget)} sx={{ mr: 1 }} />
 
             <Button
               color="primary"

@@ -32,7 +32,6 @@ import {
 import { createColumnHelper } from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
 import {
-  IconEye,
   IconNotes,
   IconSearch,
   IconSettings,
@@ -69,6 +68,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const TablePagination = () => {
   const [data, setData] = useState<LeaveList[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -440,13 +440,7 @@ const TablePagination = () => {
               Archive
             </Button>
           )}
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ ml: 1 }}
-            color="primary"
-          >
-            <IconEye />
-          </IconButton>
+          <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
           <Popover
             open={Boolean(anchorEl2)}
             anchorEl={anchorEl2}

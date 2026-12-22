@@ -91,6 +91,7 @@ import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import { appendTableSortQuery } from "@/utils/tableSort";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const PRODUCT_TABLE_SORT_MAP: Record<string, string> = {
   Id: "uuid",
   name: "short_name",
@@ -2510,13 +2511,7 @@ const ProductList = () => {
                 <IconHistory width={18} />
               </IconButton>
             </Tooltip>
-            <IconButton
-              onClick={(event) => setAnchorEl2(event.currentTarget)}
-              sx={{ mr: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={(event) => setAnchorEl2(event.currentTarget)} sx={{ mr: 1 }} />
 
             <Button
               color="primary"

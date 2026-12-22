@@ -66,6 +66,7 @@ import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox
 import AttachmentLightbox from "@/app/components/common/AttachmentLightbox";
 import PermissionGuard from "@/app/auth/PermissionGuard";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type CertificateRow = {
   id: number;
   document_type: string;
@@ -844,15 +845,7 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
               gap={1}
             >
               {!hrMode && (
-                <Tooltip title="Column visibility">
-                  <IconButton
-                    onClick={(event) => setColumnMenuAnchor(event.currentTarget)}
-                    color="primary"
-                    size="small"
-                  >
-                    <IconEye size={18} />
-                  </IconButton>
-                </Tooltip>
+                <ColumnsButton onClick={(event) => setColumnMenuAnchor(event.currentTarget)} />
               )}
               {canUpload && (
                 <Button
