@@ -1,9 +1,11 @@
 import React from 'react';
-import { Box, Button, Drawer, IconButton, Stack, Typography } from '@mui/material';
+import { Box, Button, Drawer, IconButton, Typography } from '@mui/material';
 import { IconEdit, IconX } from '@tabler/icons-react';
+import { modalCloseIconSx, modalOutlinedBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
 import MobilePreview from '../list/MobilePreview';
 import { DetailsForm } from './formDetailsTypes';
 
+// Preview of a form on a phone, in the client's drawer look (grey, 66px heading with the title, Edit and ✕).
 const FormDetailsMobilePreviewDrawer = ({
     form,
     open,
@@ -19,47 +21,36 @@ const FormDetailsMobilePreviewDrawer = ({
         anchor="right"
         open={open}
         onClose={onClose}
-        sx={{
-            '& .MuiDrawer-paper': {
-                width: { xs: '100%', sm: 420, md: 500 },
-                maxWidth: '100%',
-                bgcolor: '#fff',
-                display: 'flex',
-                flexDirection: 'column',
+        slotProps={{
+            paper: {
+                sx: {
+                    width: { xs: '100%', sm: 440, md: 500 },
+                    maxWidth: '100%',
+                    bgcolor: '#f8f8f8',
+                    boxShadow: '-6px 0 18px rgba(0,0,0,.06)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                },
             },
         }}
     >
-        <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
-            sx={{
-                px: 2,
-                py: 1.5,
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-                flexShrink: 0,
-            }}
-        >
-            <Stack direction="row" spacing={1.5} alignItems="center">
-                <IconButton size="small" onClick={onClose} aria-label="Close preview">
-                    <IconX size={18} />
-                </IconButton>
-                <Typography fontWeight={600} color="text.secondary">
-                    Mobile Preview
-                </Typography>
-            </Stack>
-            
+        {/* .drawer-header: 66px, title, Edit, ✕ */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '6px', height: 66, flex: '0 0 66px', p: '0 5px 0 17px', borderBottom: '1px solid #e0e3e6' }}>
+            <Typography component="h2" sx={{ flex: 1, fontSize: '1rem', fontWeight: 600, lineHeight: 1.5, color: '#11142d' }}>
+                Mobile preview
+            </Typography>
             <Button
                 variant="outlined"
-                size="small"
                 startIcon={<IconEdit size={16} />}
                 onClick={onEdit}
-                sx={{ borderRadius: 999, textTransform: 'none' }}
+                sx={[modalOutlinedBtnSx, { bgcolor: '#fff' }]}
             >
                 Edit
             </Button>
-        </Stack>
+            <IconButton aria-label="Close preview" onClick={onClose} sx={modalCloseIconSx}>
+                <IconX size={20} />
+            </IconButton>
+        </Box>
 
         <Box
             sx={{
@@ -70,7 +61,7 @@ const FormDetailsMobilePreviewDrawer = ({
                 justifyContent: 'center',
                 alignItems: 'flex-start',
                 px: { xs: 2, sm: 3 },
-                py: { xs: 3, md: 8 },
+                py: { xs: 3, md: 5 },
             }}
         >
             <MobilePreview title={form.name || ''} fields={form.fields || []} />

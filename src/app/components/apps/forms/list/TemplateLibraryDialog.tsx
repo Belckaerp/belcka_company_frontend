@@ -1,25 +1,13 @@
 'use client';
 
 import React, {useEffect, useMemo, useState} from 'react';
-import {
-    Box,
-    Button,
-    Dialog,
-    DialogContent,
-    DialogTitle,
-    IconButton,
-    List,
-    ListItemButton,
-    ListItemText,
-    MenuItem,
-    Stack,
-    Typography,
-} from '@mui/material';
-import {IconChevronRight, IconX} from '@tabler/icons-react';
+import {Box, Button, MenuItem, Stack, TextField, Typography} from '@mui/material';
+import {IconChevronRight} from '@tabler/icons-react';
+import {ModalShell, modalPrimaryBtnSx, modalTextBtnSx} from '@/app/components/apps/surveys/shared/FormModal';
+import SearchField from '@/app/components/apps/surveys/shared/SearchField';
 import api from '@/utils/axios';
 import {FormTemplate} from '../types';
 import MobilePreview from './MobilePreview';
-import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 
 type Props = {
     open: boolean;
@@ -81,100 +69,103 @@ const TemplateLibraryDialog = ({open, onClose, onScratch, onSelected}: Props) =>
     };
 
     return (
-        <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
-            <DialogTitle sx={{pr: 7}}>
-                Template library
-                <IconButton
-                    onClick={onClose}
-                    sx={{position: 'absolute', top: 10, right: 12}}
+        <ModalShell
+            open={open}
+            title="Template library"
+            subtitle="Pick a template to start your form"
+            onClose={onClose}
+            width={1100}
+            contentSx={{gap: 0}}
+            footerStart={
+                <Button onClick={onScratch} sx={modalTextBtnSx}>
+                    Start from scratch
+                </Button>
+            }
+            footer={
+                <Button
+                    variant="contained"
+                    onClick={selectTemplate}
+                    disabled={!selected}
+                    sx={[modalPrimaryBtnSx, {'&.Mui-disabled': {bgcolor: 'primary.main', color: '#fff', opacity: 0.4}}]}
                 >
-                    <IconX size={22}/>
-                </IconButton>
-            </DialogTitle>
-            <DialogContent>
-                <Stack direction={{xs: 'column', md: 'row'}} spacing={3} sx={{minHeight: 620}}>
-                    <Box sx={{width: {xs: '100%', md: 420}}}>
-                        <Stack direction={{xs: 'column', sm: 'row'}} spacing={1.5} mb={2}>
-                            <CustomTextField
-                                select
-                                value={category}
-                                onChange={(event: React.ChangeEvent<HTMLInputElement>) => setCategory(event.target.value)}
-                                sx={{minWidth: {xs: '100%', sm: 260}}}
-                            >
-                                {categories.map((item) => (
-                                    <MenuItem key={item} value={item}>
-                                        {item}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                           
-                            <CustomTextField
-                                className="custom_font"
-                                value={search}
-                                onChange={(event: React.ChangeEvent<HTMLInputElement>) => setSearch(event.target.value)}
-                                fullWidth
-                                variant="outlined"
-                                placeholder="Search templates"
-                                sx={{
-                                    '& .MuiOutlinedInput-root': {
-                                        height: 44,
-                                        borderRadius: 1.5,
-                                        bgcolor: '#fff',
-                                    },
-                                }}
-                            />
-                        </Stack>
-                        <List disablePadding>
-                            {Object.entries(groupedTemplates).map(([groupName, groupTemplates]) => (
-                                <Box key={groupName} sx={{mb: 2}}>
-                                    <Typography variant="subtitle2" mb={1}>
-                                        {groupName}
-                                    </Typography>
-                                    {groupTemplates.map((template) => (
-                                        <ListItemButton
+                    Select this template
+                </Button>
+            }
+        >
+            <Stack direction={{xs: 'column', md: 'row'}} spacing={3} sx={{minHeight: 620}}>
+                <Box sx={{width: {xs: '100%', md: 420}, flexShrink: 0}}>
+                    <Stack direction={{xs: 'column', sm: 'row'}} spacing={1.25} mb={2}>
+                        <TextField
+                            select
+                            value={category}
+                            onChange={(event) => setCategory(event.target.value)}
+                            sx={{minWidth: {xs: '100%', sm: 180}}}
+                        >
+                            {categories.map((item) => (
+                                <MenuItem key={item} value={item}>
+                                    {item}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                        <SearchField iconStart fullWidth placeholder="Search templates" value={search} onChange={setSearch}/>
+                    </Stack>
+                    {Object.entries(groupedTemplates).map(([groupName, groupTemplates]) => (
+                        <Box key={groupName} sx={{mb: 2}}>
+                            <Typography sx={{fontSize: '0.78rem', fontWeight: 600, color: '#777e89', textTransform: 'uppercase', letterSpacing: '.04em', mb: 1}}>
+                                {groupName}
+                            </Typography>
+                            <Box sx={{border: '1px solid #e0e3e6', borderRadius: '9px', bgcolor: '#fff', overflow: 'hidden'}}>
+                                {groupTemplates.map((template, index) => {
+                                    const isSelected = selected?.id === template.id;
+                                    return (
+                                        <Box
                                             key={template.id}
-                                            selected={selected?.id === template.id}
+                                            component="button"
+                                            type="button"
                                             onClick={() => setSelected(template)}
                                             sx={{
-                                                borderRadius: 2,
-                                                mb: 1,
-                                                border: '1px solid',
-                                                borderColor: selected?.id === template.id ? 'primary.light' : 'divider',
-                                                bgcolor: selected?.id === template.id ? '#e3f2fd' : 'transparent',
+                                                width: '100%',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: 1,
+                                                p: '10px 12px 10px 14px',
+                                                border: 0,
+                                                borderTop: index ? '1px solid #e0e3e6' : 0,
+                                                // the chosen template: light blue with a blue bar on the left
+                                                boxShadow: isSelected ? 'inset 3px 0 0 #1e4db7' : 'none',
+                                                bgcolor: isSelected ? 'primary.light' : 'transparent',
+                                                cursor: 'pointer',
+                                                font: 'inherit',
+                                                textAlign: 'left',
+                                                '&:hover': {bgcolor: 'primary.light'},
                                             }}
                                         >
-                                            <ListItemText
-                                                primary={template.name}
-                                                secondary={template.description}
-                                            />
-                                            <IconChevronRight size={18}/>
-                                        </ListItemButton>
-                                    ))}
-                                </Box>
-                            ))}
-                        </List>
-                    </Box>
-                    <Box sx={{flex: 1}}>
-                        <MobilePreview
-                            title={selected?.name || 'Template preview'}
-                            fields={selected?.fields || []}
-                        />
-                    </Box>
-                </Stack>
-                <Stack direction="row" justifyContent="space-between" alignItems="center" mt={2}>
-                    <Button onClick={onScratch} color="inherit">
-                        Start from scratch
-                    </Button>
-                    <Button
-                        variant="contained"
-                        onClick={selectTemplate}
-                        disabled={!selected}
-                    >
-                        Select this template
-                    </Button>
-                </Stack>
-            </DialogContent>
-        </Dialog>
+                                            <Box sx={{flex: 1, minWidth: 0}}>
+                                                <Typography sx={{fontSize: '0.875rem', fontWeight: 500, color: isSelected ? 'primary.main' : '#11142d'}}>
+                                                    {template.name}
+                                                </Typography>
+                                                {template.description && (
+                                                    <Typography sx={{fontSize: '0.78rem', color: '#777e89', lineHeight: 1.45, mt: '2px'}}>
+                                                        {template.description}
+                                                    </Typography>
+                                                )}
+                                            </Box>
+                                            <IconChevronRight size={17} color={isSelected ? '#1e4db7' : '#777e89'}/>
+                                        </Box>
+                                    );
+                                })}
+                            </Box>
+                        </Box>
+                    ))}
+                </Box>
+                <Box sx={{flex: 1, minWidth: 0}}>
+                    <MobilePreview
+                        title={selected?.name || 'Template preview'}
+                        fields={selected?.fields || []}
+                    />
+                </Box>
+            </Stack>
+        </ModalShell>
     );
 };
 

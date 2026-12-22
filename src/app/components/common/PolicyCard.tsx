@@ -1,0 +1,97 @@
+"use client";
+
+import React from "react";
+import { Box, Button, Typography } from "@mui/material";
+import { IconCheck } from "@tabler/icons-react";
+import { modalPrimaryBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+
+// One settings card in the client's look (System Administration › General, .ag-policy-card): a title and a help line,
+// the fields, then "✓ Saved" on the left and Save changes on the right. Save stays off until something changed.
+
+const LINE = "1px solid #e0e3e6";
+
+type Props = {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  /** something differs from what is saved: Save is on */
+  dirty: boolean;
+  saving?: boolean;
+  /** show "✓ Saved" (only while nothing changed since) */
+  justSaved?: boolean;
+  onSave: () => void;
+  saveLabel?: string;
+  savingLabel?: string;
+  savedLabel?: string;
+  children: React.ReactNode;
+};
+
+// Label above a field (client's .hr-form label): .85rem 500, 6px above the control.
+export const policyLabelSx = {
+  display: "flex",
+  flexDirection: "column",
+  gap: "6px",
+  fontSize: ".85rem",
+  fontWeight: 500,
+  lineHeight: 1.5,
+  color: "#11142d",
+} as const;
+
+// Text field / select in the card (client's .hr-form input): 40px, 7px corners, light grey border, paper background.
+export const policyInputSx = {
+  "& .MuiOutlinedInput-root": { height: 40, fontSize: ".85rem", bgcolor: "#fafbfb" },
+  "&& .MuiOutlinedInput-root": { borderRadius: "7px" },
+  "&& .MuiOutlinedInput-notchedOutline": { borderColor: "#dce0e4", borderRadius: "7px" },
+  "&& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#a0a8ce" },
+  "&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "primary.main", borderWidth: 1 },
+  "&& .MuiInputBase-input": { py: "7px", px: "10px", letterSpacing: "normal" },
+};
+
+const PolicyCard: React.FC<Props> = ({
+  title,
+  description,
+  dirty,
+  saving,
+  justSaved,
+  onSave,
+  saveLabel = "Save changes",
+  savingLabel = "Saving...",
+  savedLabel = "Saved",
+  children,
+}) => (
+  <Box sx={{ p: { xs: "12px", md: "24px" }, overflow: "auto", flex: 1 }}>
+    <Box sx={{ maxWidth: 700, border: LINE, borderRadius: "12px", overflow: "hidden" }}>
+      {/* borderRadius 0: global CSS rounds header and footer elements */}
+      <Box component="header" sx={{ p: { xs: "14px", md: "20px" }, borderBottom: LINE, borderRadius: 0 }}>
+        <Typography component="h3" sx={{ fontSize: "1.08rem", fontWeight: 500, lineHeight: 1.5, m: "0 0 5px", color: "#11142d" }}>
+          {title}
+        </Typography>
+        {description && <Typography sx={{ fontSize: ".84rem", lineHeight: 1.5, color: "#777e89", m: 0 }}>{description}</Typography>}
+      </Box>
+      <Box sx={{ p: { xs: "14px", md: "20px" }, display: "flex", flexDirection: "column", gap: "15px" }}>{children}</Box>
+      <Box
+        component="footer"
+        sx={{ borderTop: LINE, borderRadius: 0, p: "13px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}
+      >
+        <Box component="span" sx={{ display: "flex", alignItems: "center", gap: "7px", color: "#777e89", fontSize: ".8rem", lineHeight: 1.5 }}>
+          {justSaved && !dirty && (
+            <>
+              <IconCheck size={16} stroke={2} />
+              {savedLabel}
+            </>
+          )}
+        </Box>
+        <Button
+          variant="contained"
+          disableElevation
+          onClick={onSave}
+          disabled={!dirty || saving}
+          sx={[modalPrimaryBtnSx, { "&.Mui-disabled": { bgcolor: "primary.main", color: "#fff", opacity: 0.4 } }]}
+        >
+          {saving ? savingLabel : saveLabel}
+        </Button>
+      </Box>
+    </Box>
+  </Box>
+);
+
+export default PolicyCard;

@@ -3,12 +3,9 @@ import React from 'react';
 import {
     Box,
     Button,
-    Chip,
     CircularProgress,
     Divider,
     IconButton,
-    InputAdornment,
-    Paper,
     Stack,
     Tab,
     Table,
@@ -18,17 +15,52 @@ import {
     TableHead,
     TableRow,
     Tabs,
+    Tooltip,
     Typography,
 } from '@mui/material';
-import { IconCalendar, IconDownload, IconSearch } from '@tabler/icons-react';
+import { IconCalendar, IconDownload } from '@tabler/icons-react';
 import dayjs from 'dayjs';
-import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
+import SearchField from '@/app/components/apps/surveys/shared/SearchField';
+import { modalOutlinedBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
+import { actionSx, pillSx, tableHeadSx } from '@/app/components/apps/surveys/shared/listStyle';
 import FormUserIdentity from '../common/FormUserIdentity';
 import FormDetailsDateRangeFilter, { DateRangeFilterValue } from './FormDetailsDateRangeFilter';
 import ReadonlySubmissionPreview from './FormDetailsSubmissionPreview';
 import { DetailsForm, FormEntry, SubmissionListItem, UserRow } from './formDetailsTypes';
 
-const USER_FILTER_CONTROL_HEIGHT = 48;
+// Submissions and Users of one form, in the client's look: a white card with text tabs; 36px search and date
+// controls; the chosen submission light blue; the Users table with the client's grey heading, soft pills and
+// 30px row buttons. Same data, filters and actions as before.
+
+const LINE = '#e0e3e6';
+const MUTED = '#777e89';
+const TEXT = '#11142d';
+const CONTROL_HEIGHT = 36;
+
+const searchSx = {
+    '& .MuiInputBase-root': { height: CONTROL_HEIGHT, pl: '13px', bgcolor: '#fff' },
+    '&& .MuiInputBase-input': { fontSize: '14px', py: '6px', px: '2px' },
+};
+// "Did not submit": the client's red pill
+const redPillSx = { ...pillSx('grey'), bgcolor: '#fbeff1', color: '#b74653' };
+// Submitted / Did not submit counters: 36px toggles; on, they take the pill's colours
+const counterSx = (on: boolean, tone: 'green' | 'red') => ({
+    height: CONTROL_HEIGHT,
+    px: '12px',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+    border: `1px solid ${on ? (tone === 'green' ? '#9fd4bb' : '#dba0a7') : LINE}`,
+    borderRadius: '9px',
+    bgcolor: on ? (tone === 'green' ? '#e1f5ec' : '#fbeff1') : '#fff',
+    color: tone === 'green' ? '#267854' : '#b74653',
+    cursor: 'pointer',
+    font: 'inherit',
+    fontSize: '0.85rem',
+    whiteSpace: 'nowrap',
+    '&:hover': { bgcolor: tone === 'green' ? '#e1f5ec' : '#fbeff1' },
+});
+const rowButtonSx = [modalOutlinedBtnSx, { '&&&': { minHeight: 30, height: 30, px: '10px', py: 0, fontSize: '0.8rem' }, '&.Mui-disabled': { opacity: 0.45 } }];
 
 const FormDetailsListView = ({
                                  form,
@@ -84,12 +116,11 @@ const FormDetailsListView = ({
     userRowsLength: number;
     onOpenSubmissionViewer: (user: UserRow) => void;
 }) => (
-    <Paper
-        elevation={0}
+    <Box
         sx={{
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 2,
+            border: `1px solid ${LINE}`,
+            borderRadius: '9px',
+            bgcolor: '#fff',
             flex: 1,
             minHeight: 0,
             display: 'flex',
@@ -101,9 +132,8 @@ const FormDetailsListView = ({
             value={tab}
             onChange={(_, value) => onTabChange(value)}
             sx={[pageTabsSx, {
-                px: 2,
-                borderBottom: '1px solid',
-                borderColor: 'divider',
+                px: '17px',
+                borderBottom: `1px solid ${LINE}`,
                 flexShrink: 0,
             }]}
         >
@@ -112,280 +142,197 @@ const FormDetailsListView = ({
         </Tabs>
 
         {tab === 0 && (
-            <>
-                <Box sx={{
-                    flex: 1,
-                    minHeight: 0,
-                    display: 'grid',
-                    gridTemplateColumns: {xs: '1fr', lg: '360px 1fr'},
-                }}>
-                    <Box
-                        sx={{
-                            minHeight: 0,
-                            overflow: 'hidden',
-                            borderRight: {lg: '1px solid'},
-                            borderColor: {lg: 'divider'},
-                            display: 'flex',
-                            flexDirection: 'column',
-                        }}
-                    >
-                        <Stack spacing={1.25} sx={{p: 1.5, borderBottom: '1px solid', borderColor: 'divider'}}>
-                            <CustomTextField
-                                size="small"
-                                placeholder="Search submissions"
-                                value={submissionSearch}
-                                onChange={(event: React.ChangeEvent<HTMLInputElement>) => onSubmissionSearchChange(event.target.value)}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <IconSearch size={18}/>
-                                        </InputAdornment>
-                                    ),
-                                }}
-                                fullWidth
+            <Box sx={{
+                flex: 1,
+                minHeight: 0,
+                display: 'grid',
+                gridTemplateColumns: {xs: '1fr', lg: '340px 1fr'},
+            }}>
+                <Box
+                    sx={{
+                        minHeight: 0,
+                        overflow: 'hidden',
+                        borderRight: {lg: `1px solid ${LINE}`},
+                        display: 'flex',
+                        flexDirection: 'column',
+                    }}
+                >
+                    <Stack gap="8px" sx={{p: '12px', borderBottom: `1px solid ${LINE}`}}>
+                        <SearchField
+                            iconStart
+                            fullWidth
+                            placeholder="Search submissions"
+                            value={submissionSearch}
+                            onChange={onSubmissionSearchChange}
+                            sx={searchSx}
+                        />
+                        <Box sx={{'& > button': {width: '100%'}}}>
+                            <FormDetailsDateRangeFilter
+                                value={submissionDateFilter}
+                                onChange={onSubmissionDateFilterChange}
                             />
-
-                            <Box sx={{'& > button': {width: '100%'}}}>
-                                <FormDetailsDateRangeFilter
-                                    value={submissionDateFilter}
-                                    onChange={onSubmissionDateFilterChange}
-                                />
-                            </Box>
-                        </Stack>
-
-                        <Box sx={{overflow: 'auto', p: 1.5, flex: 1, minHeight: 0}}>
-                            <Typography fontWeight={600} mb={1.25}>Submissions {filteredSubmissionItems.length}</Typography>
-
-                            <Stack spacing={1}>
-                            {filteredSubmissionItems.length === 0 ? (
-                                <Box sx={{ p: 3, textAlign: 'center', color: 'text.secondary' }}>
-                                    <Typography>No submitted users found.</Typography>
-                                </Box>
-                            ) : filteredSubmissionItems.map((item) => {
-                                const selected = selectedEntry?.id === item.entry.id;
-
-                                return (
-                                    <Box
-                                        key={item.entry.id}
-                                        onClick={() => onSelectEntry(item.entry.id)}
-                                        sx={{
-                                            p: 1.5,
-                                            borderRadius: 2,
-                                            cursor: 'pointer',
-                                            bgcolor: selected ? '#EAF2FF' : 'transparent',
-                                            color: 'inherit',
-                                            border: '1px solid',
-                                            borderColor: selected ? '#D5E5FF' : 'transparent',
-                                            '&:hover': {
-                                                bgcolor: selected ? '#EAF2FF' : 'action.hover',
-                                            },
-                                        }}
-                                    >
-                                        <Stack direction="row" alignItems="center" spacing={1.25}>
-                                            <Box minWidth={0} flex={1}>
-                                                <FormUserIdentity
-                                                    user={{
-                                                        name: item.name,
-                                                        user_image: item.avatar,
-                                                        trade_name: item.trade_name,
-                                                    }}
-                                                />
-                                            </Box>
-                                            <Box textAlign="right" flexShrink={0}>
-                                                <Typography variant="caption" display="block">
-                                                    {item.submitted_at ? dayjs(item.submitted_at).format('HH:mm') : '--'}
-                                                </Typography>
-                                                <Typography variant="caption" color="text.secondary" display="block">
-                                                    {item.submitted_at ? dayjs(item.submitted_at).format('DD/MM/YYYY') : ''}
-                                                </Typography>
-                                            </Box>
-                                        </Stack>
-                                    </Box>
-                                );
-                            })}
-                            </Stack>
                         </Box>
-                    </Box>
+                    </Stack>
 
-                    <Box sx={{ minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                        <Stack
-                            direction={{ xs: 'column', sm: 'row' }}
-                            spacing={2}
-                            alignItems={{ xs: 'flex-start', sm: 'center' }}
-                            justifyContent="space-between"
-                            sx={{ px: 2, py: 2, borderBottom: '1px solid', borderColor: 'divider' }}
-                        >
-                            <Stack direction="row" spacing={1.5} alignItems="center" minWidth={0}>
-                                <Box sx={{minWidth: 0}}>
-                                    <FormUserIdentity
-                                        user={{
-                                            name: filteredSubmissionItems.find((item) => item.entry.id === selectedEntryId)?.name || 'Submission',
-                                            user_image: filteredSubmissionItems.find((item) => item.entry.id === selectedEntryId)?.avatar,
-                                            trade_name: filteredSubmissionItems.find((item) => item.entry.id === selectedEntryId)?.trade_name,
-                                        }}
-                                    />
+                    <Box sx={{overflow: 'auto', p: '12px', flex: 1, minHeight: 0}}>
+                        <Typography sx={{fontSize: '0.78rem', fontWeight: 600, color: MUTED, textTransform: 'uppercase', letterSpacing: '.04em', mb: '8px', px: '4px'}}>
+                            Submissions ({filteredSubmissionItems.length})
+                        </Typography>
+
+                        <Stack gap="4px">
+                        {filteredSubmissionItems.length === 0 ? (
+                            <Typography sx={{ p: 3, textAlign: 'center', color: MUTED, fontSize: '0.875rem' }}>
+                                No submitted users found.
+                            </Typography>
+                        ) : filteredSubmissionItems.map((item) => {
+                            const selected = selectedEntry?.id === item.entry.id;
+
+                            return (
+                                <Box
+                                    key={item.entry.id}
+                                    onClick={() => onSelectEntry(item.entry.id)}
+                                    sx={{
+                                        p: '9px 10px',
+                                        borderRadius: '9px',
+                                        cursor: 'pointer',
+                                        bgcolor: selected ? 'primary.light' : 'transparent',
+                                        boxShadow: selected ? 'inset 3px 0 0 #1e4db7' : 'none',
+                                        '&:hover': { bgcolor: selected ? 'primary.light' : '#f5f7fc' },
+                                    }}
+                                >
+                                    <Stack direction="row" alignItems="center" gap="10px">
+                                        <Box minWidth={0} flex={1}>
+                                            <FormUserIdentity
+                                                user={{
+                                                    name: item.name,
+                                                    user_image: item.avatar,
+                                                    trade_name: item.trade_name,
+                                                }}
+                                            />
+                                        </Box>
+                                        <Box textAlign="right" flexShrink={0}>
+                                            <Typography sx={{ fontSize: '0.8rem', fontWeight: 500, color: TEXT, lineHeight: 1.45 }}>
+                                                {item.submitted_at ? dayjs(item.submitted_at).format('HH:mm') : '--'}
+                                            </Typography>
+                                            <Typography sx={{ fontSize: '0.75rem', color: MUTED, lineHeight: 1.5 }}>
+                                                {item.submitted_at ? dayjs(item.submitted_at).format('DD/MM/YYYY') : ''}
+                                            </Typography>
+                                        </Box>
+                                    </Stack>
                                 </Box>
-                            </Stack>
-
-                            <Stack
-                                direction={{xs: 'column', sm: 'row'}}
-                                spacing={{xs: 1, sm: 4}}
-                                alignItems={{xs: 'flex-start', sm: 'center'}}
-                                flexShrink={0}
-                            >
-                                <Stack direction="row" spacing={1} alignItems="flex-start">
-                                    <IconCalendar size={18} color="#6B7280"/>
-                                    <Box>
-                                        <Typography variant="caption" color="text.secondary" display="block">
-                                            Submitted on
-                                        </Typography>
-                                        <Typography variant="body2" color="text.primary">
-                                            {selectedEntry?.created_at ? dayjs(selectedEntry.created_at).format('DD/MM/YYYY, hh:mm A') : '--'}
-                                        </Typography>
-                                    </Box>
-                                </Stack>
-
-                                <Stack direction="row" spacing={1} alignItems="flex-start">
-                                    <span>
-                                        <IconButton
-                                            disabled={!selectedSubmissionItem || Boolean(pdfGeneratingEntryId)}
-                                            onClick={() => onDownloadSubmissionPdf(selectedSubmissionItem)}
-                                            sx={{
-                                                width: 36,
-                                                height: 36,
-                                                border: '1px solid',
-                                                borderColor: 'divider',
-                                                bgcolor: '#fff',
-                                            }}
-                                        >
-                                            {pdfGeneratingEntryId === selectedSubmissionItem?.entry.id ? (
-                                                <CircularProgress size={18} thickness={5}/>
-                                            ) : (
-                                                <IconDownload size={18}/>
-                                            )}
-                                        </IconButton>
-                                    </span>
-                                </Stack>
-                            </Stack>
+                            );
+                        })}
                         </Stack>
-                        <ReadonlySubmissionPreview form={form} entry={selectedEntry} />
                     </Box>
                 </Box>
-            </>
+
+                <Box sx={{ minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                    <Stack
+                        direction={{ xs: 'column', sm: 'row' }}
+                        gap="12px"
+                        alignItems={{ xs: 'flex-start', sm: 'center' }}
+                        justifyContent="space-between"
+                        sx={{ px: '17px', minHeight: 61, py: '10px', borderBottom: `1px solid ${LINE}` }}
+                    >
+                        <Box sx={{minWidth: 0}}>
+                            <FormUserIdentity
+                                user={{
+                                    name: filteredSubmissionItems.find((item) => item.entry.id === selectedEntryId)?.name || 'Submission',
+                                    user_image: filteredSubmissionItems.find((item) => item.entry.id === selectedEntryId)?.avatar,
+                                    trade_name: filteredSubmissionItems.find((item) => item.entry.id === selectedEntryId)?.trade_name,
+                                }}
+                            />
+                        </Box>
+
+                        <Stack direction="row" gap="16px" alignItems="center" flexShrink={0}>
+                            <Stack direction="row" gap="8px" alignItems="center">
+                                <IconCalendar size={17} color={MUTED}/>
+                                <Box>
+                                    <Typography sx={{ fontSize: '0.75rem', color: MUTED, lineHeight: 1.4 }}>
+                                        Submitted on
+                                    </Typography>
+                                    <Typography sx={{ fontSize: '0.85rem', color: TEXT, lineHeight: 1.45 }}>
+                                        {selectedEntry?.created_at ? dayjs(selectedEntry.created_at).format('DD/MM/YYYY, hh:mm A') : '--'}
+                                    </Typography>
+                                </Box>
+                            </Stack>
+
+                            <Tooltip title="Download PDF">
+                                <span>
+                                    <IconButton
+                                        aria-label="Download PDF"
+                                        disabled={!selectedSubmissionItem || Boolean(pdfGeneratingEntryId)}
+                                        onClick={() => onDownloadSubmissionPdf(selectedSubmissionItem)}
+                                        sx={{ ...actionSx, width: 35, height: 35, border: '1px solid #a0a8ce', borderRadius: '9px' }}
+                                    >
+                                        {pdfGeneratingEntryId === selectedSubmissionItem?.entry.id ? (
+                                            <CircularProgress size={16} thickness={5}/>
+                                        ) : (
+                                            <IconDownload size={17}/>
+                                        )}
+                                    </IconButton>
+                                </span>
+                            </Tooltip>
+                        </Stack>
+                    </Stack>
+                    <ReadonlySubmissionPreview form={form} entry={selectedEntry} />
+                </Box>
+            </Box>
         )}
 
         {tab === 1 && (
             <>
                 <Stack
                     direction={{ xs: 'column', md: 'row' }}
-                    spacing={1.5}
+                    gap="7px"
                     alignItems={{ xs: 'stretch', md: 'center' }}
-                    sx={{ p: 2, flexWrap: { md: 'wrap' } }}
+                    sx={{ px: '17px', py: '10px', minHeight: 56, flexWrap: { md: 'wrap' } }}
                 >
-                    <CustomTextField
-                        size="small"
-                        placeholder="Search"
+                    <SearchField
+                        iconStart
+                        placeholder="Search..."
                         value={userSearch}
-                        onChange={(event: React.ChangeEvent<HTMLInputElement>) => onUserSearchChange(event.target.value)}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <IconSearch size={18} />
-                                </InputAdornment>
-                            ),
-                        }}
-                        sx={{
-                            width: { xs: '100%', md: 280 },
-                            '& .MuiInputBase-root': {
-                                height: USER_FILTER_CONTROL_HEIGHT,
-                            },
-                        }}
+                        onChange={onUserSearchChange}
+                        sx={[searchSx, { width: { xs: '100%', md: 240 } }]}
                     />
 
-                    <Box
-                        sx={{
-                            width: { xs: '100%', md: 250 },
-                            '& > button': {
-                                width: '100%',
-                                height: USER_FILTER_CONTROL_HEIGHT,
-                                minHeight: USER_FILTER_CONTROL_HEIGHT,
-                            },
-                        }}
-                    >
+                    <Box sx={{ width: { xs: '100%', md: 250 }, '& > button': { width: '100%' } }}>
                         <FormDetailsDateRangeFilter
                             value={userDateFilter}
                             onChange={onUserDateFilterChange}
                         />
                     </Box>
 
-                    <Paper
+                    <Box
                         component="button"
-                        variant="outlined"
+                        type="button"
+                        aria-pressed={userStatusFilter === 'submitted'}
                         onClick={() => onUserStatusFilterChange(userStatusFilter === 'submitted' ? 'all' : 'submitted')}
-                        sx={{
-                            width: { xs: '100%', md: 220 },
-                            height: USER_FILTER_CONTROL_HEIGHT,
-                            px: 1.75,
-                            py: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            bgcolor: userStatusFilter === 'submitted' ? 'rgba(0, 194, 150, 0.12)' : 'background.paper',
-                            borderColor: userStatusFilter === 'submitted' ? 'success.main' : 'divider',
-                            borderRadius: 1,
-                            cursor: 'pointer',
-                            textAlign: 'left',
-                            font: 'inherit',
-                            color: 'inherit',
-                            '&:hover': {
-                                bgcolor: 'rgba(0, 194, 150, 0.08)',
-                            },
-                        }}
+                        sx={counterSx(userStatusFilter === 'submitted', 'green')}
                     >
-                        <Box minWidth={0}>
-                            <Typography color="success.main" fontWeight={600} lineHeight={1.1}>{submittedCount}/{userRowsLength}</Typography>
-                            <Typography color="success.main" variant="body2" fontWeight={600} noWrap>Submitted</Typography>
-                        </Box>
-                    </Paper>
+                        <Box component="span" sx={{ fontWeight: 700 }}>{submittedCount}/{userRowsLength}</Box>
+                        Submitted
+                    </Box>
 
-                    <Paper
+                    <Box
                         component="button"
-                        variant="outlined"
+                        type="button"
+                        aria-pressed={userStatusFilter === 'pending'}
                         onClick={() => onUserStatusFilterChange(userStatusFilter === 'pending' ? 'all' : 'pending')}
-                        sx={{
-                            width: { xs: '100%', md: 220 },
-                            height: USER_FILTER_CONTROL_HEIGHT,
-                            px: 1.75,
-                            py: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            bgcolor: userStatusFilter === 'pending' ? 'rgba(255, 51, 102, 0.08)' : 'background.paper',
-                            borderColor: userStatusFilter === 'pending' ? 'error.main' : 'divider',
-                            borderRadius: 1,
-                            cursor: 'pointer',
-                            textAlign: 'left',
-                            font: 'inherit',
-                            color: 'inherit',
-                            '&:hover': {
-                                bgcolor: 'rgba(255, 51, 102, 0.06)',
-                            },
-                        }}
+                        sx={counterSx(userStatusFilter === 'pending', 'red')}
                     >
-                        <Box minWidth={0}>
-                            <Typography color="error.main" fontWeight={600} lineHeight={1.1}>{pendingCount}/{userRowsLength}</Typography>
-                            <Typography variant="body2" fontWeight={600} noWrap>Did not submit</Typography>
-                        </Box>
-                    </Paper>
+                        <Box component="span" sx={{ fontWeight: 700 }}>{pendingCount}/{userRowsLength}</Box>
+                        Did not submit
+                    </Box>
                 </Stack>
-                
+
                 <Divider />
 
-                <TableContainer sx={{ flex: 1, minHeight: 0 }}>
+                <TableContainer sx={{ flex: 1, minHeight: 0, '& .MuiTableCell-root': { px: '12px' }, ...tableHeadSx }}>
                     <Table stickyHeader>
                         <TableHead>
                             <TableRow>
-                                <TableCell>User</TableCell>
+                                <TableCell sx={{ pl: '17px !important' }}>User</TableCell>
                                 <TableCell>Assigned Team</TableCell>
                                 <TableCell>Status</TableCell>
                                 <TableCell>Submissions</TableCell>
@@ -398,14 +345,12 @@ const FormDetailsListView = ({
                             {filteredUsers.length === 0 ? (
                                 <TableRow>
                                     <TableCell colSpan={6}>
-                                        <Box sx={{ p: 4, textAlign: 'center' }}>
-                                            <Typography color="text.secondary">No users found.</Typography>
-                                        </Box>
+                                        <Typography sx={{ p: 4, textAlign: 'center', color: MUTED, fontSize: '0.875rem' }}>No users found.</Typography>
                                     </TableCell>
                                 </TableRow>
                             ) : filteredUsers.map((user) => (
                                 <TableRow key={`${user.source}-${user.id}`} hover>
-                                    <TableCell>
+                                    <TableCell sx={{ pl: '17px !important' }}>
                                         <FormUserIdentity
                                             user={{
                                                 name: [user.first_name, user.last_name].filter(Boolean).join(' '),
@@ -417,9 +362,9 @@ const FormDetailsListView = ({
 
                                     <TableCell>
                                         {user.assigned_teams.length ? (
-                                            <Stack direction="row" flexWrap="wrap" gap={0.75}>
+                                            <Stack direction="row" flexWrap="wrap" gap="4px">
                                                 {user.assigned_teams.map((teamName) => (
-                                                    <Chip key={teamName} size="small" label={teamName} />
+                                                    <Box component="span" key={teamName} sx={pillSx('blue')}>{teamName}</Box>
                                                 ))}
                                             </Stack>
                                         ) : '-'}
@@ -427,8 +372,8 @@ const FormDetailsListView = ({
 
                                     <TableCell>
                                         {user.submitted
-                                            ? <Chip size="small" label="Submitted" color="success" />
-                                            : <Chip size="small" label="Did not submit" color="error" variant="outlined" />
+                                            ? <Box component="span" sx={pillSx('green')}>Submitted</Box>
+                                            : <Box component="span" sx={redPillSx}>Did not submit</Box>
                                         }
                                     </TableCell>
 
@@ -436,16 +381,12 @@ const FormDetailsListView = ({
 
                                     <TableCell>{user.last_submitted ? dayjs(user.last_submitted).format('DD/MM/YYYY HH:mm') : '--'}</TableCell>
 
-                                    <TableCell align="right">
+                                    <TableCell align="right" sx={{ pr: '17px !important' }}>
                                         <Button
-                                            size="small"
+                                            variant="outlined"
                                             disabled={!user.submitted}
                                             onClick={() => onOpenSubmissionViewer(user)}
-                                            sx={{
-                                                textTransform: 'none',
-                                                whiteSpace: 'nowrap',
-                                                color: user.submitted ? 'primary.main' : 'text.disabled',
-                                            }}
+                                            sx={rowButtonSx}
                                         >
                                             View submissions
                                         </Button>
@@ -457,7 +398,7 @@ const FormDetailsListView = ({
                 </TableContainer>
             </>
         )}
-    </Paper>
+    </Box>
 );
 
 export default FormDetailsListView;

@@ -32,6 +32,7 @@ import {emptyDraftForType, iconForType} from '../../common/formBuilderConstants'
 import {fieldToDraft} from '../../common/formBuilderUtils';
 import {fieldConditions, fieldDisplayLabel, getFormulaExpressionError} from '../formUtils';
 import AddFieldPopover from './AddFieldPopover';
+import {modalOutlinedBtnSx, modalPrimaryBtnSx} from '@/app/components/apps/surveys/shared/FormModal';
 import FieldSettingsDialog from './FieldSettingsDialog';
 
 type FieldDetail = { field: FormField; parentGroupId: string | null; rootIndex: number };
@@ -435,11 +436,11 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                             px: 1.25,
                             py: 0.75
                         }}>
-                            <Typography sx={{fontSize: 12, fontWeight: 600, color: '#123044'}}>{joinLabel}</Typography>
+                            <Typography sx={{fontSize: 12, fontWeight: 600, color: '#11142d'}}>{joinLabel}</Typography>
                             <Typography
                                 sx={{
                                     fontSize: 12,
-                                    color: '#123044'
+                                    color: '#11142d'
                                 }}
                             >
                                 {sourceField ? fieldDisplayLabel(sourceField) : 'Deleted field'}
@@ -531,14 +532,14 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
             <Paper elevation={0} sx={{
                 px: {xs: 1.25, sm: 1.5},
                 py: 1.25,
-                minHeight: nested ? 52 : 62,
-                border: nested ? '0' : '1px solid',
-                borderColor: 'divider',
-                borderRadius: nested ? 2 : '999px',
-                bgcolor: nested ? '#F6F7F8' : 'background.paper',
-                boxShadow: nested ? 'none' : '0 1px 3px rgba(15, 23, 42, 0.03)',
+                // client's card rows: 1px line, 9px corners, white; light blue-grey on hover
+                minHeight: nested ? 48 : 54,
+                border: nested ? '0' : '1px solid #e0e3e6',
+                borderRadius: '9px',
+                bgcolor: nested ? '#f3f5f6' : '#fff',
+                boxShadow: 'none',
                 cursor: 'pointer',
-                '&:hover': {bgcolor: nested ? '#F1F3F5' : '#FAFBFC'}
+                '&:hover': {bgcolor: nested ? '#eef0f2' : '#f5f7fc', borderColor: nested ? undefined : '#c9cfe6'}
             }}>
                 <Stack direction="row" alignItems="center" spacing={0}>
                     { !nested &&
@@ -737,11 +738,10 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                 <Paper elevation={0} sx={{
                     px: {xs: 1.25, sm: 1.5},
                     py: 1.25,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    borderRadius: 2,
-                    bgcolor: 'background.paper',
-                    boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03)',
+                    border: '1px solid #e0e3e6',
+                    borderRadius: '9px',
+                    bgcolor: '#fff',
+                    boxShadow: 'none',
                     cursor: 'pointer'
                 }}>
                     <Stack direction="row" alignItems="center" spacing={0}>
@@ -819,7 +819,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                         <Typography
                             fontSize="0.875rem"
                             fontWeight={600}
-                            color="#123044"
+                            color="#11142d"
                             noWrap
                             sx={{flex: 1, minWidth: 0, ml: 1.25}}
                         >
@@ -959,10 +959,8 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                     position: 'sticky',
                     top: 0,
                     zIndex: 5,
-                    bgcolor: '#fff',
-                    borderBottom: '1px solid',
-                    borderColor: 'divider',
-                    boxShadow: '0 8px 18px rgba(15, 23, 42, 0.06)',
+                    bgcolor: '#fafbfb',
+                    borderBottom: '1px solid #e0e3e6',
                 }}
             >
                 {formNameInput}
@@ -981,13 +979,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                             setInsertAfterFieldId(null);
                             setAnchorEl(event.currentTarget);
                         }}
-                        sx={{
-                            whiteSpace: 'nowrap',
-                            minHeight: 40,
-                            borderRadius: 1.5,
-                            bgcolor: '#0B55B7',
-                            '&:hover': {bgcolor: '#064AA3'}
-                        }}
+                        sx={[modalPrimaryBtnSx, {whiteSpace: 'nowrap', '&&&': {minHeight: 42, height: 42}}]}
                     >
                         Add field
                     </Button>
@@ -998,16 +990,16 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                                 position: 'absolute',
                                 top: 'calc(100% + 8px)',
                                 right: 0,
-                                bgcolor: '#FF5A5F',
+                                bgcolor: '#b74653',
                                 color: '#fff',
-                                borderRadius: 1,
+                                borderRadius: '6px',
                                 px: 1.25,
                                 py: 0.75,
                                 fontSize: 13,
                                 lineHeight: 1.2,
                                 whiteSpace: 'nowrap',
                                 zIndex: 2,
-                                boxShadow: '0 8px 18px rgba(255, 90, 95, 0.25)',
+                                boxShadow: '0 8px 18px rgba(183, 70, 83, 0.25)',
                                 '&:before': {
                                     content: '""',
                                     position: 'absolute',
@@ -1017,7 +1009,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                                     height: 0,
                                     borderLeft: '6px solid transparent',
                                     borderRight: '6px solid transparent',
-                                    borderBottom: '6px solid #FF5A5F'
+                                    borderBottom: '6px solid #b74653'
                                 }
                             }}
                         >
@@ -1126,7 +1118,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
             
             <Divider/>
 
-            <Box sx={{flex: 1, overflow: 'auto', px: {xs: 2, sm: 3}, py: 2, bgcolor: '#fff'}}>
+            <Box sx={{flex: 1, overflow: 'auto', px: {xs: 2, sm: 3}, py: 2, bgcolor: '#fafbfb'}}>
                 <DragDropContext onDragEnd={onDragEnd}>
                     <Droppable droppableId="root" type="FIELD">
                         {(provided, snapshot) => (
@@ -1167,10 +1159,10 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                                         elevation={0}
                                         sx={{
                                             py: {xs: 5, sm: 8},
-                                            border: '1px dashed',
-                                            borderColor: 'divider',
+                                            border: '1px dashed #c9cfe6',
+                                            bgcolor: '#fff',
                                             textAlign: 'center',
-                                            borderRadius: 2
+                                            borderRadius: '9px'
                                         }}
                                     >
                                         <Typography 
@@ -1196,7 +1188,8 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                 maxWidth: 'calc(100vw - 32px)',
                 px: 2,
                 py: 1.25,
-                borderRadius: 3,
+                borderRadius: '9px',
+                border: '1px solid #e0e3e6',
                 bgcolor: '#fff',
                 boxShadow: '0 16px 42px rgba(15, 23, 42, 0.14)'
             }}>
@@ -1204,7 +1197,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                     <Typography
                         fontSize="0.875rem"
                         fontWeight={600}
-                        color="#123044"
+                        color="#11142d"
                         sx={{flex: 1}}
                     >
                         {selectedFieldIds.length} field{selectedFieldIds.length === 1 ? '' : 's'} selected
@@ -1214,13 +1207,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                         variant="contained" 
                         endIcon={<IconChevronDown size={16}/>}
                         onClick={(event) => setBulkActionAnchorEl(event.currentTarget)} 
-                        sx={{
-                            borderRadius: '999px',
-                            px: 2,
-                            textTransform: 'none',
-                            bgcolor: '#1294F6',
-                            '&:hover': {bgcolor: '#0B83DD'}
-                        }}
+                        sx={modalPrimaryBtnSx}
                     >
                         Actions
                     </Button>
@@ -1228,7 +1215,7 @@ const FormFieldsManager = ({fields, setFields, fieldsError, setFieldsError, form
                     <Button
                         variant="outlined" 
                         onClick={() => setSelectedFieldIds(allSelectableFieldIds)}
-                        sx={{borderRadius: '999px', textTransform: 'none'}}
+                        sx={modalOutlinedBtnSx}
                     >
                         Select all
                     </Button>

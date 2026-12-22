@@ -18,8 +18,8 @@ import {
     Alert,
 } from '@mui/material';
 import { SettingsPage, SettingsSection, SettingsRow, SettingsSaveButton } from '@/app/components/common/SettingsLayout';
-import { IconCheck, IconHelp } from '@tabler/icons-react';
-import { modalPrimaryBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
+import { IconHelp } from '@tabler/icons-react';
+import PolicyCard, { policyLabelSx } from '@/app/components/common/PolicyCard';
 import SearchIcon from '@mui/icons-material/Search';
 import api from '@/utils/axios';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -617,61 +617,39 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
 
     if (part === 'timezone') {
         const dirty = savedTimeZone !== null && String(settings.timeZone) !== savedTimeZone;
-        const line = '1px solid #e0e3e6';
         return (
-            <Box sx={{ p: { xs: '12px', md: '24px' }, overflow: 'auto', flex: 1 }}>
-                <Box sx={{ maxWidth: 700, border: line, borderRadius: '12px', overflow: 'hidden' }}>
-                    <Box component="header" sx={{ p: { xs: '14px', md: '20px' }, borderBottom: line, borderRadius: 0 }}>
-                        <Typography component="h3" sx={{ fontSize: '1.08rem', fontWeight: 500, lineHeight: 1.5, m: '0 0 5px', color: '#11142d' }}>
-                            {t('Time zone')}
-                        </Typography>
-                        <Typography sx={{ fontSize: '.84rem', lineHeight: 1.5, color: '#777e89', m: 0 }}>
-                            {t('Set the time zone used for company dates, shifts and reports.')}
-                        </Typography>
-                    </Box>
-                    <Box sx={{ p: { xs: '14px', md: '20px' } }}>
-                        <Box component="label" sx={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '.85rem', fontWeight: 500, lineHeight: 1.5, color: '#11142d' }}>
-                            {t('Company time zone')}
-                            {timezoneSelect({
-                                width: '100%',
-                                height: 40,
-                                fontSize: '.85rem',
-                                bgcolor: '#fafbfb',
-                                '&&': { borderRadius: '7px' },
-                                '& .MuiSelect-select': { py: '7px', pl: '14px' },
-                                '&& .MuiOutlinedInput-notchedOutline': { borderColor: '#dce0e4', borderRadius: '7px' },
-                                '&&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#a0a8ce' },
-                                '&&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: 'primary.main', borderWidth: 1 },
-                            }, {
-                                // under the field, as wide as it
-                                ...styles.selectMenuProps,
-                                PaperProps: { sx: { ...styles.selectMenuProps.PaperProps.sx, mt: 0.5 } },
-                                anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
-                                transformOrigin: { vertical: 'top', horizontal: 'left' },
-                            })}
-                        </Box>
-                    </Box>
-                    <Box component="footer" sx={{ borderTop: line, borderRadius: 0, p: '13px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                        <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#777e89', fontSize: '.8rem', lineHeight: 1.5 }}>
-                            {justSaved && !dirty && (
-                                <>
-                                    <IconCheck size={16} stroke={2} />
-                                    {t('Saved')}
-                                </>
-                            )}
-                        </Box>
-                        <Button
-                            variant="contained"
-                            disableElevation
-                            onClick={handleSave}
-                            disabled={!dirty || settings.isSaving}
-                            sx={[modalPrimaryBtnSx, { '&.Mui-disabled': { bgcolor: 'primary.main', color: '#fff', opacity: 0.4 } }]}
-                        >
-                            {settings.isSaving ? t('Saving...') : t('Save changes')}
-                        </Button>
-                    </Box>
+            <PolicyCard
+                title={t('Time zone')}
+                description={t('Set the time zone used for company dates, shifts and reports.')}
+                dirty={dirty}
+                saving={settings.isSaving}
+                justSaved={justSaved}
+                onSave={handleSave}
+                saveLabel={t('Save changes')}
+                savingLabel={t('Saving...')}
+                savedLabel={t('Saved')}
+            >
+                <Box component="label" sx={policyLabelSx}>
+                    {t('Company time zone')}
+                    {timezoneSelect({
+                        width: '100%',
+                        height: 40,
+                        fontSize: '.85rem',
+                        bgcolor: '#fafbfb',
+                        '&&': { borderRadius: '7px' },
+                        '& .MuiSelect-select': { py: '7px', pl: '14px' },
+                        '&& .MuiOutlinedInput-notchedOutline': { borderColor: '#dce0e4', borderRadius: '7px' },
+                        '&&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#a0a8ce' },
+                        '&&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: 'primary.main', borderWidth: 1 },
+                    }, {
+                        // under the field, as wide as it
+                        ...styles.selectMenuProps,
+                        PaperProps: { sx: { ...styles.selectMenuProps.PaperProps.sx, mt: 0.5 } },
+                        anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
+                        transformOrigin: { vertical: 'top', horizontal: 'left' },
+                    })}
                 </Box>
-            </Box>
+            </PolicyCard>
         );
     }
 

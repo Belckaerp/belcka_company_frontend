@@ -3,6 +3,7 @@ import { Box, Button, Popover, Stack } from '@mui/material';
 import { IconCalendar, IconChevronDown } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import { DayPicker, DateRange } from 'react-day-picker';
+import { modalPrimaryBtnSx, modalTextBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
 import 'react-day-picker/dist/style.css';
 
 export type DateRangePreset =
@@ -194,15 +195,21 @@ const FormDetailsDateRangeFilter = ({
                 startIcon={<IconCalendar size={17} />}
                 endIcon={<IconChevronDown size={16} />}
                 onClick={(event) => setAnchorEl(event.currentTarget)}
+                // 36px, white, with the input border (client's toolbar controls); light blue on hover
                 sx={{
-                    minHeight: 40,
+                    '&&&': { minHeight: 36, height: 36, px: '12px', py: 0 },
                     width: { xs: '100%', md: 250 },
                     justifyContent: 'space-between',
                     textTransform: 'none',
-                    color: 'text.primary',
-                    borderColor: 'divider',
-                    '& .MuiButton-startIcon': { mr: 1 },
-                    '& .MuiButton-endIcon': { ml: 'auto' },
+                    fontWeight: 400,
+                    fontSize: '0.875rem',
+                    color: '#11142d',
+                    bgcolor: '#fff',
+                    borderColor: '#dce0e4',
+                    borderRadius: '9px',
+                    '& .MuiButton-startIcon': { mr: 1, color: '#777e89' },
+                    '& .MuiButton-endIcon': { ml: 'auto', color: '#777e89' },
+                    '&:hover': { bgcolor: 'primary.light', borderColor: 'primary.main' },
                 }}
             >
                 <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -222,8 +229,8 @@ const FormDetailsDateRangeFilter = ({
                         width: { xs: 'calc(100vw - 32px)', md: 900 },
                         maxWidth: 'calc(100vw - 32px)',
                         overflow: 'hidden',
-                        borderRadius: '12px',
-                        boxShadow: '0 16px 42px rgba(15, 23, 42, 0.16)',
+                        borderRadius: '9px',
+                        boxShadow: '0 20px 40px rgba(0,0,0,.18)',
                     },
                 }}
             >
@@ -252,13 +259,13 @@ const FormDetailsDateRangeFilter = ({
                                     cursor: 'pointer',
                                     fontSize: 13,
                                     fontWeight: option.value === tempPreset ? 600 : 400,
-                                    color: option.value === tempPreset ? '#1976d2' : '#374151',
-                                    bgcolor: option.value === tempPreset ? '#eaf5ff' : 'transparent',
-                                    borderLeft: option.value === tempPreset ? '3px solid #1976d2' : '3px solid transparent',
+                                    color: option.value === tempPreset ? '#1e4db7' : '#374151',
+                                    bgcolor: option.value === tempPreset ? '#e7ecf7' : 'transparent',
+                                    borderLeft: option.value === tempPreset ? '3px solid #1e4db7' : '3px solid transparent',
                                     transition: 'all 0.15s ease',
                                     '&:hover': {
-                                        bgcolor: option.value === tempPreset ? '#eaf5ff' : '#f9fafb',
-                                        color: option.value === tempPreset ? '#1976d2' : '#111827',
+                                        bgcolor: option.value === tempPreset ? '#e7ecf7' : '#f9fafb',
+                                        color: option.value === tempPreset ? '#1e4db7' : '#111827',
                                     },
                                 }}
                             >
@@ -282,8 +289,8 @@ const FormDetailsDateRangeFilter = ({
                             weekStartsOn={1}
                         />
                         <Stack direction="row" justifyContent="flex-end" spacing={1} mt={2}>
-                            <Button onClick={handleCancel}>Cancel</Button>
-                            <Button variant="contained" onClick={handleOk}>OK</Button>
+                            <Button onClick={handleCancel} sx={modalTextBtnSx}>Cancel</Button>
+                            <Button variant="contained" onClick={handleOk} sx={modalPrimaryBtnSx}>OK</Button>
                         </Stack>
                     </Box>
                 </Box>

@@ -41,6 +41,14 @@ import IOSSwitch from '@/app/components/common/IOSSwitch';
 import {FieldDraft, FormField, FormFieldCondition} from '../../types';
 import {iconForType, optionFieldTypes, placeholderForType} from '../../common/formBuilderConstants';
 import {fieldDisplayLabel, getFormulaExpressionError} from '../formUtils';
+import {
+    modalBackdropSx,
+    modalCloseIconSx,
+    modalPaperSx,
+    modalPrimaryBtnSx,
+    modalTextBtnSx,
+    modalTitleSx,
+} from '@/app/components/apps/surveys/shared/FormModal';
 import DescriptionEditorBox from './DescriptionEditorBox';
 
 type FieldSettingsDialogProps = {
@@ -258,7 +266,7 @@ const FieldSettingsDialog = ({
         token.style.margin = '0 2px';
         token.style.borderRadius = '6px';
         token.style.backgroundColor = '#EEF7FF';
-        token.style.color = '#123044';
+        token.style.color = '#11142d';
         token.style.fontSize = '14px';
         token.style.lineHeight = '30px';
         token.style.verticalAlign = 'middle';
@@ -567,46 +575,41 @@ const FieldSettingsDialog = ({
                     width: {xs: 'calc(100% - 24px)', sm: isDescription ? 760 : 590},
                     maxWidth: 'calc(100vw - 24px)',
                     maxHeight: 'calc(100dvh - 48px)',
-                    borderRadius: 2.5,
-                    overflow: 'hidden',
-                    boxShadow: '0 18px 60px rgba(15, 23, 42, 0.18)',
+                    ...modalPaperSx,
                     m: 0,
                 },
             }}
+            slotProps={{backdrop: {sx: modalBackdropSx}}}
         >
             <Stack
                 direction="row"
                 alignItems="center"
-                justifyContent="center"
+                justifyContent="space-between"
                 sx={{
-                    position: 'relative',
-                    minHeight: 52,
-                    borderBottom: '1px solid',
-                    borderColor: 'divider',
-                    px: 2,
+                    // .modal-heading: 66px, the field type with its icon, round ✕
+                    minHeight: 66,
+                    borderBottom: '1px solid #e0e3e6',
+                    pl: '24px',
+                    pr: '18px',
                 }}
             >
-                <Stack direction="row" spacing={1} alignItems="center" color="text.secondary">
-                    <Box sx={{display: 'flex'}}>
+                <Stack direction="row" gap="10px" alignItems="center" minWidth={0}>
+                    <Box sx={{width: 32, height: 32, borderRadius: '8px', bgcolor: 'primary.light', color: 'primary.main', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
                         {isDescription ? <DescriptionIcon fontSize="small"/> : type ? iconForType(type) : null}
                     </Box>
-                    <Typography fontSize="0.875rem">{type}</Typography>
+                    <Typography component="h2" noWrap sx={{...modalTitleSx, fontSize: '1.1rem'}}>{type}</Typography>
                 </Stack>
                 
-                <IconButton
-                    size="small"
-                    onClick={onClose}
-                    sx={{position: 'absolute', right: 12, top: 10}}
-                >
-                    <IconX size={18}/>
+                <IconButton aria-label="Close" onClick={onClose} sx={modalCloseIconSx}>
+                    <IconX size={20}/>
                 </IconButton>
             </Stack>
 
             <DialogContent
                 sx={{
-                    px: {xs: 2, sm: 4},
-                    py: isDescription ? 3 : 4,
-                    bgcolor: 'background.paper',
+                    px: {xs: 2, sm: '24px'},
+                    py: isDescription ? '20px' : '24px',
+                    bgcolor: '#fafbfb',
                     overflowY: 'auto',
                 }}
             >
@@ -1143,7 +1146,7 @@ const FieldSettingsDialog = ({
                                     size="small"
                                     startIcon={<IconPlus size={16}/>}
                                     onClick={addOption}
-                                    sx={{borderRadius: 5}}
+                                    sx={{borderRadius: '9px', fontWeight: 600}}
                                 >
                                     Add field
                                 </Button>
@@ -1325,7 +1328,7 @@ const FieldSettingsDialog = ({
                                     size="small"
                                     startIcon={<IconPlus size={16}/>}
                                     onClick={addOption}
-                                    sx={{borderRadius: 5}}
+                                    sx={{borderRadius: '9px', fontWeight: 600}}
                                 >
                                     Add field
                                 </Button>
@@ -1616,7 +1619,7 @@ const FieldSettingsDialog = ({
                                                                 <Typography sx={{
                                                                     fontSize: "0.875rem",
                                                                     fontWeight: conditionIndex === 0 ? 600 : 600,
-                                                                    color: '#123044'
+                                                                    color: '#11142d'
                                                                 }}>
                                                                     {joinLabel}
                                                                 </Typography>
@@ -1645,13 +1648,13 @@ const FieldSettingsDialog = ({
                                                                         justifySelf: 'stretch',
                                                                         height: 32,
                                                                         bgcolor: '#fff',
-                                                                        color: '#123044',
+                                                                        color: '#11142d',
                                                                         borderRadius: 1.5,
                                                                         '& .MuiChip-label': {px: 1.25, width: '100%'},
                                                                     }}
                                                                 />
                                                                 
-                                                                <Typography sx={{fontSize: "0.875rem", color: '#123044'}}>
+                                                                <Typography sx={{fontSize: "0.875rem", color: '#11142d'}}>
                                                                     response is
                                                                 </Typography>
                                                                 
@@ -1661,7 +1664,7 @@ const FieldSettingsDialog = ({
                                                                         justifySelf: 'stretch',
                                                                         height: 32,
                                                                         bgcolor: '#fff',
-                                                                        color: '#123044',
+                                                                        color: '#11142d',
                                                                         borderRadius: 1.5,
                                                                         '& .MuiChip-label': {px: 1.25, width: '100%'},
                                                                     }}
@@ -1753,7 +1756,7 @@ const FieldSettingsDialog = ({
                                                                         <Typography sx={{
                                                                             fontSize: "0.875rem",
                                                                             fontWeight: 600,
-                                                                            color: '#123044'
+                                                                            color: '#11142d'
                                                                         }}>
                                                                             Show only if
                                                                         </Typography>
@@ -1846,7 +1849,7 @@ const FieldSettingsDialog = ({
                                                                         sx={{
                                                                             width: 34,
                                                                             height: 34,
-                                                                            color: '#0B55B7',
+                                                                            color: '#1e4db7',
                                                                             bgcolor: '#DDEBFF',
                                                                             justifySelf: {xs: 'flex-end', sm: 'center'},
                                                                             '&:hover': {bgcolor: '#CFE1FF'},
@@ -1866,7 +1869,7 @@ const FieldSettingsDialog = ({
                                                                         alignItems: 'center',
                                                                     }}
                                                                 >
-                                                                    <Typography sx={{fontSize: "0.875rem", color: '#123044'}}>
+                                                                    <Typography sx={{fontSize: "0.875rem", color: '#11142d'}}>
                                                                         response is
                                                                     </Typography>
                                                                     
@@ -1920,14 +1923,14 @@ const FieldSettingsDialog = ({
                                                                 <Button
                                                                     variant="outlined"
                                                                     onClick={cancelConditions}
-                                                                    sx={{borderRadius: 5, textTransform: 'none'}}
+                                                                    sx={{borderRadius: '9px', textTransform: 'none', fontWeight: 600}}
                                                                 >
                                                                     Cancel
                                                                 </Button>
                                                                 <Button
                                                                     variant="outlined"
                                                                     onClick={saveConditions}
-                                                                    sx={{borderRadius: 5, textTransform: 'none'}}
+                                                                    sx={{borderRadius: '9px', textTransform: 'none', fontWeight: 600}}
                                                                 >
                                                                     Save condition
                                                                 </Button>
@@ -1945,13 +1948,13 @@ const FieldSettingsDialog = ({
                 </Stack>
             </DialogContent>
 
-            <DialogActions sx={{px: {xs: 2, sm: 4}, py: 2, borderTop: '1px solid', borderColor: 'divider'}}>
+            <DialogActions sx={{p: '8px', gap: '6px', borderTop: '1px solid #e0e3e6', '& > :not(style) ~ :not(style)': {ml: 0}}}>
                 {!isDescription && (
-                    <Button onClick={onClose} color="inherit">
+                    <Button onClick={onClose} sx={modalTextBtnSx}>
                         Cancel
                     </Button>
                 )}
-                <Button variant="contained" onClick={handleConfirm} sx={{borderRadius: 5}}>
+                <Button variant="contained" onClick={handleConfirm} sx={modalPrimaryBtnSx}>
                     Confirm
                 </Button>
             </DialogActions>
@@ -1975,24 +1978,24 @@ const FieldSettingsDialog = ({
                         direction="row"
                         alignItems="center"
                         sx={{
-                            minHeight: 80,
-                            px: 3,
-                            borderBottom: '1px solid',
-                            borderColor: 'divider',
+                            minHeight: 66,
+                            px: '8px',
+                            borderBottom: '1px solid #e0e3e6',
                             position: 'relative',
                         }}
                     >
                         <IconButton
+                            aria-label="Back"
                             onClick={closeImportDrawer}
-                            sx={{color: '#1F2937'}}
+                            sx={modalCloseIconSx}
                         >
-                            <IconArrowLeft size={24}/>
+                            <IconArrowLeft size={20}/>
                         </IconButton>
                         
                         <Typography
-                            fontSize={18}
-                            fontWeight={500}
-                            color="#123044"
+                            fontSize="1rem"
+                            fontWeight={600}
+                            color="#11142d"
                             sx={{position: 'absolute', left: 0, right: 0, textAlign: 'center', pointerEvents: 'none'}}
                         >
                             Import Items
@@ -2010,7 +2013,7 @@ const FieldSettingsDialog = ({
                                 mb: 3,
                             }}
                         >
-                            <Typography textAlign="center" fontSize="0.875rem" color="#123044" lineHeight={1.35} mb={2}>
+                            <Typography textAlign="center" fontSize="0.875rem" color="#11142d" lineHeight={1.35} mb={2}>
                                 Copy from any spreadsheet or list, and paste below<br/>
                                 to add a list with multiple items
                             </Typography>
@@ -2103,7 +2106,7 @@ const FieldSettingsDialog = ({
                             </Stack>
                         </Box>
 
-                        <Typography textAlign="center" fontSize="0.875rem" color="#123044" mb={1.25}>
+                        <Typography textAlign="center" fontSize="0.875rem" color="#11142d" mb={1.25}>
                             Paste copied items below
                         </Typography>
                         
@@ -2142,14 +2145,14 @@ const FieldSettingsDialog = ({
                             variant="outlined"
                             onClick={importOptions}
                             disabled={!canImportOptions}
-                            sx={{borderRadius: 5, textTransform: 'none'}}
+                            sx={{borderRadius: '9px', textTransform: 'none', fontWeight: 600}}
                         >
                             Import items
                         </Button>
                         
                         <Button
                             onClick={closeImportDrawer}
-                            sx={{color: '#123044', textTransform: 'none'}}
+                            sx={{color: '#11142d', textTransform: 'none'}}
                         >
                             Cancel import
                         </Button>
@@ -2164,8 +2167,7 @@ const FieldSettingsDialog = ({
                 PaperProps={{
                     sx: {
                         width: {xs: 'calc(100% - 32px)', sm: 364},
-                        borderRadius: 0,
-                        boxShadow: '0 16px 34px rgba(15, 23, 42, 0.24)',
+                        ...modalPaperSx,
                         m: 0,
                     },
                 }}
@@ -2176,30 +2178,29 @@ const FieldSettingsDialog = ({
                 <Stack
                     direction="row"
                     alignItems="center"
-                    justifyContent="center"
+                    justifyContent="space-between"
                     sx={{
-                        minHeight: 62,
-                        px: 2,
-                        borderBottom: '1px solid',
-                        borderColor: 'divider',
-                        position: 'relative',
+                        minHeight: 66,
+                        pl: '24px',
+                        pr: '18px',
+                        borderBottom: '1px solid #e0e3e6',
                     }}
                 >
-                    <Typography fontSize={18} color="text.secondary">
+                    <Typography component="h2" sx={modalTitleSx}>
                         Import items
                     </Typography>
                     
                     <IconButton
-                        size="small"
+                        aria-label="Close"
                         onClick={() => setOptionImportConfirmOpen(false)}
-                        sx={{position: 'absolute', right: 10, top: 12, color: 'text.secondary'}}
+                        sx={modalCloseIconSx}
                     >
                         <IconX size={20}/>
                     </IconButton>
                 </Stack>
 
                 <Box sx={{px: 3, pt: 2.5, pb: 2}}>
-                    <Typography fontSize={15} fontWeight={600} color="#123044" lineHeight={1.45} mb={1.75}>
+                    <Typography fontSize={15} fontWeight={600} color="#11142d" lineHeight={1.45} mb={1.75}>
                         There are {filledOptions.length} item{filledOptions.length === 1 ? '' : 's'} in this list already.<br/>
                         What would you like to do with those items?
                     </Typography>
@@ -2213,7 +2214,7 @@ const FieldSettingsDialog = ({
                             value="append"
                             control={<Radio size="small"/>}
                             label={
-                                <Typography fontSize="0.875rem" color="#123044" lineHeight={1.35}>
+                                <Typography fontSize="0.875rem" color="#11142d" lineHeight={1.35}>
                                     Keep existing items and add the imported items
                                 </Typography>
                             }
@@ -2224,7 +2225,7 @@ const FieldSettingsDialog = ({
                             value="replace"
                             control={<Radio size="small"/>}
                             label={
-                                <Typography fontSize="0.875rem" color="#123044" lineHeight={1.35}>
+                                <Typography fontSize="0.875rem" color="#11142d" lineHeight={1.35}>
                                     Remove existing items and replace them with the imported items
                                 </Typography>
                             }
@@ -2233,11 +2234,11 @@ const FieldSettingsDialog = ({
                     </RadioGroup>
                 </Box>
 
-                <DialogActions sx={{px: 2, py: 1.25, borderTop: '1px solid', borderColor: 'divider'}}>
+                <DialogActions sx={{p: '8px', borderTop: '1px solid #e0e3e6'}}>
                     <Button
                         variant="contained"
                         onClick={() => applyImportedOptions(optionImportMode)}
-                        sx={{borderRadius: 5, textTransform: 'none'}}
+                        sx={modalPrimaryBtnSx}
                     >
                         Confirm
                     </Button>

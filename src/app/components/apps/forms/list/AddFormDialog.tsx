@@ -1,14 +1,8 @@
 'use client';
 
 import React from 'react';
-import {
-    Box,
-    Dialog,
-    DialogContent,
-    Paper,
-    Stack,
-    Typography,
-} from '@mui/material';
+import {Box, Stack, Typography} from '@mui/material';
+import {ModalShell} from '@/app/components/apps/surveys/shared/FormModal';
 
 type Props = {
     open: boolean;
@@ -57,112 +51,67 @@ const TemplateIllustration = () => (
 type OptionProps = {
     illustration: React.ReactNode;
     title: string;
+    hint: string;
     tone?: 'primary' | 'secondary';
     onClick?: () => void;
 };
 
-const AddOption = ({
-   illustration,
-   title,
-   tone = 'primary',
-   onClick
-}: OptionProps) => (
-    <Paper
-        elevation={0}
+// One choice: a white card with the picture and a title (client's card look: 1px line, 9px corners,
+// light blue with a blue border on hover).
+const AddOption = ({illustration, title, hint, tone = 'primary', onClick}: OptionProps) => (
+    <Box
+        component="button"
+        type="button"
         onClick={onClick}
         sx={{
-            p: 3,
-            height: 220,
-            border: '1px solid #F1F5F9',
-            borderRadius: 3,
-            backgroundColor: '#FAFAFA',
-            cursor: onClick ? 'pointer' : 'default',
-            transition: 'all 0.2s ease',
-            userSelect: 'none',
-
-            '&:hover': onClick
-                ? {
-                    borderColor: '#E5E7EB',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
-                    transform: 'translateY(-2px)',
-                }
-                : {},
+            p: '22px 16px 18px',
+            border: '1px solid #e0e3e6',
+            borderRadius: '9px',
+            bgcolor: '#fff',
+            cursor: 'pointer',
+            font: 'inherit',
+            textAlign: 'center',
+            transition: 'background-color .15s ease, border-color .15s ease',
+            '&:hover, &:focus-visible': {bgcolor: 'primary.light', borderColor: 'primary.main', outline: 'none'},
         }}
     >
-        <Stack
-            alignItems="center"
-            justifyContent="center"
-            spacing={2}
-            height="100%"
-        >
+        <Stack alignItems="center" spacing={1.5}>
             <Box
                 sx={{
-                    width: 100,
-                    height: 100,
+                    width: 92,
+                    height: 92,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRadius: 2,
-                    backgroundColor: '#F8FAFC',
+                    borderRadius: '9px',
+                    bgcolor: '#f3f5f6',
                     color: `${tone}.main`,
                 }}
             >
                 {illustration}
             </Box>
-
-            <Stack alignItems="center" spacing={0.5}>
-                <Stack direction="row" spacing={1} alignItems="center">
-                    <Typography sx={{ fontSize: 16, fontWeight: 500, color: '#374151' }}>
-                        {title}
-                    </Typography>
-                </Stack>
-            </Stack>
+            <Box>
+                <Typography sx={{fontSize: '0.95rem', fontWeight: 600, color: '#11142d'}}>{title}</Typography>
+                <Typography sx={{fontSize: '0.8rem', color: '#777e89', mt: '2px'}}>{hint}</Typography>
+            </Box>
         </Stack>
-    </Paper>
+    </Box>
 );
 
-const AddFormDialog = ({ open, onClose, onScratch, onTemplate }: Props) => (
-    <Dialog
-        open={open}
-        onClose={onClose}
-        fullWidth
-        maxWidth="md"
-        PaperProps={{
-            elevation: 0,
-            sx: {
-                borderRadius: 4,
-                maxWidth: 560,
-                boxShadow: '0 12px 40px rgba(0,0,0,0.12)',
-            },
-        }}
-    >
-        <DialogContent sx={{p: {xs: 2.5, sm: 3}}}>
-            <Box
-                sx={{
-                    display: 'grid',
-                    gridTemplateColumns: {
-                        xs: 'minmax(0, 1fr)',
-                        sm: 'repeat(2, minmax(0, 220px))',
-                    },
-                    gap: 3,
-                    justifyContent: 'center',
-                }}
-            >
-                <AddOption
-                    illustration={<ScratchIllustration />}
-                    title="Start from scratch"
-                    onClick={onScratch}
-                />
-
-                <AddOption
-                    illustration={<TemplateIllustration />}
-                    title="Use a template"
-                    tone="secondary"
-                    onClick={onTemplate}
-                />
-            </Box>
-        </DialogContent>
-    </Dialog>
+// "Add new" in Forms: the client's centred modal with the two ways to start a form.
+const AddFormDialog = ({open, onClose, onScratch, onTemplate}: Props) => (
+    <ModalShell open={open} title="Add new form" subtitle="Start with a blank form or pick a ready-made one" onClose={onClose} width={560}>
+        <Box
+            sx={{
+                display: 'grid',
+                gridTemplateColumns: {xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))'},
+                gap: '14px',
+            }}
+        >
+            <AddOption illustration={<ScratchIllustration/>} title="Start from scratch" hint="Build your own fields" onClick={onScratch}/>
+            <AddOption illustration={<TemplateIllustration/>} title="Use a template" hint="Begin from a saved layout" tone="secondary" onClick={onTemplate}/>
+        </Box>
+    </ModalShell>
 );
 
 export default AddFormDialog;
