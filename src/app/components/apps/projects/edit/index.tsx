@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   Grid,
   IconButton,
@@ -10,12 +9,12 @@ import {
   TextField,
   Stack,
 } from "@mui/material";
-import { IconArrowLeft } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
-import { IconSettings, IconX } from "@tabler/icons-react";
+import { IconClockHour4, IconSettings, IconX } from "@tabler/icons-react";
+import { ModalShell, modalPrimaryBtnSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
@@ -74,6 +73,28 @@ interface BudgetSettingRow {
   type: string;
   budget_amount: string;
 }
+
+// Labels and field groups: as before in Project detail › Settings (embedded), the client's modal look in the popup
+// (regular 14px label 5px above its field). Kept outside the component so the inputs are not re-created when typing.
+const FieldLabel: React.FC<{ embedded: boolean; modal?: string; children: React.ReactNode }> = ({ embedded, modal, children }) =>
+  embedded ? (
+    <Typography variant="h5" mt={0} className="f-14">
+      {children}
+    </Typography>
+  ) : (
+    <Typography component="span" sx={{ fontSize: "0.875rem", fontWeight: "400 !important", color: "#11142d", lineHeight: 1.5, mb: "0 !important" }}>
+      {modal ?? children}
+    </Typography>
+  );
+
+const FieldGroup: React.FC<{ embedded: boolean; children: React.ReactNode }> = ({ embedded, children }) =>
+  embedded ? <>{children}</> : <Box sx={{ display: "flex", flexDirection: "column", gap: "5px", minWidth: 0 }}>{children}</Box>;
+
+const modalHintSx = { fontSize: "0.78rem", lineHeight: 1.5, color: "#777e89" };
+// Two short fields side by side in the popup (one under the other on a phone).
+const modalPairSx = { display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: "17px" };
+// A team / user row and the "Allow to start work" row in the popup.
+const modalRowCardSx = { border: "1px solid #e0e3e6", borderRadius: "8px", bgcolor: "#fff", px: "12px", py: "6px", minHeight: 42 };
 
 interface EditProjectProps {
   open: boolean;
@@ -701,69 +722,14 @@ const EditProject: React.FC<EditProjectProps> = ({
     router.push("/apps/time-clock/list");
   };
 
-  const formContent = (
-    <Box
-      display="flex"
-      flexDirection="column"
-      height={embedded ? "auto" : "100%"}
-    >
-      <Box height={embedded ? "auto" : "100%"}>
-        <form onSubmit={handleSubmit} className="address-form">
-          {" "}
-          <Grid container>
-            <Grid size={{ xs: 12 }}>
-              {!embedded && (
-                <Box
-                  display={"flex"}
-                  alignItems={"center"}
-                  justifyContent={"space-between"}
-                >
-                  <Box
-                    display={"flex"}
-                    alignContent={"center"}
-                    alignItems={"center"}
-                    flexWrap={"wrap"}
-                  >
-                    <IconButton size="small" onClick={onClose}>
-                      <IconArrowLeft size={18} />
-                    </IconButton>
-                    <Typography variant="h6" fontWeight={500}>
-                      Edit Project
-                    </Typography>
-                  </Box>
-
-                  <Box display={"flex"} alignItems={"center"}>
-                    <Typography
-                      variant="h6"
-                      fontWeight={600}
-                      onClick={handleShiftManagementClick}
-                      sx={{
-                        cursor: "pointer",
-                        color: "primary.main",
-                      }}
-                    >
-                      Shift Management
-                    </Typography>
-
-                    <IconButton onClick={onHandleSetting}>
-                      <IconSettings />
-                    </IconButton>
-                  </Box>
-                </Box>
-              )}
-              {(() => {
+  // The fields (the same state for the Project detail settings page and for the popup).
+  const fields = (() => {
                 const selectedTeamIds = (formData.team_ids || "")
                   .split(",")
                   .filter(Boolean);
                 const nameField = (
-                  <>
-                    <Typography
-                      variant="h5"
-                      mt={embedded ? 0 : 2}
-                      className="f-14"
-                    >
-                      Name
-                    </Typography>
+                  <FieldGroup embedded={embedded}>
+                    <FieldLabel embedded={embedded}>Name</FieldLabel>
                     <CustomTextField
                       id="name"
                       name="name"
@@ -774,7 +740,7 @@ const EditProject: React.FC<EditProjectProps> = ({
                       inputProps={{ maxLength: 50 }}
                       fullWidth
                     />
-                  </>
+                  </FieldGroup>
                 );
                 const selectedTeams = selectedTeamIds.map((id) => {
                   const fromList = team.find((item) => String(item.id) === id);
@@ -793,14 +759,8 @@ const EditProject: React.FC<EditProjectProps> = ({
                   };
                 });
                 const teamsField = (
-                  <>
-                    <Typography
-                      variant="h5"
-                      mt={embedded ? 0 : 2}
-                      className="f-14"
-                    >
-                      Teams
-                    </Typography>
+                  <FieldGroup embedded={embedded}>
+                    <FieldLabel embedded={embedded}>Teams</FieldLabel>
                     <Stack spacing={1} mt={1}>
                       {selectedTeams.length === 0 ? (
                         <Typography variant="body2" color="text.secondary">
@@ -815,13 +775,17 @@ const EditProject: React.FC<EditProjectProps> = ({
                               direction="row"
                               spacing={1}
                               alignItems="center"
-                              sx={{
-                                border: 1,
-                                borderColor: "divider",
-                                borderRadius: 1.5,
-                                px: 1.5,
-                                py: 0.75,
-                              }}
+                              sx={
+                                embedded
+                                  ? {
+                                      border: 1,
+                                      borderColor: "divider",
+                                      borderRadius: 1.5,
+                                      px: 1.5,
+                                      py: 0.75,
+                                    }
+                                  : modalRowCardSx
+                              }
                             >
                               <Typography
                                 className="f-14"
@@ -871,7 +835,7 @@ const EditProject: React.FC<EditProjectProps> = ({
                         <CustomTextField {...params} placeholder="Add team" />
                       )}
                     />
-                  </>
+                  </FieldGroup>
                 );
                 const assignedIdList = String(formData.user_ids || "")
                   .split(",")
@@ -894,14 +858,8 @@ const EditProject: React.FC<EditProjectProps> = ({
                   );
                 });
                 const usersField = (
-                  <>
-                    <Typography
-                      variant="h5"
-                      mt={embedded ? 0 : 2}
-                      className="f-14"
-                    >
-                      Assigned users
-                    </Typography>
+                  <FieldGroup embedded={embedded}>
+                    <FieldLabel embedded={embedded}>Assigned users</FieldLabel>
                     <Stack spacing={1} mt={1}>
                       {assignedUserRows.length === 0 ? (
                         <Typography variant="body2" color="text.secondary">
@@ -925,13 +883,17 @@ const EditProject: React.FC<EditProjectProps> = ({
                               direction="row"
                               spacing={1}
                               alignItems="center"
-                              sx={{
-                                border: 1,
-                                borderColor: "divider",
-                                borderRadius: 1.5,
-                                px: 1.5,
-                                py: 0.75,
-                              }}
+                              sx={
+                                embedded
+                                  ? {
+                                      border: 1,
+                                      borderColor: "divider",
+                                      borderRadius: 1.5,
+                                      px: 1.5,
+                                      py: 0.75,
+                                    }
+                                  : modalRowCardSx
+                              }
                             >
                               <Typography
                                 className="f-14"
@@ -996,7 +958,7 @@ const EditProject: React.FC<EditProjectProps> = ({
                         <CustomTextField {...params} placeholder="Add user" />
                       )}
                     />
-                  </>
+                  </FieldGroup>
                 );
                 // const showSettingsField = (
                 //   <ProjectUserMultiSelect
@@ -1016,14 +978,8 @@ const EditProject: React.FC<EditProjectProps> = ({
                 //   />
                 // );
                 const addressField = (
-                  <>
-                    <Typography
-                      variant="h5"
-                      mt={embedded ? 0 : 2}
-                      className="f-14"
-                    >
-                      Site Address
-                    </Typography>
+                  <FieldGroup embedded={embedded}>
+                    <FieldLabel embedded={embedded} modal="Site address">Site Address</FieldLabel>
                     <CustomTextField
                       id="address"
                       name="address"
@@ -1033,17 +989,11 @@ const EditProject: React.FC<EditProjectProps> = ({
                       variant="outlined"
                       fullWidth
                     />
-                  </>
+                  </FieldGroup>
                 );
                 const budgetField = (
-                  <>
-                    <Typography
-                      variant="h5"
-                      mt={embedded ? 0 : 2}
-                      className="f-14"
-                    >
-                      Budget
-                    </Typography>
+                  <FieldGroup embedded={embedded}>
+                    <FieldLabel embedded={embedded}>Budget</FieldLabel>
                     <CustomTextField
                       id="budget"
                       name="budget"
@@ -1058,17 +1008,11 @@ const EditProject: React.FC<EditProjectProps> = ({
                       variant="outlined"
                       fullWidth
                     />
-                  </>
+                  </FieldGroup>
                 );
                 const codeField = (
-                  <>
-                    <Typography
-                      variant="h5"
-                      mt={embedded ? 0 : 2}
-                      className="f-14"
-                    >
-                      Project Code
-                    </Typography>
+                  <FieldGroup embedded={embedded}>
+                    <FieldLabel embedded={embedded} modal="Project code">Project Code</FieldLabel>
                     <CustomTextField
                       id="code"
                       name="code"
@@ -1078,17 +1022,11 @@ const EditProject: React.FC<EditProjectProps> = ({
                       variant="outlined"
                       fullWidth
                     />
-                  </>
+                  </FieldGroup>
                 );
                 const descriptionField = (
-                  <>
-                    <Typography
-                      variant="h5"
-                      mt={embedded ? 0 : 2}
-                      className="f-14"
-                    >
-                      Description
-                    </Typography>
+                  <FieldGroup embedded={embedded}>
+                    <FieldLabel embedded={embedded}>Description</FieldLabel>
                     <TextField
                       id="description"
                       name="description"
@@ -1100,18 +1038,12 @@ const EditProject: React.FC<EditProjectProps> = ({
                       variant="outlined"
                       fullWidth
                     />
-                  </>
+                  </FieldGroup>
                 );
 
                 const projectLimitField = (
-                  <>
-                    <Typography
-                      variant="h5"
-                      mt={embedded ? 0 : 2}
-                      className="f-14"
-                    >
-                      Project Limit
-                    </Typography>
+                  <FieldGroup embedded={embedded}>
+                    <FieldLabel embedded={embedded} modal="Worker limit">Project Limit</FieldLabel>
                     <CustomTextField
                       id="project_limit"
                       name="project_limit"
@@ -1122,17 +1054,16 @@ const EditProject: React.FC<EditProjectProps> = ({
                       variant="outlined"
                       fullWidth
                     />
-                  </>
+                    {!embedded && (
+                      <Typography sx={modalHintSx}>
+                        How many users can work on this project at the same time.
+                      </Typography>
+                    )}
+                  </FieldGroup>
                 );
                 const upliftField = (
-                  <>
-                    <Typography
-                      variant="h5"
-                      mt={embedded ? 0 : 2}
-                      className="f-14"
-                    >
-                      Uplift %
-                    </Typography>
+                  <FieldGroup embedded={embedded}>
+                    <FieldLabel embedded={embedded}>Uplift %</FieldLabel>
                     <CustomTextField
                       id="uplift_percent"
                       name="uplift_percent"
@@ -1151,24 +1082,41 @@ const EditProject: React.FC<EditProjectProps> = ({
                       variant="outlined"
                       fullWidth
                     />
-                  </>
+                  </FieldGroup>
                 );
-                const allowWorkField = (
+                const allowWorkSwitch = (
+                  <IOSSwitch
+                    color="primary"
+                    checked={formData.allow_work !== false}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        allow_work: e.target.checked,
+                      })
+                    }
+                    inputProps={{ "aria-label": "Allow to start work" }}
+                  />
+                );
+                const allowWorkField = embedded ? (
                   <>
                     <Typography color="text.secondary" className="f-14">
                       Allow to start work
                     </Typography>
-                    <IOSSwitch
-                      color="primary"
-                      checked={formData.allow_work !== false}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          allow_work: e.target.checked,
-                        })
-                      }
-                    />
+                    {allowWorkSwitch}
                   </>
+                ) : (
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    gap={2}
+                    sx={modalRowCardSx}
+                  >
+                    <Typography sx={{ fontSize: ".875rem", color: "#11142d" }}>
+                      Allow to start work
+                    </Typography>
+                    {allowWorkSwitch}
+                  </Stack>
                 );
 
                 if (embedded) {
@@ -1188,22 +1136,34 @@ const EditProject: React.FC<EditProjectProps> = ({
                   );
                 }
 
+                // Client's modal: the fields one under the other, short ones two in a row.
                 return (
                   <>
                     {nameField}
+                    <Box sx={modalPairSx}>
+                      {codeField}
+                      {budgetField}
+                    </Box>
                     {descriptionField}
                     {addressField}
-                    {projectLimitField}
+                    <Box sx={modalPairSx}>
+                      {projectLimitField}
+                      {upliftField}
+                    </Box>
                     {allowWorkField}
-                    {upliftField}
                     {teamsField}
                     {usersField}
-                    {budgetField}
-                    {codeField}
                   </>
                 );
-              })()}
-            </Grid>
+  })();
+
+  // Project detail › Settings: the form in the page, as before.
+  const formContent = (
+    <Box display="flex" flexDirection="column" height="auto">
+      <Box height="auto">
+        <form onSubmit={handleSubmit} className="address-form">
+          <Grid container>
+            <Grid size={{ xs: 12 }}>{fields}</Grid>
           </Grid>
           <Box
             sx={{
@@ -1223,16 +1183,6 @@ const EditProject: React.FC<EditProjectProps> = ({
             >
               {isSaving ? "Saving..." : "Save"}
             </Button>
-
-            {!embedded && (
-              <Button
-                color="inherit"
-                variant="outlined"
-                onClick={onClose}
-              >
-                Close
-              </Button>
-            )}
           </Box>
         </form>
       </Box>
@@ -1244,166 +1194,120 @@ const EditProject: React.FC<EditProjectProps> = ({
       {embedded ? (
         formContent
       ) : (
-        <Drawer
-          anchor="right"
+        // System Administration › Project: Edit in the client's centred modal. Shift management and the budget
+        // settings (the old header link and gear) sit at the bottom left; Close and Save at the bottom right.
+        <ModalShell
           open={open}
+          title="Edit project"
           onClose={onClose}
-          sx={{
-            width: 450,
-            flexShrink: 0,
-            "& .MuiDrawer-paper": {
-              width: 450,
-              padding: 2,
-              backgroundColor: "#f9f9f9",
-            },
-          }}
-        >
-          {formContent}
-        </Drawer>
-      )}
-      {!embedded && (
-        <Drawer
-          anchor="right"
-          open={settingsOpen}
-          onClose={handleBudgetClose}
-          sx={{
-            width: 450,
-            flexShrink: 0,
-            "& .MuiDrawer-paper": {
-              width: 450,
-              padding: 2,
-              backgroundColor: "#f9f9f9",
-            },
-          }}
-        >
-          {/* Header */}
-          <Box
-            display="flex"
-            alignItems="center"
-            justifyContent="space-between"
-            sx={{
-              borderBottom: "1px solid",
-              borderColor: "divider",
-              flexShrink: 0,
-            }}
-          >
-            <Typography variant="h6" fontWeight={500}>
-              {formData.name || project?.name}
-            </Typography>
-            <IconButton onClick={handleBudgetClose}>
-              <IconX size={20} />
-            </IconButton>
-          </Box>
-
-          <Box
-            component="form"
-            onSubmit={handleBudgetSubmit}
-            className="address-form"
-            sx={{
-              flex: 1,
-              display: "flex",
-              flexDirection: "column",
-              pt: 3,
-              overflow: "hidden",
-            }}
-          >
-            <Box
-              display="flex"
-              alignItems="center"
-              justifyContent="space-between"
-              gap={2}
-              mb={2}
-            >
-              <Typography variant="subtitle2" color="text.secondary">
-                Total: {formatCurrency(usedBudget)}
-              </Typography>
-            </Box>
-
-            <Stack spacing={2} sx={{ overflowY: "auto", pr: 0.5 }}>
-              {budgetSettings.map((row) => (
-                <Box
-                  key={row.localId}
-                  display="flex"
-                  alignItems="flex-start"
-                  gap={1}
-                >
-                  <CustomTextField
-                    id={`budget-type-${row.localId}`}
-                    name="type"
-                    placeholder="Type"
-                    value={row.type}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                      handleBudgetSettingChange(
-                        row.localId,
-                        "type",
-                        e.target.value,
-                      )
-                    }
-                    inputProps={{ maxLength: 50 }}
-                    InputProps={{
-                      readOnly: isBudgetTypeReadOnly(row),
-                    }}
-                    fullWidth
-                    disabled={isBudgetLoading}
-                    sx={{
-                      "& .MuiInputBase-input.Mui-readOnly": {
-                        cursor: "default",
-                      },
-                    }}
-                  />
-                  <CustomTextField
-                    id={`budget-amount-${row.localId}`}
-                    name="budget_amount"
-                    type="text"
-                    placeholder="0"
-                    value={row.budget_amount}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                      handleBudgetSettingChange(
-                        row.localId,
-                        "budget_amount",
-                        e.target.value,
-                      )
-                    }
-                    inputProps={{
-                      inputMode: "decimal",
-                      pattern: "^[0-9]+(\\.[0-9]{0,2})?$",
-                    }}
-                    sx={{ width: 125, flexShrink: 0 }}
-                    disabled={isBudgetLoading}
-                  />
-                </Box>
-              ))}
-            </Stack>
-
-            <Box
-              sx={{
-                mt: "auto",
-                pt: 2,
-                display: "flex",
-                gap: 2,
-              }}
-            >
+          busy={isSaving}
+          width={640}
+          onSubmit={handleSubmit}
+          // IOSSwitch already sets the knob's 3px margin: no extra padding from the modal's switch style.
+          contentSx={{ "&&& .MuiSwitch-root .MuiSwitch-switchBase": { p: 0 } }}
+          footerStart={
+            <Stack direction="row" gap="4px" flexWrap="wrap">
               <Button
-                color="primary"
-                variant="contained"
-                size="large"
-                type="submit"
-                disabled={isBudgetSaving}
-                sx={{ borderRadius: 3, flex: 1 }}
+                startIcon={<IconClockHour4 size={16} />}
+                onClick={handleShiftManagementClick}
+                sx={[modalTextBtnSx, { color: "primary.main", "&:hover": { color: "primary.main" } }]}
               >
-                {isBudgetSaving ? "Saving..." : "Save"}
+                Shift management
               </Button>
               <Button
-                variant="outlined"
-                size="large"
-                onClick={handleBudgetClose}
-                sx={{ borderRadius: 3, flex: 1 }}
+                startIcon={<IconSettings size={16} />}
+                onClick={onHandleSetting}
+                sx={[modalTextBtnSx, { color: "primary.main", "&:hover": { color: "primary.main" } }]}
               >
+                Budget settings
+              </Button>
+            </Stack>
+          }
+          footer={
+            <>
+              <Button onClick={onClose} sx={modalTextBtnSx}>
                 Close
               </Button>
+              <Button type="submit" variant="contained" disabled={isSaving} sx={modalPrimaryBtnSx}>
+                {isSaving ? "Saving..." : "Save"}
+              </Button>
+            </>
+          }
+        >
+          {fields}
+        </ModalShell>
+      )}
+      {!embedded && (
+        // Budget per type (Labor, Material, Others and the company's own types), as before.
+        <ModalShell
+          open={settingsOpen}
+          title="Budget settings"
+          subtitle={formData.name || project?.name}
+          onClose={handleBudgetClose}
+          busy={isBudgetSaving}
+          width={480}
+          onSubmit={handleBudgetSubmit}
+          footerStart={
+            <Typography sx={{ fontSize: ".85rem", color: "#777e89" }}>
+              Total: <Box component="b" sx={{ color: "#11142d", fontWeight: 600 }}>{formatCurrency(usedBudget)}</Box>
+            </Typography>
+          }
+          footer={
+            <>
+              <Button onClick={handleBudgetClose} sx={modalTextBtnSx}>
+                Close
+              </Button>
+              <Button type="submit" variant="contained" disabled={isBudgetSaving} sx={modalPrimaryBtnSx}>
+                {isBudgetSaving ? "Saving..." : "Save"}
+              </Button>
+            </>
+          }
+        >
+          <Stack direction="row" gap="8px" sx={{ mb: "-12px" }}>
+            <Typography sx={{ flex: 1, fontSize: ".875rem", color: "#11142d" }}>Type</Typography>
+            <Typography sx={{ width: 140, flexShrink: 0, fontSize: ".875rem", color: "#11142d" }}>Amount</Typography>
+          </Stack>
+          {budgetSettings.map((row) => (
+            <Box key={row.localId} display="flex" alignItems="flex-start" gap="8px">
+              <CustomTextField
+                id={`budget-type-${row.localId}`}
+                name="type"
+                placeholder="Type"
+                value={row.type}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  handleBudgetSettingChange(row.localId, "type", e.target.value)
+                }
+                inputProps={{ maxLength: 50, "aria-label": "Budget type" }}
+                InputProps={{ readOnly: isBudgetTypeReadOnly(row) }}
+                fullWidth
+                disabled={isBudgetLoading}
+                sx={{ "& .MuiInputBase-input.Mui-readOnly": { cursor: "default" } }}
+              />
+              <CustomTextField
+                id={`budget-amount-${row.localId}`}
+                name="budget_amount"
+                type="text"
+                placeholder="0"
+                value={row.budget_amount}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  handleBudgetSettingChange(row.localId, "budget_amount", e.target.value)
+                }
+                inputProps={{
+                  inputMode: "decimal",
+                  pattern: "^[0-9]+(\\.[0-9]{0,2})?$",
+                  "aria-label": `${row.type || "Budget"} amount`,
+                }}
+                InputProps={{
+                  startAdornment: currency ? (
+                    <Typography sx={{ mr: "4px", color: "#777e89", fontSize: ".875rem" }}>{currency}</Typography>
+                  ) : undefined,
+                }}
+                sx={{ width: 140, flexShrink: 0 }}
+                disabled={isBudgetLoading}
+              />
             </Box>
-          </Box>
-        </Drawer>
+          ))}
+        </ModalShell>
       )}
     </>
   );
