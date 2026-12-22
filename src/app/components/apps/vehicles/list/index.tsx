@@ -827,12 +827,13 @@ const VehicleList: React.FC = () => {
                         <Button variant="contained" startIcon={<IconDownload size={18} />} onClick={exportCsv}>
                             Export Excel
                         </Button>
+                        <ColumnVisibilityButton table={table} />
+
                         {!isArchiveView && (
                             <Button variant="contained" startIcon={<IconPlus size={18} />} onClick={openCreate}>
                                 Add vehicle
                             </Button>
                         )}
-                        <ColumnVisibilityButton table={table} />
                     </Stack>
                 </Stack>
                 <Divider />

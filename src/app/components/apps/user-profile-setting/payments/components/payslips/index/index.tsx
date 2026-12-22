@@ -38,6 +38,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import {
     IconChevronLeft,
     IconChevronRight,
+    IconDownload,
     IconSearch,
     IconTrash,
     IconX,
@@ -889,17 +890,6 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                             },
                         }}
                     />
-                    <Button
-                        variant="contained"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            handleOpenCreateDrawer();
-                        }}
-                        sx={{ mt: { xs: 1, sm: 0 } }}
-                    >
-                        <IconPlus width={18} />
-                        Add
-                    </Button>
                 </Stack>
                 <Stack
                     direction="row"
@@ -930,7 +920,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         startIcon={<IconLayoutGrid size={15} />}
                         endIcon={<IconChevronDown size={13} />}
                         aria-label="Column visibility"
-                        sx={{ ml: 1, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500 }}
+                        sx={{ ml: 1, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500,mr:1 }}
                     >
                         Columns
                     </Button>
@@ -1083,8 +1073,18 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                       })()}
                   </FormGroup>
               </Box>
-            </Popover>
-
+                    </Popover>
+                     <Button
+                        variant="contained"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleOpenCreateDrawer();
+                        }}
+                        sx={{ mt: { xs: 1, sm: 0 }}}
+                    >
+                        <IconPlus width={18} />
+                        Add
+                    </Button>
                     {!readOnly && <Button
                         variant="outlined"
                         color="primary"
@@ -1111,19 +1111,27 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         }}
                     >
                         <MenuItem onClick={handleClose}>
-                            <Typography
-                                onClick={handleZip}
-                                style={{
-                                    width: '100%',
-                                    color: '#11142D',
-                                    textTransform: 'none',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyItems: 'center',
+                            <Link
+                                color="body1"
+                                href="#"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    handleZip()
                                 }}
-                            >
+                                style={{
+                                    width: "100%",
+                                    color: "#11142D",
+                                    textTransform: "none",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyItems: "center",
+                                }}
+                                >
+                                <ListItemIcon>
+                                    <IconDownload width={18} />
+                                </ListItemIcon>
                                 Zip
-                            </Typography>
+                            </Link>
                         </MenuItem>
                     </Menu>
 

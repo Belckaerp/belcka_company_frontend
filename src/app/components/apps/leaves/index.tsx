@@ -1445,14 +1445,6 @@ const Leaves = () => {
                         <Button variant="outlined" onClick={() => setActivityOpen(true)} sx={{ textTransform: 'none', whiteSpace: 'nowrap' }}>
                             Activity
                         </Button>
-                        <Button
-                            variant="contained"
-                            startIcon={<IconPlus size={16} />}
-                            onClick={() => setAddLeaveOpen(true)}
-                            sx={{ textTransform: 'none', fontWeight: 500, whiteSpace: 'nowrap' }}
-                        >
-                            Add leave
-                        </Button>
                         {view === 'list' && (
                             <Button
                                 variant="outlined"
@@ -1465,6 +1457,14 @@ const Leaves = () => {
                                 Columns
                             </Button>
                         )}
+                         <Button
+                            variant="contained"
+                            startIcon={<IconPlus size={16} />}
+                            onClick={() => setAddLeaveOpen(true)}
+                            sx={{ textTransform: 'none', fontWeight: 500, whiteSpace: 'nowrap' }}
+                        >
+                            Add leave
+                        </Button>
                         <Tooltip title="More">
                             <IconButton color="primary" onClick={(event) => setHeaderMenuAnchor(event.currentTarget)}>
                                 <IconDotsVertical size={20} />

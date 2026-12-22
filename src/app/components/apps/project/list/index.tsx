@@ -1588,18 +1588,7 @@ const ProjectDashboard = () => {
           </Box>
 
           <Box display="flex" alignItems="center">
-            <Button
-              variant="contained"
-              startIcon={<IconPlus width={18} />}
-              onClick={() => {
-                setSectionName("");
-                setSectionError("");
-                setSectionDialogOpen(true);
-              }}
-              sx={{ ml: 1, textTransform: "none" }}
-            >
-              Add section
-            </Button>
+  
             <Button
               variant="contained"
               onClick={openExportPreview}
@@ -1733,6 +1722,18 @@ const ProjectDashboard = () => {
                 </FormGroup>
               </Box>
             </Popover>
+            <Button
+              variant="contained"
+              startIcon={<IconPlus width={18} />}
+              onClick={() => {
+                setSectionName("");
+                setSectionError("");
+                setSectionDialogOpen(true);
+              }}
+              sx={{ ml: 1, textTransform: "none" }}
+            >
+              Add section
+            </Button>
           </Box>
         </Stack>
 

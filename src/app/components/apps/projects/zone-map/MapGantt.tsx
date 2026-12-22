@@ -1333,16 +1333,6 @@ export default function MapGantt({
           width={{ xs: "100%", sm: "auto" }}
           mt={{ xs: 0.5, sm: 0 }}
         >
-          {!hideAddZone && !(projectId == null && activeTab === 1) && (
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={() => setAddZoneOpen(true)}
-              startIcon={<IconPlus size={16} />}
-            >
-              Add Zone
-            </Button>
-          )}
 
           <Button
             variant="outlined"
@@ -1359,6 +1349,16 @@ export default function MapGantt({
             <IconButton size="small" onClick={onClose}>
               <IconX size={18} />
             </IconButton>
+          )}
+            {!hideAddZone && !(projectId == null && activeTab === 1) && (
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => setAddZoneOpen(true)}
+              startIcon={<IconPlus size={16} />}
+            >
+              Add Zone
+            </Button>
           )}
         </Box>
       </Box>

@@ -1532,14 +1532,6 @@ const CasesList = ({
               >
                 Internal Orders
               </Button>
-              <Button
-                variant="contained"
-                startIcon={<IconPlus size={18} />}
-                onClick={() => setAddCaseDrawerOpen(true)}
-                sx={{ mt: { xs: 1, sm: 0 }, ml: 1, flexShrink: 0, whiteSpace: "nowrap" ,mr:1}}
-              >
-                Add Case
-              </Button>
             </Box>
             <Box display="flex" alignItems="center" gap={1}>
               {selectedRowIds.size > 0 && (
@@ -1552,6 +1544,14 @@ const CasesList = ({
                   Archive
                 </Button>
               )}
+              <Button
+                variant="contained"
+                startIcon={<IconPlus size={18} />}
+                onClick={() => setAddCaseDrawerOpen(true)}
+                sx={{ mt: { xs: 1, sm: 0 }, flexShrink: 0, whiteSpace: "nowrap" }}
+              >
+                Add Case
+              </Button>
               <IconButton onClick={handleClick} sx={moreButtonSx} aria-label="Case actions">
                 <IconDotsVertical width={18} />
               </IconButton>

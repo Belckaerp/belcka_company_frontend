@@ -207,6 +207,11 @@ const ExpenseCategoryListPage = () => {
       <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" gap={1} sx={toolbarRowSx}>
         <Stack direction="row" alignItems="center" gap="7px" flexWrap="wrap">
           <SearchField iconStart placeholder={t("Search...")} value={searchTerm} onChange={setSearchTerm} sx={toolbarSearchSx} />
+        </Stack>
+        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px">
+          <Button variant="outlined" startIcon={<IconArchive size={16} />} onClick={() => setArchiveDrawerOpen(true)} sx={toolbarButtonSx}>
+            {t("Archived")}
+          </Button>
           {selectedRowIds.size > 0 && (
             <Button
               variant="outlined"
@@ -217,12 +222,7 @@ const ExpenseCategoryListPage = () => {
               {t("Archive")} {selectedRowIds.size}
             </Button>
           )}
-        </Stack>
-        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px">
           <ColumnVisibilityButton table={table} label={t("Columns")} sx={toolbarButtonSx} />
-          <Button variant="outlined" startIcon={<IconArchive size={16} />} onClick={() => setArchiveDrawerOpen(true)} sx={toolbarButtonSx}>
-            {t("Archived")}
-          </Button>
           <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setFormFor(0)} sx={toolbarButtonSx}>
             {t("Add category")}
           </Button>

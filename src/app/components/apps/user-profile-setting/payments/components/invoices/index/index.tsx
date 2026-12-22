@@ -62,6 +62,7 @@ import CreateInvoice from '../create';
 import {DateTime} from 'luxon';
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
+import { IconDownload } from '@tabler/icons-react';
 
 dayjs.extend(customParseFormat);
 
@@ -830,17 +831,6 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                             },
                         }}
                     />
-                    <Button
-                        variant="contained"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            handleOpenCreateDrawer();
-                        }}
-                        sx={{ mt: { xs: 1, sm: 0 } }}
-                    >
-                        <IconPlus width={18} />
-                        Add
-                    </Button>
                 </Stack>
 
                 <Stack
@@ -1025,7 +1015,18 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                       })()}
                   </FormGroup>
               </Box>
-            </Popover>
+                    </Popover>
+                     <Button
+                        variant="contained"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleOpenCreateDrawer();
+                        }}
+                        sx={{ mt: { xs: 1, sm: 0 },ml:1 }}
+                    >
+                        <IconPlus width={18} />
+                        Add
+                    </Button>
                     {!readOnly && <Button
                         variant="outlined"
                         color="primary"
@@ -1040,6 +1041,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                     >
                         <IconDotsVertical width={18}/>
                     </Button>}
+                    
                     <Menu
                         id="basic-menu"
                         anchorEl={anchorEl}
@@ -1051,20 +1053,28 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                             },
                         }}
                     >
-                        <MenuItem onClick={handleClose}>
-                            <Typography
-                                onClick={handleZip}
-                                style={{
-                                    width: '100%',
-                                    color: '#11142D',
-                                    textTransform: 'none',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyItems: 'center',
+                       <MenuItem onClick={handleClose}>
+                            <Link
+                                color="body1"
+                                href="#"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    handleZip()
                                 }}
-                            >
+                                style={{
+                                    width: "100%",
+                                    color: "#11142D",
+                                    textTransform: "none",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyItems: "center",
+                                }}
+                                >
+                                <ListItemIcon>
+                                    <IconDownload width={18} />
+                                </ListItemIcon>
                                 Zip
-                            </Typography>
+                            </Link>
                         </MenuItem>
                     </Menu>
 

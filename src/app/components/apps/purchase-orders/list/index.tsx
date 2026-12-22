@@ -1369,20 +1369,6 @@ Team Belcka
               Activity
             </Button>
 
-            <Button
-              variant="contained"
-              startIcon={<IconPlus size={18} />}
-              onClick={() => setProductDrawerOpen(true)}
-              sx={{
-                mt: { xs: 1, sm: 0 },
-                flexShrink: 0,
-                whiteSpace: "nowrap",
-                mr: 1,
-              }}
-            >
-              Add Purchase Order
-            </Button>
-
             {selectedRowIds.size > 0 && (
               <>
                 <Button
@@ -1401,6 +1387,20 @@ Team Belcka
               </>
             )}
 
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={18} />}
+              onClick={() => setProductDrawerOpen(true)}
+              sx={{
+                mt: { xs: 1, sm: 0 },
+                flexShrink: 0,
+                whiteSpace: "nowrap",
+                mr: 1,
+              }}
+            >
+              Add Purchase Order
+            </Button>
+            
             <ColumnVisibilityPopover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}

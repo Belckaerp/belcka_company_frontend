@@ -13,82 +13,67 @@ import {
   writeListingTableState,
 } from "@/utils/listingTableStateStorage";
 import {
-  Avatar,
+  TableContainer,
+  Table,
+  TableRow,
+  TableCell,
+  TableBody,
+  TableHead,
+  Typography,
   Box,
+  Grid,
   Button,
   Divider,
   IconButton,
-  ListItemIcon,
-  Menu,
-  MenuItem,
   Stack,
+  TextField,
+  InputAdornment,
+  MenuItem,
+  DialogActions,
+  DialogTitle,
+  DialogContent,
+  Dialog,
+  Menu,
+  ListItemIcon,
   Tooltip,
+  Popover,
+  FormGroup,
+  FormControlLabel,
+  Checkbox,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
+import { flexRender } from "@/utils/flexRender";
 import {
-  IconArchive,
-  IconDotsVertical,
-  IconEye,
   IconFilter,
   IconNotes,
-  IconPencil,
-  IconPlus,
   IconRotate,
+  IconSearch,
   IconTrash,
   IconUsersGroup,
-  IconX,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
+import { Avatar } from "@mui/material";
 import Link from "next/link";
+import { IconDotsVertical } from "@tabler/icons-react";
+import { IconX } from "@tabler/icons-react";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
+import { IconPlus } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { TradeList } from "../team";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import GenerateCodeDialog from "../../modals/generate-code";
+import { IconEdit } from "@tabler/icons-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import ArchiveTeam from "../archive";
 import PermissionGuard from "@/app/auth/PermissionGuard";
 import CreateTeam from "../create";
 import TeamMembersLimit from "../team-members-limit";
 import EditTeam from "../edit";
-import { useServerTable } from "@/hooks/useServerTable";
-import TablePaginationFooter, { normalizePageSize } from "@/app/components/common/TablePaginationFooter";
-import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
-import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
-import ColumnVisibilityButton from "@/app/components/apps/inventory-new/shared/ColumnVisibilityButton";
-import { ROW_CHECKBOX_CLASS } from "@/app/components/apps/inventory-new/shared/selectColumn";
-import SearchField from "@/app/components/apps/surveys/shared/SearchField";
-import {
-  ConfirmModal,
-  ModalField,
-  ModalShell,
-  modalDangerBtnSx,
-  modalPrimaryBtnSx,
-  modalTextBtnSx,
-} from "@/app/components/apps/surveys/shared/FormModal";
-import {
-  actionSx,
-  tableHeadSx,
-  toolbarButtonSx,
-  toolbarRowSx,
-  toolbarSearchSx,
-} from "@/app/components/apps/surveys/shared/listStyle";
-
-// Teams list (/apps/teams/list) in the client's list look: search + filter on the left, Columns and a ⋮ menu
-// (Add Team, Team Members Limit, Archived List, Generate Code) on the right; the table
-// (☐ | Name | Company | Supervisor | Member Limit | Online | Actions) and the paging footer.
-// Row actions: eye opens the team, pencil edits it, ⋮ holds Archive (own teams) or Delete (subcontractor teams).
-// Same APIs as before.
-
-const cellSx = { fontSize: ".875rem", color: "#11142d" };
-const letterAvatarSx = { width: 28, height: 28, fontSize: "15px", bgcolor: "#777e89", color: "#fff" };
-// Square 35px toolbar icon buttons (client's filter button and bordered "More" button)
-const toolbarIconBtnSx = { "&&&": { minWidth: 35, width: 35, height: 35, minHeight: 35, p: 0 } };
-const isSubcontractorTeam = (item: { is_subcontractor?: boolean; company_id?: number; subcontractor_company_id?: number }) =>
-  item.is_subcontractor === true && item.company_id !== item.subcontractor_company_id;
+import SkeletonLoader from "@/app/components/SkeletonLoader";
+import Image from "next/image";
 
 dayjs.extend(customParseFormat);
 
@@ -123,7 +108,13 @@ export type UserList = {
   name: string;
 };
 
+import { useServerTable } from "@/hooks/useServerTable";
+import TablePaginationFooter, {
+  normalizePageSize,
+} from "@/app/components/common/TablePaginationFooter";
+import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type TeamFilters = {
   team: string;
   supervisor: string;
@@ -207,6 +198,8 @@ const TablePagination = () => {
   };
 
   const [archiveDrawerOpen, setarchiveDrawerOpen] = useState(false);
+  const [anchorEl2, setAnchorEl2] = React.useState<null | HTMLElement>(null);
+  const [search, setSearch] = useState("");
 
   const [filters, setFilters] = useState<TeamFilters>(DEFAULT_TEAM_FILTERS);
   const [tempFilters, setTempFilters] = useState(filters);
@@ -228,6 +221,7 @@ const TablePagination = () => {
   const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
   const [openGenerateDialog, setOpenGenerateDialog] = useState(false);
   const router = useRouter();
+  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   const searchParams = useSearchParams();
   const projectId = searchParams ? searchParams.get("project_id") : "";
   const [createDrawer, setCreateDrawer] = useState(false);
@@ -404,19 +398,41 @@ const TablePagination = () => {
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
   }, [data]);
 
-  const [rowMenuAnchor, setRowMenuAnchor] = useState<HTMLElement | null>(null);
-  const [rowMenuTeam, setRowMenuTeam] = useState<TeamList | null>(null);
-  const closeRowMenu = () => {
-    setRowMenuAnchor(null);
-    setRowMenuTeam(null);
-  };
-  const openTeam = (teamId: number) => router.push(`/apps/teams/team?team_id=${teamId}`);
+  const tableContainerRef = React.useRef<HTMLDivElement>(null);
+  const [isScrollable, setIsScrollable] = React.useState(false);
+
+  React.useEffect(() => {
+    const checkScroll = () => {
+      if (tableContainerRef.current) {
+        setIsScrollable(
+          tableContainerRef.current.scrollWidth >
+            tableContainerRef.current.clientWidth,
+        );
+      }
+    };
+    checkScroll();
+    window.addEventListener("resize", checkScroll);
+
+    const observer = new MutationObserver(checkScroll);
+    if (tableContainerRef.current) {
+      observer.observe(tableContainerRef.current, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+    }
+
+    return () => {
+      window.removeEventListener("resize", checkScroll);
+      observer.disconnect();
+    };
+  }, []);
 
   const columnHelper = createColumnHelper<TeamList>();
   const columns = [
     {
       id: "select",
-      header: () => (
+      header: ({ table }: any) => (
         <Stack direction="row" alignItems="center">
           <CustomCheckbox
             className="header-checkbox"
@@ -438,13 +454,23 @@ const TablePagination = () => {
       cell: ({ row }: any) => {
         const item = row.original;
         const isChecked = selectedRowIds.has(item.team_id);
+        const isHovered = hoveredRow === item.team_id;
+        const showCheckbox = isChecked || isHovered;
+        const subcontractor =
+          item.is_subcontractor === true &&
+          item.company_id !== item.subcontractor_company_id;
         return (
-          <Stack direction="row" alignItems="center" sx={{ pl: 1 }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            onMouseEnter={() => setHoveredRow(item.team_id)}
+            onMouseLeave={() => setHoveredRow(null)}
+            sx={{ pl: 1 }}
+          >
             <CustomCheckbox
-              className={isSubcontractorTeam(item) ? undefined : ROW_CHECKBOX_CLASS}
               checked={isChecked}
               onClick={(e) => e.stopPropagation()}
-              disabled={isSubcontractorTeam(item)}
+              disabled={subcontractor}
               onChange={(e) => {
                 e.stopPropagation();
                 e.preventDefault();
@@ -457,8 +483,8 @@ const TablePagination = () => {
                 setSelectedRowIds(newSelected);
               }}
               sx={{
-                opacity: isChecked ? 1 : 0,
-                pointerEvents: isChecked ? "auto" : "none",
+                opacity: showCheckbox ? 1 : 0,
+                pointerEvents: showCheckbox ? "auto" : "none",
                 transition: "opacity 0.2s ease",
               }}
             />
@@ -468,33 +494,34 @@ const TablePagination = () => {
     },
     columnHelper.accessor("name", {
       id: "name",
-      header: () => "Name",
+      header: () => (
+        <Stack direction="row" alignItems="center" spacing={4}>
+          <Typography variant="subtitle2" fontWeight="inherit">
+            Name
+          </Typography>
+        </Stack>
+      ),
       enableSorting: true,
+
       cell: ({ row }) => {
         const item = row.original;
-        const name = item.name ?? "";
+
+        const shouldHighlight =
+          item.is_subcontractor === true &&
+          item.company_id !== item.subcontractor_company_id;
+
         return (
-          <Link href={`/apps/teams/team?team_id=${item.team_id}`} passHref style={{ textDecoration: "none", minWidth: 0 }}>
-            <Stack direction="row" alignItems="center" gap="10px" sx={{ minWidth: 0 }}>
-              <Avatar src={item.image || undefined} alt={name} sx={letterAvatarSx}>
-                {(name || "?").charAt(0).toUpperCase()}
-              </Avatar>
-              <Box
-                component="span"
-                sx={{
-                  ...cellSx,
-                  // subcontractor teams keep their highlight colour
-                  ...(isSubcontractorTeam(item) && { color: "secondary.main" }),
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                  "&:hover": { color: "primary.main" },
-                }}
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <Link href={`/apps/teams/team?team_id=${item.team_id}`} passHref>
+              <Typography
+                className="f-14"
+                color={shouldHighlight ? "secondary" : "textPrimary"}
+                sx={{ cursor: "pointer", "&:hover": { color: "#173f98" } }}
               >
                 {item.name ?? "-"}
-              </Box>
-            </Stack>
-          </Link>
+              </Typography>
+            </Link>
+          </Stack>
         );
       },
     }),
@@ -502,28 +529,35 @@ const TablePagination = () => {
     columnHelper.accessor((row) => row?.subcontractor_company_name, {
       id: "subcontractorCompanyName",
       header: () => "Company",
-      meta: { label: "Company" },
-      cell: (info) => (
-        <Box component="span" sx={cellSx}>
-          {info.getValue() ?? "-"}
-        </Box>
-      ),
+      cell: (info) => {
+        return (
+          <Typography className="f-14" color="textPrimary">
+            {info.getValue() ?? "-"}
+          </Typography>
+        );
+      },
     }),
 
     columnHelper.accessor("supervisor_name", {
       id: "supervisorName",
       header: () => "Supervisor",
-      meta: { label: "Supervisor" },
       cell: (info) => {
         const row = info.row.original;
         const name = info.getValue();
+        const image = row.supervisor_image;
+        const defaultImage = "/images/users/user.png";
+
         return (
-          <Stack direction="row" alignItems="center" gap="8px" sx={{ minWidth: 0 }}>
-            <Avatar src={row.supervisor_image || undefined} alt={name} sx={{ width: 24, height: 24, fontSize: "12px" }}>
-              {name ? name.charAt(0).toUpperCase() : undefined}
-            </Avatar>
-            <Box component="span" sx={{ ...cellSx, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {name ?? "-"}
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <Avatar
+              src={image ? image : ""}
+              alt={name}
+              sx={{ width: 32, height: 32 }}
+            />
+            <Box>
+              <Typography className="f-14" color="textPrimary">
+                {name ?? "-"}
+              </Typography>
             </Box>
           </Stack>
         );
@@ -533,63 +567,73 @@ const TablePagination = () => {
     columnHelper.accessor((row) => row?.max_members, {
       id: "teamMemberLimit",
       header: () => "Member Limit",
-      meta: { label: "Member Limit", width: 130 },
-      cell: (info) => (
-        <Box component="span" sx={cellSx}>
-          {info.getValue() ?? "-"}
-        </Box>
-      ),
+      cell: (info) => {
+        return (
+          <Typography className="f-14" color="textPrimary">
+            {info.getValue()}
+          </Typography>
+        );
+      },
     }),
 
     columnHelper.accessor((row) => row?.team_member_count, {
       id: "teamMemberCount",
       header: () => "Online",
-      meta: { label: "Online", width: 100 },
-      cell: (info) => (
-        <Box component="span" sx={cellSx}>
-          {info.row.original.working_member_count + `/` + info.getValue()}
-        </Box>
-      ),
+      cell: (info) => {
+        const row = info.row.original;
+        const users = row.working_member_count;
+
+        return (
+          <Typography className="f-14" color="textPrimary">
+            {users + `/` + info.getValue()}
+          </Typography>
+        );
+      },
     }),
 
     columnHelper.display({
       id: "actions",
       header: "Actions",
-      meta: { width: 120 },
       cell: ({ row }) => {
         const item = row.original;
-        const subcontractor = isSubcontractorTeam(item);
+        const subcontractor =
+          item.is_subcontractor === true &&
+          item.company_id !== item.subcontractor_company_id;
         return (
-          <Stack direction="row" gap="1px">
-            <Tooltip title="View">
-              <IconButton aria-label={`Open ${item.name ?? "team"}`} onClick={() => openTeam(item.team_id)} sx={actionSx}>
-                <IconEye size={17} />
-              </IconButton>
-            </Tooltip>
-            {!subcontractor && (
-              <Tooltip title="Edit">
-                <IconButton aria-label={`Edit ${item.name ?? "team"}`} onClick={() => handleEditClick(item.team_id)} sx={actionSx}>
-                  <IconPencil size={15} />
+          <Stack direction="row" spacing={1}>
+            {subcontractor && (
+              <Tooltip title="Delete">
+                <IconButton
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteClick(item.team_id);
+                  }}
+                  color="error"
+                >
+                  <IconTrash size={18} />
                 </IconButton>
               </Tooltip>
             )}
-            <Tooltip title="More actions">
-              <IconButton
-                aria-label={`More actions for ${item.name ?? "team"}`}
-                onClick={(e) => {
-                  setRowMenuAnchor(e.currentTarget);
-                  setRowMenuTeam(item);
-                }}
-                sx={actionSx}
-              >
-                <IconDotsVertical size={17} />
-              </IconButton>
-            </Tooltip>
+            {!subcontractor && (
+              <Tooltip title="Edit">
+                <IconButton
+                  onClick={() => handleEditClick(item.team_id)}
+                  color="primary"
+                >
+                  <IconEdit size={18} />
+                </IconButton>
+              </Tooltip>
+            )}
           </Stack>
         );
       },
     }),
   ];
+
+  const handlePopoverOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl2(event.currentTarget);
+  };
+  const handlePopoverClose = () => setAnchorEl2(null);
 
   const {
     table,
@@ -607,12 +651,7 @@ const TablePagination = () => {
     data,
     columns,
     fetchData: fetchTeams,
-    debounceDependencies: [
-      searchTerm,
-      filters,
-      projectId,
-      isTableStateReady,
-    ],
+    debounceDependencies: [searchTerm, filters, projectId, isTableStateReady],
     state: { columnVisibility },
     onColumnVisibilityChange,
     shouldResetPageOnDebounce: () => {
@@ -632,7 +671,9 @@ const TablePagination = () => {
       if (!projectId) return;
       const urlProjectId = String(projectId);
       setFilters((prev) =>
-        prev.project === urlProjectId ? prev : { ...prev, project: urlProjectId },
+        prev.project === urlProjectId
+          ? prev
+          : { ...prev, project: urlProjectId },
       );
       setTempFilters((prev) =>
         prev.project === urlProjectId
@@ -727,46 +768,10 @@ const TablePagination = () => {
     );
   };
 
-  const [archiving, setArchiving] = useState(false);
-  const archiveTeams = async () => {
-    setArchiving(true);
-    try {
-      const payload = {
-        team_ids: usersToDelete.join(","),
-      };
-      const response = await api.post("team/archive-teams", payload);
-      toast.success(response.data.message);
-      setSelectedRowIds(new Set());
-      await fetchTeams();
-    } catch (error: any) {
-      console.log(error);
-    } finally {
-      setArchiving(false);
-      setConfirmOpen(false);
-    }
-  };
-
-  const applyClearedFilters = () => {
-    skipNextDependencyPageResetRef.current = false;
-    setTempFilters(DEFAULT_TEAM_FILTERS);
-    setFilters(DEFAULT_TEAM_FILTERS);
-    syncProjectQuery("");
-    setPagination((prev) =>
-      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
-    );
-    setOpen(false);
-  };
-
-  const applyFilters = () => {
-    const nextFilters = normalizeTeamFilters(tempFilters);
-    skipNextDependencyPageResetRef.current = false;
-    setFilters(nextFilters);
-    syncProjectQuery(nextFilters.project);
-    setPagination((prev) =>
-      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
-    );
-    setOpen(false);
-  };
+  const simpleColumns = columns.map((column) => ({
+    name: column.id ?? "Unnamed Column",
+    width: "auto",
+  }));
 
   return (
     <PermissionGuard permission="Teams">
@@ -777,269 +782,515 @@ const TablePagination = () => {
           flexDirection: "column",
         }}
       >
-        {/* Toolbar: search, filter (and clear / Archive) on the left; Columns and ⋮ on the right */}
+        {/* Render the search and table */}
         <Stack
-          direction={{ xs: "column", sm: "row" }}
-          alignItems={{ xs: "stretch", sm: "center" }}
+          className="list-toolbar"
           justifyContent="space-between"
-          gap={1}
-          sx={toolbarRowSx}
+          direction={{ xs: "column", sm: "row" }}
+          spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Stack direction="row" alignItems="center" gap="7px" flexWrap="wrap">
-            <SearchField
-              iconStart
+          <Grid display="flex" gap={1} alignItems={"center"}>
+            <TextField
+              id="search"
+              type="text"
+              size="small"
+              variant="outlined"
               placeholder="Search..."
               value={searchTerm}
-              onChange={(v) => {
+              onChange={(e) => {
                 skipNextDependencyPageResetRef.current = false;
-                setSearchTerm(v);
+                setSearchTerm(e.target.value);
                 setPagination((prev) =>
                   prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
                 );
               }}
-              sx={toolbarSearchSx}
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconSearch size={"16"} />
+                    </InputAdornment>
+                  ),
+                },
+              }}
             />
-            <Tooltip title="Filters">
-              <Button
-                variant="contained"
-                aria-label="Filters"
-                onClick={() => {
-                  setTempFilters(filters);
-                  setOpen(true);
-                }}
-                sx={[toolbarButtonSx, toolbarIconBtnSx]}
-              >
-                <IconFilter size={16} />
-              </Button>
-            </Tooltip>
+            <Button
+              variant="contained"
+              onClick={() => {
+                setTempFilters(filters);
+                setOpen(true);
+              }}
+              sx={{ mt: { xs: 1, sm: 0 }, ml: 1, minWidth: 32, px: 0 }}
+            >
+              <IconFilter width={18} />
+            </Button>
             {hasActiveFilters && (
-              <Tooltip title="Clear filters">
-                <Button
-                  variant="outlined"
-                  aria-label="Clear filters"
-                  onClick={handleClearAppliedFilters}
-                  sx={[modalDangerBtnSx, toolbarIconBtnSx]}
-                >
-                  <IconX size={16} />
-                </Button>
-              </Tooltip>
+              <Button
+                color="error"
+                variant="outlined"
+                onClick={handleClearAppliedFilters}
+                sx={{
+                  mt: { xs: 1, sm: 0 },
+                  ml: 1,
+                  minWidth: 32,
+                  px: 0,
+                }}
+                aria-label="Clear filters"
+              >
+                <IconX size={18} />
+              </Button>
             )}
+            <Dialog
+              open={open}
+              onClose={() => setOpen(false)}
+              fullWidth
+              maxWidth="sm"
+            >
+              <DialogTitle
+                sx={{ m: 0, position: "relative", overflow: "visible" }}
+              >
+                Filters
+                <IconButton
+                  aria-label="close"
+                  onClick={() => setOpen(false)}
+                  size="small"
+                  sx={{
+                    position: "absolute",
+                    right: 12,
+                    top: 8,
+                    color: (theme) => theme.palette.grey[900],
+                    backgroundColor: "transparent",
+                    zIndex: 10,
+                  }}
+                >
+                  <IconX size={18} />
+                </IconButton>
+              </DialogTitle>
+              <DialogContent>
+                <Stack spacing={2} mt={1}>
+                  <FilterSelect
+                    label="Project"
+                    value={normalizeTeamFilterValue(tempFilters.project)}
+                    options={projects.map((project) => ({
+                      value: String(project.id),
+                      label: project.name,
+                    }))}
+                    onChange={(v) =>
+                      setTempFilters({
+                        ...tempFilters,
+                        project: normalizeTeamFilterValue(v),
+                      })
+                    }
+                  />
+
+                  <FilterSelect
+                    label="Team"
+                    value={normalizeTeamFilterValue(tempFilters.team)}
+                    options={uniqueTrades.map((trade) => ({
+                      value: String(trade.id),
+                      label: trade.name,
+                    }))}
+                    onChange={(v) =>
+                      setTempFilters({
+                        ...tempFilters,
+                        team: normalizeTeamFilterValue(v),
+                      })
+                    }
+                  />
+
+                  <FilterSelect
+                    label="Supervisor"
+                    value={normalizeTeamFilterValue(tempFilters.supervisor)}
+                    options={uniqueSupervisors.map((supervisor) => ({
+                      value: String(supervisor.id),
+                      label: supervisor.name,
+                    }))}
+                    onChange={(v) =>
+                      setTempFilters({
+                        ...tempFilters,
+                        supervisor: normalizeTeamFilterValue(v),
+                      })
+                    }
+                  />
+                </Stack>
+              </DialogContent>
+
+              <DialogActions>
+                <Button
+                  onClick={() => {
+                    skipNextDependencyPageResetRef.current = false;
+                    setTempFilters(DEFAULT_TEAM_FILTERS);
+                    setFilters(DEFAULT_TEAM_FILTERS);
+                    syncProjectQuery("");
+                    setPagination((prev) =>
+                      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
+                    );
+                    setOpen(false);
+                  }}
+                  color="inherit"
+                >
+                  Clear
+                </Button>
+
+                <Button
+                  variant="contained"
+                  onClick={() => {
+                    const nextFilters = normalizeTeamFilters(tempFilters);
+                    skipNextDependencyPageResetRef.current = false;
+                    setFilters(nextFilters);
+                    syncProjectQuery(nextFilters.project);
+                    setPagination((prev) =>
+                      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
+                    );
+                    setOpen(false);
+                  }}
+                >
+                  Apply
+                </Button>
+              </DialogActions>
+            </Dialog>
+          </Grid>
+          <Stack
+            mb={2}
+            justifyContent="end"
+            direction={{ xs: "column", sm: "row" }}
+          >
             {selectedRowIds.size > 0 && (
               <Button
                 variant="outlined"
-                startIcon={<IconArchive size={16} />}
+                color="error"
+                startIcon={<IconTrash width={18} />}
                 onClick={() => {
-                  setUsersToDelete(Array.from(selectedRowIds));
+                  const selectedIds = Array.from(selectedRowIds);
+                  setUsersToDelete(selectedIds);
                   setConfirmOpen(true);
                 }}
-                sx={[modalDangerBtnSx, { "&&&": { height: 35, minHeight: 35, py: 0 } }]}
               >
-                Archive {selectedRowIds.size}
+                Archive
               </Button>
             )}
-          </Stack>
-          <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexWrap="wrap">
-            <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
-            <Tooltip title="More">
-              <Button
-                variant="outlined"
-                id="teams-more-button"
-                aria-label="More"
-                aria-controls={openMenu ? "teams-more-menu" : undefined}
-                aria-haspopup="true"
-                aria-expanded={openMenu ? "true" : undefined}
-                onClick={handleClick}
-                sx={[toolbarButtonSx, toolbarIconBtnSx]}
+
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
+            <Popover
+              open={Boolean(anchorEl2)}
+              anchorEl={anchorEl2}
+              onClose={handlePopoverClose}
+              anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+              transformOrigin={{ vertical: "top", horizontal: "right" }}
+              PaperProps={{
+                sx: {
+                  width: 280,
+                  mt: 1,
+                  p: 1,
+                  borderRadius: 2,
+                  boxShadow: "0 12px 32px rgba(15, 23, 42, 0.14)",
+                  border: "1px solid #e5e7eb",
+                  maxHeight: "min(420px, calc(100vh - 140px))",
+                  overflow: "hidden",
+                },
+              }}
+            >
+              <TextField
+                size="small"
+                placeholder="Search columns..."
+                fullWidth
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                sx={{
+                  mb: 1,
+                  "& .MuiInputBase-root": {
+                    borderRadius: 1.5,
+                    backgroundColor: "#fff",
+                  },
+                }}
+              />
+              <Box
+                sx={{
+                  maxHeight: "calc(min(420px, calc(100vh - 140px)) - 64px)",
+                  overflowY: "auto",
+                  pr: 0.5,
+                }}
               >
-                <IconDotsVertical size={19} />
-              </Button>
-            </Tooltip>
+                <FormGroup sx={{ gap: 0.25 }}>
+                  {(() => {
+                    const columnOptions = table
+                      .getAllLeafColumns()
+                      .filter((col: any) => {
+                        const excludedColumns = ["conflicts", "select"];
+                        if (excludedColumns.includes(col.id)) return false;
+
+                        return col.id
+                          .toLowerCase()
+                          .includes(search.toLowerCase());
+                      });
+                    const allSelected =
+                      columnOptions.length > 0 &&
+                      columnOptions.every((col: any) => col.getIsVisible());
+                    const someSelected = columnOptions.some((col: any) =>
+                      col.getIsVisible(),
+                    );
+
+                    return (
+                      <>
+                        <FormControlLabel
+                          control={
+                            <CustomCheckbox
+                              size="small"
+                              checked={allSelected}
+                              indeterminate={!allSelected && someSelected}
+                              disabled={columnOptions.length === 0}
+                              onChange={(e) => {
+                                e.stopPropagation();
+                                columnOptions.forEach((col: any) =>
+                                  col.toggleVisibility(e.target.checked),
+                                );
+                              }}
+                              onClick={(e) => e.stopPropagation()}
+                              sx={{
+                                p: 0.5,
+                                mr: 1,
+                              }}
+                            />
+                          }
+                          sx={{
+                            m: 0,
+                            px: 0.75,
+                            py: 0.375,
+                            width: "100%",
+                            borderRadius: 1.5,
+                            alignItems: "center",
+                            textTransform: "none",
+                            borderBottom: "1px solid #eef2f7",
+                            mb: 0.25,
+                            "&:hover": {
+                              backgroundColor: "#f8fafc",
+                            },
+                            "& .MuiFormControlLabel-label": {
+                              fontSize: "0.875rem",
+                              lineHeight: 1.35,
+                              whiteSpace: "nowrap",
+                              fontWeight: 600,
+                            },
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          label="Select All"
+                        />
+                        {columnOptions.map((col: any) => (
+                          <FormControlLabel
+                            key={col.id}
+                            control={
+                              <CustomCheckbox
+                                size="small"
+                                checked={col.getIsVisible()}
+                                onChange={(e) => {
+                                  e.stopPropagation();
+                                  col.getToggleVisibilityHandler()(e);
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                                sx={{
+                                  p: 0.5,
+                                  mr: 1,
+                                }}
+                              />
+                            }
+                            sx={{
+                              m: 0,
+                              px: 0.75,
+                              py: 0.375,
+                              width: "100%",
+                              borderRadius: 1.5,
+                              alignItems: "center",
+                              textTransform: "none",
+                              "&:hover": {
+                                backgroundColor: "#f8fafc",
+                              },
+                              "& .MuiFormControlLabel-label": {
+                                fontSize: "0.875rem",
+                                lineHeight: 1.35,
+                                whiteSpace: "nowrap",
+                              },
+                            }}
+                            onClick={(e) => e.stopPropagation()}
+                            label={
+                              col.columnDef.meta?.label ||
+                              (typeof col.columnDef.header === "string" &&
+                              col.columnDef.header.trim() !== ""
+                                ? col.columnDef.header
+                                : col.id
+                                    .replace(/([A-Z])/g, " $1")
+                                    .replace(/^./, (str: string) =>
+                                      str.toUpperCase(),
+                                    )
+                                    .trim())
+                            }
+                          />
+                        ))}
+                      </>
+                    );
+                  })()}
+                </FormGroup>
+              </Box>
+            </Popover>
+            <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+              <DialogTitle>Confirm Deletion</DialogTitle>
+              <DialogContent>
+                <Typography color="textSecondary">
+                  Are you sure you want to archive {usersToDelete.length} team
+                  {usersToDelete.length > 1 ? "s" : ""} from the teams?
+                </Typography>
+              </DialogContent>
+              <DialogActions>
+                <Button
+                  onClick={() => setConfirmOpen(false)}
+                  variant="outlined"
+                  color="primary"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={async () => {
+                    try {
+                      const payload = {
+                        team_ids: usersToDelete.join(","),
+                      };
+                      const response = await api.post(
+                        "team/archive-teams",
+                        payload,
+                      );
+                      toast.success(response.data.message);
+                      setSelectedRowIds(new Set());
+                      await fetchTeams();
+                    } catch (error: any) {
+                      console.log(error);
+                    } finally {
+                      setConfirmOpen(false);
+                    }
+                  }}
+                  variant="outlined"
+                  color="error"
+                >
+                  Archive
+                </Button>
+              </DialogActions>
+            </Dialog>
+            {/* delete subcontractor team */}
+            <Dialog open={openConfirm} onClose={handleCancelDelete}>
+              <DialogTitle>Confirm Deletion</DialogTitle>
+              <DialogContent>
+                <Typography>
+                  Are you sure you want to remove this subcontractor team?
+                </Typography>
+              </DialogContent>
+              <DialogActions>
+                <Button onClick={handleCancelDelete}>Cancel</Button>
+                <Button
+                  onClick={handleConfirmDelete}
+                  color="error"
+                  variant="contained"
+                >
+                  Delete
+                </Button>
+              </DialogActions>
+            </Dialog>
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={16} />}
+              onClick={() => setCreateDrawer(true)}
+              sx={{ ml: 1 }}
+            >
+              Add Team
+            </Button>
+            <IconButton
+              sx={{ margin: "0px" }}
+              id="basic-button"
+              aria-controls={openMenu ? "basic-menu" : undefined}
+              aria-haspopup="true"
+              aria-expanded={openMenu ? "true" : undefined}
+              onClick={handleClick}
+            >
+              <IconDotsVertical width={18} />
+            </IconButton>
+            <Menu
+              id="basic-menu"
+              anchorEl={anchorEl}
+              open={openMenu}
+              onClose={handleClose}
+              slotProps={{
+                list: {
+                  "aria-labelledby": "basic-button",
+                },
+              }}
+            >
+              <MenuItem onClick={handleClose}>
+                <Link
+                  color="body1"
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setTeamMembersLimit(true);
+                  }}
+                  style={{
+                    width: "100%",
+                    color: "#11142D",
+                    textTransform: "none",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyItems: "center",
+                  }}
+                >
+                  <ListItemIcon>
+                    <IconUsersGroup width={18} />
+                  </ListItemIcon>
+                  Team Members Limit
+                </Link>
+              </MenuItem>
+
+              <MenuItem onClick={handleClose}>
+                <Link
+                  color="body1"
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setarchiveDrawerOpen(true);
+                  }}
+                  style={{
+                    width: "100%",
+                    color: "#11142D",
+                    textTransform: "none",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyItems: "center",
+                  }}
+                >
+                  <ListItemIcon>
+                    <IconNotes width={18} />
+                  </ListItemIcon>
+                  Archived List
+                </Link>
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  setOpenGenerateDialog(true);
+                  handleClose(); // close MUI menu
+                }}
+              >
+                <ListItemIcon>
+                  <IconRotate width={18} />
+                </ListItemIcon>
+                Generate Code
+              </MenuItem>
+            </Menu>
+
+            <GenerateCodeDialog
+              title="Generate Code"
+              mode="generate"
+              open={openGenerateDialog}
+              onClose={() => setOpenGenerateDialog(false)}
+              onGenerate={handleGenerateCode}
+            />
           </Stack>
         </Stack>
         <Divider />
-
-        {/* Toolbar ⋮ menu */}
-        <Menu
-          id="teams-more-menu"
-          anchorEl={anchorEl}
-          open={openMenu}
-          onClose={handleClose}
-          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-          transformOrigin={{ vertical: "top", horizontal: "right" }}
-          slotProps={{ list: { "aria-labelledby": "teams-more-button" } }}
-        >
-          <MenuItem
-            onClick={() => {
-              setCreateDrawer(true);
-              handleClose();
-            }}
-          >
-            <ListItemIcon>
-              <IconPlus width={18} />
-            </ListItemIcon>
-            Add Team
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setTeamMembersLimit(true);
-              handleClose();
-            }}
-          >
-            <ListItemIcon>
-              <IconUsersGroup width={18} />
-            </ListItemIcon>
-            Team Members Limit
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setarchiveDrawerOpen(true);
-              handleClose();
-            }}
-          >
-            <ListItemIcon>
-              <IconNotes width={18} />
-            </ListItemIcon>
-            Archived List
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setOpenGenerateDialog(true);
-              handleClose();
-            }}
-          >
-            <ListItemIcon>
-              <IconRotate width={18} />
-            </ListItemIcon>
-            Generate Code
-          </MenuItem>
-        </Menu>
-
-        {/* Row ⋮ menu: Archive for own teams, Delete for subcontractor teams */}
-        <Menu
-          anchorEl={rowMenuAnchor}
-          open={Boolean(rowMenuAnchor)}
-          onClose={closeRowMenu}
-          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-          transformOrigin={{ vertical: "top", horizontal: "right" }}
-        >
-          {rowMenuTeam && isSubcontractorTeam(rowMenuTeam) ? (
-            <MenuItem
-              onClick={() => {
-                if (rowMenuTeam) handleDeleteClick(rowMenuTeam.team_id);
-                closeRowMenu();
-              }}
-              sx={{ color: "#b74653" }}
-            >
-              <ListItemIcon sx={{ color: "#b74653" }}>
-                <IconTrash size={17} />
-              </ListItemIcon>
-              Delete
-            </MenuItem>
-          ) : (
-            <MenuItem
-              onClick={() => {
-                if (rowMenuTeam) {
-                  setUsersToDelete([rowMenuTeam.team_id]);
-                  setConfirmOpen(true);
-                }
-                closeRowMenu();
-              }}
-              sx={{ color: "#b74653" }}
-            >
-              <ListItemIcon sx={{ color: "#b74653" }}>
-                <IconArchive size={17} />
-              </ListItemIcon>
-              Archive
-            </MenuItem>
-          )}
-        </Menu>
-
-        {/* Filters */}
-        <ModalShell
-          open={open}
-          title="Filters"
-          onClose={() => setOpen(false)}
-          width={600}
-          footer={
-            <>
-              <Button onClick={applyClearedFilters} sx={modalTextBtnSx}>
-                Clear
-              </Button>
-              <Button variant="contained" onClick={applyFilters} sx={modalPrimaryBtnSx}>
-                Apply
-              </Button>
-            </>
-          }
-        >
-          <ModalField label="Project">
-            <FilterSelect
-              label=""
-              value={normalizeTeamFilterValue(tempFilters.project)}
-              options={projects.map((project) => ({ value: String(project.id), label: project.name }))}
-              onChange={(v) =>
-                setTempFilters({
-                  ...tempFilters,
-                  project: normalizeTeamFilterValue(v),
-                })
-              }
-            />
-          </ModalField>
-          <ModalField label="Team">
-            <FilterSelect
-              label=""
-              value={normalizeTeamFilterValue(tempFilters.team)}
-              options={uniqueTrades.map((trade) => ({ value: String(trade.id), label: trade.name }))}
-              onChange={(v) =>
-                setTempFilters({
-                  ...tempFilters,
-                  team: normalizeTeamFilterValue(v),
-                })
-              }
-            />
-          </ModalField>
-          <ModalField label="Supervisor">
-            <FilterSelect
-              label=""
-              value={normalizeTeamFilterValue(tempFilters.supervisor)}
-              options={uniqueSupervisors.map((supervisor) => ({ value: String(supervisor.id), label: supervisor.name }))}
-              onChange={(v) =>
-                setTempFilters({
-                  ...tempFilters,
-                  supervisor: normalizeTeamFilterValue(v),
-                })
-              }
-            />
-          </ModalField>
-        </ModalShell>
-
-        {/* Archive one or the selected teams */}
-        <ConfirmModal
-          open={confirmOpen}
-          title={usersToDelete.length > 1 ? `Archive ${usersToDelete.length} teams?` : "Archive team?"}
-          message={`Are you sure you want to archive ${usersToDelete.length} team${usersToDelete.length > 1 ? "s" : ""} from the teams?`}
-          confirmLabel="Archive"
-          busy={archiving}
-          onClose={() => setConfirmOpen(false)}
-          onConfirm={archiveTeams}
-        />
-
-        {/* Delete subcontractor team */}
-        <ConfirmModal
-          open={openConfirm}
-          title="Delete team?"
-          message="Are you sure you want to remove this subcontractor team?"
-          confirmLabel="Delete"
-          onClose={handleCancelDelete}
-          onConfirm={handleConfirmDelete}
-        />
-
-        <GenerateCodeDialog
-          title="Generate Code"
-          mode="generate"
-          open={openGenerateDialog}
-          onClose={() => setOpenGenerateDialog(false)}
-          onGenerate={handleGenerateCode}
-        />
 
         {/* Archive team list */}
         <ArchiveTeam
@@ -1072,30 +1323,192 @@ const TablePagination = () => {
           />
         )}
 
-        <Box
+        <TableContainer
+          ref={tableContainerRef}
           sx={{
-            display: "flex",
-            flexDirection: "column",
             flex: 1,
-            minHeight: 130,
-            "& .MuiTableCell-root": { px: "12px" },
-            "&& thead .header-checkbox": { height: "auto !important", width: "auto !important", p: "0 !important" },
-            "& table": { minWidth: 900 },
-            ...tableHeadSx,
+            minHeight: 0,
+            overflowX: "auto",
+            overflowY: "auto",
           }}
         >
-          <InventoryTable
-            table={table}
-            loading={fetchTeam}
-            rowCount={data.length}
-            onRowClick={(item: TeamList) => {
-              if (!isSubcontractorTeam(item)) openTeam(item.team_id);
-            }}
-          />
-        </Box>
+          <Table stickyHeader aria-label="sticky table">
+            <TableHead>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => {
+                    const isActive = header.column.getIsSorted();
+                    const isAsc = header.column.getIsSorted() === "asc";
+                    const isSortable = header.column.getCanSort();
+
+                    return (
+                      <TableCell
+                        key={header.id}
+                        align="center"
+                        sx={{
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
+                          width:
+                            header.column.id === "actions"
+                              ? 120
+                              : header.column.id === "select"
+                                ? 30
+                                : "auto",
+
+                          ...(header.column.id === "actions" && {
+                            position: "sticky",
+                            right: 0,
+                            backgroundColor: "background.paper",
+                            zIndex: 3,
+                            boxShadow: isScrollable
+                              ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
+                              : "none",
+                          }),
+                        }}
+                      >
+                        <Box
+                          onClick={header.column.getToggleSortingHandler()}
+                          p={0}
+                          sx={{
+                            cursor: isSortable ? "pointer" : "default",
+                            border: "2px solid transparent",
+                            borderRadius: "6px",
+                            display: "flex",
+                            justifyContent: "flex-start",
+                            "&:hover": { color: "#888" },
+                            "&:hover .hoverIcon": { opacity: 1 },
+                          }}
+                        >
+                          <Typography variant="subtitle2" component="div">
+                            {flexRender(
+                              header.column.columnDef.header,
+                              header.getContext(),
+                            )}
+                          </Typography>
+                          {isSortable && (
+                            <Box
+                              component="span"
+                              className="hoverIcon"
+                              ml={0.5}
+                              sx={{
+                                transition: "opacity 0.2s",
+                                opacity: isActive ? 1 : 0,
+                                fontSize: "0.9rem",
+                                color: isActive ? "#000" : "#888",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                              }}
+                            >
+                              {isActive ? (isAsc ? "↑" : "↓") : "↑"}
+                            </Box>
+                          )}
+                        </Box>
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              ))}
+            </TableHead>
+            <TableBody>
+              {fetchTeam ? (
+                <SkeletonLoader
+                  columns={simpleColumns}
+                  rowCount={simpleColumns.length}
+                  hasAvatar={true}
+                />
+              ) : data.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={columns.length}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        height: "calc(50vh - 100px)",
+                      }}
+                    >
+                      <Image
+                        src="/images/no-data.png"
+                        alt="No data"
+                        style={{
+                          maxWidth: "100%",
+                          maxHeight: "100%",
+                        }}
+                        width={200}
+                        height={200}
+                      />
+                    </Box>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                table.getRowModel().rows.map((row) => {
+                  const item = row.original;
+                  const isDisabled =
+                    item.is_subcontractor === true &&
+                    item.company_id !== item.subcontractor_company_id;
+
+                  return (
+                    <TableRow
+                      key={row.id}
+                      hover
+                      sx={{
+                        cursor: isDisabled ? "default" : "pointer",
+                      }}
+                    >
+                      {row.getVisibleCells().map((cell) => {
+                        const isActionCell = cell.column.id === "actions";
+                        const isCheckboxCell = cell.column.id === "name";
+
+                        return (
+                          <TableCell
+                            key={cell.id}
+                            sx={{
+                              padding: "8px 10px",
+                              ...(cell.column.id === "actions" && {
+                                position: "sticky",
+                                right: 0,
+                                backgroundColor: "background.paper",
+                                zIndex: 1,
+                                boxShadow: isScrollable
+                                  ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
+                                  : "none",
+                              }),
+                            }}
+                            onClick={() => {
+                              if (
+                                !isDisabled &&
+                                !isActionCell &&
+                                !isCheckboxCell
+                              ) {
+                                router.push(
+                                  `/apps/teams/team?team_id=${row.original.team_id}`,
+                                );
+                              }
+                            }}
+                          >
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext(),
+                            )}
+                          </TableCell>
+                        );
+                      })}
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        {data.length ? <Divider /> : <></>}
         <Divider />
         <TablePaginationFooter
-          selectedCount={selectedRowIds.size}
+          selectedCount={
+            typeof selectedRowIds !== "undefined"
+              ? selectedRowIds.size
+              : undefined
+          }
           table={table}
           totalRows={totalRows}
         />

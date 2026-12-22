@@ -355,6 +355,11 @@ const AdminProjects = () => {
             ))}
             {hasUnsectioned && namedSections.length > 0 && <MenuItem value={NO_SECTION}>No section</MenuItem>}
           </Select>
+        </Stack>
+        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexWrap="wrap">
+          <Button variant="outlined" startIcon={<IconArchive size={16} />} onClick={() => setArchiveListOpen(true)} sx={toolbarButtonSx}>
+            Archived
+          </Button>
           {selectedRowIds.size > 0 && (
             <Button
               variant="outlined"
@@ -365,11 +370,6 @@ const AdminProjects = () => {
               Archive {selectedRowIds.size}
             </Button>
           )}
-        </Stack>
-        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexWrap="wrap">
-          <Button variant="outlined" startIcon={<IconArchive size={16} />} onClick={() => setArchiveListOpen(true)} sx={toolbarButtonSx}>
-            Archived
-          </Button>
           <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={handleCreate} sx={toolbarButtonSx}>
             Add project
           </Button>

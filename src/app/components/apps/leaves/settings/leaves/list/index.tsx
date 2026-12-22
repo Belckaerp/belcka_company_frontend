@@ -152,19 +152,8 @@ const LeaveCategoryList = () => {
       <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" gap={1} sx={toolbarRowSx}>
         <Stack direction="row" alignItems="center" gap="7px" flexWrap="wrap">
           <SearchField iconStart placeholder="Search..." value={searchTerm} onChange={setSearchTerm} sx={toolbarSearchSx} />
-          {selectedRowIds.size > 0 && (
-            <Button
-              variant="outlined"
-              startIcon={<IconArchive size={16} />}
-              onClick={() => setToArchive(Array.from(selectedRowIds))}
-              sx={[modalDangerBtnSx, { "&&&": { height: 35, minHeight: 35, py: 0 } }]}
-            >
-              Archive {selectedRowIds.size}
-            </Button>
-          )}
         </Stack>
         <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexWrap="wrap">
-          <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
           <Button
             variant="outlined"
             startIcon={<IconShield size={16} />}
@@ -176,6 +165,17 @@ const LeaveCategoryList = () => {
           <Button variant="outlined" startIcon={<IconArchive size={16} />} onClick={() => setArchiveDrawerOpen(true)} sx={toolbarButtonSx}>
             Archived
           </Button>
+          {selectedRowIds.size > 0 && (
+            <Button
+              variant="outlined"
+              startIcon={<IconArchive size={16} />}
+              onClick={() => setToArchive(Array.from(selectedRowIds))}
+              sx={[modalDangerBtnSx, { "&&&": { height: 35, minHeight: 35, py: 0 } }]}
+            >
+              Archive {selectedRowIds.size}
+            </Button>
+          )}
+          <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
           <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setFormFor(0)} sx={toolbarButtonSx}>
             Add category
           </Button>

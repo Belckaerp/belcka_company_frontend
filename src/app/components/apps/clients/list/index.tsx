@@ -308,6 +308,13 @@ const ClientList = () => {
       <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" gap={1} sx={toolbarRowSx}>
         <Stack direction="row" alignItems="center" gap="7px" flexWrap="wrap">
           <SearchField iconStart placeholder="Search..." value={searchTerm} onChange={setSearchTerm} sx={toolbarSearchSx} />
+        </Stack>
+        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px">
+          <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
+          {/* Archived clients and Add client straight in the toolbar (one click, no ⋮ menu) */}
+          <Button variant="outlined" startIcon={<IconArchive size={16} />} onClick={() => setArchiveDrawerOpen(true)} sx={toolbarButtonSx}>
+            Archived
+          </Button>
           {selectedRowIds.size > 0 && (
             <Button
               variant="outlined"
@@ -318,13 +325,6 @@ const ClientList = () => {
               Archive {selectedRowIds.size}
             </Button>
           )}
-        </Stack>
-        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px">
-          <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
-          {/* Archived clients and Add client straight in the toolbar (one click, no ⋮ menu) */}
-          <Button variant="outlined" startIcon={<IconArchive size={16} />} onClick={() => setArchiveDrawerOpen(true)} sx={toolbarButtonSx}>
-            Archived
-          </Button>
           <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setFormFor(0)} sx={toolbarButtonSx}>
             Add client
           </Button>

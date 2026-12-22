@@ -2506,12 +2506,11 @@ const ProductList = () => {
               <IconButton
                 color="primary"
                 onClick={() => setHireHistoryDrawer(true)}
-                sx={{ ml: 1 }}
+                sx={{ ml: 1 ,mr:1}}
               >
                 <IconHistory width={18} />
               </IconButton>
             </Tooltip>
-            <ColumnsButton onClick={(event) => setAnchorEl2(event.currentTarget)} sx={{ mr: 1 }} />
 
             <Button
               color="primary"
@@ -2524,6 +2523,7 @@ const ProductList = () => {
             >
               Activity
             </Button>
+            <ColumnsButton onClick={(event) => setAnchorEl2(event.currentTarget)} sx={{ mr: 1 }} />
 
             {selectedRowIds.size > 0 && (
               <Button

@@ -847,6 +847,18 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
               {!hrMode && (
                 <ColumnsButton onClick={(event) => setColumnMenuAnchor(event.currentTarget)} />
               )}
+              {hrMode && (
+                <Button
+                  variant="outlined"
+                  startIcon={<IconLayoutGrid size={15} />}
+                  endIcon={<IconChevronDown size={13} />}
+                  onClick={(event) => setColumnMenuAnchor(event.currentTarget)}
+                  aria-label="Column visibility"
+                  sx={{ textTransform: "none", fontWeight: 500, whiteSpace: "nowrap" }}
+                >
+                  Columns
+                </Button>
+              )}
               {canUpload && (
                 <Button
                   variant="contained"
@@ -859,18 +871,6 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
                   }}
                 >
                   Upload document
-                </Button>
-              )}
-              {hrMode && (
-                <Button
-                  variant="outlined"
-                  startIcon={<IconLayoutGrid size={15} />}
-                  endIcon={<IconChevronDown size={13} />}
-                  onClick={(event) => setColumnMenuAnchor(event.currentTarget)}
-                  aria-label="Column visibility"
-                  sx={{ textTransform: "none", fontWeight: 500, whiteSpace: "nowrap" }}
-                >
-                  Columns
                 </Button>
               )}
             </Box>

@@ -249,6 +249,7 @@ const ProjectRolesList = () => {
       {/* Toolbar: search, Remove while rows are selected, Add Role */}
       <Box sx={toolbarSx}>
         <SearchField iconStart placeholder="Search roles" value={searchTerm} onChange={setSearchTerm} sx={searchSx} />
+        <Box sx={{ flex: 1 }} />
         {selectedIds.size > 0 && (
           <Button
             variant="outlined"
@@ -259,7 +260,6 @@ const ProjectRolesList = () => {
             Remove {selectedIds.size}
           </Button>
         )}
-        <Box sx={{ flex: 1 }} />
         <Button variant="contained" startIcon={<IconPlus size={17} />} onClick={openAdd} sx={[modalPrimaryBtnSx, { "&&&": { minHeight: 36 } }]}>
           Add Role
         </Button>

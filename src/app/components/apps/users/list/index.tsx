@@ -2369,7 +2369,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                             <Button
                                 variant="outlined"
                                 color="error"
-                                sx={{ml: 2}}
+                                sx={{ml: 1}}
                                 startIcon={<IconTrash width={18}/>}
                                 onClick={() => {
                                     const selectedIds = Array.from(selectedRowIds);
