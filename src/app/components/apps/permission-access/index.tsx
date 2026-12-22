@@ -1,14 +1,15 @@
 'use client';
 import React, {useCallback, useEffect, useState} from 'react';
 import dynamic from 'next/dynamic';
-import {Box, Button, Tab, Tabs} from '@mui/material';
+import {Box, Button, Tab, Tabs, Typography} from '@mui/material';
 import {useRouter, useSearchParams} from 'next/navigation';
-import {IconAdjustments} from '@tabler/icons-react';
+import {IconAdjustments, IconArrowLeft, IconPlus} from '@tabler/icons-react';
 import {pageTabsSx} from '@/utils/theme/compactTokens';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import {notifyUserPermissionsChanged} from '@/lib/permissions';
-import SetsList from './sets-list';
+import {modalOutlinedBtnSx, modalPrimaryBtnSx} from '@/app/components/apps/surveys/shared/FormModal';
+import SetsList, {CopySetDialog} from './sets-list';
 import SetEditor from './set-editor';
 import UsersTab from './users-tab';
 import {apiMessage, SetSummary} from './lib';
@@ -29,6 +30,7 @@ const PermissionAccess = ({view = 'sets'}: {view?: 'sets' | 'users'}) => {
     const [editId, setEditId] = useState<number | null>(() => Number(params?.get('set')) || null);
     const [sets, setSets] = useState<SetSummary[]>([]);
     const [loading, setLoading] = useState(true);
+    const [newOpen, setNewOpen] = useState(false);
 
     const loadSets = useCallback(() => {
         setLoading(true);
@@ -64,33 +66,51 @@ const PermissionAccess = ({view = 'sets'}: {view?: 'sets' | 'users'}) => {
     }
 
     return (
-        // Fixed to the screen like the Users list: tabs stay, the content scrolls inside.
+        // Fixed to the screen like the Users list: the heading stays, the content scrolls inside.
         <Box sx={{height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column'}}>
-            <Box sx={{flexShrink: 0, display: 'flex', alignItems: 'center', pr: 2, borderBottom: 1, borderColor: 'divider'}}>
-                <Tabs
-                    value={tab === 'other' ? false : tab}
-                    onChange={(_, v) => {
-                        setTab(v);
-                        setEditId(null);
-                    }}
-                    // Text-only tabs, same look as the Payslips / Payments / Invoices tabs.
-                    sx={{flex: 1, ...pageTabsSx}}
-                >
-                    <Tab value="sets" label="Permission Sets" disableRipple />
-                </Tabs>
-                <Button
-                    variant={tab === 'other' ? 'contained' : 'outlined'}
-                    startIcon={<IconAdjustments size={18} />}
-                    onClick={() => {
-                        setTab('other');
-                        setEditId(null);
-                    }}
-                    sx={{textTransform: 'none', flexShrink: 0}}
-                >
-                    Other Permissions
-                </Button>
+            {/* Heading row (client's design): title on the left, the page's buttons on the right. */}
+            <Box
+                sx={{
+                    p: '17px 19px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    flexWrap: 'wrap',
+                    borderBottom: '1px solid #e0e3e6',
+                    flexShrink: 0,
+                }}
+            >
+                <Typography component="h2" sx={{m: 0, fontSize: '1.25rem', lineHeight: 1.5, fontWeight: 600, letterSpacing: '-0.25px', color: '#11142d'}}>
+                    {tab === 'other' ? 'Other Permissions' : 'Permission Sets'}
+                </Typography>
+                <Box sx={{display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
+                    {tab === 'other' ? (
+                        <Button variant="outlined" startIcon={<IconArrowLeft size={18} />} onClick={() => setTab('sets')} sx={modalOutlinedBtnSx}>
+                            Permission Sets
+                        </Button>
+                    ) : (
+                        <>
+                            <Button
+                                variant="outlined"
+                                startIcon={<IconAdjustments size={18} />}
+                                onClick={() => {
+                                    setTab('other');
+                                    setEditId(null);
+                                }}
+                                sx={modalOutlinedBtnSx}
+                            >
+                                Other Permissions
+                            </Button>
+                            <Button variant="contained" startIcon={<IconPlus size={18} />} onClick={() => setNewOpen(true)} sx={modalPrimaryBtnSx}>
+                                New set
+                            </Button>
+                        </>
+                    )}
+                </Box>
             </Box>
-            <Box sx={{p: {xs: 2, md: 3}, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflowY: tab === 'users' || editId ? 'hidden' : 'auto'}}>
+            {/* The card grid sets its own (client's) padding; the editor and Other Permissions keep theirs. */}
+            <Box sx={{p: tab === 'sets' && !editId ? 0 : {xs: 2, md: 3}, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflowY: tab === 'users' || editId ? 'hidden' : 'auto'}}>
                 {tab === 'other' ? (
                     <>
                         <Tabs
@@ -122,6 +142,16 @@ const PermissionAccess = ({view = 'sets'}: {view?: 'sets' | 'users'}) => {
                     <SetsList sets={sets} loading={loading} onOpen={openSet} onChanged={changed} />
                 )}
             </Box>
+            <CopySetDialog
+                open={newOpen}
+                source={null}
+                onClose={() => setNewOpen(false)}
+                onCreated={(id) => {
+                    setNewOpen(false);
+                    changed();
+                    openSet(id);
+                }}
+            />
         </Box>
     );
 };

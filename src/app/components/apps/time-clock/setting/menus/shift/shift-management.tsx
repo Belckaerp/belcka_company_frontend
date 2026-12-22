@@ -1,423 +1,198 @@
-import React, {useState, useEffect, useCallback, useMemo} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
+    Avatar,
     Box,
-    Typography,
-    TextField,
-    Autocomplete,
+    Button,
+    CircularProgress,
+    Divider,
+    IconButton,
     Table,
     TableBody,
     TableCell,
     TableContainer,
     TableHead,
     TableRow,
-    IconButton,
-    CircularProgress,
-    InputAdornment,
-    Button,
-    Avatar,
+    Tooltip,
+    Typography,
 } from '@mui/material';
-import {
-    IconChevronDown,
-    IconChevronRight,
-    IconSearch,
-    IconStar,
-    IconStarFilled,
-    IconX,
-} from '@tabler/icons-react';
+import {IconCheck, IconChevronDown, IconChevronRight, IconStar, IconStarFilled} from '@tabler/icons-react';
+import {getCoreRowModel, getPaginationRowModel, useReactTable} from '@tanstack/react-table';
 import api from '@/utils/axios';
-import {useSession} from 'next-auth/react';
-import {User} from 'next-auth';
-import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import toast from 'react-hot-toast';
 import {useTranslation} from 'react-i18next';
+import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
+import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
+import SearchField from '@/app/components/apps/surveys/shared/SearchField';
+import {modalOutlinedBtnSx, modalPrimaryBtnSx} from '@/app/components/apps/surveys/shared/FormModal';
+import {subLineSx, tableHeadSx, toolbarRowSx, toolbarSearchSx} from '@/app/components/apps/surveys/shared/listStyle';
+import ShiftHeading from './heading';
+
+// System Administration › General › Shift management, in the client's design: one row per project (name, code · section),
+// a column per active shift and Select all, with search and the paging footer. A project's tick gives the shift to
+// every user of its teams (a dash: only some have it). Clicking a project opens its teams and users, to tick them one
+// by one. The star sets the company's primary shift. Data: setting/shift-management-overview; save:
+// setting/save-shift-management for each changed project.
 
 interface Shift {
     id: number;
     name: string;
-    days: string;
     time: string;
-    enabled: boolean;
 }
 
-interface UserMember {
+interface ProjectUser {
     id: number;
     name: string;
-    email: string;
-    image: string;
-    avatar?: string;
-    user_image?: string;
-    user_thumb_image?: string;
-    user_id?: number;
-    first_name?: string;
-    last_name?: string;
+    user_thumb_image?: string | null;
 }
 
-interface Team {
+interface ProjectTeam {
     team_id: number;
     name: string;
-    users: UserMember[];
+    users: ProjectUser[];
 }
 
 interface Project {
     id: number;
     name: string;
+    code?: string | null;
+    section?: string | null;
+    teams: ProjectTeam[];
 }
+
+// Ticks per project: "userId:shiftId"
+type Assignments = Record<number, Set<string>>;
 
 interface ShiftManagementProps {
     initialProjectId?: number | null;
 }
 
+const LINE = '#e0e3e6';
+const key = (userId: number, shiftId: number) => `${userId}:${shiftId}`;
+const sameSet = (a?: Set<string>, b?: Set<string>) =>
+    (a?.size ?? 0) === (b?.size ?? 0) && Array.from(a ?? []).every((k) => b?.has(k));
+const initials = (name: string) =>
+    name.split(' ').filter(Boolean).map((p) => p[0]).join('').toUpperCase().slice(0, 2) || 'U';
+const ellipsisSx = {overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'} as const;
+
 const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = null}) => {
     const {t} = useTranslation();
-    const {data: session} = useSession();
-    const user = session?.user as User & { company_id?: number | null };
-
-    const [projects, setProjects] = useState<Project[]>([]);
-    const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-    const [teamUserSearch, setTeamUserSearch] = useState('');
 
     const [shifts, setShifts] = useState<Shift[]>([]);
-    const [teams, setTeams] = useState<Team[]>([]);
-    const [teamsByShift, setTeamsByShift] = useState<Record<number, Team[]>>({});
-
-    const [loadingProjects, setLoadingProjects] = useState(false);
-    const [loadingTeams, setLoadingTeams] = useState(false);
-    const [loadingShifts, setLoadingShifts] = useState(false);
-    const [saving, setSaving] = useState(false);
-
-    const [shiftAssignments, setShiftAssignments] = useState<
-        Record<number, Set<number>>
-    >({});
-
+    const [projects, setProjects] = useState<Project[]>([]);
+    const [assignments, setAssignments] = useState<Assignments>({});
     const [primaryShiftId, setPrimaryShiftId] = useState<number | null>(null);
+    // As last loaded / saved, for Discard changes and the Save button.
+    const [saved, setSaved] = useState<{ assignments: Assignments; primary: number | null }>({assignments: {}, primary: null});
+    const [justSaved, setJustSaved] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [search, setSearch] = useState('');
+    const [open, setOpen] = useState<Record<number, boolean>>({});
 
-    const [openTeams, setOpenTeams] = useState<Record<number, boolean>>({});
-
-    const fetchProjects = useCallback(async () => {
+    const load = useCallback(async () => {
         try {
-            setLoadingProjects(true);
-            const res = await api.get(`project/get?company_id=${user?.company_id}`);
-            if (res.data?.info) {
-                setProjects(res.data.info ? res.data.info.filter((item:any) => item.status !== false) : []);
-            }
-        } catch (error) {
-            console.error('Error fetching projects:', error);
-        } finally {
-            setLoadingProjects(false);
-        }
-    }, [user?.company_id]);
-
-    const fetchShifts = useCallback(async () => {
-        try {
-            setLoadingShifts(true);
-            const response = await api.get('/setting/get-shift-settings');
-            if (response.data?.IsSuccess) {
-                const fetchedShifts: Shift[] = response.data.info
+            const [shiftRes, overviewRes] = await Promise.all([
+                api.get('/setting/get-shift-settings'),
+                api.get('/setting/shift-management-overview'),
+            ]);
+            const activeShifts: Shift[] = shiftRes.data?.IsSuccess
+                ? shiftRes.data.info
                     .filter((shift: any) => Boolean(shift.status))
-                    .map((shift: any) => ({
-                        id: shift.id,
-                        name: shift.name,
-                        days: shift.days
-                            .filter((d: any) => d.status)
-                            .map((d: any) => d.name.substring(0, 3))
-                            .join(', '),
-                        time: `${shift.start_time} - ${shift.end_time}`,
-                        enabled: shift.status,
-                    }));
-                setShifts(fetchedShifts);
-            }
-        } catch (error) {
-            console.error('Error fetching shifts:', error);
-        } finally {
-            setLoadingShifts(false);
-        }
-    }, []);
-
-    const fetchTeams = useCallback(async (projectId: number): Promise<Team[]> => {
-        try {
-            const res = await api.get(
-                `team/get-team-member-list?project_id=${projectId}`,
+                    .map((shift: any) => ({id: shift.id, name: shift.name, time: `${shift.start_time} - ${shift.end_time}`}))
+                : [];
+            const info = overviewRes.data?.info ?? {};
+            const list: (Project & { assignments: { user_id: number; shift_id: number }[] })[] = info.projects ?? [];
+            const loaded: Assignments = Object.fromEntries(
+                list.map((p) => [p.id, new Set(p.assignments.map((a) => key(Number(a.user_id), Number(a.shift_id))))]),
             );
-            if (res.data?.info) {
-                return (res.data.info?.data || res.data.info || res.data.data || []) as Team[];
-            }
-        } catch (error) {
-            console.error('Error fetching teams:', error);
-        }
-        return [];
-    }, []);
+            const primary = activeShifts.some((s) => s.id === Number(info.primary_shift_id)) ? Number(info.primary_shift_id) : null;
 
-    const fetchShiftManagement = useCallback(async (projectId: number, shiftList: Shift[]) => {
-        const initialAssignments = shiftList.reduce<Record<number, Set<number>>>((acc, shift) => {
-            acc[shift.id] = new Set();
-            return acc;
-        }, {});
-
-        try {
-            const res = await api.get('/setting/shift-management', {
-                params: {project_id: projectId},
-            });
-
-            if (res.data?.IsSuccess) {
-                const assignments = res.data.info?.assignments || [];
-                assignments.forEach((assignment: any) => {
-                    const shiftId = Number(assignment.shift_id);
-                    const userId = Number(assignment.user_id);
-                    if (assignment.status && initialAssignments[shiftId]) {
-                        initialAssignments[shiftId].add(userId);
-                    }
-                });
-                const apiPrimaryShiftId = res.data.info?.primary_shift_id ? Number(res.data.info.primary_shift_id) : null;
-                const primaryShiftExists = apiPrimaryShiftId
-                    ? shiftList.some((shift) => shift.id === apiPrimaryShiftId)
-                    : false;
-
-                setPrimaryShiftId(primaryShiftExists ? apiPrimaryShiftId : null);
-            } else {
-                setPrimaryShiftId(null);
-            }
+            setShifts(activeShifts);
+            setProjects(list.map(({assignments: _a, ...p}) => p));
+            setAssignments(loaded);
+            setPrimaryShiftId(primary);
+            setSaved({assignments: loaded, primary});
         } catch (error) {
             console.error('Error fetching shift management:', error);
-            setPrimaryShiftId(null);
+        } finally {
+            setLoading(false);
         }
-
-        setShiftAssignments(initialAssignments);
     }, []);
 
     useEffect(() => {
-        if (user?.company_id) {
-            fetchProjects();
-            fetchShifts();
-        }
-    }, [user?.company_id, fetchProjects, fetchShifts]);
+        load();
+    }, [load]);
 
     useEffect(() => {
-        if (!initialProjectId || projects.length === 0) return;
+        if (initialProjectId) setOpen((prev) => ({...prev, [Number(initialProjectId)]: true}));
+    }, [initialProjectId]);
 
-        const initialProject = projects.find((project) => project.id === Number(initialProjectId));
-        if (initialProject && selectedProject?.id !== initialProject.id) {
-            setSelectedProject(initialProject);
-        }
-    }, [initialProjectId, projects, selectedProject?.id]);
+    const filtered = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return q
+            ? projects.filter((p) => `${p.name} ${p.code ?? ''} ${p.section ?? ''}`.toLowerCase().includes(q))
+            : projects;
+    }, [projects, search]);
 
-    useEffect(() => {
-        const loadTeamsForSelectedProject = async () => {
-            if (!selectedProject) {
-                setTeams([]);
-                setTeamsByShift({});
-                return;
-            }
+    const table = useReactTable({
+        data: filtered,
+        columns: [{id: 'name', accessorKey: 'name'}],
+        getCoreRowModel: getCoreRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+        initialState: {pagination: {pageSize: 50}},
+        getRowId: (p) => String(p.id),
+    });
 
-            try {
-                setLoadingTeams(true);
+    const changedProjects = projects.filter((p) => !sameSet(assignments[p.id], saved.assignments[p.id]));
+    const changed = changedProjects.length > 0 || primaryShiftId !== saved.primary;
 
-                const mergedTeamList = await fetchTeams(selectedProject.id);
-                const nextTeamsByShift = shifts.reduce<Record<number, Team[]>>((acc, shift) => {
-                    acc[shift.id] = mergedTeamList;
-                    return acc;
-                }, {});
+    const projectUserIds = (p: Project) => Array.from(new Set(p.teams.flatMap((team) => team.users.map((u) => u.id))));
 
-                setTeamsByShift(nextTeamsByShift);
-                setTeams(mergedTeamList);
-                await fetchShiftManagement(selectedProject.id, shifts);
-
-                setOpenTeams((prev) => {
-                    const next = {...prev};
-                    mergedTeamList.forEach((team) => {
-                        if (next[team.team_id] === undefined) {
-                            next[team.team_id] = true;
-                        }
-                    });
-                    return next;
-                });
-            } finally {
-                setLoadingTeams(false);
-            }
-        };
-
-        loadTeamsForSelectedProject();
-    }, [selectedProject, fetchTeams, fetchShiftManagement, shifts]);
-
-    const toggleTeamOpen = (teamId: number) => {
-        setOpenTeams((prev) => ({...prev, [teamId]: !prev[teamId]}));
+    // How many of the users have the shifts: all / some / none.
+    const state = (projectId: number, userIds: number[], shiftIds: number[]) => {
+        const set = assignments[projectId];
+        const total = userIds.length * shiftIds.length;
+        const has = userIds.reduce((n, u) => n + shiftIds.filter((s) => set?.has(key(u, s))).length, 0);
+        return {checked: total > 0 && has === total, indeterminate: has > 0 && has < total, disabled: total === 0};
     };
 
-    const getUserId = (member: UserMember) => Number(member.id || member.user_id);
-
-    const getUserName = (member: UserMember) =>
-        member.name ||
-        `${member.first_name || ''} ${member.last_name || ''}`.trim() ||
-        'Unknown User';
-
-    const getUserAvatar = (member: UserMember) =>
-        member.user_thumb_image || member.user_image || member.image || member.avatar;
-
-    const getInitials = (name: string) =>
-        name
-            .split(' ')
-            .filter(Boolean)
-            .map((part) => part[0])
-            .join('')
-            .toUpperCase()
-            .slice(0, 2) || 'U';
-
-    const handleToggleUserShift = (shiftId: number, userId: number) => {
-        setShiftAssignments((prev) => {
-            const currentSet = new Set(prev[shiftId] || []);
-            if (currentSet.has(userId)) {
-                currentSet.delete(userId);
-            } else {
-                currentSet.add(userId);
-            }
-            return {...prev, [shiftId]: currentSet};
+    const toggle = (projectId: number, userIds: number[], shiftIds: number[]) => {
+        if (!userIds.length || !shiftIds.length) return;
+        const remove = state(projectId, userIds, shiftIds).checked;
+        setJustSaved(false);
+        setAssignments((prev) => {
+            const set = new Set(prev[projectId] ?? []);
+            userIds.forEach((u) => shiftIds.forEach((s) => (remove ? set.delete(key(u, s)) : set.add(key(u, s)))));
+            return {...prev, [projectId]: set};
         });
     };
 
-    const handleToggleTeamShift = (shiftId: number, team: Team) => {
-        const teamUserIds = getEligibleTeamUserIds(shiftId, team);
-        if (teamUserIds.length === 0) return;
-
-        setShiftAssignments((prev) => {
-            const currentSet = new Set(prev[shiftId] || []);
-            const allAssigned = teamUserIds.every((id) => currentSet.has(id));
-
-            if (allAssigned) {
-                teamUserIds.forEach((id) => currentSet.delete(id));
-            } else {
-                teamUserIds.forEach((id) => currentSet.add(id));
-            }
-            return {...prev, [shiftId]: currentSet};
-        });
+    const discard = () => {
+        setAssignments(Object.fromEntries(Object.entries(saved.assignments).map(([id, set]) => [id, new Set(set)])));
+        setPrimaryShiftId(saved.primary);
+        setJustSaved(false);
     };
 
-    const isTeamFullyAssigned = (shiftId: number, team: Team) => {
-        const teamUserIds = getEligibleTeamUserIds(shiftId, team);
-        if (teamUserIds.length === 0) return false;
-        const currentSet = shiftAssignments[shiftId] || new Set();
-        return teamUserIds.every((id) => currentSet.has(id));
-    };
-
-    const isTeamPartiallyAssigned = (shiftId: number, team: Team) => {
-        const teamUserIds = getEligibleTeamUserIds(shiftId, team);
-        if (teamUserIds.length === 0) return false;
-        const currentSet = shiftAssignments[shiftId] || new Set();
-        const assignedCount = teamUserIds.filter((id) => currentSet.has(id)).length;
-        return assignedCount > 0 && assignedCount < teamUserIds.length;
-    };
-
-    const visibleShifts = shifts;
-
-    const hasSelectedProject = Boolean(selectedProject);
-
-    const filteredTeams = useMemo(() => {
-        const searchValue = teamUserSearch.trim().toLowerCase();
-
-        if (!searchValue) {
-            return teams;
-        }
-
-        return teams.reduce<Team[]>((acc, team) => {
-            const teamNameMatches = team.name?.toLowerCase().includes(searchValue);
-
-            if (teamNameMatches) {
-                acc.push(team);
-                return acc;
-            }
-
-            const matchedUsers = (team.users || []).filter((member) =>
-                getUserName(member).toLowerCase().includes(searchValue),
-            );
-
-            if (matchedUsers.length > 0) {
-                acc.push({...team, users: matchedUsers});
-            }
-
-            return acc;
-        }, []);
-    }, [teamUserSearch, teams]);
-
-    const getVisibleEligibleShiftUserIds = (shiftId: number) => {
-        const userIds = filteredTeams.flatMap((team) => getEligibleTeamUserIds(shiftId, team));
-        return Array.from(new Set(userIds));
-    };
-
-    const isShiftFullyAssigned = (shiftId: number) => {
-        const userIds = getVisibleEligibleShiftUserIds(shiftId);
-        if (userIds.length === 0) return false;
-        const currentSet = shiftAssignments[shiftId] || new Set();
-        return userIds.every((id) => currentSet.has(id));
-    };
-
-    const isShiftPartiallyAssigned = (shiftId: number) => {
-        const userIds = getVisibleEligibleShiftUserIds(shiftId);
-        if (userIds.length === 0) return false;
-        const currentSet = shiftAssignments[shiftId] || new Set();
-        const assignedCount = userIds.filter((id) => currentSet.has(id)).length;
-        return assignedCount > 0 && assignedCount < userIds.length;
-    };
-
-    const handleToggleShiftUsers = (shiftId: number) => {
-        const userIds = getVisibleEligibleShiftUserIds(shiftId);
-        if (userIds.length === 0) return;
-
-        setShiftAssignments((prev) => {
-            const currentSet = new Set(prev[shiftId] || []);
-            const allAssigned = userIds.every((id) => currentSet.has(id));
-
-            if (allAssigned) {
-                userIds.forEach((id) => currentSet.delete(id));
-            } else {
-                userIds.forEach((id) => currentSet.add(id));
-            }
-
-            return {...prev, [shiftId]: currentSet};
-        });
-    };
-
-    function getShiftUserIdSet(shiftId: number) {
-        return new Set((teamsByShift[shiftId] || []).flatMap((team) => (team.users || []).map(getUserId)));
-    }
-
-    function isUserAvailableForShift(shiftId: number, userId: number) {
-        return getShiftUserIdSet(shiftId).has(userId);
-    }
-
-    function getEligibleTeamUserIds(shiftId: number, team: Team) {
-        const availableUserIds = getShiftUserIdSet(shiftId);
-        return (team.users || [])
-            .map(getUserId)
-            .filter((userId) => availableUserIds.has(userId));
-    }
-
-    const handleUpdateAssignments = async () => {
+    const save = async () => {
         if (saving) return;
-
+        // A primary shift change alone is saved with the first project (the API keeps it on the company).
+        const toSave = changedProjects.length ? changedProjects : projects.slice(0, 1);
+        setSaving(true);
         try {
-            setSaving(true);
-
-            const assignments = teams.flatMap((team) =>
-                (team.users || []).flatMap((userMember) => {
-                    const userId = getUserId(userMember);
-
-                    return visibleShifts.map((shift) => ({
-                        team_id: team.team_id,
-                        user_id: userId,
-                        shift_id: shift.id,
-                        status: Boolean(shiftAssignments[shift.id]?.has(userId)),
-                    }));
-                }),
-            );
-
-            await api.post('/setting/save-shift-management', {
-                project_id: selectedProject?.id,
-                primary_shift_id: primaryShiftId,
-                assignments,
-            });
-
-            if (selectedProject) {
-                await fetchShiftManagement(selectedProject.id, visibleShifts);
+            for (const p of toSave) {
+                const set = assignments[p.id] ?? new Set<string>();
+                await api.post('/setting/save-shift-management', {
+                    project_id: p.id,
+                    primary_shift_id: primaryShiftId,
+                    assignments: p.teams.flatMap((team) =>
+                        team.users.flatMap((u) =>
+                            shifts.map((s) => ({team_id: team.team_id, user_id: u.id, shift_id: s.id, status: set.has(key(u.id, s.id))})),
+                        ),
+                    ),
+                });
             }
-
+            await load();
+            setJustSaved(true);
             toast.success('Shift assignments updated successfully');
         } catch (error) {
             toast.error('Failed to update shift assignments');
@@ -426,610 +201,211 @@ const ShiftManagement: React.FC<ShiftManagementProps> = ({initialProjectId = nul
         }
     };
 
-    const renderAssignmentCheckbox = (
-        checked: boolean,
-        onClick: () => void,
-        disabled = false,
-        indeterminate = false,
-    ) => (
-        <CustomCheckbox
-            size="small"
-            checked={checked}
-            indeterminate={indeterminate}
-            onChange={onClick}
-            disabled={disabled}
-            sx={{
-                p: 0,
-                m: 0,
-            }}
-        />
+    const shiftIds = shifts.map((s) => s.id);
+
+    const box = (projectId: number, userIds: number[], ids: number[], label: string) => {
+        const s = state(projectId, userIds, ids);
+        return (
+            <CustomCheckbox
+                size="small"
+                checked={s.checked}
+                indeterminate={s.indeterminate}
+                disabled={s.disabled}
+                onChange={() => toggle(projectId, userIds, ids)}
+                inputProps={{'aria-label': label}}
+                sx={{p: 0, m: 0}}
+            />
+        );
+    };
+
+    const cellSx = {py: '10px', px: '8px', textAlign: 'center'} as const;
+    const firstColWidth = 240;
+    const selectAllWidth = 95;
+    const colSpan = shifts.length + 2;
+
+    const rowCells = (projectId: number, userIds: number[], name: string) => (
+        <>
+            {shifts.map((s) => (
+                <TableCell key={s.id} sx={cellSx} title={s.time}>
+                    {box(projectId, userIds, [s.id], `${name} - ${s.name}`)}
+                </TableCell>
+            ))}
+            <TableCell sx={cellSx}>{box(projectId, userIds, shiftIds, `${t('Select all')} - ${name}`)}</TableCell>
+        </>
     );
 
-    const checkboxCellSx = {
-        p: 1,
-        textAlign: 'center',
-        verticalAlign: 'middle',
-    };
-
-    const checkboxCenterSx = {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: '100%',
-        minHeight: 24,
-    };
-
-    const teamColumnWidth = 240;
-    const shiftColumnMinWidth = 120;
-    const tableMinWidth = teamColumnWidth + visibleShifts.length * shiftColumnMinWidth;
-    const shiftHeaderHeight = 66;
+    const emptyRow = (content: React.ReactNode) => (
+        <TableRow>
+            <TableCell colSpan={colSpan} align="center" sx={{py: 6, borderBottom: 0}}>
+                {content}
+            </TableCell>
+        </TableRow>
+    );
 
     return (
-        <Box
-            sx={{
-                p: 2,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 2,
-                height: '100%',
-                overflow: 'hidden',
-                bgcolor: '#fff',
-            }}
-        >
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    justifyContent: 'space-between',
-                    gap: 2,
-                }}
-            >
-                <Box sx={{width: {xs: '100%', sm: 360}}}>
-                    <Autocomplete
-                        size="small"
-                        options={projects}
-                        getOptionLabel={(option) => option.name}
-                        value={selectedProject}
-                        onChange={(_, newValue) => setSelectedProject(newValue)}
-                        loading={loadingProjects}
-                        clearIcon={<IconX size={16}/>}
-                        renderInput={(params) => (
-                            <TextField
-                                {...params}
-                                placeholder={selectedProject ? '' : t('Search by project')}
-                                size="small"
-                                InputProps={{
-                                    ...params.InputProps,
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <IconSearch size={18}/>
-                                        </InputAdornment>
-                                    ),
-                                    endAdornment: (
-                                        <React.Fragment>
-                                            {loadingProjects ? (
-                                                <CircularProgress color="inherit" size={18}/>
-                                            ) : null}
-                                            {params.InputProps.endAdornment}
-                                        </React.Fragment>
-                                    ),
-                                }}
-                                sx={{
-                                    '& .MuiOutlinedInput-root': {
-                                        borderRadius: 1,
-                                        bgcolor: '#fff',
-                                    },
-                                }}
-                            />
-                        )}
-                    />
-                </Box>
-                
+        <Box sx={{height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column', bgcolor: '#fff'}}>
+            <ShiftHeading title={t('Shift management')} text={t('Select the shifts employees can use on each project.')}>
+                {changed && (
+                    <Button variant="outlined" disabled={saving} onClick={discard} sx={[modalOutlinedBtnSx, {'&&&': {py: '8px'}}]}>
+                        {t('Discard changes')}
+                    </Button>
+                )}
                 <Button
                     variant="contained"
-                    onClick={handleUpdateAssignments}
-                    disabled={!hasSelectedProject || saving || loadingTeams || loadingShifts || visibleShifts.length === 0}
-                    startIcon={saving ? <CircularProgress size={14} color="inherit"/> : null}
-                    sx={{ minWidth: 120 }}
+                    onClick={save}
+                    disabled={!changed || saving || loading}
+                    startIcon={saving ? <CircularProgress size={14} color="inherit"/> : justSaved && !changed ? <IconCheck size={16}/> : undefined}
+                    sx={[modalPrimaryBtnSx, {'&.Mui-disabled': {bgcolor: 'primary.main', color: '#fff', opacity: 0.4}}]}
                 >
-                    {saving ? t('Saving...') : t('Save changes')}
+                    {saving ? t('Saving...') : justSaved && !changed ? t('Saved') : t('Save changes')}
                 </Button>
+            </ShiftHeading>
+
+            {/* Toolbar: search projects */}
+            <Box sx={{...toolbarRowSx, display: 'flex', alignItems: 'center'}}>
+                <SearchField iconStart placeholder={t('Search projects...')} value={search} onChange={setSearch} sx={toolbarSearchSx}/>
             </Box>
+            <Divider/>
 
-            <Box
-                sx={{
-                    flex: 1,
-                    minHeight: 0,
-                    overflow: 'hidden',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    borderRadius: 2,
-                    bgcolor: '#fff',
-                }}
-            >
-                {loadingShifts ? (
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            height: '100%',
-                        }}
-                    >
-                        <CircularProgress/>
-                    </Box>
-                ) : (
-                    <TableContainer
-                        sx={{
-                            flex: 1,
-                            minHeight: 0,
-                            overflowX: 'auto',
-                            overflowY: 'auto',
-                            '&::-webkit-scrollbar': {height: 8, width: 8},
-                            '&::-webkit-scrollbar-thumb': {
-                                background: '#c1c1c1',
-                                borderRadius: 1,
-                            },
-                            '&::-webkit-scrollbar-track': {background: '#f5f5f5'},
-                        }}
-                    >
-                        <Table
-                            stickyHeader
-                            size="small"
-                            className="keep-column-widths"
-                            sx={{
-                                tableLayout: 'fixed',
-                                // Fills the card; the shift columns share the width left after the team column,
-                                // and the table scrolls sideways only when they would be narrower than 120px.
-                                width: '100%',
-                                minWidth: tableMinWidth,
-                                '& .MuiTableCell-root': {
-                                    fontSize: "0.875rem",
-                                    borderBottom: '1px solid rgba(224, 224, 224, 1)',
-                                    color: '#203040',
-                                },
-                            }}
-                        >
-                            <colgroup>
-                                <col style={{width: teamColumnWidth}}/>
-                                {visibleShifts.map((shift) => (
-                                    <col key={`shift-col-${shift.id}`}/>
-                                ))}
-                            </colgroup>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell
-                                        sx={{
-                                            minWidth: teamColumnWidth,
-                                            width: teamColumnWidth,
-                                            bgcolor: '#f6f7f7',
-                                            borderRight: '1px solid rgba(224, 224, 224, 1)',
-                                            position: 'sticky',
-                                            top: 0,
-                                            left: 0,
-                                            zIndex: 5,
-                                            height: shiftHeaderHeight,
-                                            p: 1,
-                                        }}
-                                    >
-                                        <Box
-                                            sx={{
-                                                width: '100%',
-                                            }}
-                                        >
-                                            <TextField
-                                                fullWidth
-                                                size="small"
-                                                value={teamUserSearch}
-                                                onChange={(event) => setTeamUserSearch(event.target.value)}
-                                                placeholder={t('Search')}
-                                                disabled={!hasSelectedProject || loadingTeams}
-                                                InputProps={{
-                                                    startAdornment: (
-                                                        <InputAdornment position="start">
-                                                            <IconSearch size={18}/>
-                                                        </InputAdornment>
-                                                    ),
-                                                    endAdornment: teamUserSearch ? (
-                                                        <InputAdornment position="end">
-                                                            <IconButton
-                                                                size="small"
-                                                                onClick={() => setTeamUserSearch('')}
-                                                                edge="end"
-                                                                sx={{p: 0.25}}
-                                                            >
-                                                                <IconX size={16}/>
-                                                            </IconButton>
-                                                        </InputAdornment>
-                                                    ) : null,
-                                                }}
-                                                sx={{
-                                                    '& .MuiOutlinedInput-root': {
-                                                        borderRadius: 1,
-                                                        bgcolor: '#fff',
-                                                        height: 36,
-                                                        pr: teamUserSearch ? 0.5 : 1,
-                                                    },
-                                                    '& .MuiInputBase-input': {
-                                                        px: 0.5,
-                                                        fontSize: 13,
-                                                    },
-                                                }}
-                                            />
+            <TableContainer sx={{flex: 1, minHeight: 0, overflow: 'auto', ...tableHeadSx}}>
+                <Table
+                    stickyHeader
+                    className="keep-column-widths"
+                    sx={{tableLayout: 'fixed', width: '100%', minWidth: firstColWidth + shifts.length * 95 + selectAllWidth}}
+                >
+                    <colgroup>
+                        <col style={{width: firstColWidth}}/>
+                        {shifts.map((s) => (
+                            <col key={s.id}/>
+                        ))}
+                        <col style={{width: selectAllWidth}}/>
+                    </colgroup>
+                    <TableHead>
+                        <TableRow>
+                            <TableCell sx={{px: '12px', borderRight: `1px solid ${LINE}`}}>{t('Project')}</TableCell>
+                            {shifts.map((s) => (
+                                <TableCell key={s.id} sx={{px: '8px', borderRight: `1px solid ${LINE}`}}>
+                                    <Box sx={{display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0}}>
+                                        <Box component="span" title={s.time} sx={{...ellipsisSx, textTransform: 'capitalize'}}>
+                                            {s.name}
                                         </Box>
-                                    </TableCell>
-                                    {visibleShifts.length > 0 ? (
-                                        visibleShifts.map((shift) => (
-                                            <TableCell
-                                                key={`shift-header-${shift.id}`}
-                                                align="center"
-                                                sx={{
-                                                    minWidth: shiftColumnMinWidth,
-                                                    bgcolor: '#f6f7f7',
-                                                    position: 'sticky',
-                                                    top: 0,
-                                                    zIndex: 4,
-                                                    height: shiftHeaderHeight,
-                                                    p: 0.75,
-                                                }}
-                                            >
-                                                <Box 
-                                                    sx={{
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        justifyContent: 'center',
-                                                        gap: 0.25,
-                                                    }}
-                                                >
-                                                    <Box sx={{minWidth: 0}}>
-                                                        <Typography
-                                                            title={shift.name}
-                                                            sx={{
-                                                                px: 0.25,
-                                                                py: 0.5,
-                                                                fontSize: 12,
-                                                                lineHeight: 1.2,
-                                                                fontWeight: 500,
-                                                                color: '#001532',
-                                                                overflow: 'hidden',
-                                                                textOverflow: 'ellipsis',
-                                                                whiteSpace: 'nowrap',
-                                                            }}
-                                                        >
-                                                            {shift.name}
-                                                        </Typography>
-                                                        <Typography sx={{px: 0.25, py: 0.5, fontSize: 10, lineHeight: 1.4, color: '#7D92A9'}}>
-                                                            {shift.time || t('any time')}
-                                                        </Typography>
-                                                    </Box>
-                                                    <IconButton
-                                                        size="small"
-                                                        disableRipple
-                                                        disableFocusRipple
-                                                        title={
-                                                            primaryShiftId === shift.id
-                                                                ? t('Primary shift')
-                                                                : t('Set as primary shift')
-                                                        }
-                                                        aria-label={
-                                                            primaryShiftId === shift.id
-                                                                ? t('shift.isPrimary', {name: shift.name})
-                                                                : t('shift.setAsPrimary', {name: shift.name})
-                                                        }
-                                                        onClick={() =>
-                                                            setPrimaryShiftId(shift.id)
-                                                        }
-                                                        disabled={!selectedProject}
-                                                        sx={{
-                                                            gridColumn: 2,
-                                                            justifySelf: 'center',
-                                                            p: 0,
-                                                            width: 18,
-                                                            height: 18,
-                                                            minWidth: 18,
-                                                            flexShrink: 0,
-                                                            bgcolor: 'transparent',
-                                                            color: primaryShiftId === shift.id ? '#F5A623' : '#7D92A9',
-                                                            '&:hover, &:active, &:focus, &:focus-visible': {
-                                                                bgcolor: 'transparent',
-                                                            },
-                                                            '&.Mui-disabled': {
-                                                                bgcolor: 'transparent',
-                                                                color: '#B9C5D0',
-                                                            },
-                                                        }}
-                                                    >
-                                                        {primaryShiftId === shift.id ? (
-                                                            <IconStarFilled size={16}/>
-                                                        ) : (
-                                                            <IconStar size={16}/>
-                                                        )}
-                                                    </IconButton>
-
-                                                </Box>
-                                            </TableCell>
-                                        ))
-                                    ) : (
-                                        <TableCell
-                                            align="center"
+                                        <IconButton
+                                            size="small"
+                                            disableRipple
+                                            title={primaryShiftId === s.id ? t('Primary shift') : t('Set as primary shift')}
+                                            aria-label={primaryShiftId === s.id ? t('shift.isPrimary', {name: s.name}) : t('shift.setAsPrimary', {name: s.name})}
+                                            onClick={() => {
+                                                setJustSaved(false);
+                                                setPrimaryShiftId(s.id);
+                                            }}
                                             sx={{
-                                                bgcolor: '#f6f7f7',
-                                                position: 'sticky',
-                                                top: 0,
-                                                zIndex: 4,
+                                                p: 0,
+                                                width: 18,
+                                                height: 18,
+                                                minWidth: 18,
+                                                flexShrink: 0,
+                                                color: primaryShiftId === s.id ? '#F5A623' : '#c9ced3',
+                                                '&:hover': {bgcolor: 'transparent', color: '#F5A623'},
                                             }}
                                         >
-                                            {t('No active shifts')}
-                                        </TableCell>
-                                    )}
-                                </TableRow>
-                                <TableRow>
-                                    <TableCell
-                                        sx={{
-                                            minWidth: teamColumnWidth,
-                                            width: teamColumnWidth,
-                                            bgcolor: '#f6f7f7',
-                                            borderRight: '1px solid rgba(224, 224, 224, 1)',
-                                            position: 'sticky',
-                                            top: shiftHeaderHeight,
-                                            left: 0,
-                                            zIndex: 5,
-                                            py: 0.75,
-                                            px: 1,
-                                        }}
-                                    >
-                                        <Typography sx={{fontSize: 12, fontWeight: 500, color: '#203040'}}>
-                                            {t('Select All')}
-                                        </Typography>
-                                    </TableCell>
-                                    {visibleShifts.length > 0 ? (
-                                        visibleShifts.map((shift) => (
-                                            <TableCell
-                                                key={`select-all-${shift.id}`}
-                                                align="center"
-                                                sx={{
-                                                    minWidth: shiftColumnMinWidth,
-                                                    bgcolor: '#f6f7f7',
-                                                    position: 'sticky',
-                                                    top: shiftHeaderHeight,
-                                                    zIndex: 4,
-                                                    py: 0.75,
-                                                    px: 1,
-                                                }}
-                                            >
-                                                <Box sx={checkboxCenterSx}>
-                                                    {renderAssignmentCheckbox(
-                                                        isShiftFullyAssigned(shift.id),
-                                                        () => handleToggleShiftUsers(shift.id),
-                                                        !selectedProject || getVisibleEligibleShiftUserIds(shift.id).length === 0,
-                                                        isShiftPartiallyAssigned(shift.id),
-                                                    )}
-                                                </Box>
-                                            </TableCell>
-                                        ))
-                                    ) : (
-                                        <TableCell
-                                            align="center"
-                                            sx={{
-                                                bgcolor: '#f6f7f7',
-                                                position: 'sticky',
-                                                top: shiftHeaderHeight,
-                                                zIndex: 4,
-                                            }}
-                                        />
-                                    )}
-                                </TableRow>
-                            </TableHead>
-
-                            <TableBody>
-                                {loadingTeams ? (
-                                    <TableRow>
-                                        <TableCell
-                                            colSpan={visibleShifts.length + 1}
-                                            align="center"
-                                            sx={{py: 5}}
-                                        >
-                                            <CircularProgress size={24}/>
-                                        </TableCell>
-                                    </TableRow>
-                                ) : !hasSelectedProject ? (
-                                    <TableRow>
-                                        <TableCell
-                                            colSpan={visibleShifts.length + 1}
-                                            align="center"
-                                            sx={{py: 5}}
-                                        >
-                                            <Typography color="text.secondary">
-                                                {t('Select a project to manage teams and users.')}
-                                            </Typography>
-                                        </TableCell>
-                                    </TableRow>
-                                ) : teams.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell
-                                            colSpan={visibleShifts.length + 1}
-                                            align="center"
-                                            sx={{py: 5}}
-                                        >
-                                            <Typography color="text.secondary">
-                                                {t('No teams assigned to this project.')}
-                                            </Typography>
-                                        </TableCell>
-                                    </TableRow>
-                                ) : filteredTeams.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell
-                                            colSpan={visibleShifts.length + 1}
-                                            align="center"
-                                            sx={{py: 5}}
-                                        >
-                                            <Typography color="text.secondary">
-                                                {t('No teams or users match your search.')}
-                                            </Typography>
-                                        </TableCell>
-                                    </TableRow>
-                                ) : (
-                                    filteredTeams.map((team) => (
-                                        <React.Fragment key={team.team_id}>
+                                            {primaryShiftId === s.id ? <IconStarFilled size={14}/> : <IconStar size={14}/>}
+                                        </IconButton>
+                                    </Box>
+                                </TableCell>
+                            ))}
+                            <TableCell sx={{px: '12px'}}>{t('Select all')}</TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {loading
+                            ? emptyRow(<CircularProgress size={24}/>)
+                            : filtered.length === 0
+                                ? emptyRow(
+                                    <Typography sx={{fontSize: '.875rem', color: '#777e89'}}>
+                                        {search ? t('No projects match your search.') : t('No projects found.')}
+                                    </Typography>,
+                                )
+                                : table.getRowModel().rows.map(({original: p}) => {
+                                    const users = projectUserIds(p);
+                                    const isOpen = !!open[p.id];
+                                    return (
+                                        <React.Fragment key={p.id}>
                                             <TableRow
-                                                sx={{
-                                                    bgcolor: '#fff',
-                                                    '&:hover td': {bgcolor: '#f9fbfd'},
+                                                hover
+                                                onClick={(e) => {
+                                                    if ((e.target as HTMLElement).closest('input, button, label')) return;
+                                                    setOpen((prev) => ({...prev, [p.id]: !prev[p.id]}));
                                                 }}
+                                                sx={{cursor: 'pointer'}}
                                             >
-                                                <TableCell
-                                                    sx={{
-                                                        position: 'sticky',
-                                                        left: 0,
-                                                        width: teamColumnWidth,
-                                                        minWidth: teamColumnWidth,
-                                                        bgcolor: '#fff',
-                                                        zIndex: 3,
-                                                        borderRight: '1px solid rgba(224, 224, 224, 1)',
-                                                        p: 1,
-                                                    }}
-                                                >
-                                                    <Box
-                                                        sx={{
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            gap: 0.5,
-                                                            minWidth: 0,
-                                                        }}
-                                                    >
-                                                        <IconButton
-                                                            size="small"
-                                                            onClick={() => toggleTeamOpen(team.team_id)}
-                                                            sx={{p: 0.25, flexShrink: 0}}
-                                                        >
-                                                            {openTeams[team.team_id] ? (
-                                                                <IconChevronDown size={16}/>
-                                                            ) : (
-                                                                <IconChevronRight size={16}/>
-                                                            )}
-                                                        </IconButton>
-                                                        <Typography
-                                                            title={team.name}
-                                                            sx={{
-                                                                minWidth: 0,
-                                                                fontSize: 13,
-                                                                color: '#203040',
-                                                                fontWeight: 500,
-                                                                overflow: 'hidden',
-                                                                textOverflow: 'ellipsis',
-                                                                whiteSpace: 'nowrap',
-                                                            }}
-                                                        >
-                                                            {team.name}
-                                                        </Typography>
-                                                        <Typography
-                                                            sx={{
-                                                                fontSize: 11,
-                                                                color: '#7D92A9',
-                                                                ml: 'auto',
-                                                                flexShrink: 0,
-                                                            }}
-                                                        >
-                                                            {team.users?.length || 0}
-                                                        </Typography>
+                                                <TableCell sx={{px: '12px', py: '10px'}}>
+                                                    <Box sx={{display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0}}>
+                                                        <Box sx={{display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0, flex: 1}}>
+                                                            <Box component="strong" title={p.name} sx={{fontSize: '.875rem', fontWeight: 600, color: '#11142d', ...ellipsisSx}}>
+                                                                {p.name}
+                                                            </Box>
+                                                            <Box component="small" sx={{...subLineSx, fontSize: '.72rem', ...ellipsisSx}}>
+                                                                {[p.code, p.section].filter(Boolean).join(' · ') ||
+                                                                    `${users.length} ${users.length === 1 ? 'user' : 'users'}`}
+                                                            </Box>
+                                                        </Box>
+                                                        <Box component={isOpen ? IconChevronDown : IconChevronRight} size={15} sx={{color: '#a2a5aa', flexShrink: 0}}/>
                                                     </Box>
                                                 </TableCell>
-                                                {visibleShifts.map((shift) => (
-                                                    <TableCell
-                                                        key={`team-${team.team_id}-${shift.id}`}
-                                                        align="center"
-                                                        sx={checkboxCellSx}
-                                                    >
-                                                        <Box sx={{...checkboxCenterSx, gap: 1.5}}>
-                                                            {renderAssignmentCheckbox(
-                                                                isTeamFullyAssigned(shift.id, team),
-                                                                () => handleToggleTeamShift(shift.id, team),
-                                                                !selectedProject || getEligibleTeamUserIds(shift.id, team).length === 0,
-                                                                isTeamPartiallyAssigned(shift.id, team),
-                                                            )}
-                                                        </Box>
-                                                    </TableCell>
-                                                ))}
+                                                {rowCells(p.id, users, p.name)}
                                             </TableRow>
 
-                                            {openTeams[team.team_id] &&
-                                                team.users?.map((userMember: UserMember) => {
-                                                    const userId = getUserId(userMember);
-                                                    const userName = getUserName(userMember);
-
-                                                    return (
-                                                        <TableRow
-                                                            key={`user-${team.team_id}-${userId}`}
-                                                            sx={{
-                                                                bgcolor: '#fff',
-                                                                '&:hover td': {bgcolor: '#f9fbfd'},
-                                                            }}
-                                                        >
-                                                            <TableCell
-                                                                sx={{
-                                                                    position: 'sticky',
-                                                                    left: 0,
-                                                                    width: teamColumnWidth,
-                                                                    minWidth: teamColumnWidth,
-                                                                    bgcolor: 'inherit',
-                                                                    zIndex: 2,
-                                                                    borderRight: '1px solid rgba(224, 224, 224, 1)',
-                                                                    py: 0.75,
-                                                                    pl: 3.5,
-                                                                    pr: 1,
-                                                                }}
-                                                            >
-                                                                <Box sx={{display: 'flex', alignItems: 'center', gap: 1, minWidth: 0}}>
-                                                                    <Avatar
-                                                                        src={getUserAvatar(userMember) || ''}
-                                                                        sx={{width: 22, height: 22, fontSize: 10, flexShrink: 0}}
-                                                                    >
-                                                                        {getInitials(userName)}
-                                                                    </Avatar>
-                                                                    <Typography
-                                                                        title={userName}
-                                                                        sx={{
-                                                                            minWidth: 0,
-                                                                            fontSize: 13,
-                                                                            color: '#203040',
-                                                                            overflow: 'hidden',
-                                                                            textOverflow: 'ellipsis',
-                                                                            whiteSpace: 'nowrap',
-                                                                        }}
-                                                                    >
-                                                                        {userName}
-                                                                    </Typography>
+                                            {isOpen && p.teams.length === 0 && (
+                                                <TableRow>
+                                                    <TableCell colSpan={colSpan} sx={{pl: '28px', py: '10px', ...subLineSx, bgcolor: '#fafbfb'}}>
+                                                        {t('No teams assigned to this project.')}
+                                                    </TableCell>
+                                                </TableRow>
+                                            )}
+                                            {isOpen &&
+                                                p.teams.map((team) => (
+                                                    <React.Fragment key={team.team_id}>
+                                                        <TableRow sx={{bgcolor: '#fafbfb'}}>
+                                                            <TableCell sx={{pl: '28px', pr: '12px', py: '8px'}}>
+                                                                <Box sx={{display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0}}>
+                                                                    <Box component="span" sx={{fontSize: '.84rem', fontWeight: 600, color: '#11142d', ...ellipsisSx}}>
+                                                                        {team.name}
+                                                                    </Box>
+                                                                    <Box component="small" sx={{...subLineSx, fontSize: '.72rem'}}>
+                                                                        {team.users.length} {team.users.length === 1 ? 'user' : 'users'}
+                                                                    </Box>
                                                                 </Box>
                                                             </TableCell>
-                                                            {visibleShifts.map((shift) => (
-                                                                <TableCell
-                                                                    key={`user-${team.team_id}-${userId}-${shift.id}`}
-                                                                    align="center"
-                                                                    sx={checkboxCellSx}
-                                                                >
-                                                                    <Box sx={{...checkboxCenterSx, gap: 1.5}}>
-                                                                        {renderAssignmentCheckbox(
-                                                                            shiftAssignments[shift.id]?.has(userId) || false,
-                                                                            () => handleToggleUserShift(shift.id, userId),
-                                                                            !selectedProject || !isUserAvailableForShift(shift.id, userId),
-                                                                        )}
+                                                            {rowCells(p.id, team.users.map((u) => u.id), team.name)}
+                                                        </TableRow>
+                                                        {team.users.map((u) => (
+                                                            <TableRow key={`${team.team_id}-${u.id}`} sx={{bgcolor: '#fafbfb'}}>
+                                                                <TableCell sx={{pl: '44px', pr: '12px', py: '6px'}}>
+                                                                    <Box sx={{display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0}}>
+                                                                        <Avatar
+                                                                            src={u.user_thumb_image || ''}
+                                                                            sx={{width: 24, height: 24, fontSize: '.62rem', fontWeight: 600, bgcolor: 'primary.light', color: 'primary.main'}}
+                                                                        >
+                                                                            {initials(u.name)}
+                                                                        </Avatar>
+                                                                        <Box component="span" title={u.name} sx={{fontSize: '.84rem', color: '#11142d', ...ellipsisSx}}>
+                                                                            {u.name}
+                                                                        </Box>
                                                                     </Box>
                                                                 </TableCell>
-                                                            ))}
-                                                        </TableRow>
-                                                    );
-                                                })}
+                                                                {rowCells(p.id, [u.id], u.name)}
+                                                            </TableRow>
+                                                        ))}
+                                                    </React.Fragment>
+                                                ))}
                                         </React.Fragment>
-                                    ))
-                                )}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                )}
-            </Box>
+                                    );
+                                })}
+                    </TableBody>
+                </Table>
+            </TableContainer>
+            <Divider/>
+            <TablePaginationFooter table={table} totalRows={filtered.length}/>
         </Box>
     );
 };

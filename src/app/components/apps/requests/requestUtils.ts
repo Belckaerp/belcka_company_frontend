@@ -185,6 +185,18 @@ export const postRequestAction = async (
   return postGenericRequestAction(work, action, reason);
 };
 
+// Whether the reject call of this request sends a reason: only the generic request API takes one
+// (leave, penalty, penalty appeal and worklog requests use their own endpoints, see postRequestAction).
+export const rejectTakesReason = (work: any) => {
+  const type = getRequestTypeKey(work);
+  const table = getRequestTableName(work);
+  if (table === "user_leaves" || type === "leave") return false;
+  if (table === "penalty_appeals" || type === "penalty appeal" || isPenaltyAppealRequest(work)) return false;
+  if (table === "penalty_details" || type === "penalty") return false;
+  if (table === "user_worklogs" || type === "work log" || type === "worklog") return false;
+  return true;
+};
+
 // Leave date of a leave request as yyyy-MM-dd.
 const getLeaveDate = (work: any): string | undefined => {
   // Try dedicated leave date fields first

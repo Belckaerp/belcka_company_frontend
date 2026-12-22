@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Avatar,
   Box,
-  Button,
   CircularProgress,
   Divider,
   Stack,
@@ -19,10 +18,9 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { IconCheck, IconX } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
-import RejectReasonDialog from "@/app/components/common/RejectReasonDialog";
+import ReviewRequestModal, { ReviewButton, ReviewStatusPill } from "@/app/components/common/ReviewRequestModal";
 import { t } from "i18next";
 import {
   pillTabsSx,
@@ -117,7 +115,8 @@ const ProjectCapacityRequests = ({
   const [actionType, setActionType] = useState<"approve" | "reject" | null>(
     null,
   );
-  const [rejectId, setRejectId] = useState<number | null>(null);
+  // The request open in the review modal
+  const [reviewId, setReviewId] = useState<number | null>(null);
   const [filter, setFilter] = useState<FilterKey>("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
@@ -169,7 +168,7 @@ const ProjectCapacityRequests = ({
       );
       if (res.data?.IsSuccess) {
         toast.success(res.data.message);
-        setRejectId(null);
+        setReviewId(null);
         await loadRequests();
         onAction?.();
       }
@@ -213,6 +212,34 @@ const ProjectCapacityRequests = ({
     { key: "approved", label: "Approved" },
     { key: "rejected", label: "Rejected" },
   ];
+
+  const review = rows.find((item) => item.request_id === reviewId) ?? null;
+
+  // Review modal rows (as HR › Approvals / Requests)
+  const reviewRows = (item: CapacityRequest): [string, React.ReactNode][] => {
+    const status = statusKeyOf(item);
+    const reviewer = item.approved_by_name || item.rejected_by_name;
+    return [
+      ["Employee", item.requested_by_name || "Unknown user"],
+      ["Module", "Commercial"],
+      ["Type", "Project capacity"],
+      ["Request", `Capacity ${capacityLabel(item.current_capacity)} → ${capacityLabel(item.requested_capacity)}`],
+      ["Date", formatWhen(item.requested_at)],
+      [
+        "Status",
+        <ReviewStatusPill
+          key="status"
+          status={status}
+          label={status === "other" ? item.status_text || STATUS_META.other.label : STATUS_META[status].label}
+        />,
+      ],
+      ["Details", item.note || "—"],
+      ...(reviewer
+        ? ([[status === "rejected" ? "Rejected by" : "Approved by", `${reviewer} · ${formatWhen(item.approved_at || item.rejected_at)}`]] as [string, React.ReactNode][])
+        : []),
+      ...(item.reject_reason ? ([["Rejection", item.reject_reason]] as [string, React.ReactNode][]) : []),
+    ];
+  };
 
   const headings = [
     "Requested by",
@@ -329,7 +356,12 @@ const ProjectCapacityRequests = ({
                   item.approved_by_image || item.rejected_by_image;
                 const reviewedAt = item.approved_at || item.rejected_at;
                 return (
-                  <TableRow key={item.request_id} hover>
+                  <TableRow
+                    key={item.request_id}
+                    hover
+                    onClick={() => setReviewId(item.request_id)}
+                    sx={{ cursor: "pointer" }}
+                  >
                     <TableCell>
                       <Stack direction="row" alignItems="center">
                         <Avatar
@@ -406,44 +438,10 @@ const ProjectCapacityRequests = ({
                       )}
                     </TableCell>
                     <TableCell>
-                      {pending && isAdmin ? (
-                        <Stack direction="row" spacing={1}>
-                          <Button
-                            variant="outlined"
-                            color="error"
-                            size="small"
-                            disabled={Boolean(actionId)}
-                            startIcon={
-                              busy && actionType === "reject" ? (
-                                <CircularProgress size={12} color="inherit" />
-                              ) : (
-                                <IconX size={15} />
-                              )
-                            }
-                            onClick={() => setRejectId(item.request_id)}
-                          >
-                            Reject
-                          </Button>
-                          <Button
-                            variant="contained"
-                            color="primary"
-                            size="small"
-                            disabled={Boolean(actionId)}
-                            startIcon={
-                              busy && actionType === "approve" ? (
-                                <CircularProgress size={12} color="inherit" />
-                              ) : (
-                                <IconCheck size={15} />
-                              )
-                            }
-                            onClick={() =>
-                              runAction(item.request_id, "approve")
-                            }
-                          >
-                            Approve
-                          </Button>
-                        </Stack>
-                      ) : null}
+                      <ReviewButton
+                        pending={pending && isAdmin}
+                        onClick={() => setReviewId(item.request_id)}
+                      />
                     </TableCell>
                   </TableRow>
                 );
@@ -467,15 +465,19 @@ const ProjectCapacityRequests = ({
         }}
       />
 
-      <RejectReasonDialog
-        open={Boolean(rejectId)}
-        onClose={() => setRejectId(null)}
-        onConfirm={(reason) => {
-          if (rejectId) return runAction(rejectId, "reject", reason);
+      <ReviewRequestModal
+        open={Boolean(review)}
+        onClose={() => setReviewId(null)}
+        rows={review ? reviewRows(review) : []}
+        canDecide={Boolean(review && isAdmin && statusKeyOf(review) === "pending")}
+        rejectNote="required"
+        busy={review && actionId === review.request_id ? actionType : null}
+        onApprove={() => {
+          if (review) return runAction(review.request_id, "approve");
         }}
-        title="Reject capacity request"
-        message="Add a reason for rejecting this capacity change."
-        loading={actionType === "reject"}
+        onReject={(reason) => {
+          if (review) return runAction(review.request_id, "reject", reason);
+        }}
       />
     </Box>
   );

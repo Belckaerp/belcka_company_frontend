@@ -1,34 +1,49 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Typography,
-    Button,
-    Box,
-    Stack,
-    TextField,
-    InputAdornment,
-    IconButton,
-    Tooltip,
     Avatar,
     AvatarGroup,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
+    Box,
+    Button,
+    Divider,
+    IconButton,
+    ListItemIcon,
+    Menu,
+    MenuItem,
+    Stack,
+    Tooltip,
 } from '@mui/material';
-import {IconEdit, IconPlus, IconSearch, IconTrash} from '@tabler/icons-react';
+import {createColumnHelper, getCoreRowModel, getPaginationRowModel, useReactTable} from '@tanstack/react-table';
+import {IconDotsVertical, IconEye, IconPencil, IconPlus, IconTrash} from '@tabler/icons-react';
 import api from '@/utils/axios';
 import {useSession} from 'next-auth/react';
 import {User} from 'next-auth';
 import toast from 'react-hot-toast';
-import Image from 'next/image';
-import SkeletonLoader from '@/app/components/SkeletonLoader';
+import InventoryTable from '@/app/components/apps/inventory-new/shared/InventoryTable';
+import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
+import SearchField from '@/app/components/apps/surveys/shared/SearchField';
+import {ConfirmModal} from '@/app/components/apps/surveys/shared/FormModal';
+import {
+    actionSx,
+    tableHeadSx,
+    toolbarButtonSx,
+    toolbarRowSx,
+    toolbarSearchSx,
+} from '@/app/components/apps/surveys/shared/listStyle';
 import GroupDrawer, {GroupFormData, UserGroup} from './group-drawer';
+
+// System Administration › Admin › Groups, in the client's list look: search and Add Group in the toolbar, then the
+// table (Name | Description | Users | Actions) and the paging footer. View / edit open the group drawer, Delete sits
+// in the row's ⋮ menu. Same APIs as before (user-groups/list, create, update, delete).
+
+const columnHelper = createColumnHelper<UserGroup>();
+const cellSx = {fontSize: '.875rem', color: '#11142d'};
+const letterAvatarSx = {
+    width: 28,
+    height: 28,
+    fontSize: '15px',
+    bgcolor: '#777e89',
+    color: '#fff',
+};
 
 export default function UserGroupSettings() {
     const [groups, setGroups] = useState<UserGroup[]>([]);
@@ -39,6 +54,9 @@ export default function UserGroupSettings() {
     const [isSaving, setIsSaving] = useState(false);
     const [groupToDelete, setGroupToDelete] = useState<UserGroup | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
+    // Row ⋮ menu
+    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+    const [menuGroup, setMenuGroup] = useState<UserGroup | null>(null);
 
     const session = useSession();
     const user = session.data?.user as User & { company_id?: number | null };
@@ -74,6 +92,11 @@ export default function UserGroupSettings() {
     const closeDrawer = () => {
         setDrawerOpen(false);
         setEditingGroup(null);
+    };
+
+    const closeMenu = () => {
+        setMenuAnchor(null);
+        setMenuGroup(null);
     };
 
     const saveGroup = async (data: GroupFormData) => {
@@ -121,163 +144,196 @@ export default function UserGroupSettings() {
         setGroupToDelete(null);
     };
 
+    const columns = [
+        columnHelper.accessor('name', {
+            id: 'name',
+            header: () => 'Name',
+            cell: ({row}) => (
+                <Stack direction="row" alignItems="center" gap="10px" sx={{minWidth: 0}}>
+                    <Avatar sx={letterAvatarSx}>{(row.original.name || '?').charAt(0).toUpperCase()}</Avatar>
+                    <Box
+                        component="span"
+                        sx={{...cellSx, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}
+                    >
+                        {row.original.name || '-'}
+                    </Box>
+                </Stack>
+            ),
+        }),
+        columnHelper.accessor('description', {
+            id: 'description',
+            header: () => 'Description',
+            cell: ({row}) => (
+                <Box
+                    component="span"
+                    sx={{
+                        ...cellSx,
+                        display: 'block',
+                        maxWidth: 320,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                    }}
+                >
+                    {row.original.description || '-'}
+                </Box>
+            ),
+        }),
+        columnHelper.display({
+            id: 'users',
+            header: () => 'Users',
+            meta: {width: 220},
+            cell: ({row}) => {
+                const group = row.original;
+                if (group.members_count === 0) {
+                    return <Box component="span" sx={{...cellSx, color: '#777e89'}}>No users</Box>;
+                }
+                return (
+                    <Tooltip title={group.members.map((m) => m.name).join(', ')}>
+                        <Stack direction="row" alignItems="center" spacing={1}>
+                            <AvatarGroup
+                                max={5}
+                                sx={{
+                                    '& .MuiAvatar-root': {
+                                        width: 28,
+                                        height: 28,
+                                        fontSize: 12,
+                                    },
+                                }}
+                            >
+                                {group.members.map((m) => (
+                                    <Avatar key={m.id} src={m.image ?? ''} alt={m.name}/>
+                                ))}
+                            </AvatarGroup>
+                            <Box component="span" sx={cellSx}>{group.members_count}</Box>
+                        </Stack>
+                    </Tooltip>
+                );
+            },
+        }),
+        columnHelper.display({
+            id: 'actions',
+            header: () => 'Actions',
+            meta: {width: 120},
+            cell: ({row}) => (
+                <Stack direction="row" gap="1px">
+                    <Tooltip title="View">
+                        <IconButton
+                            aria-label={`View ${row.original.name}`}
+                            onClick={() => openDrawer(row.original)}
+                            sx={actionSx}
+                        >
+                            <IconEye size={17}/>
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Edit">
+                        <IconButton
+                            aria-label={`Edit ${row.original.name}`}
+                            onClick={() => openDrawer(row.original)}
+                            sx={actionSx}
+                        >
+                            <IconPencil size={15}/>
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title="More actions">
+                        <IconButton
+                            aria-label={`More actions for ${row.original.name}`}
+                            onClick={(e) => {
+                                setMenuAnchor(e.currentTarget);
+                                setMenuGroup(row.original);
+                            }}
+                            sx={actionSx}
+                        >
+                            <IconDotsVertical size={17}/>
+                        </IconButton>
+                    </Tooltip>
+                </Stack>
+            ),
+        }),
+    ];
+
+    const table = useReactTable({
+        data: filteredGroups,
+        columns,
+        getCoreRowModel: getCoreRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+        initialState: {pagination: {pageSize: 50}},
+        autoResetPageIndex: true,
+        getRowId: (r) => String(r.id),
+    });
+
     return (
         <Box sx={{height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column'}}>
+            {/* Toolbar: search on the left, Add Group on the right */}
             <Stack
                 direction={{xs: 'column', sm: 'row'}}
-                justifyContent="space-between"
                 alignItems={{xs: 'stretch', sm: 'center'}}
-                spacing={1}
-                px={2}
-                pt={2}
-                pb={2}
+                justifyContent="space-between"
+                gap={1}
+                sx={toolbarRowSx}
             >
-                <TextField
-                    size="small"
+                <SearchField
+                    iconStart
                     placeholder="Search..."
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    slotProps={{
-                        input: {
-                            endAdornment: (
-                                <InputAdornment position="end">
-                                    <IconSearch size={16}/>
-                                </InputAdornment>
-                            ),
-                        },
-                    }}
+                    onChange={setSearchTerm}
+                    sx={toolbarSearchSx}
                 />
-                <Button
-                    variant="contained"
-                    startIcon={<IconPlus size={18}/>}
-                    onClick={() => openDrawer(null)}
-                >
-                    Add Group
-                </Button>
+                <Stack direction="row" alignItems="center" justifyContent="end" gap="7px">
+                    <Button
+                        variant="contained"
+                        startIcon={<IconPlus size={16}/>}
+                        onClick={() => openDrawer(null)}
+                        sx={toolbarButtonSx}
+                    >
+                        Add Group
+                    </Button>
+                </Stack>
             </Stack>
+            <Divider/>
 
-            <TableContainer sx={{flex: 1, minHeight: 0}}>
-                <Table stickyHeader>
-                    <TableHead>
-                        <TableRow>
-                            <TableCell>
-                                <Typography variant="subtitle1">Name</Typography>
-                            </TableCell>
-                            <TableCell>
-                                <Typography variant="subtitle1">Description</Typography>
-                            </TableCell>
-                            <TableCell>
-                                <Typography variant="subtitle1">Users</Typography>
-                            </TableCell>
-                            <TableCell align="right">
-                                <Typography variant="subtitle1">Actions</Typography>
-                            </TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {loading ? (
-                            <SkeletonLoader
-                                columns={[
-                                    {name: 'Name'},
-                                    {name: 'Description'},
-                                    {name: 'Users'},
-                                    {name: 'Actions'},
-                                ]}
-                                rowCount={5}
-                            />
-                        ) : filteredGroups.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={4}>
-                                    <Box
-                                        sx={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            height: 'calc(50vh - 100px)',
-                                        }}
-                                    >
-                                        <Image
-                                            src="/images/no-data.png"
-                                            alt="No data"
-                                            style={{maxWidth: '100%', maxHeight: '100%'}}
-                                            width={200}
-                                            height={200}
-                                        />
-                                    </Box>
-                                </TableCell>
-                            </TableRow>
-                        ) : (
-                            filteredGroups.map((group) => (
-                                <TableRow key={group.id} hover>
-                                    <TableCell>
-                                        <Typography className="f-14" fontWeight={500}>
-                                            {group.name}
-                                        </Typography>
-                                    </TableCell>
-                                    <TableCell sx={{maxWidth: 320}}>
-                                        <Typography className="f-14" color="textSecondary" noWrap>
-                                            {group.description || '-'}
-                                        </Typography>
-                                    </TableCell>
-                                    <TableCell>
-                                        {group.members_count === 0 ? (
-                                            <Typography className="f-14" color="textSecondary">
-                                                No users
-                                            </Typography>
-                                        ) : (
-                                            <Tooltip
-                                                title={group.members.map((m) => m.name).join(', ')}
-                                            >
-                                                <Stack direction="row" alignItems="center" spacing={1}>
-                                                    <AvatarGroup
-                                                        max={5}
-                                                        sx={{
-                                                            '& .MuiAvatar-root': {
-                                                                width: 28,
-                                                                height: 28,
-                                                                fontSize: 12,
-                                                            },
-                                                        }}
-                                                    >
-                                                        {group.members.map((m) => (
-                                                            <Avatar
-                                                                key={m.id}
-                                                                src={m.image ?? ''}
-                                                                alt={m.name}
-                                                            />
-                                                        ))}
-                                                    </AvatarGroup>
-                                                    <Typography className="f-14" color="textSecondary">
-                                                        {group.members_count}
-                                                    </Typography>
-                                                </Stack>
-                                            </Tooltip>
-                                        )}
-                                    </TableCell>
-                                    <TableCell align="right">
-                                        <Tooltip title="Edit">
-                                            <IconButton
-                                                color="primary"
-                                                onClick={() => openDrawer(group)}
-                                            >
-                                                <IconEdit size={18}/>
-                                            </IconButton>
-                                        </Tooltip>
-                                        <Tooltip title="Delete">
-                                            <IconButton
-                                                color="error"
-                                                onClick={() => setGroupToDelete(group)}
-                                            >
-                                                <IconTrash size={18}/>
-                                            </IconButton>
-                                        </Tooltip>
-                                    </TableCell>
-                                </TableRow>
-                            ))
-                        )}
-                    </TableBody>
-                </Table>
-            </TableContainer>
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    flex: 1,
+                    minHeight: 130,
+                    '& .MuiTableCell-root': {px: '12px'},
+                    '& table': {minWidth: 720},
+                    ...tableHeadSx,
+                }}
+            >
+                <InventoryTable
+                    table={table}
+                    loading={loading}
+                    rowCount={filteredGroups.length}
+                    onRowClick={(row: UserGroup) => openDrawer(row)}
+                />
+            </Box>
+            <Divider/>
+            <TablePaginationFooter table={table} totalRows={filteredGroups.length}/>
+
+            {/* Row ⋮ menu */}
+            <Menu
+                anchorEl={menuAnchor}
+                open={Boolean(menuAnchor)}
+                onClose={closeMenu}
+                anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
+                transformOrigin={{vertical: 'top', horizontal: 'right'}}
+            >
+                <MenuItem
+                    onClick={() => {
+                        setGroupToDelete(menuGroup);
+                        closeMenu();
+                    }}
+                    sx={{color: '#b74653', fontSize: '.875rem'}}
+                >
+                    <ListItemIcon sx={{color: '#b74653'}}>
+                        <IconTrash size={17}/>
+                    </ListItemIcon>
+                    Delete
+                </MenuItem>
+            </Menu>
 
             <GroupDrawer
                 open={drawerOpen}
@@ -287,32 +343,15 @@ export default function UserGroupSettings() {
                 isSaving={isSaving}
             />
 
-            <Dialog open={!!groupToDelete} onClose={() => setGroupToDelete(null)}>
-                <DialogTitle>Confirm Deletion</DialogTitle>
-                <DialogContent>
-                    <Typography color="textSecondary">
-                        Are you sure you want to delete the group &quot;
-                        {groupToDelete?.name}&quot;?
-                    </Typography>
-                </DialogContent>
-                <DialogActions>
-                    <Button
-                        onClick={() => setGroupToDelete(null)}
-                        variant="outlined"
-                        color="primary"
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        onClick={deleteGroup}
-                        variant="outlined"
-                        color="error"
-                        disabled={isDeleting}
-                    >
-                        {isDeleting ? 'Deleting...' : 'Delete'}
-                    </Button>
-                </DialogActions>
-            </Dialog>
+            <ConfirmModal
+                open={!!groupToDelete}
+                title="Delete group?"
+                message={`Are you sure you want to delete the group "${groupToDelete?.name ?? ''}"?`}
+                confirmLabel="Delete"
+                busy={isDeleting}
+                onClose={() => setGroupToDelete(null)}
+                onConfirm={deleteGroup}
+            />
         </Box>
     );
 }

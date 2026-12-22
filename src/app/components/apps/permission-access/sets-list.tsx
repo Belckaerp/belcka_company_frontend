@@ -4,39 +4,25 @@ import {
     Alert,
     Box,
     Button,
-    Chip,
     Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
+    IconButton,
     LinearProgress,
+    ListItemIcon,
+    Menu,
     MenuItem,
     Stack,
     TextField,
     Tooltip,
     Typography,
 } from '@mui/material';
-import {IconCopy, IconEdit, IconPlus, IconTrash} from '@tabler/icons-react';
+import {IconChevronRight, IconCopy, IconDotsVertical, IconShieldLock, IconTrash} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
+import {actionSx, pillSx, subLineSx} from '@/app/components/apps/surveys/shared/listStyle';
 import {apiMessage, SetSummary} from './lib';
-
-const Meter = ({label, count, total, color}: {label: string; count: number; total: number; color: 'primary' | 'secondary'}) => (
-    <Stack direction="row" alignItems="center" gap={1}>
-        <Typography variant="caption" color="text.secondary" sx={{width: 30}}>
-            {label}
-        </Typography>
-        <LinearProgress
-            variant="determinate"
-            color={color}
-            value={total ? (count / total) * 100 : 0}
-            sx={{flex: 1, height: 6, borderRadius: 3}}
-        />
-        <Typography variant="caption" fontWeight={600} sx={{width: 44, textAlign: 'right'}}>
-            {count}/{total}
-        </Typography>
-    </Stack>
-);
 
 /** New empty set, or copy of one set. Opens the editor when created. */
 export const CopySetDialog = ({
@@ -164,89 +150,151 @@ const DeleteSetDialog = ({set, sets, onClose, onDeleted}: {set: SetSummary | nul
     );
 };
 
+// Tiny soft pill next to the user count (Admins / Default).
+const badgeSx = (tone: 'amber' | 'green') => ({...pillSx(tone), px: '6px', py: '1px', fontSize: '0.7rem'});
+
+// Permission Sets as the client's navigation cards: icon, name, chevron. Click opens the editor;
+// the ⋮ menu keeps Copy and Delete (not in the design). "New set" is in the page heading.
 const SetsList = ({sets, loading, onOpen, onChanged}: {sets: SetSummary[]; loading: boolean; onOpen: (id: number) => void; onChanged: () => void}) => {
     const [copyOpen, setCopyOpen] = useState(false);
     const [copySource, setCopySource] = useState<SetSummary | null>(null);
     const [deleting, setDeleting] = useState<SetSummary | null>(null);
+    const [menu, setMenu] = useState<{anchor: HTMLElement; set: SetSummary} | null>(null);
 
     const openCopy = (source: SetSummary | null) => {
         setCopySource(source);
         setCopyOpen(true);
     };
 
+    const menuSet = menu?.set;
+
     return (
         <Box>
-            <Stack direction={{xs: 'column', sm: 'row'}} justifyContent="space-between" alignItems={{xs: 'flex-start', sm: 'center'}} gap={2} mb={2.5}>
-                <Box>
-                    <Typography variant="h5">Permission Sets</Typography>
-                    <Typography variant="body2" color="text.secondary" mt={0.5}>
-                        Each user has one set. Edit a set to change Web and App access for everyone in it.
-                    </Typography>
-                </Box>
-                <Button variant="contained" startIcon={<IconPlus size={18} />} onClick={() => openCopy(null)}>
-                    New set
-                </Button>
-            </Stack>
-
             {loading && !sets.length ? (
                 <LinearProgress />
             ) : (
-                <Box sx={{display: 'grid', gap: 2, gridTemplateColumns: {xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)', xl: 'repeat(4, 1fr)'}}}>
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gap: '10px',
+                        p: {xs: '10px', sm: '17px'},
+                        alignContent: 'start',
+                        gridTemplateColumns: {xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)'},
+                    }}
+                >
                     {sets.map((s) => (
                         <Box
                             key={s.id}
-                            sx={{p: 2, border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: 'background.paper', display: 'flex', flexDirection: 'column', gap: 1.25}}
+                            role="button"
+                            tabIndex={0}
+                            title={s.description || undefined}
+                            onClick={() => onOpen(s.id)}
+                            onKeyDown={(e) => {
+                                if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                                    e.preventDefault();
+                                    onOpen(s.id);
+                                }
+                            }}
+                            sx={{
+                                minHeight: 84,
+                                p: '17px 14px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '12px',
+                                border: '1px solid #e0e3e6',
+                                borderRadius: '10px',
+                                bgcolor: '#fff',
+                                cursor: 'pointer',
+                                transition: 'border-color .15s',
+                                '&:hover, &:focus-visible': {borderColor: 'primary.main', bgcolor: 'primary.light', outline: 'none'},
+                            }}
                         >
-                            <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
-                                <Typography variant="h6" sx={{wordBreak: 'break-word'}}>
-                                    {s.name}
-                                </Typography>
-                                <Stack direction="row" gap={0.5} flexWrap="wrap" justifyContent="flex-end">
-                                    {s.is_locked && <Chip size="small" color="error" variant="outlined" label="Admins" />}
-                                    {s.is_default && <Chip size="small" color="success" label="Default" />}
-                                </Stack>
-                            </Stack>
-                            <Typography variant="body2" color="text.secondary" sx={{minHeight: 40}}>
-                                {s.description || '—'}
-                                {s.copied_from && (
-                                    <>
-                                        <br />
-                                        <i>Copied from {s.copied_from.name}</i>
-                                    </>
-                                )}
-                            </Typography>
-                            <Typography variant="body2">
-                                <b>{s.user_count}</b> user{s.user_count === 1 ? '' : 's'}
-                            </Typography>
-                            <Meter label="Web" count={s.web_count} total={s.web_total} color="primary" />
-                            <Meter label="App" count={s.app_count} total={s.app_total} color="secondary" />
-                            <Stack direction="row" gap={1} mt={0.5}>
-                                <Button size="small" variant="outlined" startIcon={<IconEdit size={16} />} onClick={() => onOpen(s.id)}>
-                                    Edit
-                                </Button>
-                                <Button size="small" variant="outlined" startIcon={<IconCopy size={16} />} onClick={() => openCopy(s)}>
-                                    Copy
-                                </Button>
-                                {/* The default set stays: another set has to be made the default before it can go. */}
-                                <Tooltip title={!s.is_locked && s.is_default ? 'This set is the default for new users. Make another set the default first.' : ''}>
+                            <Box
+                                sx={{
+                                    width: 32,
+                                    height: 32,
+                                    flexShrink: 0,
+                                    borderRadius: '8px',
+                                    bgcolor: 'primary.light',
+                                    color: 'primary.main',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <IconShieldLock size={18} />
+                            </Box>
+                            <Box sx={{flex: 1, minWidth: 0}}>
+                                <Typography sx={{fontSize: '.875rem', fontWeight: 500, lineHeight: 1.4, color: '#11142d', wordBreak: 'break-word'}}>{s.name}</Typography>
+                                <Stack direction="row" alignItems="center" gap="6px" flexWrap="wrap" sx={subLineSx}>
                                     <span>
-                                        <Button
-                                            size="small"
-                                            variant="outlined"
-                                            color="error"
-                                            startIcon={<IconTrash size={16} />}
-                                            disabled={s.is_locked || s.is_default}
-                                            onClick={() => setDeleting(s)}
-                                        >
-                                            Delete
-                                        </Button>
+                                        {s.user_count} user{s.user_count === 1 ? '' : 's'}
                                     </span>
-                                </Tooltip>
-                            </Stack>
+                                    {s.is_locked && <Box component="span" sx={badgeSx('amber')}>Admins</Box>}
+                                    {s.is_default && <Box component="span" sx={badgeSx('green')}>Default</Box>}
+                                </Stack>
+                            </Box>
+                            <IconButton
+                                size="small"
+                                aria-label={`More actions for ${s.name}`}
+                                onClick={(e) => {
+                                    // The card itself opens the editor.
+                                    e.stopPropagation();
+                                    setMenu({anchor: e.currentTarget, set: s});
+                                }}
+                                onKeyDown={(e) => e.stopPropagation()}
+                                sx={actionSx}
+                            >
+                                <IconDotsVertical size={17} />
+                            </IconButton>
+                            <Box sx={{display: 'flex', color: '#a2a5aa', flexShrink: 0}}>
+                                <IconChevronRight size={17} />
+                            </Box>
                         </Box>
                     ))}
                 </Box>
             )}
+
+            <Menu
+                anchorEl={menu?.anchor}
+                open={!!menu}
+                onClose={() => setMenu(null)}
+                anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
+                transformOrigin={{vertical: 'top', horizontal: 'right'}}
+            >
+                <MenuItem
+                    onClick={() => {
+                        setMenu(null);
+                        if (menuSet) openCopy(menuSet);
+                    }}
+                >
+                    <ListItemIcon>
+                        <IconCopy size={16} />
+                    </ListItemIcon>
+                    Copy
+                </MenuItem>
+                {/* The default set stays: another set has to be made the default before it can go. */}
+                <Tooltip
+                    placement="left"
+                    title={menuSet && !menuSet.is_locked && menuSet.is_default ? 'This set is the default for new users. Make another set the default first.' : ''}
+                >
+                    <span>
+                        <MenuItem
+                            disabled={!menuSet || menuSet.is_locked || menuSet.is_default}
+                            onClick={() => {
+                                setMenu(null);
+                                if (menuSet) setDeleting(menuSet);
+                            }}
+                            sx={{color: '#b74653'}}
+                        >
+                            <ListItemIcon sx={{color: 'inherit'}}>
+                                <IconTrash size={16} />
+                            </ListItemIcon>
+                            Delete
+                        </MenuItem>
+                    </span>
+                </Tooltip>
+            </Menu>
 
             <CopySetDialog
                 open={copyOpen}
