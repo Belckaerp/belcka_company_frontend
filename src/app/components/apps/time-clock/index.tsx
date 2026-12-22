@@ -1766,6 +1766,9 @@ const TimeClock = ({queryParams}: Props) => {
             row.has_penalty_appeal_request === true;
     };
 
+    const conflictUserIds = new Set((conflictDetails || []).map((conflict) => conflict.user_id));
+    const hasAnyConflict = data.some((row) => conflictUserIds.has(row.user_id));
+
     const columns = [
         {
             id: 'select',
@@ -1827,7 +1830,7 @@ const TimeClock = ({queryParams}: Props) => {
             },
         },
 
-        columnHelper.accessor('conflicts', {
+        ...(hasAnyConflict ? [columnHelper.accessor('conflicts', {
             id: 'conflicts',
             header: () => (
                 <span style={{display: 'block', textAlign: 'center'}}/>
@@ -1881,7 +1884,7 @@ const TimeClock = ({queryParams}: Props) => {
             enableSorting: false,
             enableHiding: false,
             meta: {align: 'center'},
-        }),
+        })] : []),
 
         columnHelper.accessor('user_name', {
             id: 'user_name',
@@ -3761,6 +3764,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                     height: 47,
                                                     whiteSpace: 'nowrap',
                                                     backgroundColor: '#f1f3f4',
+                                                    ...(header.id === 'conflicts' && {width: '1%', px: 0.5}),
                                                     borderBottom: '1px solid #e0e3e6',
                                                 }}
                                             >
@@ -3858,6 +3862,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                     px: 1,
                                                     fontSize: '0.875rem',
                                                     borderBottom: '1px solid #e0e3e6',
+                                                    ...(cell.column.id === 'conflicts' && {width: '1%', px: 0.5}),
                                                 }}
                                                 align="left"
                                             >
