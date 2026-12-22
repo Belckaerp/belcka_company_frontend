@@ -21,7 +21,6 @@ import {
     ListItemText,
     MenuItem,
     Select,
-    TextField,
     Typography,
 } from '@mui/material';
 import {
@@ -40,6 +39,7 @@ import api from '@/utils/axios';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
 import {useTranslation} from 'react-i18next';
 import IpSettings from './IpSettings';
+import ArchiveSettings from './ArchiveSettings';
 
 interface UserSettingDrawerProps {
     open: boolean;
@@ -83,10 +83,6 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
     const [permission, setPermission] = useState<UserPermission>('view');
     const [loading, setLoading] = useState(false);
     const [enabled, setEnabled] = useState(false);
-    const [archiveInactiveEnabled, setArchiveInactiveEnabled] = useState(false);
-    const [archiveAfterDays, setArchiveAfterDays] = useState(60);
-    const [deleteArchivedEnabled, setDeleteArchivedEnabled] = useState(false);
-    const [deleteAfterDays, setDeleteAfterDays] = useState(180);
     const [activeTab, setActiveTab] = useState<'permissions' | 'archive' | 'ip'>(section ?? 'permissions');
     const fetchCompanyUsers = async () => {
         if (!companyId) return;
@@ -113,11 +109,6 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
             if (response.data?.IsSuccess) {
                 setPermissionUsers(response.data.info || []);
                 setEnabled(!!response.data.enabled);
-                const archiveSettings = response.data.archive_settings;
-                setArchiveInactiveEnabled(!!archiveSettings?.auto_archive_inactive_users);
-                setArchiveAfterDays(Number(archiveSettings?.inactive_archive_after_days) || 60);
-                setDeleteArchivedEnabled(!!archiveSettings?.auto_delete_archived_users);
-                setDeleteAfterDays(Number(archiveSettings?.archive_delete_after_days) || 180);
             } else {
                 toast.error(response.data?.message || t('Failed to load permissions'));
             }
@@ -158,33 +149,6 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
         } catch (error) {
             console.error('Failed to toggle user permissions', error);
             toast.error(t('Failed to update user permission setting'));
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const saveArchiveSettings = async () => {
-        if ((archiveInactiveEnabled && archiveAfterDays < 1) ||
-            (deleteArchivedEnabled && deleteAfterDays < 1)) {
-            toast.error(t('Archive periods must be at least one day'));
-            return;
-        }
-        setLoading(true);
-        try {
-            const response = await api.post('setting/user-archive-settings', {
-                auto_archive_inactive_users: archiveInactiveEnabled,
-                inactive_archive_after_days: archiveAfterDays,
-                auto_delete_archived_users: deleteArchivedEnabled,
-                archive_delete_after_days: deleteAfterDays,
-            });
-            if (response.data?.IsSuccess) {
-                toast.success(response.data.message);
-            } else {
-                toast.error(response.data?.message || t('Failed to save archive settings'));
-            }
-        } catch (error) {
-            console.error('Failed to save archive settings', error);
-            toast.error(t('Failed to save archive settings'));
         } finally {
             setLoading(false);
         }
@@ -392,8 +356,8 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                     )}
 
                     <Box sx={{flex: 1, overflow: 'auto'}}>
-                        {/* IP settings: its own list page (IpSettings.tsx), full width */}
-                        {activeTab === 'ip' ? <IpSettings/> : (
+                        {/* IP settings and Archive settings: their own pages (IpSettings.tsx, ArchiveSettings.tsx) */}
+                        {activeTab === 'ip' ? <IpSettings/> : activeTab === 'archive' ? <ArchiveSettings/> : (
                         <Box sx={{p: 3}} mx="auto" width="60%">
                             {activeTab === 'permissions' && (
                                 <>
@@ -477,63 +441,6 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                                 </>
                             )}
                             
-                            {activeTab === 'archive' && (
-                                <>
-                                    <Typography variant="h1" fontSize="20px !important" mb={1}>
-                                        {t('Archive Settings')}
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary" mb={3}>
-                                        {t('Automate archive cleanup while permanently retaining payroll, payslip, salary, timesheet and worklog data.')}
-                                    </Typography>
-                                    <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                                        <Box>
-                                            <Typography fontWeight={600}>{t('Archive inactive users')}</Typography>
-                                            <Typography variant="body2" color="text.secondary">
-                                                {t('Move eligible inactive users to the archive automatically.')}
-                                            </Typography>
-                                        </Box>
-                                        <IOSSwitch
-                                            checked={archiveInactiveEnabled} 
-                                            disabled={loading}
-                                            onChange={() => setArchiveInactiveEnabled((value) => !value)}
-                                        />
-                                    </Box>
-                                    
-                                    <TextField
-                                        type="number"
-                                        label={t('Archive after days of inactivity')}
-                                        fullWidth disabled={!archiveInactiveEnabled || loading}
-                                        value={archiveAfterDays} inputProps={{min: 1}}
-                                        onChange={(event) => setArchiveAfterDays(Number(event.target.value))}
-                                        sx={{mb: 4}}
-                                    />
-                                    
-                                    <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                                        <Box>
-                                            <Typography fontWeight={600}>{t('Delete users from archive')}</Typography>
-                                            <Typography variant="body2" color="text.secondary">
-                                                {t('Remove archived company access after the selected period.')}
-                                            </Typography>
-                                        </Box>
-                                        <IOSSwitch 
-                                            checked={deleteArchivedEnabled} 
-                                            disabled={loading}
-                                            onChange={() => setDeleteArchivedEnabled((value) => !value)}
-                                        />
-                                    </Box>
-                                    <TextField 
-                                        type="number" 
-                                        label={t('Delete from archive after days')}
-                                        fullWidth disabled={!deleteArchivedEnabled || loading}
-                                        value={deleteAfterDays} inputProps={{min: 1}}
-                                        onChange={(event) => setDeleteAfterDays(Number(event.target.value))}
-                                        sx={{mb: 3}}
-                                    />
-                                    <Button variant="contained" disabled={loading} onClick={saveArchiveSettings}>
-                                        {loading ? t('Saving...') : t('Save Archive Settings')}
-                                    </Button>
-                                </>
-                            )}
                         </Box>
                         )}
                     </Box>

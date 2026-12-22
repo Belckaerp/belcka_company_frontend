@@ -4,6 +4,7 @@ import React from "react";
 import { Box, Button, Typography } from "@mui/material";
 import { IconCheck } from "@tabler/icons-react";
 import { modalPrimaryBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import IOSSwitch from "@/app/components/common/IOSSwitch";
 
 // One settings card in the client's look (System Administration › General, .ag-policy-card): a title and a help line,
 // the fields, then "✓ Saved" on the left and Save changes on the right. Save stays off until something changed.
@@ -45,6 +46,33 @@ export const policyInputSx = {
   "&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "primary.main", borderWidth: 1 },
   "&& .MuiInputBase-input": { py: "7px", px: "10px", letterSpacing: "normal" },
 };
+
+// On/off line in the card (client's .ag-toggle-row): bold label and a grey help line on the left, the switch on the right.
+export const PolicyToggleRow: React.FC<{
+  label: React.ReactNode;
+  description?: React.ReactNode;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}> = ({ label, description, checked, disabled, onChange }) => (
+  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "18px", py: "6px" }}>
+    <Box sx={{ minWidth: 0 }}>
+      <Typography component="strong" sx={{ display: "block", fontSize: ".9rem", fontWeight: 500, lineHeight: 1.5, mb: "4px", color: "#11142d" }}>
+        {label}
+      </Typography>
+      {description && <Typography sx={{ fontSize: ".84rem", lineHeight: 1.5, color: "#777e89", m: 0 }}>{description}</Typography>}
+    </Box>
+    <IOSSwitch
+      checked={checked}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.checked)}
+      inputProps={{ "aria-label": typeof label === "string" ? label : undefined, role: "switch" }}
+    />
+  </Box>
+);
+
+// Small grey (or red) line under a field in the card (client's .ag-fields small).
+export const policyHintSx = (error?: boolean) => ({ fontSize: ".74rem", fontWeight: 400, lineHeight: 1.4, color: error ? "error.main" : "#777e89" });
 
 const PolicyCard: React.FC<Props> = ({
   title,
