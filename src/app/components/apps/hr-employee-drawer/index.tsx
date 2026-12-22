@@ -19,11 +19,9 @@ import {
     IconUser,
     IconX,
 } from '@tabler/icons-react';
-import {useRouter} from 'next/navigation';
 import {DateTime} from 'luxon';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
-import {getUserDetailsHref} from '@/utils/userDetailsRoute';
 import {AddLeaveDialog, AssignContractDialog, LeaveLimitDialog, UploadDocumentDialog} from './dialogs';
 import {EmergencyForm, PersonalForm} from './edit-forms';
 
@@ -144,7 +142,6 @@ const SectionLabel = ({label, count, action}: {label: string; count?: number; ac
 
 // HR > Employees: employee details as a bottom sheet (new design), opened from a row.
 const HrEmployeeDrawer = ({userId, onClose, onChanged}: {userId: number | null; onClose: () => void; onChanged?: () => void}) => {
-    const router = useRouter();
     const [data, setData] = useState<Details | null>(null);
     const [loading, setLoading] = useState(false);
     const [savingRtw, setSavingRtw] = useState(false);
@@ -194,8 +191,6 @@ const HrEmployeeDrawer = ({userId, onClose, onChanged}: {userId: number | null; 
         }
     };
 
-    const go = (href: string) => () => router.push(href);
-    const profile = (tab?: string) => go(getUserDetailsHref(userId, tab ? {tab} : {}));
     const scrollTo = (ref: React.RefObject<HTMLDivElement | null>) => () => ref.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
 
     const toggleRtw = async (checked: boolean) => {
@@ -463,7 +458,7 @@ const HrEmployeeDrawer = ({userId, onClose, onChanged}: {userId: number | null; 
                                         <SectionLabel label="Contracts" count={d.contracts.length} action={!d.contracts.length ? <LinkButton icon={IconPlus} label="Assign contract" onClick={() => setDialog('contract')} /> : undefined} />
                                         {d.contracts.length ? (
                                             d.contracts.map((c) => (
-                                                <Stack key={c.id} direction="row" alignItems="center" gap={1.25} onClick={profile('contracts')} sx={{py: 1, borderTop: 1, borderColor: 'divider', cursor: 'pointer'}}>
+                                                <Stack key={c.id} direction="row" alignItems="center" gap={1.25} sx={{py: 1, borderTop: 1, borderColor: 'divider'}}>
                                                     <IconTile icon={IconFileText} />
                                                     <Box sx={{flex: 1, minWidth: 0}}>
                                                         <Typography noWrap sx={{fontSize: '0.85rem', fontWeight: 500}}>

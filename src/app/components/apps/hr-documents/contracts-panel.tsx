@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import {DEFAULT_PAGE_SIZE, PaginationFooter} from '@/app/components/common/TablePaginationFooter';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
-import {getUserDetailsHref} from '@/utils/userDetailsRoute';
+import HrEmployeeDrawer from '@/app/components/apps/hr-employee-drawer';
 import {ContractTemplateRow} from '@/app/components/apps/contracts/contracts-api';
 
 type Overview = {waiting_to_sign: number; awaiting_approval: number};
@@ -78,6 +78,7 @@ const ContractsPanel = () => {
     const [page, setPage] = useState(1);
     const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE);
     const [loading, setLoading] = useState(true);
+    const [drawerUserId, setDrawerUserId] = useState<number | null>(null);
 
     useEffect(() => {
         if (!companyId) return;
@@ -279,7 +280,7 @@ const ContractsPanel = () => {
                                             <Badge status={c.status} />
                                         </TableCell>
                                         <TableCell sx={cellSx}>
-                                            <Button size="small" endIcon={<IconExternalLink size={14} />} onClick={() => router.push(getUserDetailsHref(c.user_id))} sx={{textTransform: 'none', minWidth: 0, px: 0.5}}>
+                                            <Button size="small" endIcon={<IconExternalLink size={14} />} onClick={() => setDrawerUserId(c.user_id)} sx={{textTransform: 'none', minWidth: 0, px: 0.5}}>
                                                 View
                                             </Button>
                                         </TableCell>
@@ -300,6 +301,8 @@ const ContractsPanel = () => {
                 onPageSizeChange={(n) => (setLimit(n), setPage(1))}
                 sx={{borderTop: 1, borderColor: 'divider'}}
             />
+
+            <HrEmployeeDrawer userId={drawerUserId} onClose={() => setDrawerUserId(null)} onChanged={loadContracts} />
         </Box>
     );
 };

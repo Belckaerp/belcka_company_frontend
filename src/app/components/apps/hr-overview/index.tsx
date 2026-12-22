@@ -15,7 +15,7 @@ import {
 import {useRouter} from 'next/navigation';
 import {DateTime} from 'luxon';
 import api from '@/utils/axios';
-import {getUserDetailsHref} from '@/utils/userDetailsRoute';
+import HrEmployeeDrawer from '@/app/components/apps/hr-employee-drawer';
 
 type Person = {user_id: number; name: string; trade: string | null; image: string | null};
 type LeaveRow = Person & {leave_type: string; start_date: string; end_date: string};
@@ -34,7 +34,7 @@ type Overview = {
 };
 
 const ROUTES = {
-    employees: '/apps/users/list',
+    employees: '/apps/hr/employees',
     leaves: '/apps/leaves/list',
     documents: '/apps/hr/documents-contracts',
     approvals: '/apps/hr/approvals',
@@ -95,15 +95,19 @@ const Empty = ({text}: {text: string}) => (
 const HrOverview = () => {
     const router = useRouter();
     const [o, setO] = useState<Overview | null>(null);
+    // Clicking a person opens the same employee details drawer as HR > Employees.
+    const [drawerUserId, setDrawerUserId] = useState<number | null>(null);
 
-    useEffect(() => {
+    const load = () => {
         api.get('hr-overview/get')
             .then((res) => setO(res.data.info))
             .catch(() => undefined);
-    }, []);
+    };
+
+    useEffect(load, []);
 
     const go = (href: string) => () => router.push(href);
-    const profile = (id: number, tab?: string) => () => router.push(getUserDetailsHref(id, tab ? {tab} : {}));
+    const profile = (id: number) => () => setDrawerUserId(id);
 
     if (!o) return null;
 
@@ -261,6 +265,7 @@ const HrOverview = () => {
                     )}
                 </Box>
             </Box>
+            <HrEmployeeDrawer userId={drawerUserId} onClose={() => setDrawerUserId(null)} onChanged={load} />
         </Box>
     );
 };

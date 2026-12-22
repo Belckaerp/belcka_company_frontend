@@ -80,6 +80,7 @@ import AddLeave from '@/app/components/apps/time-clock/time-clock-details/leaves
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import Link from 'next/link';
 import { getUserDetailsHref } from '@/utils/userDetailsRoute';
+import HrEmployeeDrawer from '@/app/components/apps/hr-employee-drawer';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import Image from 'next/image';
 import {
@@ -692,7 +693,13 @@ function LeaveDetailsDrawer({
                                         key={`${leave.id || leave.user_leave_id || index}`}
                                         href={href}
                                         style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-                                        onClick={() => onClose()}
+                                        onClick={(e) => {
+                                            // Stay in HR: open the employee details drawer (Ctrl/Cmd-click still opens the profile).
+                                            if (e.metaKey || e.ctrlKey) return;
+                                            e.preventDefault();
+                                            onClose();
+                                            onOpenUser(leave);
+                                        }}
                                     >
                                         {content}
                                     </Link>
@@ -762,6 +769,7 @@ const Leaves = () => {
     const [view, setView] = useState<'list' | 'calendar'>('list');
     const [limitDialog, setLimitDialog] = useState<{ userId: number | ''; useDefault: boolean; value: string } | null>(null);
     const [limitSaving, setLimitSaving] = useState(false);
+    const [drawerUserId, setDrawerUserId] = useState<number | null>(null);
     const overviewAbortRef = useRef<AbortController | null>(null);
     const listAbortRef = useRef<AbortController | null>(null);
     const skipNextPageResetRef = useRef(false);
@@ -1179,8 +1187,11 @@ const Leaves = () => {
                         href={getUserDetailsHref(row?.user_id, { tab: 'leave' })}
                         style={{ textDecoration: 'none', color: 'inherit' }}
                         onClick={(e) => {
+                            // Opens the HR employee details drawer; the link still works with Ctrl/Cmd-click.
                             e.stopPropagation();
-                            if (startDate && endDate) saveDateRangeToStorage(startDate, endDate, columnVisibility);
+                            if (e.metaKey || e.ctrlKey) return;
+                            e.preventDefault();
+                            setDrawerUserId(row?.user_id);
                         }}
                     >
                         <Stack direction="row" alignItems="center" spacing={1.25} sx={{ '&:hover .leave-name': { color: 'primary.main' } }}>
@@ -1572,7 +1583,7 @@ const Leaves = () => {
                         {tableRows.map((row: any) => (
                             <React.Fragment key={row.user_id}>
                                 <Box
-                                    onClick={() => openUserLeaveDetails(row.user_id)}
+                                    onClick={() => setDrawerUserId(row.user_id)}
                                     sx={{ position: 'sticky', left: 0, zIndex: 1, bgcolor: 'background.paper', px: 1.5, py: 0.75, borderBottom: 1, borderRight: 1, borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', minWidth: 0 }}
                                 >
                                     <Avatar src={row.user_thumb_image || undefined} sx={{ width: 26, height: 26, fontSize: '0.7rem' }}>
@@ -2022,8 +2033,11 @@ const Leaves = () => {
                                             leave_end: parseLeaveDate(leave.start_date ?? leave.leave_date) ? format(endOfWeek(parseLeaveDate(leave.start_date ?? leave.leave_date)!), 'yyyy-MM-dd') : undefined,
                                         })}
                                         style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-                                        onClick={() => {
-                                            if (startDate && endDate) saveDateRangeToStorage(startDate, endDate, columnVisibility);
+                                        onClick={(e) => {
+                                            if (e.metaKey || e.ctrlKey) return;
+                                            e.preventDefault();
+                                            setCalendarOpen(false);
+                                            setDrawerUserId(Number(leave.user_id));
                                         }}
                                     >
                                         <Box
@@ -2169,13 +2183,15 @@ const Leaves = () => {
                 })()}
             </Dialog>
 
+            <HrEmployeeDrawer userId={drawerUserId} onClose={() => setDrawerUserId(null)} onChanged={refreshLeaves} />
+
             <LeaveDetailsDrawer
                 open={Boolean(detailDrawer)}
                 onClose={() => setDetailDrawer(null)}
                 title={detailDrawer?.title || 'Leave Details'}
                 leaves={detailDrawer?.leaves || []}
                 loading={detailDrawer?.loading}
-                onOpenUser={(leave) => openUserLeaveDetails(leave.user_id, leave)}
+                onOpenUser={(leave) => setDrawerUserId(Number(leave.user_id))}
             />
 
             <LeaveActivityDrawer

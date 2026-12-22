@@ -927,7 +927,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                             {checked ? t('Checked') : t('To check')}
                         </Button>
                         <Tooltip title={t('Open documents')}>
-                            <IconButton size="small" component={Link} href={getUserDetailsHref(row.id)} aria-label={t('Open documents')}>
+                            <IconButton size="small" onClick={() => setDrawerUserId(row.id)} aria-label={t('Open documents')}>
                                 <IconPaperclip size={15}/>
                             </IconButton>
                         </Tooltip>
@@ -985,7 +985,14 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                         <Typography variant="caption" color="text.secondary" noWrap>{contact.phone || t('No phone')}</Typography>
                     </Box>
                 ) : (
-                    <Link href={getUserDetailsHref(row.id)} style={{color: '#1e4db7', fontSize: '0.82rem', whiteSpace: 'nowrap'}}>
+                    <Link
+                        href={getUserDetailsHref(row.id)}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            setDrawerUserId(row.id);
+                        }}
+                        style={{color: '#1e4db7', fontSize: '0.82rem', whiteSpace: 'nowrap'}}
+                    >
                         + {t('Add contact')}
                     </Link>
                 );
@@ -2101,7 +2108,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                 {hrCounts?.all ?? totalRows} {t('active employees')}
                             </Typography>
                         </Box>
-                        <Button variant="outlined" component={Link} href="/apps/users/archive" startIcon={<IconUsersMinus size={16}/>}>
+                        <Button variant="outlined" component={Link} href="/apps/hr/employees/archive" startIcon={<IconUsersMinus size={16}/>}>
                             {t('Archived employees')}
                         </Button>
                         <Button variant="contained" onClick={() => setInviteUser(true)} startIcon={<IconUserPlus size={17}/>}>

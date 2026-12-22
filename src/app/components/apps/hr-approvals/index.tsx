@@ -27,7 +27,7 @@ import {DateTime} from 'luxon';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import {DEFAULT_PAGE_SIZE, PaginationFooter} from '@/app/components/common/TablePaginationFooter';
-import {getUserDetailsHref} from '@/utils/userDetailsRoute';
+import HrEmployeeDrawer from '@/app/components/apps/hr-employee-drawer';
 
 type Status = 'Pending' | 'Approved' | 'Rejected';
 type Item = {
@@ -85,6 +85,7 @@ const HrApprovals = () => {
     const [review, setReview] = useState<Item | null>(null);
     const [note, setNote] = useState('');
     const [busy, setBusy] = useState(false);
+    const [drawerUserId, setDrawerUserId] = useState<number | null>(null);
 
     const load = useCallback(() => {
         setLoading(true);
@@ -208,7 +209,7 @@ const HrApprovals = () => {
                                         gap={1.25}
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            router.push(getUserDetailsHref(item.user_id));
+                                            setDrawerUserId(item.user_id);
                                         }}
                                         sx={{'&:hover .appr-name': {color: 'primary.main'}}}
                                     >
@@ -313,6 +314,8 @@ const HrApprovals = () => {
                     )}
                 </DialogActions>
             </Dialog>
+
+            <HrEmployeeDrawer userId={drawerUserId} onClose={() => setDrawerUserId(null)} onChanged={load} />
         </Box>
     );
 };

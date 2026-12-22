@@ -56,6 +56,7 @@ import Image from "next/image";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Link from 'next/link';
 import { getUserDetailsHref } from '@/utils/userDetailsRoute';
+import HrEmployeeDrawer from '@/app/components/apps/hr-employee-drawer';
 
 dayjs.extend(customParseFormat);
 
@@ -93,7 +94,9 @@ export interface TradeList {
 
 type DialogAction = "unarchive" | "remove" | null;
 
-const ArchiveUserList = () => {
+// hrMode: HR > Employees > Archived employees (back to HR, rows open the employee drawer).
+const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
+    const [drawerUserId, setDrawerUserId] = useState<number | null>(null);
     const [data, setData] = useState<UserList[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
@@ -334,7 +337,15 @@ const ArchiveUserList = () => {
                             }}
                         />
                         <Stack direction="row" alignItems="center" spacing={4}>
-                            <Link href={getUserDetailsHref(rowUser.id, { is_archived_user: true })} passHref>
+                            <Link
+                                href={getUserDetailsHref(rowUser.id, { is_archived_user: true })}
+                                passHref
+                                onClick={(e) => {
+                                    if (!hrMode || e.metaKey || e.ctrlKey) return;
+                                    e.preventDefault();
+                                    setDrawerUserId(rowUser.id);
+                                }}
+                            >
                                 <Stack
                                     direction="row"
                                     alignItems="center"
@@ -478,18 +489,18 @@ const ArchiveUserList = () => {
                 >
                     {/* Left: back to Users, title, search + filter */}
                     <Grid display="flex" gap={1} alignItems={"center"}>
-                        <Tooltip title="Back to users" arrow>
+                        <Tooltip title={hrMode ? "Back to employees" : "Back to users"} arrow>
                             <IconButton
                                 component={Link}
-                                href="/apps/users/list"
+                                href={hrMode ? "/apps/hr/employees" : "/apps/users/list"}
                                 size="small"
-                                aria-label="Back to users"
+                                aria-label={hrMode ? "Back to employees" : "Back to users"}
                             >
                                 <IconArrowLeft size={18} />
                             </IconButton>
                         </Tooltip>
                         <Typography className="f-14" fontWeight={500} mr={1} noWrap>
-                            Archived users
+                            {hrMode ? "Archived employees" : "Archived users"}
                         </Typography>
                         <TextField
                             id="search"
@@ -860,6 +871,7 @@ const ArchiveUserList = () => {
                     totalRows={table.getPrePaginationRowModel().rows.length}
                 />
             </Box>
+            {hrMode && <HrEmployeeDrawer userId={drawerUserId} onClose={() => setDrawerUserId(null)} />}
         </PermissionGuard>
     );
 };
