@@ -15,11 +15,11 @@ import {
     Button,
     SelectChangeEvent,
     CircularProgress,
-    Alert,
 } from '@mui/material';
-import { SettingsPage, SettingsSection, SettingsRow, SettingsSaveButton } from '@/app/components/common/SettingsLayout';
-import { IconHelp } from '@tabler/icons-react';
-import PolicyCard, { policyLabelSx } from '@/app/components/common/PolicyCard';
+import { IconAlertTriangle, IconCheck } from '@tabler/icons-react';
+import IOSSwitch from '@/app/components/common/IOSSwitch';
+import { modalPrimaryBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
+import PolicyCard, { policyInputSx, policyLabelSx, policyNoteSx, policySelectMenuProps, policySelectSx } from '@/app/components/common/PolicyCard';
 import SearchIcon from '@mui/icons-material/Search';
 import api from '@/utils/axios';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -89,6 +89,15 @@ const generateTimeOptions = (): string[] => {
     }
     return options;
 };
+
+// The values on the Working hours page (compared with the saved ones to turn Save changes on).
+const WORKING_HOURS_KEYS = [
+    'isDayLimit', 'dailyLimit', 'isAutoClock', 'autoClockOut', 'showDiff', 'highlightMore', 'highlightLess',
+    'moreThanMinutes', 'lessThanMinutes', 'showTimesheetRound', 'roundingIncrement', 'exportFormat',
+] as const;
+const LINE = '1px solid #e0e3e6';
+// Unit at the end of a number box ("Hours"): small grey.
+const unitSx = { '& .MuiTypography-root': { fontSize: '.8rem', color: '#777e89' } };
 
 const getDefaultSettings = (): Omit<SettingsState, 'isSaving'> => ({
     dailyLimit: '12:00 Hours',
@@ -266,6 +275,8 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
     // Time zone page: Save stays off until the zone differs from the saved one; "Saved" shows after a save.
     const [savedTimeZone, setSavedTimeZone] = useState<string | null>(null);
     const [justSaved, setJustSaved] = useState(false);
+    // Working hours as saved: Save changes stays off until one of them differs.
+    const [savedWorkingHours, setSavedWorkingHours] = useState<Partial<SettingsState> | null>(null);
 
     useEffect(() => {
         const fetchCompanySettings = async () => {
@@ -295,6 +306,20 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
                         exportFormat: fetchedSettings.export_format || 'time',
                         isSaving: false,
                         leave_limit: fetchedSettings.leave_limit ?? 0
+                    });
+                    setSavedWorkingHours({
+                        isDayLimit: fetchedSettings.is_day_limit ?? defaults.isDayLimit,
+                        dailyLimit: fetchedSettings.daily_limit || defaults.dailyLimit,
+                        isAutoClock: fetchedSettings.is_auto_clock ?? defaults.isAutoClock,
+                        autoClockOut: Number(fetchedSettings.auto_clock_out) || defaults.autoClockOut,
+                        showDiff: fetchedSettings.show_diff ?? defaults.showDiff,
+                        highlightMore: fetchedSettings.highlight_more ?? defaults.highlightMore,
+                        highlightLess: fetchedSettings.highlight_less ?? defaults.highlightLess,
+                        moreThanMinutes: fetchedSettings.more_than_minutes ?? defaults.moreThanMinutes,
+                        lessThanMinutes: fetchedSettings.less_than_minutes ?? defaults.lessThanMinutes,
+                        showTimesheetRound: fetchedSettings.show_timesheet_round ?? defaults.showTimesheetRound,
+                        roundingIncrement: fetchedSettings.rounding_increment ?? defaults.roundingIncrement,
+                        exportFormat: fetchedSettings.export_format || 'time',
                     });
                 } else {
                     updateSettings(getDefaultSettings());
@@ -477,6 +502,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
             if (response.data?.IsSuccess) {
                 toast.success(response.data.message);
                 setSavedTimeZone(String(settings.timeZone));
+                setSavedWorkingHours(Object.fromEntries(WORKING_HOURS_KEYS.map((k) => [k, settings[k]])) as Partial<SettingsState>);
                 setJustSaved(true);
                 onSaveSuccess();
             }
@@ -511,17 +537,6 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
 
     // Every value on the right has the same width, so the column lines up.
     const CONTROL_WIDTH = 200;
-    const minutesInput = (field: 'moreThanMinutes' | 'lessThanMinutes', disabled: boolean) => (
-        <TextField
-            size="small"
-            value={settings[field]}
-            onChange={createNumberInputHandler(field)}
-            disabled={disabled}
-            sx={{ width: 72, mx: 1 }}
-            inputProps={{ min: 0, inputMode: 'numeric', style: { textAlign: 'center' } }}
-        />
-    );
-
     const timezoneSelect = (sx: object, menuProps: object = styles.selectMenuProps) => (
         <Select
             value={settings.timeZone}
@@ -653,191 +668,192 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
         );
     }
 
+    // Working hours (and the Time Clock drawer's General): full width as the other new-UI pages. One row per setting
+    // (switch, name and help on the left, its value on the right), extra options under their row while on, and
+    // "✓ Saved" + Save changes at the bottom (on only once something changed).
+    const whDirty = !!savedWorkingHours && WORKING_HOURS_KEYS.some((k) => String(settings[k]) !== String(savedWorkingHours[k]))
+        || (!part && savedTimeZone !== null && String(settings.timeZone) !== savedTimeZone);
+
+    const row = (opts: {
+        title: React.ReactNode;
+        description?: React.ReactNode;
+        toggle?: keyof SettingsState;
+        control?: React.ReactNode;
+        children?: React.ReactNode;
+    }) => (
+        <Box sx={{ borderBottom: LINE, px: '17px', py: '14px' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: { xs: 'wrap', md: 'nowrap' } }}>
+                {opts.toggle && (
+                    <IOSSwitch
+                        checked={!!settings[opts.toggle]}
+                        onChange={(e) => {
+                            updateSettings({ [opts.toggle as string]: e.target.checked } as any);
+                            setJustSaved(false);
+                        }}
+                        inputProps={{ 'aria-label': typeof opts.title === 'string' ? opts.title : undefined }}
+                    />
+                )}
+                <Box sx={{ flex: 1, minWidth: 220 }}>
+                    <Typography sx={{ fontSize: '.9rem', fontWeight: 500, lineHeight: 1.5, color: '#11142d' }}>{opts.title}</Typography>
+                    {opts.description && <Typography sx={{ fontSize: '.84rem', lineHeight: 1.5, color: '#777e89' }}>{opts.description}</Typography>}
+                </Box>
+                {opts.control && <Box sx={{ flexShrink: 0, width: { xs: '100%', md: 'auto' } }}>{opts.control}</Box>}
+            </Box>
+            {opts.children && <Box sx={{ mt: '12px', ml: { md: opts.toggle ? '51px' : 0 } }}>{opts.children}</Box>}
+        </Box>
+    );
+
+    const touch = (updates: Partial<SettingsState>) => {
+        updateSettings(updates);
+        setJustSaved(false);
+    };
+
     return (
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <SettingsPage
-                footer={
-                    <SettingsSaveButton
-                        onClick={handleSave}
-                        saving={settings.isSaving}
-                        disabled={isLoading}
-                        label={t('Save changes')}
-                        savingLabel={t('Saving...')}
-                    />
-                }
-            >
-                <SettingsSection
-                    title={t('Working hours')}
-                    description={t('Daily limits and automatic clock out for all employees.')}
-                >
-                    <SettingsRow
-                        control={
-                            <Checkbox
-                                checked={settings.isDayLimit}
-                                onChange={createCheckboxHandler('isDayLimit')}
-                                size="small"
-                                sx={{ p: 0 }}
-                            />
-                        }
-                        title={t('Daily limit')}
-                        description={t("You'll be notified when a limit is exceeded")}
-                        action={
+            <Box sx={{ height: part ? 'calc(100vh - var(--page-offset, 100px))' : '100%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+                    {row({
+                        title: t('Daily limit'),
+                        description: t("You'll be notified when a limit is exceeded"),
+                        toggle: 'isDayLimit',
+                        control: (
                             <Select
                                 value={settings.dailyLimit}
-                                onChange={createSelectHandler('dailyLimit')}
-                                size="small"
-                                sx={{ width: CONTROL_WIDTH }}
-                                MenuProps={styles.dropdownMenuProps}
+                                onChange={(e) => touch({ dailyLimit: e.target.value })}
                                 disabled={!settings.isDayLimit}
+                                sx={[policySelectSx, { width: { xs: '100%', md: CONTROL_WIDTH } }]}
+                                MenuProps={{ ...(policySelectMenuProps as any), PaperProps: { sx: { ...(policySelectMenuProps.PaperProps.sx as any), maxHeight: 300 } } }}
                             >
                                 {timeOptions.map((option) => (
                                     <MenuItem key={option} value={option}>{option}</MenuItem>
                                 ))}
                             </Select>
-                        }
-                    />
-                    <SettingsRow
-                        control={
-                            <Checkbox
-                                checked={settings.isAutoClock}
-                                onChange={createCheckboxHandler('isAutoClock')}
-                                size="small"
-                                sx={{ p: 0 }}
-                            />
-                        }
-                        title={t('Auto clock out')}
-                        description={t('Employees will be automatically clocked out once they exceed their daily working limit.')}
-                        action={
+                        ),
+                    })}
+                    {row({
+                        title: t('Auto clock out'),
+                        description: t('Employees will be automatically clocked out once they exceed their daily working limit.'),
+                        toggle: 'isAutoClock',
+                        control: (
                             <TextField
-                                size="small"
                                 value={settings.autoClockOut}
-                                onChange={handleAutoClockOutChange}
+                                onChange={(e) => {
+                                    handleAutoClockOutChange(e as React.ChangeEvent<HTMLInputElement>);
+                                    setJustSaved(false);
+                                }}
                                 onBlur={handleAutoClockOutBlur}
                                 disabled={!settings.isAutoClock}
-                                sx={{ width: CONTROL_WIDTH }}
-                                inputProps={{ min: 1, max: 24, inputMode: 'numeric' }}
-                                InputProps={{
-                                    endAdornment: <InputAdornment position="end">{t('Hours')}</InputAdornment>,
+                                sx={[policyInputSx, { width: { xs: '100%', md: CONTROL_WIDTH } }]}
+                                slotProps={{
+                                    htmlInput: { min: 1, max: 24, inputMode: 'numeric' },
+                                    input: { endAdornment: <InputAdornment position="end" sx={unitSx}>{t('Hours')}</InputAdornment> },
                                 }}
                             />
-                        }
-                    />
-                    <SettingsRow
-                        control={
-                            <Checkbox
-                                checked={settings.showDiff}
-                                onChange={createCheckboxHandler('showDiff')}
-                                size="small"
-                                sx={{ p: 0 }}
-                            />
-                        }
-                        title={
-                            <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-                                {t('Show the difference between scheduled and actual work time')}
-                                <IconHelp size={16} color="#9e9e9e" />
-                            </Box>
-                        }
-                        description={t('Highlight timesheets where worked hours differ from the shift.')}
-                    >
-                        {settings.showDiff && (
-                            <Box
-                                sx={{
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: 1,
-                                    p: 1.5,
-                                    bgcolor: 'grey.50',
-                                    border: 1,
-                                    borderColor: 'divider',
-                                    borderRadius: 2,
-                                    width: 'fit-content',
-                                }}
-                            >
+                        ),
+                    })}
+                    {row({
+                        title: t('Show the difference between scheduled and actual work time'),
+                        description: t('Highlight timesheets where worked hours differ from the shift.'),
+                        toggle: 'showDiff',
+                        children: settings.showDiff && (
+                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px', p: '10px 12px', bgcolor: '#f3f5f6', borderRadius: '9px', width: 'fit-content', maxWidth: '100%' }}>
                                 {([
                                     ['highlightMore', 'moreThanMinutes', 'minutes more than scheduled'],
                                     ['highlightLess', 'lessThanMinutes', 'minutes less than scheduled'],
                                 ] as const).map(([check, field, label]) => (
-                                    <Box key={check} display="flex" alignItems="center">
-                                        <Checkbox
-                                            checked={settings[check]}
-                                            onChange={createCheckboxHandler(check)}
-                                            size="small"
-                                            sx={{ p: 0, mr: 1 }}
+                                    <Box key={check} component="label" sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '.85rem', color: '#11142d', cursor: 'pointer' }}>
+                                        <Checkbox checked={settings[check]} onChange={(e) => touch({ [check]: e.target.checked } as any)} size="small" sx={{ p: 0 }} />
+                                        {t('Highlight if employee worked')}
+                                        <TextField
+                                            value={settings[field]}
+                                            onChange={(e) => {
+                                                createNumberInputHandler(field)(e as React.ChangeEvent<HTMLInputElement>);
+                                                setJustSaved(false);
+                                            }}
+                                            disabled={!settings[check]}
+                                            sx={[policyInputSx, { width: 72, '& .MuiOutlinedInput-root': { height: 34, bgcolor: '#fff' } }]}
+                                            slotProps={{ htmlInput: { min: 0, inputMode: 'numeric', style: { textAlign: 'center' } } }}
                                         />
-                                        <Typography variant="body2">{t('Highlight if employee worked')}</Typography>
-                                        {minutesInput(field, !settings[check])}
-                                        <Typography variant="body2">{t(label)}</Typography>
+                                        {t(label)}
                                     </Box>
                                 ))}
                             </Box>
-                        )}
-                    </SettingsRow>
-                </SettingsSection>
-
-                <SettingsSection>
-                    <SettingsRow
-                        control={
-                            <Checkbox
-                                checked={settings.showTimesheetRound}
-                                onChange={createCheckboxHandler('showTimesheetRound')}
-                                size="small"
-                                sx={{ p: 0 }}
-                            />
-                        }
-                        title={t('Timesheets rounding')}
-                        description={t('We recommend you consult a labor or employment attorney in your country to ensure that you comply with rounding regulations.')}
-                    >
-                        {settings.showTimesheetRound && (
-                            <Box display="flex" flexDirection="column" gap={1.5} alignItems="flex-start">
-                                <Box display="flex" alignItems="center" gap={1}>
-                                    <Typography variant="body2">{t('Automatically round start & end times to the nearest')}</Typography>
+                        ),
+                    })}
+                    {row({
+                        title: t('Timesheets rounding'),
+                        description: t('We recommend you consult a labor or employment attorney in your country to ensure that you comply with rounding regulations.'),
+                        toggle: 'showTimesheetRound',
+                        children: settings.showTimesheetRound && (
+                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'flex-start' }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '.85rem', color: '#11142d' }}>
+                                    {t('Automatically round start & end times to the nearest')}
                                     <Select
-                                        size="small"
                                         value={settings.roundingIncrement}
-                                        onChange={createSelectHandler('roundingIncrement')}
-                                        sx={{ width: 130 }}
+                                        onChange={(e) => touch({ roundingIncrement: e.target.value as any })}
+                                        sx={[policySelectSx, { width: 140, height: 34, bgcolor: '#fff' }]}
+                                        MenuProps={policySelectMenuProps as any}
                                     >
                                         {ROUNDING_OPTIONS.map(({ value, label }) => (
                                             <MenuItem key={value} value={value}>{label}</MenuItem>
                                         ))}
                                     </Select>
-                                    <Typography variant="body2">{t('increment')}</Typography>
+                                    {t('increment')}
                                 </Box>
-                                <Alert severity="warning" icon={<IconHelp size={18} />} sx={{ py: 0 }}>
-                                    {t('Changes will apply to all new timesheets')}
-                                </Alert>
+                                <Box sx={policyNoteSx}>
+                                    <IconAlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+                                    <span>{t('Changes will apply to all new timesheets')}</span>
+                                </Box>
                             </Box>
-                        )}
-                    </SettingsRow>
-                </SettingsSection>
-
-                <SettingsSection
-                    title={part === 'working-hours' ? t('Export') : t('Export & time zone')}
-                >
-                    <SettingsRow
-                        title={t('Timesheet & payroll export format')}
-                        description={t('How hours are written in exported timesheets and payroll.')}
-                        action={
+                        ),
+                    })}
+                    {row({
+                        title: t('Timesheet & payroll export format'),
+                        description: t('How hours are written in exported timesheets and payroll.'),
+                        control: (
                             <Select
                                 value={settings.exportFormat}
-                                onChange={createSelectHandler('exportFormat')}
-                                size="small"
-                                sx={{ width: CONTROL_WIDTH }}
+                                onChange={(e) => touch({ exportFormat: e.target.value })}
+                                sx={[policySelectSx, { width: { xs: '100%', md: CONTROL_WIDTH } }]}
+                                MenuProps={policySelectMenuProps as any}
                             >
                                 <MenuItem value="time">{t('Time 04:30')}</MenuItem>
                                 <MenuItem value="decimal">{t('Decimal 4.5')}</MenuItem>
                             </Select>
-                        }
-                    />
-                    {part !== 'working-hours' && (
-                    <SettingsRow
-                        title={t('Time zone')}
-                        description={t('Used for clock in and out times and reports.')}
-                        action={timezoneSelect({ width: CONTROL_WIDTH })}
-                    />
-                    )}
-                </SettingsSection>
-            </SettingsPage>
+                        ),
+                    })}
+                    {!part &&
+                        row({
+                            title: t('Time zone'),
+                            description: t('Used for clock in and out times and reports.'),
+                            control: timezoneSelect(
+                                { ...policySelectSx, width: CONTROL_WIDTH },
+                                { ...styles.selectMenuProps, PaperProps: { sx: { ...styles.selectMenuProps.PaperProps.sx, mt: 0.5 } }, anchorOrigin: { vertical: 'bottom', horizontal: 'left' }, transformOrigin: { vertical: 'top', horizontal: 'left' } },
+                            ),
+                        })}
+                </Box>
+
+                {/* Footer: "✓ Saved" on the left, Save changes on the right */}
+                <Box sx={{ borderTop: LINE, p: '12px 17px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexShrink: 0 }}>
+                    <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#777e89', fontSize: '.8rem' }}>
+                        {justSaved && !whDirty && (
+                            <>
+                                <IconCheck size={16} stroke={2} />
+                                {t('Saved')}
+                            </>
+                        )}
+                    </Box>
+                    <Button
+                        variant="contained"
+                        disableElevation
+                        onClick={handleSave}
+                        disabled={!whDirty || settings.isSaving}
+                        sx={[modalPrimaryBtnSx, { '&.Mui-disabled': { bgcolor: 'primary.main', color: '#fff', opacity: 0.4 } }]}
+                    >
+                        {settings.isSaving ? t('Saving...') : t('Save changes')}
+                    </Button>
+                </Box>
+            </Box>
         </LocalizationProvider>
     );
 };
