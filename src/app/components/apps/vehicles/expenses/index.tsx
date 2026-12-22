@@ -134,7 +134,7 @@ const Expenses: React.FC = () => {
     const [filters, setFilters] = useState({vehicle: '', category: ''});
     const [dates, setDates] = useState<DateRange>(NO_DATES);
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     const [selected, setSelected] = useState<Set<number>>(new Set());
     const [openId, setOpenId] = useState<number | null>(null);
     const [toReject, setToReject] = useState<number[]>([]);

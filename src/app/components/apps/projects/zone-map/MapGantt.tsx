@@ -15,7 +15,6 @@ import {
   Drawer,
   IconButton,
   InputAdornment,
-  MenuItem,
   Paper,
   Slide,
   Stack,
@@ -72,7 +71,10 @@ import {
 import AddZone from "./AddZone";
 import { pageTabsSx } from "@/utils/theme/compactTokens";
 import EditZone from "./EditZone";
-import CustomSelect from "@/app/components/forms/theme-elements/CustomSelect";
+import {
+  PaginationFooter,
+  DEFAULT_PAGE_SIZE,
+} from "@/app/components/common/TablePaginationFooter";
 
 interface DateTimePickerProps {
   value: Date;
@@ -724,11 +726,12 @@ export default function MapGantt({
       if (!el) return;
       // Fit inside the nearest scrolling container (e.g. the project tab
       // panel), or the window when there is none. 24px leaves room for the
-      // root's bottom padding.
-      let bottom = window.innerHeight;
+      // root's bottom padding. On the window, also keep the layout's 20px
+      // bottom margin so the card ends where every other screen's card does.
+      let bottom = window.innerHeight - 20;
       for (let p = el.parentElement; p; p = p.parentElement) {
         if (/(auto|scroll)/.test(getComputedStyle(p).overflowY)) {
-          bottom = Math.min(bottom, p.getBoundingClientRect().bottom);
+          bottom = Math.min(window.innerHeight, p.getBoundingClientRect().bottom);
           break;
         }
       }
@@ -827,7 +830,7 @@ export default function MapGantt({
 
   // ── Zones list pagination ──
   const [zonePage, setZonePage] = useState(0);
-  const [zonePageSize, setZonePageSize] = useState(50);
+  const [zonePageSize, setZonePageSize] = useState(DEFAULT_PAGE_SIZE);
 
   const { isLoaded } = useJsApiLoader({
     ...GOOGLE_MAPS_SHARED_LOADER_OPTIONS,
@@ -1157,11 +1160,6 @@ export default function MapGantt({
       setScrollToZoneId(null);
     }
   }, [scrollToZoneId, paginatedZones]);
-
-  const totalZonePages = Math.max(
-    1,
-    Math.ceil(filterData.length / zonePageSize),
-  );
 
   const visibleZones = useMemo(
     () => filterData.filter((z) => !hiddenZoneIds.has(z.id)),
@@ -1802,79 +1800,17 @@ export default function MapGantt({
           {filterData.length > 0 && (
             <>
               <Divider />
-              <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-                px={1.5}
-                py={0.75}
-                flexShrink={0}
-                flexWrap="wrap"
-                gap={0.5}
-              >
-                <Typography color="textSecondary" fontSize={12.5}>
-                  {filterData.length} Zones
-                </Typography>
-
-                <Box
-                  display="flex"
-                  alignItems="center"
-                  gap={0.5}
-                  flexWrap="nowrap"
-                >
-                  <Typography
-                    color="textSecondary"
-                    fontSize={12.5}
-                    sx={{ whiteSpace: "nowrap", mr: 0.5 }}
-                  >
-                    Page {zonePage + 1} of {totalZonePages}
-                  </Typography>
-                  <CustomSelect
-                    size="small"
-                    sx={{
-                      height: 28,
-                      minWidth: 62,
-                      fontSize: 12.5,
-                      borderRadius: "6px",
-                      "& .MuiSelect-select": {
-                        py: 0.25,
-                        pl: 1,
-                        pr: "24px !important",
-                      },
-                      "& .MuiSvgIcon-root": { fontSize: 18, right: 4 },
-                    }}
-                    value={zonePageSize}
-                    onChange={(e: { target: { value: any } }) => {
-                      setZonePageSize(Number(e.target.value));
-                      setZonePage(0);
-                    }}
-                  >
-                    {[10, 25, 50, 100, 200].map((size) => (
-                      <MenuItem key={size} value={size}>
-                        {size}
-                      </MenuItem>
-                    ))}
-                  </CustomSelect>
-                  <IconButton
-                    size="small"
-                    sx={{ width: 28, height: 28 }}
-                    onClick={() => setZonePage((p) => p - 1)}
-                    disabled={zonePage === 0}
-                  >
-                    <IconChevronLeft size={18} />
-                  </IconButton>
-                  <IconButton
-                    size="small"
-                    sx={{ width: 28, height: 28 }}
-                    onClick={() => setZonePage((p) => p + 1)}
-                    disabled={
-                      (zonePage + 1) * zonePageSize >= filterData.length
-                    }
-                  >
-                    <IconChevronRight size={18} />
-                  </IconButton>
-                </Box>
-              </Stack>
+              <PaginationFooter
+                page={zonePage}
+                pageSize={zonePageSize}
+                totalRows={filterData.length}
+                onPageChange={setZonePage}
+                onPageSizeChange={(n) => {
+                  setZonePageSize(n);
+                  setZonePage(0);
+                }}
+                sx={{ flexShrink: 0 }}
+              />
             </>
           )}
         </Box>

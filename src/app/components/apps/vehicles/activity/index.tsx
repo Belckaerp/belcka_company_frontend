@@ -73,7 +73,7 @@ const ActivityPage: React.FC = () => {
     const [search, setSearch] = useState('');
     const [filters, setFilters] = useState({area: '', by: '', vehicle: ''});
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
 
     const rows = useMemo(() => {
         const term = search.trim().toLowerCase();

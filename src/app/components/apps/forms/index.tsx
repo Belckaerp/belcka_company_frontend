@@ -479,7 +479,7 @@ const Index = () => {
         getPaginationRowModel: getPaginationRowModel(),
         initialState: {
             pagination: {
-                pageSize: 50,
+                pageSize: 500,
             },
         },
     });
@@ -497,8 +497,7 @@ const Index = () => {
         <PermissionGuard permission="Forms">
             <Box
                 sx={{
-                    height: {xs: 'auto', md: 'calc(100vh - var(--page-offset, 100px))'},
-                    minHeight: {xs: '100vh', md: 'unset'},
+                    height: 'calc(100vh - var(--page-offset, 100px))',
                     display: 'flex',
                     flexDirection: 'column',
                 }}

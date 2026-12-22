@@ -245,7 +245,7 @@ const VehicleList: React.FC = () => {
     const [filters, setFilters] = useState(noFilters);
     const [quick, setQuick] = useState<QuickFilter>('all');
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     // Period for the miles and costs columns
     const [period, setPeriod] = useState<Period>('30');
     const [custom, setCustom] = useState({

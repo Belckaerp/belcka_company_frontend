@@ -53,7 +53,7 @@ export function useServerTable<TData>({
   state: controlledState,
   getRowId,
 }: UseServerTableOptions<TData>) {
-  const [pagination, setPagination] = useState(initialPagination ?? { pageIndex: 0, pageSize: 50 });
+  const [pagination, setPagination] = useState(initialPagination ?? { pageIndex: 0, pageSize: 500 });
   const [pageCount, setPageCount] = useState(0);
   const [totalRows, setTotalRows] = useState(0);
   const [internalSorting, setInternalSorting] = useState<SortingState>([]);

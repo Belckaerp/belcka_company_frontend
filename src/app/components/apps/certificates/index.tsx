@@ -35,12 +35,14 @@ import {
   IconArrowLeft,
   IconCar,
   IconCertificate,
+  IconChevronDown,
   IconCircleCheck,
   IconClock,
   IconCloudUpload,
   IconExternalLink,
   IconEye,
   IconFilter,
+  IconLayoutGrid,
   IconPlus,
   IconSearch,
   IconShieldCheck,
@@ -87,6 +89,9 @@ type DashboardCounts = {
   insurance: number;
   driving_license: number;
   certificate: number;
+  total_certificates?: number;
+  no_expiry?: number;
+  valid_dated?: number;
 };
 
 type Course = { id: number; name: string; type: number };
@@ -100,7 +105,9 @@ type FilterKey =
   | "expired"
   | "insurance"
   | "driving"
-  | "certificate";
+  | "certificate"
+  | "valid_dated"
+  | "no_expiry";
 
 const EMPTY_COUNTS: DashboardCounts = {
   valid: 0,
@@ -179,6 +186,7 @@ const COLUMN_LABELS: Record<string, string> = {
   document_type: "Document type",
   document: "Document",
   user_name: "User",
+  action: "Action",
   card_number: "Number",
   valid_until: "Valid until",
   uploaded_date: "Uploaded",
@@ -223,9 +231,19 @@ const StatusChip = ({ status }: { status: string }) => {
 type CertificatesProps = {
   // Set when embedded on a user's profile: the list is locked to that user.
   userId?: number;
+  // HR > Documents & Contracts: new-design metrics, status select and column order.
+  hrMode?: boolean;
 };
 
-const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
+const HR_STATUS_OPTIONS: { key: FilterKey; label: string }[] = [
+  { key: "all", label: "All statuses" },
+  { key: "valid_dated", label: "Valid" },
+  { key: "expiring_soon", label: "Expiring soon" },
+  { key: "expired", label: "Expired" },
+  { key: "no_expiry", label: "No expiry" },
+];
+
+const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesProps = {}) => {
   const isProfileView = Number(profileUserId) > 0;
   const session = useSession();
   const user = session.data?.user as User & {
@@ -284,7 +302,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
 
   const { columnVisibility, onColumnVisibilityChange } =
     usePersistentColumnVisibility({
-      storageKey: `cv_${companyId}_${user?.id ?? "user"}_certificates`,
+      storageKey: `cv_${companyId}_${user?.id ?? "user"}_${hrMode ? "hr_documents" : "certificates"}`,
       enabled: Boolean(companyId),
     });
 
@@ -305,7 +323,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
     }
   };
 
-  const columns = [
+  const baseColumns = [
     columnHelper.accessor("document_type", {
       id: "document_type",
       header: COLUMN_LABELS.document_type,
@@ -385,7 +403,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
     }),
     columnHelper.accessor("user_name", {
       id: "user_name",
-      header: COLUMN_LABELS.user_name,
+      header: hrMode ? "Employee" : COLUMN_LABELS.user_name,
       cell: ({ row }) => (
         <Stack direction="row" spacing={1} alignItems="center">
           <Avatar
@@ -421,12 +439,38 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
     }),
   ];
 
+  // HR mode: Employee first and a View action last, as in the new design.
+  const columns = hrMode
+    ? [
+        ...baseColumns.filter((c) => c.id === "user_name"),
+        ...baseColumns.filter((c) => c.id !== "user_name"),
+        columnHelper.display({
+          id: "action",
+          header: "Action",
+          enableSorting: false,
+          cell: ({ row }) => (
+            <Button
+              size="small"
+              endIcon={<IconExternalLink size={14} />}
+              onClick={(event) => {
+                event.stopPropagation();
+                openDetail(row.original.id);
+              }}
+              sx={{ textTransform: "none", minWidth: 0, px: 0.5 }}
+            >
+              View
+            </Button>
+          ),
+        }),
+      ]
+    : baseColumns;
+
   const fetchCertificates = async () => {
     if (!companyId || !startDate || !endDate) return;
     setLoading(true);
     try {
       const status =
-        filter === "valid" || filter === "expired" || filter === "expiring_soon"
+        filter === "valid" || filter === "expired" || filter === "expiring_soon" || filter === "valid_dated" || filter === "no_expiry"
           ? `&status=${filter}`
           : "";
       const type =
@@ -508,7 +552,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
     data: rows,
     columns,
     fetchData: fetchCertificates,
-    initialPagination: { pageIndex: 0, pageSize: 50 },
+    initialPagination: { pageIndex: 0, pageSize: 500 },
     debounceDependencies: [
       companyId,
       search,
@@ -692,7 +736,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
     <Guard {...guardProps}>
       <Box
         sx={{
-          height: isProfileView ? "calc(100vh - 260px)" : "calc(100vh - var(--page-offset, 100px))",
+          height: isProfileView ? "calc(100vh - 260px)" : hrMode ? "100%" : "calc(100vh - var(--page-offset, 100px))",
           minHeight: isProfileView ? 480 : undefined,
           display: "flex",
           flexDirection: "column",
@@ -728,17 +772,44 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
               /> */}
               <TextField
                 size="small"
-                placeholder="Search..."
+                placeholder={hrMode ? "Search documents or people" : "Search..."}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                InputProps={{
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconSearch size={16} />
-                    </InputAdornment>
-                  ),
-                }}
+                sx={hrMode ? { width: 260 } : undefined}
+                InputProps={
+                  hrMode
+                    ? {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <IconSearch size={17} />
+                          </InputAdornment>
+                        ),
+                      }
+                    : {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconSearch size={16} />
+                          </InputAdornment>
+                        ),
+                      }
+                }
               />
+              {hrMode && (
+                <TextField
+                  select
+                  size="small"
+                  value={HR_STATUS_OPTIONS.some((o) => o.key === filter) ? filter : "all"}
+                  onChange={(event) => setFilter(event.target.value as FilterKey)}
+                  inputProps={{ "aria-label": "Document status" }}
+                  sx={{ minWidth: 150 }}
+                >
+                  {HR_STATUS_OPTIONS.map((option) => (
+                    <MenuItem key={option.key} value={option.key}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
               {!isProfileView && (
                 <Button
                   variant="contained"
@@ -772,15 +843,17 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
               alignItems="center"
               gap={1}
             >
-              <Tooltip title="Column visibility">
-                <IconButton
-                  onClick={(event) => setColumnMenuAnchor(event.currentTarget)}
-                  color="primary"
-                  size="small"
-                >
-                  <IconEye size={18} />
-                </IconButton>
-              </Tooltip>
+              {!hrMode && (
+                <Tooltip title="Column visibility">
+                  <IconButton
+                    onClick={(event) => setColumnMenuAnchor(event.currentTarget)}
+                    color="primary"
+                    size="small"
+                  >
+                    <IconEye size={18} />
+                  </IconButton>
+                </Tooltip>
+              )}
               {canUpload && (
                 <Button
                   variant="contained"
@@ -795,9 +868,64 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
                   Upload document
                 </Button>
               )}
+              {hrMode && (
+                <Button
+                  variant="outlined"
+                  startIcon={<IconLayoutGrid size={15} />}
+                  endIcon={<IconChevronDown size={13} />}
+                  onClick={(event) => setColumnMenuAnchor(event.currentTarget)}
+                  aria-label="Column visibility"
+                  sx={{ textTransform: "none", fontWeight: 500, whiteSpace: "nowrap" }}
+                >
+                  Columns
+                </Button>
+              )}
             </Box>
           </Stack>
 
+          {hrMode && (
+            <Stack direction="row" gap={1.5} flexWrap="wrap" sx={{ px: 2, pb: 1.75, pt: 0.5 }}>
+              {[
+                { key: "all" as FilterKey, label: "All documents", value: counts.total_certificates ?? 0, color: "text.primary" },
+                { key: "valid_dated" as FilterKey, label: "Valid", value: counts.valid_dated ?? 0, color: "text.primary" },
+                { key: "expiring_soon" as FilterKey, label: "Expiring soon", value: counts.expiring_soon, color: "#a77310" },
+                { key: "expired" as FilterKey, label: "Expired", value: counts.expired, color: "#c74b56" },
+                { key: "no_expiry" as FilterKey, label: "No expiry", value: counts.no_expiry ?? 0, color: "text.primary" },
+              ].map((metric) => {
+                const active = filter === metric.key;
+                return (
+                  <Box
+                    key={metric.key}
+                    component="button"
+                    type="button"
+                    onClick={() => setFilter(metric.key)}
+                    sx={{
+                      flex: 1,
+                      minWidth: 125,
+                      textAlign: "left",
+                      cursor: "pointer",
+                      fontFamily: "inherit",
+                      border: "1px solid",
+                      borderColor: active ? "primary.main" : "divider",
+                      bgcolor: active ? "primary.light" : "background.paper",
+                      borderRadius: "8px",
+                      px: 1.6,
+                      py: 1.25,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 0.6,
+                      "&:hover": { borderColor: "primary.main" },
+                    }}
+                  >
+                    <Typography sx={{ fontSize: "0.8rem", color: "text.secondary" }}>{metric.label}</Typography>
+                    <Typography sx={{ fontSize: "1.35rem", fontWeight: 500, lineHeight: 1.2, color: metric.color }}>{metric.value}</Typography>
+                  </Box>
+                );
+              })}
+            </Stack>
+          )}
+
+          {!hrMode && (
           <Box
             sx={{
               display: "grid",
@@ -874,6 +1002,7 @@ const Certificates = ({ userId: profileUserId }: CertificatesProps = {}) => {
               );
             })}
           </Box>
+          )}
 
           <TableContainer sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
             <Table stickyHeader aria-label="certificates table">

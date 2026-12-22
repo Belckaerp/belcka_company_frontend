@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Box, Tabs, Tab, Divider } from "@mui/material";
-import { pageTabsSx } from "@/utils/theme/compactTokens";
+import { Box, Button } from "@mui/material";
 import PayslipsList from "./components/payslips/index";
 import InvoicesList from "./components/invoices/index";
 import PaymentsList from "./components/payments/index";
@@ -35,18 +34,50 @@ const Payments: React.FC<PayslipListingProps> = ({companyId, active, userId, isS
 
     const content = (
             <Box>
-                <Tabs
+                <Box
+                    role="tablist"
                     aria-label="Payment Tabs"
-                    value={activeTab}
-                    onChange={(_, val) => setActiveTab(val)}
-                    sx={pageTabsSx}
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.5,
+                        px: 2,
+                        py: 1,
+                        overflowX: "auto",
+                        scrollbarWidth: "none",
+                        borderBottom: "1px solid",
+                        borderColor: "divider",
+                    }}
                 >
-                    <Tab label={t("Payslips")} />
-                    <Tab label={t("Payments")} />
-                    <Tab label={t("Invoices")} />
-                </Tabs>
-
-                <Divider />
+                    {[t("Payslips"), t("Payments"), t("Invoices")].map((label, index) => {
+                        const isActiveTab = activeTab === index;
+                        return (
+                            <Button
+                                key={index}
+                                role="tab"
+                                aria-selected={isActiveTab}
+                                onClick={() => setActiveTab(index)}
+                                disableRipple
+                                sx={{
+                                    flexShrink: 0,
+                                    minWidth: 0,
+                                    px: 1.75,
+                                    py: 1,
+                                    borderRadius: "7px",
+                                    textTransform: "none",
+                                    whiteSpace: "nowrap",
+                                    fontSize: "0.875rem",
+                                    fontWeight: isActiveTab ? 500 : 400,
+                                    color: isActiveTab ? "primary.main" : "text.secondary",
+                                    bgcolor: isActiveTab ? "primary.light" : "transparent",
+                                    "&:hover": { bgcolor: "primary.light", color: "primary.main" },
+                                }}
+                            >
+                                {label}
+                            </Button>
+                        );
+                    })}
+                </Box>
 
                 <Box mt={2}>
                     {activeTab === 0 && <PayslipsList userId={userId} isShow={isShow} disableDateFilter={disableDateFilter} readOnly={readOnly} />}

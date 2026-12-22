@@ -618,7 +618,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
     getPaginationRowModel: getPaginationRowModel(),
     initialState: {
       pagination: {
-        pageSize: 50,
+        pageSize: 500,
       },
     },
   });

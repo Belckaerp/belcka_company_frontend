@@ -70,7 +70,7 @@ import TermsAndConditions from "../terms-conditions";
 import { IconHelp } from "@tabler/icons-react";
 import CancelOrder from "../cancel-orders";
 import OtherProductsDrawer from "../other-products";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 import ListConfirmDialog from "@/app/components/common/ListConfirmDialog";
@@ -384,7 +384,7 @@ const PurchaseOrderList = () => {
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 

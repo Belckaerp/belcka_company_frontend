@@ -60,6 +60,13 @@ import {
     IconChevronUp,
     IconChevronDown,
     IconLock,
+    IconCheck,
+    IconFileText,
+    IconLayoutGrid,
+    IconPaperclip,
+    IconPhoneCall,
+    IconShieldCheck,
+    IconUserPlus,
 } from '@tabler/icons-react';
 import api from '@/utils/axios';
 import { isHiddenPermission } from '@/lib/permissions';
@@ -95,10 +102,14 @@ export interface Permission {
 }
 
 import {useServerTable} from '@/hooks/useServerTable';
-import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
+import TablePaginationFooter, {normalizePageSize} from '@/app/components/common/TablePaginationFooter';
 import {useTranslation} from 'react-i18next';
 
 export interface UserList {
+    // HR > Employees only (filters_for=hr_employees).
+    right_to_work_checked?: boolean;
+    missing_documents?: string[];
+    emergency_contact?: {name: string; phone: string | null} | null;
     group_id?: number | null;
     group_name?: string | null;
     is_working: boolean;
@@ -235,6 +246,10 @@ const USER_COLUMN_TRANSLATION_KEYS: Record<string, string> = {
     ninNumber: 'Nin Number',
     utrNumber: 'Utr Number',
     status: 'Status',
+    rightToWork: 'Right to Work',
+    missingDocuments: 'Missing Documents',
+    emergencyContact: 'Emergency Contact',
+    contact: 'Contact',
 };
 
 const getUserColumnTranslationKey = (columnId: string) =>
@@ -244,7 +259,11 @@ const getUserColumnTranslationKey = (columnId: string) =>
         .replace(/^./, (str) => str.toUpperCase())
         .trim();
 
-const TablePagination = () => {
+// hrMode: the HR > Employees tab (header, quick filters, Right to Work and document columns).
+const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
+    const [hrFilter, setHrFilter] = useState<'' | 'rtw' | 'missing' | 'contact'>('');
+    const [hrCounts, setHrCounts] = useState<{all: number; rtw: number; missing: number; contact: number} | null>(null);
+    const [rtwSaving, setRtwSaving] = useState<number | null>(null);
     const {t} = useTranslation();
     const [data, setData] = useState<UserList[]>([]);
     const [isAdmin, setIsAdmin] = useState<boolean>(false);
@@ -380,7 +399,8 @@ const TablePagination = () => {
         const requestId = ++fetchRequestIdRef.current;
         setFetchUser(true);
         try {
-            let url = `user/get-user-lists?page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}&filters_for=users_list`;
+            let url = `user/get-user-lists?page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}&filters_for=${hrMode ? 'hr_employees' : 'users_list'}`;
+            if (hrMode && hrFilter) url += `&hr_filter=${hrFilter}`;
             const resolveSelectedIds = (
                 selectedValues: string[],
                 options: any[],
@@ -447,6 +467,7 @@ const TablePagination = () => {
                 setPermissionUserType(res.data.permission_user_type || '');
                 setColumnAccessLoaded(true);
 
+                if (res.data.hr_counts) setHrCounts(res.data.hr_counts);
                 if (res.data.total_users !== undefined) {
                     setTotalUsersListCount(res.data.total_users);
                 }
@@ -856,6 +877,137 @@ const TablePagination = () => {
         );
     };
 
+    const toggleRightToWork = async (userIdToSet: number, checked: boolean) => {
+        setRtwSaving(userIdToSet);
+        try {
+            const res = await api.post('user/right-to-work', {user_id: userIdToSet, checked});
+            toast.success(res.data.message);
+            setData((prev) => prev.map((row) => (row.id === userIdToSet ? {...row, right_to_work_checked: checked} : row)));
+            setHrCounts((prev) => (prev ? {...prev, rtw: prev.rtw + (checked ? -1 : 1)} : prev));
+        } catch {
+            // shown by the API interceptor
+        } finally {
+            setRtwSaving(null);
+        }
+    };
+
+    const hrColumns = [
+        columnHelper.accessor((row) => row.right_to_work_checked, {
+            id: 'rightToWork',
+            header: () => (
+                <Typography variant="subtitle2" noWrap>
+                    {t('Right to Work')}
+                </Typography>
+            ),
+            cell: (info) => {
+                const row = info.row.original;
+                const checked = !!row.right_to_work_checked;
+                return (
+                    <Stack direction="row" alignItems="center" gap={0.75}>
+                        <Button
+                            size="small"
+                            disabled={rtwSaving === row.id}
+                            onClick={() => toggleRightToWork(row.id, !checked)}
+                            startIcon={checked ? <IconCheck size={14}/> : <IconShieldCheck size={14}/>}
+                            sx={{
+                                textTransform: 'none',
+                                fontWeight: 600,
+                                fontSize: '0.77rem',
+                                borderRadius: '6px',
+                                px: 1,
+                                py: 0.25,
+                                minWidth: 0,
+                                bgcolor: checked ? '#e3f2e9' : '#fff0d4',
+                                color: checked ? '#30775b' : '#956208',
+                                '&:hover': {bgcolor: checked ? '#d3ebdc' : '#ffe6b8'},
+                            }}
+                        >
+                            {checked ? t('Checked') : t('To check')}
+                        </Button>
+                        <Tooltip title={t('Open documents')}>
+                            <IconButton size="small" component={Link} href={getUserDetailsHref(row.id)} aria-label={t('Open documents')}>
+                                <IconPaperclip size={15}/>
+                            </IconButton>
+                        </Tooltip>
+                    </Stack>
+                );
+            },
+        }),
+        columnHelper.accessor((row) => (row.missing_documents ?? []).length, {
+            id: 'missingDocuments',
+            header: () => (
+                <Typography variant="subtitle2" noWrap>
+                    {t('Missing Documents')}
+                </Typography>
+            ),
+            cell: (info) => {
+                const missing: string[] = info.row.original.missing_documents ?? [];
+                return (
+                    <Tooltip title={missing.length ? missing.join(', ') : t('No missing document records')}>
+                        <Stack
+                            direction="row"
+                            alignItems="center"
+                            gap={0.6}
+                            sx={{
+                                display: 'inline-flex',
+                                borderRadius: '6px',
+                                px: 1.1,
+                                py: 0.6,
+                                fontSize: '0.79rem',
+                                fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                                bgcolor: missing.length ? '#fff1d9' : '#e6f4ec',
+                                color: missing.length ? '#a6650a' : '#287b50',
+                            }}
+                        >
+                            {missing.length ? <IconFileText size={15}/> : <IconCheck size={15}/>}
+                            {missing.length ? `${missing.length} ${t('missing')}` : t('Complete')}
+                        </Stack>
+                    </Tooltip>
+                );
+            },
+        }),
+        columnHelper.accessor((row) => row.emergency_contact?.name ?? '', {
+            id: 'emergencyContact',
+            header: () => (
+                <Typography variant="subtitle2" noWrap>
+                    {t('Emergency Contact')}
+                </Typography>
+            ),
+            cell: (info) => {
+                const row = info.row.original;
+                const contact = row.emergency_contact;
+                return contact?.name ? (
+                    <Box sx={{minWidth: 0}}>
+                        <Typography className="f-14" noWrap>{contact.name}</Typography>
+                        <Typography variant="caption" color="text.secondary" noWrap>{contact.phone || t('No phone')}</Typography>
+                    </Box>
+                ) : (
+                    <Link href={getUserDetailsHref(row.id)} style={{color: '#1e4db7', fontSize: '0.82rem', whiteSpace: 'nowrap'}}>
+                        + {t('Add contact')}
+                    </Link>
+                );
+            },
+        }),
+        columnHelper.accessor((row) => row.email ?? '', {
+            id: 'contact',
+            header: () => (
+                <Typography variant="subtitle2" noWrap>
+                    {t('Contact')}
+                </Typography>
+            ),
+            cell: (info) => {
+                const row = info.row.original;
+                return (
+                    <Box sx={{minWidth: 0, maxWidth: 220}}>
+                        <Typography className="f-14" noWrap title={row.email ?? ''}>{row.email || '—'}</Typography>
+                        <Typography variant="caption" color="text.secondary" noWrap>{row.phone || '—'}</Typography>
+                    </Box>
+                );
+            },
+        }),
+    ];
+
     const columns = [
         {
             id: 'select',
@@ -1078,6 +1230,8 @@ const TablePagination = () => {
                 );
             },
         }),
+
+        ...(hrMode ? hrColumns : []),
 
         columnHelper.accessor((row) => row.date_of_birth, {
             id: 'DOB',
@@ -1502,14 +1656,18 @@ const TablePagination = () => {
         }),
     ];
     const getColumnVisibilityKey = (userId?: number | string) =>
-        userId ? `cv_${userId}_users` : 'cv_users';
+        `cv_${userId ? `${userId}_` : ''}${hrMode ? 'hr_employees' : 'users'}`;
     const columnVisibilityKey = getColumnVisibilityKey(userId);
 
     // Always keep the row-select checkbox column visible. limitedVisibility used to
     // mark every non-limited column (including `select`) as false, so after hide/show
     // or remount the cookie merge hid the checkbox column.
     const alwaysVisibleColumns = useMemo(() => ['select'], []);
-    const limitedColumns = new Set(['name', 'user_code', 'email', 'phone', 'groups']);
+    const limitedColumns = new Set(
+        hrMode
+            ? ['name', 'teamName', 'groups', 'rightToWork', 'missingDocuments', 'emergencyContact', 'contact']
+            : ['name', 'user_code', 'email', 'phone', 'groups'],
+    );
     const limitedVisibility = useMemo(
         () =>
             columns.reduce((acc, col) => {
@@ -1561,6 +1719,7 @@ const TablePagination = () => {
             teams.length,
             trade.length,
             isTableStateReady,
+            hrFilter,
         ],
         state: {columnVisibility},
         onColumnVisibilityChange,
@@ -1602,7 +1761,7 @@ const TablePagination = () => {
         ) {
             setPagination({
                 pageIndex: savedPagination.pageIndex,
-                pageSize: savedPagination.pageSize,
+                pageSize: normalizePageSize(savedPagination.pageSize),
             });
         }
 
@@ -1909,6 +2068,13 @@ const TablePagination = () => {
         );
     };
 
+    const hrQuickFilters = [
+        {value: '' as const, label: t('All employees'), count: hrCounts?.all, icon: null},
+        {value: 'rtw' as const, label: t('Right to Work to check'), count: hrCounts?.rtw, icon: IconShieldCheck},
+        {value: 'missing' as const, label: t('Missing documents'), count: hrCounts?.missing, icon: IconFileText},
+        {value: 'contact' as const, label: t('Contact missing'), count: hrCounts?.contact, icon: IconPhoneCall},
+    ];
+
     return (
             <Box
                 sx={{
@@ -1917,6 +2083,22 @@ const TablePagination = () => {
                     flexDirection: 'column',
                 }}
             >
+                {hrMode && (
+                    <Stack direction={{xs: 'column', sm: 'row'}} alignItems={{sm: 'center'}} gap={1.5} sx={{px: 2, pt: 2, pb: 1.5}}>
+                        <Box sx={{flex: 1}}>
+                            <Typography sx={{fontSize: '1.5rem', fontWeight: 500, letterSpacing: '-0.35px'}}>{t('Employees')}</Typography>
+                            <Typography sx={{fontSize: '0.86rem', color: 'text.secondary', mt: 0.5}}>
+                                {hrCounts?.all ?? totalRows} {t('active employees')}
+                            </Typography>
+                        </Box>
+                        <Button variant="outlined" component={Link} href="/apps/users/archive" startIcon={<IconUsersMinus size={16}/>}>
+                            {t('Archived employees')}
+                        </Button>
+                        <Button variant="contained" onClick={() => setInviteUser(true)} startIcon={<IconUserPlus size={17}/>}>
+                            {t('Invite employee')}
+                        </Button>
+                    </Stack>
+                )}
                 <Stack
                     className="list-toolbar"
                     justifyContent="space-between"
@@ -1977,6 +2159,46 @@ const TablePagination = () => {
                             >
                                 <IconX size={18}/>
                             </Button>
+                        )}
+                        {hrMode && (
+                            <Stack direction="row" gap={0.75} sx={{ml: 1.5, overflowX: 'auto', scrollbarWidth: 'none'}}>
+                                {hrQuickFilters.map((f) => {
+                                    const active = hrFilter === f.value;
+                                    const Icon = f.icon;
+                                    return (
+                                        <Button
+                                            key={f.value || 'all'}
+                                            size="small"
+                                            onClick={() => {
+                                                skipNextDependencyPageResetRef.current = false;
+                                                setHrFilter(f.value);
+                                                setPagination((prev) => (prev.pageIndex === 0 ? prev : {...prev, pageIndex: 0}));
+                                            }}
+                                            startIcon={Icon ? <Icon size={15}/> : undefined}
+                                            sx={{
+                                                flexShrink: 0,
+                                                textTransform: 'none',
+                                                whiteSpace: 'nowrap',
+                                                borderRadius: '7px',
+                                                px: 1.25,
+                                                fontWeight: active ? 500 : 400,
+                                                color: active ? 'primary.main' : 'text.secondary',
+                                                bgcolor: active ? 'primary.light' : 'transparent',
+                                                border: 1,
+                                                borderColor: active ? 'primary.light' : 'divider',
+                                                '&:hover': {bgcolor: 'primary.light', color: 'primary.main'},
+                                            }}
+                                        >
+                                            {f.label}
+                                            {f.count !== undefined && (
+                                                <Box component="b" sx={{ml: 0.75, px: 0.75, borderRadius: '5px', fontSize: '0.75rem', bgcolor: active ? 'background.paper' : 'action.hover'}}>
+                                                    {f.count}
+                                                </Box>
+                                            )}
+                                        </Button>
+                                    );
+                                })}
+                            </Stack>
                         )}
                     </Grid>
                     <Dialog
@@ -2056,7 +2278,7 @@ const TablePagination = () => {
                         </DialogActions>
                     </Dialog>
                     <Stack direction={'row-reverse'} mb={1} mr={1}>
-                        <IconButton
+                        {!hrMode && <IconButton
                             sx={{margin: '0px'}}
                             id="basic-button"
                             aria-controls={openMenu ? 'basic-menu' : undefined}
@@ -2065,9 +2287,20 @@ const TablePagination = () => {
                             onClick={handleClick}
                         >
                             <IconDotsVertical width={18}/>
-                        </IconButton>
+                        </IconButton>}
 
-                        {canShowAllColumns && (
+                        {canShowAllColumns && (hrMode ? (
+                            <Button
+                                variant="outlined"
+                                onClick={handlePopoverOpen}
+                                startIcon={<IconLayoutGrid size={16}/>}
+                                endIcon={<IconChevronDown size={13}/>}
+                                aria-label={t('Show columns')}
+                                sx={{ml: 1, textTransform: 'none', fontWeight: 500}}
+                            >
+                                {t('Columns')}
+                            </Button>
+                        ) : (
                             <IconButton
                                 onClick={handlePopoverOpen}
                                 sx={{ml: 1}}
@@ -2075,7 +2308,7 @@ const TablePagination = () => {
                             >
                                 <IconEye/>
                             </IconButton>
-                        )}
+                        ))}
                         <Popover
                             open={Boolean(anchorEl2)}
                             anchorEl={anchorEl2}
@@ -2198,14 +2431,16 @@ const TablePagination = () => {
                             </>
                         )}
 
-                        <Button
-                            variant="outlined"
-                            color="primary"
-                            onClick={() => setInviteUser(true)}
-                            startIcon={<IconUserCheck size={18}/>}
-                        >
-                            {t('Invite User')}
-                        </Button>
+                        {!hrMode && (
+                            <Button
+                                variant="outlined"
+                                color="primary"
+                                onClick={() => setInviteUser(true)}
+                                startIcon={<IconUserCheck size={18}/>}
+                            >
+                                {t('Invite User')}
+                            </Button>
+                        )}
 
                         <Menu
                             id="basic-menu"

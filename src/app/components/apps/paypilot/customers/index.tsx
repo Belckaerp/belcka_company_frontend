@@ -24,13 +24,14 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import {IconEdit, IconPlus, IconSearch, IconTrash, IconX} from '@tabler/icons-react';
+import {IconEdit, IconPlus, IconTrash, IconX} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
 import PageShell from '../shared/page-shell';
 import {useCan} from '../shared/access';
 import {Customer, money} from '../shared/lib';
+import {FilterDialog, ListToolbar, listCardSx} from '../shared/list-kit';
 
 type Form = {
     id?: number;
@@ -67,6 +68,7 @@ const CustomerList = () => {
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState('active');
+    const [filterOpen, setFilterOpen] = useState(false);
     const [projects, setProjects] = useState<{id: number; name: string}[]>([]);
     const [form, setForm] = useState<Form | null>(null);
     const [saving, setSaving] = useState(false);
@@ -146,44 +148,40 @@ const CustomerList = () => {
     const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => (f ? {...f, [k]: v} : f));
 
     return (
-        <PageShell
-            title="Customers"
-            subtitle="Councils and other organisations you invoice. Link each one to the projects it pays for."
-            actions={
-                can.customers && (
-                    <Button variant="contained" startIcon={<IconPlus size={18} />} onClick={() => edit()}>
-                        Add customer
-                    </Button>
-                )
-            }
-        >
-            <Stack direction={{xs: 'column', sm: 'row'}} gap={1.5} mb={2}>
-                <TextField
-                    size="small"
-                    placeholder="Search name, email or reference"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    sx={{minWidth: {sm: 320}}}
-                    InputProps={{startAdornment: <InputAdornment position="start"><IconSearch size={16} /></InputAdornment>}}
-                />
-                <TextField select size="small" value={status} onChange={(e) => setStatus(e.target.value)} sx={{minWidth: 160}}>
+        <PageShell>
+            <ListToolbar
+                search={search}
+                onSearch={setSearch}
+                placeholder="Search name, email or reference"
+                onFilter={() => setFilterOpen(true)}
+                filterActive={status !== 'active'}
+                actions={
+                    can.customers && (
+                        <Button variant="contained" startIcon={<IconPlus size={18} />} onClick={() => edit()}>
+                            Add customer
+                        </Button>
+                    )
+                }
+            />
+            <FilterDialog open={filterOpen} onClose={() => setFilterOpen(false)} onClear={() => setStatus('active')}>
+                <TextField select size="small" label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
                     <MenuItem value="active">Active</MenuItem>
                     <MenuItem value="archived">Archived</MenuItem>
                     <MenuItem value="all">All</MenuItem>
                 </TextField>
-            </Stack>
+            </FilterDialog>
 
-            <TableContainer sx={{border: 1, borderColor: 'divider', borderRadius: 2}}>
+            <TableContainer sx={listCardSx}>
                 <Table size="small">
                     <TableHead>
                         <TableRow>
-                            <TableCell>Customer</TableCell>
-                            <TableCell>Invoice email</TableCell>
+                            <TableCell>Name</TableCell>
+                            <TableCell>Email</TableCell>
                             <TableCell>Projects</TableCell>
                             <TableCell align="right">Terms</TableCell>
                             <TableCell align="right">Outstanding</TableCell>
                             <TableCell align="right">Overdue</TableCell>
-                            {can.customers && <TableCell align="right" />}
+                            {can.customers && <TableCell align="right">Actions</TableCell>}
                         </TableRow>
                     </TableHead>
                     <TableBody>

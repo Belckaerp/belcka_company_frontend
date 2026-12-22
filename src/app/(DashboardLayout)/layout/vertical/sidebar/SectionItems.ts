@@ -123,10 +123,24 @@ const SectionItems: Section[] = [
         title: "HR",
         icon: IconUsersGroup,
         tabs: [
+          // Overview is first so the HR menu opens on it; anyone with an HR tab can see it.
+          { title: "Overview", slug: ["leaves", "documents", "contracts", "contract_approvals"], href: "/apps/hr/overview" },
+          { title: "Employees", slug: "users", href: "/apps/hr/employees" },
           { title: "Leaves", slug: "leaves", href: "/apps/leaves/list" },
-          { title: "Documents", slug: "documents", href: "/apps/certificates" },
-          { title: "Contracts", slug: "contracts", href: "/apps/contracts" },
-          { title: "Contract Approvals", slug: "contract_approvals", href: "/apps/contract-approvals" },
+          // One tab for both; the old Documents and Contracts pages still highlight it.
+          {
+            title: "Documents & Contracts",
+            slug: ["documents", "contracts"],
+            href: "/apps/hr/documents-contracts",
+            matchRoutes: ["/apps/hr/documents-contracts", "/apps/certificates", "/apps/contracts"],
+          },
+          // Leave and contract approvals in one inbox; the old Contract Approvals page still highlights it.
+          {
+            title: "Approvals",
+            slug: ["leaves", "contract_approvals"],
+            href: "/apps/hr/approvals",
+            matchRoutes: ["/apps/hr/approvals", "/apps/contract-approvals"],
+          },
         ],
       },
     ],

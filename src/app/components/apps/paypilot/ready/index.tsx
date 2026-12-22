@@ -9,7 +9,6 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
-    InputAdornment,
     MenuItem,
     Stack,
     Table,
@@ -21,12 +20,13 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import {IconFilePlus, IconSearch} from '@tabler/icons-react';
+import {IconFilePlus} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import PageShell from '../shared/page-shell';
 import {Customer, ReadyRow, money, ukDate} from '../shared/lib';
 import InvoiceDrawer from '../invoices/invoice-drawer';
+import {FilterDialog, ListToolbar, listCardSx} from '../shared/list-kit';
 
 // Flats whose survey QS pricing is completed, and approved variations, on projects linked to a customer.
 const ReadyToInvoice = () => {
@@ -40,6 +40,7 @@ const ReadyToInvoice = () => {
     const [dialog, setDialog] = useState<{po_number: string; notes: string} | null>(null);
     const [busy, setBusy] = useState(false);
     const [openId, setOpenId] = useState<number | null>(null);
+    const [filterOpen, setFilterOpen] = useState(false);
 
     const load = useCallback(() => {
         setLoading(true);
@@ -105,46 +106,24 @@ const ReadyToInvoice = () => {
     };
 
     return (
-        <PageShell
-            title="Ready to invoice"
-            subtitle="Flats whose survey QS pricing is completed, and approved variations. Pick one flat or a batch for one customer."
-            actions={
-                <Button
-                    variant="contained"
-                    startIcon={<IconFilePlus size={18} />}
-                    disabled={!chosen.length || !invoiceCustomer}
-                    onClick={() => setDialog({po_number: '', notes: ''})}
-                >
-                    Create invoice{chosen.length ? ` (${chosen.length})` : ''}
-                </Button>
-            }
-        >
-            <Stack direction={{xs: 'column', md: 'row'}} gap={1.5} mb={2}>
-                <TextField select size="small" label="Customer" value={customerId} onChange={(e) => (setCustomerId(e.target.value), setProjectId(''), setSelected([]))} sx={{minWidth: 240}}>
-                    <MenuItem value="">All customers</MenuItem>
-                    {customers.map((c) => (
-                        <MenuItem key={c.id} value={String(c.id)}>
-                            {c.name}
-                        </MenuItem>
-                    ))}
-                </TextField>
-                <TextField select size="small" label="Project" value={projectId} onChange={(e) => setProjectId(e.target.value)} sx={{minWidth: 220}}>
-                    <MenuItem value="">All projects</MenuItem>
-                    {projects.map((p) => (
-                        <MenuItem key={p.id} value={String(p.id)}>
-                            {p.name}
-                        </MenuItem>
-                    ))}
-                </TextField>
-                <TextField
-                    size="small"
-                    placeholder="Search flat, survey or project"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    sx={{minWidth: {md: 280}}}
-                    InputProps={{startAdornment: <InputAdornment position="start"><IconSearch size={16} /></InputAdornment>}}
-                />
-            </Stack>
+        <PageShell>
+            <ListToolbar
+                search={search}
+                onSearch={setSearch}
+                placeholder="Search flat, survey or project"
+                onFilter={() => setFilterOpen(true)}
+                filterActive={!!customerId || !!projectId}
+                actions={
+                    <Button
+                        variant="contained"
+                        startIcon={<IconFilePlus size={18} />}
+                        disabled={!chosen.length || !invoiceCustomer}
+                        onClick={() => setDialog({po_number: '', notes: ''})}
+                    >
+                        Create invoice{chosen.length ? ` (${chosen.length})` : ''}
+                    </Button>
+                }
+            />
 
             {customers.length === 0 && !loading && (
                 <Alert severity="info" sx={{mb: 2}}>
@@ -153,7 +132,7 @@ const ReadyToInvoice = () => {
             )}
             {chosen.length > 0 && !invoiceCustomer && (
                 <Alert severity="warning" sx={{mb: 2}}>
-                    The chosen flats are on projects billed to more than one customer. Choose the customer above.
+                    The chosen flats are on projects billed to more than one customer. Choose the customer in Filter.
                 </Alert>
             )}
             {chosen.length > 0 && invoiceCustomer && (
@@ -162,7 +141,7 @@ const ReadyToInvoice = () => {
                 </Alert>
             )}
 
-            <TableContainer sx={{border: 1, borderColor: 'divider', borderRadius: 2}}>
+            <TableContainer sx={listCardSx}>
                 <Table size="small">
                     <TableHead>
                         <TableRow>
@@ -174,12 +153,12 @@ const ReadyToInvoice = () => {
                                     inputProps={{'aria-label': 'Select all'}}
                                 />
                             </TableCell>
-                            <TableCell>Flat</TableCell>
+                            <TableCell>Case</TableCell>
                             <TableCell>Project</TableCell>
+                            <TableCell>Customer</TableCell>
                             <TableCell>Type</TableCell>
                             <TableCell>Ready since</TableCell>
-                            <TableCell>Customer</TableCell>
-                            <TableCell align="right">Net</TableCell>
+                            <TableCell align="right">Amount</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -202,17 +181,36 @@ const ReadyToInvoice = () => {
                                     </Typography>
                                 </TableCell>
                                 <TableCell>{r.project_name}</TableCell>
+                                <TableCell>{r.customers.map((c) => c.name).join(', ')}</TableCell>
                                 <TableCell>
                                     <Chip size="small" variant="outlined" label={r.source_type === 'survey' ? 'Initial scope' : 'Variation'} color={r.source_type === 'survey' ? 'primary' : 'secondary'} />
                                 </TableCell>
                                 <TableCell>{ukDate(r.ready_at)}</TableCell>
-                                <TableCell>{r.customers.map((c) => c.name).join(', ')}</TableCell>
                                 <TableCell align="right">{money(r.net_pence)}</TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
                 </Table>
             </TableContainer>
+
+            <FilterDialog open={filterOpen} onClose={() => setFilterOpen(false)} onClear={() => (setCustomerId(''), setProjectId(''), setSelected([]))}>
+                <TextField select size="small" label="Customer" value={customerId} onChange={(e) => (setCustomerId(e.target.value), setProjectId(''), setSelected([]))}>
+                    <MenuItem value="">All customers</MenuItem>
+                    {customers.map((c) => (
+                        <MenuItem key={c.id} value={String(c.id)}>
+                            {c.name}
+                        </MenuItem>
+                    ))}
+                </TextField>
+                <TextField select size="small" label="Project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+                    <MenuItem value="">All projects</MenuItem>
+                    {projects.map((p) => (
+                        <MenuItem key={p.id} value={String(p.id)}>
+                            {p.name}
+                        </MenuItem>
+                    ))}
+                </TextField>
+            </FilterDialog>
 
             <Dialog open={!!dialog} onClose={() => !busy && setDialog(null)} fullWidth maxWidth="sm">
                 <DialogTitle>Create a draft invoice</DialogTitle>

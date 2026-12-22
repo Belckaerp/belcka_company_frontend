@@ -17,8 +17,6 @@ import {
     InputAdornment,
     Popover,
     Stack,
-    Tab,
-    Tabs,
     Table,
     TableBody,
     TableCell,
@@ -33,8 +31,10 @@ import {
 import {
     IconArrowBackUp,
     IconCheck,
+    IconChevronDown,
     IconEye,
     IconFilter,
+    IconLayoutGrid,
     IconSearch,
     IconSend,
     IconTrash,
@@ -60,7 +60,6 @@ import {useServerTable} from '@/hooks/useServerTable';
 import {usePersistentColumnVisibility} from '@/hooks/usePersistentColumnVisibility';
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
-import {pageTabsSx} from '@/utils/theme/compactTokens';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import PriceworkStatusBadge from './components/PriceworkStatusBadge';
@@ -125,7 +124,11 @@ const parseStoredDate = (value?: string | null) => {
 const formatAmount = (
     currency: string | null | undefined,
     amount: number | string | null | undefined,
-) => `${currency || '£'}${Number(amount || 0).toFixed(2)}`;
+) =>
+    `${currency || '£'}${(Number(amount) || 0).toLocaleString('en-GB', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    })}`;
 
 const getNumericResponseValue = (
     response: any,
@@ -1814,6 +1817,99 @@ const PriceworkList = ({
                     overflow: 'hidden',
                 }}
             >
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))',
+                        gap: 1.25,
+                        px: 2,
+                        pt: 1.75,
+                        pb: 1.25,
+                        flexShrink: 0,
+                    }}
+                >
+                    {/* Pricework amounts are net of CIS; gross adds it back. */}
+                    {[
+                        {label: 'Gross', amount: tabAmountTotal * 1.25},
+                        {label: 'Net', amount: tabAmountTotal},
+                    ].map(({label, amount}) => (
+                        <Box
+                            key={label}
+                            sx={{
+                                minWidth: 0,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 1,
+                                py: 1.5,
+                                px: 2,
+                                border: '1px solid',
+                                borderColor: 'divider',
+                                borderRadius: 1.5,
+                                bgcolor: 'background.paper',
+                            }}
+                        >
+                            <Typography color="text.secondary" noWrap sx={{fontSize: '0.83rem'}}>
+                                {label}
+                            </Typography>
+                            <Typography noWrap sx={{fontSize: '1.5rem', fontWeight: 500, lineHeight: 1.2}}>
+                                {formatAmount(tabAmountCurrency, amount)}
+                            </Typography>
+                        </Box>
+                    ))}
+                </Box>
+
+                <Box
+                    role="tablist"
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                        px: 2,
+                        py: 1,
+                        overflowX: 'auto',
+                        scrollbarWidth: 'none',
+                        borderBottom: '1px solid',
+                        borderColor: 'divider',
+                        flexShrink: 0,
+                    }}
+                >
+                    {tabs.map((tab) => {
+                        const isActiveTab = activeTab === tab.key;
+                        return (
+                            <Button
+                                key={tab.key}
+                                role="tab"
+                                aria-selected={isActiveTab}
+                                onClick={() => handleTabChange(tab.key)}
+                                disableRipple
+                                sx={{
+                                    flexShrink: 0,
+                                    minWidth: 0,
+                                    px: 1.75,
+                                    py: 1,
+                                    borderRadius: '7px',
+                                    textTransform: 'none',
+                                    whiteSpace: 'nowrap',
+                                    fontSize: '0.875rem',
+                                    fontWeight: isActiveTab ? 500 : 400,
+                                    color: isActiveTab ? 'primary.main' : 'text.secondary',
+                                    bgcolor: isActiveTab ? 'primary.light' : 'transparent',
+                                    '&:hover': {bgcolor: 'primary.light', color: 'primary.main'},
+                                }}
+                            >
+                                {
+                                    // Counts are shown for Pending/Approved, and for Sent only while something is unpaid.
+                                    tab.key === 'pending' ||
+                                    tab.key === 'approved' ||
+                                    (tab.key === 'sent' && tab.count > 0)
+                                        ? `${tab.label} (${tab.count})`
+                                        : tab.label
+                                }
+                            </Button>
+                        );
+                    })}
+                </Box>
+
                 <Stack
                     mr={2}
                     ml={2}
@@ -1892,15 +1988,18 @@ const PriceworkList = ({
                             placeholder="Sent Date"
                             buttonMinWidth={210}
                         />
-                        <Tooltip title="Column visibility">
-                            <IconButton
-                                onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
-                                color="primary"
-                                size="small"
-                            >
-                                <IconEye size={20}/>
-                            </IconButton>
-                        </Tooltip>
+                        <Button
+                            variant="outlined"
+                            color="primary"
+                            size="small"
+                            onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
+                            startIcon={<IconLayoutGrid size={15}/>}
+                            endIcon={<IconChevronDown size={13}/>}
+                            aria-label="Column visibility"
+                            sx={{whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500}}
+                        >
+                            Columns
+                        </Button>
                     </Box>
                 </Stack>
 
@@ -2013,73 +2112,6 @@ const PriceworkList = ({
                         </FormGroup>
                     </Box>
                 </Popover>
-
-                <Box
-                    sx={{
-                        mx: 2,
-                        borderBottom: '1px solid',
-                        borderColor: 'divider',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 2,
-                    }}
-                >
-                    <Tabs
-                        value={activeTab}
-                        onChange={(_, value: PriceworkTabKey) => handleTabChange(value)}
-                        variant="scrollable"
-                        scrollButtons="auto"
-                        // Same tabs as Payments (Payslips / Payments / Invoices); px 0 keeps them in line with the toolbar.
-                        sx={[pageTabsSx, {flex: 1, minWidth: 0, px: 0}]}
-                    >
-                        {tabs.map((tab) => (
-                            <Tab
-                                key={tab.key}
-                                value={tab.key}
-                                label={
-                                    // Counts are shown for Pending/Approved, and for Sent only while something is unpaid.
-                                    tab.key === 'pending' ||
-                                    tab.key === 'approved' ||
-                                    (tab.key === 'sent' && tab.count > 0)
-                                        ? `${tab.label} (${tab.count})`
-                                        : tab.label
-                                }
-                                disableRipple
-                            />
-                        ))}
-                    </Tabs>
-                    <Box display="flex" alignItems="center" gap={0.75} flexShrink={0}>
-                        {/* Pricework amounts are net of CIS; gross adds it back. */}
-                        {[
-                            {label: 'Gross', amount: tabAmountTotal * 1.25},
-                            {label: 'Net', amount: tabAmountTotal},
-                        ].map(({label, amount}) => (
-                            <Box
-                                key={label}
-                                sx={{
-                                    flexShrink: 0,
-                                    display: 'flex',
-                                    alignItems: 'baseline',
-                                    gap: 0.75,
-                                    py: 0.75,
-                                    px: 1.25,
-                                    border: '1px solid',
-                                    borderColor: 'divider',
-                                    borderRadius: 1,
-                                    bgcolor: 'background.paper',
-                                }}
-                            >
-                                <Typography variant="caption" color="text.secondary" noWrap>
-                                    {label}
-                                </Typography>
-                                <Typography variant="subtitle2" fontWeight={600} noWrap>
-                                    {formatAmount(tabAmountCurrency, amount)}
-                                </Typography>
-                            </Box>
-                        ))}
-                    </Box>
-                </Box>
 
                 <TableContainer
                     sx={{
@@ -2321,8 +2353,8 @@ const PriceworkList = ({
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
                                     {isSelectAll
-                                        ? `${selectedCurrency}${selectedTotal.toFixed(2)} (this page)`
-                                        : `${selectedCurrency}${selectedTotal.toFixed(2)}`}
+                                        ? `${formatAmount(selectedCurrency, selectedTotal)} (this page)`
+                                        : formatAmount(selectedCurrency, selectedTotal)}
                                 </Typography>
                             </Box>
 

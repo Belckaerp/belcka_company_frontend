@@ -7,7 +7,7 @@ import PaypilotSettings from "@/app/components/apps/paypilot/settings";
 
 const Page = () => (
   <PageContainer title="PayPilot settings" description="PayPilot settings">
-    <BlankCard>
+    <BlankCard sx={{ height: "calc(100vh - var(--page-offset, 100px))", overflowY: "auto" }}>
       <Suspense>
         <PaypilotSettings />
       </Suspense>

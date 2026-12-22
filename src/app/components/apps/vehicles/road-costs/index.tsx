@@ -88,7 +88,7 @@ const RoadCostsPage: React.FC = () => {
     const [search, setSearch] = useState('');
     const [filters, setFilters] = useState({type: '', vehicle: '', source: ''});
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     const [importOpen, setImportOpen] = useState(false);
     const [toUndo, setToUndo] = useState<ImportBatch | null>(null);
     const [conflictView, setConflictView] = useState<'open' | 'all'>('open');

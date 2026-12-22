@@ -29,7 +29,6 @@ import {
     TableCell,
     TableContainer,
     TableHead,
-    TablePagination,
     TableRow,
     TextField,
     Typography,
@@ -50,6 +49,7 @@ import toast from 'react-hot-toast';
 import {debounce} from 'lodash';
 import api from '@/utils/axios';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
+import {PaginationFooter, DEFAULT_PAGE_SIZE} from '@/app/components/common/TablePaginationFooter';
 import {useTranslation} from 'react-i18next';
 
 interface UserSettingDrawerProps {
@@ -128,7 +128,7 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
     const [ipSearchInput, setIpSearchInput] = useState('');
     const [ipSearch, setIpSearch] = useState('');
     const [ipPage, setIpPage] = useState(0);
-    const [ipRowsPerPage, setIpRowsPerPage] = useState(10);
+    const [ipRowsPerPage, setIpRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
     const [ipTotalItems, setIpTotalItems] = useState(0);
 
     const debouncedSetIpSearch = useMemo(
@@ -914,18 +914,16 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                                         </Table>
                                     </TableContainer>
 
-                                    <TablePagination
-                                        component="div"
-                                        count={ipTotalItems}
+                                    <PaginationFooter
                                         page={ipPage}
-                                        onPageChange={(_, nextPage) => setIpPage(nextPage)}
-                                        rowsPerPage={ipRowsPerPage}
-                                        onRowsPerPageChange={(event) => {
-                                            setIpRowsPerPage(Number(event.target.value));
+                                        pageSize={ipRowsPerPage}
+                                        totalRows={ipTotalItems}
+                                        visibleRows={allowedIps.length}
+                                        onPageChange={setIpPage}
+                                        onPageSizeChange={(n) => {
+                                            setIpRowsPerPage(n);
                                             setIpPage(0);
                                         }}
-                                        rowsPerPageOptions={[10, 25, 50]}
-                                        labelRowsPerPage={t('Rows per page')}
                                     />
                                 </>
                             )}

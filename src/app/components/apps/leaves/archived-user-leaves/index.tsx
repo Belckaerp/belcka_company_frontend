@@ -16,7 +16,6 @@ import {
     Drawer,
     IconButton,
     InputAdornment,
-    MenuItem,
     Stack,
     TextField,
     Typography,
@@ -24,10 +23,6 @@ import {
 import {
     IconArrowBackUp,
     IconArrowLeft,
-    IconChevronLeft,
-    IconChevronRight,
-    IconChevronsLeft,
-    IconChevronsRight,
     IconFilter,
     IconSearch,
     IconX,
@@ -38,7 +33,7 @@ import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import ActivityTagBadge from '@/app/components/common/ActivityTagBadge';
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
-import CustomSelect from '@/app/components/forms/theme-elements/CustomSelect';
+import { DEFAULT_PAGE_SIZE, PaginationFooter } from '@/app/components/common/TablePaginationFooter';
 
 export type ArchivedUserLeave = {
     id: number;
@@ -81,7 +76,6 @@ interface ArchivedUserLeavesDrawerProps {
     onWorkUpdated?: () => void;
 }
 
-const PAGE_SIZE_OPTIONS = [20, 50, 100];
 const EMPTY_FILTERS: ArchiveFilters = { users: [], leaves: [], leaveTypes: [] };
 
 const TABLE_COLUMNS = [
@@ -165,7 +159,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
     const [pageIndex, setPageIndex] = useState(0);
-    const [pageSize, setPageSize] = useState(20);
+    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
     const [totalItems, setTotalItems] = useState(0);
     const [totalPages, setTotalPages] = useState(1);
     const [openDialog, setOpenDialog] = useState(false);
@@ -897,70 +891,18 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                 ) : null}
 
                 {!loading && !error && totalItems > 0 ? (
-                    <Stack
-                        direction={{ xs: 'column', sm: 'row' }}
-                        justifyContent="space-between"
-                        alignItems={{ xs: 'flex-start', sm: 'center' }}
-                        gap={1}
-                        mb={0.5}
-                    >
-                        <Typography color="textSecondary" className="f-14">
-                            {data.length} out of {totalItems} Rows
-                        </Typography>
-                        <Stack direction="row" alignItems="center" flexWrap="wrap" gap={0.5}>
-                            <Typography color="textSecondary" className="f-14">
-                                Page {pageIndex + 1} of {Math.max(1, totalPages)} | Entries :
-                            </Typography>
-                            <CustomSelect
-                                value={pageSize}
-                                onChange={(e: { target: { value: any } }) => {
-                                    setPageSize(Number(e.target.value));
-                                    setPageIndex(0);
-                                }}
-                                sx={{ minWidth: 64 }}
-                            >
-                                {PAGE_SIZE_OPTIONS.map((size) => (
-                                    <MenuItem key={size} value={size}>
-                                        {size}
-                                    </MenuItem>
-                                ))}
-                            </CustomSelect>
-                            <IconButton
-                                size="small"
-                                sx={{ width: 30 }}
-                                onClick={() => setPageIndex(0)}
-                                disabled={pageIndex <= 0}
-                            >
-                                <IconChevronsLeft size={18} />
-                            </IconButton>
-                            <IconButton
-                                size="small"
-                                sx={{ width: 30 }}
-                                onClick={() => setPageIndex((prev) => Math.max(0, prev - 1))}
-                                disabled={pageIndex <= 0}
-                            >
-                                <IconChevronLeft size={18} />
-                            </IconButton>
-                            <IconButton
-                                size="small"
-                                sx={{ width: 30 }}
-                                onClick={() =>
-                                    setPageIndex((prev) => Math.min(totalPages - 1, prev + 1))
-                                }
-                                disabled={pageIndex >= totalPages - 1}
-                            >
-                                <IconChevronRight size={18} />
-                            </IconButton>
-                            <IconButton
-                                size="small"
-                                sx={{ width: 30 }}
-                                onClick={() => setPageIndex(Math.max(0, totalPages - 1))}
-                                disabled={pageIndex >= totalPages - 1}
-                            >
-                                <IconChevronsRight size={18} />
-                            </IconButton>
-                        </Stack>
-                    </Stack>
+                    <PaginationFooter
+                        page={pageIndex}
+                        pageSize={pageSize}
+                        totalRows={totalItems}
+                        visibleRows={data.length}
+                        pageCount={totalPages}
+                        onPageChange={setPageIndex}
+                        onPageSizeChange={(size) => {
+                            setPageSize(size);
+                            setPageIndex(0);
+                        }}
+                    />
                 ) : null}
             </Box>
 

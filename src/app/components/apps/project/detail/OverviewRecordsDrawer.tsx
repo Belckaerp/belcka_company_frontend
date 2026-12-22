@@ -11,11 +11,14 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
   Typography,
 } from "@mui/material";
 import { IconArrowLeft } from "@tabler/icons-react";
+import {
+  PaginationFooter,
+  DEFAULT_PAGE_SIZE,
+} from "@/app/components/common/TablePaginationFooter";
 
 export const OVERVIEW_PREVIEW_LIMIT = 5;
 
@@ -186,7 +189,7 @@ function PagedList<T>({
   children: (visible: T[]) => React.ReactNode;
 }) {
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [rowsPerPage, setRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
   const source = previewRows(rows, limit);
   const maxPage = Math.max(0, Math.ceil(source.length / rowsPerPage) - 1);
   const currentPage = Math.min(page, maxPage);
@@ -216,27 +219,20 @@ function PagedList<T>({
     >
       {children(visible)}
       {paginate && source.length > 0 && (
-        <TablePagination
-          component="div"
-          count={source.length}
+        <PaginationFooter
           page={currentPage}
-          onPageChange={(_, next) => setPage(next)}
-          rowsPerPage={rowsPerPage}
-          onRowsPerPageChange={(event) => {
-            setRowsPerPage(parseInt(event.target.value, 10));
+          pageSize={rowsPerPage}
+          totalRows={source.length}
+          onPageChange={setPage}
+          onPageSizeChange={(n) => {
+            setRowsPerPage(n);
             setPage(0);
           }}
-          rowsPerPageOptions={[50, 100, 250, 500]}
           sx={{
             flexShrink: 0,
             borderTop: "1px solid",
             borderColor: "divider",
-            overflow: "visible",
             bgcolor: "background.paper",
-            ".MuiTablePagination-toolbar": {
-              flexWrap: "wrap",
-              minHeight: 52,
-            },
           }}
         />
       )}

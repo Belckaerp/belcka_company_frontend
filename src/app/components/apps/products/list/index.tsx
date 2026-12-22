@@ -87,7 +87,7 @@ interface TableRow {
   [key: string]: any;
 }
 import { useServerTable } from "@/hooks/useServerTable";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import { appendTableSortQuery } from "@/utils/tableSort";
 
@@ -2273,7 +2273,7 @@ const ProductList = () => {
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 

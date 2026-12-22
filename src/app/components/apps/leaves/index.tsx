@@ -2,13 +2,16 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-    Avatar, Badge,
+    Avatar,
     Box,
     Button,
     Checkbox,
     Chip,
     CircularProgress,
     Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
     Divider,
     Drawer,
     FormControlLabel,
@@ -32,10 +35,13 @@ import {
 } from '@mui/material';
 import {
     IconCalendar,
+    IconChevronDown,
     IconChevronLeft,
+    IconLayoutGrid,
+    IconList,
+    IconPencil,
     IconChevronRight,
     IconDotsVertical,
-    IconEye,
     IconNotes,
     IconPlus,
     IconSearch,
@@ -69,8 +75,8 @@ import {flexRender} from '@/utils/flexRender';
 
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
 import api from '@/utils/axios';
+import toast from 'react-hot-toast';
 import AddLeave from '@/app/components/apps/time-clock/time-clock-details/leaves/add-leave';
-import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import Link from 'next/link';
 import { getUserDetailsHref } from '@/utils/userDetailsRoute';
@@ -84,6 +90,7 @@ import {
 import ArchivedUserLeavesDrawer from '@/app/components/apps/leaves/archived-user-leaves';
 import PermissionGuard from '@/app/auth/PermissionGuard';
 import ActivityTagBadge from '@/app/components/common/ActivityTagBadge';
+import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
 
 const LEAVE_STORAGE_KEY = 'leave-module-range';
 const LEAVE_LIST_PREFERENCES_COOKIE_PREFIX = 'leave-list-preferences';
@@ -105,7 +112,7 @@ const normalizeStoredLeavePagination = (
         : 0,
     pageSize: LEAVE_PAGE_SIZE_OPTIONS.includes(Number(value?.pageSize))
         ? Number(value?.pageSize)
-        : 50,
+        : 500,
 });
 
 type LeaveOverviewRow = {
@@ -301,6 +308,24 @@ const formatCount = (value: any) => {
     if (!numberValue) return '0';
     return Number.isInteger(numberValue) ? String(numberValue) : numberValue.toFixed(2);
 };
+
+// New-design day cell: "—" for none, a light-blue "N d" chip that opens the details when there are days.
+const DayCount = ({ value, onClick }: { value: number; onClick: () => void }) =>
+    value > 0 ? (
+        <Box
+            component="button"
+            type="button"
+            onClick={(event: React.MouseEvent) => {
+                event.stopPropagation();
+                onClick();
+            }}
+            sx={{ border: 0, cursor: 'pointer', borderRadius: '4px', px: 0.9, py: 0.3, fontSize: '0.78rem', fontWeight: 500, color: 'primary.main', bgcolor: 'primary.light', '&:hover': { filter: 'brightness(0.96)' } }}
+        >
+            {formatCount(value)} d
+        </Box>
+    ) : (
+        <Typography component="span" sx={{ fontSize: '0.82rem', color: 'text.disabled' }}>—</Typography>
+    );
 
 const normalizeLabel = (value?: string | null) =>
     String(value || '').trim().toLowerCase();
@@ -710,7 +735,7 @@ const Leaves = () => {
     const [listLoading, setListLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 50 });
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 500 });
     const [totalRows, setTotalRows] = useState(0);
     const [pageCount, setPageCount] = useState(0);
     const [preferencesHydrated, setPreferencesHydrated] = useState(false);
@@ -730,6 +755,13 @@ const Leaves = () => {
     const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
     const [hoveredRow, setHoveredRow] = useState<number | null>(null);
     const [detailDrawer, setDetailDrawer] = useState<{ title: string; leaves: any[]; loading?: boolean } | null>(null);
+    // HR > Leaves (new design): team filter, list/calendar view, summary strip and leave limits.
+    const [teamId, setTeamId] = useState('');
+    const [teams, setTeams] = useState<{ id: number; title: string }[]>([]);
+    const [summary, setSummary] = useState<{ approved_leaves: number; pending_requests: number; on_leave_today: number; leave_limit_enabled: boolean; company_leave_limit: number | null } | null>(null);
+    const [view, setView] = useState<'list' | 'calendar'>('list');
+    const [limitDialog, setLimitDialog] = useState<{ userId: number | ''; useDefault: boolean; value: string } | null>(null);
+    const [limitSaving, setLimitSaving] = useState(false);
     const overviewAbortRef = useRef<AbortController | null>(null);
     const listAbortRef = useRef<AbortController | null>(null);
     const skipNextPageResetRef = useRef(false);
@@ -793,7 +825,7 @@ const Leaves = () => {
             return;
         }
         setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }));
-    }, [debouncedSearch, startDate, endDate, preferencesHydrated]);
+    }, [debouncedSearch, startDate, endDate, teamId, preferencesHydrated]);
 
     const fetchOverview = useCallback(async (
         start: Date,
@@ -801,6 +833,7 @@ const Leaves = () => {
         search: string,
         pageIndex: number,
         pageSize: number,
+        team: string,
     ) => {
         overviewAbortRef.current?.abort();
         const overviewController = new AbortController();
@@ -814,6 +847,7 @@ const Leaves = () => {
                     start_date: toApiDate(start),
                     end_date: toApiDate(end),
                     ...(search ? { search } : {}),
+                    ...(team ? { team_id: team } : {}),
                     page: pageIndex + 1,
                     limit: pageSize,
                 },
@@ -825,6 +859,8 @@ const Leaves = () => {
             const rows = overviewResponse.data?.data || [];
             const pag = overviewResponse.data?.pagination;
             setSummaryRows(rows);
+            setSummary(overviewResponse.data?.summary ?? null);
+            if (Array.isArray(overviewResponse.data?.teams)) setTeams(overviewResponse.data.teams);
             setTotalRows(Number(pag?.totalItems ?? rows.length) || 0);
             setPageCount(Number(pag?.totalPages ?? 1) || 1);
         } catch (err) {
@@ -893,14 +929,14 @@ const Leaves = () => {
     const refreshLeaves = useCallback(() => {
         if (!startDate || !endDate) return;
         leavesListCache.delete(getLeavesRangeCacheKey(startDate, endDate));
-        fetchOverview(startDate, endDate, debouncedSearch, pagination.pageIndex, pagination.pageSize);
+        fetchOverview(startDate, endDate, debouncedSearch, pagination.pageIndex, pagination.pageSize, teamId);
         fetchList(startDate, endDate, { force: true });
-    }, [startDate, endDate, debouncedSearch, pagination.pageIndex, pagination.pageSize, fetchOverview, fetchList]);
+    }, [startDate, endDate, debouncedSearch, pagination.pageIndex, pagination.pageSize, teamId, fetchOverview, fetchList]);
 
     useEffect(() => {
         if (!preferencesHydrated || !startDate || !endDate) return;
 
-        fetchOverview(startDate, endDate, debouncedSearch, pagination.pageIndex, pagination.pageSize);
+        fetchOverview(startDate, endDate, debouncedSearch, pagination.pageIndex, pagination.pageSize, teamId);
 
         return () => {
             overviewAbortRef.current?.abort();
@@ -912,6 +948,7 @@ const Leaves = () => {
         debouncedSearch,
         pagination.pageIndex,
         pagination.pageSize,
+        teamId,
         fetchOverview,
     ]);
 
@@ -1131,146 +1168,47 @@ const Leaves = () => {
     };
 
     const columns = [
-        columnHelper.display({
-            id: 'select',
-            size: 56,
-            header: () => (
-                <Stack direction="row" alignItems="center" ml={0.5}>
-                    <CustomCheckbox
-                        className="header-checkbox"
-                        checked={
-                            selectedRowIds.size > 0 &&
-                            selectedRowIds.size >= table.getRowModel().rows.length
-                        }
-                        indeterminate={
-                            selectedRowIds.size > 0 &&
-                            selectedRowIds.size < table.getRowModel().rows.length
-                        }
-                        onClick={(event) => event.stopPropagation()}
-                        onChange={(event) => {
-                            event.stopPropagation();
-                            setSelectedRowIds(
-                                event.target.checked
-                                    ? new Set(table.getRowModel().rows.map((row) => row.original.user_id))
-                                    : new Set(),
-                            );
-                        }}
-                    />
-                </Stack>
-            ),
-            cell: (info) => {
-                const userId = info.row.original.user_id;
-                const isChecked = selectedRowIds.has(userId);
-                const showCheckbox = isChecked || hoveredRow === userId;
-
-                return (
-                    <Stack direction="row" alignItems="center">
-                        <CustomCheckbox
-                            checked={isChecked}
-                            onClick={(event) => event.stopPropagation()}
-                            onChange={() => {
-                                setSelectedRowIds((current) => {
-                                    const next = new Set(current);
-                                    isChecked ? next.delete(userId) : next.add(userId);
-                                    return next;
-                                });
-                            }}
-                            sx={{
-                                opacity: showCheckbox ? 1 : 0,
-                                pointerEvents: showCheckbox ? 'auto' : 'none',
-                                transition: 'opacity 0.2s ease',
-                            }}
-                        />
-                    </Stack>
-                );
-            },
-            enableSorting: false,
-            enableHiding: false,
-            meta: { label: 'Select' },
-        }),
         columnHelper.accessor('user_name', {
             id: 'user_name',
-            header: 'Name',
-            meta: { label: 'Name' },
+            header: 'Employee',
+            meta: { label: 'Employee' },
             cell: (info: any) => {
                 const row = info.row.original;
-
                 return (
-                    <Stack direction="row" alignItems="center" spacing={4}>
-                        <Stack
-                            direction="row"
-                            alignItems="center"
-                            spacing={4}
-                            sx={{ cursor: 'pointer' }}
-                        >
-                            <Link
-                                href={getUserDetailsHref(row?.user_id, { tab: 'leave' })}
-                                passHref
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (startDate && endDate) saveDateRangeToStorage(startDate, endDate, columnVisibility);
-                                }}
-                            >
-                                <Badge
-                                    overlap="circular"
-                                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                                    variant="dot"
-                                    sx={{
-                                        '& .MuiBadge-badge': {
-                                            backgroundColor:
-                                                row?.user_status_color ??
-                                                (row?.is_working ? '#22bf22' : '#df2626'),
-                                            color:
-                                                row?.user_status_color ??
-                                                (row?.is_working ? '#22bf22' : '#df2626'),
-                                            width: 8,
-                                            height: 8,
-                                            borderRadius: '50%',
-                                            boxShadow: '0 0 0 2px white',
-                                            cursor: 'pointer',
-                                        },
-                                    }}
-                                >
-                                    <Avatar
-                                        src={row?.user_thumb_image || undefined}
-                                        alt={row?.user_name}
-                                        sx={{ width: 32, height: 32, cursor: 'pointer', fontSize: '0.75rem' }}
-                                    >
-                                        {initialsOf(row?.user_name)}
-                                    </Avatar>
-                                </Badge>
-                            </Link>
-                            <Box>
-                                <Link
-                                    href={getUserDetailsHref(row?.user_id, { tab: 'leave' })}
-                                    style={{ textDecoration: 'none', color: 'inherit' }}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (startDate && endDate) saveDateRangeToStorage(startDate, endDate, columnVisibility);
-                                    }}
-                                >
-                                    <Typography
-                                        className="f-14"
-                                        color="textPrimary"
-                                        sx={{
-                                            cursor: 'pointer',
-                                            '&:hover': { color: '#173f98' },
-                                            width: 150,
-                                        }}
-                                    >
-                                        {row.user_name}
-                                    </Typography>
-                                </Link>
-                                <Tooltip title={row.trade_name ?? '-'} placement="top" arrow>
-                                    <Typography sx={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 1, overflow: "hidden", textOverflow: "ellipsis", wordBreak: "break-word", }} color="textSecondary" variant="subtitle1" width={150} >
-                                        {row.trade_name}
-                                    </Typography>
-                                </Tooltip>
+                    <Link
+                        href={getUserDetailsHref(row?.user_id, { tab: 'leave' })}
+                        style={{ textDecoration: 'none', color: 'inherit' }}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            if (startDate && endDate) saveDateRangeToStorage(startDate, endDate, columnVisibility);
+                        }}
+                    >
+                        <Stack direction="row" alignItems="center" spacing={1.25} sx={{ '&:hover .leave-name': { color: 'primary.main' } }}>
+                            <Avatar src={row?.user_thumb_image || undefined} alt={row?.user_name} sx={{ width: 30, height: 30, fontSize: '0.85rem', bgcolor: '#777e89' }}>
+                                {String(row?.user_name ?? '').charAt(0).toUpperCase()}
+                            </Avatar>
+                            <Box sx={{ minWidth: 0 }}>
+                                <Typography className="leave-name" noWrap sx={{ fontSize: '0.86rem', fontWeight: 500, maxWidth: 220 }}>
+                                    {row.user_name}
+                                </Typography>
+                                <Typography noWrap sx={{ fontSize: '0.75rem', color: 'text.secondary', maxWidth: 220 }}>
+                                    {row.trade_name || '—'}
+                                </Typography>
                             </Box>
                         </Stack>
-                    </Stack>
+                    </Link>
                 );
             },
+        }),
+        columnHelper.accessor('team_name', {
+            id: 'team_name',
+            header: 'Team',
+            meta: { label: 'Team' },
+            cell: (info) => (
+                <Typography className="f-14" noWrap sx={{ maxWidth: 160 }} title={info.getValue() ?? ''}>
+                    {info.getValue() || '—'}
+                </Typography>
+            ),
         }),
         ...SUMMARY_COLUMNS.map((summaryColumn) =>
             columnHelper.accessor(
@@ -1280,24 +1218,12 @@ const Leaves = () => {
                     size: 160,
                     header: summaryColumn.label,
                     meta: { label: summaryColumn.label },
-                    cell: (info) => {
-                        const count = Number(info.getValue() ?? 0);
-                        return (
-                            <Typography className="f-14"
-                                onClick={(event) => {
-                                    event.stopPropagation();
-                                    if (count > 0) openLeaveDetails(info.row.original, summaryColumn);
-                                }}
-                                sx={{
-                                    color: count > 0 ? '#0b63ce' : '#64748b',
-                                    fontWeight: 500,
-                                    cursor: count > 0 ? 'pointer' : 'default',
-                                }}
-                            >
-                                {formatCount(count)}
-                            </Typography>
-                        );
-                    },
+                    cell: (info) => (
+                        <DayCount
+                            value={Number(info.getValue() ?? 0)}
+                            onClick={() => openLeaveDetails(info.row.original, summaryColumn)}
+                        />
+                    ),
                 },
             ),
         ),
@@ -1306,26 +1232,84 @@ const Leaves = () => {
             size: 160,
             header: 'Absence',
             meta: { label: 'Absence' },
+            cell: (info) => (
+                <DayCount value={Number(info.getValue() ?? 0)} onClick={() => openLeaveDetails(info.row.original)} />
+            ),
+        }),
+        columnHelper.accessor('leave_limit', {
+            id: 'leave_limit',
+            header: 'Leave limit',
+            meta: { label: 'Leave limit' },
             cell: (info) => {
-                const count = Number(info.getValue() ?? 0);
+                const row = info.row.original;
+                const limit = info.getValue();
                 return (
-                    <Typography className="f-14"
+                    <Button
+                        size="small"
+                        endIcon={<IconPencil size={14} />}
                         onClick={(event) => {
                             event.stopPropagation();
-                            if (count > 0) openLeaveDetails(info.row.original);
+                            openLimitDialog(row);
                         }}
-                        sx={{
-                            color: count > 0 ? '#0b63ce' : '#64748b',
-                            fontWeight: 500,
-                            cursor: count > 0 ? 'pointer' : 'default',
-                        }}
+                        aria-label={`Edit leave limit for ${row.user_name}`}
+                        sx={{ textTransform: 'none', minWidth: 0, px: 0.5, fontSize: '0.82rem', color: 'primary.main', fontWeight: row.leave_limit_is_custom ? 700 : 500, '& .MuiButton-endIcon': { color: 'text.secondary', ml: 0.5 } }}
                     >
-                        {formatCount(count)}
+                        {limit == null ? '—' : `${formatCount(Number(limit))} d`}
+                    </Button>
+                );
+            },
+        }),
+        columnHelper.accessor('holiday_balance', {
+            id: 'holiday_balance',
+            header: 'Holiday balance',
+            meta: { label: 'Holiday balance' },
+            cell: (info) => {
+                const value = info.getValue();
+                return (
+                    <Typography sx={{ fontSize: '0.82rem', color: value != null && Number(value) <= 0 ? 'error.main' : 'text.primary' }}>
+                        {value == null ? '—' : `${formatCount(Number(value))} d`}
                     </Typography>
                 );
             },
         }),
     ];
+
+    const openLimitDialog = (row?: any) => {
+        setLimitDialog({
+            userId: row?.user_id ?? '',
+            useDefault: !row?.leave_limit_is_custom,
+            value: String(row?.leave_limit ?? summary?.company_leave_limit ?? ''),
+        });
+    };
+
+    // Saves one employee's limit through the existing Leaves General settings endpoint (it takes the full list).
+    const saveLeaveLimit = async () => {
+        if (!limitDialog || !limitDialog.userId) return;
+        setLimitSaving(true);
+        try {
+            const res = await api.get('setting/leaves-general-settings');
+            const current = res.data?.data ?? {};
+            const others = (current.user_limits ?? [])
+                .filter((entry: any) => Number(entry.user_id) !== Number(limitDialog.userId))
+                .map((entry: any) => ({ user_id: Number(entry.user_id), limit: Number(entry.limit) }));
+            const userLimits = limitDialog.useDefault
+                ? others
+                : [...others, { user_id: Number(limitDialog.userId), limit: Number(limitDialog.value) }];
+            const saved = await api.post('setting/leaves-general-settings', {
+                is_leave_limit: Boolean(current.is_leave_limit),
+                leave_limit: Number(current.leave_limit ?? 0),
+                user_limits: userLimits,
+                removed_user_ids: limitDialog.useDefault ? [Number(limitDialog.userId)] : [],
+            });
+            toast.success(saved.data?.message || 'Leave limit saved');
+            setLimitDialog(null);
+            refreshLeaves();
+        } catch {
+            // shown by the API interceptor
+        } finally {
+            setLimitSaving(false);
+        }
+    };
 
     const table = useReactTable({
         data: tableRows,
@@ -1341,6 +1325,22 @@ const Leaves = () => {
         getCoreRowModel: getCoreRowModel(),
         getRowId: (row) => String(row.user_id),
     });
+
+    // Calendar view: one column per day of the selected range (capped at 62 days).
+    const calendarDates = useMemo(() => {
+        const dates: Date[] = [];
+        if (!startDate || !endDate) return dates;
+        for (let d = startOfDay(startDate); d <= endDate && dates.length < 62; d = addDays(d, 1)) dates.push(d);
+        return dates;
+    }, [startDate, endDate]);
+
+    const leavesForUserOnDate = (userId: number, date: Date) =>
+        data.find((leave) => {
+            if (Number(leave.user_id) !== Number(userId) || !isCalendarLeave(leave)) return false;
+            const from = parseLeaveDate(leave.start_date || leave.leave_date);
+            const to = parseLeaveDate(leave.end_date || leave.start_date || leave.leave_date);
+            return !!from && !!to && startOfDay(date) >= startOfDay(from) && startOfDay(date) <= startOfDay(to);
+        });
 
     const calendarDays = getMonthDays(calendarMonth);
     const selectedDateLeaves = leavesForDate(selectedCalendarDate);
@@ -1363,61 +1363,99 @@ const Leaves = () => {
             overflow: 'hidden',
         }}>
             <Box sx={{ px: 2, py: 1.5 }}>
-                <Stack direction={{ xs: 'column', lg: 'row' }} spacing={1.5} justifyContent="space-between">
-                    <Stack direction={{ xs: 'column', md: 'row' }} spacing={1} sx={{ flex: 1 }}>
+                <Stack direction={{ xs: 'column', lg: 'row' }} spacing={1} alignItems={{ lg: 'center' }} sx={{ flexWrap: { lg: 'nowrap' } }}>
+                    <Stack direction={{ xs: 'column', md: 'row' }} spacing={1} alignItems={{ md: 'center' }} sx={{ flexShrink: 0 }}>
                         <DateRangePickerBox from={startDate} to={endDate} onChange={handleDateRangeChange} />
                         <TextField
                             size="small"
-                            placeholder="Search..."
+                            placeholder="Search employees"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             sx={{ width: { xs: '100%', md: 260 } }}
                             InputProps={{
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconSearch size={16} />
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <IconSearch size={17} />
                                     </InputAdornment>
                                 ),
                             }}
                         />
-                        <Button
-                            color="primary"
-                            variant="outlined"
-                            onClick={() => setActivityOpen(true)}
-                            sx={{ whiteSpace: 'nowrap', textTransform: 'none', }}
+                        <TextField
+                            select
+                            size="small"
+                            value={teamId}
+                            onChange={(e) => setTeamId(e.target.value)}
+                            sx={{ minWidth: 160 }}
+                            SelectProps={{ displayEmpty: true }}
+                            inputProps={{ 'aria-label': 'Team' }}
                         >
+                            <MenuItem value="">All teams</MenuItem>
+                            {teams.map((team) => (
+                                <MenuItem key={team.id} value={String(team.id)}>
+                                    {team.title}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                    </Stack>
+                    <Box sx={{ flex: 1 }} />
+                    <Stack direction="row" spacing={0.75} alignItems="center" sx={{ flexShrink: 0 }}>
+                        <Stack direction="row" role="tablist" sx={{ p: '3px', gap: '2px', border: 1, borderColor: 'divider', borderRadius: '9px' }}>
+                            {([
+                                { value: 'list', label: 'List', icon: <IconList size={16} /> },
+                                { value: 'calendar', label: 'Calendar', icon: <IconCalendar size={16} /> },
+                            ] as const).map((item) => (
+                                <Button
+                                    key={item.value}
+                                    role="tab"
+                                    aria-selected={view === item.value}
+                                    onClick={() => setView(item.value)}
+                                    startIcon={item.icon}
+                                    disableRipple
+                                    sx={{
+                                        textTransform: 'none',
+                                        minWidth: 0,
+                                        px: 1.25,
+                                        py: 0.5,
+                                        borderRadius: '7px',
+                                        fontSize: '0.8rem',
+                                        fontWeight: view === item.value ? 500 : 400,
+                                        color: view === item.value ? 'primary.main' : 'text.secondary',
+                                        bgcolor: view === item.value ? 'primary.light' : 'transparent',
+                                        '& .MuiButton-startIcon': { mr: 0.5 },
+                                    }}
+                                >
+                                    {item.label}
+                                </Button>
+                            ))}
+                        </Stack>
+                        <Button variant="outlined" onClick={() => openLimitDialog()} sx={{ textTransform: 'none', whiteSpace: 'nowrap' }}>
+                            Leave limits
+                        </Button>
+                        <Button variant="outlined" onClick={() => setActivityOpen(true)} sx={{ textTransform: 'none', whiteSpace: 'nowrap' }}>
                             Activity
                         </Button>
-                    </Stack>
-
-                    <Stack direction="row" spacing={0.75} alignItems="center" justifyContent="flex-end">
                         <Button
-                            size="small"
-                            variant="outlined"
-                            color="primary"
-                            startIcon={<IconPlus size={17} />}
+                            variant="contained"
+                            startIcon={<IconPlus size={16} />}
                             onClick={() => setAddLeaveOpen(true)}
                             sx={{ textTransform: 'none', fontWeight: 500, whiteSpace: 'nowrap' }}
                         >
-                            Add
+                            Add leave
                         </Button>
-                        <Tooltip title="General calendar">
-                            <IconButton color="primary" onClick={() => setCalendarOpen(true)}>
-                                <IconCalendar size={22} />
-                            </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Column visibility">
-                            <IconButton color="primary" onClick={(event) => setColumnPopover(event.currentTarget)}>
-                                <IconEye size={20} />
-                            </IconButton>
-                        </Tooltip>
-                        { user.user_role_id === 1 && (
-                        <>
-                        <Tooltip title="More">
-                            <IconButton
-                                color="primary"
-                                onClick={(event) => setHeaderMenuAnchor(event.currentTarget)}
+                        {view === 'list' && (
+                            <Button
+                                variant="outlined"
+                                startIcon={<IconLayoutGrid size={15} />}
+                                endIcon={<IconChevronDown size={13} />}
+                                onClick={(event) => setColumnPopover(event.currentTarget)}
+                                aria-label="Column visibility"
+                                sx={{ textTransform: 'none', fontWeight: 500, whiteSpace: 'nowrap' }}
                             >
+                                Columns
+                            </Button>
+                        )}
+                        <Tooltip title="More">
+                            <IconButton color="primary" onClick={(event) => setHeaderMenuAnchor(event.currentTarget)}>
                                 <IconDotsVertical size={20} />
                             </IconButton>
                         </Tooltip>
@@ -1431,20 +1469,58 @@ const Leaves = () => {
                             <MenuItem
                                 onClick={() => {
                                     setHeaderMenuAnchor(null);
-                                    setArchivedLeaveOpen(true);
+                                    setCalendarOpen(true);
                                 }}
                             >
                                 <ListItemIcon>
-                                    <IconNotes size={18} />
+                                    <IconCalendar size={18} />
                                 </ListItemIcon>
-                                Archived Leave
+                                Month calendar
                             </MenuItem>
+                            {user.user_role_id === 1 && (
+                                <MenuItem
+                                    onClick={() => {
+                                        setHeaderMenuAnchor(null);
+                                        setArchivedLeaveOpen(true);
+                                    }}
+                                >
+                                    <ListItemIcon>
+                                        <IconNotes size={18} />
+                                    </ListItemIcon>
+                                    Archived Leave
+                                </MenuItem>
+                            )}
                         </Menu>
-                        </>
-                        )}
                     </Stack>
                 </Stack>
             </Box>
+
+            <Stack
+                direction="row"
+                alignItems="center"
+                spacing={2.5}
+                flexWrap="wrap"
+                useFlexGap
+                sx={{ px: 2, py: 1, borderTop: 1, borderColor: 'divider', fontSize: '0.85rem', color: 'text.secondary' }}
+            >
+                <span><Box component="strong" sx={{ color: 'text.primary', fontWeight: 600 }}>{summary?.approved_leaves ?? 0}</Box> approved leaves</span>
+                <span><Box component="strong" sx={{ color: 'text.primary', fontWeight: 600 }}>{summary?.pending_requests ?? 0}</Box> pending requests</span>
+                <span><Box component="strong" sx={{ color: 'text.primary', fontWeight: 600 }}>{summary?.on_leave_today ?? 0}</Box> on leave today</span>
+                {view === 'calendar' && (
+                    <Stack direction="row" spacing={2} alignItems="center" sx={{ ml: 'auto' }}>
+                        {[
+                            { label: 'Paid', color: LEAVE_TYPE_COLOR.paid },
+                            { label: 'Unpaid', color: LEAVE_TYPE_COLOR.unpaid },
+                            { label: 'Pending', color: LEAVE_STATUS_COLOR.pending },
+                        ].map((item) => (
+                            <Stack key={item.label} direction="row" spacing={0.75} alignItems="center">
+                                <Box sx={{ width: 10, height: 10, borderRadius: '3px', backgroundColor: item.color }} />
+                                <Typography fontSize="0.75rem" color="text.secondary">{item.label}</Typography>
+                            </Stack>
+                        ))}
+                    </Stack>
+                )}
+            </Stack>
 
             <Divider />
 
@@ -1474,6 +1550,64 @@ const Leaves = () => {
                 </FormGroup>
             </Popover>
 
+            {view === 'calendar' ? (
+                <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', borderTop: 1, borderColor: 'divider' }}>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: `210px repeat(${calendarDates.length}, minmax(32px, 1fr))`, minWidth: 210 + calendarDates.length * 32 }}>
+                        <Box sx={{ position: 'sticky', left: 0, top: 0, zIndex: 3, bgcolor: 'background.paper', px: 1.5, py: 1, borderBottom: 1, borderRight: 1, borderColor: 'divider', fontSize: '0.8rem', fontWeight: 500 }}>
+                            Employee
+                        </Box>
+                        {calendarDates.map((date) => {
+                            const weekend = date.getDay() === 0 || date.getDay() === 6;
+                            const isToday = isSameDay(date, today);
+                            return (
+                                <Box
+                                    key={date.toISOString()}
+                                    sx={{ position: 'sticky', top: 0, zIndex: 2, textAlign: 'center', py: 0.5, borderBottom: 1, borderColor: 'divider', bgcolor: isToday ? 'primary.light' : weekend ? '#f6f7f9' : 'background.paper' }}
+                                >
+                                    <Typography fontSize="0.65rem" color="text.secondary">{format(date, 'EEEEEE')}</Typography>
+                                    <Typography fontSize="0.8rem" fontWeight={isToday ? 700 : 500}>{format(date, 'd')}</Typography>
+                                </Box>
+                            );
+                        })}
+                        {tableRows.map((row: any) => (
+                            <React.Fragment key={row.user_id}>
+                                <Box
+                                    onClick={() => openUserLeaveDetails(row.user_id)}
+                                    sx={{ position: 'sticky', left: 0, zIndex: 1, bgcolor: 'background.paper', px: 1.5, py: 0.75, borderBottom: 1, borderRight: 1, borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', minWidth: 0 }}
+                                >
+                                    <Avatar src={row.user_thumb_image || undefined} sx={{ width: 26, height: 26, fontSize: '0.7rem' }}>
+                                        {initialsOf(row.user_name)}
+                                    </Avatar>
+                                    <Box sx={{ minWidth: 0 }}>
+                                        <Typography fontSize="0.8rem" fontWeight={500} noWrap>{row.user_name}</Typography>
+                                        <Typography fontSize="0.7rem" color="text.secondary" noWrap>{row.trade_name || '—'}</Typography>
+                                    </Box>
+                                </Box>
+                                {calendarDates.map((date) => {
+                                    const weekend = date.getDay() === 0 || date.getDay() === 6;
+                                    const leave = leavesForUserOnDate(row.user_id, date);
+                                    return (
+                                        <Box
+                                            key={date.toISOString()}
+                                            sx={{ borderBottom: 1, borderColor: 'divider', p: '3px', bgcolor: isSameDay(date, today) ? 'primary.light' : weekend ? '#f6f7f9' : 'transparent', minHeight: 44 }}
+                                        >
+                                            {leave && (
+                                                <Tooltip title={`${getLeaveType(leave) || 'Leave'} · ${leave.status_text || ''} · ${leave.start_date} – ${leave.end_date}`}>
+                                                    <Box
+                                                        onClick={() => setDetailDrawer({ title: row.user_name, leaves: [leave] })}
+                                                        sx={{ height: '100%', minHeight: 36, borderRadius: '5px', cursor: 'pointer', bgcolor: getLeaveColor(leave), opacity: isPendingLeave(leave) ? 0.6 : 1 }}
+                                                    />
+                                                </Tooltip>
+                                            )}
+                                        </Box>
+                                    );
+                                })}
+                            </React.Fragment>
+                        ))}
+                    </Box>
+                </Box>
+            ) : (
+            <>
             <TableContainer
                 sx={{
                     flex: 1,
@@ -1499,7 +1633,7 @@ const Leaves = () => {
                                     const isLast = index === headerGroup.headers.length - 1;
                                     const minColumnWidth = header.column.id === 'select'
                                         ? header.getSize()
-                                        : header.column.id === 'user_name' ? 260 : 140;
+                                        : header.column.id === 'user_name' ? 300 : header.column.id === 'team_name' ? 170 : 150;
                                     const isSortable = header.column.getCanSort();
                                     return (
                                         <TableCell
@@ -1510,6 +1644,10 @@ const Leaves = () => {
                                                 top: 0,
                                                 zIndex: 11,
                                                 p: 0,
+                                                pl: 1,
+                                                bgcolor: '#f3f5f6',
+                                                borderRight: isLast ? 0 : '1px solid',
+                                                borderRightColor: 'divider',
                                                 width: isLast ? '100%' : minColumnWidth,
                                                 minWidth: minColumnWidth,
                                                 whiteSpace: 'nowrap',
@@ -1531,7 +1669,7 @@ const Leaves = () => {
                                                     '&:hover .hoverIcon': { opacity: 1 },
                                                 }}
                                             >
-                                                <Typography variant="body2" component="span">
+                                                <Typography component="span" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.primary' }}>
                                                     {flexRender(header.column.columnDef.header, header.getContext())}
                                                 </Typography>
                                                 {isSortable && (
@@ -1598,7 +1736,7 @@ const Leaves = () => {
                                     {row.getVisibleCells().map((cell) => (
                                         <TableCell
                                             key={cell.id}
-                                            sx={{ padding: '10px' }}
+                                            sx={{ py: 1.1, px: 1.5 }}
                                             align="left"
                                         >
                                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -1611,8 +1749,14 @@ const Leaves = () => {
                 </Table>
             </TableContainer>
             {tableRows.length ? <Divider /> : <></>}
+            </>
+            )}
 
-            <TablePaginationFooter selectedCount={typeof selectedRowIds !== "undefined" ? selectedRowIds.size : undefined} table={table} totalRows={totalRows} />
+            <TablePaginationFooter
+                table={table}
+                totalRows={totalRows}
+                sx={{ borderTop: 1, borderColor: 'divider', flexShrink: 0 }}
+            />
 
             <Dialog
                 open={calendarOpen}
@@ -1952,6 +2096,78 @@ const Leaves = () => {
                     onDataRefresh={refreshLeaves}
                 />
             </Drawer>
+
+            <Dialog open={Boolean(limitDialog)} onClose={() => !limitSaving && setLimitDialog(null)} fullWidth maxWidth="xs">
+                <DialogTitle>Leave limit</DialogTitle>
+                {limitDialog && (() => {
+                    const row = tableRows.find((r: any) => r.user_id === Number(limitDialog.userId));
+                    const companyDefault = summary?.company_leave_limit ?? 0;
+                    const amount = limitDialog.useDefault ? companyDefault : Number(limitDialog.value);
+                    const valid = Boolean(limitDialog.userId) && (limitDialog.useDefault || (limitDialog.value.trim() !== '' && Number.isInteger(amount) && amount >= 0 && amount <= 365));
+                    const used = Number(row?.paid_used_year ?? 0);
+                    return (
+                        <>
+                            <DialogContent>
+                                <Stack spacing={2} pt={1}>
+                                    {!summary?.leave_limit_enabled && (
+                                        <Typography fontSize="0.8rem" color="warning.main">
+                                            Leave limits are off in Leaves General settings, so these limits are saved but not enforced.
+                                        </Typography>
+                                    )}
+                                    <TextField
+                                        select
+                                        size="small"
+                                        label="Employee"
+                                        value={limitDialog.userId}
+                                        onChange={(e) => {
+                                            const next = tableRows.find((r: any) => r.user_id === Number(e.target.value));
+                                            setLimitDialog({ userId: Number(e.target.value), useDefault: !next?.leave_limit_is_custom, value: String(next?.leave_limit ?? companyDefault) });
+                                        }}
+                                    >
+                                        {tableRows.map((r: any) => (
+                                            <MenuItem key={r.user_id} value={r.user_id}>{r.user_name}</MenuItem>
+                                        ))}
+                                    </TextField>
+                                    <FormControlLabel
+                                        control={<CustomCheckbox checked={limitDialog.useDefault} onChange={(e) => setLimitDialog({ ...limitDialog, useDefault: e.target.checked })} />}
+                                        label={`Use company default (${companyDefault} days)`}
+                                    />
+                                    <TextField
+                                        size="small"
+                                        type="number"
+                                        label="Annual paid leave limit (days)"
+                                        disabled={limitDialog.useDefault}
+                                        value={limitDialog.useDefault ? companyDefault : limitDialog.value}
+                                        onChange={(e) => setLimitDialog({ ...limitDialog, value: e.target.value })}
+                                        inputProps={{ min: 0, max: 365, step: 1 }}
+                                    />
+                                    {valid && row && (
+                                        <Stack direction="row" spacing={1}>
+                                            {[
+                                                { label: `${format(startDate ?? today, 'yyyy')} approved`, value: used },
+                                                { label: 'Annual limit', value: amount },
+                                                { label: 'Remaining', value: Math.max(0, amount - used) },
+                                            ].map((item) => (
+                                                <Box key={item.label} sx={{ flex: 1, border: 1, borderColor: 'divider', borderRadius: 1.5, p: 1.25 }}>
+                                                    <Typography fontSize="0.72rem" color="text.secondary">{item.label}</Typography>
+                                                    <Typography fontWeight={600}>{formatCount(item.value)} d</Typography>
+                                                </Box>
+                                            ))}
+                                        </Stack>
+                                    )}
+                                    <Typography fontSize="0.75rem" color="text.secondary">Only approved paid leave counts towards the balance.</Typography>
+                                </Stack>
+                            </DialogContent>
+                            <DialogActions>
+                                <Button onClick={() => setLimitDialog(null)} disabled={limitSaving}>Cancel</Button>
+                                <Button variant="contained" onClick={saveLeaveLimit} disabled={!valid || limitSaving}>
+                                    {limitSaving ? 'Saving…' : 'Save changes'}
+                                </Button>
+                            </DialogActions>
+                        </>
+                    );
+                })()}
+            </Dialog>
 
             <LeaveDetailsDrawer
                 open={Boolean(detailDrawer)}

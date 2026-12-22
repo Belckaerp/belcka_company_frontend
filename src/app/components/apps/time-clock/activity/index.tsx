@@ -116,7 +116,7 @@ const activityMessage = (row: ActivityRow) =>
 type ColumnLayout = { width?: number | string; align?: "left" | "center" };
 const columnLayout = (meta: unknown) => (meta ?? {}) as ColumnLayout;
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 500;
 
 const BookkeeperActivityList = () => {
   const { t } = useTranslation();

@@ -110,7 +110,7 @@ export type UserList = {
 };
 
 import { useServerTable } from "@/hooks/useServerTable";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
 type TeamFilters = {
@@ -710,7 +710,7 @@ const TablePagination = () => {
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 

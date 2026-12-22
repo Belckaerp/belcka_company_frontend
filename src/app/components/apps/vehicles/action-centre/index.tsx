@@ -93,7 +93,7 @@ const ActionCentre: React.FC = () => {
     const [section, setSection] = useState<Section>('queue');
     const [focus, setFocus] = useState<Focus>('all');
     const [search, setSearch] = useState('');
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     const [reviewId, setReviewId] = useState<number | null>(null);
     const [checklistId, setChecklistId] = useState<number | null>(null);
 

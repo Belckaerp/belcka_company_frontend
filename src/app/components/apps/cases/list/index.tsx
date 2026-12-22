@@ -65,7 +65,7 @@ import { User } from "next-auth";
 import api from "@/utils/axios";
 import { tableFilterOptions } from "@/utils/uniqueFilterOptions";
 import PermissionGuard from "@/app/auth/PermissionGuard";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import { ProgressBar } from "@/app/components/shared/page-blocks";
 import { moreButtonSx, statusBadgeSx, type StatusTone } from "@/utils/theme/compactTokens";
 import { flexRender } from "@/utils/flexRender";
@@ -1322,7 +1322,7 @@ const CasesList = ({
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 

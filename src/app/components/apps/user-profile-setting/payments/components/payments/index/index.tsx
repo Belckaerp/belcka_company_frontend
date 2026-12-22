@@ -45,7 +45,7 @@ import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Image from "next/image";
-import { IconEye } from "@tabler/icons-react";
+import { IconChevronDown, IconEye, IconLayoutGrid } from "@tabler/icons-react";
 import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
 import { format } from "date-fns";
 import { IconArrowLeft } from "@tabler/icons-react";
@@ -454,7 +454,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
     const formatAmount = (value: any): string => {
         const num = parseFloat(value);
         if (isNaN(num)) return "0.00";
-        return num.toFixed(2);
+        return num.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     };
 
   return (
@@ -515,13 +515,18 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
           alignItems="center"
           sx={{ flexShrink: 0 }}
         >
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ ml: 1 }}
-            color="primary"
+          <Button
+              variant="outlined"
+              color="primary"
+              size="small"
+              onClick={handlePopoverOpen}
+              startIcon={<IconLayoutGrid size={15} />}
+              endIcon={<IconChevronDown size={13} />}
+              aria-label="Column visibility"
+              sx={{ ml: 1, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500 }}
           >
-            <IconEye />
-          </IconButton>
+              Columns
+          </Button>
           <Popover
             open={Boolean(anchorEl2)}
             anchorEl={anchorEl2}

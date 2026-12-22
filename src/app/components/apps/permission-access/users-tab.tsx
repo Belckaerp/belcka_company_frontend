@@ -208,7 +208,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
     }, [users, search, setById]);
 
     // Paged like the Users screen (same footer: rows count, page size, first / previous / next / last).
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     const table = useReactTable({
         data: filtered,
         columns: NO_COLUMNS,

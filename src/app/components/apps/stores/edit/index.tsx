@@ -8,7 +8,6 @@ import {
   Autocomplete,
   Chip,
   CircularProgress,
-  MenuItem,
   Divider,
   TableContainer,
   Table,
@@ -24,8 +23,8 @@ import "react-phone-input-2/lib/material.css";
 import PhoneInput from "react-phone-input-2";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import { Grid, Stack } from "@mui/system";
-import { IconChevronLeft, IconChevronRight, IconX } from "@tabler/icons-react";
-import CustomSelect from "@/app/components/forms/theme-elements/CustomSelect";
+import { IconX } from "@tabler/icons-react";
+import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Image from "next/image";
 import { AxiosResponse } from "axios";
@@ -99,7 +98,7 @@ const EditStore: React.FC<EditStoreProps> = ({
   const [inputValue, setInputValue] = useState(formData.address || "");
   const [data, setData] = useState<any[]>([]);
   // Products load a page at a time from the server; the selection is kept across pages.
-  const [productPagination, setProductPagination] = useState({ pageIndex: 0, pageSize: 50 });
+  const [productPagination, setProductPagination] = useState({ pageIndex: 0, pageSize: 500 });
   const [productTotal, setProductTotal] = useState(0);
   const [fetchProject, setFetchProject] = useState<boolean>(false);
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
@@ -877,85 +876,7 @@ const EditStore: React.FC<EditStoreProps> = ({
               {data.length ? <Divider /> : <></>}
             </Box>
             <Divider />
-            <Stack
-              gap={1}
-              pr={3}
-              pl={3}
-              pb={3}
-              alignItems="center"
-              direction={{ xs: "column", sm: "row" }}
-              justifyContent="space-between"
-            >
-              <Box display="flex" alignItems="center" gap={1}>
-                <Typography color="textSecondary" className="f-14">
-                  {productTotal} Rows
-                </Typography>
-              </Box>
-              <Box
-                sx={{
-                  display: {
-                    xs: "block",
-                    sm: "flex",
-                  },
-                }}
-                alignItems="center"
-              >
-                <Stack direction="row" alignItems="center">
-                  <Typography color="textSecondary" className="f-14">
-                    Page
-                  </Typography>
-                  <Typography
-                    color="textSecondary"
-                    className="f-14"
-                    fontWeight={600}
-                    ml={1}
-                  >
-                    {table.getState().pagination.pageIndex + 1} of{" "}
-                    {table.getPageCount()}
-                  </Typography>
-                  <Typography color="textSecondary" ml={"3px"} className="f-14">
-                    {" "}
-                    | Entries :{" "}
-                  </Typography>
-                </Stack>
-                <Stack
-                  ml={"5px"}
-                  direction="row"
-                  alignItems="center"
-                  color="textSecondary"
-                >
-                  <CustomSelect
-                    className="custom-select"
-                    value={table.getState().pagination.pageSize}
-                    onChange={(e: { target: { value: any } }) => {
-                      table.setPageSize(Number(e.target.value));
-                    }}
-                  >
-                    {[50, 100, 250, 500].map((pageSize) => (
-                      <MenuItem key={pageSize} value={pageSize}>
-                        {pageSize}
-                      </MenuItem>
-                    ))}
-                  </CustomSelect>
-                  <IconButton
-                    size="small"
-                    sx={{ width: "30px" }}
-                    onClick={() => table.previousPage()}
-                    disabled={!table.getCanPreviousPage()}
-                  >
-                    <IconChevronLeft />
-                  </IconButton>
-                  <IconButton
-                    size="small"
-                    sx={{ width: "30px" }}
-                    onClick={() => table.nextPage()}
-                    disabled={!table.getCanNextPage()}
-                  >
-                    <IconChevronRight />
-                  </IconButton>
-                </Stack>
-              </Box>
-            </Stack>
+            <TablePaginationFooter table={table} totalRows={productTotal} />
           </Grid>
         </Grid>
       </Box>

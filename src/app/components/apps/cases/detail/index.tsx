@@ -17,7 +17,6 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
   TextField,
   Typography,
@@ -46,6 +45,10 @@ import {
   useJsApiLoader,
 } from "@react-google-maps/api";
 import api from "@/utils/axios";
+import {
+  PaginationFooter,
+  DEFAULT_PAGE_SIZE,
+} from "@/app/components/common/TablePaginationFooter";
 import { GOOGLE_MAPS_SHARED_LOADER_OPTIONS } from "@/utils/googleMaps";
 import {
   EmptyState,
@@ -442,13 +445,13 @@ const CaseDetail: React.FC<Props> = ({
   const [activityLoading, setActivityLoading] = useState(false);
   const [activityDrawerOpen, setActivityDrawerOpen] = useState(false);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [rowsPerPage, setRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
   const [totalItems, setTotalItems] = useState(0);
   const [checkins, setCheckins] = useState<CaseCheckinItem[]>([]);
   const [checkinsLoading, setCheckinsLoading] = useState(false);
   const [checkinsDrawerOpen, setCheckinsDrawerOpen] = useState(false);
   const [checkinPage, setCheckinPage] = useState(0);
-  const [checkinRowsPerPage, setCheckinRowsPerPage] = useState(50);
+  const [checkinRowsPerPage, setCheckinRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
   const [checkinTotal, setCheckinTotal] = useState(0);
   const [imageDrawerOpen, setImageDrawerOpen] = useState(false);
   const [drawerImages, setDrawerImages] = useState<CheckinAttachment[]>([]);
@@ -1155,17 +1158,16 @@ const CaseDetail: React.FC<Props> = ({
                   </TableBody>
                 </Table>
               </TableContainer>
-              <TablePagination
-                component="div"
-                count={checkinTotal}
+              <PaginationFooter
                 page={checkinPage}
-                onPageChange={(_, next) => setCheckinPage(next)}
-                rowsPerPage={checkinRowsPerPage}
-                onRowsPerPageChange={(event) => {
-                  setCheckinRowsPerPage(parseInt(event.target.value, 10));
+                pageSize={checkinRowsPerPage}
+                totalRows={checkinTotal}
+                visibleRows={checkins.length}
+                onPageChange={setCheckinPage}
+                onPageSizeChange={(n) => {
+                  setCheckinRowsPerPage(n);
                   setCheckinPage(0);
                 }}
-                rowsPerPageOptions={[50, 100, 250, 500]}
                 sx={{
                   flexShrink: 0,
                   borderTop: "1px solid",
@@ -1536,17 +1538,16 @@ const CaseDetail: React.FC<Props> = ({
                   </TableBody>
                 </Table>
               </TableContainer>
-              <TablePagination
-                component="div"
-                count={totalItems}
+              <PaginationFooter
                 page={page}
-                onPageChange={(_, next) => setPage(next)}
-                rowsPerPage={rowsPerPage}
-                onRowsPerPageChange={(event) => {
-                  setRowsPerPage(parseInt(event.target.value, 10));
+                pageSize={rowsPerPage}
+                totalRows={totalItems}
+                visibleRows={activity.length}
+                onPageChange={setPage}
+                onPageSizeChange={(n) => {
+                  setRowsPerPage(n);
                   setPage(0);
                 }}
-                rowsPerPageOptions={[50, 100, 250, 500]}
                 sx={{
                   flexShrink: 0,
                   borderTop: "1px solid",

@@ -32,7 +32,7 @@ import {
   IconShieldLock,
 } from "@tabler/icons-react";
 import { NavGroup } from "@/app/(DashboardLayout)/types/layout/sidebar";
-import { IconTicket } from "@tabler/icons-react";
+import { IconTicket, IconUsersGroup } from "@tabler/icons-react";
 import { IconSettings, IconFileText, IconFileCheck } from "@tabler/icons-react";
 import { IconBox, IconCar, IconTruck } from "@tabler/icons-react";
 import { IconFileInvoice } from "@tabler/icons-react";
@@ -78,6 +78,13 @@ const MenuItems: NavGroup[] = [
     slug: "bookkeeper",
     icon: IconTicket,
     href: "/apps/time-clock/list",
+  },
+  {
+    id: uniqueId(),
+    title: "HR Overview",
+    slug: "leaves",
+    icon: IconUsersGroup,
+    href: "/apps/hr/overview",
   },
   {
     id: uniqueId(),

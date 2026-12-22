@@ -65,7 +65,7 @@ import {useServerTable} from '@/hooks/useServerTable';
 import {appendTableSortQuery} from '@/utils/tableSort';
 import { createColumnHelper} from '@tanstack/react-table';
 import {flexRender} from '@/utils/flexRender';
-import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
+import TablePaginationFooter, {normalizePageSize} from '@/app/components/common/TablePaginationFooter';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import Image from 'next/image';
 import dayjs from 'dayjs';
@@ -1140,7 +1140,7 @@ const TaskLists = () => {
         ) {
             setPagination({
                 pageIndex: savedPagination.pageIndex,
-                pageSize: savedPagination.pageSize,
+                pageSize: normalizePageSize(savedPagination.pageSize),
             });
         }
 

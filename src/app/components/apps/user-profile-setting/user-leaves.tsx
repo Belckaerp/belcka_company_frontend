@@ -13,7 +13,6 @@ import {
     Drawer,
     Avatar,
     Tooltip,
-    MenuItem,
     TableContainer,
     Table,
     TableHead,
@@ -73,7 +72,7 @@ import {
     startOfWeek,
     subMonths,
 } from "date-fns";
-import CustomSelect from "../../forms/theme-elements/CustomSelect";
+import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Image from "next/image";
 import DateRangePickerBox from "../../common/DateRangePickerBox";
@@ -708,7 +707,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
         getSortedRowModel: getSortedRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
         initialState: {
-            pagination: { pageSize: 50 },
+            pagination: { pageSize: 500 },
         },
     });
 
@@ -1140,82 +1139,10 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
 
                     <Divider />
 
-                    {/* Pagination */}
-                    <Stack
-                        gap={1}
-                        pr={3}
-                        pt={1}
-                        pl={3}
-                        pb={1}
-                        alignItems="center"
-                        direction={{ xs: "column", sm: "row" }}
-                        justifyContent="space-between"
-                    >
-                        <Box display="flex" alignItems="center" gap={1}>
-                            <Typography color="textSecondary" className="f-14">
-                                {table.getPrePaginationRowModel().rows.length} Rows
-                            </Typography>
-                        </Box>
-                        <Box
-                            sx={{ display: { xs: "block", sm: "flex" } }}
-                            alignItems="center"
-                        >
-                            <Stack direction="row" alignItems="center">
-                                <Typography color="textSecondary" className="f-14">
-                                    Page
-                                </Typography>
-                                <Typography
-                                    color="textSecondary"
-                                    className="f-14"
-                                    fontWeight={500}
-                                    ml={1}
-                                >
-                                    {table.getState().pagination.pageIndex + 1} of{" "}
-                                    {table.getPageCount()}
-                                </Typography>
-                                <Typography color="textSecondary" ml={"3px"} className="f-14">
-                                    {" "}
-                                    | Entries :{" "}
-                                </Typography>
-                            </Stack>
-                            <Stack
-                                ml={"5px"}
-                                direction="row"
-                                alignItems="center"
-                                color="textSecondary"
-                            >
-                                <CustomSelect
-                                    className="custom-select"
-                                    value={table.getState().pagination.pageSize}
-                                    onChange={(e: { target: { value: any } }) => {
-                                        table.setPageSize(Number(e.target.value));
-                                    }}
-                                >
-                                    {[50, 100, 250, 500].map((pageSize) => (
-                                        <MenuItem key={pageSize} value={pageSize}>
-                                            {pageSize}
-                                        </MenuItem>
-                                    ))}
-                                </CustomSelect>
-                                <IconButton
-                                    size="small"
-                                    sx={{ width: "30px" }}
-                                    onClick={() => table.previousPage()}
-                                    disabled={!table.getCanPreviousPage()}
-                                >
-                                    <IconChevronLeft />
-                                </IconButton>
-                                <IconButton
-                                    size="small"
-                                    sx={{ width: "30px" }}
-                                    onClick={() => table.nextPage()}
-                                    disabled={!table.getCanNextPage()}
-                                >
-                                    <IconChevronRight />
-                                </IconButton>
-                            </Stack>
-                        </Box>
-                    </Stack>
+                    <TablePaginationFooter
+                        table={table}
+                        totalRows={table.getPrePaginationRowModel().rows.length}
+                    />
 
                     {/* Approve / Reject dialog */}
                     <Dialog

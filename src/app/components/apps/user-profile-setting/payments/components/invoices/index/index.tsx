@@ -48,7 +48,7 @@ import CustomSelect from '@/app/components/forms/theme-elements/CustomSelect';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import Link from 'next/link';
-import {IconDotsVertical} from '@tabler/icons-react';
+import {IconChevronDown, IconDotsVertical, IconLayoutGrid} from '@tabler/icons-react';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import {IconPlus} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
@@ -56,7 +56,6 @@ import {useSession} from 'next-auth/react';
 import {User} from 'next-auth';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import Image from 'next/image';
-import {IconEye} from '@tabler/icons-react';
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
 import {format} from 'date-fns';
 import CreateInvoice from '../create';
@@ -865,13 +864,18 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                             Remove
                         </Button>
                     )}
-                    <IconButton
-                        onClick={handlePopoverOpen}
-                        sx={{ml: 1}}
+                    <Button
+                        variant="outlined"
                         color="primary"
+                        size="small"
+                        onClick={handlePopoverOpen}
+                        startIcon={<IconLayoutGrid size={15} />}
+                        endIcon={<IconChevronDown size={13} />}
+                        aria-label="Column visibility"
+                        sx={{ ml: 1, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500 }}
                     >
-                        <IconEye/>
-                    </IconButton>
+                        Columns
+                    </Button>
                     <Popover
                         open={Boolean(anchorEl2)}
                         anchorEl={anchorEl2}
@@ -1022,8 +1026,12 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                   </FormGroup>
               </Box>
             </Popover>
-                    {!readOnly && <IconButton
-                        sx={{margin: '0px'}}
+                    {!readOnly && <Button
+                        variant="outlined"
+                        color="primary"
+                        size="small"
+                        aria-label="More"
+                        sx={{ ml: 1, minWidth: 35, width: 35, height: 35, p: 0 }}
                         id="basic-button"
                         aria-controls={openMenu ? 'basic-menu' : undefined}
                         aria-haspopup="true"
@@ -1031,7 +1039,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                         onClick={handleClick}
                     >
                         <IconDotsVertical width={18}/>
-                    </IconButton>}
+                    </Button>}
                     <Menu
                         id="basic-menu"
                         anchorEl={anchorEl}

@@ -7,7 +7,7 @@ import PaypilotOverview from "@/app/components/apps/paypilot/overview";
 
 const Page = () => (
   <PageContainer title="PayPilot" description="Customer invoices and payments">
-    <BlankCard>
+    <BlankCard sx={{ height: "calc(100vh - var(--page-offset, 100px))", overflowY: "auto" }}>
       <Suspense>
         <PaypilotOverview />
       </Suspense>

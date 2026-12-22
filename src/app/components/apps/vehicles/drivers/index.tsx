@@ -151,7 +151,7 @@ const DriversPage: React.FC = () => {
     const [focus, setFocus] = useState<Focus>('all');
     const [search, setSearch] = useState('');
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     // the open driver's row key
     const [openKey, setOpenKey] = useState<string | null>(null);
     const [licenceFor, setLicenceFor] = useState<{driverId: number | null} | null>(null);

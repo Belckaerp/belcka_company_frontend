@@ -10,7 +10,7 @@ const TimeClockListing = () => {
         <PageContainer title="Time Clock List" description="This is Time Clock List">
             <BlankCard>
                 <PermissionGuard permission="Bookkeeper">
-                    <Box p={2} pt={0}>
+                    <Box px={2}>
                         <TimeClock/>
                     </Box>
                 </PermissionGuard>

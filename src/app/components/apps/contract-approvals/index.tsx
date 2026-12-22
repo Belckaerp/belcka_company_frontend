@@ -52,7 +52,10 @@ import { pageTabsSx } from "@/utils/theme/compactTokens";
 import api from "@/utils/axios";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import {
+  PaginationFooter,
+  DEFAULT_PAGE_SIZE,
+} from "@/app/components/common/TablePaginationFooter";
 import Image from "next/image";
 import {
   ApprovalTab,
@@ -388,7 +391,7 @@ const ContractApprovals = () => {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [templateId, setTemplateId] = useState<number | "">("");
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [rowsPerPage, setRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
   const [data, setData] = useState<ContractApprovalsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -517,26 +520,6 @@ const ContractApprovals = () => {
   const bulkCount = selectedItems.length;
   const isBulk = (action?.contracts.length ?? 0) > 1;
 
-  // TablePaginationFooter expects a TanStack table; paging here is server-side, so adapt our state to it.
-  const pageCount = Math.max(1, Math.ceil((data?.total ?? 0) / rowsPerPage));
-  const paginationTable = {
-    options: { manualPagination: true },
-    getState: () => ({
-      pagination: { pageIndex: page, pageSize: rowsPerPage },
-    }),
-    getRowModel: () => ({ rows: items }),
-    getPageCount: () => pageCount,
-    getCanPreviousPage: () => page > 0,
-    getCanNextPage: () => page + 1 < pageCount,
-    setPageIndex: (index: number) =>
-      setPage(Math.min(Math.max(index, 0), pageCount - 1)),
-    previousPage: () => setPage((p) => Math.max(p - 1, 0)),
-    nextPage: () => setPage((p) => Math.min(p + 1, pageCount - 1)),
-    setPageSize: (size: number) => {
-      setRowsPerPage(size);
-      setPage(0);
-    },
-  };
 
   return (
     <Stack
@@ -909,9 +892,16 @@ const ContractApprovals = () => {
         </TableContainer>
 
         {items.length > 0 && <Divider />}
-        <TablePaginationFooter
-          table={paginationTable}
+        <PaginationFooter
+          page={page}
+          pageSize={rowsPerPage}
           totalRows={data?.total ?? 0}
+          visibleRows={items.length}
+          onPageChange={setPage}
+          onPageSizeChange={(n) => {
+            setRowsPerPage(n);
+            setPage(0);
+          }}
           selectedCount={bulkCount}
         />
       </Box>

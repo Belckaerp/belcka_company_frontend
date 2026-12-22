@@ -106,7 +106,7 @@ const FuelCardsPage: React.FC = () => {
     const [section, setSection] = useState<Section>('cards');
     const [search, setSearch] = useState('');
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     const [editing, setEditing] = useState<(Omit<FuelCard, 'id'> & {id?: number}) | null>(null);
     const [importOpen, setImportOpen] = useState(false);
     const [toUndo, setToUndo] = useState<ImportBatch | null>(null);

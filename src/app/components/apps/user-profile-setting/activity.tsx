@@ -21,7 +21,6 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
 } from "@mui/material";
 import {
@@ -38,6 +37,10 @@ import {
 } from "@tabler/icons-react";
 import { Stack } from "@mui/system";
 import api from "@/utils/axios";
+import {
+  PaginationFooter,
+  DEFAULT_PAGE_SIZE,
+} from "@/app/components/common/TablePaginationFooter";
 import toast from "react-hot-toast";
 import DiffChanges from "@/app/components/common/DiffChanges";
 import {
@@ -402,7 +405,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
   const [loading, setLoading] = useState(false);
   const [info, setInfo] = useState<ActivityInfo | null>(null);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [rowsPerPage, setRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
   const [totalItems, setTotalItems] = useState(0);
 
   const [filters, setFilters] = useState<UserFilters>(DEFAULT_USER_FILTERS);
@@ -932,27 +935,20 @@ const UserActivity: React.FC<UserActivityProps> = ({
                 </TableBody>
               </Table>
             </TableContainer>
-            <TablePagination
-              component="div"
-              count={total}
+            <PaginationFooter
               page={page}
-              onPageChange={(_, next) => setPage(next)}
-              rowsPerPage={rowsPerPage}
-              onRowsPerPageChange={(event) => {
-                setRowsPerPage(parseInt(event.target.value, 10));
+              pageSize={rowsPerPage}
+              totalRows={total}
+              onPageChange={setPage}
+              onPageSizeChange={(n) => {
+                setRowsPerPage(n);
                 setPage(0);
               }}
-              rowsPerPageOptions={[50, 100, 250, 500]}
               sx={{
                 flexShrink: 0,
                 borderTop: "1px solid",
                 borderColor: "divider",
-                overflow: "visible",
                 bgcolor: "background.paper",
-                ".MuiTablePagination-toolbar": {
-                  flexWrap: "wrap",
-                  minHeight: 52,
-                },
               }}
             />
           </Box>

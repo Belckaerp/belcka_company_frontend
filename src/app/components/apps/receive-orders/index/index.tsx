@@ -647,7 +647,7 @@ const ReceivePurchaseOrder = ({
     getPaginationRowModel: getPaginationRowModel(),
     initialState: {
       pagination: {
-        pageSize: 50,
+        pageSize: 500,
       },
     },
   });

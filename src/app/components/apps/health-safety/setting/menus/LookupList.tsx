@@ -271,7 +271,7 @@ export default function LookupList({ companyId, config }: { companyId: number; c
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
-        initialState: { pagination: { pageIndex: 0, pageSize: 50 } },
+        initialState: { pagination: { pageIndex: 0, pageSize: 500 } },
         autoResetPageIndex: true,
     });
 

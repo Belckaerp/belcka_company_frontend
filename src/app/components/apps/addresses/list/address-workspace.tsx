@@ -568,7 +568,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
     debounceDependencies: [searchInput, companyId ?? "", typeFilter],
     enableSorting: false,
     manualSorting: true,
-    initialPagination: { pageIndex: 0, pageSize: 50 },
+    initialPagination: { pageIndex: 0, pageSize: 500 },
   });
 
   const fetchProjects = async () => {

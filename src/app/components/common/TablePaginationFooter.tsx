@@ -9,37 +9,53 @@ import {
 import CustomSelect from "@/app/components/forms/theme-elements/CustomSelect";
 import { useTranslation } from "react-i18next";
 
-interface TablePaginationFooterProps {
-  table: any;
+// One footer for every list in the system: rows per page 50/100/250/500, 500 by default.
+export const PAGE_SIZE_OPTIONS = [50, 100, 250, 500];
+export const DEFAULT_PAGE_SIZE = 500;
+
+/** A saved/unknown page size falls back to the default when it isn't one of the options. */
+export const normalizePageSize = (value: unknown): number =>
+  PAGE_SIZE_OPTIONS.includes(Number(value)) ? Number(value) : DEFAULT_PAGE_SIZE;
+
+interface PaginationFooterProps {
+  /** 0-based page. */
+  page: number;
+  pageSize: number;
   totalRows: number;
+  /** Rows shown on this page; defaults to what page/pageSize/totalRows give. */
+  visibleRows?: number;
+  pageCount?: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
   selectedCount?: number;
   totalUsers?: number;
   workingMemberCount?: number;
+  sx?: any;
 }
 
-export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
-  table,
+export const PaginationFooter: React.FC<PaginationFooterProps> = ({
+  page,
+  pageSize,
   totalRows,
-  selectedCount,
+  visibleRows,
+  pageCount,
+  onPageChange,
+  onPageSizeChange,
+  selectedCount = 0,
   totalUsers,
   workingMemberCount,
+  sx,
 }) => {
   const { t } = useTranslation();
-  const tableSelectedCount = table.getState().rowSelection
-    ? Object.keys(table.getState().rowSelection).filter(
-        (key) => table.getState().rowSelection[key],
-      ).length
-    : 0;
-
-  const finalSelectedCount =
-    selectedCount !== undefined ? selectedCount : tableSelectedCount;
 
   // "Showing 1 to 50 of 120 entries": the rows on this page (client's footer).
-  const { pageIndex, pageSize } = table.getState().pagination;
-  const visibleRows = table.getRowModel().rows.length;
-  const firstRow = visibleRows ? pageIndex * pageSize + 1 : 0;
-  const lastRow = visibleRows ? Math.min(Math.max(totalRows, visibleRows), pageIndex * pageSize + visibleRows) : 0;
-  const pageCount = Math.max(1, table.getPageCount());
+  const shown =
+    visibleRows ?? Math.max(0, Math.min(pageSize, totalRows - page * pageSize));
+  const firstRow = shown ? page * pageSize + 1 : 0;
+  const lastRow = shown ? Math.min(Math.max(totalRows, shown), page * pageSize + shown) : 0;
+  const pages = Math.max(1, pageCount ?? Math.ceil(totalRows / pageSize));
+  const canPrev = page > 0;
+  const canNext = page < pages - 1;
 
   // Pager buttons: 28px squares, grey, light blue on hover; a disabled one is faint.
   const pagerSx = {
@@ -61,13 +77,14 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
       alignItems="center"
       direction={{ xs: "column", sm: "row" }}
       justifyContent="space-between"
+      sx={sx}
     >
       <Box display="flex" alignItems="center" gap={1}>
         <Typography color="textSecondary" className="f-14">
-          {finalSelectedCount > 0
+          {selectedCount > 0
             ? t("table.selectedFrom", {
-                selected: finalSelectedCount,
-                visible: visibleRows,
+                selected: selectedCount,
+                visible: shown,
                 total: totalRows,
               })
             : t("table.showingEntries", {
@@ -102,8 +119,8 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
           size="small"
           sx={pagerSx}
           title={t("First page")}
-          onClick={() => table.setPageIndex(0)}
-          disabled={!table.getCanPreviousPage()}
+          onClick={() => onPageChange(0)}
+          disabled={!canPrev}
         >
           <IconChevronsLeft />
         </IconButton>
@@ -111,20 +128,20 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
           size="small"
           sx={pagerSx}
           title={t("Previous page")}
-          onClick={() => table.previousPage()}
-          disabled={!table.getCanPreviousPage()}
+          onClick={() => onPageChange(page - 1)}
+          disabled={!canPrev}
         >
           <IconChevronLeft />
         </IconButton>
         <Typography color="textSecondary" className="f-14" sx={{ px: "6px", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
-          {pageIndex + 1} / {pageCount}
+          {page + 1} / {pages}
         </Typography>
         <IconButton
           size="small"
           sx={pagerSx}
           title={t("Next page")}
-          onClick={() => table.nextPage()}
-          disabled={!table.getCanNextPage()}
+          onClick={() => onPageChange(page + 1)}
+          disabled={!canNext}
         >
           <IconChevronRight />
         </IconButton>
@@ -132,8 +149,8 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
           size="small"
           sx={pagerSx}
           title={t("Last page")}
-          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-          disabled={!table.getCanNextPage()}
+          onClick={() => onPageChange(pages - 1)}
+          disabled={!canNext}
         >
           <IconChevronsRight />
         </IconButton>
@@ -142,7 +159,7 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
           value={pageSize}
           aria-label={t("Rows per page")}
           onChange={(e: { target: { value: any } }) =>
-            table.setPageSize(Number(e.target.value))
+            onPageSizeChange(Number(e.target.value))
           }
           sx={{
             ml: "10px",
@@ -154,7 +171,7 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
             borderRadius: "8px",
           }}
         >
-          {[50, 100, 250, 500].map((size) => (
+          {PAGE_SIZE_OPTIONS.map((size) => (
             <MenuItem key={size} value={size}>
               {size}
             </MenuItem>
@@ -162,6 +179,43 @@ export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
         </CustomSelect>
       </Stack>
     </Stack>
+  );
+};
+
+interface TablePaginationFooterProps {
+  table: any;
+  totalRows: number;
+  selectedCount?: number;
+  totalUsers?: number;
+  workingMemberCount?: number;
+  sx?: any;
+}
+
+/** The footer driven by a tanstack table. */
+export const TablePaginationFooter: React.FC<TablePaginationFooterProps> = ({
+  table,
+  totalRows,
+  selectedCount,
+  ...rest
+}) => {
+  const rowSelection = table.getState().rowSelection;
+  const tableSelectedCount = rowSelection
+    ? Object.keys(rowSelection).filter((key) => rowSelection[key]).length
+    : 0;
+  const { pageIndex, pageSize } = table.getState().pagination;
+
+  return (
+    <PaginationFooter
+      page={pageIndex}
+      pageSize={pageSize}
+      totalRows={totalRows}
+      visibleRows={table.getRowModel().rows.length}
+      pageCount={table.getPageCount()}
+      onPageChange={(p) => table.setPageIndex(p)}
+      onPageSizeChange={(size) => table.setPageSize(size)}
+      selectedCount={selectedCount !== undefined ? selectedCount : tableSelectedCount}
+      {...rest}
+    />
   );
 };
 

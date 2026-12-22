@@ -25,10 +25,11 @@ const SectionTabs = () => {
   const isAdmin = user?.user_role_id === 1;
 
   const active = findActiveMenu(getVisibleSections(permissions, isAdmin), pathname);
-  if (!active) return null;
-
-  const { menu, tab: activeTab } = active;
-  const activeIndex = activeTab ? menu.tabs.indexOf(activeTab) : -1;
+  // No matching menu (e.g. a screen whose tab the user can't see): still draw the empty row,
+  // so the header keeps its height and every screen lines up under it.
+  const tabs = active?.menu.tabs ?? [];
+  const activeTab = active?.tab;
+  const activeIndex = activeTab ? tabs.indexOf(activeTab) : -1;
 
   return (
     <Box
@@ -42,7 +43,7 @@ const SectionTabs = () => {
         minWidth: 0,
       }}
     >
-      {menu.tabs.length > 0 ? (
+      {tabs.length > 0 ? (
         <Tabs
           value={activeIndex >= 0 ? activeIndex : false}
           variant="scrollable"
@@ -58,7 +59,7 @@ const SectionTabs = () => {
             "& .MuiTabs-scrollButtons": { width: 28 },
           }}
         >
-          {menu.tabs.map((tab, index) => (
+          {tabs.map((tab, index) => (
             <Tab
               key={`${tab.title}-${tab.href}`}
               value={index}

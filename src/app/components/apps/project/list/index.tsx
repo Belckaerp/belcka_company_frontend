@@ -72,7 +72,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
@@ -645,7 +645,7 @@ const ProjectDashboard = () => {
       typeof saved?.pageSize === "number" &&
       saved.pageSize > 0
     ) {
-      return { pageIndex: saved.pageIndex, pageSize: saved.pageSize };
+      return { pageIndex: saved.pageIndex, pageSize: normalizePageSize(saved.pageSize) };
     }
     return undefined;
   });
@@ -1422,7 +1422,7 @@ const ProjectDashboard = () => {
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 

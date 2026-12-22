@@ -12,7 +12,7 @@ export function useServerPagination({
   debounceDependencies = [],
   debounceTimeMs = 300,
 }: UseServerPaginationOptions) {
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 50 });
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 500 });
   const [pageCount, setPageCount] = useState(0);
   const [totalRows, setTotalRows] = useState(0);
   const [sorting, setSorting] = useState<SortingState>([]);

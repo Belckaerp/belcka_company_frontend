@@ -7,7 +7,7 @@ import BuyerDashboard from "@/app/components/apps/dashboard/index/buyer";
 export default function Dashboard() {
   return (
     <PageContainer title="Buyer Dashboard" description="this is Dashboard">
-      <BlankCard>
+      <BlankCard sx={{ height: "calc(100vh - var(--page-offset, 100px))", overflowY: "auto" }}>
         <BuyerDashboard />
       </BlankCard>
     </PageContainer>

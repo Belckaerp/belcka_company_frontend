@@ -26,7 +26,11 @@ const PageWrapper = styled("div")(() => ({
     flexDirection: "column",
     zIndex: 1,
     backgroundColor: "transparent",
-    overflowX: "hidden",
+    // clip, not hidden: overflow hidden makes this a scroll container, which stops the sticky
+    // header (top bar + section tabs) from staying pinned when the window scrolls.
+    overflowX: "clip",
+    // hidden did this implicitly; with clip the flex item would grow to its widest table.
+    minWidth: 0,
 }));
 
 interface Props {

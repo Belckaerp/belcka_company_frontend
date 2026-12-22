@@ -11,8 +11,7 @@ const AddressListing = () => {
       <PermissionGuard permission="Addresses">
         <BlankCard
           sx={{
-            height: "calc(100vh - 200px)",
-            maxHeight: "calc(100vh - 200px)",
+            height: "calc(100vh - var(--page-offset, 100px))",
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",

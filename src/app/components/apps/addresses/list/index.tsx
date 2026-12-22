@@ -758,7 +758,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
     onSortingChange: setSorting,
     manualSorting: true,
     forceServerSorting: true,
-    initialPagination: { pageIndex: 0, pageSize: 100 },
+    initialPagination: { pageIndex: 0, pageSize: 500 },
   });
 
   useEffect(() => {

@@ -140,7 +140,7 @@ const PermitsPage: React.FC = () => {
     const [search, setSearch] = useState('');
     const [filters, setFilters] = useState({state: '', vehicle: '', zone: '', type: ''});
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     const [selected, setSelected] = useState<Set<number>>(new Set());
     const [adding, setAdding] = useState(false);
     const [toReject, setToReject] = useState<ParkingPermit | null>(null);

@@ -47,7 +47,7 @@ import { User } from "next-auth";
 import { useServerTable } from "@/hooks/useServerTable";
 import { createColumnHelper } from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import Image from "next/image";
@@ -174,7 +174,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
       typeof saved?.pageSize === "number" &&
       saved.pageSize > 0
     ) {
-      return { pageIndex: saved.pageIndex, pageSize: saved.pageSize };
+      return { pageIndex: saved.pageIndex, pageSize: normalizePageSize(saved.pageSize) };
     }
     return undefined;
   });
@@ -792,7 +792,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 

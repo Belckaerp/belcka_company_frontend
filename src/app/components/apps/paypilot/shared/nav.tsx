@@ -1,9 +1,8 @@
 'use client';
 import React from 'react';
-import {Tab, Tabs} from '@mui/material';
 import {usePathname, useRouter} from 'next/navigation';
 import {useCan} from './access';
-import {pageTabsSx} from '@/utils/theme/compactTokens';
+import PillTabs from './pill-tabs';
 
 export const PAYPILOT_PAGE_SX = {minHeight: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column'} as const;
 
@@ -23,15 +22,14 @@ const PaypilotNav = () => {
     const current = items.find((i) => pathname.startsWith(i.href))?.href ?? false;
 
     return (
-        <Tabs
+        <PillTabs
             value={current}
-            onChange={(_, href: string) => router.push(href)}
-            variant="scrollable"
-            scrollButtons="auto"
-            allowScrollButtonsMobile
-            // Text-only tabs, same look as the Payslips / Payments / Invoices tabs.
+            onChange={(href) => router.push(href)}
+            items={items.map((item) => ({value: item.href, label: item.label}))}
+            // Same pill tabs as the Payslips / Payments / Invoices tabs.
             sx={{
-                ...pageTabsSx,
+                px: 2,
+                py: 1,
                 borderBottom: 1,
                 borderColor: 'divider',
                 position: 'sticky',
@@ -39,11 +37,7 @@ const PaypilotNav = () => {
                 zIndex: 10,
                 backgroundColor: 'background.paper',
             }}
-        >
-            {items.map((item) => (
-                <Tab key={item.href} value={item.href} label={item.label} disableRipple />
-            ))}
-        </Tabs>
+        />
     );
 };
 
