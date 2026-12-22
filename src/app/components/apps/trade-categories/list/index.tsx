@@ -30,7 +30,7 @@ import {
   Checkbox,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import { IconNotes, IconSearch, IconTrash } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
@@ -610,6 +610,16 @@ const TradeCategoryList = () => {
               </Button>
             </DialogActions>
           </Dialog>
+          <Button
+            variant="contained"
+            startIcon={<IconPlus size={18} />}
+            onClick={(e) => {
+              handleOpenCreateDrawer();
+            }}
+            sx={{ flexShrink: 0, whiteSpace: "nowrap", ml: 1, mr: 1 }}
+          >
+            Add Category
+          </Button>
           <IconButton
             sx={{ margin: "0px" }}
             id="basic-button"
@@ -631,29 +641,6 @@ const TradeCategoryList = () => {
               },
             }}
           >
-            <MenuItem onClick={handleClose}>
-              <Link
-                color="body1"
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleOpenCreateDrawer();
-                }}
-                style={{
-                  width: "100%",
-                  color: "#11142D",
-                  textTransform: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyItems: "center",
-                }}
-              >
-                <ListItemIcon>
-                  <IconPlus width={18} />
-                </ListItemIcon>
-                Add Category
-              </Link>
-            </MenuItem>
             <MenuItem
               onClick={(e) => {
                 e.preventDefault();

@@ -1287,7 +1287,6 @@ export default function MapGantt({
                 </InputAdornment>
               ),
             }}
-            sx={{ width: { xs: "100%", sm: "50%", md: "30%", lg: "25%" } }}
           />
 
           <DateTimePicker value={filterDateTime} onChange={setFilterDateTime} />
@@ -1299,7 +1298,7 @@ export default function MapGantt({
               fetchResources();
             }}
             aria-label="Open filters"
-            sx={{ minWidth: 32, px: 0 }}
+            sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
           >
             <IconFilter size={18} />
           </Button>

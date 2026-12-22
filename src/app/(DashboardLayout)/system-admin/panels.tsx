@@ -22,8 +22,7 @@ const load = (loader: () => Promise<{ default: React.ComponentType<any> }>) =>
 
 // Admin Panel
 const NotificationSettings = load(() => import("@/app/components/apps/settings/notifications"));
-const TradeList = load(() => import("@/app/components/apps/settings/company-trades/list"));
-const TradeCategoryList = load(() => import("@/app/components/apps/trade-categories/list"));
+const TradesWorkspace = load(() => import("@/app/components/apps/settings/trades-workspace"));
 const ClientList = load(() => import("@/app/components/apps/clients/list"));
 const RemoveUsers = load(() => import("@/app/components/apps/settings/remove-users/list"));
 const RequestAction = load(() => import("@/app/components/apps/settings/request-action/list"));
@@ -131,16 +130,7 @@ const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
       />
     </SettingsAccessProvider>
   ),
-  "admin/trades": ({ isAdmin }) => (
-    <SectionTabs
-      label="Trades"
-      isAdmin={isAdmin}
-      sections={[
-        { key: "trades", label: "Trades", slug: "admin_company_trades", render: () => <TradeList /> },
-        { key: "categories", label: "Trade categories", slug: "admin_trade_categories", render: () => <TradeCategoryList /> },
-      ]}
-    />
-  ),
+  "admin/trades": ({ isAdmin }) => <TradesWorkspace isAdmin={isAdmin} />,
   "admin/request-settings": () => <RequestAction />,
   "admin/groups": () => <UserGroupSettings />,
   "admin/users": ({ isAdmin }) => (
