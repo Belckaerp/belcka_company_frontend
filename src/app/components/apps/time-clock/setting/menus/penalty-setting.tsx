@@ -1,24 +1,38 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  Typography,
-  CircularProgress,
-  Button,
-  TextField,
-  InputAdornment,
-} from "@mui/material";
+import { Typography, Button, TextField } from "@mui/material";
 import api from "@/utils/axios";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import toast from "react-hot-toast";
-import { Box, Grid } from "@mui/system";
+import { Box } from "@mui/system";
 import dayjs, { Dayjs } from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 
 // Saved times come as "HH:mm"; dayjs needs this plugin to read that format.
 dayjs.extend(customParseFormat);
 import IOSSwitch from "@/app/components/common/IOSSwitch";
-import { IconChevronDown, IconChevronUp, IconSearch } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
+import { toolbarButtonSx, toolbarSearchSx } from "@/app/components/apps/surveys/shared/listStyle";
+import { PolicyToggleRow, policyHintSx, policyInputSx, policyLabelSx } from "@/app/components/common/PolicyCard";
+
+// System Administration › General › Penalty settings, in the client's settings-card look (as Archive settings):
+// one card per penalty with its switch; while on, the penalty time and the Teams / Users lists.
+// Behaviour and APIs unchanged: the switch and the time save at once (setting/save-general-setting),
+// the lists save with Update (team|user/change-bulk-outside-penalty-status, …-auto-stop-penalty-status).
+
+const LINE = "1px solid #e0e3e6";
+const cardSx = { border: LINE, borderRadius: "12px", overflow: "hidden" };
+const cardHeadSx = { px: { xs: "14px", md: "20px" }, py: { xs: "10px", md: "14px" } };
+const cardBodySx = {
+  display: "flex",
+  flexDirection: { xs: "column", sm: "row" },
+  alignItems: { xs: "stretch", sm: "flex-start" },
+  justifyContent: "space-between",
+  gap: "12px",
+  p: { xs: "14px", md: "20px" },
+} as const;
 
 export default function PenaltySettings() {
   const { t } = useTranslation();
@@ -380,7 +394,7 @@ export default function PenaltySettings() {
     filteredSwUsers.length > 0 &&
     filteredSwUsers.every((u) => !!u.is_autostop_work_penalty);
 
-  // One expandable list of teams or users: search, an "All" switch and one switch per row.
+  // One expandable list of teams or users (inside the penalty card): search, an "All" switch and one switch per row.
   // Update saves the switches (the row's on/off value is what the API stores).
   const renderPenaltyList = ({
     items,
@@ -417,41 +431,34 @@ export default function PenaltySettings() {
       kind === "teams" ? item.name : `${item.first_name ?? ""} ${item.last_name ?? ""}`.trim();
 
     return (
-      <Box sx={{ mx: 2.5, mb: 2.5, border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden" }}>
+      <Box sx={{ mx: { xs: "14px", md: "20px" }, mb: { xs: "14px", md: "20px" }, border: LINE, borderRadius: "9px", overflow: "hidden", bgcolor: "#fff" }}>
         <Box
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 1.5,
-            px: 2,
-            py: 1.25,
-            bgcolor: "grey.50",
-            borderBottom: 1,
-            borderColor: "divider",
+            flexWrap: "wrap",
+            gap: "10px",
+            px: "12px",
+            py: "10px",
+            bgcolor: "#f3f5f6",
+            borderBottom: LINE,
           }}
         >
-          <TextField
-            size="small"
+          <SearchField
+            iconStart
             placeholder={kind === "teams" ? t("Search teams") : t("Search users")}
             value={search}
-            onChange={(e) => onSearch(e.target.value)}
-            sx={{ width: 280 }}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconSearch size={16} />
-                </InputAdornment>
-              ),
-            }}
+            onChange={onSearch}
+            sx={[toolbarSearchSx, { "& .MuiInputBase-root": { bgcolor: "#fff" } }]}
           />
           <Box sx={{ flex: 1 }} />
           {showUpdate && (
-            <Button variant="contained" onClick={onUpdate}>
+            <Button variant="contained" onClick={onUpdate} sx={toolbarButtonSx}>
               {t("Update")}
             </Button>
           )}
-          <Box display="flex" alignItems="center" gap={1}>
-            <Typography variant="body2" color="text.secondary">
+          <Box component="label" sx={{ display: "flex", alignItems: "center", gap: "9px", cursor: "pointer" }}>
+            <Typography component="span" sx={{ fontSize: ".84rem", color: "#777e89" }}>
               {kind === "teams" ? t("All teams") : t("All users")}
             </Typography>
             <IOSSwitch
@@ -463,7 +470,7 @@ export default function PenaltySettings() {
         </Box>
         <Box sx={{ maxHeight: 420, overflowY: "auto" }}>
           {items.length === 0 ? (
-            <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
+            <Typography sx={{ py: 3, textAlign: "center", fontSize: ".85rem", color: "#777e89" }}>
               {kind === "teams" ? t("No teams found") : t("No users found")}
             </Typography>
           ) : (
@@ -475,19 +482,19 @@ export default function PenaltySettings() {
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: 2,
-                  px: 2,
-                  py: 0.75,
-                  borderTop: index === 0 ? 0 : 1,
-                  borderColor: "divider",
-                  "&:hover": { bgcolor: "action.hover" },
+                  minHeight: 44,
+                  px: "14px",
+                  borderTop: index === 0 ? 0 : LINE,
+                  "&:hover": { bgcolor: "#f5f7fc" },
                 }}
               >
-                <Typography variant="body2" noWrap>
+                <Typography noWrap sx={{ fontSize: ".875rem", color: "#11142d" }}>
                   {nameOf(item)}
                 </Typography>
                 <IOSSwitch
                   checked={!!item[field]}
                   onChange={(e) => setChecked(new Set([item.id]), e.target.checked)}
+                  inputProps={{ "aria-label": nameOf(item) }}
                 />
               </Box>
             ))
@@ -496,6 +503,36 @@ export default function PenaltySettings() {
       </Box>
     );
   };
+
+  // Teams / Users buttons that open a list: outlined, light blue while their list is open.
+  const listButton = (label: string, open: boolean, onClick: () => void) => (
+    <Button
+      variant="outlined"
+      onClick={onClick}
+      endIcon={open ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
+      sx={[toolbarButtonSx, open && { bgcolor: "primary.light", borderColor: "primary.main" }]}
+    >
+      {label}
+    </Button>
+  );
+
+  // Penalty time box (HH:MM), saved when the box loses focus.
+  const timeField = (label: string, val: string, onChange: (v: string) => void, onBlur: () => void) => (
+    <Box component="label" sx={policyLabelSx}>
+      {label}
+      <TextField
+        type="text"
+        value={val}
+        placeholder="HH:MM"
+        onChange={(e) => onChange(e.target.value.replace(/[^0-9:]/g, ""))}
+        onBlur={onBlur}
+        sx={[policyInputSx, { width: 120, "& input": { textAlign: "center" } }]}
+      />
+      <Typography component="small" sx={policyHintSx()}>
+        {t("Hours and minutes, saved when you leave the box")}
+      </Typography>
+    </Box>
+  );
 
   const parseDigitsToTime = (digits: string): string | null => {
     if (digits.includes(":")) {
@@ -532,90 +569,40 @@ export default function PenaltySettings() {
   };
 
   return (
-    <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, py: 2.5 }}>
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        {/* ------------------------------------------------------------ */}
-        {/* OUTSIDE WORKING AREA PENALTY */}
-        {/* ------------------------------------------------------------ */}
-        <Box sx={{ border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden" }}>
-          {/* Header */}
-          <Box
-            display="flex"
-            alignItems="center"
-            justifyContent="space-between"
-            sx={{ px: 2.5, py: 1.5, bgcolor: "grey.50" }}
-          >
-            <Typography sx={{ fontSize: "0.9375rem", fontWeight: 500 }}>
-              {t('Enable Outside Working Penalty')}
-            </Typography>
-
-            <IOSSwitch checked={!!enabled} onChange={handleSwitchToggle} />
+    <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", p: { xs: "12px", md: "24px" } }}>
+      <Box sx={{ maxWidth: 700, display: "flex", flexDirection: "column", gap: "16px" }}>
+        {/* Outside working area penalty: switch, then time and the Teams / Users lists while on */}
+        <Box sx={cardSx}>
+          <Box sx={cardHeadSx}>
+            <PolicyToggleRow
+              label={t("Enable Outside Working Penalty")}
+              description={t("Stop work outside of working area penalty")}
+              checked={!!enabled}
+              onChange={handleSwitchToggle}
+            />
           </Box>
 
-
           {enabled && (
-            <Box sx={{ borderTop: 1, borderColor: "divider" }}>
-              <Typography variant="body2" sx={{ px: 2.5, pt: 2, fontWeight: 500 }}>
-                {t('Stop work outside of working area penalty')}
-              </Typography>
-
-              {/* TIME + BUTTONS */}
-              <Grid
-                container
-                alignItems="center"
-                justifyContent="space-between"
-                px={2.5}
-                py={1.5}
-              >
-                <Grid size={{ sm: 2 }}>
-                  <TextField
-                    type="text"
-                    value={temp}
-                    placeholder="HH:MM"
-                    size="small"
-                    onChange={(e) =>
-                      setTemp(e.target.value.replace(/[^0-9:]/g, ""))
-                    }
-                    onBlur={() => {
-                      const formatted = parseDigitsToTime(temp);
-                      const fallback = value?.isValid() ? value.format("HH:mm") : "";
-                      setTemp(formatted || fallback || "");
-                      handleToggle(true, formatted || fallback || null);
-                    }}
-                    sx={{ width: "90px", "& input": { textAlign: "center" } }}
-                  />
-                </Grid>
-
-                <Box display="flex" gap={2}>
-                  <Button
-                    variant="outlined"
-                    onClick={() => {
-                      setShowTeamsList(!showTeamsList);
-                      setShowUsersList(false);
-                    }}
-                    endIcon={
-                      showTeamsList ? <IconChevronUp /> : <IconChevronDown />
-                    }
-                  >
-                    {t('Teams')}
-                  </Button>
-
-                  <Button
-                    variant="outlined"
-                    onClick={() => {
-                      setShowUsersList(!showUsersList);
-                      setShowTeamsList(false);
-                    }}
-                    endIcon={
-                      showUsersList ? <IconChevronUp /> : <IconChevronDown />
-                    }
-                  >
-                    {t('Users')}
-                  </Button>
+            <Box sx={{ borderTop: LINE }}>
+              <Box sx={cardBodySx}>
+                {timeField(t("Penalty time"), temp, setTemp, () => {
+                  const formatted = parseDigitsToTime(temp);
+                  const fallback = value?.isValid() ? value.format("HH:mm") : "";
+                  setTemp(formatted || fallback || "");
+                  handleToggle(true, formatted || fallback || null);
+                })}
+                <Box sx={{ display: "flex", gap: "7px", mt: { sm: "27px" } }}>
+                  {listButton(t("Teams"), showTeamsList, () => {
+                    setShowTeamsList(!showTeamsList);
+                    setShowUsersList(false);
+                  })}
+                  {listButton(t("Users"), showUsersList, () => {
+                    setShowUsersList(!showUsersList);
+                    setShowTeamsList(false);
+                  })}
                 </Box>
-              </Grid>
+              </Box>
 
-              {/* ---------------- TEAMS ---------------- */}
               {showTeamsList &&
                 renderPenaltyList({
                   items: filteredData,
@@ -630,7 +617,6 @@ export default function PenaltySettings() {
                   kind: "teams",
                 })}
 
-              {/* ---------------- USERS ---------------- */}
               {showUsersList &&
                 renderPenaltyList({
                   items: filteredUserData,
@@ -648,94 +634,38 @@ export default function PenaltySettings() {
           )}
         </Box>
 
-        {/* ------------------------------------------------------------ */}
-        {/* STOP WORK PENALTY */}
-        {/* ------------------------------------------------------------ */}
-        <Box sx={{ border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden" }}>
-          <Box
-            display="flex"
-            alignItems="center"
-            justifyContent="space-between"
-            sx={{ px: 2.5, py: 1.5, bgcolor: "grey.50" }}
-          >
-            <Typography sx={{ fontSize: "0.9375rem", fontWeight: 500 }}>
-              {t('Enable Stop Work Penalty')}
-            </Typography>
-
-            <IOSSwitch
+        {/* Stop work penalty: same layout */}
+        <Box sx={cardSx}>
+          <Box sx={cardHeadSx}>
+            <PolicyToggleRow
+              label={t("Enable Stop Work Penalty")}
+              description={t("Automatic stop work")}
               checked={!!swEnabled}
               onChange={handleAutoSwitchToggle}
             />
           </Box>
 
-
           {swEnabled && (
-            <Box sx={{ borderTop: 1, borderColor: "divider" }}>
-              {/* Small Header */}
-              <Typography variant="body2" sx={{ px: 2.5, pt: 2, fontWeight: 500 }}>
-                {t('Automatic stop work')}
-              </Typography>
-
-              {/* TIME + BUTTON ROW */}
-              <Grid
-                container
-                alignItems="center"
-                justifyContent="space-between"
-                px={2.5}
-                py={1.5}
-              >
-                <Grid size={{ sm: 2 }}>
-                  <TextField
-                    type="text"
-                    value={swTemp}
-                    placeholder="HH:MM"
-                    size="small"
-                    onChange={(e) =>
-                      setSwTemp(e.target.value.replace(/[^0-9:]/g, ""))
-                    }
-                    onBlur={() => {
-                      const formatted = parseDigitsToTime(swTemp);
-                      const fallback = swValue?.isValid() ? swValue.format("HH:mm") : "";
-                      setSwTemp(formatted || fallback || "");
-                      handleToggleStopWork(
-                        swEnabled,
-                        formatted || fallback || null,
-                      );
-                    }}
-                    sx={{ width: "90px", "& input": { textAlign: "center" } }}
-                  />
-                </Grid>
-
-                <Box display="flex" gap={2}>
-                  <Button
-                    variant="outlined"
-                    onClick={() => {
-                      setShowSwTeamsList(!showSwTeamsList);
-                      setShowSwUsersList(false);
-                    }}
-                    endIcon={
-                      showSwTeamsList ? <IconChevronUp /> : <IconChevronDown />
-                    }
-                  >
-                    {t('Teams')}
-                  </Button>
-
-                  <Button
-                    variant="outlined"
-                    onClick={() => {
-                      setShowSwUsersList(!showSwUsersList);
-                      setShowSwTeamsList(false);
-                    }}
-                    endIcon={
-                      showSwUsersList ? <IconChevronUp /> : <IconChevronDown />
-                    }
-                  >
-                    {t('Users')}
-                  </Button>
+            <Box sx={{ borderTop: LINE }}>
+              <Box sx={cardBodySx}>
+                {timeField(t("Penalty time"), swTemp, setSwTemp, () => {
+                  const formatted = parseDigitsToTime(swTemp);
+                  const fallback = swValue?.isValid() ? swValue.format("HH:mm") : "";
+                  setSwTemp(formatted || fallback || "");
+                  handleToggleStopWork(swEnabled, formatted || fallback || null);
+                })}
+                <Box sx={{ display: "flex", gap: "7px", mt: { sm: "27px" } }}>
+                  {listButton(t("Teams"), showSwTeamsList, () => {
+                    setShowSwTeamsList(!showSwTeamsList);
+                    setShowSwUsersList(false);
+                  })}
+                  {listButton(t("Users"), showSwUsersList, () => {
+                    setShowSwUsersList(!showSwUsersList);
+                    setShowSwTeamsList(false);
+                  })}
                 </Box>
-              </Grid>
+              </Box>
 
-              {/* ==================== TEAMS ==================== */}
               {showSwTeamsList &&
                 renderPenaltyList({
                   items: filteredSwTeams,
@@ -750,7 +680,6 @@ export default function PenaltySettings() {
                   kind: "teams",
                 })}
 
-              {/* ==================== USERS ==================== */}
               {showSwUsersList &&
                 renderPenaltyList({
                   items: filteredSwUsers,
