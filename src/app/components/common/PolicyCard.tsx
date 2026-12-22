@@ -126,7 +126,8 @@ const PolicyCard: React.FC<Props> = ({
   children,
 }) => (
   <Box sx={{ p: { xs: "12px", md: "24px" }, overflow: "auto", flex: 1 }}>
-    <Box sx={{ maxWidth: 700, border: LINE, borderRadius: "12px", overflow: "hidden" }}>
+    {/* overflow visible: a list that opens inside the card (e.g. the phone country list) is not cut off */}
+    <Box sx={{ maxWidth: 700, border: LINE, borderRadius: "12px", overflow: "visible" }}>
       {/* borderRadius 0: global CSS rounds header and footer elements */}
       <Box component="header" sx={{ p: { xs: "14px", md: "20px" }, borderBottom: LINE, borderRadius: 0 }}>
         <Typography component="h3" sx={{ fontSize: "1.08rem", fontWeight: 500, lineHeight: 1.5, m: "0 0 5px", color: "#11142d" }}>

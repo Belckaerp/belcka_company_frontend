@@ -683,6 +683,44 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
     );
   };
 
+  // System Administration › General › HR contact, in the client's settings card (as Work before billing details).
+  if (part === "hr-contact" && !limitedAccess) {
+    return (
+      <PolicyCard
+        title={t("HR contact")}
+        description={t("Phone number employees can call about pay and timesheets.")}
+        dirty={settingsChanged}
+        saving={settings.isSaving}
+        justSaved={justSaved}
+        onSave={handleSave}
+        saveLabel={t("Save changes")}
+        savingLabel={t("Saving...")}
+        savedLabel={t("Saved")}
+      >
+        <Box sx={policyLabelSx}>
+          <Box component="span" id="hr-contact-phone">{t("HR contact number")}</Box>
+          {/* The site's phone field look comes from global.css (react-tel-input), as everywhere else */}
+          <Box sx={{ width: { xs: "100%", sm: 320 } }}>
+            <PhoneInput
+              country="gb"
+              value={`${settings.extension}${settings.phone}`}
+              onChange={(value, country: any) => {
+                const dialCode = country.dialCode;
+                updateSettings({ extension: `+${dialCode}`, phone: value.slice(dialCode.length) });
+                setJustSaved(false);
+              }}
+              disabled={settings.isSaving}
+              specialLabel=""
+              inputStyle={{ width: "100%" }}
+              enableSearch
+              inputProps={{ "aria-labelledby": "hr-contact-phone" }}
+            />
+          </Box>
+        </Box>
+      </PolicyCard>
+    );
+  }
+
   // System Administration › General › Timesheet actions: full-width list (search, Add users, table, Save changes).
   if (part === "timesheet-actions" && !limitedAccess) {
     return (
