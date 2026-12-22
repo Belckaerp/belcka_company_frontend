@@ -86,7 +86,7 @@ const InvoiceList = () => {
                 filterActive={!!customerId}
                 actions={
                     can.settings && (
-                        <Button variant="outlined" startIcon={<IconUpload size={18} />} onClick={() => setImportOpen(true)}>
+                        <Button variant="contained" startIcon={<IconUpload size={18} />} onClick={() => setImportOpen(true)}>
                             Import previous invoices
                         </Button>
                     )

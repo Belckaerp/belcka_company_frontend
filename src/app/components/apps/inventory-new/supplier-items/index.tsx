@@ -509,7 +509,7 @@ const SupplierItemList: React.FC = () => {
                 </Button>
               )}
               <Button
-                variant="outlined"
+                variant="contained"
                 onClick={() =>
                   downloadExcel(
                     "inventory-new/supplier-items/export",
@@ -523,7 +523,7 @@ const SupplierItemList: React.FC = () => {
             >Export
               </Button>
               <Button
-                variant="outlined"
+                variant="contained"
                 startIcon={<IconFileImport size={16} />}
                 onClick={() => setImportOpen(true)}
               >

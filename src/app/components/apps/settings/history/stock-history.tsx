@@ -847,7 +847,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
             direction={{ xs: "column", sm: "row" }}
           >
             <Button
-              variant="outlined"
+              variant="contained"
               onClick={exportStockHistory}
               sx={{ minWidth: 32, px: 0, mr: 1 }}
               startIcon={<IconFileExport size={16} />}

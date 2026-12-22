@@ -1468,7 +1468,7 @@ const PurchaseProductList: React.FC<Props> = ({
             direction={{ xs: "column", sm: "row" }}
           >
             <Button
-              variant="outlined"
+              variant="contained"
               startIcon={<IconFileImport size={16} />}
               onClick={handleModelOpen}
             >

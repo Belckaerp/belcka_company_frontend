@@ -355,16 +355,10 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                         <>
                             <Button
                                 size="small"
-                                variant="outlined"
+                                variant="contained"
                                 color="primary"
                                 sx={{
                                     px: 2,
-                                    '&:hover': {
-                                        backgroundColor: 'transparent',
-                                        borderColor: 'inherit',
-                                        boxShadow: 'none',
-                                        color: '#1e4db7',
-                                    },
                                 }}
                                 onClick={handleExportClick}
                                 endIcon={open ? <IconChevronUp size={20} /> : <IconChevronDown size={20} />}

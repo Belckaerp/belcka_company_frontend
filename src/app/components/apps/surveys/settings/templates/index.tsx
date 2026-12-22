@@ -173,7 +173,7 @@ const Templates: React.FC = () => {
           <HowItWorksButton outlined open={help} onClick={() => setHelp((x) => !x)} sx={toolbarButtonSx} />
           {canEdit && (
             <>
-              <Button variant="outlined" startIcon={<IconUpload size={15} />} onClick={() => setImportOpen(true)} sx={toolbarButtonSx}>
+              <Button variant="contained" startIcon={<IconUpload size={15} />} onClick={() => setImportOpen(true)} sx={toolbarButtonSx}>
                 Import from Excel
               </Button>
               <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setNameDlg({ row: null })} sx={toolbarButtonSx}>

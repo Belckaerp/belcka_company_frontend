@@ -574,7 +574,7 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
                         </IconButton>
                     </Tooltip>
                     <Button
-                        variant="outlined"
+                        variant="contained"
                         color="primary"
                         size="small"
                         startIcon={<IconDownload size={16}/>}

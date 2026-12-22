@@ -3601,7 +3601,7 @@ const TimeClock = ({queryParams}: Props) => {
 
                                 <Button
                                     size="small"
-                                    variant="outlined"
+                                    variant="contained"
                                     color="primary"
                                     sx={{px: 2.5, textTransform: 'none', fontWeight: 600, borderRadius: '8px'}}
                                     onClick={handleExportClick}

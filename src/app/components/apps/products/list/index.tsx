@@ -2460,7 +2460,7 @@ const ProductList = () => {
               </Button>
             )}
             <Button
-              variant="outlined"
+              variant="contained"
               onClick={exportProducts}
               sx={{ mt: { xs: 1, sm: 0 } }}
               startIcon={<IconFileExport size={16} />}
@@ -2469,7 +2469,7 @@ const ProductList = () => {
             </Button>
             {canView && (
               <Button
-                variant="outlined"
+                variant="contained"
                 startIcon={<IconFileImport size={16} />}
                 onClick={() => setOpenModel(true)}
               >
