@@ -31,7 +31,7 @@ import {
   Checkbox,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import { IconFilter, IconSearch, IconTrash } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
@@ -572,9 +572,7 @@ const TradeList = () => {
                   value={tempFilters.team === "All" ? "" : tempFilters.team}
                   emptyValue="All"
                   options={trade.map((t) => ({ value: t.id, label: t.name }))}
-                  onChange={(v) =>
-                    setTempFilters({ ...tempFilters, team: v })
-                  }
+                  onChange={(v) => setTempFilters({ ...tempFilters, team: v })}
                 />
               </Stack>
             </DialogContent>
@@ -794,6 +792,16 @@ const TradeList = () => {
               </FormGroup>
             </Box>
           </Popover>
+          <Button
+            variant="contained"
+            startIcon={<IconPlus size={18} />}
+            onClick={(e) => {
+              handleOpenCreateDrawer();
+            }}
+            sx={{ flexShrink: 0, whiteSpace: "nowrap", ml: 1, mr: 1 }}
+          >
+            Add Trade
+          </Button>
           <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
             <DialogTitle>Confirm Deletion</DialogTitle>
             <DialogContent>
@@ -836,51 +844,6 @@ const TradeList = () => {
               </Button>
             </DialogActions>
           </Dialog>
-          <IconButton
-            sx={{ margin: "0px" }}
-            id="basic-button"
-            aria-controls={openMenu ? "basic-menu" : undefined}
-            aria-haspopup="true"
-            aria-expanded={openMenu ? "true" : undefined}
-            onClick={handleClick}
-          >
-            <IconDotsVertical width={18} />
-          </IconButton>
-          <Menu
-            id="basic-menu"
-            anchorEl={anchorEl}
-            open={openMenu}
-            onClose={handleClose}
-            slotProps={{
-              list: {
-                "aria-labelledby": "basic-button",
-              },
-            }}
-          >
-            <MenuItem onClick={handleClose}>
-              <Link
-                color="body1"
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleOpenCreateDrawer();
-                }}
-                style={{
-                  width: "100%",
-                  color: "#11142D",
-                  textTransform: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyItems: "center",
-                }}
-              >
-                <ListItemIcon>
-                  <IconPlus width={18} />
-                </ListItemIcon>
-                Add Trade
-              </Link>
-            </MenuItem>
-          </Menu>
         </Stack>
       </Stack>
       <Divider />

@@ -32,7 +32,7 @@ import {
   Tooltip,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
 import {
   IconDownload,
@@ -1355,6 +1355,14 @@ Team Belcka
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
+            <IconButton
+              onClick={(event) => setAnchorEl2(event.currentTarget)}
+              sx={{ mr: 1 }}
+              color="primary"
+            >
+              <IconEye />
+            </IconButton>
+
             <Button
               color="primary"
               variant="outlined"
@@ -1366,6 +1374,21 @@ Team Belcka
             >
               Activity
             </Button>
+
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={18} />}
+              onClick={() => setProductDrawerOpen(true)}
+              sx={{
+                mt: { xs: 1, sm: 0 },
+                flexShrink: 0,
+                whiteSpace: "nowrap",
+                mr: 1,
+              }}
+            >
+              Add Purchase Order
+            </Button>
+
             {selectedRowIds.size > 0 && (
               <>
                 <Button
@@ -1384,13 +1407,6 @@ Team Belcka
               </>
             )}
 
-            <IconButton
-              onClick={(event) => setAnchorEl2(event.currentTarget)}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
             <ColumnVisibilityPopover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -1443,29 +1459,6 @@ Team Belcka
                 },
               }}
             >
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setProductDrawerOpen(true);
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Purchase Order
-                </Link>
-              </MenuItem>
               <MenuItem onClick={handleClose}>
                 <Link
                   color="body1"

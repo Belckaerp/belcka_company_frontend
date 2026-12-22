@@ -1454,7 +1454,7 @@ const ProductList = () => {
     //     );
     //   },
     // }),
-    
+
     columnHelper.accessor("qr_code_url", {
       id: "QR",
       header: () => (
@@ -2463,7 +2463,8 @@ const ProductList = () => {
               onClick={exportProducts}
               sx={{ mt: { xs: 1, sm: 0 } }}
               startIcon={<IconFileExport size={16} />}
-            >Export
+            >
+              Export
             </Button>
             {canView && (
               <Button
@@ -2500,12 +2501,30 @@ const ProductList = () => {
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
+            <Tooltip title="Hire History">
+              <IconButton
+                color="primary"
+                onClick={() => setHireHistoryDrawer(true)}
+                sx={{ ml: 1 }}
+              >
+                <IconHistory width={18} />
+              </IconButton>
+            </Tooltip>
+            <IconButton
+              onClick={(event) => setAnchorEl2(event.currentTarget)}
+              sx={{ mr: 1 }}
+              color="primary"
+            >
+              <IconEye />
+            </IconButton>
+
             <Button
               color="primary"
               variant="outlined"
               onClick={() => setOpenDrawer(true)}
               sx={{
                 whiteSpace: "nowrap",
+                mr: 1,
               }}
             >
               Activity
@@ -2526,22 +2545,24 @@ const ProductList = () => {
                 Archive
               </Button>
             )}
-            <Tooltip title="Hire History">
-              <IconButton
-                color="primary"
-                onClick={() => setHireHistoryDrawer(true)}
-                sx={{ ml: 1 }}
+
+            {canView && (
+              <Button
+                variant="contained"
+                startIcon={<IconPlus size={18} />}
+                onClick={() => {
+                  if (canEdit) handleOpenCreateDrawer();
+                  else toast.error("You do not have permission to do this.");
+                }}
+                sx={{
+                  mt: { xs: 1, sm: 0 },
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
+                }}
               >
-                <IconHistory width={18} />
-              </IconButton>
-            </Tooltip>
-            <IconButton
-              onClick={(event) => setAnchorEl2(event.currentTarget)}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+                Add Product
+              </Button>
+            )}
             <ColumnVisibilityPopover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -2628,29 +2649,6 @@ const ProductList = () => {
                 },
               }}
             >
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleOpenCreateDrawer();
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Product
-                </Link>
-              </MenuItem>
               <MenuItem onClick={handleClose}>
                 <Link
                   color="body1"

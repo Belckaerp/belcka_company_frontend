@@ -40,12 +40,12 @@ import {
   IconClock,
   IconEdit,
   IconNotes,
-  IconPlaylistAdd,
   IconSearch,
   IconTrash,
   IconX,
   IconInfoCircle,
   IconFileImport,
+  IconPlaylistAdd,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
@@ -1623,7 +1623,7 @@ const ToolsList = () => {
 
             <IconButton
               onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
+              sx={{ mr: 1,ml:1 }}
               color="primary"
             >
               <IconEye />
@@ -1788,6 +1788,14 @@ const ToolsList = () => {
                 </FormGroup>
               </Box>
             </Popover>
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={18} />}
+              onClick={() => setDrawerOpen(true)}
+              sx={{ mt: { xs: 1, sm: 0 }, flexShrink: 0, whiteSpace: "nowrap" }}
+            >
+              Add Tool
+            </Button>
             <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
               <DialogTitle>Confirm Archive</DialogTitle>
               <DialogContent>
@@ -1852,29 +1860,6 @@ const ToolsList = () => {
                 },
               }}
             >
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setDrawerOpen(true);
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add New
-                </Link>
-              </MenuItem>
               <MenuItem onClick={handleClose}>
                 <Link
                   color="body1"

@@ -1,7 +1,10 @@
 "use client";
 import FilterSelect from "@/app/components/common/FilterSelect";
 import React, { useEffect, useState, useMemo, useRef } from "react";
-import { readListingTableState, writeListingTableState } from "@/utils/listingTableStateStorage";
+import {
+  readListingTableState,
+  writeListingTableState,
+} from "@/utils/listingTableStateStorage";
 import {
   TableContainer,
   Table,
@@ -16,9 +19,6 @@ import {
   Stack,
   TextField,
   InputAdornment,
-  MenuItem,
-  Menu,
-  ListItemIcon,
   Tooltip,
   Divider,
   Badge,
@@ -34,10 +34,9 @@ import {
   Tab,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import {
   IconSearch,
-  IconDotsVertical,
   IconPlus,
   IconEdit,
   IconTrash,
@@ -48,7 +47,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
-import { moreButtonSx, pillTabsSx, statusBadgeSx } from "@/utils/theme/compactTokens";
+import { pillTabsSx, statusBadgeSx } from "@/utils/theme/compactTokens";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import Image from "next/image";
@@ -58,7 +57,6 @@ import SkeletonLoader from "@/app/components/SkeletonLoader";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { useServerTable } from "@/hooks/useServerTable";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
-import Link from "next/link";
 import CollectAddEdit from "./create-edit";
 import CollectViewDetails from "./view-details";
 import CollectConflictList, {
@@ -139,9 +137,6 @@ const CollectList = () => {
     id?: number | string;
   };
 
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const openMenu = Boolean(anchorEl);
-
   const [anchorEl2, setAnchorEl2] = React.useState<null | HTMLElement>(null);
   const [search, setSearch] = useState(""); // for column visibility
 
@@ -174,7 +169,9 @@ const CollectList = () => {
   const [tabCounts, setTabCounts] = useState({ All: 0, New: 0, Reviewed: 0 });
 
   // Filters
-  const [filters, setFilters] = useState<CollectFilters>(DEFAULT_COLLECT_FILTERS);
+  const [filters, setFilters] = useState<CollectFilters>(
+    DEFAULT_COLLECT_FILTERS,
+  );
   const [tempFilters, setTempFilters] = useState(filters);
   const collectTableStateKey = useMemo(
     () => getCollectTableStateKey(user?.id, user?.company_id),
@@ -352,13 +349,6 @@ const CollectList = () => {
       observer.disconnect();
     };
   }, []);
-
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
 
   const handlePopoverOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl2(event.currentTarget);
@@ -646,7 +636,7 @@ const CollectList = () => {
         },
       }),
 
-        columnHelper.accessor("formatted_excl_tax", {
+      columnHelper.accessor("formatted_excl_tax", {
         id: "formatted_excl_tax",
         meta: { label: "Excl. Tax" },
         header: () => (
@@ -676,7 +666,9 @@ const CollectList = () => {
           <Typography
             variant="body2"
             // Client's design playground: soft amber (New) / green (Review) status badge.
-            sx={statusBadgeSx(row.original.status === "New" ? "amber" : "green")}
+            sx={statusBadgeSx(
+              row.original.status === "New" ? "amber" : "green",
+            )}
           >
             {row.original.status}
           </Typography>
@@ -842,529 +834,554 @@ const CollectList = () => {
 
   // The page (apps/collect/list/page.tsx) already wraps this list in PermissionGuard.
   return (
-      <Box
-        sx={{
-          height: "calc(100vh - var(--page-offset, 100px))",
-          display: "flex",
-          flexDirection: "column",
+    <Box
+      sx={{
+        height: "calc(100vh - var(--page-offset, 100px))",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      <Tabs
+        value={activeTab}
+        onChange={(_, value) => {
+          skipNextDependencyPageResetRef.current = false;
+          setActiveTab(normalizeCollectTab(value));
+          setPagination((prev) =>
+            prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
+          );
         }}
+        variant="scrollable"
+        scrollButtons="auto"
+        sx={[
+          pillTabsSx,
+          {
+            px: "16px",
+            py: "9px",
+            borderBottom: 1,
+            borderColor: "divider",
+            flexShrink: 0,
+          },
+        ]}
       >
-        <Tabs
-          value={activeTab}
-          onChange={(_, value) => {
-            skipNextDependencyPageResetRef.current = false;
-            setActiveTab(normalizeCollectTab(value));
-            setPagination((prev) =>
-              prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
-            );
-          }}
-          variant="scrollable"
-          scrollButtons="auto"
-          sx={[
-            pillTabsSx,
-            { px: "16px", py: "9px", borderBottom: 1, borderColor: "divider", flexShrink: 0 },
-          ]}
-        >
-          {["All", "New", "Reviewed"].map((status) => {
-            const count = tabCounts[status as keyof typeof tabCounts];
+        {["All", "New", "Reviewed"].map((status) => {
+          const count = tabCounts[status as keyof typeof tabCounts];
 
-            return (
-              <Tab
-                key={status}
-                value={status}
-                disableRipple
-                label={`${status}${count > 0 ? ` (${count})` : ""}`}
-              />
-            );
-          })}
-        </Tabs>
-        <Stack
-          className="list-toolbar"
-          direction={{ xs: "column", sm: "row" }}
-          justifyContent="space-between"
-          sx={{ borderBottom: 1, borderColor: "divider", flexShrink: 0 }}
-        >
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-            <TextField
-              size="small"
-              placeholder="Search..."
-              value={searchTerm}
-              onChange={(e) => {
-                skipNextDependencyPageResetRef.current = false;
-                setSearchTerm(e.target.value);
-              }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <IconSearch size={16} />
-                  </InputAdornment>
-                ),
-              }}
+          return (
+            <Tab
+              key={status}
+              value={status}
+              disableRipple
+              label={`${status}${count > 0 ? ` (${count})` : ""}`}
             />
+          );
+        })}
+      </Tabs>
+      <Stack
+        className="list-toolbar"
+        direction={{ xs: "column", sm: "row" }}
+        justifyContent="space-between"
+        sx={{ borderBottom: 1, borderColor: "divider", flexShrink: 0 }}
+      >
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          flexWrap="wrap"
+          useFlexGap
+        >
+          <TextField
+            size="small"
+            placeholder="Search..."
+            value={searchTerm}
+            onChange={(e) => {
+              skipNextDependencyPageResetRef.current = false;
+              setSearchTerm(e.target.value);
+            }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <IconSearch size={16} />
+                </InputAdornment>
+              ),
+            }}
+          />
+          <Button
+            variant="contained"
+            onClick={() => {
+              setTempFilters(normalizeCollectFilters(filters));
+              setOpen(true);
+            }}
+            sx={{ minWidth: 32, px: 0 }}
+            aria-label="Filter"
+          >
+            <IconFilter width={18} />
+          </Button>
+          {hasActiveFilters && (
             <Button
-              variant="contained"
-              onClick={() => {
-                setTempFilters(normalizeCollectFilters(filters));
-                setOpen(true);
-              }}
+              color="error"
+              variant="outlined"
+              onClick={handleClearAppliedFilters}
               sx={{ minWidth: 32, px: 0 }}
-              aria-label="Filter"
+              aria-label="Clear filters"
             >
-              <IconFilter width={18} />
+              <IconX size={18} />
             </Button>
-            {hasActiveFilters && (
-              <Button
-                color="error"
-                variant="outlined"
-                onClick={handleClearAppliedFilters}
-                sx={{ minWidth: 32, px: 0 }}
-                aria-label="Clear filters"
-              >
-                <IconX size={18} />
+          )}
+          <Tooltip title="Amount conflicts">
+            <Badge
+              badgeContent={collectConflicts.length}
+              color="error"
+              overlap="rectangular"
+            >
+              <Button variant="outlined" onClick={() => setConflictOpen(true)}>
+                Conflicts
               </Button>
-            )}
-            <Tooltip title="Amount conflicts">
-              <Badge
-                badgeContent={collectConflicts.length}
-                color="error"
-                overlap="rectangular"
-              >
-                <Button variant="outlined" onClick={() => setConflictOpen(true)}>
-                  Conflicts
-                </Button>
-              </Badge>
-            </Tooltip>
-          </Stack>
+            </Badge>
+          </Tooltip>
+        </Stack>
 
-          <Stack direction="row" spacing={1} alignItems="center">
-            {selectedRowIds.size > 0 && (
+        <Stack direction="row" spacing={1} alignItems="center">
+          {selectedRowIds.size > 0 && (
+            <Button
+              variant="outlined"
+              color="error"
+              startIcon={<IconTrash width={18} />}
+              onClick={() => {
+                const selectedIds = Array.from(selectedRowIds);
+                setCollectsToDelete(selectedIds);
+                setConfirmOpen(true);
+              }}
+            >
+              Remove
+            </Button>
+          )}
+
+          <IconButton
+            onClick={handlePopoverOpen}
+            sx={{ mr: 1, ml: 1 }}
+            color="primary"
+            aria-label="Columns"
+          >
+            <IconEye />
+          </IconButton>
+          <Button
+            variant="contained"
+            startIcon={<IconPlus size={18} />}
+            onClick={() => {
+              setIsEdit(false);
+              setSelectedCollectId(null);
+              setEditDrawerOpen(true);
+            }}
+            sx={{ flexShrink: 0, whiteSpace: "nowrap" }}
+          >
+            Add Collect
+          </Button>
+          <ColumnVisibilityPopover
+            open={Boolean(anchorEl2)}
+            anchorEl={anchorEl2}
+            onClose={handlePopoverClose}
+            table={table}
+            excludedColumns={["conflicts", "select", "actions"]}
+          />
+
+          <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+            <DialogTitle>Confirm Deletion</DialogTitle>
+            <DialogContent>
+              <Typography color="textSecondary">
+                Are you sure you want to delete {collectsToDelete.length} PO
+                collect{collectsToDelete.length > 1 ? "s" : ""} from the list?
+              </Typography>
+            </DialogContent>
+            <DialogActions>
               <Button
+                onClick={() => setConfirmOpen(false)}
+                variant="outlined"
+                color="primary"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={async () => {
+                  try {
+                    const payload = {
+                      ids: collectsToDelete.join(","),
+                    };
+                    const response = await api.post(
+                      "po-collect/delete",
+                      payload,
+                    );
+                    toast.success(response.data.message);
+                    setSelectedRowIds(new Set());
+                    // Conflicts do not depend on the list filters; reload them only when records change.
+                    await Promise.all([
+                      fetchCollects(),
+                      fetchCollectConflicts(),
+                    ]);
+                  } catch (error) {
+                  } finally {
+                    setConfirmOpen(false);
+                  }
+                }}
                 variant="outlined"
                 color="error"
-                startIcon={<IconTrash width={18} />}
-                onClick={() => {
-                  const selectedIds = Array.from(selectedRowIds);
-                  setCollectsToDelete(selectedIds);
-                  setConfirmOpen(true);
-                }}
               >
                 Remove
               </Button>
-            )}
+            </DialogActions>
+          </Dialog>
 
-            <IconButton
-              onClick={handlePopoverOpen}
-              color="primary"
-              aria-label="Columns"
-            >
-              <IconEye />
-            </IconButton>
-            <ColumnVisibilityPopover
-              open={Boolean(anchorEl2)}
-              anchorEl={anchorEl2}
-              onClose={handlePopoverClose}
-              table={table}
-              excludedColumns={["conflicts", "select","actions"]}
-            />
-            
-            <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
-              <DialogTitle>Confirm Deletion</DialogTitle>
-              <DialogContent>
-                <Typography color="textSecondary">
-                  Are you sure you want to delete {collectsToDelete.length} PO
-                  collect{collectsToDelete.length > 1 ? "s" : ""} from the list?
-                </Typography>
-              </DialogContent>
-              <DialogActions>
-                <Button
-                  onClick={() => setConfirmOpen(false)}
-                  variant="outlined"
-                  color="primary"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={async () => {
-                    try {
-                      const payload = {
-                        ids: collectsToDelete.join(","),
-                      };
-                      const response = await api.post(
-                        "po-collect/delete",
-                        payload,
-                      );
-                      toast.success(response.data.message);
-                      setSelectedRowIds(new Set());
-                      // Conflicts do not depend on the list filters; reload them only when records change.
-                      await Promise.all([fetchCollects(), fetchCollectConflicts()]);
-                    } catch (error) {
-                    } finally {
-                      setConfirmOpen(false);
-                    }
-                  }}
-                  variant="outlined"
-                  color="error"
-                >
-                  Remove
-                </Button>
-              </DialogActions>
-            </Dialog>
-
-            <Drawer
-              anchor="right"
-              open={conflictOpen}
-              onClose={() => setConflictOpen(false)}
-              PaperProps={{
-                sx: {
-                  width: { xs: "100%", sm: 480 },
-                  borderRadius: 0,
-                  boxShadow: "none",
-                  overflow: "hidden",
-                },
-              }}
+          <Drawer
+            anchor="right"
+            open={conflictOpen}
+            onClose={() => setConflictOpen(false)}
+            PaperProps={{
+              sx: {
+                width: { xs: "100%", sm: 480 },
+                borderRadius: 0,
+                boxShadow: "none",
+                overflow: "hidden",
+              },
+            }}
+          >
+            <Box
+              height="100%"
+              display="flex"
+              flexDirection="column"
+              overflow="hidden"
             >
               <Box
-                height="100%"
+                display="flex"
+                alignItems="center"
+                justifyContent="space-between"
+                px={2}
+                py={1.5}
+                borderBottom="1px solid"
+                borderColor="divider"
+              >
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <IconAlertTriangle size={20} color="#F97316" />
+                  <Typography variant="h6" fontWeight={500}>
+                    Collect amount conflicts
+                  </Typography>
+                </Stack>
+                <IconButton onClick={() => setConflictOpen(false)}>
+                  <IconX size={18} />
+                </IconButton>
+              </Box>
+              <Box
+                flex={1}
+                minHeight={0}
                 display="flex"
                 flexDirection="column"
                 overflow="hidden"
               >
-                <Box
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="space-between"
-                  px={2}
-                  py={1.5}
-                  borderBottom="1px solid"
-                  borderColor="divider"
-                >
-                  <Stack direction="row" spacing={1} alignItems="center">
-                    <IconAlertTriangle size={20} color="#F97316" />
-                    <Typography variant="h6" fontWeight={500}>
-                      Collect amount conflicts
-                    </Typography>
-                  </Stack>
-                  <IconButton onClick={() => setConflictOpen(false)}>
-                    <IconX size={18} />
-                  </IconButton>
-                </Box>
-                <Box
-                  flex={1}
-                  minHeight={0}
-                  display="flex"
-                  flexDirection="column"
-                  overflow="hidden"
-                >
-                  <CollectConflictList
-                    data={collectConflicts}
-                    onResolved={async () => {
-                      await Promise.all([fetchCollectConflicts(), fetchCollects()]);
-                    }}
-                    onEdit={(id) => {
-                      setConflictOpen(false);
-                      setIsEdit(true);
-                      setSelectedCollectId(id);
-                      setEditDrawerOpen(true);
-                    }}
-                  />
-                </Box>
+                <CollectConflictList
+                  data={collectConflicts}
+                  onResolved={async () => {
+                    await Promise.all([
+                      fetchCollectConflicts(),
+                      fetchCollects(),
+                    ]);
+                  }}
+                  onEdit={(id) => {
+                    setConflictOpen(false);
+                    setIsEdit(true);
+                    setSelectedCollectId(id);
+                    setEditDrawerOpen(true);
+                  }}
+                />
               </Box>
-            </Drawer>
-
-            <IconButton onClick={handleClick} sx={moreButtonSx} aria-label="Collect actions">
-              <IconDotsVertical width={18} />
-            </IconButton>
-            <Menu anchorEl={anchorEl} open={openMenu} onClose={handleClose}>
-              <MenuItem
-                onClick={() => {
-                  handleClose();
-                  setIsEdit(false);
-                  setSelectedCollectId(null);
-                  setEditDrawerOpen(true);
-                }}
-              >
-                <ListItemIcon>
-                  <IconPlus width={18} />
-                </ListItemIcon>
-                Add Collect
-              </MenuItem>
-            </Menu>
-          </Stack>
+            </Box>
+          </Drawer>
         </Stack>
+      </Stack>
 
-        <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-          <TableContainer ref={tableContainerRef}>
-            <Table stickyHeader aria-label="sticky table">
-              <TableHead>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => {
-                      const isActive = header.column.getIsSorted();
-                      const isAsc = header.column.getIsSorted() === "asc";
-                      const isSortable = header.column.getCanSort();
+      <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+        <TableContainer ref={tableContainerRef}>
+          <Table stickyHeader aria-label="sticky table">
+            <TableHead>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => {
+                    const isActive = header.column.getIsSorted();
+                    const isAsc = header.column.getIsSorted() === "asc";
+                    const isSortable = header.column.getCanSort();
 
-                      return (
-                        <TableCell
-                          key={header.id}
-                          align="left"
-                          sx={{
-                            paddingTop: "8px",
-                            paddingBottom: "8px",
-                            width: header.column.id === "select" ? 30 : "auto",
-                            ...(header.column.id === "actions" && {
-                              position: "sticky",
-                              right: 0,
-                              backgroundColor: "background.paper",
-                              zIndex: 3,
-                              boxShadow: isScrollable
-                                ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
-                                : "none",
-                            }),
-                          }}
-                        >
-                          <Box
-                            onClick={
-                              isSortable
-                                ? header.column.getToggleSortingHandler()
-                                : undefined
-                            }
-                            sx={{
-                              cursor: isSortable ? "pointer" : "default",
-                              display: "flex",
-                              alignItems: "center",
-                              "&:hover": {
-                                color: isSortable ? "#888" : "inherit",
-                              },
-                              "&:hover .hoverIcon": { opacity: 1 },
-                            }}
-                          >
-                            <Typography variant="subtitle2" component="div">
-                              {flexRender(
-                                header.column.columnDef.header,
-                                header.getContext(),
-                              )}
-                            </Typography>
-                            {isSortable && (
-                              <Box
-                                component="span"
-                                className="hoverIcon"
-                                ml={0.5}
-                                sx={{
-                                  transition: "opacity 0.2s",
-                                  opacity: isActive ? 1 : 0,
-                                  fontSize: "0.9rem",
-                                  color: isActive ? "#000" : "#888",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "space-between",
-                                }}
-                              >
-                                {isActive ? (isAsc ? "↑" : "↓") : "↑"}
-                              </Box>
-                            )}
-                          </Box>
-                        </TableCell>
-                      );
-                    })}
-                  </TableRow>
-                ))}
-              </TableHead>
-              <TableBody>
-                {loading ? (
-                  <SkeletonLoader
-                    columns={simpleColumns}
-                    rowCount={simpleColumns.length}
-                  />
-                ) : table.getRowModel().rows.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={columns.length}>
-                      <Box
+                    return (
+                      <TableCell
+                        key={header.id}
+                        align="left"
                         sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          height: "calc(50vh - 100px)",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
+                          width: header.column.id === "select" ? 30 : "auto",
+                          ...(header.column.id === "actions" && {
+                            position: "sticky",
+                            right: 0,
+                            backgroundColor: "background.paper",
+                            zIndex: 3,
+                            boxShadow: isScrollable
+                              ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
+                              : "none",
+                          }),
                         }}
                       >
-                        <Image
-                          src="/images/no-data.png"
-                          alt="No data"
-                          style={{ maxWidth: "100%", maxHeight: "100%" }}
-                          width={200}
-                          height={200}
-                        />
-                      </Box>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  table.getRowModel().rows.map((row) => (
-                    <TableRow
-                      key={row.id}
-                      hover
-                      sx={{ cursor: "pointer" }}
-                      onMouseEnter={() => setHoveredRow(row.original.id)}
-                      onMouseLeave={() => setHoveredRow(null)}
-                      onClick={() => {
-                        const newSelected = new Set(selectedRowIds);
-                        if (newSelected.has(row.original.id)) {
-                          newSelected.delete(row.original.id);
-                        } else {
-                          newSelected.add(row.original.id);
-                        }
-                        setSelectedRowIds(newSelected);
-                      }}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell
-                          key={cell.id}
+                        <Box
+                          onClick={
+                            isSortable
+                              ? header.column.getToggleSortingHandler()
+                              : undefined
+                          }
                           sx={{
-                            padding: "8px 12px",
-                            ...(cell.column.id === "actions" && {
-                              position: "sticky",
-                              right: 0,
-                              backgroundColor: "background.paper",
-                              zIndex: 1,
-                              boxShadow: isScrollable
-                                ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
-                                : "none",
-                            }),
+                            cursor: isSortable ? "pointer" : "default",
+                            display: "flex",
+                            alignItems: "center",
+                            "&:hover": {
+                              color: isSortable ? "#888" : "inherit",
+                            },
+                            "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
+                          <Typography variant="subtitle2" component="div">
+                            {flexRender(
+                              header.column.columnDef.header,
+                              header.getContext(),
+                            )}
+                          </Typography>
+                          {isSortable && (
+                            <Box
+                              component="span"
+                              className="hoverIcon"
+                              ml={0.5}
+                              sx={{
+                                transition: "opacity 0.2s",
+                                opacity: isActive ? 1 : 0,
+                                fontSize: "0.9rem",
+                                color: isActive ? "#000" : "#888",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                              }}
+                            >
+                              {isActive ? (isAsc ? "↑" : "↓") : "↑"}
+                            </Box>
                           )}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Box>
-        <Divider />
-        <TablePaginationFooter
-          selectedCount={
-            typeof selectedRowIds !== "undefined"
-              ? selectedRowIds.size
-              : undefined
-          }
-          table={table}
-          totalRows={totalRows}
-        />
-
-        <Dialog
-          open={open}
-          onClose={() => setOpen(false)}
-          maxWidth="sm"
-          fullWidth
-        >
-          <DialogTitle>Filters</DialogTitle>
-          <DialogContent dividers>
-            <Stack spacing={2} pt={1}>
-              <FilterSelect
-                label="Project"
-                value={tempFilters.projectId}
-                options={projects.map((p) => ({ value: String(p.id), label: p.name }))}
-                onChange={(v) =>
-                  setTempFilters({
-                    ...tempFilters,
-                    projectId: normalizeCollectFilterValue(v),
-                  })
-                }
-              />
-              <FilterSelect
-                label="Supplier"
-                value={tempFilters.supplierId}
-                options={suppliers.map((s) => ({ value: String(s.id), label: s.name }))}
-                onChange={(v) =>
-                  setTempFilters({
-                    ...tempFilters,
-                    supplierId: normalizeCollectFilterValue(v),
-                  })
-                }
-              />
-              <FilterSelect
-                label="Address"
-                value={tempFilters.addressId}
-                options={addresses.map((a) => ({ value: String(a.id), label: a.name }))}
-                onChange={(v) =>
-                  setTempFilters({
-                    ...tempFilters,
-                    addressId: normalizeCollectFilterValue(v),
-                  })
-                }
-              />
-              <FilterSelect
-                label="Created by"
-                value={tempFilters.createdById}
-                options={users.map((u) => ({ value: String(u.id), label: u.name || `${u.first_name || ""} ${u.last_name || ""}`.trim() }))}
-                onChange={(v) =>
-                  setTempFilters({
-                    ...tempFilters,
-                    createdById: normalizeCollectFilterValue(v),
-                  })
-                }
-              />
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            <Button
-              color="inherit"
-              variant="outlined"
-              onClick={() => {
-                handleClearAppliedFilters();
-                setOpen(false);
-              }}
-            >
-              Clear
-            </Button>
-            <Button
-              variant="contained"
-              onClick={() => {
-                skipNextDependencyPageResetRef.current = false;
-                setFilters(normalizeCollectFilters(tempFilters));
-                setPagination((prev) =>
-                  prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
-                );
-                setOpen(false);
-              }}
-            >
-              Apply Filters
-            </Button>
-          </DialogActions>
-        </Dialog>
-
-        <CollectAddEdit
-          open={editDrawerOpen}
-          onClose={() => setEditDrawerOpen(false)}
-          companyId={user?.company_id || null}
-          isEdit={isEdit}
-          collectId={selectedCollectId}
-          onSuccess={(savedId, isUpdate) => {
-            upsertCollectRecord(savedId, isUpdate);
-            fetchCollectConflicts();
-          }}
-        />
-
-        <CollectViewDetails
-          open={viewDrawerOpen}
-          onClose={() => setViewDrawerOpen(false)}
-          companyId={user?.company_id || null}
-          collectId={selectedViewId}
-          onSuccess={() => {
-            fetchCollects();
-            fetchCollectConflicts();
-          }}
-          onEdit={(id) => {
-            setViewDrawerOpen(false);
-            setIsEdit(true);
-            setSelectedCollectId(id);
-            setEditDrawerOpen(true);
-          }}
-        />
+                        </Box>
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              ))}
+            </TableHead>
+            <TableBody>
+              {loading ? (
+                <SkeletonLoader
+                  columns={simpleColumns}
+                  rowCount={simpleColumns.length}
+                />
+              ) : table.getRowModel().rows.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={columns.length}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        height: "calc(50vh - 100px)",
+                      }}
+                    >
+                      <Image
+                        src="/images/no-data.png"
+                        alt="No data"
+                        style={{ maxWidth: "100%", maxHeight: "100%" }}
+                        width={200}
+                        height={200}
+                      />
+                    </Box>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    hover
+                    sx={{ cursor: "pointer" }}
+                    onMouseEnter={() => setHoveredRow(row.original.id)}
+                    onMouseLeave={() => setHoveredRow(null)}
+                    onClick={() => {
+                      const newSelected = new Set(selectedRowIds);
+                      if (newSelected.has(row.original.id)) {
+                        newSelected.delete(row.original.id);
+                      } else {
+                        newSelected.add(row.original.id);
+                      }
+                      setSelectedRowIds(newSelected);
+                    }}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell
+                        key={cell.id}
+                        sx={{
+                          padding: "8px 12px",
+                          ...(cell.column.id === "actions" && {
+                            position: "sticky",
+                            right: 0,
+                            backgroundColor: "background.paper",
+                            zIndex: 1,
+                            boxShadow: isScrollable
+                              ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
+                              : "none",
+                          }),
+                        }}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
       </Box>
+      <Divider />
+      <TablePaginationFooter
+        selectedCount={
+          typeof selectedRowIds !== "undefined"
+            ? selectedRowIds.size
+            : undefined
+        }
+        table={table}
+        totalRows={totalRows}
+      />
+
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>Filters</DialogTitle>
+        <DialogContent dividers>
+          <Stack spacing={2} pt={1}>
+            <FilterSelect
+              label="Project"
+              value={tempFilters.projectId}
+              options={projects.map((p) => ({
+                value: String(p.id),
+                label: p.name,
+              }))}
+              onChange={(v) =>
+                setTempFilters({
+                  ...tempFilters,
+                  projectId: normalizeCollectFilterValue(v),
+                })
+              }
+            />
+            <FilterSelect
+              label="Supplier"
+              value={tempFilters.supplierId}
+              options={suppliers.map((s) => ({
+                value: String(s.id),
+                label: s.name,
+              }))}
+              onChange={(v) =>
+                setTempFilters({
+                  ...tempFilters,
+                  supplierId: normalizeCollectFilterValue(v),
+                })
+              }
+            />
+            <FilterSelect
+              label="Address"
+              value={tempFilters.addressId}
+              options={addresses.map((a) => ({
+                value: String(a.id),
+                label: a.name,
+              }))}
+              onChange={(v) =>
+                setTempFilters({
+                  ...tempFilters,
+                  addressId: normalizeCollectFilterValue(v),
+                })
+              }
+            />
+            <FilterSelect
+              label="Created by"
+              value={tempFilters.createdById}
+              options={users.map((u) => ({
+                value: String(u.id),
+                label:
+                  u.name || `${u.first_name || ""} ${u.last_name || ""}`.trim(),
+              }))}
+              onChange={(v) =>
+                setTempFilters({
+                  ...tempFilters,
+                  createdById: normalizeCollectFilterValue(v),
+                })
+              }
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            color="inherit"
+            variant="outlined"
+            onClick={() => {
+              handleClearAppliedFilters();
+              setOpen(false);
+            }}
+          >
+            Clear
+          </Button>
+          <Button
+            variant="contained"
+            onClick={() => {
+              skipNextDependencyPageResetRef.current = false;
+              setFilters(normalizeCollectFilters(tempFilters));
+              setPagination((prev) =>
+                prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
+              );
+              setOpen(false);
+            }}
+          >
+            Apply Filters
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <CollectAddEdit
+        open={editDrawerOpen}
+        onClose={() => setEditDrawerOpen(false)}
+        companyId={user?.company_id || null}
+        isEdit={isEdit}
+        collectId={selectedCollectId}
+        onSuccess={(savedId, isUpdate) => {
+          upsertCollectRecord(savedId, isUpdate);
+          fetchCollectConflicts();
+        }}
+      />
+
+      <CollectViewDetails
+        open={viewDrawerOpen}
+        onClose={() => setViewDrawerOpen(false)}
+        companyId={user?.company_id || null}
+        collectId={selectedViewId}
+        onSuccess={() => {
+          fetchCollects();
+          fetchCollectConflicts();
+        }}
+        onEdit={(id) => {
+          setViewDrawerOpen(false);
+          setIsEdit(true);
+          setSelectedCollectId(id);
+          setEditDrawerOpen(true);
+        }}
+      />
+    </Box>
   );
 };
 
