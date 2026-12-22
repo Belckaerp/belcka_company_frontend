@@ -69,6 +69,7 @@ import {
 } from "@/utils/googleMaps";
 
 import AddZone from "./AddZone";
+import SkeletonLoader from "@/app/components/SkeletonLoader";
 import { pageTabsSx } from "@/utils/theme/compactTokens";
 import EditZone from "./EditZone";
 import {
@@ -789,6 +790,8 @@ export default function MapGantt({
   };
 
   const [geofences, setGeofences] = useState<any[]>([]);
+  const [zonesLoading, setZonesLoading] = useState(true);
+  const zonesRequest = useRef(0);
   const [selected, setSelected] = useState<any | null>(null);
   const [addresses, setAddresses] = useState<any[]>([]);
   // Add/Edit Zone need every active company project. resources.projects only
@@ -867,6 +870,8 @@ export default function MapGantt({
     activeFilters?: typeof filters,
   ) => {
     const currentFilters = activeFilters || filters;
+    const request = ++zonesRequest.current;
+    setZonesLoading(true);
     try {
       const params: any = { company_id: user.company_id };
       let pIds = "";
@@ -888,6 +893,7 @@ export default function MapGantt({
       if (activeTab === 0) {
         params.is_project = true;
         const res = await api.get("work-zone/get", { params });
+        if (request !== zonesRequest.current) return;
         setGeofences(uniqueZonesWithProjectCount(res.data.info ?? []));
       } else {
         // has_cases makes the API restrict parents to those with cases in project_id
@@ -899,6 +905,7 @@ export default function MapGantt({
             limit: 10000,
           },
         });
+        if (request !== zonesRequest.current) return;
         const responseData =
           res.data.info?.data || res.data.info || res.data.data || [];
         // const filteredData = responseData.filter(
@@ -945,6 +952,8 @@ export default function MapGantt({
       }
     } catch (err) {
       console.error("Geofence fetch error:", err);
+    } finally {
+      if (request === zonesRequest.current) setZonesLoading(false);
     }
   };
 
@@ -1071,6 +1080,8 @@ export default function MapGantt({
     setActiveTab(v);
     setSelected(null);
     setActiveZoneId(null);
+    setGeofences([]);
+    setZonesLoading(true);
   };
 
   const handleCloseUsers = () => {
@@ -1568,7 +1579,9 @@ export default function MapGantt({
                 </TableRow>
               </TableHead>
               <TableBody>
-                {filterData.length === 0 ? (
+                {zonesLoading ? (
+                  <SkeletonLoader columns={[{ name: "name" }]} rowCount={8} />
+                ) : filterData.length === 0 ? (
                   <TableRow>
                     <TableCell align="center" sx={{ py: 4 }}>
                       No zones found.
@@ -1796,7 +1809,7 @@ export default function MapGantt({
             </Table>
           </TableContainer>
 
-          {filterData.length > 0 && (
+          {!zonesLoading && filterData.length > 0 && (
             <>
               <Divider />
               <PaginationFooter

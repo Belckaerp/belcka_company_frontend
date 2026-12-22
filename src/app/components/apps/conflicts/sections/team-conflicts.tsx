@@ -21,6 +21,7 @@ import { useRouter } from 'next/navigation';
 
 import api from '@/utils/axios';
 import UserProfileLink from '@/app/components/common/UserProfileLink';
+import { ConflictProfileName, ConflictTableRow } from '../conflict-row';
 
 // Types
 export interface TeamConflict {
@@ -34,6 +35,7 @@ export interface TeamConflict {
     conflict_type: string;
     user_name: string;
     image: string;
+    created_at?: string | null;
 }
 
 // Helpers
@@ -114,54 +116,25 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge, userI
 DrawerHeader.displayName = 'DrawerHeader';
 
 // Row
-import { IconChevronRight } from '@tabler/icons-react';
 
 export const TeamConflictRow = React.memo(({ item, onClick }: {
     item: TeamConflict; onClick: () => void;
 }) => {
     const overBy = item.current_member_count - item.max_member_limit;
-    const pct = Math.min(100, (item.current_member_count / Math.max(item.max_member_limit, 1)) * 100);
 
     return (
-        <Box onClick={onClick} sx={{
-            display: 'flex', alignItems: 'center', gap: 2, px: 2, py: 1.5,
-            borderBottom: '1px solid #F3F4F6', cursor: 'pointer', transition: 'background 0.15s',
-            '&:hover': { bgcolor: '#F9FAFB' },
-        }}>
-            <UserProfileLink userId={item.supervisor_id}>
-                <UserAvatar name={item.supervisor_name} image={item.supervisor_thumb_image } color="#7C3AED" bg="#EDE9FE" />
-            </UserProfileLink>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-                    <Typography sx={{ fontSize: '0.85rem', fontWeight: 500, color: '#111827' }}>
-                        {item.team_name}
-                    </Typography>
-                    <LabelPill label={`Limit exceeded: +${overBy} users`} color="#7C3AED" bg="#EDE9FE" border="#DDD6FE" />
-                </Stack>
-                    <Stack direction="row" alignItems="center" spacing={1.5}>
-                        <Box sx={{ flex: 1 }}>
-                            <LinearProgress variant="determinate" value={pct} sx={{
-                                height: 5, borderRadius: 3, bgcolor: '#F3F4F6',
-                                '& .MuiLinearProgress-bar': { bgcolor: '#EF4444', borderRadius: 3 },
-                            }} />
-                        </Box>
-                        <Typography sx={{ fontSize: '0.7rem', fontWeight: 500, color: '#374151', whiteSpace: 'nowrap' }}>
-                            {item.current_member_count}/{item.max_member_limit}
-                        </Typography>
-                    </Stack>
-                <UserProfileLink userId={item.supervisor_id}>
-                    <Typography sx={{
-                        fontSize: '0.7rem',
-                        color: '#6B7280',
-                        mt: 0.3,
-                        '&:hover': { color: '#173f98' },
-                    }}>
-                        Supervisor: {item.supervisor_name}
-                    </Typography>
-                </UserProfileLink>
-            </Box>
-            <IconChevronRight size={16} color="#D1D5DB" style={{ flexShrink: 0 }} />
-        </Box>
+        <ConflictTableRow
+            type="Team"
+            title={item.team_name}
+            subtitle={
+                <>
+                    Limit exceeded: +{overBy} users · {item.current_member_count}/{item.max_member_limit} · Supervisor:{' '}
+                    <ConflictProfileName userId={item.supervisor_id} name={item.supervisor_name} />
+                </>
+            }
+            date={item.created_at}
+            onOpen={onClick}
+        />
     );
 });
 TeamConflictRow.displayName = 'TeamConflictRow';

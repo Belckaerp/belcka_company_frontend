@@ -21,6 +21,7 @@ import { User } from "next-auth";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
 import CollectAddEdit from "@/app/components/apps/collect/list/create-edit";
+import { ConflictTableRow } from "../conflict-row";
 
 export interface CollectConflict {
   conflict_type: string;
@@ -397,11 +398,15 @@ const CollectConflicts = ({ data, onResolved }: CollectConflictListProps) => {
   return (
     <>
       {data.map((item) => (
-        <CollectConflictRow
+        <ConflictTableRow
           key={item.id}
-          item={item}
-          onClick={() => setOpenConflict(item)}
-          onEdit={handleEdit}
+          type="Collect"
+          title={item.invoice_number || `Collect #${item.id}`}
+          subtitle={[item.project_name, item.created_by_name, item.formatted_inc_tax ?? "0"]
+            .filter(Boolean)
+            .join(" · ")}
+          date={item.created_at}
+          onOpen={() => setOpenConflict(item)}
         />
       ))}
 

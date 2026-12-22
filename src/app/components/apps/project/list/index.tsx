@@ -367,9 +367,9 @@ const sectionKey = (sectionId: number | null) =>
 
 // Columns before Name, sized as in the client's design playground: checkbox 50px, move handle 50px,
 const CONTROL_COLUMN_SX: Record<string, SystemStyleObject<Theme>> = {
-  select: { width: 50, minWidth: 50, px: 0 },
-  drag: { width: 50, minWidth: 50, px: 0, "&::after": { display: "none !important" } },
-  order: { width: 100, minWidth: 100 },
+  select: { width: 50, minWidth: "50px !important", px: 0 },
+  drag: { width: 50, minWidth: "50px !important", px: 0, "&::after": { display: "none !important" } },
+  order: { width: 100, minWidth: "100px !important" },
   section: { width: 144, minWidth: 144 },
 };
 const cellPadding = (columnId: string) =>
@@ -378,6 +378,7 @@ const checkboxCentredSx: SystemStyleObject<Theme> = {
   display: "flex",
   width: "fit-content",
   mx: "auto",
+  "& span": { ml: 0 },
 };
 
 const gripSx: SystemStyleObject<Theme> = {

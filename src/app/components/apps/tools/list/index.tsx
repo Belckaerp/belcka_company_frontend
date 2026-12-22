@@ -64,6 +64,7 @@ import { IconEye } from "@tabler/icons-react";
 import AddEditTool from "../add-edit";
 import AssignUserTool from "../assign-user";
 import ProductAddEdit from "../../products/create";
+import StoreModal from "../../modals/store-model";
 import HireHistory from "../history";
 import { AxiosResponse } from "axios";
 import ArchiveTools from "../archive";
@@ -141,7 +142,7 @@ const ToolsList = () => {
       enabled: !!user?.id,
     });
 
-  const storedStore = Cookies.get(`tools_store_${user.id}_${user.company_id}`);
+  const storedStore = Cookies.get(`user_store_${user.id}_${user.company_id}`);
   const activeStore = storedStore ? JSON.parse(storedStore) : null;
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const openMenu = Boolean(anchorEl);
@@ -314,18 +315,17 @@ const ToolsList = () => {
     setOpenTradeModal(false);
   };
 
+  const saveSelectedStore = (store: { id: number; name: string }) => {
+    const value = JSON.stringify({ id: store.id, name: store.name });
+    Cookies.set(`user_store_${user.id}_${user.company_id}`, value, { expires: 365 });
+    Cookies.set(`tools_store_${user.id}_${user.company_id}`, value, { expires: 365 });
+  };
+
   const handleStoreChange = (storeId: number) => {
     const selectedStore = stores.find((s) => s.id === storeId);
     if (!selectedStore || !user?.id) return;
 
-    Cookies.set(
-      `tools_store_${user.id}_${user.company_id}`,
-      JSON.stringify({
-        id: selectedStore.id,
-        name: selectedStore.name,
-      }),
-      { expires: 365 },
-    );
+    saveSelectedStore(selectedStore);
 
     // activeStore is read from the cookie on render, so the table reloads for the new store.
     // Fetching here would still use the previous store.
@@ -336,6 +336,11 @@ const ToolsList = () => {
 
   useEffect(() => {
     if (!user?.id) return;
+
+    if (stores.length === 1 && activeStore?.id !== stores[0].id) {
+      handleStoreChange(stores[0].id);
+      return;
+    }
 
     if (storedStore) {
       const store = JSON.parse(storedStore);
@@ -1141,45 +1146,11 @@ const ToolsList = () => {
 
   return (
     <PermissionGuard permission="Tools">
-      <Dialog open={!activeStore?.id} disableEscapeKeyDown>
-        <DialogTitle>Select Store</DialogTitle>
-        <DialogContent sx={{ minWidth: 300 }}>
-          <Typography variant="body2" mb={2}>
-            Please select a store to view its tools.
-          </Typography>
-          <Select
-            fullWidth
-            size="small"
-            displayEmpty
-            value={""}
-            onChange={(e) => {
-              const storeId = Number(e.target.value);
-              const store = stores.find((s) => s.id === storeId);
-              if (store) {
-                Cookies.set(
-                  `tools_store_${user.id}_${user.company_id}`,
-                  JSON.stringify({
-                    id: store.id,
-                    name: store.name,
-                  }),
-                  { expires: 365 },
-                );
-                setStoreId(store.id);
-                window.location.reload();
-              }
-            }}
-          >
-            <MenuItem value="" disabled>
-              Select Store
-            </MenuItem>
-            {stores.map((store) => (
-              <MenuItem key={store.id} value={store.id}>
-                {store.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </DialogContent>
-      </Dialog>
+      <StoreModal
+        open={stores.length > 1 && !activeStore?.id}
+        stores={stores}
+        onConfirm={(store) => handleStoreChange(store.id)}
+      />
       <Box
         sx={{
           height: "calc(100vh - var(--page-offset, 100px))",

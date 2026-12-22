@@ -475,7 +475,15 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
   const galleryDropzone = useDropzone({
     accept: { "image/*": [] },
     multiple: true,
-    onDrop: (files) => {
+    onDrop: (dropped) => {
+      let files = dropped;
+      if (!mainPreview && files[0]) {
+        const [first, ...rest] = files;
+        setFormData((p) => ({ ...p, image: first }));
+        setMainFile(first);
+        setMainPreview(URL.createObjectURL(first));
+        files = rest;
+      }
       setGalleryFiles((p) => [...p, ...files]);
       setGalleryPreview((p) => [
         ...p,

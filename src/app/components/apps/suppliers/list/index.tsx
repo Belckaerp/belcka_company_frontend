@@ -127,6 +127,23 @@ const SupplierList = () => {
   const [uploadedImages, setUploadedImages] = useState<
     { id: number; url: string; isMain: boolean }[]
   >([]);
+
+  useEffect(() => {
+    if (newMainImage && newImages.includes(newMainImage)) return;
+    if (uploadedImages.some((img) => img.isMain)) {
+      if (newMainImage) setNewMainImage(null);
+      return;
+    }
+    const first = uploadedImages[0];
+    if (first) {
+      setUploadedImages((prev) => prev.map((img) => ({ ...img, isMain: img.id === first.id })));
+      setMainImageId(first.id);
+      setNewMainImage(null);
+      return;
+    }
+    setNewMainImage(newImages[0] ?? null);
+    setMainImageId(null);
+  }, [uploadedImages, newImages, newMainImage]);
   const [formData, setFormData] = useState<SupplierFormData>({
     id: 0,
     company_id: user?.company_id,

@@ -14,8 +14,6 @@ import {
 import React, { useCallback, useState } from 'react';
 import {
     IconAlertTriangle,
-    IconCalendarEvent,
-    IconChevronRight,
     IconX,
 } from '@tabler/icons-react';
 import { DateTime } from 'luxon';
@@ -26,6 +24,7 @@ import SplitDeleteCase from '../resolution/split-delete-conflicts';
 import DeleteOnlyCase from '../resolution/delete-conflicts';
 import LeaveWorklogCase from '../resolution/leave-worklog-conflicts';
 import UserProfileLink from '@/app/components/common/UserProfileLink';
+import { ConflictProfileName, ConflictTableRow } from '../conflict-row';
 
 export interface Conflict {
     user_thumb_image: string;
@@ -164,19 +163,6 @@ const SHIFT_TYPE_CFG: Record<ShiftConflictType, { label: string; color: string; 
 };
 
 // Shared Atoms
-const LabelPill = React.memo(({ label, color, bg, border }: {
-    label: string; color: string; bg: string; border: string;
-}) => (
-    <Box sx={{
-        display: 'inline-flex', alignItems: 'center', px: 1.25, py: 0.25,
-        borderRadius: '20px', fontSize: '0.68rem', fontWeight: 500,
-        color, bgcolor: bg, border: `1px solid ${border}`, whiteSpace: 'nowrap',
-    }}>
-        {label}
-    </Box>
-));
-LabelPill.displayName = 'LabelPill';
-
 const UserAvatar = React.memo(({ name, image, size = 36 }: {
     name: string; image?: string; size?: number;
 }) => (
@@ -284,45 +270,16 @@ export const TimesheetConflictRow = React.memo(({ conflict, onClick }: {
 }) => {
     const type = getShiftConflictType(conflict.items);
     const cfg = SHIFT_TYPE_CFG[type];
+    const times = sortConflictItems(conflict.items).map((item) => `${item.start}–${item.end}`);
 
     return (
-        <Box onClick={onClick} sx={{
-            display: 'flex', alignItems: 'center', gap: 2, px: 2, py: 1.5,
-            borderBottom: '1px solid #F3F4F6', cursor: 'pointer', transition: 'background 0.15s',
-            '&:hover': { bgcolor: '#F9FAFB' },
-        }}>
-            <UserProfileLink userId={conflict.user_id}>
-                <UserAvatar name={conflict.user_name} image={conflict.user_thumb_image} />
-            </UserProfileLink>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.3 }}>
-                    <UserProfileLink userId={conflict.user_id}>
-                        <Typography sx={{
-                            fontSize: '0.85rem',
-                            fontWeight: 500,
-                            color: '#111827',
-                            '&:hover': { color: '#173f98' },
-                        }}>
-                            {conflict.user_name}
-                        </Typography>
-                    </UserProfileLink>
-                    <LabelPill label={cfg.label} color={cfg.color} bg={cfg.bg} border={cfg.border} />
-                </Stack>
-                <Stack direction="row" alignItems="center" spacing={0.5} flexWrap="wrap">
-                    <IconCalendarEvent size={11} color="#9CA3AF" />
-                    <Typography sx={{ fontSize: '0.72rem', color: '#6B7280' }}>{conflict.formatted_date}</Typography>
-                    {sortConflictItems(conflict.items).map((item, i) => (
-                        <React.Fragment key={i}>
-                            <Typography sx={{ fontSize: '0.72rem', color: '#D1D5DB' }}>·</Typography>
-                            <Typography sx={{ fontSize: '0.72rem', color: '#6B7280', fontFamily: 'monospace' }}>
-                                {item.start}–{item.end}
-                            </Typography>
-                        </React.Fragment>
-                    ))}
-                </Stack>
-            </Box>
-            <IconChevronRight size={16} color="#D1D5DB" style={{ flexShrink: 0 }} />
-        </Box>
+        <ConflictTableRow
+            type="Timesheet"
+            title={<ConflictProfileName userId={conflict.user_id} name={conflict.user_name} />}
+            subtitle={[cfg.label, conflict.formatted_date, ...times].join(' · ')}
+            date={conflict.date}
+            onOpen={onClick}
+        />
     );
 });
 TimesheetConflictRow.displayName = 'TimesheetConflictRow';

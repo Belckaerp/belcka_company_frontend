@@ -36,6 +36,7 @@ import {
   Drawer,
   Grid,
   Autocomplete,
+  createFilterOptions,
 } from "@mui/material";
 import {
     IconPlus,
@@ -82,6 +83,7 @@ import TaskBulkUpdateBar from './bulk-update-bar';
 dayjs.extend(customParseFormat);
 
 const columnHelper = createColumnHelper<any>();
+const categoryFilter = createFilterOptions<any>();
 
 const TASKS_TABLE_SORT_MAP: Record<string, string> = {
   trade: "trade_name",
@@ -201,9 +203,12 @@ const TaskLists = () => {
     Array<{ id: string; name: string }>
   >([]);
   const [units, setUnits] = useState<any[]>([]);
-  const [editingUnitTaskId, setEditingUnitTaskId] = useState<number | null>(
-    null,
-  );
+  const [editingCategoryCell, setEditingCategoryCell] = useState<{
+    id: number;
+    field: "category" | "sub_category";
+  } | null>(null);
+  const [allCategories, setAllCategories] = useState<any[]>([]);
+  const [allSubCategories, setAllSubCategories] = useState<any[]>([]);
 
   const [drawerImages, setDrawerImages] = useState<any[]>([]);
   const [imagesDrawerOpen, setImagesDrawerOpen] = useState(false);
@@ -286,8 +291,23 @@ const TaskLists = () => {
     }
   };
 
+  const fetchCategoryOptions = async () => {
+    if (!user?.company_id) return;
+    try {
+      const [categoryRes, subCategoryRes] = await Promise.all([
+        api.get(`task-categories/get?company_id=${user.company_id}`),
+        api.get(`task-sub-categories/get?company_id=${user.company_id}`),
+      ]);
+      setAllCategories(categoryRes.data?.info || []);
+      setAllSubCategories(subCategoryRes.data?.info || []);
+    } catch (err) {
+      console.error("Failed to fetch categories", err);
+    }
+  };
+
   useEffect(() => {
     fetchUnits();
+    fetchCategoryOptions();
   }, [user?.company_id]);
 
   const initialFormData = {
@@ -587,34 +607,195 @@ const TaskLists = () => {
     }
   };
 
-  const changeUnit = async (id: number, unit: any) => {
-    if (!unit?.id) return;
-    try {
-      const res = await api.post("tasks/update-unit", {
-        id: Number(id),
-        unit_id: unit.id,
-      });
+  const getCategoryOptions = (item: any, field: "category" | "sub_category") =>
+    field === "category"
+      ? allCategories
+      : allSubCategories.filter((s) => s.category_id === item.category_id);
 
+  const changeCategory = async (
+    item: any,
+    field: "category" | "sub_category",
+    value: any,
+  ) => {
+    const isCategory = field === "category";
+    const typed = (
+      typeof value === "string" ? value : (value?.inputValue ?? "")
+    ).trim();
+    const selected = typed
+      ? getCategoryOptions(item, field).find(
+          (o) => o.name?.trim().toLowerCase() === typed.toLowerCase(),
+        )
+      : value;
+    const currentId = isCategory ? item.category_id : item.sub_category_id;
+
+    if (!selected?.id && !typed) return;
+    if (selected?.id && selected.id === currentId) return;
+    if (!isCategory && !item.category_id) {
+      toast.error("Select a category first");
+      return;
+    }
+
+    const payload: any = { id: item.id, company_id: user.company_id };
+    if (isCategory) {
+      payload.category_id = selected?.id ?? typed;
+      payload.sub_category_id = null;
+    } else {
+      payload.category_id = item.category_id;
+      payload.sub_category_id = selected?.id ?? typed;
+    }
+
+    try {
+      const res = await api.post("tasks/update", payload);
       if (res.data?.IsSuccess) {
         toast.success(res.data.message);
+        const info = res.data.info || {};
+        const newId = isCategory ? info.category_id : info.sub_category_id;
+        const newName = selected?.name ?? typed;
+
+        if (!selected && newId) {
+          if (isCategory) {
+            setAllCategories((prev) =>
+              prev.some((c) => c.id === newId)
+                ? prev
+                : [...prev, { id: newId, name: newName }],
+            );
+          } else {
+            setAllSubCategories((prev) =>
+              prev.some((c) => c.id === newId)
+                ? prev
+                : [
+                    ...prev,
+                    { id: newId, name: newName, category_id: item.category_id },
+                  ],
+            );
+          }
+        }
+
         setData((prev: any[]) =>
           prev.map((p) =>
-            p.id === Number(id)
-              ? {
-                  ...p,
-                  unit_id: unit.id,
-                  unit_name: unit.name,
-                }
+            p.id === item.id
+              ? isCategory
+                ? {
+                    ...p,
+                    category_id: newId,
+                    category_name: newName,
+                    sub_category_id: null,
+                    sub_category_name: null,
+                  }
+                : { ...p, sub_category_id: newId, sub_category_name: newName }
               : p,
           ),
         );
       } else {
-        toast.error(res.data?.message || "Failed to update unit");
+        toast.error(res.data?.message || "Failed to update task");
       }
     } catch (err: any) {
       console.error(err);
-      toast.error(err?.response?.data?.message || "Failed to update unit");
+      toast.error(err?.response?.data?.message || "Failed to update task");
     }
+  };
+
+  const renderCategoryCell = (
+    item: any,
+    field: "category" | "sub_category",
+  ) => {
+    const isCategory = field === "category";
+    const name = isCategory ? item.category_name : item.sub_category_name;
+    const options = getCategoryOptions(item, field);
+    const currentId = isCategory ? item.category_id : item.sub_category_id;
+
+    if (
+      editingCategoryCell?.id === item.id &&
+      editingCategoryCell?.field === field
+    ) {
+      return (
+        <Box
+          onClick={(e) => e.stopPropagation()}
+          sx={{ minWidth: "160px", maxWidth: "220px" }}
+        >
+          <Autocomplete
+            size="small"
+            fullWidth
+            openOnFocus
+            freeSolo
+            selectOnFocus
+            handleHomeEndKeys
+            disableClearable
+            options={options}
+            filterOptions={(opts, params) => {
+              const filtered = categoryFilter(opts, params);
+              const input = params.inputValue.trim();
+              if (
+                input &&
+                !opts.some(
+                  (o: any) =>
+                    o.name?.trim().toLowerCase() === input.toLowerCase(),
+                )
+              ) {
+                filtered.push({ inputValue: input, name: `Add "${input}"` });
+              }
+              return filtered;
+            }}
+            getOptionLabel={(option: any) =>
+              typeof option === "string" ? option : (option?.name ?? "")
+            }
+            isOptionEqualToValue={(option: any, value: any) =>
+              option.id === value.id
+            }
+            value={options.find((o) => o.id === currentId) ?? (null as any)}
+            onChange={async (_, value: any) => {
+              setEditingCategoryCell(null);
+              await changeCategory(item, field, value);
+            }}
+            onBlur={() => setEditingCategoryCell(null)}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                autoFocus
+                placeholder={
+                  isCategory ? "Select or add category" : "Select or add sub-cat"
+                }
+              />
+            )}
+          />
+        </Box>
+      );
+    }
+
+    return (
+      <Tooltip title={name ?? "Click to edit"}>
+        <Typography
+          textTransform="capitalize"
+          className="f-14"
+          onClick={(e) => {
+            e.stopPropagation();
+            setEditingCategoryCell({ id: item.id, field });
+          }}
+          sx={{
+            display: "-webkit-box",
+            WebkitBoxOrient: "vertical",
+            WebkitLineClamp: 1,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            wordBreak: "break-word",
+            minWidth: "100px",
+            width: "100%",
+            maxWidth: "200px",
+            borderRadius: 1,
+            border: "1px solid transparent",
+            transition: "all 0.2s ease",
+            px: 0.5,
+            cursor: "pointer",
+            "&:hover": {
+              borderColor: "divider",
+              backgroundColor: "action.hover",
+            },
+          }}
+        >
+          {name ?? "-"}
+        </Typography>
+      </Tooltip>
+    );
   };
 
   const columns = useMemo(
@@ -756,66 +937,12 @@ const TaskLists = () => {
       columnHelper.accessor((row) => row?.category_name, {
         id: "category",
         header: () => "Category",
-        cell: ({ row }) => {
-          const item = row.original;
-          return (
-            <Tooltip title={item.category_name ?? ""}>
-              <Typography
-                textTransform="capitalize"
-                className="f-14"
-                sx={{
-                  display: "-webkit-box",
-                  WebkitBoxOrient: "vertical",
-                  WebkitLineClamp: 1,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  wordBreak: "break-word",
-                  minWidth: "100px",
-                  width: "100%",
-                  maxWidth: "200px",
-                  borderRadius: 1,
-                  border: "1px solid transparent",
-                  transition: "all 0.2s ease",
-                  px: 0.5,
-                }}
-              >
-                {item.category_name ?? "-"}
-              </Typography>
-            </Tooltip>
-          );
-        },
+        cell: ({ row }) => renderCategoryCell(row.original, "category"),
       }),
       columnHelper.accessor((row) => row?.sub_category_name, {
         id: "sub-cat",
         header: () => "Sub-cat",
-        cell: ({ row }) => {
-          const item = row.original;
-          return (
-            <Tooltip title={item.sub_category_name ?? ""}>
-              <Typography
-                textTransform="capitalize"
-                className="f-14"
-                sx={{
-                  display: "-webkit-box",
-                  WebkitBoxOrient: "vertical",
-                  WebkitLineClamp: 1,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  wordBreak: "break-word",
-                  minWidth: "100px",
-                  width: "100%",
-                  maxWidth: "200px",
-                  borderRadius: 1,
-                  border: "1px solid transparent",
-                  transition: "all 0.2s ease",
-                  px: 0.5,
-                }}
-              >
-                {item.sub_category_name ?? "-"}
-              </Typography>
-            </Tooltip>
-          );
-        },
+        cell: ({ row }) => renderCategoryCell(row.original, "sub_category"),
       }),
 
       columnHelper.accessor((row) => row?.unit_name, {
@@ -823,53 +950,10 @@ const TaskLists = () => {
         header: () => "Unit",
         cell: ({ row }) => {
           const item = row.original;
-
-          if (editingUnitTaskId === item.id) {
-            return (
-              <Box
-                onClick={(e) => e.stopPropagation()}
-                sx={{ minWidth: "140px", maxWidth: "200px" }}
-              >
-                <Autocomplete
-                  size="small"
-                  fullWidth
-                  openOnFocus
-                  disableClearable
-                  options={units}
-                  getOptionLabel={(option: any) => option?.name ?? ""}
-                  isOptionEqualToValue={(option: any, value: any) =>
-                    option.id === value.id
-                  }
-                  value={
-                    units.find((u) => u.id === item.unit_id) ?? (null as any)
-                  }
-                  onChange={async (_, value: any) => {
-                    setEditingUnitTaskId(null);
-                    if (value?.id && value.id !== item.unit_id) {
-                      await changeUnit(item.id, value);
-                    }
-                  }}
-                  onBlur={() => setEditingUnitTaskId(null)}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      autoFocus
-                      placeholder="Select unit"
-                    />
-                  )}
-                />
-              </Box>
-            );
-          }
-
           return (
-            <Tooltip title="Click to edit">
+            <Tooltip title={item.unit_name ?? ""}>
               <Typography
                 className="f-14"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setEditingUnitTaskId(item.id);
-                }}
                 sx={{
                   display: "-webkit-box",
                   WebkitBoxOrient: "vertical",
@@ -880,15 +964,7 @@ const TaskLists = () => {
                   minWidth: "80px",
                   width: "100%",
                   maxWidth: "200px",
-                  borderRadius: 1,
-                  border: "1px solid transparent",
-                  transition: "all 0.2s ease",
                   px: 0.5,
-                  cursor: "pointer",
-                  "&:hover": {
-                    borderColor: "divider",
-                    backgroundColor: "action.hover",
-                  },
                 }}
               >
                 {item.unit_name ?? "-"}
@@ -1084,7 +1160,14 @@ const TaskLists = () => {
         },
       }),
     ],
-    [data, selectedRowIds, hoveredRow, units, editingUnitTaskId],
+    [
+      data,
+      selectedRowIds,
+      hoveredRow,
+      editingCategoryCell,
+      allCategories,
+      allSubCategories,
+    ],
   );
 
   const {

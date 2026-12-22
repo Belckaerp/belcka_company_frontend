@@ -1,14 +1,6 @@
 import React, { useEffect } from "react";
-import {
-  Drawer,
-  Box,
-  Grid,
-  IconButton,
-  Typography,
-  Button,
-} from "@mui/material";
-import { IconArrowLeft } from "@tabler/icons-react";
-import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
+import { TextField } from "@mui/material";
+import TradeFormModal, { TradeField } from "@/app/components/apps/settings/company-trades/trade-form-modal";
 
 interface FormData {
   id: number;
@@ -63,86 +55,27 @@ const EditTradeCategory: React.FC<EditTradeCategoryProps> = ({
   }, [id, open, data, companyId, setFormData]);
 
   return (
-    <Drawer
-      anchor="right"
+    <TradeFormModal
       open={open}
+      title="Edit category"
       onClose={onClose}
-      sx={{
-        width: 350,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
-          width: 350,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
-        },
-      }}
+      onSubmit={EditTrade}
+      isSaving={isSaving}
+      canSave={!!formData.name?.trim()}
     >
-      <Box display="flex" flexDirection="column" height="100%">
-        <Box height={"100%"}>
-          <form onSubmit={EditTrade} className="address-form">
-            <Grid container>
-              <Grid size={{ lg: 12, xs: 12 }}>
-                <Box
-                  display={"flex"}
-                  alignContent={"center"}
-                  alignItems={"center"}
-                  flexWrap={"wrap"}
-                >
-                  <IconButton size="small" onClick={onClose}>
-                    <IconArrowLeft size={18} />
-                  </IconButton>
-                  <Typography variant="h6" color="inherit" fontWeight={600}>
-                    Edit Category
-                  </Typography>
-                </Box>
-
-                <Typography variant="body2" mt={2}>
-                  Name
-                </Typography>
-                <CustomTextField
-                  id="name"
-                  name="name"
-                  className="custom_input"
-                  placeholder="Enter category.."
-                  value={formData.name}
-                  onChange={handleChange}
-                  inputProps={{ maxLength: 30 }}
-                  variant="outlined"
-                  fullWidth
-                />
-              </Grid>
-            </Grid>
-
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "start",
-                gap: 2,
-                mt: 3,
-              }}
-            >
-              <Button
-                color="primary"
-                variant="contained"
-                size="large"
-                type="submit"
-                disabled={isSaving}
-                className="drawer_buttons"
-              >
-                {isSaving ? "Saving..." : "Save"}
-              </Button>
-              <Button
-                color="inherit"
-                variant="outlined"
-                onClick={onClose}
-              >
-                Close
-              </Button>
-            </Box>
-          </form>
-        </Box>
-      </Box>
-    </Drawer>
+      <TradeField id="category-name" label="Category name">
+        <TextField
+          id="category-name"
+          name="name"
+          autoFocus
+          placeholder="e.g. Site trades"
+          value={formData.name}
+          onChange={handleChange}
+          inputProps={{ maxLength: 30 }}
+          fullWidth
+        />
+      </TradeField>
+    </TradeFormModal>
   );
 };
 

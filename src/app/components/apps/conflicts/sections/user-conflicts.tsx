@@ -26,6 +26,7 @@ import toast from "react-hot-toast";
 import api from "@/utils/axios";
 import { Avatar } from "@mui/material";
 import UserProfileLink from "@/app/components/common/UserProfileLink";
+import { ConflictTableRow } from "../conflict-row";
 
 // Types
 export interface UserConflictDetails {
@@ -41,6 +42,7 @@ export interface UserConflictDetails {
 export interface UserConflict {
   conflict_type: string;
   users: UserConflictDetails[];
+  created_at?: string | null;
 }
 
 // Helpers
@@ -193,7 +195,6 @@ const DrawerHeader = React.memo(
 );
 DrawerHeader.displayName = "DrawerHeader";
 
-import { IconChevronRight } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 
 export const UserConflictRow = React.memo(
@@ -204,58 +205,13 @@ export const UserConflictRow = React.memo(
       : "Unknown";
 
     return (
-      <Box
-        onClick={onClick}
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 2,
-          px: 2,
-          py: 1.5,
-          borderBottom: "1px solid #F3F4F6",
-          cursor: "pointer",
-          transition: "background 0.15s",
-          "&:hover": { bgcolor: "#F9FAFB" },
-        }}
-      >
-        <Box
-          sx={{
-            width: 36,
-            height: 36,
-            borderRadius: "8px",
-            bgcolor: "#EEF2FF",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <IconUsers size={20} color="#5D87FF" />
-        </Box>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Stack
-            direction="row"
-            alignItems="center"
-            spacing={1}
-            sx={{ mb: 0.5 }}
-          >
-            <Typography
-              sx={{ fontSize: "0.85rem", fontWeight: 500, color: "#111827" }}
-            >
-              Duplicate Name: {duplicateName}
-            </Typography>
-            <LabelPill
-              label={`${item.users.length} Users Found`}
-              color="#5D87FF"
-              bg="#EEF2FF"
-              border="#C7D2FE"
-            />
-          </Stack>
-          <Typography sx={{ fontSize: "0.75rem", color: "#6B7280", mt: 0.3 }}>
-            Review to ensure distinct users by updating their names
-          </Typography>
-        </Box>
-        <IconChevronRight size={16} color="#D1D5DB" style={{ flexShrink: 0 }} />
-      </Box>
+      <ConflictTableRow
+        type="User"
+        title={`Duplicate Name: ${duplicateName}`}
+        subtitle={`${item.users.length} Users Found`}
+        date={item.created_at}
+        onOpen={onClick}
+      />
     );
   },
 );

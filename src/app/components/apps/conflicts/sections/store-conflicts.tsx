@@ -13,8 +13,6 @@ import {
 import React, { useCallback, useState } from 'react';
 import {
     IconAlertTriangle,
-    IconBuildingStore,
-    IconChevronRight,
     IconExternalLink,
     IconX,
 } from '@tabler/icons-react';
@@ -22,6 +20,7 @@ import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 
 import api from '@/utils/axios';
+import { ConflictTableRow } from '../conflict-row';
 
 // Types
 export interface StoreConflict {
@@ -38,6 +37,8 @@ export interface StoreConflict {
     currency: string;
     message: string;
     max_limit: string;
+    created_at?: string | null;
+    date?: string;
 }
 
 // Helpers
@@ -107,31 +108,13 @@ DrawerHeader.displayName = 'DrawerHeader';
 export const StoreConflictRow = React.memo(({ item, onClick }: {
     item: StoreConflict; onClick: () => void;
 }) => (
-    <Box onClick={onClick} sx={{
-        display: 'flex', alignItems: 'center', gap: 2, px: 2, py: 1.5,
-        borderBottom: '1px solid #F3F4F6', cursor: 'pointer', transition: 'background 0.15s',
-        '&:hover': { bgcolor: '#F9FAFB' },
-    }}>
-        <Box sx={{
-            width: 40, height: 40, borderRadius: '10px', bgcolor: '#F0FDF4',
-            border: '1px solid #D1FAE5', display: 'flex', alignItems: 'center',
-            justifyContent: 'center', flexShrink: 0,
-        }}>
-            <IconBuildingStore size={20} color="#059669" />
-        </Box>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.3, flexWrap: 'wrap' }}>
-                <Typography sx={{ fontSize: '0.85rem', fontWeight: 500, color: '#111827' }}>
-                    {item.product_short_name}
-                </Typography>
-                <LabelPill label={item.store_name} color="#0E7490" bg="#ECFEFF" border="#A5F3FC" />
-            </Stack>
-            <Typography sx={{ fontSize: '0.72rem', color: '#6B7280' }} noWrap>
-                {item.message}
-            </Typography>
-        </Box>
-        <IconChevronRight size={16} color="#D1D5DB" style={{ flexShrink: 0 }} />
-    </Box>
+    <ConflictTableRow
+        type="Store"
+        title={[item.product_short_name, item.store_name].filter(Boolean).join(' · ')}
+        subtitle={item.message}
+        date={item.created_at ?? item.date}
+        onOpen={onClick}
+    />
 ));
 StoreConflictRow.displayName = 'StoreConflictRow';
 
