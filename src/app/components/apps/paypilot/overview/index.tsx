@@ -129,8 +129,8 @@ const PaypilotOverview = () => {
                         {can.recordPayment && <ActionCard label="Record payment" onClick={go('/apps/paypilot/payments')} />}
                     </Box>
                     <Box sx={{display: 'grid', gap: 2, gridTemplateColumns: {xs: '1fr', md: '1fr 1fr'}}}>
-                        <BarCard title="Overview" points={o.invoiced_by_month} empty="No invoices issued in the last 7 months" />
-                        <BarCard title="Recent activity" points={o.paid_by_day} empty="No payments received in the last 7 days" />
+                        <BarCard title="Overview" points={o.invoiced_by_month ?? []} empty="No invoices issued in the last 7 months" />
+                        <BarCard title="Recent activity" points={o.paid_by_day ?? []} empty="No payments received in the last 7 days" />
                     </Box>
                     <Typography variant="caption" color="text.secondary" display="block" mt={1}>
                         Overview: invoiced per month. Recent activity: payments received per day.
