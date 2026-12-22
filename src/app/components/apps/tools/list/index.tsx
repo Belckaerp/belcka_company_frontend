@@ -1408,7 +1408,7 @@ const ToolsList = () => {
               }}
             />
             <Button
-              variant="outlined"
+              variant="contained"
               startIcon={<IconFileImport size={16} />}
               onClick={handleModelOpen}
             >

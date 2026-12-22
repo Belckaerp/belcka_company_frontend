@@ -1,21 +1,12 @@
-"use client";
 import React, { useCallback, useEffect, useState } from "react";
-import {
-  Drawer,
-  Box,
-  Grid,
-  IconButton,
-  Typography,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-} from "@mui/material";
-import { IconArrowLeft } from "@tabler/icons-react";
-import api from "@/utils/axios";
-import { IconArrowBackUp, IconTrash } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import api from "@/utils/axios";
+import ArchiveDrawer from "@/app/components/common/ArchiveDrawer";
+import { ConfirmModal } from "@/app/components/apps/surveys/shared/FormModal";
+
+// Archived projects in the shared drawer (as the other archived lists): restore or delete, each asked first in the
+// client's confirm modal. Same APIs as before (project/archive-list, unarchive, delete); a restore closes the drawer
+// and refreshes the list, as before.
 
 interface ArchiveProjectProps {
   open: boolean;
@@ -23,57 +14,41 @@ interface ArchiveProjectProps {
   onWorkUpdated?: () => void;
   companyId?: number | null;
 }
-export interface TradeList {
-  trade_id: number;
-  name: string;
-}
 
-export type TeamList = {
+type ArchivedProject = {
   id: number;
   name: string;
+  code?: string | null;
 };
 
-const ArchiveProject: React.FC<ArchiveProjectProps> = ({
-  open,
-  onClose,
-  onWorkUpdated,
-  companyId,
-}) => {
-  const [data, setData] = useState<TeamList[]>([]);
-  const [openDialog, setOpenDialog] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<{
-    id: number;
-    action: "restore" | "delete";
-  } | null>(null);
-  // Fetch data
+const ArchiveProject: React.FC<ArchiveProjectProps> = ({ open, onClose, onWorkUpdated, companyId }) => {
+  const [data, setData] = useState<ArchivedProject[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedItem, setSelectedItem] = useState<{ id: number; action: "restore" | "delete" } | null>(null);
+  const [busy, setBusy] = useState(false);
+
   const fetchProjects = useCallback(async () => {
     if (!companyId) return;
-
+    setLoading(true);
     try {
       const res = await api.get(`project/archive-list?company_id=${companyId}`);
-
-      if (res.data) {
-        setData(res.data.info);
-      }
+      if (res.data) setData(res.data.info || []);
     } catch (err) {
       console.error("Failed to fetch archive projects", err);
+    } finally {
+      setLoading(false);
     }
   }, [companyId]);
 
   useEffect(() => {
-    if (open == true) {
-      fetchProjects();
-    }
-  }, [open]);
+    if (open) fetchProjects();
+  }, [open, fetchProjects]);
 
-  const handleConfirmAction = async () => {
+  const confirm = async () => {
     if (!selectedItem) return;
-
+    setBusy(true);
     try {
-      const payload = {
-        id: selectedItem.id,
-      };
-
+      const payload = { id: selectedItem.id };
       if (selectedItem.action === "restore") {
         const response = await api.post("project/unarchive", payload);
         if (response.data.IsSuccess) {
@@ -81,172 +56,57 @@ const ArchiveProject: React.FC<ArchiveProjectProps> = ({
           fetchProjects();
           onWorkUpdated?.();
           onClose?.();
+        } else {
+          toast.error(response.data.message || "Failed to restore project");
         }
-      } else if (selectedItem.action === "delete") {
-        const response = await api.post(`project/delete`, payload);
+      } else {
+        const response = await api.post("project/delete", payload);
         if (response.data.IsSuccess) {
           toast.success(response.data.message);
           fetchProjects();
           onWorkUpdated?.();
+        } else {
+          toast.error(response.data.message || "Failed to delete project");
         }
       }
     } catch (err) {
       console.error("Action failed", err);
+      toast.error("Something went wrong");
+    } finally {
+      setBusy(false);
+      setSelectedItem(null);
     }
   };
 
+  const name = data.find((d) => d.id === selectedItem?.id)?.name;
+  const restoring = selectedItem?.action === "restore";
+
   return (
-    <Drawer
-      anchor="right"
+    <ArchiveDrawer
       open={open}
       onClose={onClose}
-      sx={{
-        width: 400,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
-          width: 400,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
-          display: "flex",
-          flexDirection: "column",
-        },
-      }}
+      title="Archived projects"
+      loading={loading}
+      emptyText="No archived projects"
+      items={data.map((item) => ({ id: item.id, name: item.name, subtitle: item.code || undefined }))}
+      onRestore={(id) => setSelectedItem({ id: Number(id), action: "restore" })}
+      onDelete={(id) => setSelectedItem({ id: Number(id), action: "delete" })}
     >
-      <Box
-        sx={{
-          flex: 1,
-          overflowY: "auto",
-          paddingRight: 1,
-        }}
-      >
-        <Box className="task-form">
-          <Grid container>
-            <Grid size={{ xs: 12, lg: 12 }}>
-              <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                <IconButton size="small" onClick={onClose}>
-                  <IconArrowLeft size={18} />
-                </IconButton>
-                <Typography variant="h6" color="inherit" fontWeight={600}>
-                  Archived Project List
-                </Typography>
-              </Box>
-
-              {data.map((item, index) => (
-                <Box
-                  key={index}
-                  mt={2}
-                  p={2}
-                  position="relative"
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="space-between"
-                  sx={{
-                    border: "1px solid #999999",
-                    borderRadius: "15px",
-                  }}
-                >
-                  <Box
-                    display="flex"
-                    justifyContent="space-between"
-                    alignItems="center"
-                    width="100%"
-                  >
-                    <Box display={"flex"} alignItems={"center"} gap={1}>
-                      <Typography variant="subtitle1" fontWeight={600}>
-                        Name:
-                      </Typography>
-                      <Typography
-                        color="textSecondary"
-                        variant="body1"
-                        fontWeight={600}
-                        className="f-14"
-                        sx={{
-                          display: "-webkit-box",
-                          WebkitBoxOrient: "vertical",
-                          WebkitLineClamp: 3,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          lineHeight: 1.25,
-                          maxWidth: 180,
-                          wordBreak: "break-word",
-                        }}
-                      >
-                        {item.name}
-                      </Typography>
-                    </Box>
-                    <Box display={"flex"} fontSize="10px">
-                      <IconButton
-                        color="primary"
-                        size="small"
-                        onClick={() => {
-                          setSelectedItem({ id: item.id, action: "restore" });
-                          setOpenDialog(true);
-                        }}
-                      >
-                        <IconArrowBackUp size={18}/>
-                      </IconButton>
-                      <IconButton
-                        color="error"
-                        size="small"
-                        onClick={() => {
-                          setSelectedItem({ id: item.id, action: "delete" });
-                          setOpenDialog(true);
-                        }}
-                      >
-                        <IconTrash size={18}/>
-                      </IconButton>
-                    </Box>
-                  </Box>
-                </Box>
-              ))}
-            </Grid>
-          </Grid>
-        </Box>
-      </Box>
-
-      <Box mt={2}>
-        <Button
-          color="inherit"
-          variant="outlined"
-          onClick={onClose}
-        >
-          Close
-        </Button>
-      </Box>
-
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
-        <DialogTitle>
-          {selectedItem?.action === "restore"
-            ? "Restore Project"
-            : "Confirm Deletion"}
-        </DialogTitle>
-        <DialogContent>
-          <Typography color="textSecondary">
-            Are you sure you want to <strong>{selectedItem?.action}</strong>{" "}
-            this project?
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setOpenDialog(false)}
-            variant="outlined"
-            color="primary"
-          >
-            Cancel
-          </Button>
-          <Button
-            color="error"
-            variant="contained"
-            onClick={() => {
-              handleConfirmAction();
-              setOpenDialog(false);
-            }}
-          >
-            {selectedItem?.action === "restore" ? "Confirm" : "Delete"}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Drawer>
+      <ConfirmModal
+        open={!!selectedItem}
+        title={restoring ? "Restore project" : "Delete project"}
+        message={
+          <>
+            {restoring ? "Restore" : "Delete"} <b>{name}</b>? {!restoring && "This cannot be undone."}
+          </>
+        }
+        confirmLabel={restoring ? "Restore" : "Delete"}
+        confirmColor={restoring ? "primary" : "error"}
+        busy={busy}
+        onClose={() => setSelectedItem(null)}
+        onConfirm={confirm}
+      />
+    </ArchiveDrawer>
   );
 };
 

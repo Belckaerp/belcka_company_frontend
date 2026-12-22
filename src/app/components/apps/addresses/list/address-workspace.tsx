@@ -1136,8 +1136,8 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                   <TableHead>
                     <TableRow>
                       {/* checkbox and arrow columns only as wide as their controls */}
-                      <TableCell padding="checkbox" sx={{ ...stickyHeadCell, width: 52, minWidth: 0 }} />
-                      <TableCell sx={{ ...stickyHeadCell, width: 44, minWidth: 0, px: 0 }} />
+                      <TableCell padding="checkbox" sx={{ ...stickyHeadCell, width: 50, minWidth: "50px !important", p: 0, "&::after": { display: "none !important" } }} />
+                      <TableCell sx={{ ...stickyHeadCell, width: 50, minWidth: "50px !important", px: 0, "&::after": { display: "none !important" } }} />
                       <TableCell sx={stickyHeadCell}>Address</TableCell>
                       <TableCell sx={stickyHeadCell}>Location</TableCell>
                       <TableCell sx={stickyHeadCell}>Cases</TableCell>
@@ -1172,9 +1172,15 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                         return (
                           <React.Fragment key={address.id}>
                             <TableRow hover>
-                              <TableCell padding="checkbox">
+                              <TableCell padding="checkbox" sx={{ width: 50, p: 0 }}>
                                 <CustomCheckbox
                                   size="small"
+                                  sx={{
+                                    display: "flex",
+                                    width: "fit-content",
+                                    mx: "auto",
+                                    "& span": { ml: 0 },
+                                  }}
                                   checked={Boolean(selectedById[address.id])}
                                   onChange={() => {
                                     setSelectedById((current) => {
@@ -1187,7 +1193,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                   }}
                                 />
                               </TableCell>
-                              <TableCell>
+                              <TableCell sx={{ width: 50, pl: "18px", pr: 0 }}>
                                 <IconButton
                                   size="small"
                                   onClick={() => toggleExpanded(address)}

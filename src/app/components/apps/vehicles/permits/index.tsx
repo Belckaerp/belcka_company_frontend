@@ -520,7 +520,7 @@ const PermitsPage: React.FC = () => {
                     />
                 </Stack>
                 <Stack direction="row" spacing={1}>
-                    <Button variant="outlined" startIcon={<IconDownload size={18} />} onClick={exportCsv}>
+                    <Button variant="contained" startIcon={<IconDownload size={18} />} onClick={exportCsv}>
                         {selected.size ? `Export ${selected.size} selected` : 'Export Excel'}
                     </Button>
                     <Button

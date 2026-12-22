@@ -1,61 +1,28 @@
 "use client";
-import React, { useEffect, useState, useMemo, useCallback } from "react";
-import {
-  TableContainer,
-  Table,
-  TableRow,
-  TableCell,
-  TableBody,
-  TableHead,
-  Typography,
-  Box,
-  Grid,
-  Button,
-  Divider,
-  IconButton,
-  Stack,
-  TextField,
-  InputAdornment,
-  MenuItem,
-  Tooltip,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogActions,
-  Menu,
-  ListItemIcon,
-  Popover,
-  FormGroup,
-  FormControlLabel,
-  Checkbox,
-} from "@mui/material";
-import {
-  createColumnHelper} from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
-import {
-  IconDotsVertical,
-  IconEdit,
-  IconNotes,
-  IconPlus,
-  IconSearch,
-  IconTrash,
-  IconX,
-} from "@tabler/icons-react";
-import api from "@/utils/axios";
-import dayjs from "dayjs";
-import customParseFormat from "dayjs/plugin/customParseFormat";
-import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
+import React, { useState } from "react";
+import { Box, Button, Divider, IconButton, Stack, Tooltip } from "@mui/material";
+import { createColumnHelper } from "@tanstack/react-table";
+import { IconArchive, IconPencil, IconPlus } from "@tabler/icons-react";
+import toast from "react-hot-toast";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
-import toast from "react-hot-toast";
+import api from "@/utils/axios";
+import { useServerTable } from "@/hooks/useServerTable";
+import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
+import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
+import ColumnVisibilityButton from "@/app/components/apps/inventory-new/shared/ColumnVisibilityButton";
+import { selectColumn } from "@/app/components/apps/inventory-new/shared/selectColumn";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
+import { ConfirmModal, modalDangerBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import { actionSx, tableHeadSx, toolbarButtonSx, toolbarRowSx, toolbarSearchSx } from "@/app/components/apps/surveys/shared/listStyle";
+import HolidayForm, { formatHolidayDate } from "../form";
 import ArchiveHoliday from "../archive";
-import AddHoliday from "../create";
-import EditHoliday from "../edit";
-import { AxiosResponse } from "axios";
-import Image from "next/image";
-import SkeletonLoader from "@/app/components/SkeletonLoader";
 
-dayjs.extend(customParseFormat);
+// System Administration › General › Holidays, in the client's list look (as Leave categories): a toolbar with search
+// (Archive while rows are selected), Columns, Archived and Add holiday, then the table (Title | Start date | End date |
+// Total days | Added by | Actions) and the paging footer. Edit and Archive are direct row buttons; add / edit open the
+// client's centred modal. Same APIs as before (holiday/get, add, edit, archive, archive-list).
 
 export type HolidayItem = {
   id: number;
@@ -72,635 +39,204 @@ export type HolidayItem = {
   updated_at: string;
 };
 
-import { useServerTable } from "@/hooks/useServerTable";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
-import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
+const columnHelper = createColumnHelper<HolidayItem>();
+const cellSx = { fontSize: ".875rem", color: "#11142d" };
 
-import ColumnsButton from "@/app/components/common/ColumnsButton";
 const HolidayList = () => {
   const [data, setData] = useState<HolidayItem[]>([]);
-  const [fetchingHolidays, setFetchingHolidays] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
-  const handleSelectAllRows = (checked: boolean) => {
-    if (checked) {
-      const allIds = data.map((item: any) => item.id);
-      setSelectedRowIds(new Set(allIds));
-    } else {
-      setSelectedRowIds(new Set());
-    }
-  };
 
-  const [openArchiveDialog, setOpenArchiveDialog] = useState(false);
-  const [holidaysToArchive, setHolidaysToArchive] = useState<number[]>([]);
-  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
-  const [anchorElMenu, setAnchorElMenu] = useState<null | HTMLElement>(null);
-  const [anchorElPopover, setAnchorElPopover] = useState<null | HTMLElement>(
-    null,
-  );
-  const [columnSearch, setColumnSearch] = useState("");
-  const [openAdd, setOpenAdd] = useState(false);
-  const [openEdit, setOpenEdit] = useState(false);
-  const [selectedHolidayId, setSelectedHolidayId] = useState<number>(0);
+  // Add / edit (formFor: null = closed, 0 = add, id = edit)
+  const [formFor, setFormFor] = useState<number | null>(null);
   const [archiveDrawerOpen, setArchiveDrawerOpen] = useState(false);
-
-  const openMenu = Boolean(anchorElMenu);
+  // Archive (one row or the selected rows)
+  const [toArchive, setToArchive] = useState<number[]>([]);
+  const [archiving, setArchiving] = useState(false);
 
   const session = useSession();
-  const user = session.data?.user as User & { company_id?: number | null };
+  const user = session.data?.user as User & { company_id?: number | null; id?: string };
   const { columnVisibility, onColumnVisibilityChange } = usePersistentColumnVisibility({
     storageKey: `cv_${user?.company_id}_${user?.id}_settings_holidays`,
     enabled: !!user?.id,
   });
 
-
   const fetchHolidays = async () => {
-    setFetchingHolidays(true);
+    if (!user?.company_id) return;
+    setLoading(true);
     try {
       let url = `holiday/get?company_id=${user.company_id}&page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}`;
-      if (searchTerm) {
-        url += `&search=${encodeURIComponent(searchTerm)}`;
-      }
-      const res: AxiosResponse<any> = await api.get(url);
+      if (searchTerm) url += `&search=${encodeURIComponent(searchTerm)}`;
+      const res = await api.get(url);
       if (res.data?.info) {
         setData(res.data.info);
         setPageCount(res.data.data?.totalPages || 0);
         setTotalRows(res.data.data?.totalItems || 0);
       }
-
-      console.log(data, "daata");
     } catch (err) {
       console.error("Failed to fetch holidays", err);
     } finally {
-      setFetchingHolidays(false);
+      setLoading(false);
     }
   };
 
-  const formatDate = (date: string) => {
-    if (!date) return "-";
-
-    const parsed = dayjs(date, "DD/MM/YYYY", true);
-    if (parsed.isValid()) {
-      return parsed.format("DD/MM/YYYY");
+  const archive = async () => {
+    setArchiving(true);
+    try {
+      const res = await api.post("holiday/archive", { holiday_ids: toArchive.join(",") });
+      toast.success(res.data.message);
+      setSelectedRowIds((prev) => {
+        const next = new Set(prev);
+        toArchive.forEach((id) => next.delete(id));
+        return next;
+      });
+      await fetchHolidays();
+    } catch {
+      toast.error("Failed to archive holiday");
+    } finally {
+      setArchiving(false);
+      setToArchive([]);
     }
-    const iso = dayjs(date);
-
-    return iso.isValid() ? iso.format("DD/MM/YYYY") : "-";
   };
-
-  const handleEdit = useCallback((id: number) => {
-    setSelectedHolidayId(id);
-    setOpenEdit(true);
-  }, []);
-
-  const filteredData = useMemo(() => {
-    return data;
-  }, [data]);
-
-  const columnHelper = createColumnHelper<HolidayItem>();
 
   const columns = [
-    {
-      id: "select",
-      header: () => (
-        <Stack direction="row" alignItems="center">
-          <CustomCheckbox
-            checked={
-              selectedRowIds.size === filteredData.length &&
-              filteredData.length > 0
-            }
-            indeterminate={
-              selectedRowIds.size > 0 &&
-              selectedRowIds.size < filteredData.length
-            }
-            onClick={(e: React.MouseEvent) => e.stopPropagation()}
-            onChange={(e) => { e.stopPropagation(); e.preventDefault(); handleSelectAllRows(e.target.checked); }}
-          />
-        </Stack>
-      ),
-      cell: ({ row }: any) => {
-        const item = row.original as HolidayItem;
-        const isChecked = selectedRowIds.has(item.id);
-        const isHovered = hoveredRow === item.id;
-        const showCheckbox = isChecked || isHovered;
-        return (
-          <Stack
-            direction="row"
-            alignItems="center"
-            onMouseEnter={() => setHoveredRow(item.id)}
-            onMouseLeave={() => setHoveredRow(null)}
-            sx={{ pl: 1 }}
-          >
-            <CustomCheckbox
-              checked={isChecked}
-              onClick={(e: React.MouseEvent) => e.stopPropagation()}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                e.stopPropagation();
-                const next = new Set(selectedRowIds);
-                isChecked ? next.delete(item.id) : next.add(item.id);
-                setSelectedRowIds(next);
-              }}
-              sx={{
-                opacity: showCheckbox ? 1 : 0,
-                pointerEvents: showCheckbox ? "auto" : "none",
-                transition: "opacity 0.2s ease",
-              }}
-            />
-          </Stack>
-        );
-      },
-    },
+    selectColumn(data, selectedRowIds, setSelectedRowIds),
     columnHelper.accessor("title", {
       id: "title",
-      header: () => (
-        <Typography variant="subtitle2" fontWeight="inherit">
-          Title
-        </Typography>
-      ),
-      enableSorting: true,
+      header: () => "Title",
       cell: ({ row }) => (
-        <Typography className="f-14">{row.original.title ?? "-"}</Typography>
+        <Box component="span" sx={{ ...cellSx, fontWeight: 500 }}>
+          {row.original.title ?? "-"}
+        </Box>
       ),
     }),
     columnHelper.accessor("start_date", {
       id: "start_date",
-      header: () => (
-        <Typography variant="subtitle2" fontWeight="inherit">
-          Start Date
-        </Typography>
-      ),
-      enableSorting: true,
-      cell: ({ row }) => (
-        <Typography className="f-14">
-          {formatDate(row.original.start_date)}
-        </Typography>
-      ),
+      header: () => "Start date",
+      meta: { width: 140 },
+      cell: ({ row }) => <Box component="span" sx={cellSx}>{formatHolidayDate(row.original.start_date)}</Box>,
     }),
     columnHelper.accessor("end_date", {
       id: "end_date",
-      header: () => (
-        <Typography variant="subtitle2" fontWeight="inherit">
-          End Date
-        </Typography>
-      ),
-      enableSorting: true,
-      cell: ({ row }) => (
-        <Typography className="f-14">
-          {formatDate(row.original.end_date)}
-        </Typography>
-      ),
+      header: () => "End date",
+      meta: { width: 140 },
+      cell: ({ row }) => <Box component="span" sx={cellSx}>{formatHolidayDate(row.original.end_date)}</Box>,
     }),
     columnHelper.accessor("total_day", {
       id: "total_day",
-      header: () => (
-        <Typography variant="subtitle2" fontWeight="inherit">
-          Total Days
-        </Typography>
-      ),
-      enableSorting: true,
-      cell: ({ row }) => (
-        <Typography className="f-14">
-          {row.original.total_day ?? "-"}
-        </Typography>
-      ),
+      header: () => "Total days",
+      meta: { width: 120 },
+      cell: ({ row }) => <Box component="span" sx={cellSx}>{row.original.total_day ?? "-"}</Box>,
     }),
     columnHelper.accessor("added_by_name", {
       id: "added_by_name",
-      header: () => (
-        <Typography variant="subtitle2" fontWeight="inherit">
-          Added By
-        </Typography>
-      ),
-      enableSorting: true,
-      cell: ({ row }) => (
-        <Typography className="f-14">
-          {row.original.added_by_name ?? "-"}
-        </Typography>
-      ),
+      header: () => "Added by",
+      meta: { width: 200 },
+      cell: ({ row }) => <Box component="span" sx={cellSx}>{row.original.added_by_name ?? "-"}</Box>,
     }),
     columnHelper.display({
       id: "actions",
-      header: "Actions",
-      cell: ({ row }) => {
-        const item = row.original;
-        return (
-          <Box display="flex" gap={1} alignItems="center">
-            <Tooltip title="Edit">
-              <IconButton onClick={() => handleEdit(item.id)} color="primary">
-                <IconEdit size={18} />
-              </IconButton>
-            </Tooltip>
-          </Box>
-        );
-      },
+      header: () => "Actions",
+      meta: { width: 100 },
+      cell: ({ row }) => (
+        <Stack direction="row" gap="4px">
+          <Tooltip title="Edit">
+            <IconButton aria-label={`Edit ${row.original.title}`} onClick={() => setFormFor(row.original.id)} sx={actionSx}>
+              <IconPencil size={16} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Archive">
+            <IconButton aria-label={`Archive ${row.original.title}`} onClick={() => setToArchive([row.original.id])} sx={actionSx}>
+              <IconArchive size={16} />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+      ),
     }),
   ];
 
-  const {
-    table,
-    pagination,
-    setPagination,
-    pageCount,
-    setPageCount,
-    totalRows,
-    setTotalRows,
-    sorting,
-    setSorting,
-    columnFilters,
-    setColumnFilters,
-  } = useServerTable({
-    data: filteredData,
+  const { table, pagination, setPageCount, totalRows, setTotalRows } = useServerTable({
+    data,
     columns,
-    fetchData: () => {
-      if (user?.company_id) fetchHolidays();
-    },
+    fetchData: fetchHolidays,
     debounceDependencies: [searchTerm, user?.company_id],
     state: { columnVisibility },
     onColumnVisibilityChange,
   });
 
-  const simpleColumns = columns.map((col) => ({
-    name: col.id ?? "Unnamed Column",
-    width: "auto",
-  }));
-
   return (
-    <Box
-      sx={{
-        height: "calc(100vh - var(--page-offset, 100px))",
-        display: "flex",
-        flexDirection: "column",
-      }}
-      mt={2}
-    >
-      {/* Toolbar */}
-      <Stack
-        mr={2}
-        ml={2}
-        mb={2}
-        justifyContent="space-between"
-        direction={{ xs: "column", sm: "row" }}
-        spacing={{ xs: 1, sm: 2, md: 4 }}
-      >
-        <Grid display="flex" gap={1} alignItems="center">
-          <TextField
-            size="small"
-            variant="outlined"
-            placeholder="Search..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            slotProps={{
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconSearch size={16} />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-        </Grid>
-
-        <Stack
-          mb={2}
-          justifyContent="end"
-          direction={{ xs: "column", sm: "row" }}
-        >
+    <Box sx={{ height: "calc(100vh - var(--page-offset, 100px))", display: "flex", flexDirection: "column" }}>
+      {/* Toolbar: search (and Archive while rows are selected); Columns, Archived and Add holiday on the right */}
+      <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" gap={1} sx={toolbarRowSx}>
+        <Stack direction="row" alignItems="center" gap="7px" flexWrap="wrap">
+          <SearchField iconStart placeholder="Search..." value={searchTerm} onChange={setSearchTerm} sx={toolbarSearchSx} />
           {selectedRowIds.size > 0 && (
             <Button
               variant="outlined"
-              color="error"
-              startIcon={<IconTrash width={18} />}
-              onClick={() => {
-                setHolidaysToArchive(Array.from(selectedRowIds));
-                setOpenArchiveDialog(true);
-              }}
+              startIcon={<IconArchive size={16} />}
+              onClick={() => setToArchive(Array.from(selectedRowIds))}
+              sx={[modalDangerBtnSx, { "&&&": { height: 35, minHeight: 35, py: 0 } }]}
             >
-              Archive
+              Archive {selectedRowIds.size}
             </Button>
           )}
-
-          {/* Column visibility */}
-          <ColumnsButton onClick={(e) => setAnchorElPopover(e.currentTarget)} sx={{ ml: 1 }} />
-          <Popover
-            open={Boolean(anchorElPopover)}
-            anchorEl={anchorElPopover}
-            onClose={() => setAnchorElPopover(null)}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            transformOrigin={{ vertical: "top", horizontal: "right" }}
-            PaperProps={{ sx: { width: 220, p: 1, borderRadius: 2 } }}
-          >
-            <TextField
-              size="small"
-              placeholder="Search"
-              fullWidth
-              value={columnSearch}
-              onChange={(e) => setColumnSearch(e.target.value)}
-              sx={{ mb: 1 }}
-            />
-            <FormGroup>
-              {table
-                .getAllLeafColumns()
-                .filter((col: any) => {
-                  const excluded = ["select", "actions"];
-                  if (excluded.includes(col.id)) return false;
-                  return col.id
-                    .toLowerCase()
-                    .includes(columnSearch.toLowerCase());
-                })
-                .map((col: any) => (
-                  <FormControlLabel
-                    key={col.id}
-                    control={
-                      <CustomCheckbox
-                          checked={col.getIsVisible()}
-                        onChange={col.getToggleVisibilityHandler()}
-                      />
-                    }
-                    label={
-                      col.columnDef.meta?.label ||
-                      (typeof col.columnDef.header === "string" &&
-                      col.columnDef.header.trim() !== ""
-                        ? col.columnDef.header
-                        : col.id
-                            .replace(/([A-Z])/g, " $1")
-                            .replace(/^./, (s: string) => s.toUpperCase())
-                            .trim())
-                    }
-                    sx={{ textTransform: "none" }}
-                  />
-                ))}
-            </FormGroup>
-          </Popover>
-
-          {/* Dot menu */}
-          <IconButton
-            onClick={(e) => setAnchorElMenu(e.currentTarget)}
-            sx={{ margin: "0px" }}
-          >
-            <IconDotsVertical width={18} />
-          </IconButton>
-          <Menu
-            anchorEl={anchorElMenu}
-            open={openMenu}
-            onClose={() => setAnchorElMenu(null)}
-          >
-            <MenuItem
-              onClick={() => {
-                setAnchorElMenu(null);
-                setOpenAdd(true);
-              }}
-            >
-              <ListItemIcon>
-                <IconPlus width={18} />
-              </ListItemIcon>
-              Add Holiday
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                setAnchorElMenu(null);
-                setArchiveDrawerOpen(true);
-              }}
-            >
-              <ListItemIcon>
-                <IconNotes width={18} />
-              </ListItemIcon>
-              Archived Holiday List
-            </MenuItem>
-          </Menu>
+        </Stack>
+        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexWrap="wrap">
+          <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
+          <Button variant="outlined" startIcon={<IconArchive size={16} />} onClick={() => setArchiveDrawerOpen(true)} sx={toolbarButtonSx}>
+            Archived
+          </Button>
+          <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setFormFor(0)} sx={toolbarButtonSx}>
+            Add holiday
+          </Button>
         </Stack>
       </Stack>
+      <Divider />
 
-      {/* Archive drawer */}
-      <ArchiveHoliday
-        open={archiveDrawerOpen}
-        onClose={() => setArchiveDrawerOpen(false)}
-        onWorkUpdated={fetchHolidays}
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          flex: 1,
+          minHeight: 130,
+          "& .MuiTableCell-root": { px: "12px" },
+          "&& thead .header-checkbox": { height: "auto !important", width: "auto !important", p: "0 !important" },
+          "& table": { minWidth: 820 },
+          ...tableHeadSx,
+        }}
+      >
+        <InventoryTable table={table} loading={loading} rowCount={data.length} onRowClick={(row: HolidayItem) => setFormFor(row.id)} />
+      </Box>
+      <Divider />
+      <TablePaginationFooter selectedCount={selectedRowIds.size} table={table} totalRows={totalRows} />
+
+      {/* Add / edit */}
+      <HolidayForm
+        open={formFor !== null}
+        holidayId={formFor || null}
+        companyId={user?.company_id}
+        onClose={() => setFormFor(null)}
+        onSaved={fetchHolidays}
       />
 
-      <Divider />
+      {/* Archived holidays */}
+      <ArchiveHoliday open={archiveDrawerOpen} onClose={() => setArchiveDrawerOpen(false)} onWorkUpdated={fetchHolidays} />
 
-      {/* Table */}
-      <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-        <TableContainer>
-          <Table stickyHeader aria-label="holiday table">
-            <TableHead>
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => {
-                    const isActive = header.column.getIsSorted();
-                    const isAsc = isActive === "asc";
-                    const isSortable = header.column.getCanSort();
-                    return (
-                      <TableCell
-                        key={header.id}
-                        align="center"
-                        sx={{
-                          paddingTop: "8px",
-                          paddingBottom: "8px",
-                          width:
-                            header.column.id === "actions"
-                              ? 120
-                              : header.column.id === "select"
-                                ? 30
-                                : "auto",
-                        }}
-                      >
-                        <Box
-                          onClick={header.column.getToggleSortingHandler()}
-                          sx={{
-                            cursor: isSortable ? "pointer" : "default",
-                            display: "flex",
-                            justifyContent: "flex-start",
-                            "&:hover": { color: "#888" },
-                            "&:hover .hoverIcon": { opacity: 1 },
-                          }}
-                        >
-                          <Typography variant="subtitle2" component="div">
-                            {flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
-                            )}
-                          </Typography>
-                          {isSortable && (
-                            <Box
-                              component="span"
-                              className="hoverIcon"
-                              ml={0.5}
-                              sx={{
-                                opacity: isActive ? 1 : 0,
-                                transition: "opacity 0.2s",
-                                fontSize: "0.9rem",
-                                color: isActive ? "#000" : "#888",
-                                display: "flex",
-                                alignItems: "center",
-                              }}
-                            >
-                              {isActive ? (isAsc ? "↑" : "↓") : "↑"}
-                            </Box>
-                          )}
-                        </Box>
-                      </TableCell>
-                    );
-                  })}
-                </TableRow>
-              ))}
-            </TableHead>
-            <TableBody>
-              {fetchingHolidays ? (
-                <SkeletonLoader
-                  columns={simpleColumns}
-                  rowCount={simpleColumns.length}
-                />
-              ) : data.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={columns.length}>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        height: "calc(50vh - 100px)",
-                      }}
-                    >
-                      <Image
-                        src="/images/no-data.png"
-                        alt="No data"
-                        width={200}
-                        height={200}
-                        style={{ maxWidth: "100%", maxHeight: "100%" }}
-                      />
-                    </Box>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        {data.length > 0 && <Divider />}
-      </Box>
-
-      <Divider />
-
-      {/* Add Holiday Dialog */}
-      <Dialog
-        open={openAdd}
-        onClose={() => setOpenAdd(false)}
-        fullWidth
-        maxWidth="sm"
-      >
-        <DialogTitle>
-          <Typography color="text.primary" fontWeight={500} fontSize="1rem">
-            Add Holiday
-          </Typography>
-          <IconButton
-            onClick={() => setOpenAdd(false)}
-            sx={{ position: "absolute", right: 12, top: 8 }}
-          >
-            <IconX size={18} />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent>
-          <AddHoliday
-            open={openAdd}
-            onClose={() => setOpenAdd(false)}
-            onWorkUpdated={() => {
-              fetchHolidays();
-              setOpenAdd(false);
-            }}
-          />
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit Holiday Dialog */}
-      <Dialog
-        open={openEdit}
-        onClose={() => setOpenEdit(false)}
-        fullWidth
-        maxWidth="sm"
-      >
-        <DialogTitle>
-          <Typography color="text.primary" fontWeight={500} fontSize="1rem">
-            Edit Holiday
-          </Typography>
-          <IconButton
-            onClick={() => setOpenEdit(false)}
-            sx={{ position: "absolute", right: 12, top: 8 }}
-          >
-            <IconX size={18} />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent>
-          <EditHoliday
-            id={selectedHolidayId}
-            open={openEdit}
-            onClose={() => setOpenEdit(false)}
-            onWorkUpdated={() => {
-              fetchHolidays();
-              setOpenEdit(false);
-            }}
-          />
-        </DialogContent>
-      </Dialog>
-
-      {/* Archive confirm dialog */}
-      <Dialog
-        open={openArchiveDialog}
-        onClose={() => setOpenArchiveDialog(false)}
-      >
-        <DialogTitle>Confirm Archive</DialogTitle>
-        <DialogContent>
-          <Typography color="textSecondary">
-            Are you sure you want to archive the selected holiday?
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setOpenArchiveDialog(false)}
-            variant="outlined"
-            color="primary"
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="outlined"
-            color="error"
-            onClick={async () => {
-              try {
-                const payload = { holiday_ids: holidaysToArchive.join(",") };
-                const response: AxiosResponse<any> = await api.post(
-                  "holiday/archive",
-                  payload,
-                );
-                toast.success(response.data.message);
-                setSelectedRowIds(new Set());
-                await fetchHolidays();
-              } catch {
-                toast.error("Failed to archive holiday");
-              } finally {
-                setOpenArchiveDialog(false);
-              }
-            }}
-          >
-            Archive
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      <TablePaginationFooter selectedCount={typeof selectedRowIds !== "undefined" ? selectedRowIds.size : undefined} table={table} totalRows={totalRows} />
+      {/* Archive one or the selected holidays */}
+      <ConfirmModal
+        open={toArchive.length > 0}
+        title={toArchive.length > 1 ? `Archive ${toArchive.length} holidays?` : "Archive holiday?"}
+        message={
+          toArchive.length > 1
+            ? "They move to Archived, where you can restore them."
+            : `${data.find((d) => d.id === toArchive[0])?.title ?? "This holiday"} moves to Archived, where you can restore it.`
+        }
+        confirmLabel="Archive"
+        busy={archiving}
+        onClose={() => setToArchive([])}
+        onConfirm={archive}
+      />
     </Box>
   );
 };

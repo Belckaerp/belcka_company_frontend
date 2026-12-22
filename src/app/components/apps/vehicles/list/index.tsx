@@ -824,7 +824,7 @@ const VehicleList: React.FC = () => {
                                 Archived ({counts.archived})
                             </ToggleButton>
                         </ToggleButtonGroup>
-                        <Button variant="outlined" startIcon={<IconDownload size={18} />} onClick={exportCsv}>
+                        <Button variant="contained" startIcon={<IconDownload size={18} />} onClick={exportCsv}>
                             Export Excel
                         </Button>
                         {!isArchiveView && (

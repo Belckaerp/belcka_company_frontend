@@ -538,7 +538,7 @@ const FuelCardsPage: React.FC = () => {
                 </Box>
                 <Stack direction="row" spacing={1}>
                     <Button
-                        variant="outlined"
+                        variant="contained"
                         startIcon={<IconFileImport size={18} />}
                         onClick={() => setImportOpen(true)}
                     >

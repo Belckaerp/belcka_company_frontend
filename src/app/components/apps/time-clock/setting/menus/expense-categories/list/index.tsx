@@ -2,15 +2,7 @@
 import React, { useState } from "react";
 import { Box, Button, Dialog, Divider, IconButton, Stack, Tooltip } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
-import { IconNotes, IconSearch, IconTrash, IconX } from "@tabler/icons-react";
-import api from "@/utils/axios";
-import dayjs from "dayjs";
-import customParseFormat from "dayjs/plugin/customParseFormat";
-import Link from "next/link";
-import { IconDotsVertical } from "@tabler/icons-react";
-import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
-import { IconPlus } from "@tabler/icons-react";
+import { IconArchive, IconPencil, IconPlus, IconX } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
@@ -44,8 +36,9 @@ export type ExpenseCategoryList = {
 
 const PLACEHOLDER = "/images/products/product.svg";
 
-import ColumnsButton from "@/app/components/common/ColumnsButton";
-const TablePagination = () => {
+const columnHelper = createColumnHelper<ExpenseCategoryList>();
+
+const ExpenseCategoryListPage = () => {
   const { t } = useTranslation();
   const [data, setData] = useState<ExpenseCategoryList[]>([]);
   const [loading, setLoading] = useState(true);

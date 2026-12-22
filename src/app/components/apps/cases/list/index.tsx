@@ -1452,14 +1452,14 @@ const CasesList = ({
                 </Button>
               )}
               <Button
-                variant="outlined"
+                variant="contained"
                 onClick={exportCases}
                 sx={{ mt: { xs: 1, sm: 0 }, ml: 1 }}
               startIcon={<IconFileExport size={16} />}
             >Export
               </Button>
               <Button
-                variant="outlined"
+                variant="contained"
                 startIcon={<IconFileImport size={16} />}
                 onClick={() => setOpenModel(true)}
                 sx={{ mt: { xs: 1, sm: 0 }, ml: 1 }}

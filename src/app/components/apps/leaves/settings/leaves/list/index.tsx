@@ -1,61 +1,30 @@
 "use client";
-import React, { useEffect, useState, useMemo, useCallback } from "react";
-import {
-  TableContainer,
-  Table,
-  TableRow,
-  TableCell,
-  TableBody,
-  TableHead,
-  Typography,
-  Box,
-  Grid,
-  Button,
-  Divider,
-  IconButton,
-  Stack,
-  TextField,
-  InputAdornment,
-  MenuItem,
-  DialogActions,
-  DialogTitle,
-  DialogContent,
-  Dialog,
-  Menu,
-  ListItemIcon,
-  Tooltip,
-  Popover,
-  FormGroup,
-  FormControlLabel,
-  Checkbox,
-} from "@mui/material";
+import React, { useState } from "react";
+import { Box, Button, Divider, IconButton, Stack, Tooltip } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
-import {
-  IconNotes,
-  IconSearch,
-  IconSettings,
-  IconTrash,
-} from "@tabler/icons-react";
-import api from "@/utils/axios";
-import dayjs from "dayjs";
-import customParseFormat from "dayjs/plugin/customParseFormat";
-import Link from "next/link";
-import { IconDotsVertical } from "@tabler/icons-react";
-import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
-import { IconPlus } from "@tabler/icons-react";
+import { IconArchive, IconPencil, IconPlus, IconShield } from "@tabler/icons-react";
+import { usePathname, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
-import { IconEdit } from "@tabler/icons-react";
-import CreateLeave from "../create";
-import EditLeave from "../edit";
+import api from "@/utils/axios";
+import { useServerTable } from "@/hooks/useServerTable";
+import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
+import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
+import ColumnVisibilityButton from "@/app/components/apps/inventory-new/shared/ColumnVisibilityButton";
+import { selectColumn } from "@/app/components/apps/inventory-new/shared/selectColumn";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
+import { ConfirmModal, modalDangerBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import { actionSx, pillSx, tableHeadSx, toolbarButtonSx, toolbarRowSx, toolbarSearchSx } from "@/app/components/apps/surveys/shared/listStyle";
+import LeaveCategoryForm, { LEAVE_TYPES } from "../form";
 import ArchiveLeave from "../archive";
-import Image from "next/image";
-import SkeletonLoader from "@/app/components/SkeletonLoader";
-import LeaveSetting from "../leave-settings/leave-setting";
 
-dayjs.extend(customParseFormat);
+// System Administration › General › Leave categories, in the client's list look (as Expense categories):
+// a toolbar with search (Archive while rows are selected), Columns, Leave limit, Archived and Add category, then the
+// table (Name | Type | Actions) and the paging footer. Edit and Archive are direct row buttons; add / edit open the
+// client's centred modal. Same APIs as before (company-leaves/get, create, update, archive, archive-list).
+// The old gear opened the leave-limit drawer: that setting is its own page now, so the button opens it there.
 
 export type LeaveList = {
   id: number;
@@ -64,825 +33,201 @@ export type LeaveList = {
   company_name?: string;
 };
 
-import { useServerTable } from "@/hooks/useServerTable";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
-import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
+const columnHelper = createColumnHelper<LeaveList>();
 
-import ColumnsButton from "@/app/components/common/ColumnsButton";
-const TablePagination = () => {
+const LeaveCategoryList = () => {
+  const router = useRouter();
+  const pathname = usePathname();
   const [data, setData] = useState<LeaveList[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [fetchLeave, setFetchLeave] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
-  const handleSelectAllRows = (checked: boolean) => {
-    if (checked) {
-      const allIds = data.map((item: any) => item.id);
-      setSelectedRowIds(new Set(allIds));
-    } else {
-      setSelectedRowIds(new Set());
-    }
-  };
 
-  const [open, setOpen] = useState(false);
+  // Add / edit (formFor: null = closed, 0 = add, id = edit)
+  const [formFor, setFormFor] = useState<number | null>(null);
+  const [archiveDrawerOpen, setArchiveDrawerOpen] = useState(false);
+  // Archive (one row or the selected rows)
+  const [toArchive, setToArchive] = useState<number[]>([]);
+  const [archiving, setArchiving] = useState(false);
 
   const session = useSession();
-  const id = session.data?.user as User & {
-    company_id?: number | null;
-    id?: string;
-  };
-  const { columnVisibility, onColumnVisibilityChange } =
-    usePersistentColumnVisibility({
-      storageKey: `cv_${id?.company_id}_${id?.id}_settings_leaves`,
-      enabled: !!id?.id,
-    });
-
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const openMenu = Boolean(anchorEl);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [usersToDelete, setUsersToDelete] = useState<number[]>([]);
-  const [isSaving, setIsSaving] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editDrawerOpen, setEditDrawerOpen] = useState(false);
-  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
-  const [archiveDrawerOpen, setarchiveDrawerOpen] = useState(false);
-  const [anchorEl2, setAnchorEl2] = React.useState<null | HTMLElement>(null);
-  const [search, setSearch] = useState("");
-  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
-
-  const [settingOpen, setSettingOpen] = useState(false);
-
-  const handleSettingOpen = () => setSettingOpen(true);
-  const handleSettingClose = async () => setSettingOpen(false);
-
-  const [formData, setFormData] = useState<any>({
-    id: 0,
-    name: "",
-    type: "",
-    company_id: id.company_id,
+  const user = session.data?.user as User & { company_id?: number | null; id?: string };
+  const { columnVisibility, onColumnVisibilityChange } = usePersistentColumnVisibility({
+    storageKey: `cv_${user?.company_id}_${user?.id}_settings_leaves`,
+    enabled: !!user?.id,
   });
 
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-
-  // Fetch data
   const fetchLeaves = async () => {
-    setFetchLeave(true);
+    if (!user?.company_id) return;
+    setLoading(true);
     try {
-      let url = `company-leaves/get?company_id=${id.company_id}&page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}`;
-      if (searchTerm) {
-        url += `&search=${encodeURIComponent(searchTerm)}`;
-      }
+      let url = `company-leaves/get?company_id=${user.company_id}&page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}`;
+      if (searchTerm) url += `&search=${encodeURIComponent(searchTerm)}`;
       const res = await api.get(url);
       if (res.data) {
-        setData(res.data.info);
-        setarchiveDrawerOpen(false);
-        setPageCount(res.data.data.totalPages || 0);
-        setTotalRows(res.data.data.totalItems || 0);
+        setData(res.data.info || []);
+        setPageCount(res.data.data?.totalPages || 0);
+        setTotalRows(res.data.data?.totalItems || 0);
       }
     } catch (err) {
       console.error("Failed to fetch leave", err);
-    }
-    setFetchLeave(false);
-  };
-
-  const handleOpenCreateDrawer = () => {
-    setFormData({
-      name: "",
-      type: "",
-      company_id: id.company_id,
-    });
-    setDrawerOpen(true);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSaving(true);
-    try {
-      const payload = {
-        ...formData,
-      };
-
-      const result = await api.post("company-leaves/create", payload);
-      if (result.data.IsSuccess == true) {
-        toast.success(result.data.message);
-        setFormData({
-          id: 0,
-          name: "",
-          type: "",
-        });
-        fetchLeaves();
-        setDrawerOpen(false);
-      } else {
-        toast.error(result.data.message);
-      }
-    } catch (error) {
-      console.log(error, "error");
     } finally {
-      setIsSaving(false);
+      setLoading(false);
     }
   };
 
-  const editLeave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSaving(true);
+  const archive = async () => {
+    setArchiving(true);
     try {
-      const payload = {
-        ...formData,
-      };
-
-      const result = await api.put("company-leaves/update", payload);
-      if (result.data.IsSuccess == true) {
-        toast.success(result.data.message);
-        setFormData({
-          name: "",
-          type: "",
-        });
-        fetchLeaves();
-        setEditDrawerOpen(false);
-      } else {
-        toast.error(result.data.message);
-      }
-    } catch (error) {
-      console.log(error, "error");
+      const res = await api.post("company-leaves/archive", { leave_ids: toArchive.join(",") });
+      toast.success(res.data.message);
+      setSelectedRowIds((prev) => {
+        const next = new Set(prev);
+        toArchive.forEach((id) => next.delete(id));
+        return next;
+      });
+      await fetchLeaves();
+    } catch {
+      toast.error("Failed to archive");
     } finally {
-      setIsSaving(false);
+      setArchiving(false);
+      setToArchive([]);
     }
   };
 
-  const filteredData = useMemo(() => {
-    return data;
-  }, [data]);
-
-  // UseCallback to memoize these functions
-  const handleEdit = useCallback((id: number) => {
-    setSelectedTaskId(id);
-    setEditDrawerOpen(true);
-  }, []);
-
-  const columnHelper = createColumnHelper<LeaveList>();
   const columns = [
-    {
-      id: "select",
-      header: ({ table }: any) => (
-        <Stack direction="row" alignItems="center">
-          <CustomCheckbox
-            className="header-checkbox"
-            checked={
-              selectedRowIds.size === filteredData.length &&
-              filteredData.length > 0
-            }
-            indeterminate={
-              selectedRowIds.size > 0 &&
-              selectedRowIds.size < filteredData.length
-            }
-            onClick={(e) => e.stopPropagation()}
-            onChange={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              handleSelectAllRows(e.target.checked);
-            }}
-          />
-        </Stack>
-      ),
-      cell: ({ row }: any) => {
-        const item = row.original;
-        const isChecked = selectedRowIds.has(item.id);
-        const isHovered = hoveredRow === item.id;
-        const showCheckbox = isChecked || isHovered;
-
-        return (
-          <Stack
-            direction="row"
-            alignItems="center"
-            onMouseEnter={() => setHoveredRow(item.id)}
-            onMouseLeave={() => setHoveredRow(null)}
-            sx={{ pl: 1 }}
-          >
-            <CustomCheckbox
-              checked={isChecked}
-              onClick={(e) => e.stopPropagation()}
-              onChange={(e) => {
-                e.stopPropagation();
-                e.preventDefault();
-                const newSelected = new Set(selectedRowIds);
-                if (isChecked) {
-                  newSelected.delete(item.id);
-                } else {
-                  newSelected.add(item.id);
-                }
-                setSelectedRowIds(newSelected);
-              }}
-              sx={{
-                opacity: showCheckbox ? 1 : 0,
-                pointerEvents: showCheckbox ? "auto" : "none",
-                transition: "opacity 0.2s ease",
-              }}
-            />
-          </Stack>
-        );
-      },
-    },
+    selectColumn(data, selectedRowIds, setSelectedRowIds),
     columnHelper.accessor("name", {
       id: "name",
-      header: () => (
-        <Stack direction="row" alignItems="center" spacing={4}>
-          <Typography variant="subtitle2" fontWeight="inherit">
-            Name
-          </Typography>
-        </Stack>
+      header: () => "Name",
+      cell: ({ row }) => (
+        <Box component="span" sx={{ fontSize: ".875rem", fontWeight: 500, color: "#11142d", textTransform: "capitalize" }}>
+          {row.original.name ?? "-"}
+        </Box>
       ),
-      enableSorting: true,
-      cell: ({ row }) => {
-        const item = row.original;
-
-        return (
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <Typography textTransform="capitalize" className="f-14">
-              {item.name ?? "-"}
-            </Typography>
-          </Stack>
-        );
-      },
     }),
-
     columnHelper.accessor("type", {
       id: "type",
-      header: () => (
-        <Stack direction="row" alignItems="center" spacing={4}>
-          <Typography variant="subtitle2" fontWeight="inherit">
-            Type
-          </Typography>
-        </Stack>
-      ),
-      enableSorting: true,
+      header: () => "Type",
+      meta: { width: 160 },
       cell: ({ row }) => {
-        const item = row.original;
-        return (
-          <Stack direction="row" alignItems="center" spacing={4} sx={{ pl: 1 }}>
-            <Stack direction="row" alignItems="center" spacing={1}>
-              <Typography textTransform="capitalize" className="f-14">
-                {item.type ?? "-"}
-              </Typography>
-            </Stack>
-          </Stack>
-        );
+        const type = row.original.type;
+        if (!type) return "-";
+        return <Box component="span" sx={pillSx(type === "paid" ? "green" : "grey")}>{LEAVE_TYPES[type] ?? type}</Box>;
       },
     }),
-
     columnHelper.display({
       id: "actions",
-      header: "Actions",
-      cell: ({ row }) => {
-        const item = row.original;
-        return (
-          <Stack direction="row" spacing={1}>
-            <Tooltip title="Edit">
-              <IconButton onClick={() => handleEdit(item.id)} color="primary">
-                <IconEdit size={18} />
-              </IconButton>
-            </Tooltip>
-          </Stack>
-        );
-      },
+      header: () => "Actions",
+      meta: { width: 100 },
+      cell: ({ row }) => (
+        <Stack direction="row" gap="4px">
+          <Tooltip title="Edit">
+            <IconButton aria-label={`Edit ${row.original.name}`} onClick={() => setFormFor(row.original.id)} sx={actionSx}>
+              <IconPencil size={16} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Archive">
+            <IconButton aria-label={`Archive ${row.original.name}`} onClick={() => setToArchive([row.original.id])} sx={actionSx}>
+              <IconArchive size={16} />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+      ),
     }),
   ];
 
-  const handlePopoverOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl2(event.currentTarget);
-  };
-  const handlePopoverClose = () => setAnchorEl2(null);
-  const {
-    table,
-    pagination,
-    setPagination,
-    pageCount,
-    setPageCount,
-    totalRows,
-    setTotalRows,
-    sorting,
-    setSorting,
-    columnFilters,
-    setColumnFilters,
-  } = useServerTable({
-    data: filteredData,
+  const { table, pagination, setPageCount, totalRows, setTotalRows } = useServerTable({
+    data,
     columns,
     fetchData: fetchLeaves,
-    debounceDependencies: [searchTerm, id?.company_id],
+    debounceDependencies: [searchTerm, user?.company_id],
     state: { columnVisibility },
     onColumnVisibilityChange,
   });
 
-  const simpleColumns = columns.map((column) => ({
-    name: column.id ?? "Unnamed Column",
-    width: "auto",
-  }));
-
   return (
-    <Box
-      sx={{
-        height: "calc(100vh - var(--page-offset, 100px))",
-        display: "flex",
-        flexDirection: "column",
-      }}
-      mt={2}
-    >
-      {/* Render the search and table */}
-      <Stack
-        mr={2}
-        ml={2}
-        mb={2}
-        justifyContent="space-between"
-        direction={{ xs: "column", sm: "row" }}
-        spacing={{ xs: 1, sm: 2, md: 4 }}
-      >
-        <Grid display="flex" gap={1} alignItems={"center"}>
-          <TextField
-            id="search"
-            type="text"
-            size="small"
-            variant="outlined"
-            placeholder="Search..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            slotProps={{
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconSearch size={"16"} />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-        </Grid>
-        <Stack
-          mb={2}
-          justifyContent="end"
-          direction={{ xs: "column", sm: "row" }}
-        >
+    <Box sx={{ height: "calc(100vh - var(--page-offset, 100px))", display: "flex", flexDirection: "column" }}>
+      {/* Toolbar: search (and Archive while rows are selected); Columns, Leave limit, Archived and Add category on the right */}
+      <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" gap={1} sx={toolbarRowSx}>
+        <Stack direction="row" alignItems="center" gap="7px" flexWrap="wrap">
+          <SearchField iconStart placeholder="Search..." value={searchTerm} onChange={setSearchTerm} sx={toolbarSearchSx} />
           {selectedRowIds.size > 0 && (
             <Button
               variant="outlined"
-              color="error"
-              startIcon={<IconTrash width={18} />}
-              sx={{ marginRight: "5px" }}
-              onClick={() => {
-                const selectedIds = Array.from(selectedRowIds);
-                setUsersToDelete(selectedIds);
-                setConfirmOpen(true);
-              }}
+              startIcon={<IconArchive size={16} />}
+              onClick={() => setToArchive(Array.from(selectedRowIds))}
+              sx={[modalDangerBtnSx, { "&&&": { height: 35, minHeight: 35, py: 0 } }]}
             >
-              Archive
+              Archive {selectedRowIds.size}
             </Button>
           )}
-          <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
-          <Popover
-            open={Boolean(anchorEl2)}
-            anchorEl={anchorEl2}
-            onClose={handlePopoverClose}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            transformOrigin={{ vertical: "top", horizontal: "right" }}
-            PaperProps={{
-              sx: {
-                width: 280,
-                mt: 1,
-                p: 1,
-                borderRadius: 2,
-                boxShadow: "0 12px 32px rgba(15, 23, 42, 0.14)",
-                border: "1px solid #e5e7eb",
-                maxHeight: "min(420px, calc(100vh - 140px))",
-                overflow: "hidden",
-              },
-            }}
+        </Stack>
+        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexWrap="wrap">
+          <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
+          <Button
+            variant="outlined"
+            startIcon={<IconShield size={16} />}
+            onClick={() => router.replace(`${pathname}?page=leave-limit`, { scroll: false })}
+            sx={toolbarButtonSx}
           >
-            <TextField
-              size="small"
-              placeholder="Search columns..."
-              fullWidth
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              sx={{
-                mb: 1,
-                "& .MuiInputBase-root": {
-                  borderRadius: 1.5,
-                  backgroundColor: "#fff",
-                },
-              }}
-            />
-            <Box
-              sx={{
-                maxHeight: "calc(min(420px, calc(100vh - 140px)) - 64px)",
-                overflowY: "auto",
-                pr: 0.5,
-              }}
-            >
-              <FormGroup sx={{ gap: 0.25 }}>
-                {(() => {
-                  const columnOptions = table
-                    .getAllLeafColumns()
-                    .filter((col: any) => {
-                      const excludedColumns = ["conflicts", "select"];
-                      if (excludedColumns.includes(col.id)) return false;
-
-                      return col.id
-                        .toLowerCase()
-                        .includes(search.toLowerCase());
-                    });
-                  const allSelected =
-                    columnOptions.length > 0 &&
-                    columnOptions.every((col: any) => col.getIsVisible());
-                  const someSelected = columnOptions.some((col: any) =>
-                    col.getIsVisible(),
-                  );
-
-                  return (
-                    <>
-                      <FormControlLabel
-                        control={
-                          <CustomCheckbox
-                            size="small"
-                            checked={allSelected}
-                            indeterminate={!allSelected && someSelected}
-                            disabled={columnOptions.length === 0}
-                            onChange={(e) => {
-                              e.stopPropagation();
-                              columnOptions.forEach((col: any) =>
-                                col.toggleVisibility(e.target.checked),
-                              );
-                            }}
-                            onClick={(e) => e.stopPropagation()}
-                            sx={{
-                              p: 0.5,
-                              mr: 1,
-                            }}
-                          />
-                        }
-                        sx={{
-                          m: 0,
-                          px: 0.75,
-                          py: 0.375,
-                          width: "100%",
-                          borderRadius: 1.5,
-                          alignItems: "center",
-                          textTransform: "none",
-                          borderBottom: "1px solid #eef2f7",
-                          mb: 0.25,
-                          "&:hover": {
-                            backgroundColor: "#f8fafc",
-                          },
-                          "& .MuiFormControlLabel-label": {
-                            fontSize: "0.875rem",
-                            lineHeight: 1.35,
-                            whiteSpace: "nowrap",
-                            fontWeight: 600,
-                          },
-                        }}
-                        onClick={(e) => e.stopPropagation()}
-                        label="Select All"
-                      />
-                      {columnOptions.map((col: any) => (
-                        <FormControlLabel
-                          key={col.id}
-                          control={
-                            <CustomCheckbox
-                              size="small"
-                              checked={col.getIsVisible()}
-                              onChange={(e) => {
-                                e.stopPropagation();
-                                col.getToggleVisibilityHandler()(e);
-                              }}
-                              onClick={(e) => e.stopPropagation()}
-                              sx={{
-                                p: 0.5,
-                                mr: 1,
-                              }}
-                            />
-                          }
-                          sx={{
-                            m: 0,
-                            px: 0.75,
-                            py: 0.375,
-                            width: "100%",
-                            borderRadius: 1.5,
-                            alignItems: "center",
-                            textTransform: "none",
-                            "&:hover": {
-                              backgroundColor: "#f8fafc",
-                            },
-                            "& .MuiFormControlLabel-label": {
-                              fontSize: "0.875rem",
-                              lineHeight: 1.35,
-                              whiteSpace: "nowrap",
-                            },
-                          }}
-                          onClick={(e) => e.stopPropagation()}
-                          label={
-                            col.columnDef.meta?.label ||
-                            (typeof col.columnDef.header === "string" &&
-                            col.columnDef.header.trim() !== ""
-                              ? col.columnDef.header
-                              : col.id
-                                  .replace(/([A-Z])/g, " $1")
-                                  .replace(/^./, (str: string) =>
-                                    str.toUpperCase(),
-                                  )
-                                  .trim())
-                          }
-                        />
-                      ))}
-                    </>
-                  );
-                })()}
-              </FormGroup>
-            </Box>
-          </Popover>
-          <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
-            <DialogTitle>Confirm Deletion</DialogTitle>
-            <DialogContent>
-              <Typography color="textSecondary">
-                Are you sure you want to archive {usersToDelete.length} leave
-                {usersToDelete.length > 1 ? "s" : ""} from the leaves?
-              </Typography>
-            </DialogContent>
-            <DialogActions>
-              <Button
-                onClick={() => setConfirmOpen(false)}
-                variant="outlined"
-                color="primary"
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={async () => {
-                  try {
-                    const payload = {
-                      leave_ids: usersToDelete.join(","),
-                    };
-                    const response = await api.post(
-                      "company-leaves/archive",
-                      payload,
-                    );
-                    toast.success(response.data.message);
-                    setSelectedRowIds(new Set());
-                    await fetchLeaves();
-                  } catch (error) {
-                    toast.error("Failed to remove works");
-                  } finally {
-                    setConfirmOpen(false);
-                  }
-                }}
-                variant="outlined"
-                color="error"
-              >
-                Archive
-              </Button>
-            </DialogActions>
-          </Dialog>
-
-          <IconButton onClick={handleSettingOpen} color="primary" size="small">
-            <IconSettings size={20} />
-          </IconButton>
-
-          <LeaveSetting open={settingOpen} onClose={handleSettingClose} />
-
-          <IconButton
-            sx={{ margin: "0px" }}
-            id="basic-button"
-            aria-controls={openMenu ? "basic-menu" : undefined}
-            aria-haspopup="true"
-            aria-expanded={openMenu ? "true" : undefined}
-            onClick={handleClick}
-          >
-            <IconDotsVertical width={18} />
-          </IconButton>
-          <Menu
-            id="basic-menu"
-            anchorEl={anchorEl}
-            open={openMenu}
-            onClose={handleClose}
-            slotProps={{
-              list: {
-                "aria-labelledby": "basic-button",
-              },
-            }}
-          >
-            <MenuItem onClick={handleClose}>
-              <Link
-                color="body1"
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleOpenCreateDrawer();
-                }}
-                style={{
-                  width: "100%",
-                  color: "#11142D",
-                  textTransform: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyItems: "center",
-                }}
-              >
-                <ListItemIcon>
-                  <IconPlus width={18} />
-                </ListItemIcon>
-                Add Leave
-              </Link>
-            </MenuItem>
-            <MenuItem onClick={handleClose}>
-              <Link
-                color="body1"
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setarchiveDrawerOpen(true);
-                }}
-                style={{
-                  width: "100%",
-                  color: "#11142D",
-                  textTransform: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyItems: "center",
-                }}
-              >
-                <ListItemIcon>
-                  <IconNotes width={18} />
-                </ListItemIcon>
-                Archived List
-              </Link>
-            </MenuItem>
-          </Menu>
+            Leave limit
+          </Button>
+          <Button variant="outlined" startIcon={<IconArchive size={16} />} onClick={() => setArchiveDrawerOpen(true)} sx={toolbarButtonSx}>
+            Archived
+          </Button>
+          <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setFormFor(0)} sx={toolbarButtonSx}>
+            Add category
+          </Button>
         </Stack>
       </Stack>
       <Divider />
-      {/* Add leave */}
-      <CreateLeave
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        formData={formData}
-        setFormData={setFormData}
-        handleSubmit={handleSubmit}
-        isSaving={isSaving}
-      />
-      {/* Edit task */}
-      <EditLeave
-        open={editDrawerOpen}
-        onClose={() => setEditDrawerOpen(false)}
-        id={selectedTaskId}
-        formData={formData}
-        setFormData={setFormData}
-        EditLeave={editLeave}
-        isSaving={isSaving}
-      />
-      {/* Archive task list */}
-      <ArchiveLeave
-        open={archiveDrawerOpen}
-        onClose={() => setarchiveDrawerOpen(false)}
-        onWorkUpdated={fetchLeaves}
-      />
+
       <Box
         sx={{
+          display: "flex",
+          flexDirection: "column",
           flex: 1,
-          minHeight: 0,
-          overflow: "auto",
+          minHeight: 130,
+          "& .MuiTableCell-root": { px: "12px" },
+          "&& thead .header-checkbox": { height: "auto !important", width: "auto !important", p: "0 !important" },
+          "& table": { minWidth: 480 },
+          ...tableHeadSx,
         }}
       >
-        <TableContainer>
-          <Table stickyHeader aria-label="sticky table">
-            <TableHead>
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => {
-                    const isActive = header.column.getIsSorted();
-                    const isAsc = header.column.getIsSorted() === "asc";
-                    const isSortable = header.column.getCanSort();
-
-                    return (
-                      <TableCell
-                        key={header.id}
-                        align="center"
-                        sx={{
-                          paddingTop: "8px",
-                          paddingBottom: "8px",
-                          width:
-                            header.column.id === "actions"
-                              ? 120
-                              : header.column.id === "select"
-                                ? 30
-                                : "auto",
-                        }}
-                      >
-                        <Box
-                          onClick={header.column.getToggleSortingHandler()}
-                          p={0}
-                          sx={{
-                            cursor: isSortable ? "pointer" : "default",
-                            border: "2px solid transparent",
-                            borderRadius: "6px",
-                            display: "flex",
-                            justifyContent: "flex-start",
-                            "&:hover": { color: "#888" },
-                            "&:hover .hoverIcon": { opacity: 1 },
-                          }}
-                        >
-                          <Typography variant="subtitle2" component="div">
-                            {flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
-                            )}
-                          </Typography>
-                          {isSortable && (
-                            <Box
-                              component="span"
-                              className="hoverIcon"
-                              ml={0.5}
-                              sx={{
-                                transition: "opacity 0.2s",
-                                opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
-                                color: isActive ? "#000" : "#888",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                              }}
-                            >
-                              {isActive ? (isAsc ? "↑" : "↓") : "↑"}
-                            </Box>
-                          )}
-                        </Box>
-                      </TableCell>
-                    );
-                  })}
-                </TableRow>
-              ))}
-            </TableHead>
-            <TableBody>
-              {fetchLeave ? (
-                <SkeletonLoader
-                  columns={simpleColumns}
-                  rowCount={simpleColumns.length}
-                />
-              ) : data.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={columns.length}>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        height: "calc(50vh - 100px)",
-                      }}
-                    >
-                      <Image
-                        src="/images/no-data.png"
-                        alt="No data"
-                        style={{
-                          maxWidth: "100%",
-                          maxHeight: "100%",
-                        }}
-                        width={200}
-                        height={200}
-                      />
-                    </Box>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        {data.length ? <Divider /> : <></>}
+        <InventoryTable table={table} loading={loading} rowCount={data.length} onRowClick={(row: LeaveList) => setFormFor(row.id)} />
       </Box>
       <Divider />
-      <TablePaginationFooter
-        selectedCount={
-          typeof selectedRowIds !== "undefined"
-            ? selectedRowIds.size
-            : undefined
+      <TablePaginationFooter selectedCount={selectedRowIds.size} table={table} totalRows={totalRows} />
+
+      {/* Add / edit */}
+      <LeaveCategoryForm
+        open={formFor !== null}
+        leaveId={formFor || null}
+        companyId={user?.company_id}
+        onClose={() => setFormFor(null)}
+        onSaved={fetchLeaves}
+      />
+
+      {/* Archived categories */}
+      <ArchiveLeave open={archiveDrawerOpen} onClose={() => setArchiveDrawerOpen(false)} onWorkUpdated={fetchLeaves} />
+
+      {/* Archive one or the selected categories */}
+      <ConfirmModal
+        open={toArchive.length > 0}
+        title={toArchive.length > 1 ? `Archive ${toArchive.length} leave categories?` : "Archive leave category?"}
+        message={
+          toArchive.length > 1
+            ? "They move to Archived, where you can restore them."
+            : `${data.find((d) => d.id === toArchive[0])?.name ?? "This category"} moves to Archived, where you can restore it.`
         }
-        table={table}
-        totalRows={totalRows}
+        confirmLabel="Archive"
+        busy={archiving}
+        onClose={() => setToArchive([])}
+        onConfirm={archive}
       />
     </Box>
   );
 };
 
-export default TablePagination;
+export default LeaveCategoryList;

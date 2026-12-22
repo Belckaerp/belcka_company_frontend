@@ -516,7 +516,7 @@ const RoadCostsPage: React.FC = () => {
                             />
                         </Stack>
                         <Button
-                            variant="outlined"
+                            variant="contained"
                             startIcon={<IconDownload size={18} />}
                             disabled={!rows.length}
                             onClick={exportCsv}

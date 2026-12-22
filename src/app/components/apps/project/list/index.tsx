@@ -1601,7 +1601,7 @@ const ProjectDashboard = () => {
               Add section
             </Button>
             <Button
-              variant="outlined"
+              variant="contained"
               onClick={openExportPreview}
               startIcon={<IconFileExport size={16} />}
               sx={{ ml: 1 }}

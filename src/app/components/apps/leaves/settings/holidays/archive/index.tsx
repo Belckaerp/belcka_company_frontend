@@ -1,267 +1,119 @@
-'use client';
+import React, { useEffect, useState } from "react";
+import ArchiveDrawer from "@/app/components/common/ArchiveDrawer";
+import { ConfirmModal } from "@/app/components/apps/surveys/shared/FormModal";
+import api from "@/utils/axios";
+import { useSession } from "next-auth/react";
+import { User } from "next-auth";
+import toast from "react-hot-toast";
+import { formatHolidayDate } from "../form";
 
-import React, {useEffect, useState} from 'react';
-import {
-    Drawer,
-    Box,
-    Grid,
-    IconButton,
-    Typography,
-    Button,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-} from '@mui/material';
-import { IconArrowLeft } from '@tabler/icons-react';
-import api from '@/utils/axios';
-import {useSession} from 'next-auth/react';
-import {User} from 'next-auth';
-import {IconArrowBackUp, IconTrash} from '@tabler/icons-react';
-import toast from 'react-hot-toast';
-import {AxiosResponse} from 'axios';
-import dayjs from 'dayjs';
+// Archived holidays in the shared drawer (as Leave categories): restore or delete, each asked first in the client's
+// confirm modal. Same APIs as before (holiday/archive-list, unarchive, delete).
 
 interface ArchiveHolidayProps {
-    open: boolean;
-    onClose: () => void;
-    onWorkUpdated?: () => void;
+  open: boolean;
+  onClose: () => void;
+  onWorkUpdated?: () => void;
 }
 
-export type HolidayItem = {
-    id: number;
-    company_id: number;
-    company_name: string;
-    added_by: number;
-    added_by_name: string;
-    title: string;
-    start_date: string;
-    end_date: string;
-    total_day: string;
-    created_at: string;
+type ArchivedHoliday = {
+  id: number;
+  title: string;
+  start_date: string;
+  end_date: string;
+  total_day: string;
+  added_by_name?: string;
 };
 
-const ArchiveHoliday: React.FC<ArchiveHolidayProps> = ({open, onClose, onWorkUpdated}) => {
-    const [loading, setLoading] = useState<boolean>(false);
-    const [data, setData] = useState<HolidayItem[]>([]);
-    const [openDialog, setOpenDialog] = useState(false);
-    const [selectedItem, setSelectedItem] = useState<{
-        id: number;
-        action: 'restore' | 'delete';
-    } | null>(null);
+const ArchiveHoliday: React.FC<ArchiveHolidayProps> = ({ open, onClose, onWorkUpdated }) => {
+  const [loading, setLoading] = useState<boolean>(true);
+  const [data, setData] = useState<ArchivedHoliday[]>([]);
+  const session = useSession();
+  const user = session.data?.user as User & { company_id?: number | null };
+  const [selectedItem, setSelectedItem] = useState<{ id: number; action: "restore" | "delete" } | null>(null);
+  const [busy, setBusy] = useState(false);
 
-    const session = useSession();
-    const user = session.data?.user as User & {company_id?: number | null};
+  const fetchArchived = async () => {
+    try {
+      setLoading(true);
+      const res = await api.get(`holiday/archive-list?company_id=${user.company_id}`);
+      if (res.data?.info) {
+        setData(res.data.info);
+      }
+    } catch (err) {
+      console.error("Failed to fetch archived holidays", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const fetchArchivedHolidays = async () => {
-        try {
-            setLoading(true);
-            const res: AxiosResponse<any> = await api.get(
-                `holiday/archive-list?company_id=${user.company_id}`,
-            );
-            if (res.data?.info) {
-                setData(res.data.info);
-            }
-        } catch (err) {
-            console.error('Failed to fetch archived holidays', err);
-        } finally {
-            setLoading(false);
+  useEffect(() => {
+    if (open) fetchArchived();
+  }, [open]);
+
+  const confirm = async () => {
+    if (!selectedItem) return;
+    setBusy(true);
+    try {
+      const payload = { id: selectedItem.id };
+      const restoring = selectedItem.action === "restore";
+      const response = await api.post(restoring ? "holiday/unarchive" : "holiday/delete", payload);
+      if (response.data.IsSuccess) {
+        toast.success(response.data.message);
+        onWorkUpdated?.();
+      } else {
+        toast.error(response.data.message || (restoring ? "Failed to restore holiday" : "Failed to delete holiday"));
+      }
+      fetchArchived();
+    } catch (err) {
+      console.error("Action failed", err);
+      toast.error("Something went wrong");
+    } finally {
+      setBusy(false);
+      setSelectedItem(null);
+    }
+  };
+
+  const name = data.find((d) => d.id === selectedItem?.id)?.title;
+  const restoring = selectedItem?.action === "restore";
+
+  const subtitle = (item: ArchivedHoliday) => {
+    const days = Number(item.total_day);
+    const parts = [
+      `${formatHolidayDate(item.start_date)} – ${formatHolidayDate(item.end_date)}`,
+      item.total_day ? `${item.total_day} ${days === 1 ? "day" : "days"}` : null,
+      item.added_by_name ? `Added by ${item.added_by_name}` : null,
+    ];
+    return parts.filter(Boolean).join(" · ");
+  };
+
+  return (
+    <ArchiveDrawer
+      open={open}
+      onClose={onClose}
+      title="Archived holidays"
+      loading={loading}
+      emptyText="No archived holidays"
+      items={data.map((item) => ({ id: item.id, name: item.title, subtitle: subtitle(item) }))}
+      onRestore={(id) => setSelectedItem({ id: Number(id), action: "restore" })}
+      onDelete={(id) => setSelectedItem({ id: Number(id), action: "delete" })}
+    >
+      <ConfirmModal
+        open={!!selectedItem}
+        title={restoring ? "Restore holiday" : "Delete holiday"}
+        message={
+          <>
+            {restoring ? "Restore" : "Delete"} <b>{name}</b>? {!restoring && "This cannot be undone."}
+          </>
         }
-    };
-
-    useEffect(() => {
-        if (open) fetchArchivedHolidays();
-    }, [open]);
-
-    const handleConfirmAction = async () => {
-        if (!selectedItem) return;
-        try {
-            const payload = {id: selectedItem.id};
-
-            if (selectedItem.action === 'restore') {
-                const response: AxiosResponse<any> = await api.post(
-                    'holiday/unarchive',
-                    payload,
-                );
-                if (response.data.IsSuccess) {
-                    toast.success(response.data.message);
-                    onWorkUpdated?.();
-                } else {
-                    toast.error(response.data.message || 'Failed to restore holiday');
-                }
-            } else if (selectedItem.action === 'delete') {
-                const response: AxiosResponse<any> = await api.post(
-                    'holiday/delete',
-                    payload,
-                );
-                if (response.data.IsSuccess) {
-                    toast.success(response.data.message);
-                    onWorkUpdated?.();
-                } else {
-                    toast.error(response.data.message || 'Failed to delete holiday');
-                }
-            }
-
-            fetchArchivedHolidays();
-        } catch (err) {
-            console.error('Action failed', err);
-            toast.error('Something went wrong!');
-        }
-    };
-
-    const formatDate = (date: string) =>
-        dayjs(date, 'DD/MM/YYYY').isValid() ? dayjs(date, 'DD/MM/YYYY').format('DD/MM/YYYY') : '-';
-
-    return (
-        <Drawer
-            anchor="right"
-            open={open}
-            onClose={onClose}
-            sx={{
-                width: 420,
-                flexShrink: 0,
-                '& .MuiDrawer-paper': {
-                    width: 420,
-                    padding: 2,
-                    backgroundColor: '#f9f9f9',
-                    display: 'flex',
-                    flexDirection: 'column',
-                },
-            }}
-        >
-            <Box sx={{flex: 1, overflowY: 'auto', paddingRight: 1}}>
-                <Grid container>
-                    <Grid size={{xs: 12, lg: 12}}>
-                        {/* Header */}
-                        <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                            <IconButton size="small" onClick={onClose}>
-                                <IconArrowLeft size={18} />
-                            </IconButton>
-                            <Typography variant="h6" fontWeight={500}>
-                                Archived Holidays
-                            </Typography>
-                        </Box>
-
-                        {/* Empty state */}
-                        {!loading && data.length === 0 && (
-                            <Typography color="textSecondary" textAlign="center" mt={4}>
-                                No archived holidays found.
-                            </Typography>
-                        )}
-
-                        {/* List */}
-                        {data.map((item) => (
-                            <Box
-                                key={item.id}
-                                mt={2}
-                                p={2}
-                                sx={{border: '1px solid #999', borderRadius: '15px'}}
-                            >
-                                <Box
-                                    display="flex"
-                                    justifyContent="space-between"
-                                    alignItems="flex-start"
-                                >
-                                    <Box>
-                                        <Typography variant="subtitle1" fontWeight={600}>
-                                            {item.title}
-                                        </Typography>
-                                        <Typography variant="caption" color="textSecondary">
-                                            {formatDate(item.start_date)} — {formatDate(item.end_date)}
-                                        </Typography>
-                                        <Typography
-                                            variant="caption"
-                                            color="textSecondary"
-                                            display="block"
-                                        >
-                                            Total Days: {item.total_day}
-                                        </Typography>
-                                        <Typography
-                                            variant="caption"
-                                            color="textSecondary"
-                                            display="block"
-                                        >
-                                            Added by: {item.added_by_name}
-                                        </Typography>
-                                    </Box>
-
-                                    <Box display="flex" gap={0.5}>
-                                        <IconButton
-                                            color="primary"
-                                            size="small"
-                                            title="Restore"
-                                            onClick={() => {
-                                                setSelectedItem({id: item.id, action: 'restore'});
-                                                setOpenDialog(true);
-                                            }}
-                                        >
-                                            <IconArrowBackUp size={18}/>
-                                        </IconButton>
-                                        <IconButton
-                                            color="error"
-                                            size="small"
-                                            title="Delete"
-                                            onClick={() => {
-                                                setSelectedItem({id: item.id, action: 'delete'});
-                                                setOpenDialog(true);
-                                            }}
-                                        >
-                                            <IconTrash size={18}/>
-                                        </IconButton>
-                                    </Box>
-                                </Box>
-                            </Box>
-                        ))}
-                    </Grid>
-                </Grid>
-            </Box>
-
-            {/* Footer close button */}
-            <Box mt={2}>
-                <Button
-                    color="inherit"
-                    onClick={onClose}
-                    variant="contained"
-                    size="large"
-                    sx={{backgroundColor: 'transparent', borderRadius: 3, color: 'GrayText'}}
-                >
-                    Close
-                </Button>
-            </Box>
-
-            {/* Confirm dialog */}
-            <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
-                <DialogTitle>
-                    {selectedItem?.action === 'restore' ? 'Restore Holiday' : 'Delete Holiday'}
-                </DialogTitle>
-                <DialogContent>
-                    <Typography color="textSecondary">
-                        Are you sure you want to{' '}
-                        <strong>{selectedItem?.action}</strong> this holiday?
-                    </Typography>
-                </DialogContent>
-                <DialogActions>
-                    <Button
-                        onClick={() => setOpenDialog(false)}
-                        variant="outlined"
-                        color="primary"
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        color="error"
-                        variant="contained"
-                        onClick={() => {
-                            handleConfirmAction();
-                            setOpenDialog(false);
-                        }}
-                    >
-                        Confirm
-                    </Button>
-                </DialogActions>
-            </Dialog>
-        </Drawer>
-    );
+        confirmLabel={restoring ? "Restore" : "Delete"}
+        confirmColor={restoring ? "primary" : "error"}
+        busy={busy}
+        onClose={() => setSelectedItem(null)}
+        onConfirm={confirm}
+      />
+    </ArchiveDrawer>
+  );
 };
 
 export default ArchiveHoliday;

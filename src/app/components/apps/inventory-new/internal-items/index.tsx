@@ -707,7 +707,7 @@ const InternalItemList: React.FC = () => {
               </Button>
             )}
             <Button
-              variant="outlined"
+              variant="contained"
               onClick={() =>
                 downloadExcel(
                   "inventory-new/internal-items/export",
@@ -721,7 +721,7 @@ const InternalItemList: React.FC = () => {
             >Export
             </Button>
             <Button
-              variant="outlined"
+              variant="contained"
               startIcon={<IconFileImport size={16} />}
               onClick={() => setImportOpen(true)}
             >
