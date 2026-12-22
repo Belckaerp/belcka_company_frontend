@@ -1,29 +1,28 @@
 "use client";
 import api from "@/utils/axios";
-import {
-  Box,
-  Button,
-  MenuItem,
-  Select,
-  Typography,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControl,
-  InputLabel,
-  IconButton,
-  Avatar,
-  Tooltip,
-} from "@mui/material";
-import { SettingsPage, SettingsSection, SettingsRow } from "@/app/components/common/SettingsLayout";
-import { IconPlus, IconX, IconTrash } from "@tabler/icons-react";
+import { Avatar, Box, Button, Divider, IconButton, MenuItem, Select, Stack, TextField, Tooltip, Typography } from "@mui/material";
+import { IconInfoCircle, IconPlus, IconTrash } from "@tabler/icons-react";
+import { createColumnHelper, getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
+import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
+import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { User } from "next-auth";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import IOSSwitch from "@/app/components/common/IOSSwitch";
 import { useTranslation } from "react-i18next";
+import { PolicyToggleRow, policySelectMenuProps, policySelectSx } from "@/app/components/common/PolicyCard";
+import { ConfirmModal, ModalField, ModalShell, modalPrimaryBtnSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import { actionSx, tableHeadSx, toolbarButtonSx, toolbarRowSx, toolbarSearchSx } from "@/app/components/apps/surveys/shared/listStyle";
+
+// System Administration › General › Pay rates, full width as the other new-UI pages: one settings row (the on/off
+// switch and the currency), then the access list as a list page (search, Add user, note, table, footer). Everything saves at once, as before
+// (setting/save-general-setting, company/edit-company, setting/pay-rate-permission, setting/delete-payrate-user).
+
+const LINE = "1px solid #e0e3e6";
+type PayRateUser = { id: number; user_id: number; name: string; user_image?: string | null; permission: string | null };
+const columnHelper = createColumnHelper<PayRateUser>();
+const dangerActionSx = { ...actionSx, color: "#b74653", "&:hover": { bgcolor: "#fbeff1", color: "#b74653" } };
 
 const RateSetting = () => {
   const { t } = useTranslation();
@@ -35,6 +34,8 @@ const RateSetting = () => {
   const [permission, setPermission] = useState<string>("view");
   const [loading, setLoading] = useState<boolean>(false);
   const [enabled, setEnabled] = useState<boolean>(true);
+  const [toRemove, setToRemove] = useState<any | null>(null);
+  const [search, setSearch] = useState("");
 
   const [timeZone, setTimeZone] = useState<any>(0);
   const { data: session, update } = useSession();
@@ -197,7 +198,8 @@ const RateSetting = () => {
 
       if (res.data.IsSuccess) {
         toast.success(res.data.message);
-        setEnabled(res.data.info.pay_rate_permission);
+        // the API sends the saved value in data (not info); keep the new value if it is missing
+        setEnabled(res.data.data?.pay_rate_permission ?? res.data.info?.pay_rate_permission ?? newStatus);
       }
     } catch (error) {
       console.error("Error updating status:", error);
@@ -241,165 +243,199 @@ const RateSetting = () => {
     }
   }, [user?.company_id]);
 
+  const accessUsers = data.filter((item: any) => item?.permission !== null);
+  const shownUsers = accessUsers.filter((u: any) => !search.trim() || String(u.name ?? "").toLowerCase().includes(search.trim().toLowerCase()));
+  const off = { opacity: enabled ? 1 : 0.55, pointerEvents: enabled ? "auto" : "none" } as const;
+
+  const columns = [
+    columnHelper.accessor("name", {
+      id: "name",
+      header: () => t("User"),
+      cell: ({ row }) => (
+        <Stack direction="row" alignItems="center" gap="10px" sx={{ minWidth: 0 }}>
+          <Avatar alt={row.original.name} src={row.original.user_image ?? undefined} sx={{ width: 30, height: 30, fontSize: ".8rem", m: "0 !important" }}>
+            {row.original.name ? row.original.name.charAt(0) : ""}
+          </Avatar>
+          <Box component="span" sx={{ fontSize: ".875rem", fontWeight: 500, color: "#11142d", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {row.original.name}
+          </Box>
+        </Stack>
+      ),
+    }),
+    columnHelper.accessor("permission", {
+      id: "permission",
+      header: () => t("Permission"),
+      enableSorting: false,
+      meta: { width: 200 },
+      cell: ({ row }) => (
+        <Select
+          value={row.original.permission}
+          onChange={(e) => handlePermissionChange(row.original.user_id as any, e.target.value as string)}
+          sx={[policySelectSx, { width: 160, height: 34 }]}
+          MenuProps={policySelectMenuProps as any}
+          inputProps={{ "aria-label": `${t("Permission")} ${row.original.name}` }}
+        >
+          <MenuItem value="view">{t("View only")}</MenuItem>
+          <MenuItem value="view_edit">{t("View & Edit")}</MenuItem>
+        </Select>
+      ),
+    }),
+    columnHelper.display({
+      id: "actions",
+      header: () => t("Actions"),
+      meta: { width: 100 },
+      cell: ({ row }) => (
+        <Tooltip title={t("Remove")}>
+          <span>
+            <IconButton aria-label={`${t("Remove")} ${row.original.name}`} disabled={loading} onClick={() => setToRemove(row.original)} sx={dangerActionSx}>
+              <IconTrash size={16} />
+            </IconButton>
+          </span>
+        </Tooltip>
+      ),
+    }),
+  ];
+
+  const table = useReactTable({
+    data: shownUsers,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: { pagination: { pageSize: 500 } },
+  });
+
   return (
     <>
-      <SettingsPage>
-        <SettingsSection
-          title={t('Enable pay rates')}
-          description={t('Turn on to record pay rates for employees and use them in payroll.')}
-          action={
-            enabled !== null && (
-              <IOSSwitch
-                color="primary"
-                checked={enabled}
-                onChange={handleToggle}
-                disabled={loading}
-              />
-            )
-          }
-        />
-
-        <SettingsSection sx={{ opacity: enabled ? 1 : 0.6, pointerEvents: enabled ? "auto" : "none" }}>
-          <SettingsRow
-            title={t('Pay rate currency')}
-            description={t('Select the currency in which you pay your employees')}
-            action={
-              <Select
-                size="small"
-                sx={{ width: 240 }}
-                value={currency ?? ""}
-                onChange={(e: any) => handleCurrencyChange(e)}
-              >
-                <MenuItem value={1}>{t('£ - British Pound Sterling')}</MenuItem>
-                <MenuItem value={2}>{t('$ - USD Dollar')}</MenuItem>
-              </Select>
-            }
-          />
-        </SettingsSection>
-
-        <SettingsSection
-          title={t('Admin Permissions')}
-          description={t('Select which admin or users will have permissions to the pay rate, and what level of permission')}
-          action={
-            <Button
-              variant="contained"
-              startIcon={<IconPlus size={16} />}
-              onClick={() => setOpenModal(true)}
-              disabled={!enabled}
-            >
-              {t('Add')}
-            </Button>
-          }
-          sx={{ opacity: enabled ? 1 : 0.6, pointerEvents: enabled ? "auto" : "none" }}
+      <Box sx={{ height: "calc(100vh - var(--page-offset, 100px))", display: "flex", flexDirection: "column" }}>
+        {/* Settings, full width in one row: the on/off switch, then the currency */}
+        <Stack
+          direction={{ xs: "column", md: "row" }}
+          alignItems={{ xs: "stretch", md: "center" }}
+          gap={{ xs: "12px", md: "32px" }}
+          sx={{ px: "17px", py: "12px" }}
         >
-          {data.filter((item: any) => item?.permission !== null).length === 0 ? (
-            <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, py: 3, textAlign: "center" }}>
-              {t('No users added yet')}
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <PolicyToggleRow
+              label={t("Enable pay rates")}
+              description={t("Turn on to record pay rates for employees and use them in payroll.")}
+              checked={!!enabled}
+              disabled={loading}
+              onChange={handleToggle}
+            />
+          </Box>
+          <Box sx={[{ display: "flex", alignItems: "center", gap: "12px", pl: { md: "32px" }, borderLeft: { md: LINE } }, off]}>
+            <Typography component="label" htmlFor="pay-rate-currency" sx={{ fontSize: ".85rem", fontWeight: 500, color: "#11142d", whiteSpace: "nowrap" }}>
+              {t("Pay rate currency")}
             </Typography>
-          ) : (
-            data
-              .filter((item: any) => item?.permission !== null)
-              .map((user: any) => (
-                <SettingsRow
-                  key={user.id}
-                  control={
-                    <Avatar alt={user.name} src={user.user_image} sx={{ width: 32, height: 32 }}>
-                      {user.name ? user.name.charAt(0) : ""}
-                    </Avatar>
-                  }
-                  title={user.name}
-                  action={
-                    <>
-                      <Select
-                        size="small"
-                        sx={{ width: 160 }}
-                        value={user.permission}
-                        onChange={(e) =>
-                          handlePermissionChange(user.user_id, e.target.value)
-                        }
-                      >
-                        <MenuItem value="view">{t('View only')}</MenuItem>
-                        <MenuItem value="view_edit">{t('View & Edit')}</MenuItem>
-                      </Select>
-                      <Tooltip title={t('Remove')}>
-                        <span>
-                          <IconButton
-                            color="error"
-                            disabled={loading}
-                            aria-label="delete"
-                            onClick={() => handleDeleteUser(user.id)}
-                          >
-                            <IconTrash size={18} />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-                    </>
-                  }
-                />
-              ))
-          )}
-        </SettingsSection>
-      </SettingsPage>
-
-      {/* Modal for adding users */}
-      <Dialog
-        open={openModal}
-        onClose={() => setOpenModal(false)}
-        className="permission_dialog"
-      >
-        <DialogTitle
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <Typography fontSize="1rem" fontWeight={500}>{t('Select User and Permission')}</Typography>
-          <IconButton size="small" aria-label="close" onClick={() => setOpenModal(false)}>
-            <IconX size={18} />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent>
-          <FormControl fullWidth margin="normal">
-            <InputLabel>{t('Select User')}</InputLabel>
             <Select
-              value={selectedUser || ""}
-              onChange={(e) => setSelectedUser(e.target.value)}
-              label={t('Select User')}
+              id="pay-rate-currency"
+              value={currency ?? ""}
+              onChange={(e: any) => handleCurrencyChange(e)}
+              disabled={loading}
+              sx={[policySelectSx, { width: { xs: "100%", md: 260 } }]}
+              MenuProps={policySelectMenuProps as any}
+              title={t("Select the currency in which you pay your employees")}
             >
-              {users.map((user) => (
-                <MenuItem key={user.id} value={user.id}>
-                  {user.name}
-                </MenuItem>
-              ))}
+              <MenuItem value={1}>{t("£ - British Pound Sterling")}</MenuItem>
+              <MenuItem value={2}>{t("$ - USD Dollar")}</MenuItem>
             </Select>
-          </FormControl>
+          </Box>
+        </Stack>
+        <Divider />
 
-          <FormControl fullWidth margin="normal">
-            <InputLabel>{t('Permission')}</InputLabel>
-            <Select
-              value={permission}
-              onChange={(e) => setPermission(e.target.value)}
-              label={t('Permission')}
-            >
-              <MenuItem value="view">{t('Only view')}</MenuItem>
-              <MenuItem value="view_edit">{t('View & Edit')}</MenuItem>
-            </Select>
-          </FormControl>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenModal(false)} color="inherit" variant="outlined">
-            {t('Cancel')}
-          </Button>
-          <Button
-            onClick={handleSave}
-            variant="contained"
-            disabled={loading || !selectedUser}
+        {/* Who can see / change pay rates: toolbar, note, table, footer (as the other lists) */}
+        <Box sx={[{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }, off]}>
+          <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" gap={1} sx={toolbarRowSx}>
+            <SearchField iconStart placeholder={t("Search users")} value={search} onChange={setSearch} sx={toolbarSearchSx} />
+            <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setOpenModal(true)} disabled={!enabled} sx={toolbarButtonSx}>
+              {t("Add user")}
+            </Button>
+          </Stack>
+          <Divider />
+          <Stack direction="row" alignItems="center" gap="8px" sx={{ px: "17px", py: "9px", bgcolor: "#f8f8f8", color: "#777e89", fontSize: ".8rem", lineHeight: 1.5 }}>
+            <IconInfoCircle size={16} style={{ flexShrink: 0 }} />
+            <span>{t("Select which admin or users will have permissions to the pay rate, and what level of permission")}</span>
+          </Stack>
+          <Divider />
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              flex: 1,
+              minHeight: 130,
+              "& .MuiTableCell-root": { px: "12px" },
+              "& table": { minWidth: 560 },
+              ...tableHeadSx,
+            }}
           >
-            {loading ? t('Saving...') : t('Save')}
-          </Button>
-        </DialogActions>
-      </Dialog>
+            <InventoryTable table={table} loading={loading && !data.length} rowCount={shownUsers.length} />
+          </Box>
+          <Divider />
+          <TablePaginationFooter table={table} totalRows={shownUsers.length} />
+        </Box>
+      </Box>
+
+      {/* Add a user and their permission */}
+      <ModalShell
+        open={openModal}
+        title={t("Add user")}
+        subtitle={t("Choose who can see pay rates and whether they can change them.")}
+        onClose={() => setOpenModal(false)}
+        busy={loading}
+        width={480}
+        footer={
+          <>
+            <Button onClick={() => setOpenModal(false)} sx={modalTextBtnSx}>
+              {t("Close")}
+            </Button>
+            <Button variant="contained" onClick={handleSave} disabled={loading || !selectedUser} sx={modalPrimaryBtnSx}>
+              {loading ? t("Saving...") : t("Save")}
+            </Button>
+          </>
+        }
+      >
+        <ModalField label={t("User")}>
+          <TextField select fullWidth value={selectedUser || ""} onChange={(e) => setSelectedUser(e.target.value)} slotProps={{
+              select: {
+                displayEmpty: true,
+                renderValue: (v: any) =>
+                  v ? users.find((u) => u.id === v)?.name ?? v : <Box component="span" sx={{ color: "#a2a5aa" }}>{t("Select user")}</Box>,
+              },
+            }}
+          >
+            {users.map((u) => (
+              <MenuItem key={u.id} value={u.id}>
+                {u.name}
+              </MenuItem>
+            ))}
+          </TextField>
+        </ModalField>
+        <ModalField label={t("Permission")}>
+          <TextField select fullWidth value={permission} onChange={(e) => setPermission(e.target.value)}>
+            <MenuItem value="view">{t("Only view")}</MenuItem>
+            <MenuItem value="view_edit">{t("View & Edit")}</MenuItem>
+          </TextField>
+        </ModalField>
+      </ModalShell>
+
+      {/* Remove a user from the list */}
+      <ConfirmModal
+        open={!!toRemove}
+        title={t("Remove user")}
+        message={
+          <>
+            {t("Remove")} <b>{toRemove?.name}</b> {t("from pay rate access?")}
+          </>
+        }
+        confirmLabel={t("Remove")}
+        busy={loading}
+        onClose={() => setToRemove(null)}
+        onConfirm={async () => {
+          if (toRemove) await handleDeleteUser(toRemove.id);
+          setToRemove(null);
+        }}
+      />
     </>
   );
 };
