@@ -3182,7 +3182,7 @@ const TimeClock = ({queryParams}: Props) => {
                                 </IconButton>
                             </Tooltip>
 
-                            {/* Settings live under System Administration → Bookkeeper General; this drawer only
+                            {/* Settings live under System Administration › Admin General › General; this drawer only
                                 opens from a project's Shift Management shortcut. */}
                             {settingsMounted && (
                                 <Settings

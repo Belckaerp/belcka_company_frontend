@@ -16,13 +16,10 @@ import {
   Stack,
   TextField,
   InputAdornment,
-  MenuItem,
   DialogActions,
   DialogTitle,
   DialogContent,
   Dialog,
-  Menu,
-  ListItemIcon,
   Tooltip,
   Popover,
   FormGroup,
@@ -30,13 +27,11 @@ import {
   Checkbox,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import { IconSearch, IconTrash, IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import Link from "next/link";
-import { IconDotsVertical } from "@tabler/icons-react";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import { IconPlus } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -76,8 +71,6 @@ const UnitList: React.FC = () => {
       enabled: !!user?.id,
     });
 
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const openMenu = Boolean(anchorEl);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [usersToDelete, setUsersToDelete] = useState<number[]>([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -94,13 +87,6 @@ const UnitList: React.FC = () => {
     type: "",
     company_id: user.company_id,
   });
-
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
 
   // Fetch data
   const fetchUnits = async () => {
@@ -443,7 +429,6 @@ const UnitList: React.FC = () => {
                 variant="outlined"
                 color="error"
                 startIcon={<IconTrash width={18} />}
-                sx={{ marginRight: "5px" }}
                 onClick={() => {
                   const selectedIds = Array.from(selectedRowIds);
                   setUsersToDelete(selectedIds);
@@ -455,7 +440,7 @@ const UnitList: React.FC = () => {
             )}
             <IconButton
               onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
+              sx={{ ml: 1, mr: 1 }}
               color="primary"
             >
               <IconEye />
@@ -620,6 +605,14 @@ const UnitList: React.FC = () => {
                 </FormGroup>
               </Box>
             </Popover>
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={18} />}
+              onClick={() => handleOpenCreateDrawer()}
+              sx={{ mt: { xs: 1, sm: 0 }, flexShrink: 0, whiteSpace: "nowrap" }}
+            >
+              Add Unit
+            </Button>
             <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
               <DialogTitle>Confirm Deletion</DialogTitle>
               <DialogContent>
@@ -659,51 +652,6 @@ const UnitList: React.FC = () => {
                 </Button>
               </DialogActions>
             </Dialog>
-            <IconButton
-              sx={{ margin: "0px" }}
-              id="basic-button"
-              aria-controls={openMenu ? "basic-menu" : undefined}
-              aria-haspopup="true"
-              aria-expanded={openMenu ? "true" : undefined}
-              onClick={handleClick}
-            >
-              <IconDotsVertical width={18} />
-            </IconButton>
-            <Menu
-              id="basic-menu"
-              anchorEl={anchorEl}
-              open={openMenu}
-              onClose={handleClose}
-              slotProps={{
-                list: {
-                  "aria-labelledby": "basic-button",
-                },
-              }}
-            >
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleOpenCreateDrawer();
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Unit
-                </Link>
-              </MenuItem>
-            </Menu>
           </Stack>
         </Stack>
         <Divider />

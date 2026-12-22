@@ -1,107 +1,112 @@
 "use client";
-import React, { useState, useCallback } from "react";
+import React, { useState } from "react";
 import {
-  TableContainer,
-  Table,
-  TableRow,
-  TableCell,
-  TableBody,
-  TableHead,
-  Typography,
   Box,
-  Grid,
   Button,
-  Divider,
   IconButton,
   Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   TextField,
-  InputAdornment,
-  DialogActions,
-  DialogTitle,
-  DialogContent,
-  Dialog,
-  Menu,
-  MenuItem,
-  ListItemIcon,
   Tooltip,
-  Popover,
-  FormGroup,
-  FormControlLabel,
+  Typography,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
-import { IconEye, IconSearch, IconTrash } from "@tabler/icons-react";
-import api from "@/utils/axios";
-import Link from "next/link";
-import { IconDotsVertical } from "@tabler/icons-react";
-import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
-import { IconPlus } from "@tabler/icons-react";
-import toast from "react-hot-toast";
+import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
-import { IconEdit } from "@tabler/icons-react";
-import Image from "next/image";
+import toast from "react-hot-toast";
+import api from "@/utils/axios";
+import { flexRender } from "@/utils/flexRender";
+import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
-import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
-import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
-import CreateProjectRole from "./create";
-import EditProjectRole from "./edit";
+import { useServerTable } from "@/hooks/useServerTable";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
+import {
+  ConfirmModal,
+  ModalShell,
+  modalDangerBtnSx,
+  modalOutlinedBtnSx,
+  modalPrimaryBtnSx,
+} from "@/app/components/apps/surveys/shared/FormModal";
+
+// Project roles (System Administration › General › Roles, and the Role page of Project settings), in the client's
+// look (.pa-toolbar, .pa-register): a toolbar with search and Add Role, a table (Name | Actions) and
+// the paging footer. Add and edit open the client's centred modal; delete (the row's bin, or Remove for the selected
+// rows) asks first. Labels say "role" only (Add Role, Name). Same APIs as before: project-roles/get (server search and paging), create, update and delete.
+
+type Role = { id: number; name: string };
+
+const LINE = "#e0e3e6";
+const MUTED = "#777e89";
+const TEXT = "#11142d";
+const DANGER = "#b74653";
+
+// Toolbar (client's .pa-toolbar): 61px, 12px 18px; search 235px; primary button 36px.
+const toolbarSx = { display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", minHeight: 61, p: "12px 18px", borderBottom: `1px solid ${LINE}`, flexShrink: 0 };
+const searchSx = {
+  width: { xs: "100%", sm: 235 },
+  "& .MuiInputBase-root": { height: 36, pl: "13px", borderRadius: "9px" },
+  "&& .MuiOutlinedInput-notchedOutline": { borderColor: LINE },
+  "&& .MuiInputBase-input": { fontSize: "0.86rem", lineHeight: 1.5, letterSpacing: "normal", py: "6px", px: "2px" },
+  "&& .MuiInputBase-input::placeholder": { color: "#a2a5aa", opacity: 1 },
+};
+// Table (client's .pa-register): grey 47px heading, 59px rows, 13px cell padding, role names 500.
+const tableSx = {
+  // global.css makes body rows 61px unless the table says otherwise
+  "--table-row-height": "59px",
+  "&& .MuiCheckbox-root": { p: "0 !important" },
+  "& th": { bgcolor: "#f3f5f6", height: 47, p: "8px 17px 8px 13px", fontSize: "0.83rem", fontWeight: 600, letterSpacing: "normal", color: TEXT, borderBottom: `1px solid ${LINE}`, whiteSpace: "nowrap" },
+  "& td": { height: 59, p: "9px 13px", fontSize: "0.85rem", color: TEXT, borderBottom: `1px solid ${LINE}` },
+};
+// Row actions (client's .icon-button.pa-edit): 33px round; edit blue, delete red.
+const editBtnSx = { width: 33, height: 33, p: 0, color: "primary.main", "&:hover": { bgcolor: "primary.light", color: "primary.main" } };
+const deleteBtnSx = { width: 33, height: 33, p: 0, color: DANGER, "&:hover": { bgcolor: "#fbeff1", color: DANGER } };
+// Modal field (client's .hr-form label + input): label .85rem 500, input 40px with 7px corners.
+const fieldLabelSx = { fontSize: "0.85rem !important", fontWeight: "500 !important", color: TEXT, lineHeight: 1.5, mb: "0 !important" };
+const fieldSx = {
+  "&& .MuiOutlinedInput-root": { height: 40, borderRadius: "7px", bgcolor: "transparent" },
+  "&& .MuiOutlinedInput-notchedOutline": { borderColor: "#dce0e4" },
+  "&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": { borderWidth: "1px", borderColor: "primary.main" },
+  "&& .MuiInputBase-input": { fontSize: "0.85rem", letterSpacing: "normal", p: "7px 10px" },
+};
+// Disabled blue button (client's .button.primary:disabled): the same blue, faded, white text.
+const disabledPrimarySx = { "&.Mui-disabled": { bgcolor: "primary.main", color: "#fff", opacity: 0.4 } };
+
+const columnHelper = createColumnHelper<Role>();
 
 const ProjectRolesList = () => {
-  const [data, setData] = useState<any[]>([]);
-  const [fetchRole, setFetchRole] = useState<boolean>(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
-  const handleSelectAllRows = (checked: boolean) => {
-    if (checked) {
-      const allIds = data.map((item: any) => item.id);
-      setSelectedRowIds(new Set(allIds));
-    } else {
-      setSelectedRowIds(new Set());
-    }
-  };
-
   const session = useSession();
   const company = session.data?.user as User & { company_id?: number | null };
-  const { columnVisibility, onColumnVisibilityChange } =
-    usePersistentColumnVisibility({
-      storageKey: `cv_${company?.company_id}_${company?.id}_project_roles`,
-      enabled: !!company?.id,
-    });
 
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const openMenu = Boolean(anchorEl);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [rolesToDelete, setRolesToDelete] = useState<number[]>([]);
-  const [isSaving, setIsSaving] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editDrawerOpen, setEditDrawerOpen] = useState(false);
-  const [selectedRoleId, setSelectedRoleId] = useState<number | null>(null);
-  const [anchorEl2, setAnchorEl2] = React.useState<null | HTMLElement>(null);
-  const [search, setSearch] = useState("");
+  const [data, setData] = useState<Role[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
 
-  const [formData, setFormData] = useState<any>({
-    id: 0,
-    name: "",
-    company_id: company?.company_id,
-  });
+  // Add / edit modal
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editId, setEditId] = useState<number | null>(null);
+  const [name, setName] = useState("");
+  // name when the modal opened: Save stays off until it changes
+  const [savedName, setSavedName] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
+  // Delete confirmation (one row or the selected rows)
+  const [deleteIds, setDeleteIds] = useState<number[]>([]);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchProjectRoles = async () => {
-    setFetchRole(true);
+    setLoading(true);
     try {
       let url = `project-roles/get?company_id=${company?.company_id}&page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}`;
-      if (searchTerm) {
-        url += `&search=${encodeURIComponent(searchTerm)}`;
-      }
+      if (searchTerm) url += `&search=${encodeURIComponent(searchTerm)}`;
       const res = await api.get(url);
       if (res.data) {
         setData(res.data.info || []);
@@ -111,722 +116,265 @@ const ProjectRolesList = () => {
     } catch (err) {
       console.error("Failed to fetch project roles", err);
     }
-    setFetchRole(false);
+    setLoading(false);
   };
 
-  const handleOpenCreateDrawer = () => {
-    setFormData({
-      name: "",
-      company_id: company?.company_id,
-    });
-    setDrawerOpen(true);
+  const openAdd = () => {
+    setEditId(null);
+    setName("");
+    setSavedName("");
+    setEditorOpen(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSaving(true);
+  const openEdit = (role: Role) => {
+    setEditId(role.id);
+    setName(role.name ?? "");
+    setSavedName(role.name ?? "");
+    setEditorOpen(true);
+  };
+
+  const closeEditor = () => {
+    if (!saving) setEditorOpen(false);
+  };
+
+  const handleSave = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!name.trim()) return;
+    setSaving(true);
     try {
-      const result = await api.post("project-roles/create", {
-        ...formData,
-      });
+      const result = editId
+        ? await api.post("project-roles/update", { id: editId, name, company_id: company?.company_id })
+        : await api.post("project-roles/create", { name, company_id: company?.company_id });
       if (result.data.IsSuccess == true) {
         toast.success(result.data.message);
-        setFormData({
-          id: 0,
-          name: "",
-          company_id: company?.company_id,
-        });
+        setEditorOpen(false);
         fetchProjectRoles();
-        setDrawerOpen(false);
-      } else {
       }
-    } catch (error: any) {
+    } catch {
+      // the API interceptor shows the error
     } finally {
-      setIsSaving(false);
+      setSaving(false);
     }
   };
 
-  const editProjectRole = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSaving(true);
+  const handleDelete = async () => {
+    setDeleting(true);
     try {
-      const result = await api.post("project-roles/update", {
-        ...formData,
-      });
-      if (result.data.IsSuccess == true) {
-        toast.success(result.data.message);
-        setFormData({
-          id: 0,
-          name: "",
-          company_id: company?.company_id,
-        });
-        fetchProjectRoles();
-        setEditDrawerOpen(false);
-      } else {
-      }
-    } catch (error: any) {
+      const response = await api.post("project-roles/delete", { ids: deleteIds.join(",") });
+      toast.success(response.data.message);
+      setSelectedIds(new Set());
+      await fetchProjectRoles();
+    } catch {
+      // the API interceptor shows the error
     } finally {
-      setIsSaving(false);
+      setDeleting(false);
+      setDeleteIds([]);
     }
   };
 
-  const handleEdit = useCallback(
-    (id: number) => {
-      setFormData({
-        id: id,
-        name: "",
-        company_id: company?.company_id || 0,
-      });
-      setSelectedRoleId(id);
-      setEditDrawerOpen(true);
-    },
-    [company?.company_id],
-  );
+  const allChecked = data.length > 0 && data.every((r) => selectedIds.has(r.id));
 
-  const tableContainerRef = React.useRef<HTMLDivElement>(null);
-  const [isScrollable, setIsScrollable] = React.useState(false);
-
-  React.useEffect(() => {
-    const checkScroll = () => {
-      if (tableContainerRef.current) {
-        setIsScrollable(
-          tableContainerRef.current.scrollWidth >
-            tableContainerRef.current.clientWidth,
-        );
-      }
-    };
-    checkScroll();
-    window.addEventListener("resize", checkScroll);
-
-    const observer = new MutationObserver(checkScroll);
-    if (tableContainerRef.current) {
-      observer.observe(tableContainerRef.current, {
-        childList: true,
-        subtree: true,
-        characterData: true,
-      });
-    }
-
-    return () => {
-      window.removeEventListener("resize", checkScroll);
-      observer.disconnect();
-    };
-  }, []);
-
-  const columnHelper = createColumnHelper<any>();
   const columns = [
-    {
+    columnHelper.display({
       id: "select",
-      header: ({ table }: any) => (
-        <Stack direction="row" alignItems="center">
-          <CustomCheckbox
-            className="header-checkbox"
-            checked={
-              selectedRowIds.size > 0 && selectedRowIds.size >= data.length
-            }
-            indeterminate={
-              selectedRowIds.size > 0 && selectedRowIds.size < data.length
-            }
-            onClick={(e) => e.stopPropagation()}
-            onChange={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              handleSelectAllRows(e.target.checked);
-            }}
-          />
-        </Stack>
-      ),
-      cell: ({ row }: any) => {
-        const item = row.original;
-        const isChecked = selectedRowIds.has(item.id);
-        const isHovered = hoveredRow === item.id;
-        const showCheckbox = isChecked || isHovered;
-
-        return (
-          <Stack
-            direction="row"
-            alignItems="center"
-            onMouseEnter={() => setHoveredRow(item.id)}
-            onMouseLeave={() => setHoveredRow(null)}
-            sx={{ pl: 1 }}
-          >
-            <CustomCheckbox
-              checked={isChecked}
-              onClick={(e) => e.stopPropagation()}
-              onChange={(e) => {
-                e.stopPropagation();
-                e.preventDefault();
-                const newSelected = new Set(selectedRowIds);
-                if (isChecked) {
-                  newSelected.delete(item.id);
-                } else {
-                  newSelected.add(item.id);
-                }
-                setSelectedRowIds(newSelected);
-              }}
-              sx={{
-                opacity: showCheckbox ? 1 : 0,
-                pointerEvents: showCheckbox ? "auto" : "none",
-                transition: "opacity 0.2s ease",
-              }}
-            />
-          </Stack>
-        );
-      },
-    },
-    columnHelper.accessor("name", {
-      id: "name",
       header: () => (
-        <Stack direction="row" alignItems="center" spacing={4}>
-          <Typography variant="subtitle2" fontWeight="inherit">
-            Name
-          </Typography>
-        </Stack>
+        // no .header-checkbox: its 34px height would make the heading row taller than the client's 47px
+        <CustomCheckbox
+          checked={allChecked}
+          indeterminate={selectedIds.size > 0 && !allChecked}
+          onChange={(e) => setSelectedIds(e.target.checked ? new Set(data.map((r) => r.id)) : new Set())}
+        />
       ),
-      enableSorting: true,
       cell: ({ row }) => {
-        const item = row.original;
-
+        const role = row.original;
+        const checked = selectedIds.has(role.id);
+        const visible = checked || hoveredRow === role.id;
         return (
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <Typography className="f-14">{item.name ?? "-"}</Typography>
-          </Stack>
+          <CustomCheckbox
+            checked={checked}
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+            onChange={() => {
+              const next = new Set(selectedIds);
+              if (checked) next.delete(role.id);
+              else next.add(role.id);
+              setSelectedIds(next);
+            }}
+            sx={{ opacity: visible ? 1 : 0, pointerEvents: visible ? "auto" : "none", transition: "opacity 0.2s ease" }}
+          />
         );
       },
     }),
-
+    columnHelper.accessor("name", {
+      id: "name",
+      header: "Name",
+      enableSorting: true,
+      cell: ({ row }) => (
+        <Box component="strong" sx={{ fontWeight: "500 !important" }}>
+          {row.original.name ?? "-"}
+        </Box>
+      ),
+    }),
     columnHelper.display({
       id: "actions",
       header: "Actions",
-      cell: ({ row }) => {
-        const item = row.original;
-        return (
-          <Stack direction="row" spacing={1}>
-            <Tooltip title="Edit">
-              <IconButton onClick={() => handleEdit(item.id)} color="primary">
-                <IconEdit size={18} />
-              </IconButton>
-            </Tooltip>
-          </Stack>
-        );
-      },
+      cell: ({ row }) => (
+        // a click here never opens the row
+        <Stack direction="row" alignItems="center" onClick={(e) => e.stopPropagation()}>
+          <Tooltip title="Edit">
+            <IconButton aria-label={`Edit ${row.original.name}`} onClick={() => openEdit(row.original)} sx={editBtnSx}>
+              <IconPencil size={16} />
+            </IconButton>
+          </Tooltip>
+          {/* Delete straight from the row (no ⋮ menu); it still asks first */}
+          <Tooltip title="Delete">
+            <IconButton aria-label={`Delete ${row.original.name}`} onClick={() => setDeleteIds([row.original.id])} sx={deleteBtnSx}>
+              <IconTrash size={16} />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+      ),
     }),
   ];
 
-  const handlePopoverOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl2(event.currentTarget);
-  };
-  const handlePopoverClose = () => setAnchorEl2(null);
+  const { table, pagination, setPageCount, totalRows, setTotalRows } = useServerTable({
+    data,
+    columns,
+    fetchData: fetchProjectRoles,
+    debounceDependencies: [searchTerm, company?.company_id],
+  });
 
-  const { table, pagination, setPageCount, totalRows, setTotalRows } =
-    useServerTable({
-      data: data,
-      columns,
-      fetchData: fetchProjectRoles,
-      debounceDependencies: [searchTerm, company?.company_id],
-      state: { columnVisibility },
-      onColumnVisibilityChange,
-    });
-
-  const simpleColumns = columns.map((column) => ({
-    name: column.id ?? "Unnamed Column",
-    width: "auto",
-  }));
+  const simpleColumns = columns.map((c) => ({ name: c.id ?? "", width: "auto" }));
+  const deleteName = data.find((r) => r.id === deleteIds[0])?.name ?? "";
 
   return (
-    <Box
-      sx={{
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        overflow: "hidden",
-      }}
-    >
-      <Stack
-        className="list-toolbar"
-        justifyContent="space-between"
-        direction={{ xs: "column", sm: "row" }}
-        spacing={{ xs: 1, sm: 2, md: 4 }}
-      >
-        <Grid display="flex" gap={1} alignItems={"center"}>
-          <TextField
-            id="search"
-            type="text"
-            size="small"
+    <Box sx={{ height: "100%", display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden" }}>
+      {/* Toolbar: search, Remove while rows are selected, Add Role */}
+      <Box sx={toolbarSx}>
+        <SearchField iconStart placeholder="Search roles" value={searchTerm} onChange={setSearchTerm} sx={searchSx} />
+        {selectedIds.size > 0 && (
+          <Button
             variant="outlined"
-            placeholder="Search..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            slotProps={{
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconSearch size={"16"} />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-        </Grid>
-        <Stack
-          mb={2}
-          justifyContent="end"
-          direction={{ xs: "column", sm: "row" }}
-        >
-          {selectedRowIds.size > 0 && (
-            <Button
-              variant="outlined"
-              color="error"
-              startIcon={<IconTrash width={18} />}
-              sx={{ marginRight: "5px" }}
-              onClick={() => {
-                const selectedIds = Array.from(selectedRowIds);
-                setRolesToDelete(selectedIds);
-                setConfirmOpen(true);
-              }}
-            >
-              Remove
-            </Button>
-          )}
-
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ ml: 1 }}
-            color="primary"
+            startIcon={<IconTrash size={16} />}
+            onClick={() => setDeleteIds(Array.from(selectedIds))}
+            sx={[modalDangerBtnSx, { "&&&": { height: 36, minHeight: 36, py: 0 } }]}
           >
-            <IconEye />
-          </IconButton>
-          <Popover
-            open={Boolean(anchorEl2)}
-            anchorEl={anchorEl2}
-            onClose={handlePopoverClose}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            transformOrigin={{ vertical: "top", horizontal: "right" }}
-            PaperProps={{
-              sx: {
-                width: 280,
-                mt: 1,
-                p: 1,
-                borderRadius: 2,
-                boxShadow: "0 12px 32px rgba(15, 23, 42, 0.14)",
-                border: "1px solid #e5e7eb",
-                maxHeight: "min(420px, calc(100vh - 140px))",
-                overflow: "hidden",
-              },
-            }}
-          >
-            <TextField
-              size="small"
-              placeholder="Search columns..."
-              fullWidth
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              sx={{
-                mb: 1,
-                "& .MuiInputBase-root": {
-                  borderRadius: 1.5,
-                  backgroundColor: "#fff",
-                },
-              }}
-            />
-            <Box
-              sx={{
-                maxHeight: "calc(min(420px, calc(100vh - 140px)) - 64px)",
-                overflowY: "auto",
-                pr: 0.5,
-              }}
-            >
-              <FormGroup sx={{ gap: 0.25 }}>
-                {(() => {
-                  const columnOptions = table
-                    .getAllLeafColumns()
-                    .filter((col: any) => {
-                      const excludedColumns = ["select"];
-                      if (excludedColumns.includes(col.id)) return false;
+            Remove {selectedIds.size}
+          </Button>
+        )}
+        <Box sx={{ flex: 1 }} />
+        <Button variant="contained" startIcon={<IconPlus size={17} />} onClick={openAdd} sx={[modalPrimaryBtnSx, { "&&&": { minHeight: 36 } }]}>
+          Add Role
+        </Button>
+      </Box>
 
-                      return col.id
-                        .toLowerCase()
-                        .includes(search.toLowerCase());
-                    });
-                  const allSelected =
-                    columnOptions.length > 0 &&
-                    columnOptions.every((col: any) => col.getIsVisible());
-                  const someSelected = columnOptions.some((col: any) =>
-                    col.getIsVisible(),
-                  );
-
+      {/* Table */}
+      <TableContainer sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+        <Table stickyHeader aria-label="Roles" sx={tableSx}>
+          <TableHead>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => {
+                  const sorted = header.column.getIsSorted();
+                  const sortable = header.column.getCanSort();
                   return (
-                    <>
-                      <FormControlLabel
-                        control={
-                          <CustomCheckbox
-                            size="small"
-                            checked={allSelected}
-                            indeterminate={!allSelected && someSelected}
-                            disabled={columnOptions.length === 0}
-                            onChange={(e) => {
-                              e.stopPropagation();
-                              columnOptions.forEach((col: any) =>
-                                col.toggleVisibility(e.target.checked),
-                              );
-                            }}
-                            onClick={(e) => e.stopPropagation()}
-                            sx={{
-                              p: 0.5,
-                              mr: 1,
-                            }}
-                          />
-                        }
-                        sx={{
-                          m: 0,
-                          px: 0.75,
-                          py: 0.375,
-                          width: "100%",
-                          borderRadius: 1.5,
-                          alignItems: "center",
-                          textTransform: "none",
-                          borderBottom: "1px solid #eef2f7",
-                          mb: 0.25,
-                          "&:hover": {
-                            backgroundColor: "#f8fafc",
-                          },
-                          "& .MuiFormControlLabel-label": {
-                            fontSize: "0.875rem",
-                            lineHeight: 1.35,
-                            whiteSpace: "nowrap",
-                            fontWeight: 600,
-                          },
-                        }}
-                        onClick={(e) => e.stopPropagation()}
-                        label="Select All"
-                      />
-                      {columnOptions.map((col: any) => (
-                        <FormControlLabel
-                          key={col.id}
-                          control={
-                            <CustomCheckbox
-                              size="small"
-                              checked={col.getIsVisible()}
-                              onChange={(e) => {
-                                e.stopPropagation();
-                                col.getToggleVisibilityHandler()(e);
-                              }}
-                              onClick={(e) => e.stopPropagation()}
-                              sx={{
-                                p: 0.5,
-                                mr: 1,
-                              }}
-                            />
-                          }
-                          sx={{
-                            m: 0,
-                            px: 0.75,
-                            py: 0.375,
-                            width: "100%",
-                            borderRadius: 1.5,
-                            alignItems: "center",
-                            textTransform: "none",
-                            "&:hover": {
-                              backgroundColor: "#f8fafc",
-                            },
-                            "& .MuiFormControlLabel-label": {
-                              fontSize: "0.875rem",
-                              lineHeight: 1.35,
-                              whiteSpace: "nowrap",
-                            },
-                          }}
-                          onClick={(e) => e.stopPropagation()}
-                          label={
-                            col.columnDef.meta?.label ||
-                            (typeof col.columnDef.header === "string" &&
-                            col.columnDef.header.trim() !== ""
-                              ? col.columnDef.header
-                              : col.id
-                                  .replace(/([A-Z])/g, " $1")
-                                  .replace(/^./, (str: string) =>
-                                    str.toUpperCase(),
-                                  )
-                                  .trim())
-                          }
-                        />
-                      ))}
-                    </>
-                  );
-                })()}
-              </FormGroup>
-            </Box>
-          </Popover>
-          <IconButton
-            sx={{ margin: "0px" }}
-            id="basic-button"
-            aria-controls={openMenu ? "basic-menu" : undefined}
-            aria-haspopup="true"
-            aria-expanded={openMenu ? "true" : undefined}
-            onClick={handleClick}
-          >
-            <IconDotsVertical width={18} />
-          </IconButton>
-          <Menu
-            id="basic-menu"
-            anchorEl={anchorEl}
-            open={openMenu}
-            onClose={handleClose}
-            slotProps={{
-              list: {
-                "aria-labelledby": "basic-button",
-              },
-            }}
-          >
-            <MenuItem onClick={handleClose}>
-              <Link
-                color="body1"
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleOpenCreateDrawer();
-                }}
-                style={{
-                  width: "100%",
-                  color: "#11142D",
-                  textTransform: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyItems: "center",
-                }}
-              >
-                <ListItemIcon>
-                  <IconPlus width={18} />
-                </ListItemIcon>
-                Add Role
-              </Link>
-            </MenuItem>
-          </Menu>
-        </Stack>
-      </Stack>
-
-      <Divider />
-
-      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
-        <DialogTitle>Confirm Deletion</DialogTitle>
-        <DialogContent>
-          <Typography color="textSecondary">
-            Are you sure you want to delete {rolesToDelete.length} role
-            {rolesToDelete.length > 1 ? "s" : ""}?
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setConfirmOpen(false)}
-            variant="outlined"
-            color="primary"
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={async () => {
-              try {
-                const payload = {
-                  ids: rolesToDelete.join(","),
-                };
-                const response = await api.post(
-                  "project-roles/delete",
-                  payload,
-                );
-                toast.success(response.data.message);
-                setSelectedRowIds(new Set());
-                await fetchProjectRoles();
-              } catch (error: any) {
-              } finally {
-                setConfirmOpen(false);
-              }
-            }}
-            variant="outlined"
-            color="error"
-          >
-            Remove
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      <CreateProjectRole
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        formData={formData}
-        setFormData={setFormData}
-        handleSubmit={handleSubmit}
-        isSaving={isSaving}
-      />
-
-      <EditProjectRole
-        open={editDrawerOpen}
-        onClose={() => setEditDrawerOpen(false)}
-        id={selectedRoleId}
-        formData={formData}
-        setFormData={setFormData}
-        handleSubmit={editProjectRole}
-        isSaving={isSaving}
-        companyId={company?.company_id ?? null}
-      />
-
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          overflow: "auto",
-        }}
-      >
-        <TableContainer ref={tableContainerRef}>
-          <Table stickyHeader aria-label="sticky table">
-            <TableHead>
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => {
-                    const isActive = header.column.getIsSorted();
-                    const isAsc = header.column.getIsSorted() === "asc";
-                    const isSortable = header.column.getCanSort();
-
-                    return (
-                      <TableCell
-                        key={header.id}
-                        align="center"
-                        sx={{
-                          paddingTop: "8px",
-                          paddingBottom: "8px",
-                          width:
-                            header.column.id === "actions"
-                              ? 120
-                              : header.column.id === "select"
-                                ? 30
-                                : "auto",
-
-                          ...(header.column.id === "actions" && {
-                            position: "sticky",
-                            right: 0,
-                            backgroundColor: "background.paper",
-                            zIndex: 3,
-                            boxShadow: isScrollable
-                              ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
-                              : "none",
-                          }),
-                        }}
-                      >
-                        <Box
-                          onClick={header.column.getToggleSortingHandler()}
-                          p={0}
-                          sx={{
-                            cursor: isSortable ? "pointer" : "default",
-                            border: "2px solid transparent",
-                            borderRadius: "6px",
-                            display: "flex",
-                            justifyContent: "flex-start",
-                            "&:hover": { color: "#888" },
-                            "&:hover .hoverIcon": { opacity: 1 },
-                          }}
-                        >
-                          <Typography variant="subtitle2" component="div">
-                            {flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
-                            )}
-                          </Typography>
-                          {isSortable && (
-                            <Box
-                              component="span"
-                              className="hoverIcon"
-                              ml={0.5}
-                              sx={{
-                                transition: "opacity 0.2s",
-                                opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
-                                color: isActive ? "#000" : "#888",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                              }}
-                            >
-                              {isActive ? (isAsc ? "↑" : "↓") : "↑"}
-                            </Box>
-                          )}
-                        </Box>
-                      </TableCell>
-                    );
-                  })}
-                </TableRow>
-              ))}
-            </TableHead>
-            <TableBody>
-              {fetchRole ? (
-                <SkeletonLoader
-                  columns={simpleColumns}
-                  rowCount={simpleColumns.length}
-                />
-              ) : data.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={columns.length}>
-                    <Box
+                    <TableCell
+                      key={header.id}
                       sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        height: "calc(50vh - 100px)",
+                        width: header.column.id === "actions" ? 120 : header.column.id === "select" ? 44 : "auto",
+                        ...(header.column.id === "select" && { "&&": { pr: 0 } }),
                       }}
                     >
-                      <Image
-                        src="/images/no-data.png"
-                        alt="No data"
-                        style={{
-                          maxWidth: "100%",
-                          maxHeight: "100%",
-                        }}
-                        width={200}
-                        height={200}
-                      />
-                    </Box>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell
-                        key={cell.id}
-                        sx={{
-                          padding: "8px 10px",
-                          ...(cell.column.id === "actions" && {
-                            position: "sticky",
-                            right: 0,
-                            backgroundColor: "background.paper",
-                            zIndex: 1,
-                            boxShadow: isScrollable
-                              ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
-                              : "none",
-                          }),
-                        }}
+                      <Box
+                        onClick={header.column.getToggleSortingHandler()}
+                        sx={{ display: "flex", alignItems: "center", cursor: sortable ? "pointer" : "default", "&:hover .hoverIcon": { opacity: 1 } }}
                       >
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {sortable && (
+                          <Box component="span" className="hoverIcon" ml={0.5} sx={{ opacity: sorted ? 1 : 0, transition: "opacity 0.2s", color: sorted ? TEXT : MUTED }}>
+                            {sorted === "desc" ? "↓" : "↑"}
+                          </Box>
                         )}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        {data.length ? <Divider /> : <></>}
+                      </Box>
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
+            ))}
+          </TableHead>
+          <TableBody>
+            {loading ? (
+              <SkeletonLoader columns={simpleColumns} rowCount={3} />
+            ) : data.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={columns.length} sx={{ "&&": { height: 120, textAlign: "center", color: MUTED } }}>
+                  {searchTerm ? `No role matches “${searchTerm.trim()}”.` : "No roles yet."}
+                </TableCell>
+              </TableRow>
+            ) : (
+              table.getRowModel().rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  hover
+                  // the client's rows open the editor
+                  onClick={() => openEdit(row.original)}
+                  onMouseEnter={() => setHoveredRow(row.original.id)}
+                  onMouseLeave={() => setHoveredRow(null)}
+                  sx={{ cursor: "pointer" }}
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id} sx={cell.column.id === "select" ? { "&&": { pr: 0 } } : undefined}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      <Box sx={{ borderTop: `1px solid ${LINE}`, flexShrink: 0 }}>
+        <TablePaginationFooter table={table} totalRows={totalRows} selectedCount={selectedIds.size} />
       </Box>
-      <Divider />
 
-      <TablePaginationFooter
-        selectedCount={
-          typeof selectedRowIds !== "undefined"
-            ? selectedRowIds.size
-            : undefined
+      {/* Add / edit modal (client's .hr-modal) */}
+      <ModalShell
+        open={editorOpen}
+        title={editId ? "Edit role" : "Add role"}
+        onClose={closeEditor}
+        onSubmit={handleSave}
+        busy={saving}
+        footer={
+          <>
+            <Button variant="outlined" onClick={closeEditor} disabled={saving} sx={[modalOutlinedBtnSx, { "&&&": { py: "8px" } }]}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" disabled={saving || !name.trim() || name.trim() === savedName.trim()} sx={[modalPrimaryBtnSx, disabledPrimarySx]}>
+              {saving ? "Saving..." : "Save changes"}
+            </Button>
+          </>
         }
-        table={table}
-        totalRows={totalRows}
+      >
+        <Box sx={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+          <Typography component="label" htmlFor="project-role-name" sx={fieldLabelSx}>
+            Name
+          </Typography>
+          <TextField id="project-role-name" autoFocus fullWidth value={name} onChange={(e) => setName(e.target.value)} sx={fieldSx} />
+        </Box>
+      </ModalShell>
+
+      {/* Delete confirmation */}
+      <ConfirmModal
+        open={deleteIds.length > 0}
+        title={deleteIds.length > 1 ? "Delete roles" : "Delete role"}
+        confirmLabel="Delete"
+        busy={deleting}
+        onClose={() => setDeleteIds([])}
+        onConfirm={handleDelete}
+        message={
+          deleteIds.length > 1
+            ? `Are you sure you want to delete ${deleteIds.length} roles?`
+            : `Are you sure you want to delete "${deleteName}"?`
+        }
       />
     </Box>
   );

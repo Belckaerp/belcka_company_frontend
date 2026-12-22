@@ -1,9 +1,6 @@
 import uniqueId from "lodash/uniqueId";
 import type { ElementType } from "react";
 import {
-  IconAdjustments,
-  IconBriefcase,
-  IconBuildingStore,
   IconCar,
   IconChartPie,
   IconLayoutKanban,
@@ -11,11 +8,10 @@ import {
   IconSettings,
   IconTicket,
   IconUsersGroup,
-  IconDoorExit,
-  IconShieldCheck,
   IconShoppingCart,
 } from "@tabler/icons-react";
 import { canAccessMenuItem, Permission } from "@/lib/permissions";
+import { GENERAL_SLUGS } from "@/app/(DashboardLayout)/system-admin/generalPages";
 
 // Sidebar = section headers (Finance, ...) with their menu items (Bookkeeper, ...).
 // Clicking a menu item opens its first screen; all its screens show as tabs above the page (SectionTabs).
@@ -164,6 +160,12 @@ const SectionItems: Section[] = [
           },
           { title: "Report Incident", slug: "health_safety", href: "/apps/health-safety/report-incident" },
           { title: "Induction & Training", slug: "health_safety", href: "/apps/health-safety/induction-training" },
+          // Hazards, Incident types and Threat levels (were System Administration › H&S General)
+          {
+            title: "Settings",
+            slug: ["hs_settings_hazards", "hs_settings_incident_types", "hs_settings_threat_levels"],
+            href: sa("health-safety", "settings"),
+          },
         ],
       },
     ],
@@ -194,6 +196,7 @@ const SectionItems: Section[] = [
               "procurement_settings_store_limit",
               "procurement_settings_units",
               "procurement_settings_store",
+              "procurement_settings_product_permissions",
             ],
             href: "/apps/procurement/settings",
           },
@@ -227,87 +230,29 @@ const SectionItems: Section[] = [
         id: uniqueId(),
         title: "Admin General",
         icon: IconSettings,
+        // One menu with tabs, as in the client's design playground. General has a left menu of pages
+        // (generalPages.ts) with the settings that were Bookkeeper / Leaves / Commercial General before.
         tabs: [
-          { title: "Notification", slug: "admin_notification", href: sa("admin", "notification") },
-          { title: "Company Trades", slug: "admin_company_trades", href: sa("admin", "company-trades") },
-          { title: "Trade Categories", slug: "admin_trade_categories", href: sa("admin", "trade-categories") },
-          { title: "Clients", slug: "admin_clients", href: sa("admin", "clients") },
-          { title: "Remove Users", slug: "admin_remove_users", href: sa("admin", "remove-users") },
+          {
+            title: "General",
+            slug: GENERAL_SLUGS,
+            href: sa("admin", "general"),
+            // a form opened from General › Forms stays under General
+            matchRoutes: [sa("admin", "general"), "/apps/forms"],
+          },
+          { title: "Project", slug: "commercial_settings_project", href: sa("admin", "project") },
+          { title: "Knowledge Base", slug: "tasks", href: "/apps/tasks/list" },
+          { title: "Pricework", slug: ["kb_settings_price_work", "survey_settings_nhf_rates"], href: sa("admin", "pricework") },
+          { title: "Survey", slug: ["survey_settings_templates", "survey_settings_units"], href: sa("admin", "survey") },
+          { title: "Trades", slug: ["admin_company_trades", "admin_trade_categories"], href: sa("admin", "trades") },
           { title: "Request Settings", slug: "admin_request_settings", href: sa("admin", "request-settings") },
-          { title: "History", slug: "admin_history", href: sa("admin", "history") },
           { title: "Groups", slug: "admin_groups", href: sa("admin", "groups") },
-          { title: "Permission Access", slug: "permission_access", href: "/apps/permission-access" },
+          { title: "Permission Sets", slug: "permission_access", href: "/apps/permission-access" },
+          { title: "Users", slug: ["permission_access", "admin_remove_users"], href: sa("admin", "users") },
           { title: "Teams", slug: "teams", href: "/apps/teams/list" },
-          { title: "Forms", slug: "forms", href: "/apps/forms" },
           { title: "Requests", slug: "my_requests", href: "/apps/requests" },
           { title: "Conflict", slug: "conflicts", href: "/apps/conflicts/index" },
-        ],
-      },
-      {
-        id: uniqueId(),
-        title: "Bookkeeper General",
-        icon: IconAdjustments,
-        tabs: [
-          { title: "General", slug: "bookkeeper_settings_general", href: sa("bookkeeper", "general") },
-          { title: "Shift", slug: "bookkeeper_settings_shift", href: sa("bookkeeper", "shift") },
-          { title: "Shift Management", slug: "bookkeeper_settings_shift_management", href: sa("bookkeeper", "shift-management") },
-          { title: "Payroll", slug: "bookkeeper_settings_payroll", href: sa("bookkeeper", "payroll") },
-          { title: "Rate Settings", slug: "bookkeeper_settings_rates", href: sa("bookkeeper", "rate-settings") },
-          { title: "Penalty Setting", slug: "bookkeeper_settings_penalty", href: sa("bookkeeper", "penalty-setting") },
-          { title: "Bookkeeper Setting", slug: "bookkeeper_settings_bookkeeper", href: sa("bookkeeper", "bookkeeper-setting") },
-          { title: "Expense Category", slug: "bookkeeper_settings_expense_category", href: sa("bookkeeper", "expense-category") },
-        ],
-      },
-      {
-        id: uniqueId(),
-        title: "Leaves General",
-        icon: IconDoorExit,
-        tabs: [
-          { title: "General", slug: "leaves_settings_general", href: sa("leaves", "general") },
-          { title: "Leaves", slug: "leaves_settings_leaves", href: sa("leaves", "leaves") },
-          { title: "Holiday", slug: "leaves_settings_holiday", href: sa("leaves", "holiday") },
-        ],
-      },
-      {
-        id: uniqueId(),
-        title: "Commercial General",
-        icon: IconBriefcase,
-        tabs: [
-          { title: "General", slug: "commercial_settings_general", href: sa("commercial", "general") },
-          { title: "Role", slug: "commercial_settings_role", href: sa("commercial", "role") },
-          { title: "Project", slug: "commercial_settings_project", href: sa("commercial", "project") },
-          // Grouped like the client's design playground: Knowledge Base, then Pricework, then Survey.
-          { title: "Knowledge Base", slug: "tasks", href: "/apps/tasks/list" },
-          // Knowledge Base settings (were behind the gear on the Knowledge Base screen)
-          { title: "Trades", slug: "kb_settings_trades", href: sa("commercial", "trades") },
-          { title: "Task Categories", slug: "kb_settings_task_categories", href: sa("commercial", "task-categories") },
-          { title: "Sub Categories", slug: "kb_settings_sub_categories", href: sa("commercial", "sub-categories") },
-          { title: "Price Work", slug: "kb_settings_price_work", href: sa("commercial", "price-work") },
-          // Survey settings in one tab (client's design): Survey Templates | Units (UOM) | NHF Rates inside it,
-          // each section shown with its own permission. The old tab addresses redirect to it.
-          {
-            title: "Survey",
-            slug: ["survey_settings_templates", "survey_settings_units", "survey_settings_nhf_rates"],
-            href: sa("commercial", "survey"),
-          },
-        ],
-      },
-      {
-        id: uniqueId(),
-        title: "H&S General",
-        icon: IconShieldCheck,
-        tabs: [
-          { title: "Hazards", slug: "hs_settings_hazards", href: sa("health-safety", "hazards") },
-          { title: "Incident Types", slug: "hs_settings_incident_types", href: sa("health-safety", "incident-types") },
-          { title: "Threat Levels", slug: "hs_settings_threat_levels", href: sa("health-safety", "threat-levels") },
-        ],
-      },
-      {
-        id: uniqueId(),
-        title: "Procurement",
-        icon: IconBuildingStore,
-        tabs: [
-          { title: "Product Permissions", slug: "procurement_settings_product_permissions", href: sa("procurement", "product-permissions") },
+          { title: "History", slug: "admin_history", href: sa("admin", "history") },
         ],
       },
     ],

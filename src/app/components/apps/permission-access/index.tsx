@@ -2,6 +2,7 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import dynamic from 'next/dynamic';
 import {Box, Button, Tab, Tabs} from '@mui/material';
+import {useRouter, useSearchParams} from 'next/navigation';
 import {IconAdjustments} from '@tabler/icons-react';
 import {pageTabsSx} from '@/utils/theme/compactTokens';
 import toast from 'react-hot-toast';
@@ -17,11 +18,15 @@ const UsersPermissions = dynamic(() => import('@/app/components/apps/settings/us
 const UserSettingDrawer = dynamic(() => import('@/app/components/apps/users/list/user-setting-drawer'), {ssr: false});
 const noop = () => {};
 
-// Permission Access: the company's permission sets (list and editor with Web / App tabs) and which set each user has.
-const PermissionAccess = () => {
-    const [tab, setTab] = useState<'sets' | 'users' | 'other'>('sets');
+// Permission Access, split like the client's design (System Administration › Admin General):
+// view "sets" = the Permission Sets tab (list and editor with Web / App tabs, plus Other Permissions);
+// view "users" = which set each user has (the Users tab). Opening a set from Users goes to Permission Sets (?set=).
+const PermissionAccess = ({view = 'sets'}: {view?: 'sets' | 'users'}) => {
+    const router = useRouter();
+    const params = useSearchParams();
+    const [tab, setTab] = useState<'sets' | 'users' | 'other'>(view);
     const [otherTab, setOtherTab] = useState<'users-permissions' | 'user-settings'>('users-permissions');
-    const [editId, setEditId] = useState<number | null>(null);
+    const [editId, setEditId] = useState<number | null>(() => Number(params?.get('set')) || null);
     const [sets, setSets] = useState<SetSummary[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -42,9 +47,21 @@ const PermissionAccess = () => {
     };
 
     const openSet = (id: number) => {
+        if (view === 'users') {
+            router.push(`/apps/permission-access?set=${id}`);
+            return;
+        }
         setTab('sets');
         setEditId(id);
     };
+
+    if (view === 'users') {
+        return (
+            <Box sx={{height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column', p: {xs: 2, md: 3}, overflow: 'hidden'}}>
+                <UsersTab sets={sets} onChanged={changed} onEditSet={openSet} />
+            </Box>
+        );
+    }
 
     return (
         // Fixed to the screen like the Users list: tabs stay, the content scrolls inside.
@@ -60,7 +77,6 @@ const PermissionAccess = () => {
                     sx={{flex: 1, ...pageTabsSx}}
                 >
                     <Tab value="sets" label="Permission Sets" disableRipple />
-                    <Tab value="users" label="Users" disableRipple />
                 </Tabs>
                 <Button
                     variant={tab === 'other' ? 'contained' : 'outlined'}
@@ -86,11 +102,10 @@ const PermissionAccess = () => {
                             <Tab value="user-settings" label="User Settings" disableRipple />
                         </Tabs>
                         <Box sx={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}>
-                            {otherTab === 'users-permissions' ? <UsersPermissions /> : <UserSettingDrawer open onClose={noop} embedded />}
+                            {/* IP and Archive settings are pages of System Administration › General now. */}
+                            {otherTab === 'users-permissions' ? <UsersPermissions /> : <UserSettingDrawer open onClose={noop} embedded section="permissions" />}
                         </Box>
                     </>
-                ) : tab === 'users' ? (
-                    <UsersTab sets={sets} onChanged={changed} onEditSet={openSet} />
                 ) : editId ? (
                     <SetEditor
                         key={editId}

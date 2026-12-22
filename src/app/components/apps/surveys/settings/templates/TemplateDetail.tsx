@@ -560,7 +560,7 @@ const TemplateDetail: React.FC<{ id: number; onBack: () => void }> = ({ id, onBa
             {canEdit && (
               <>
                 <Button variant="outlined" startIcon={<IconPencil size={15} />} onClick={() => setNameDlg({ kind: "rename-template" })} sx={toolbarButtonSx}>Rename</Button>
-                <Button variant="outlined" startIcon={<IconTrash size={15} />} onClick={() => setDel({ kind: "template" })} sx={{ ...modalDangerBtnSx, ...toolbarButtonSx, "&&.MuiButton-outlined:hover": { bgcolor: "#fbeff1", color: "#b74653", borderColor: "#b74653" } }}>Delete</Button>
+                <Button variant="outlined" startIcon={<IconTrash size={15} />} onClick={() => setDel({ kind: "template" })} sx={[modalDangerBtnSx, toolbarButtonSx, { "&&.MuiButton-outlined:hover": { bgcolor: "#fbeff1", color: "#b74653", borderColor: "#b74653" } }]}>Delete</Button>
               </>
             )}
           </Stack>
@@ -763,7 +763,7 @@ const TemplateDetail: React.FC<{ id: number; onBack: () => void }> = ({ id, onBa
                         <Button size="small" variant="outlined" startIcon={<IconArrowsMove size={16} />} onClick={() => setMoveDlg({ elements: [...sel], nodes: [], label: plural(sel.size, "element") })} sx={toolbarButtonSx}>
                           Move to…
                         </Button>
-                        <Button size="small" variant="outlined" startIcon={<IconTrash size={16} />} onClick={() => setDel({ kind: "selected", ids: [...sel] })} sx={{ ...modalDangerBtnSx, ...toolbarButtonSx, "&&.MuiButton-outlined:hover": { bgcolor: "#fbeff1", color: "#b74653", borderColor: "#b74653" } }}>
+                        <Button size="small" variant="outlined" startIcon={<IconTrash size={16} />} onClick={() => setDel({ kind: "selected", ids: [...sel] })} sx={[modalDangerBtnSx, toolbarButtonSx, { "&&.MuiButton-outlined:hover": { bgcolor: "#fbeff1", color: "#b74653", borderColor: "#b74653" } }]}>
                           Delete
                         </Button>
                         <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />

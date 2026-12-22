@@ -4,17 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
     Box,
     Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    Divider,
-    Drawer,
     IconButton,
-    InputAdornment,
-    ListItemIcon,
-    Menu,
-    MenuItem,
     Stack,
     Table,
     TableBody,
@@ -26,14 +16,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import {
-    IconArrowLeft,
-    IconDotsVertical,
-    IconEdit,
-    IconPlus,
-    IconSearch,
-    IconTrash,
-} from '@tabler/icons-react';
+import { IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
 import {
     createColumnHelper,
     getCoreRowModel,
@@ -42,19 +25,26 @@ import {
     SortingState,
     useReactTable,
 } from '@tanstack/react-table';
-import Image from 'next/image';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import { flexRender } from '@/utils/flexRender';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
-import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
+import SearchField from '@/app/components/apps/surveys/shared/SearchField';
+import {
+    ConfirmModal,
+    ModalShell,
+    modalDangerBtnSx,
+    modalOutlinedBtnSx,
+    modalPrimaryBtnSx,
+} from '@/app/components/apps/surveys/shared/FormModal';
 
 /**
- * Health & Safety option lists (hazards, incident types, threat levels), laid out like the other list
- * pages (e.g. Trade Categories): search, a menu with Add, a table with Name and Actions, and the paging
- * footer. Add and edit open a drawer; delete asks first. Each list only differs by its names and APIs.
+ * Health & Safety option lists (hazards, incident types, threat levels) in the client's design
+ * (Health and Safety › Settings): a heading with the Add button, the list tabs, a search toolbar, a table with
+ * Name and Actions, and the paging footer. Add and edit open a centred modal; delete (the row's bin, or Remove for the
+ * selected rows) asks first. Each list only differs by its names and APIs.
  */
 
 export type LookupListConfig = {
@@ -71,9 +61,91 @@ export type LookupListConfig = {
 
 type Item = { id: number; title: string };
 
+const LINE = '#e0e3e6';
+const MUTED = '#777e89';
+const TEXT = '#11142d';
+
+// Heading of the settings card (client's .hs-register-header): 17px 19px, title 1.25rem 600, grey line under it.
+const headerSx = {
+    p: '17px 19px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '12px',
+    flexWrap: 'wrap',
+    borderBottom: `1px solid ${LINE}`,
+    flexShrink: 0,
+};
+// Search toolbar (client's .hr-toolbar): 57px, 10px 15px; search box 260px wide, 36px high, 9px corners.
+const toolbarSx = {
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: '8px',
+    minHeight: 57,
+    p: '10px 15px',
+    borderBottom: `1px solid ${LINE}`,
+    flexShrink: 0,
+};
+const searchSx = {
+    width: { xs: '100%', sm: 260 },
+    '& .MuiInputBase-root': { height: 36, pl: '10px', borderRadius: '9px' },
+    '&& .MuiOutlinedInput-notchedOutline': { borderColor: LINE },
+    '&& .MuiInputBase-input': { fontSize: '14px', lineHeight: 1.5, letterSpacing: 'normal', py: '6px', px: '2px' },
+    '&& .MuiInputBase-input::placeholder': { color: '#a2a5aa', opacity: 1 },
+};
+// Table (client's HrTable): grey 47px heading row, 55px rows, .85rem text, names bold.
+const tableSx = {
+    // global.css makes body rows 61px unless the table says otherwise
+    '--table-row-height': '55px',
+    '&& .MuiCheckbox-root': { p: '0 !important' },
+    '& th': {
+        bgcolor: '#f3f5f6',
+        height: 47,
+        p: '8px 17px 8px 12px',
+        fontSize: '0.83rem',
+        fontWeight: 600,
+        letterSpacing: 'normal',
+        color: TEXT,
+        borderBottom: `1px solid ${LINE}`,
+        whiteSpace: 'nowrap',
+    },
+    '& td': {
+        height: 55,
+        p: '7px 12px',
+        fontSize: '0.85rem',
+        color: TEXT,
+        borderBottom: `1px solid ${LINE}`,
+    },
+};
+// Row action (client's .icon-button): 40px round, dark 16px icon.
+const iconBtnSx = { width: 40, height: 40, p: 0, color: TEXT, '&:hover': { bgcolor: 'primary.light', color: 'primary.main' } };
+// Delete next to it: same size, red icon, light red on hover (client's danger colours).
+const deleteBtnSx = { ...iconBtnSx, color: '#b74653', '&:hover': { bgcolor: '#fbeff1', color: '#b74653' } };
+// Modal field (client's .hr-form label + input): label .85rem 500, input 40px with 7px corners.
+const fieldLabelSx = { fontSize: '0.85rem !important', fontWeight: '500 !important', color: TEXT, lineHeight: 1.5, mb: '0 !important' };
+const fieldSx = {
+    '&& .MuiOutlinedInput-root': { height: 40, borderRadius: '7px', bgcolor: 'transparent' },
+    '&& .MuiOutlinedInput-notchedOutline': { borderColor: '#dce0e4' },
+    '&& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': { borderWidth: '1px', borderColor: 'primary.main' },
+    '&& .MuiInputBase-input': { fontSize: '0.85rem', letterSpacing: 'normal', p: '7px 10px' },
+};
+
+// Disabled blue button (client's .button.primary:disabled): the same blue, faded, white text.
+const disabledPrimarySx = { '&.Mui-disabled': { bgcolor: 'primary.main', color: '#fff', opacity: 0.4 } };
+
 const columnHelper = createColumnHelper<Item>();
 
-export default function LookupList({ companyId, config }: { companyId: number; config: LookupListConfig }) {
+type Props = {
+    companyId: number;
+    config: LookupListConfig;
+    /** The settings heading and the list tabs, drawn above the search (Health and Safety › Settings). */
+    title?: string;
+    subtitle?: string;
+    tabs?: React.ReactNode;
+};
+
+export default function LookupList({ companyId, config, title, subtitle, tabs }: Props) {
     const { singular, plural, listUrl, storeUrl, idKey, deleteUrl } = config;
     const lower = singular.toLowerCase();
 
@@ -83,10 +155,9 @@ export default function LookupList({ companyId, config }: { companyId: number; c
     const [sorting, setSorting] = useState<SortingState>([]);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [hoveredRow, setHoveredRow] = useState<number | null>(null);
-    const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
 
-    // Add / edit drawer
-    const [drawerOpen, setDrawerOpen] = useState(false);
+    // Add / edit modal
+    const [editorOpen, setEditorOpen] = useState(false);
     const [editId, setEditId] = useState<number | undefined>(undefined);
     const [titleInput, setTitleInput] = useState('');
     const [titleError, setTitleError] = useState('');
@@ -128,19 +199,19 @@ export default function LookupList({ companyId, config }: { companyId: number; c
         setEditId(undefined);
         setTitleInput('');
         setTitleError('');
-        setDrawerOpen(true);
+        setEditorOpen(true);
     };
 
     const openEdit = (item: Item) => {
         setEditId(item.id);
         setTitleInput(item.title);
         setTitleError('');
-        setDrawerOpen(true);
+        setEditorOpen(true);
     };
 
-    const closeDrawer = () => {
+    const closeEditor = () => {
         if (saving) return;
-        setDrawerOpen(false);
+        setEditorOpen(false);
     };
 
     const handleSave = async (e?: React.FormEvent) => {
@@ -161,7 +232,7 @@ export default function LookupList({ companyId, config }: { companyId: number; c
             const response = await api.post(storeUrl, payload);
             if (response.data?.IsSuccess) {
                 toast.success(response.data.message);
-                setDrawerOpen(false);
+                setEditorOpen(false);
                 fetchItems();
             } else {
                 toast.error(response.data?.message || 'Failed to save');
@@ -200,10 +271,11 @@ export default function LookupList({ companyId, config }: { companyId: number; c
         columnHelper.display({
             id: 'select',
             header: () => (
+                // no .header-checkbox: its 34px height would make the heading row taller than the client's 47px
                 <CustomCheckbox
-                    className="header-checkbox"
                     checked={filtered.length > 0 && filtered.every((i) => selectedIds.has(i.id))}
                     indeterminate={selectedIds.size > 0 && !filtered.every((i) => selectedIds.has(i.id))}
+                    sx={{ p: 0 }}
                     onChange={(e) =>
                         setSelectedIds(e.target.checked ? new Set(filtered.map((i) => i.id)) : new Set())
                     }
@@ -214,48 +286,50 @@ export default function LookupList({ companyId, config }: { companyId: number; c
                 const checked = selectedIds.has(item.id);
                 const visible = checked || hoveredRow === item.id;
                 return (
-                    <Stack direction="row" alignItems="center" sx={{ pl: 1 }}>
-                        <CustomCheckbox
-                            checked={checked}
-                            onChange={() => {
-                                const next = new Set(selectedIds);
-                                if (checked) next.delete(item.id);
-                                else next.add(item.id);
-                                setSelectedIds(next);
-                            }}
-                            sx={{
-                                opacity: visible ? 1 : 0,
-                                pointerEvents: visible ? 'auto' : 'none',
-                                transition: 'opacity 0.2s ease',
-                            }}
-                        />
-                    </Stack>
+                    <CustomCheckbox
+                        checked={checked}
+                        onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                        onChange={() => {
+                            const next = new Set(selectedIds);
+                            if (checked) next.delete(item.id);
+                            else next.add(item.id);
+                            setSelectedIds(next);
+                        }}
+                        sx={{
+                            p: 0,
+                            opacity: visible ? 1 : 0,
+                            pointerEvents: visible ? 'auto' : 'none',
+                            transition: 'opacity 0.2s ease',
+                        }}
+                    />
                 );
             },
         }),
         columnHelper.accessor('title', {
             id: 'name',
-            header: () => (
-                <Typography variant="subtitle2" fontWeight="inherit">
-                    Name
-                </Typography>
-            ),
+            header: 'Name',
             enableSorting: true,
-            cell: ({ row }) => <Typography className="f-14">{row.original.title || '-'}</Typography>,
+            cell: ({ row }) => (
+                <Box component="strong" sx={{ fontWeight: '700 !important' }}>
+                    {row.original.title || '-'}
+                </Box>
+            ),
         }),
         columnHelper.display({
             id: 'actions',
             header: 'Actions',
             cell: ({ row }) => (
-                <Stack direction="row" spacing={0.5}>
+                // a click here never opens the row
+                <Stack direction="row" alignItems="center" onClick={(e) => e.stopPropagation()}>
                     <Tooltip title="Edit">
-                        <IconButton color="primary" onClick={() => openEdit(row.original)}>
-                            <IconEdit size={18} />
+                        <IconButton aria-label={`Edit ${row.original.title}`} onClick={() => openEdit(row.original)} sx={iconBtnSx}>
+                            <IconPencil size={16} />
                         </IconButton>
                     </Tooltip>
+                    {/* Delete straight from the row (one click less than a ⋮ menu); it still asks first */}
                     <Tooltip title="Delete">
-                        <IconButton color="error" onClick={() => setDeleteIds([row.original.id])}>
-                            <IconTrash size={18} />
+                        <IconButton aria-label={`Delete ${row.original.title}`} onClick={() => setDeleteIds([row.original.id])} sx={deleteBtnSx}>
+                            <IconTrash size={16} />
                         </IconButton>
                     </Tooltip>
                 </Stack>
@@ -279,227 +353,171 @@ export default function LookupList({ companyId, config }: { companyId: number; c
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, flex: 1 }}>
-            {/* Toolbar */}
-            <Stack
-                className="list-toolbar"
-                direction={{ xs: 'column', sm: 'row' }}
-                justifyContent="space-between"
-                alignItems={{ xs: 'stretch', sm: 'center' }}
-                spacing={1}
-            >
-                <TextField
-                    size="small"
-                    placeholder="Search..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    slotProps={{
-                        input: {
-                            endAdornment: (
-                                <InputAdornment position="end">
-                                    <IconSearch size={16} />
-                                </InputAdornment>
-                            ),
-                        },
-                    }}
-                />
-                <Stack direction="row" alignItems="center" justifyContent="flex-end" spacing={1}>
-                    {selectedIds.size > 0 && (
-                        <Button
-                            variant="outlined"
-                            color="error"
-                            startIcon={<IconTrash width={18} />}
-                            onClick={() => setDeleteIds(Array.from(selectedIds))}
-                        >
-                            Remove
-                        </Button>
-                    )}
-                    <IconButton onClick={(e) => setMenuAnchor(e.currentTarget)}>
-                        <IconDotsVertical width={18} />
-                    </IconButton>
-                    <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
-                        <MenuItem
-                            onClick={() => {
-                                setMenuAnchor(null);
-                                openAdd();
-                            }}
-                        >
-                            <ListItemIcon>
-                                <IconPlus width={18} />
-                            </ListItemIcon>
-                            Add {singular}
-                        </MenuItem>
-                    </Menu>
-                </Stack>
-            </Stack>
-            <Divider />
+            {/* Heading with the Add button */}
+            <Box sx={headerSx}>
+                <Box>
+                    <Typography
+                        component="h2"
+                        sx={{ m: '0 0 7px', fontSize: '1.25rem', lineHeight: 1.5, fontWeight: 600, letterSpacing: '-0.25px', color: TEXT }}
+                    >
+                        {title ?? plural}
+                    </Typography>
+                    {subtitle && <Typography sx={{ m: 0, fontSize: '0.8rem', lineHeight: 1.5, color: MUTED }}>{subtitle}</Typography>}
+                </Box>
+                <Button variant="contained" startIcon={<IconPlus size={17} />} onClick={openAdd} sx={modalPrimaryBtnSx}>
+                    Add {lower}
+                </Button>
+            </Box>
+
+            {tabs}
+
+            {/* Search, and Remove while rows are selected */}
+            <Box sx={toolbarSx}>
+                <SearchField iconStart placeholder={`Search ${plural.toLowerCase()}`} value={search} onChange={setSearch} sx={searchSx} />
+                {selectedIds.size > 0 && (
+                    <Button
+                        variant="outlined"
+                        startIcon={<IconTrash size={16} />}
+                        onClick={() => setDeleteIds(Array.from(selectedIds))}
+                        // red outlined (client's .hr-danger-button), as tall as the search box
+                        sx={[modalDangerBtnSx, { '&&&': { height: 36, minHeight: 36, py: 0 } }]}
+                    >
+                        Remove {selectedIds.size}
+                    </Button>
+                )}
+            </Box>
 
             {/* Table */}
-            <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
-                <TableContainer>
-                    <Table stickyHeader aria-label={`${plural} table`}>
-                        <TableHead>
-                            {table.getHeaderGroups().map((headerGroup) => (
-                                <TableRow key={headerGroup.id}>
-                                    {headerGroup.headers.map((header) => {
-                                        const sorted = header.column.getIsSorted();
-                                        const sortable = header.column.getCanSort();
-                                        return (
-                                            <TableCell
-                                                key={header.id}
-                                                sx={{
-                                                    py: 1,
-                                                    width:
-                                                        header.column.id === 'actions'
-                                                            ? 120
-                                                            : header.column.id === 'select'
-                                                              ? 30
-                                                              : 'auto',
-                                                }}
-                                            >
-                                                <Box
-                                                    onClick={header.column.getToggleSortingHandler()}
-                                                    sx={{
-                                                        display: 'flex',
-                                                        cursor: sortable ? 'pointer' : 'default',
-                                                        '&:hover': sortable ? { color: '#888' } : undefined,
-                                                        '&:hover .hoverIcon': { opacity: 1 },
-                                                    }}
-                                                >
-                                                    <Typography variant="subtitle2" component="div">
-                                                        {flexRender(header.column.columnDef.header, header.getContext())}
-                                                    </Typography>
-                                                    {sortable && (
-                                                        <Box
-                                                            component="span"
-                                                            className="hoverIcon"
-                                                            ml={0.5}
-                                                            sx={{
-                                                                opacity: sorted ? 1 : 0,
-                                                                transition: 'opacity 0.2s',
-                                                                fontSize: '0.9rem',
-                                                                color: sorted ? '#000' : '#888',
-                                                            }}
-                                                        >
-                                                            {sorted === 'desc' ? '↓' : '↑'}
-                                                        </Box>
-                                                    )}
-                                                </Box>
-                                            </TableCell>
-                                        );
-                                    })}
-                                </TableRow>
-                            ))}
-                        </TableHead>
-                        <TableBody>
-                            {loading ? (
-                                <SkeletonLoader columns={simpleColumns} rowCount={3} />
-                            ) : filtered.length === 0 ? (
-                                <TableRow>
-                                    <TableCell colSpan={columns.length}>
-                                        <Box
+            <TableContainer sx={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
+                <Table stickyHeader aria-label={`${plural} table`} sx={tableSx}>
+                    <TableHead>
+                        {table.getHeaderGroups().map((headerGroup) => (
+                            <TableRow key={headerGroup.id}>
+                                {headerGroup.headers.map((header) => {
+                                    const sorted = header.column.getIsSorted();
+                                    const sortable = header.column.getCanSort();
+                                    return (
+                                        <TableCell
+                                            key={header.id}
                                             sx={{
-                                                display: 'flex',
-                                                flexDirection: 'column',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                gap: 1,
-                                                height: 'calc(50vh - 100px)',
+                                                width: header.column.id === 'actions' ? 120 : header.column.id === 'select' ? 44 : 'auto',
+                                                ...(header.column.id === 'select' && { '&&': { pr: 0 } }),
                                             }}
                                         >
-                                            <Image src="/images/no-data.png" alt="No data" width={200} height={200} />
-                                            {search && (
-                                                <Typography variant="body2" color="text.secondary">
-                                                    No {plural.toLowerCase()} match &quot;{search}&quot;
-                                                </Typography>
-                                            )}
-                                        </Box>
-                                    </TableCell>
+                                            <Box
+                                                onClick={header.column.getToggleSortingHandler()}
+                                                sx={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    cursor: sortable ? 'pointer' : 'default',
+                                                    '&:hover .hoverIcon': { opacity: 1 },
+                                                }}
+                                            >
+                                                {flexRender(header.column.columnDef.header, header.getContext())}
+                                                {sortable && (
+                                                    <Box
+                                                        component="span"
+                                                        className="hoverIcon"
+                                                        ml={0.5}
+                                                        sx={{ opacity: sorted ? 1 : 0, transition: 'opacity 0.2s', color: sorted ? TEXT : MUTED }}
+                                                    >
+                                                        {sorted === 'desc' ? '↓' : '↑'}
+                                                    </Box>
+                                                )}
+                                            </Box>
+                                        </TableCell>
+                                    );
+                                })}
+                            </TableRow>
+                        ))}
+                    </TableHead>
+                    <TableBody>
+                        {loading ? (
+                            <SkeletonLoader columns={simpleColumns} rowCount={3} />
+                        ) : filtered.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={columns.length} sx={{ '&&': { height: 120, textAlign: 'center', color: MUTED } }}>
+                                    {search ? `No ${plural.toLowerCase()} match “${search.trim()}”.` : `No ${plural.toLowerCase()} yet.`}
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            table.getRowModel().rows.map((row) => (
+                                <TableRow
+                                    key={row.id}
+                                    hover
+                                    // the client's rows open the editor
+                                    onClick={() => openEdit(row.original)}
+                                    onMouseEnter={() => setHoveredRow(row.original.id)}
+                                    onMouseLeave={() => setHoveredRow(null)}
+                                    sx={{ cursor: 'pointer' }}
+                                >
+                                    {row.getVisibleCells().map((cell) => (
+                                        <TableCell key={cell.id} sx={cell.column.id === 'select' ? { '&&': { pr: 0 } } : undefined}>
+                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                        </TableCell>
+                                    ))}
                                 </TableRow>
-                            ) : (
-                                table.getRowModel().rows.map((row) => (
-                                    <TableRow
-                                        key={row.id}
-                                        hover
-                                        onMouseEnter={() => setHoveredRow(row.original.id)}
-                                        onMouseLeave={() => setHoveredRow(null)}
-                                    >
-                                        {row.getVisibleCells().map((cell) => (
-                                            <TableCell key={cell.id} sx={{ padding: '8px 10px' }}>
-                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                            </TableCell>
-                                        ))}
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
-                {filtered.length > 0 && <Divider />}
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+            </TableContainer>
+            <Box sx={{ borderTop: `1px solid ${LINE}`, flexShrink: 0 }}>
+                <TablePaginationFooter table={table} totalRows={filtered.length} selectedCount={selectedIds.size} />
             </Box>
-            <Divider />
-            <TablePaginationFooter table={table} totalRows={filtered.length} selectedCount={selectedIds.size} />
 
-            {/* Add / edit drawer */}
-            <Drawer
-                anchor="right"
-                open={drawerOpen}
-                onClose={closeDrawer}
-                sx={{ '& .MuiDrawer-paper': { width: { xs: '100%', sm: 350 }, p: 2 } }}
+            {/* Add / edit modal (client's .hr-modal) */}
+            <ModalShell
+                open={editorOpen}
+                title={editId ? `Edit ${lower}` : `Add ${lower}`}
+                onClose={closeEditor}
+                onSubmit={handleSave}
+                busy={saving}
+                footer={
+                    <>
+                        <Button variant="outlined" onClick={closeEditor} disabled={saving} sx={[modalOutlinedBtnSx, { '&&&': { py: '8px' } }]}>
+                            Cancel
+                        </Button>
+                        <Button type="submit" variant="contained" disabled={saving || !titleInput.trim()} sx={[modalPrimaryBtnSx, disabledPrimarySx]}>
+                            {saving ? 'Saving...' : 'Save changes'}
+                        </Button>
+                    </>
+                }
             >
-                <Box component="form" onSubmit={handleSave} sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                    <Box display="flex" alignItems="center" gap={0.5}>
-                        <IconButton size="small" onClick={closeDrawer}>
-                            <IconArrowLeft size={18} />
-                        </IconButton>
-                        <Typography variant="h6">{editId ? `Edit ${lower}` : `Add ${lower}`}</Typography>
-                    </Box>
-
-                    <Typography variant="body2" mt={2} mb={0.5}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <Typography component="label" htmlFor="lookup-name" sx={fieldLabelSx}>
                         Name
                     </Typography>
-                    <CustomTextField
+                    <TextField
+                        id="lookup-name"
                         autoFocus
                         fullWidth
-                        placeholder={`Enter ${lower} name...`}
                         value={titleInput}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                        onChange={(e) => {
                             setTitleInput(e.target.value);
                             setTitleError('');
                         }}
                         error={!!titleError}
-                        helperText={titleError}
+                        helperText={titleError || undefined}
+                        sx={fieldSx}
                     />
-
-                    <Box sx={{ display: 'flex', gap: 1.5, mt: 3 }}>
-                        <Button type="submit" variant="contained" disabled={saving || !titleInput.trim()}>
-                            {saving ? 'Saving...' : 'Save'}
-                        </Button>
-                        <Button color="inherit" variant="outlined" onClick={closeDrawer} disabled={saving}>
-                            Close
-                        </Button>
-                    </Box>
                 </Box>
-            </Drawer>
+            </ModalShell>
 
             {/* Delete confirmation */}
-            <Dialog open={deleteIds.length > 0} onClose={() => !deleting && setDeleteIds([])} maxWidth="xs" fullWidth>
-                <DialogTitle>Delete {deleteIds.length > 1 ? plural.toLowerCase() : lower}</DialogTitle>
-                <DialogContent>
-                    <Typography color="textSecondary">
-                        {deleteIds.length > 1
-                            ? `Are you sure you want to delete ${deleteIds.length} ${plural.toLowerCase()}?`
-                            : `Are you sure you want to delete "${items.find((i) => i.id === deleteIds[0])?.title ?? ''}"?`}
-                    </Typography>
-                </DialogContent>
-                <DialogActions>
-                    <Button color="inherit" variant="outlined" onClick={() => setDeleteIds([])} disabled={deleting}>
-                        Cancel
-                    </Button>
-                    <Button color="error" variant="contained" onClick={handleDelete} disabled={deleting}>
-                        {deleting ? 'Deleting...' : 'Delete'}
-                    </Button>
-                </DialogActions>
-            </Dialog>
+            <ConfirmModal
+                open={deleteIds.length > 0}
+                title={`Delete ${deleteIds.length > 1 ? plural.toLowerCase() : lower}`}
+                confirmLabel="Delete"
+                busy={deleting}
+                onClose={() => setDeleteIds([])}
+                onConfirm={handleDelete}
+                message={
+                    deleteIds.length > 1
+                        ? `Are you sure you want to delete ${deleteIds.length} ${plural.toLowerCase()}?`
+                        : `Are you sure you want to delete "${items.find((i) => i.id === deleteIds[0])?.title ?? ''}"?`
+                }
+            />
         </Box>
     );
 }

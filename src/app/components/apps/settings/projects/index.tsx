@@ -385,20 +385,22 @@ const AdminProjects = () => {
         px={2}
         py={1.5}
       >
-        <TextField
-          size="small"
-          placeholder="Search projects..."
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <IconSearch size={18} />
-              </InputAdornment>
-            ),
-          }}
-          sx={{ width: { xs: "100%", sm: 280 } }}
-        />
+        <Stack direction="row" alignItems="center" spacing={1}>
+          <TextField
+            size="small"
+            placeholder="Search projects..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <IconSearch size={18} />
+                </InputAdornment>
+              ),
+            }}
+            sx={{ width: { xs: "100%", sm: 280 } }}
+          />
+        </Stack>
         <Stack direction="row" alignItems="center" spacing={0.5}>
           {selectedRowIds.size > 0 && (
             <Button
@@ -410,6 +412,14 @@ const AdminProjects = () => {
               Archive
             </Button>
           )}
+          <Button
+            variant="contained"
+            startIcon={<IconPlus size={18} />}
+            onClick={handleCreate}
+            sx={{ flexShrink: 0, whiteSpace: "nowrap" }}
+          >
+            Add Project
+          </Button>
           <IconButton onClick={(event) => setMenuAnchor(event.currentTarget)}>
             <IconDotsVertical size={20} />
           </IconButton>
@@ -418,12 +428,6 @@ const AdminProjects = () => {
             open={Boolean(menuAnchor)}
             onClose={() => setMenuAnchor(null)}
           >
-            <MenuItem onClick={handleCreate}>
-              <ListItemIcon>
-                <IconPlus width={18} />
-              </ListItemIcon>
-              Add Project
-            </MenuItem>
             <MenuItem
               onClick={() => {
                 setMenuAnchor(null);

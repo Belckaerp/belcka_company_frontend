@@ -76,6 +76,8 @@ interface BookkeeperSettingProps {
   onSaveSuccess: () => void;
   /** Non-admins only manage timesheet access users; company settings stay admin-only. */
   limitedAccess?: boolean;
+  /** Show one part only (System Administration › General pages); saving still sends all the settings. */
+  part?: "billing" | "hr-contact" | "timesheet-actions";
 }
 
 interface ApproverOption {
@@ -98,6 +100,7 @@ const getInitials = (name: string) =>
 const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
   onSaveSuccess,
   limitedAccess = false,
+  part,
 }) => {
   const { t } = useTranslation();
   const session = useSession();
@@ -618,8 +621,11 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
           />
         }
       >
-        {!limitedAccess && (
-          <SettingsSection title={t('Bookkeeper')}>
+        {!limitedAccess && part !== "timesheet-actions" && (
+          <SettingsSection
+            title={part === "billing" ? t('Work before billing details') : part === "hr-contact" ? t('HR contact') : t('Bookkeeper')}
+          >
+            {part !== "hr-contact" && (
             <SettingsRow
               control={
                 <Checkbox
@@ -655,6 +661,8 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
                 />
               }
             />
+            )}
+            {part !== "billing" && (
             <SettingsRow
               title={t('HR Contact Information')}
               description={t('Phone number employees can call about pay and timesheets.')}
@@ -677,10 +685,12 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
                 </Box>
               }
             />
+            )}
           </SettingsSection>
         )}
 
         {/* Time Clock actions: Lock / Unlock / Paid / Delete */}
+        {(!part || part === "timesheet-actions") && (
         <SettingsSection
           title={
             <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
@@ -692,6 +702,7 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
         >
           <Box sx={{ p: 2.5 }}>{renderApproverPicker()}</Box>
         </SettingsSection>
+        )}
       </SettingsPage>
     </LocalizationProvider>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import PageContainer from "@/app/components/container/PageContainer";
 import BlankCard from "@/app/components/shared/BlankCard";
 import PermissionGuard from "@/app/auth/PermissionGuard";
@@ -11,7 +11,10 @@ const PermissionAccessPage = () => (
   <PageContainer title="Permission Access" description="Permission sets and who has them">
     <PermissionGuard permission="permission_access">
       <BlankCard>
-        <PermissionAccess />
+        {/* reads ?set= (a set opened from the Users tab) */}
+        <Suspense fallback={null}>
+          <PermissionAccess />
+        </Suspense>
       </BlankCard>
     </PermissionGuard>
   </PageContainer>

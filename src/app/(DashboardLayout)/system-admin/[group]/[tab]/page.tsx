@@ -13,11 +13,45 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { getVisibleSections } from "@/app/(DashboardLayout)/layout/vertical/sidebar/SectionItems";
 import panels from "../../panels";
 
-// Old addresses of tabs that moved into another tab: they open the new place.
+// Old addresses of screens that moved (System Administration is one Admin General menu now, as in the
+// client's design): they open the new place.
+const GENERAL = "/system-admin/admin/general?page=";
 const MOVED: Record<string, string> = {
-  "commercial/survey-templates": "/system-admin/commercial/survey?section=templates",
-  "commercial/survey-units": "/system-admin/commercial/survey?section=units",
-  "commercial/nhf-rates": "/system-admin/commercial/survey?section=nhf",
+  "admin/notification": `${GENERAL}notifications`,
+  "admin/clients": `${GENERAL}clients`,
+  "admin/company-trades": "/system-admin/admin/trades?section=trades",
+  "admin/trade-categories": "/system-admin/admin/trades?section=categories",
+  "admin/remove-users": "/system-admin/admin/users?section=removed",
+  "bookkeeper/general": `${GENERAL}working-hours`,
+  "bookkeeper/shift": `${GENERAL}shifts`,
+  "bookkeeper/shift-management": `${GENERAL}shift-management`,
+  "bookkeeper/payroll": `${GENERAL}payroll-cycle`,
+  "bookkeeper/rate-settings": `${GENERAL}pay-rates`,
+  "bookkeeper/penalty-setting": `${GENERAL}penalty-settings`,
+  "bookkeeper/bookkeeper-setting": `${GENERAL}work-before-billing`,
+  "bookkeeper/expense-category": `${GENERAL}expense-categories`,
+  "leaves/general": `${GENERAL}leave-limit`,
+  "leaves/leaves": `${GENERAL}leave-categories`,
+  "leaves/holiday": `${GENERAL}holidays`,
+  "commercial/general": `${GENERAL}location-radius`,
+  "commercial/role": `${GENERAL}roles`,
+  "commercial/trades": `${GENERAL}kb-trades`,
+  "commercial/task-categories": `${GENERAL}task-categories`,
+  "commercial/sub-categories": `${GENERAL}sub-categories`,
+  "commercial/project": "/system-admin/admin/project",
+  "commercial/price-work": "/system-admin/admin/pricework?section=pricework",
+  "commercial/survey": "/system-admin/admin/survey",
+  "commercial/survey-templates": "/system-admin/admin/survey?section=templates",
+  "commercial/survey-units": "/system-admin/admin/survey?section=units",
+  "commercial/nhf-rates": "/system-admin/admin/pricework?section=nhf",
+  "health-safety/hazards": "/system-admin/health-safety/settings?section=hazards",
+  "health-safety/incident-types": "/system-admin/health-safety/settings?section=incident-types",
+  "health-safety/threat-levels": "/system-admin/health-safety/settings?section=threat-levels",
+  "procurement/product-permissions": "/apps/procurement/settings?section=product-permissions",
+  "procurement/store-settings": "/apps/procurement/settings?section=store-access",
+  "procurement/store-limit": "/apps/procurement/settings?section=store-limit",
+  "procurement/units": "/apps/procurement/settings?section=units",
+  "procurement/add-store": "/apps/procurement/settings?section=stores",
 };
 
 // One System Administration screen; who can open it follows the tab rules in SectionItems.ts.
@@ -28,7 +62,8 @@ export default function SystemAdminPanelPage() {
   const href = `/system-admin/${params?.group}/${params?.tab}`;
   const moved = MOVED[`${params?.group}/${params?.tab}`];
   useEffect(() => {
-    if (moved) router.replace(moved);
+    // a target without its own ?query keeps the old one (e.g. ?section=units on the Survey tab)
+    if (moved) router.replace(moved.includes("?") ? moved : moved + window.location.search);
   }, [moved, router]);
   const panel = panels[`${params?.group}/${params?.tab}`];
 

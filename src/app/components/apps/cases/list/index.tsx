@@ -1477,20 +1477,9 @@ const CasesList = ({
             mt={{ xs: 2, sm: 0 }}
           >
             <Box display={"flex"}>
-              <Button
-                variant="outlined"
-                sx={{ flexShrink: 0, gap: 0.75 }}
-                onClick={() => {
-                  setInternalOrderSearch("");
-                  setSelectedInternalOrder(null);
-                  setInternalOrdersOpen(true);
-                }}
-              >
-                Internal Orders
-              </Button>
-              <IconButton
+               <IconButton
                 onClick={handleClickMenu}
-                sx={{ ml: 1 }}
+                sx={{ ml: 1 ,mr:1}}
                 color="primary"
               >
                 <IconEye />
@@ -1535,7 +1524,27 @@ const CasesList = ({
                     );
                   })}
                 </FormGroup>
-              </Popover>
+              </Popover> 
+             
+              <Button
+                variant="outlined"
+                sx={{ flexShrink: 0, gap: 0.75 }}
+                onClick={() => {
+                  setInternalOrderSearch("");
+                  setSelectedInternalOrder(null);
+                  setInternalOrdersOpen(true);
+                }}
+              >
+                Internal Orders
+              </Button>
+              <Button
+                variant="contained"
+                startIcon={<IconPlus size={18} />}
+                onClick={() => setAddCaseDrawerOpen(true)}
+                sx={{ mt: { xs: 1, sm: 0 }, ml: 1, flexShrink: 0, whiteSpace: "nowrap" ,mr:1}}
+              >
+                Add Case
+              </Button>
             </Box>
             <Box display="flex" alignItems="center" gap={1}>
               {selectedRowIds.size > 0 && (
@@ -1558,17 +1567,6 @@ const CasesList = ({
                 open={openMenu}
                 onClose={handleClose}
               >
-                <MenuItem
-                  onClick={() => {
-                    handleClose();
-                    setAddCaseDrawerOpen(true);
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Case
-                </MenuItem>
                 <MenuItem
                   onClick={() => {
                     handleClose();
