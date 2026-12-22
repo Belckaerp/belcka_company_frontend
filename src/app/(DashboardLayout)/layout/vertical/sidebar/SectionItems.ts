@@ -7,8 +7,8 @@ import {
   IconReportMedical,
   IconSettings,
   IconTicket,
-  IconUsersGroup,
   IconShoppingCart,
+  IconUsers,
 } from "@tabler/icons-react";
 import { canAccessMenuItem, Permission } from "@/lib/permissions";
 import { GENERAL_SLUGS } from "@/app/(DashboardLayout)/system-admin/generalPages";
@@ -117,7 +117,7 @@ const SectionItems: Section[] = [
       {
         id: uniqueId(),
         title: "HR",
-        icon: IconUsersGroup,
+        icon: IconUsers,
         tabs: [
           // Overview is first so the HR menu opens on it; anyone with an HR tab can see it.
           { title: "Overview", slug: ["leaves", "documents", "contracts", "contract_approvals"], href: "/apps/hr/overview" },

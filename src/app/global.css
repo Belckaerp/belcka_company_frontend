@@ -440,8 +440,10 @@ input#project_id::placeholder {
   border: 1px solid #b8b8b8 !important;
 }
 
+/* Focus in the site's blue (the library's own material.css loads later and would show its lighter blue). */
 .react-tel-input .form-control:focus {
-  box-shadow: 0 0 0 1px #1e4db7;
+  border-color: #1e4db7 !important;
+  box-shadow: 0 0 0 1px #1e4db7 !important;
 }
 .user-tabs span.MuiTabs-indicator.mui-at3d3q {
   display: block;

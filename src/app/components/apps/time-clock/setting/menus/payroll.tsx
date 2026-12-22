@@ -1,66 +1,30 @@
 "use client";
 
 import React, { useState, useCallback, useEffect } from "react";
-import {
-    Box,
-    Typography,
-    Select,
-    MenuItem,
-    Alert,
-    CircularProgress,
-} from "@mui/material";
-import { IconRefresh, IconInfoCircle } from "@tabler/icons-react";
+import { Box, CircularProgress, MenuItem, Select } from "@mui/material";
+import { IconAlertTriangle } from "@tabler/icons-react";
 import api from "@/utils/axios";
-import { SettingsPage, SettingsSection, SettingsRow, SettingsSaveButton } from "@/app/components/common/SettingsLayout";
+import PolicyCard, { policyLabelSx, policyNoteSx, policySelectMenuProps, policySelectSx } from "@/app/components/common/PolicyCard";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
-interface PayrollSettings {
-    payrollCycle: string;
-}
-
-interface PayrollState extends PayrollSettings {
-    isSaving: boolean;
-    isLoading: boolean;
-}
+// System Administration › General › Payroll cycle (and Time Clock settings), in the client's settings card:
+// one Pay period select, a note that changing it affects timesheets, Save changes (on only once it changed).
+// Same API as before: setting/get-payroll-settings to read (with the options), setting/save-payroll-settings to save.
 
 interface PayrollProps {
     onSaveSuccess?: () => void;
 }
 
-const dropdownMenuProps = {
-    PaperProps: {
-        sx: {
-            borderRadius: "10px",
-            boxShadow: "0 8px 24px rgba(0,0,0,0.10)",
-            border: "1.5px solid #e5e7eb",
-            mt: 0.5,
-            "& .MuiMenuItem-root": {
-                fontSize: "0.875rem",
-                color: "#374151",
-                "&.Mui-selected": {
-                    backgroundColor: "#eaf5ff",
-                    color: "#1976d2",
-                    fontWeight: 500,
-                    "&:hover": { backgroundColor: "#eaf5ff" },
-                },
-                "&:hover": { backgroundColor: "#f9fafb" },
-            },
-        },
-    },
-};
-
 export default function Payroll({ onSaveSuccess }: PayrollProps) {
     const { t } = useTranslation();
-    const [state, setState] = useState<PayrollState>({
-        payrollCycle: "",
-        isSaving: false,
-        isLoading: true,
-    });
-
-    const [payrollOptions, setPayrollOptions] = useState<
-        { label: string; value: string }[]
-    >([]);
+    const [payrollCycle, setPayrollCycle] = useState("");
+    // value as saved: Save stays off until the select differs from it
+    const [savedCycle, setSavedCycle] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [isSaving, setIsSaving] = useState(false);
+    const [justSaved, setJustSaved] = useState(false);
+    const [payrollOptions, setPayrollOptions] = useState<{ label: string; value: string }[]>([]);
 
     useEffect(() => {
         let mounted = true;
@@ -68,26 +32,18 @@ export default function Payroll({ onSaveSuccess }: PayrollProps) {
         const fetchSettings = async () => {
             try {
                 const response = await api.get("/setting/get-payroll-settings");
-
-                if (response.data?.IsSuccess && mounted) {
+                if (!mounted) return;
+                if (response.data?.IsSuccess) {
                     const { payroll_cycle, payroll_cycle_options } = response.data.data;
-
-                    setState((prev) => ({
-                        ...prev,
-                        payrollCycle: payroll_cycle || "",
-                        isLoading: false,
-                    }));
-
+                    setPayrollCycle(payroll_cycle || "");
+                    setSavedCycle(payroll_cycle || "");
                     setPayrollOptions(payroll_cycle_options || []);
-                } else if (mounted) {
-                    setState((prev) => ({ ...prev, isLoading: false }));
                 }
             } catch (error) {
                 console.error("Error fetching payroll settings:", error);
-                if (mounted) {
-                    toast.error(t("Could not load payroll settings"));
-                    setState((prev) => ({ ...prev, isLoading: false }));
-                }
+                if (mounted) toast.error(t("Could not load payroll settings"));
+            } finally {
+                if (mounted) setIsLoading(false);
             }
         };
 
@@ -99,22 +55,18 @@ export default function Payroll({ onSaveSuccess }: PayrollProps) {
     }, []);
 
     const handleSave = useCallback(async () => {
-        if (!state.payrollCycle) {
+        if (!payrollCycle) {
             toast.error(t("Please select a payroll cycle"));
             return;
         }
 
-        setState((prev) => ({ ...prev, isSaving: true }));
-
+        setIsSaving(true);
         try {
-            const payload = {
-                payroll_cycle: state.payrollCycle,
-            };
-
-            const response = await api.post("/setting/save-payroll-settings", payload);
-
+            const response = await api.post("/setting/save-payroll-settings", { payroll_cycle: payrollCycle });
             if (response.data?.IsSuccess) {
                 toast.success(response.data.message || t("Payroll settings saved successfully"));
+                setSavedCycle(payrollCycle);
+                setJustSaved(true);
                 onSaveSuccess?.();
             } else {
                 toast.error(response.data?.message || t("Failed to save settings"));
@@ -123,52 +75,47 @@ export default function Payroll({ onSaveSuccess }: PayrollProps) {
             console.error("Error saving payroll settings:", error);
             toast.error(t("Failed to save payroll settings"));
         } finally {
-            setState((prev) => ({ ...prev, isSaving: false }));
+            setIsSaving(false);
         }
-    }, [state.payrollCycle, onSaveSuccess]);
+    }, [payrollCycle, onSaveSuccess]);
 
-    if (state.isLoading) {
-        return (
-            <Box
-                display="flex"
-                justifyContent="center"
-                alignItems="center"
-                height="100%"
-            >
-                <CircularProgress />
-            </Box>
-        );
-    }
+    const dirty = savedCycle !== null && payrollCycle !== savedCycle;
 
     return (
-        <SettingsPage
-            footer={
-                <SettingsSaveButton
-                    onClick={handleSave}
-                    saving={state.isSaving}
-                    label={t('Save changes')}
-                    savingLabel={t('Saving...')}
-                />
-            }
+        <PolicyCard
+            title={t("Payroll cycle")}
+            description={t("How often employees are paid; timesheets are grouped by this period.")}
+            dirty={dirty}
+            saving={isSaving}
+            justSaved={justSaved}
+            onSave={handleSave}
+            saveLabel={t("Save changes")}
+            savingLabel={t("Saving...")}
+            savedLabel={t("Saved")}
         >
-            <SettingsSection>
-                <SettingsRow
-                    control={<IconRefresh size={20} color="#1976d2" stroke={1.8} />}
-                    title={t('Payroll cycle')}
-                    description={t('How often employees are paid; timesheets are grouped by this period.')}
-                    action={
+            {isLoading ? (
+                <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
+                    <CircularProgress size={26} />
+                </Box>
+            ) : (
+                <>
+                    <Box component="label" sx={policyLabelSx}>
+                        {t("Pay period")}
                         <Select
-                            size="small"
-                            value={state.payrollCycle}
-                            onChange={(e) =>
-                                setState((prev) => ({
-                                    ...prev,
-                                    payrollCycle: e.target.value as string,
-                                }))
+                            value={payrollCycle}
+                            onChange={(e) => {
+                                setPayrollCycle(e.target.value as string);
+                                setJustSaved(false);
+                            }}
+                            displayEmpty
+                            disabled={isSaving}
+                            sx={[policySelectSx, { width: "100%" }]}
+                            MenuProps={policySelectMenuProps as any}
+                            renderValue={(v) =>
+                                v ? t(payrollOptions.find((o) => o.value === v)?.label ?? String(v)) : (
+                                    <Box component="span" sx={{ color: "#a2a5aa" }}>{t("Select pay period")}</Box>
+                                )
                             }
-                            sx={{ width: 200 }}
-                            MenuProps={dropdownMenuProps}
-                            disabled={state.isSaving}
                         >
                             {payrollOptions.map((opt) => (
                                 <MenuItem key={opt.value} value={opt.value}>
@@ -177,17 +124,18 @@ export default function Payroll({ onSaveSuccess }: PayrollProps) {
                             ))}
                             {payrollOptions.length === 0 && (
                                 <MenuItem disabled value="">
-                                    {t('No options available')}
+                                    {t("No options available")}
                                 </MenuItem>
                             )}
                         </Select>
-                    }
-                />
-            </SettingsSection>
+                    </Box>
 
-            <Alert severity="warning" icon={<IconInfoCircle size={18} />}>
-                {t('Changing the payroll period may impact the calculations of timesheet.')}
-            </Alert>
-        </SettingsPage>
+                    <Box sx={policyNoteSx}>
+                        <IconAlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+                        <span>{t("Changing the payroll period may impact the calculations of timesheet.")}</span>
+                    </Box>
+                </>
+            )}
+        </PolicyCard>
     );
 }

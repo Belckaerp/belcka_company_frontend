@@ -1,31 +1,7 @@
 'use client';
 
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {
-    Box,
-    Button,
-    Chip,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    IconButton,
-    InputAdornment,
-    Menu,
-    MenuItem,
-    Paper,
-    Stack,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Tooltip,
-    Typography,
-    useMediaQuery,
-    useTheme,
-} from '@mui/material';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import {Avatar, Box, Button, Divider, IconButton, Stack, Tooltip} from '@mui/material';
 import {
     createColumnHelper,
     getCoreRowModel,
@@ -35,52 +11,61 @@ import {
     ColumnFiltersState,
     SortingState,
     useReactTable} from '@tanstack/react-table';
-import {flexRender} from '@/utils/flexRender';
-import {IconArchive, IconDotsVertical, IconPlus, IconSearch, IconTrash, IconX} from '@tabler/icons-react';
+import {IconArchive, IconPlus, IconTrash} from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 import {useRouter} from 'next/navigation';
 import api from '@/utils/axios';
 import PermissionGuard from '@/app/auth/PermissionGuard';
+import InventoryTable from '@/app/components/apps/inventory-new/shared/InventoryTable';
+import {selectColumn} from '@/app/components/apps/inventory-new/shared/selectColumn';
+import SearchField from '@/app/components/apps/surveys/shared/SearchField';
+import {ConfirmModal, modalDangerBtnSx, modalOutlinedBtnSx} from '@/app/components/apps/surveys/shared/FormModal';
+import {
+    actionSx,
+    dangerActionSx,
+    pillSx,
+    subLineSx,
+    tableHeadSx,
+    toolbarButtonSx,
+    toolbarRowSx,
+    toolbarSearchSx,
+} from '@/app/components/apps/surveys/shared/listStyle';
 import AddFormDialogComponent from './list/AddFormDialog';
 import TemplateLibraryDialogComponent from './list/TemplateLibraryDialog';
 import FormBuilderComponent from './list/FormBuilder';
 import ArchiveFormsDrawer from './ArchiveFormsDrawer';
 import {FormRecord, FormStatus, FormTemplate} from './types';
-import FormUserIdentity, {getFormUserName} from './common/FormUserIdentity';
+import {getFormUserImage, getFormUserName, getFormUserTradeName} from './common/FormUserIdentity';
 import {normalizeFormRecord} from './common/formStatusUtils';
-import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
-import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
-import SkeletonLoader from '@/app/components/SkeletonLoader';
+
+// System Administration › General › Forms (also /apps/forms), in the client's list look (as Clients): a toolbar
+// with search (Archive / Delete while rows are selected) and Archived forms and Add new on the right, then
+// the table. Same columns, APIs and behaviour as before; only the look changed.
 
 const VISIBLE_FORM_STATUSES = new Set<FormStatus>(['PUBLISHED', 'DRAFT']);
 const formColumnHelper = createColumnHelper<FormRecord>();
 
-const statusChip = (status: FormStatus) => {
-    if (status === 'PUBLISHED')
-        return <Chip label="Published" size="small" color="success" variant="outlined"/>;
-    if (status === 'SCHEDULED')
-        return <Chip label="Scheduled" size="small" color="warning" variant="outlined"/>;
-    if (status === 'ARCHIVED')
-        return <Chip label="Archived" size="small" color="default" variant="outlined"/>;
-    return <Chip label="Draft" size="small" color="default"/>;
+const statusPill = (status: FormStatus) => {
+    if (status === 'PUBLISHED') return <Box component="span" sx={pillSx('green')}>Published</Box>;
+    if (status === 'SCHEDULED') return <Box component="span" sx={pillSx('amber')}>Scheduled</Box>;
+    if (status === 'ARCHIVED') return <Box component="span" sx={pillSx('grey')}>Archived</Box>;
+    return <Box component="span" sx={pillSx('grey')}>Draft</Box>;
 };
 
-const getName = (form: FormRecord) => {
-    return getFormUserName(form.created_by);
-};
+const getName = (form: FormRecord) => getFormUserName(form.created_by);
 
 const getAssignedToLabel = (form: FormRecord) => {
     const assignedTo = form.assigned_to ?? form.assignedTo;
     if (!assignedTo) {
         return form.status === 'DRAFT' ? '--' : 'Everyone';
     }
-    
+
     const zeroAssignmentPattern = /^\s*0\s+teams?,\s*0\s+users?\s*\(\s*0\s+current\s+assignees?\s*\)\s*$/i;
     if (zeroAssignmentPattern.test(assignedTo)) {
         return '--';
     }
-    
+
     return assignedTo.replace(/\bgroups\b/gi, (match) => match.charAt(0) === 'G' ? 'Teams' : 'teams');
 };
 
@@ -93,15 +78,16 @@ const getApiErrorMessage = (err: unknown, fallback: string) => {
     return fallback;
 };
 
+// Toolbar buttons that show while rows are selected: 35px, as the toolbar.
+const toolbarHeight = {'&&&': {height: 35, minHeight: 35, py: 0}};
+const ellipsisSx = {display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'} as const;
+
 const Index = () => {
     const router = useRouter();
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
     const [forms, setForms] = useState<FormRecord[]>([]);
     const [search, setSearch] = useState('');
     const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
-    const [hoveredRow, setHoveredRow] = useState<number | null>(null);
     const [confirmAction, setConfirmAction] = useState<'archive' | 'delete' | null>(null);
     const [bulkActionLoading, setBulkActionLoading] = useState(false);
     const [fetchForm, setFetchForm] = useState(false);
@@ -114,10 +100,6 @@ const Index = () => {
     const [archiveOpen, setArchiveOpen] = useState(false);
     const [editingFormId, setEditingFormId] = useState<string | undefined>(undefined);
     const [selectedTemplate, setSelectedTemplate] = useState<FormTemplate | null>(null);
-
-    const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
-
-    const closeMenu = () => setMenuAnchorEl(null);
 
     const fetchForms = useCallback(async () => {
         setFetchForm(true);
@@ -155,8 +137,6 @@ const Index = () => {
 
     }, [forms, search]);
     const selectedFormIds = useMemo(() => Array.from(selectedRowIds), [selectedRowIds]);
-    const allVisibleSelected = visibleForms.length > 0 && selectedRowIds.size === visibleForms.length;
-    const someVisibleSelected = selectedRowIds.size > 0 && selectedRowIds.size < visibleForms.length;
 
     useEffect(() => {
         setSelectedRowIds((current) => {
@@ -166,6 +146,7 @@ const Index = () => {
             return next.size === current.size ? current : next;
         });
     }, [visibleForms]);
+
     const openNewFormEditor = () => {
         setAddOpen(false);
         setTemplateOpen(false);
@@ -183,24 +164,6 @@ const Index = () => {
 
     const handleSaved = () => {
         fetchForms();
-    };
-
-    const handleSelectAll = useCallback((checked: boolean) => {
-        setSelectedRowIds(checked ? new Set(visibleForms.map((form) => form.id)) : new Set());
-    }, [visibleForms]);
-
-    const handleSelectRow = (formId: number) => {
-        setSelectedRowIds((current) => {
-            const next = new Set(current);
-
-            if (next.has(formId)) {
-                next.delete(formId);
-            } else {
-                next.add(formId);
-            }
-
-            return next;
-        });
     };
 
     const handleArchiveForms = async () => {
@@ -263,157 +226,53 @@ const Index = () => {
         setConfirmAction(action);
     };
 
-    const tableContainerRef = useRef<HTMLDivElement>(null);
-    const [isScrollable, setIsScrollable] = useState(false);
-
-    useEffect(() => {
-        const checkScroll = () => {
-            if (tableContainerRef.current) {
-                setIsScrollable(tableContainerRef.current.scrollWidth > tableContainerRef.current.clientWidth);
-            }
-        };
-
-        checkScroll();
-        window.addEventListener('resize', checkScroll);
-
-        const observer = new MutationObserver(checkScroll);
-        if (tableContainerRef.current) {
-            observer.observe(tableContainerRef.current, {childList: true, subtree: true, characterData: true});
-        }
-
-        return () => {
-            window.removeEventListener('resize', checkScroll);
-            observer.disconnect();
-        };
-    }, []);
-
-    const columns = useMemo(() => [
-        {
-            id: 'select',
-            header: () => (
-                <Stack direction="row" alignItems="center">
-                    <CustomCheckbox
-                        className="header-checkbox"
-                        checked={allVisibleSelected}
-                        indeterminate={someVisibleSelected}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => {
-                            e.stopPropagation();
-                            handleSelectAll(e.target.checked);
-                        }}
-                    />
-                </Stack>
-            ),
-            cell: ({row}: any) => {
-                const form = row.original as FormRecord;
-                const isChecked = selectedRowIds.has(form.id);
-                const isHovered = hoveredRow === form.id;
-                const showCheckbox = isChecked || isHovered;
-
-                return (
-                    <Stack
-                        direction="row"
-                        alignItems="center"
-                        onMouseEnter={() => setHoveredRow(form.id)}
-                        onMouseLeave={() => setHoveredRow(null)}
-                        sx={{pl: 1}}
-                    >
-                        <CustomCheckbox
-                            checked={isChecked}
-                            onClick={(e) => e.stopPropagation()}
-                            onChange={(e) => {
-                                e.stopPropagation();
-                                handleSelectRow(form.id);
-                            }}
-                            sx={{
-                                opacity: showCheckbox ? 1 : 0,
-                                pointerEvents: showCheckbox ? 'auto' : 'none',
-                                transition: 'opacity 0.2s ease',
-                            }}
-                        />
-                    </Stack>
-                );
-            },
-            enableSorting: false,
-        },
+    const columns = [
+        selectColumn(visibleForms, selectedRowIds, setSelectedRowIds),
 
         formColumnHelper.accessor((row) => (row as any).createdAt ?? (row as any).created_at, {
-            id: 'createdAt',
+            id: 'createdAt', meta: {width: 120},
             header: () => 'Date Created',
             enableSorting: true,
-            cell: (info) => (
-                <Typography className="f-14" color="textPrimary">
-                    {info.getValue() ? dayjs(info.getValue()).format('DD/MM/YYYY') : '-'}
-                </Typography>
-            ),
+            cell: (info) => (info.getValue() ? dayjs(info.getValue()).format('DD/MM/YYYY') : '-'),
         }),
 
         formColumnHelper.accessor('name', {
             id: 'name',
             header: () => 'Name',
             enableSorting: true,
-            cell: ({row}) => {
-                const form = row.original;
-
-                return (
-                    <Typography
-                        className="f-14"
-                        fontWeight={600}
-                        sx={{
-                            display: '-webkit-box',
-                            WebkitBoxOrient: 'vertical',
-                            WebkitLineClamp: 1,
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            lineHeight: 1.15,
-                            wordBreak: 'break-word',
-                            maxWidth: {xs: 120, sm: 220, md: 260},
-                        }}
-                    >
-                        {form.name || '-'}
-                    </Typography>
-                );
-            },
+            cell: ({row}) => (
+                <Box component="span" title={row.original.name || ''} sx={{...ellipsisSx, fontWeight: 500, maxWidth: {xs: 140, sm: 240, md: 280}}}>
+                    {row.original.name || '-'}
+                </Box>
+            ),
         }),
 
         formColumnHelper.accessor('status', {
-            id: 'status',
+            id: 'status', meta: {width: 120},
             header: () => 'Status',
             enableSorting: true,
-            cell: (info) => statusChip(info.getValue()),
+            cell: (info) => statusPill(info.getValue()),
         }),
 
         formColumnHelper.accessor('entries', {
-            id: 'entries',
+            id: 'entries', meta: {width: 90},
             header: () => 'Entries',
             enableSorting: true,
-            cell: (info) => (
-                <Typography className="f-14" color="textPrimary">
-                    {info.getValue() ?? 0}
-                </Typography>
-            ),
+            cell: (info) => info.getValue() ?? 0,
         }),
 
         formColumnHelper.accessor('views', {
-            id: 'views',
+            id: 'views', meta: {width: 90},
             header: () => 'Views',
             enableSorting: true,
-            cell: (info) => (
-                <Typography className="f-14" color="textPrimary">
-                    {info.getValue() ?? 0}
-                </Typography>
-            ),
+            cell: (info) => info.getValue() ?? 0,
         }),
 
         formColumnHelper.accessor((row) => getAssignedToLabel(row), {
-            id: 'assignedTo',
+            id: 'assignedTo', meta: {width: 170},
             header: () => 'Assigned to',
             enableSorting: true,
-            cell: (info) => (
-                <Typography className="f-14" color="textPrimary">
-                    {info.getValue()}
-                </Typography>
-            ),
+            cell: (info) => info.getValue(),
         }),
 
         formColumnHelper.accessor((row) => getName(row), {
@@ -421,12 +280,18 @@ const Index = () => {
             header: () => 'Created by',
             enableSorting: true,
             cell: ({row}) => {
-                const form = row.original;
-
+                const user = row.original.created_by;
+                const name = getFormUserName(user);
+                const trade = getFormUserTradeName(user);
                 return (
-                    <FormUserIdentity
-                        user={form.created_by}
-                    />
+                    // client's .demo-person: 30px avatar, name with a grey second line
+                    <Stack direction="row" alignItems="center" gap="12px" sx={{minWidth: 0}}>
+                        <Avatar src={getFormUserImage(user)} alt={name} sx={{width: 30, height: 30, m: '0 !important'}}/>
+                        <Box sx={{minWidth: 0, ml: '0 !important'}}>
+                            <Box component="span" sx={{...ellipsisSx, maxWidth: 190}}>{name}</Box>
+                            <Box component="span" sx={{...ellipsisSx, ...subLineSx, maxWidth: 190}}>{trade}</Box>
+                        </Box>
+                    </Stack>
                 );
             },
         }),
@@ -434,38 +299,27 @@ const Index = () => {
         formColumnHelper.display({
             id: 'actions',
             header: 'Actions',
+            meta: {width: 100},
             cell: ({row}) => {
                 const item = row.original;
 
                 return (
-                    <Stack direction="row" spacing={1}>
+                    <Stack direction="row" alignItems="center" gap="6px">
                         <Tooltip title="Archive">
-                            <IconButton
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    openSingleActionConfirm('archive', item.id);
-                                }}
-                                color="primary"
-                            >
-                                <IconArchive size={18}/>
+                            <IconButton aria-label={`Archive ${item.name || 'form'}`} onClick={() => openSingleActionConfirm('archive', item.id)} sx={actionSx}>
+                                <IconArchive size={16}/>
                             </IconButton>
                         </Tooltip>
                         <Tooltip title="Delete">
-                            <IconButton
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    openSingleActionConfirm('delete', item.id);
-                                }}
-                                color="error"
-                            >
-                                <IconTrash size={18}/>
+                            <IconButton aria-label={`Delete ${item.name || 'form'}`} onClick={() => openSingleActionConfirm('delete', item.id)} sx={dangerActionSx}>
+                                <IconTrash size={16}/>
                             </IconButton>
                         </Tooltip>
                     </Stack>
                 );
             },
         }),
-    ], [allVisibleSelected, handleSelectAll, someVisibleSelected, selectedRowIds, hoveredRow]);
+    ];
 
     const table = useReactTable({
         data: visibleForms,
@@ -488,268 +342,62 @@ const Index = () => {
         table.setPageIndex(0);
     }, [search, table]);
 
-    const simpleColumns = columns.map((column: any) => ({
-        name: column.id ?? 'Unnamed Column',
-        width: 'auto',
-    }));
+    const count = selectedRowIds.size;
 
     return (
         <PermissionGuard permission="Forms">
-            <Box
-                sx={{
-                    height: 'calc(100vh - var(--page-offset, 100px))',
-                    display: 'flex',
-                    flexDirection: 'column',
-                }}
-            >
-                <Paper
-                    elevation={0}
+            <Box sx={{height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column'}}>
+                {/* Toolbar: search (Archive and Delete while rows are selected); Archived forms and Add new on the right */}
+                <Stack direction={{xs: 'column', sm: 'row'}} alignItems={{xs: 'stretch', sm: 'center'}} justifyContent="space-between" gap={1} sx={toolbarRowSx}>
+                    <Stack direction="row" alignItems="center" gap="7px" flexWrap="wrap">
+                        <SearchField iconStart placeholder="Search..." value={search} onChange={setSearch} sx={toolbarSearchSx}/>
+                        {count > 0 && (
+                            <>
+                                <Button variant="outlined" startIcon={<IconArchive size={16}/>} onClick={() => setConfirmAction('archive')} sx={[modalOutlinedBtnSx, toolbarHeight]}>
+                                    Archive {count}
+                                </Button>
+                                <Button variant="outlined" startIcon={<IconTrash size={16}/>} onClick={() => setConfirmAction('delete')} sx={[modalDangerBtnSx, toolbarHeight]}>
+                                    Delete {count}
+                                </Button>
+                            </>
+                        )}
+                    </Stack>
+                    {count === 0 && (
+                        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px">
+                            {/* Archived forms opens straight from the toolbar (one click, no ⋮ menu) */}
+                            <Button variant="outlined" startIcon={<IconArchive size={16}/>} onClick={() => setArchiveOpen(true)} sx={toolbarButtonSx}>
+                                Archived
+                            </Button>
+                            <Button variant="contained" startIcon={<IconPlus size={16}/>} onClick={() => setAddOpen(true)} sx={toolbarButtonSx}>
+                                Add new
+                            </Button>
+                        </Stack>
+                    )}
+                </Stack>
+
+                <Divider/>
+
+                <Box
                     sx={{
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        borderRadius: 2,
-                        flex: 1,
-                        minHeight: 0,
                         display: 'flex',
                         flexDirection: 'column',
-                        overflow: 'hidden',
+                        flex: 1,
+                        minHeight: 130,
+                        '& .MuiTableCell-root': {px: '12px'},
+                        // the heading row stays 47px (the client's): the header checkbox is not the global 34px one
+                        '&& thead .header-checkbox': {height: 'auto !important', width: 'auto !important', p: '0 !important'},
+                        // all columns keep their room; on a narrow screen the table scrolls sideways (Actions stays pinned)
+                        '& table': {minWidth: 1050},
+                        ...tableHeadSx,
                     }}
                 >
-                    <Stack
-                        direction={{xs: 'column', sm: 'row'}}
-                        spacing={1.5}
-                        justifyContent="space-between"
-                        alignItems={{sm: 'center'}}
-                        p={{xs: 1.5, sm: 2}}
-                    >
-                        <CustomTextField
-                            size="small"
-                            placeholder="Search forms"
-                            value={search}
-                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
-                            InputProps={{
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconSearch size={16}/>
-                                    </InputAdornment>
-                                ),
-                            }}
-                            sx={{maxWidth: {sm: 360}, width: '100%'}}
-                            fullWidth
-                        />
-
-                        <Stack direction="row" spacing={1} alignItems="center" width={{xs: '100%', sm: 'auto'}}>
-                            {selectedRowIds.size > 0 && (
-                                <>
-                                    <Button
-                                        variant="outlined"
-                                        color="primary"
-                                        startIcon={<IconArchive size={18}/>}
-                                        onClick={() => setConfirmAction('archive')}
-                                        sx={{whiteSpace: 'nowrap'}}
-                                    >
-                                        Archive
-                                    </Button>
-                                    <Button
-                                        variant="outlined"
-                                        color="error"
-                                        startIcon={<IconTrash size={18}/>}
-                                        onClick={() => setConfirmAction('delete')}
-                                        sx={{whiteSpace: 'nowrap'}}
-                                    >
-                                        Delete
-                                    </Button>
-                                </>
-                            )}
-
-                            {selectedRowIds.size === 0 && (
-                                <>
-                                    <Button
-                                        variant="contained"
-                                        startIcon={<IconPlus size={18}/>}
-                                        onClick={() => setAddOpen(true)}
-                                        fullWidth={isMobile}
-                                        sx={{borderRadius: 2}}
-                                    >
-                                        Add new
-                                    </Button>
-
-                                    <IconButton
-                                        onClick={(event) => setMenuAnchorEl(event.currentTarget)}
-                                        sx={{border: '1px solid', borderColor: 'divider'}}
-                                    >
-                                        <IconDotsVertical size={20}/>
-                                    </IconButton>
-
-                                    <Menu
-                                        anchorEl={menuAnchorEl}
-                                        open={Boolean(menuAnchorEl)}
-                                        onClose={closeMenu}
-                                        anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
-                                        transformOrigin={{vertical: 'top', horizontal: 'right'}}
-                                        PaperProps={{
-                                            sx: {
-                                                mt: 1,
-                                                minWidth: 210,
-                                                borderRadius: 2,
-                                                boxShadow: '0 12px 30px rgba(15, 23, 42, 0.14)',
-                                                border: '1px solid',
-                                                borderColor: 'divider',
-                                            },
-                                        }}
-                                    >
-                                        <MenuItem
-                                            onClick={() => {
-                                                closeMenu();
-                                                setArchiveOpen(true);
-                                            }}
-                                            sx={{gap: 1.25, fontSize: "0.875rem", py: 1.1}}
-                                        >
-                                            <IconArchive size={18}/>
-                                            Archive List
-                                        </MenuItem>
-                                    </Menu>
-                                </>
-                            )}
-                        </Stack>
-                    </Stack>
-
-                    {/* Table */}
-                    <Box
-                        sx={{
-                            flex: 1,
-                            minHeight: 0,
-                            overflow: 'auto',
-                        }}
-                    >
-                        <TableContainer ref={tableContainerRef}>
-                            <Table stickyHeader aria-label="sticky table" size={isMobile ? 'small' : 'medium'}>
-
-                                <TableHead>
-                                    {table.getHeaderGroups().map((headerGroup) => (
-                                        <TableRow key={headerGroup.id}>
-                                            {headerGroup.headers.map((header) => {
-                                                const isActive = header.column.getIsSorted();
-                                                const isAsc = header.column.getIsSorted() === 'asc';
-                                                const isSortable = header.column.getCanSort();
-
-                                                return (
-                                                    <TableCell
-                                                        key={header.id}
-                                                        align="left"
-                                                        sx={{
-                                                            paddingTop: '8px',
-                                                            paddingBottom: '8px',
-                                                            width: header.column.id === 'select' ? 30 : 'auto',
-                                                            ...(header.column.id === 'createdAt' && {
-                                                                position: 'sticky',
-                                                                right: 0,
-                                                                backgroundColor: 'background.paper',
-                                                                zIndex: 3,
-                                                                boxShadow: isScrollable ? '-2px 0 4px -2px rgba(0,0,0,0.1)' : 'none',
-                                                            }),
-                                                        }}
-                                                    >
-                                                        <Box
-                                                            onClick={header.column.getToggleSortingHandler()}
-                                                            p={0}
-                                                            sx={{
-                                                                cursor: isSortable ? 'pointer' : 'default',
-                                                                border: '2px solid transparent',
-                                                                borderRadius: '6px',
-                                                                display: 'flex',
-                                                                justifyContent: 'flex-start',
-                                                                '&:hover': {color: '#888'},
-                                                                '&:hover .hoverIcon': {opacity: 1},
-                                                            }}
-                                                        >
-                                                            <Typography variant="subtitle2" component="div">
-                                                                {flexRender(
-                                                                    header.column.columnDef.header,
-                                                                    header.getContext(),
-                                                                )}
-                                                            </Typography>
-                                                            {isSortable && (
-                                                                <Box
-                                                                    component="span"
-                                                                    className="hoverIcon"
-                                                                    ml={0.5}
-                                                                    sx={{
-                                                                        transition: 'opacity 0.2s',
-                                                                        opacity: isActive ? 1 : 0,
-                                                                        fontSize: '0.9rem',
-                                                                        color: isActive ? '#000' : '#888',
-                                                                        display: 'flex',
-                                                                        alignItems: 'center',
-                                                                        justifyContent: 'space-between',
-                                                                    }}
-                                                                >
-                                                                    {isActive ? (isAsc ? '↑' : '↓') : '↑'}
-                                                                </Box>
-                                                            )}
-                                                        </Box>
-                                                    </TableCell>
-                                                );
-                                            })}
-                                        </TableRow>
-                                    ))}
-                                </TableHead>
-
-                                <TableBody>
-                                    {fetchForm ? (
-                                        <SkeletonLoader
-                                            columns={simpleColumns}
-                                            rowCount={simpleColumns.length}
-                                        />
-                                    ) : table.getRowModel().rows.length === 0 ? (
-                                        <TableRow>
-                                            <TableCell colSpan={columns.length}>
-                                                <Box sx={{p: {xs: 4, sm: 6}, textAlign: 'center'}}>
-                                                    <Typography color="text.secondary">No forms found.</Typography>
-                                                </Box>
-                                            </TableCell>
-                                        </TableRow>
-                                    ) : (
-                                        table.getRowModel().rows.map((row) => {
-                                            const form = row.original;
-
-                                            return (
-                                                <TableRow
-                                                    key={row.id}
-                                                    hover
-                                                    sx={{cursor: 'pointer'}}
-                                                    onMouseEnter={() => setHoveredRow(form.id)}
-                                                    onMouseLeave={() => setHoveredRow(null)}
-                                                    onClick={() => router.push(`/apps/forms/${form.id}`)}
-                                                >
-                                                    {row.getVisibleCells().map((cell) => (
-                                                        <TableCell
-                                                            key={cell.id}
-                                                            align="left"
-                                                            onClick={cell.column.id === 'select' ? (e) => e.stopPropagation() : undefined}
-                                                            sx={{
-                                                                ...(cell.column.id === 'createdAt' && {
-                                                                    position: 'sticky',
-                                                                    right: 0,
-                                                                    backgroundColor: 'background.paper',
-                                                                    zIndex: 2,
-                                                                    boxShadow: isScrollable ? '-2px 0 4px -2px rgba(0,0,0,0.1)' : 'none',
-                                                                }),
-                                                            }}
-                                                        >
-                                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                                        </TableCell>
-                                                    ))}
-                                                </TableRow>
-                                            );
-                                        })
-                                    )}
-                                </TableBody>
-
-                            </Table>
-                        </TableContainer>
-                    </Box>
-                </Paper>
+                    <InventoryTable
+                        table={table}
+                        loading={fetchForm}
+                        rowCount={visibleForms.length}
+                        onRowClick={(form: FormRecord) => router.push(`/apps/forms/${form.id}`)}
+                    />
+                </Box>
             </Box>
 
             <AddFormDialogComponent
@@ -783,48 +431,18 @@ const Index = () => {
                 onUpdated={fetchForms}
             />
 
-            <Dialog open={Boolean(confirmAction)} onClose={() => !bulkActionLoading && setConfirmAction(null)}>
-                <DialogTitle sx={{pr: 6}}>
-                    {confirmAction === 'delete' ? 'Confirm Delete' : 'Confirm Archive'}
-                    <IconButton size="small"
-                        aria-label="close"
-                        onClick={() => setConfirmAction(null)}
-                        disabled={bulkActionLoading}
-                        sx={{
-                            position: 'absolute',
-                            right: 8,
-                            top: 8,
-                            color: (theme) => theme.palette.grey[500],
-                        }}
-                    >
-                        <IconX size={18} />
-                    </IconButton>
-                </DialogTitle>
-                <DialogContent>
-                    <Typography color="text.secondary" fontWeight={500}>
-                        {confirmAction === 'delete'
-                            ? `Are you sure you want to permanently delete ${selectedRowIds.size} form${selectedRowIds.size > 1 ? 's' : ''}? This action cannot be undone.`
-                            : `Are you sure you want to archive ${selectedRowIds.size} form${selectedRowIds.size > 1 ? 's' : ''}?`}
-                    </Typography>
-                </DialogContent>
-                <DialogActions>
-                    <Button
-                        onClick={() => setConfirmAction(null)}
-                        color="inherit"
-                        disabled={bulkActionLoading}
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        onClick={handleConfirmBulkAction}
-                        variant="contained"
-                        color={confirmAction === 'delete' ? 'error' : 'primary'}
-                        disabled={bulkActionLoading}
-                    >
-                        {confirmAction === 'delete' ? 'Delete' : 'Archive'}
-                    </Button>
-                </DialogActions>
-            </Dialog>
+            <ConfirmModal
+                open={Boolean(confirmAction)}
+                title={confirmAction === 'delete' ? (count > 1 ? 'Delete forms' : 'Delete form') : (count > 1 ? 'Archive forms' : 'Archive form')}
+                confirmLabel={confirmAction === 'delete' ? 'Delete' : 'Archive'}
+                confirmColor={confirmAction === 'delete' ? 'error' : 'primary'}
+                busy={bulkActionLoading}
+                onClose={() => setConfirmAction(null)}
+                onConfirm={handleConfirmBulkAction}
+                message={confirmAction === 'delete'
+                    ? `Are you sure you want to permanently delete ${count} form${count > 1 ? 's' : ''}? This action cannot be undone.`
+                    : `Are you sure you want to archive ${count} form${count > 1 ? 's' : ''}?`}
+            />
         </PermissionGuard>
     );
 };

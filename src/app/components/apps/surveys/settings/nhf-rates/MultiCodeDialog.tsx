@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Box, Button, CircularProgress, IconButton, Link, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { ModalShell, modalPrimaryBtnSx, modalSubtitleSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
-import { actionSx } from "@/app/components/apps/surveys/shared/listStyle";
+import { actionSx, dangerActionSx } from "@/app/components/apps/surveys/shared/listStyle";
 import api from "@/utils/axios";
 import { uomOptions } from "@/app/components/apps/surveys/shared/units";
 import { SearchSelect } from "@/app/components/apps/surveys/shared/SearchSelect";
@@ -240,7 +240,7 @@ const MultiCodeDialog: React.FC<{
                   <TextField size="small" placeholder="0.00" value={r.rate} onChange={(e) => update(r.key, { rate: e.target.value })} onKeyDown={enterNext(i)} sx={{ width: 120, flexShrink: 0 }} slotProps={{ htmlInput: { inputMode: "decimal" } }} />
                   <TextField size="small" placeholder="Optional" value={r.element_1} onChange={(e) => update(r.key, { element_1: e.target.value })} onKeyDown={enterNext(i)} sx={{ width: 180, flexShrink: 0 }} />
                   <Tooltip title="Remove row">
-                    <IconButton onClick={() => removeRow(r.key)} sx={{ ...actionSx, color: "#b74653", "&:hover": { bgcolor: "#fbeff1", color: "#b74653" } }}>
+                    <IconButton onClick={() => removeRow(r.key)} sx={dangerActionSx}>
                       <IconTrash size={16} />
                     </IconButton>
                   </Tooltip>

@@ -5,9 +5,6 @@ import {
     Box,
     Button,
     Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
     IconButton,
     Slide,
     Stack,
@@ -27,6 +24,15 @@ import FormFieldsManager from './components/FormFieldsManager';
 import PublishWizard from './components/PublishWizard';
 
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
+import {
+    ModalShell,
+    modalCloseIconSx,
+    modalOutlinedBtnSx,
+    modalPrimaryBtnSx,
+    modalTextBtnSx,
+    modalTextSx,
+    modalTitleSx,
+} from '@/app/components/apps/surveys/shared/FormModal';
 
 const SlideUp = React.forwardRef(function SlideUp(
     props: TransitionProps & { children: React.ReactElement },
@@ -284,6 +290,7 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                         alignItems: 'flex-end',
                     },
                 }}
+                slotProps={{backdrop: {sx: {bgcolor: 'rgba(0,0,0,.5)'}}}}
                 PaperProps={{
                     sx: {
                         position: 'fixed',
@@ -292,7 +299,8 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                         right: 0,
                         width: '100%',
                         height: {xs: 'calc(100dvh - 16px)', sm: 'calc(100dvh - 28px)'},
-                        borderRadius: {xs: '14px 14px 0 0', sm: '20px 20px 0 0'},
+                        borderRadius: '9px 9px 0 0',
+                        bgcolor: '#fafbfb',
                         overflow: 'hidden',
                         display: 'flex',
                         flexDirection: 'column',
@@ -302,25 +310,13 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                     },
                 }}
             >
-                <Box
-                    sx={{
-                        flexShrink: 0,
-                        borderBottom: '1px solid',
-                        borderColor: 'divider',
-                        bgcolor: 'background.paper',
-                    }}
-                >
-                    <Stack
-                        direction="row"
-                        alignItems="center"
-                        justifyContent="space-between"
-                        px={{xs: 2, sm: 3}}
-                        py={2}
-                    >
-                        <Typography fontWeight={600} fontSize={{xs: 15, sm: 17}}>
+                {/* .modal-heading: 66px, title, round ✕ */}
+                <Box sx={{flexShrink: 0, borderBottom: '1px solid #e0e3e6'}}>
+                    <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{minHeight: 66, pl: '24px', pr: '18px'}}>
+                        <Typography component="h2" sx={modalTitleSx}>
                             Form editor
                         </Typography>
-                        <IconButton onClick={requestCloseEditor} size="small" edge="end" disabled={saving || savingTemplate}>
+                        <IconButton aria-label="Close" onClick={requestCloseEditor} disabled={saving || savingTemplate} sx={modalCloseIconSx}>
                             <IconX size={20}/>
                         </IconButton>
                     </Stack>
@@ -331,7 +327,7 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                         flex: 1,
                         minHeight: 0,
                         overflow: 'auto',
-                        bgcolor: '#fff',
+                        bgcolor: '#fafbfb',
                         px: {xs: 2, sm: 3, lg: 4},
                         py: {xs: 2, sm: 2.5},
                     }}
@@ -384,8 +380,8 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                                         helperText={formNameError}
                                         sx={{
                                             '& .MuiOutlinedInput-root': {
-                                                height: 44,
-                                                borderRadius: 1.5,
+                                                height: 42,
+                                                borderRadius: '8px',
                                                 bgcolor: '#fff',
                                             },
                                         }}
@@ -402,7 +398,6 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                                 minHeight: 0,
                                 height: '100%',
                                 overflow: 'auto',
-                                bgcolor: '#fff',
                                 p: {xs: 0, md: 2, xl: 3},
                             }}
                         >
@@ -414,11 +409,9 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                 <Box
                     sx={{
                         flexShrink: 0,
-                        borderTop: '1px solid',
-                        borderColor: 'divider',
-                        bgcolor: 'background.paper',
-                        px: {xs: 2, sm: 3},
-                        py: {xs: 1.25, sm: 2},
+                        borderTop: '1px solid #e0e3e6',
+                        px: '16px',
+                        py: '10px',
                     }}
                 >
                     <Stack
@@ -432,13 +425,7 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                             startIcon={<IconTemplate size={17}/>}
                             onClick={saveAsTemplate}
                             disabled={savingTemplate || saving}
-                            sx={{
-                                borderRadius: 1.5,
-                                width: {xs: '100%', sm: 'auto'},
-                                borderColor: '#0B55B7',
-                                color: '#0B55B7',
-                                fontWeight: 600,
-                            }}
+                            sx={[modalOutlinedBtnSx, {width: {xs: '100%', sm: 'auto'}, bgcolor: '#fff'}]}
                         >
                             {savingTemplate ? 'Saving…' : 'Save as template'}
                         </Button>
@@ -447,14 +434,7 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                             variant="contained"
                             onClick={saveDraftAndOpenPublishWizard}
                             disabled={saving}
-                            sx={{
-                                borderRadius: 1.5,
-                                px: 3,
-                                width: {xs: '100%', sm: 'auto'},
-                                bgcolor: '#0B55B7',
-                                fontWeight: 600,
-                                '&:hover': {bgcolor: '#064AA3'},
-                            }}
+                            sx={[modalPrimaryBtnSx, {width: {xs: '100%', sm: 'auto'}, minWidth: 90}]}
                         >
                             {saving ? 'Saving…' : 'Save'}
                         </Button>
@@ -469,51 +449,27 @@ const FormEditorDrawer = ({open, onClose, formId, initialTemplate, onSaved}: For
                 onBackToEditor={() => closeEditor(true)}
                 onConfirm={saveForm}
             />
-            <Dialog
+            <ModalShell
                 open={closeConfirmOpen}
-                onClose={() => !saving && setCloseConfirmOpen(false)}
-                maxWidth="xs"
-                fullWidth
+                title="Save draft?"
+                onClose={() => setCloseConfirmOpen(false)}
+                busy={saving}
+                width={450}
+                footer={
+                    <>
+                        <Button onClick={() => closeEditor(true)} disabled={saving} sx={modalTextBtnSx}>
+                            Don&apos;t save
+                        </Button>
+                        <Button variant="contained" onClick={() => saveDraft({closeAfterSave: true})} disabled={saving} sx={modalPrimaryBtnSx}>
+                            {saving ? 'Saving…' : 'Save draft'}
+                        </Button>
+                    </>
+                }
             >
-                <DialogTitle sx={{pr: 6}}>
-                    Save draft?
-                    <IconButton
-                        aria-label="close"
-                        onClick={() => setCloseConfirmOpen(false)}
-                        disabled={saving}
-                        sx={{
-                            position: 'absolute',
-                            right: 8,
-                            top: 8,
-                            color: (theme) => theme.palette.grey[500],
-                        }}
-                    >
-                        <IconX size={20}/>
-                    </IconButton>
-                </DialogTitle>
-                <DialogContent>
-                    <Typography color="text.secondary" fontWeight={500}>
-                        Do you want to save this form as a draft before closing?
-                    </Typography>
-                </DialogContent>
-                <DialogActions sx={{px: 3, pb: 2}}>
-                    <Button
-                        onClick={() => closeEditor(true)}
-                        color="inherit"
-                        disabled={saving}
-                    >
-                        Don&apos;t save
-                    </Button>
-                    <Button
-                        onClick={() => saveDraft({closeAfterSave: true})}
-                        variant="contained"
-                        disabled={saving}
-                        sx={{bgcolor: '#0B55B7', '&:hover': {bgcolor: '#064AA3'}}}
-                    >
-                        {saving ? 'Saving…' : 'Save draft'}
-                    </Button>
-                </DialogActions>
-            </Dialog>
+                <Typography sx={modalTextSx}>
+                    Do you want to save this form as a draft before closing?
+                </Typography>
+            </ModalShell>
         </>
     );
 };

@@ -12,13 +12,13 @@ import {
 import React, { useCallback, useState } from 'react';
 import {
     IconAlertTriangle,
-    IconChevronRight,
     IconX,
 } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 
 import api from '@/utils/axios';
 import UserProfileLink from '@/app/components/common/UserProfileLink';
+import { ConflictProfileName, ConflictTableRow } from '../conflict-row';
 
 // Types
 export interface HealthSafetyConflict {
@@ -31,6 +31,7 @@ export interface HealthSafetyConflict {
     hazard_id: number;
     hazard_name: string;
     description: string;
+    created_at?: string | null;
 }
 
 // Helpers
@@ -126,57 +127,17 @@ DrawerHeader.displayName = 'DrawerHeader';
 export const HSConflictRow = React.memo(({ item, onClick }: {
     item: HealthSafetyConflict; onClick: () => void;
 }) => (
-    <Box onClick={onClick} sx={{
-        px: 2, py: 1.75, borderBottom: '1px solid #F3F4F6',
-        cursor: 'pointer', transition: 'background 0.15s',
-        '&:hover': { bgcolor: '#F9FAFB' },
-    }}>
-        <Stack direction="row" alignItems="flex-start" spacing={1.5}>
-            <UserProfileLink userId={item.reported_by_id}>
-                <UserAvatar
-                    name={item.reported_by_name}
-                    image={item.reported_by_thumb_image}
-                    size={32}
-                />
-            </UserProfileLink>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Stack direction="row" alignItems="center" justifyContent="space-between">
-                    <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.4, flexWrap: 'wrap' }}>
-                        <UserProfileLink userId={item.reported_by_id}>
-                            <Typography sx={{
-                                fontSize: '0.83rem',
-                                fontWeight: 500,
-                                color: '#111827',
-                                '&:hover': { color: '#173f98' },
-                            }}>
-                                {item.reported_by_name}
-                            </Typography>
-                        </UserProfileLink>
-                        <LabelPill
-                            label={item.hazard_name}
-                            color="#DC2626"
-                            bg="#FEE2E2"
-                            border="#FECACA"
-                        />
-                    </Stack>
-                    <IconChevronRight size={16} color="#D1D5DB" style={{ flexShrink: 0 }} />
-                </Stack>
-                <Typography sx={{ fontSize: '0.72rem', color: '#6B7280', mb: item.description ? 0.75 : 0 }}>
-                    {item.message}
-                </Typography>
-                {item.description && (
-                    <Box sx={{
-                        px: 1.25, py: 0.6, bgcolor: '#F9FAFB',
-                        border: '1px solid #E5E7EB', borderRadius: '6px',
-                    }}>
-                        <Typography sx={{ fontSize: '0.72rem', color: '#374151', fontStyle: 'italic' }}>
-                            &quot;{item.description}&quot;
-                        </Typography>
-                    </Box>
-                )}
-            </Box>
-        </Stack>
-    </Box>
+    <ConflictTableRow
+        type="H&S"
+        title={
+            <>
+                <ConflictProfileName userId={item.reported_by_id} name={item.reported_by_name} /> · {item.hazard_name}
+            </>
+        }
+        subtitle={item.description ? `${item.message} · "${item.description}"` : item.message}
+        date={item.created_at}
+        onOpen={onClick}
+    />
 ));
 HSConflictRow.displayName = 'HSConflictRow';
 

@@ -39,6 +39,7 @@ import {
     modalOutlinedBtnSx,
     modalPrimaryBtnSx,
 } from '@/app/components/apps/surveys/shared/FormModal';
+import { actionSx, dangerActionSx } from "@/app/components/apps/surveys/shared/listStyle";
 
 /**
  * Health & Safety option lists (hazards, incident types, threat levels) in the client's design
@@ -118,10 +119,6 @@ const tableSx = {
         borderBottom: `1px solid ${LINE}`,
     },
 };
-// Row action (client's .icon-button): 40px round, dark 16px icon.
-const iconBtnSx = { width: 40, height: 40, p: 0, color: TEXT, '&:hover': { bgcolor: 'primary.light', color: 'primary.main' } };
-// Delete next to it: same size, red icon, light red on hover (client's danger colours).
-const deleteBtnSx = { ...iconBtnSx, color: '#b74653', '&:hover': { bgcolor: '#fbeff1', color: '#b74653' } };
 // Modal field (client's .hr-form label + input): label .85rem 500, input 40px with 7px corners.
 const fieldLabelSx = { fontSize: '0.85rem !important', fontWeight: '500 !important', color: TEXT, lineHeight: 1.5, mb: '0 !important' };
 const fieldSx = {
@@ -322,13 +319,13 @@ export default function LookupList({ companyId, config, title, subtitle, tabs }:
                 // a click here never opens the row
                 <Stack direction="row" alignItems="center" onClick={(e) => e.stopPropagation()}>
                     <Tooltip title="Edit">
-                        <IconButton aria-label={`Edit ${row.original.title}`} onClick={() => openEdit(row.original)} sx={iconBtnSx}>
+                        <IconButton aria-label={`Edit ${row.original.title}`} onClick={() => openEdit(row.original)} sx={actionSx}>
                             <IconPencil size={16} />
                         </IconButton>
                     </Tooltip>
                     {/* Delete straight from the row (one click less than a ⋮ menu); it still asks first */}
                     <Tooltip title="Delete">
-                        <IconButton aria-label={`Delete ${row.original.title}`} onClick={() => setDeleteIds([row.original.id])} sx={deleteBtnSx}>
+                        <IconButton aria-label={`Delete ${row.original.title}`} onClick={() => setDeleteIds([row.original.id])} sx={dangerActionSx}>
                             <IconTrash size={16} />
                         </IconButton>
                     </Tooltip>

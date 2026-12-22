@@ -26,6 +26,7 @@ import toast from "react-hot-toast";
 import api from "@/utils/axios";
 import { Avatar } from "@mui/material";
 import UserProfileLink from "@/app/components/common/UserProfileLink";
+import { ConflictTableRow } from "../conflict-row";
 
 // Types
 export interface AccountIdConflictDetails {
@@ -43,6 +44,7 @@ export interface AccountIdConflict {
   conflict_type: string;
   account_id: string;
   users: AccountIdConflictDetails[];
+  created_at?: string | null;
 }
 
 // Helpers
@@ -195,64 +197,18 @@ const DrawerHeader = React.memo(
 );
 DrawerHeader.displayName = "DrawerHeader";
 
-import { IconChevronRight } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 
 export const AccountIdConflictRow = React.memo(
   ({ item, onClick }: { item: AccountIdConflict; onClick: () => void }) => {
     return (
-      <Box
-        onClick={onClick}
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 2,
-          px: 2,
-          py: 1.5,
-          borderBottom: "1px solid #F3F4F6",
-          cursor: "pointer",
-          transition: "background 0.15s",
-          "&:hover": { bgcolor: "#F9FAFB" },
-        }}
-      >
-        <Box
-          sx={{
-            width: 36,
-            height: 36,
-            borderRadius: "8px",
-            bgcolor: "#FDF2F8",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <IconCreditCard size={20} color="#EC4899" />
-        </Box>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Stack
-            direction="row"
-            alignItems="center"
-            spacing={1}
-            sx={{ mb: 0.5 }}
-          >
-            <Typography
-              sx={{ fontSize: "0.85rem", fontWeight: 500, color: "#111827" }}
-            >
-              Duplicate Account ID: {item.account_id}
-            </Typography>
-            <LabelPill
-              label={`${item.users.length} Users Found`}
-              color="#EC4899"
-              bg="#FDF2F8"
-              border="#FBCFE8"
-            />
-          </Stack>
-          <Typography sx={{ fontSize: "0.75rem", color: "#6B7280", mt: 0.3 }}>
-            Review to ensure distinct users by updating their account IDs
-          </Typography>
-        </Box>
-        <IconChevronRight size={16} color="#D1D5DB" style={{ flexShrink: 0 }} />
-      </Box>
+      <ConflictTableRow
+        type="Account ID"
+        title={`Duplicate Account ID: ${item.account_id}`}
+        subtitle={`${item.users.length} Users Found`}
+        date={item.created_at}
+        onOpen={onClick}
+      />
     );
   },
 );

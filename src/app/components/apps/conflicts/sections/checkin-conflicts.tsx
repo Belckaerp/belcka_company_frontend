@@ -16,13 +16,14 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { IconCheck, IconChecks, IconChevronRight, IconMessage, IconRotate, IconSend, IconX } from '@tabler/icons-react';
 import { format, parseISO } from 'date-fns';
 import toast from 'react-hot-toast';
 
 import api from '@/utils/axios';
 import UserProfileLink from '@/app/components/common/UserProfileLink';
+import { ConflictProfileName, ConflictTableRow } from '../conflict-row';
 
 // Types (from /checkin-conflicts)
 type Person = { id: number; name: string; image: string | null };
@@ -71,11 +72,11 @@ interface ChatInfo {
     messages: ChatMessage[];
 }
 
-type Period = 'today' | 'week' | 'month';
-type StatusFilter = 'open' | 'resolved';
+export type Period = 'today' | 'week' | 'month';
+export type StatusFilter = 'open' | 'resolved';
 type ChatRef = { user_id: number; date: string };
 
-const PERIODS: { value: Period; label: string; text: string }[] = [
+export const PERIODS: { value: Period; label: string; text: string }[] = [
     { value: 'today', label: 'Today', text: 'today' },
     { value: 'week', label: 'Last 7 days', text: 'in the last 7 days' },
     { value: 'month', label: 'Last 30 days', text: 'in the last 30 days' },
@@ -106,7 +107,7 @@ const Pill = React.memo(({ label, color = RED, bg = RED_BG }: { label: string; c
 ));
 Pill.displayName = 'Pill';
 
-const Chip = ({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) => (
+export const Chip = ({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) => (
     <Box component="button" type="button" onClick={onClick} sx={{
         px: 1.5, py: 0.5, borderRadius: '20px', fontSize: '0.72rem', fontWeight: 500, cursor: 'pointer',
         border: `1px solid ${active ? BLUE : '#E5E7EB'}`, bgcolor: active ? BLUE_BG : '#fff',
@@ -168,42 +169,42 @@ const MessageStatus = ({ item }: { item: CheckinConflictCard }) => {
 const CheckinConflictRow = React.memo(({ item, periodText, onChat, onHistory }: {
     item: CheckinConflictCard; periodText: string; onChat: () => void; onHistory: () => void;
 }) => (
-    <Box onClick={onChat} sx={{
-        display: 'flex', alignItems: 'flex-start', gap: 2, px: 2, py: 1.5, cursor: 'pointer',
-        borderBottom: '1px solid #F3F4F6', '&:hover': { bgcolor: '#F9FAFB' },
-    }}>
-        <UserProfileLink userId={item.user.id}>
-            <UserAvatar name={item.user.name} image={item.user.image} />
-        </UserProfileLink>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontSize: '0.85rem', fontWeight: 500, color: '#111827' }}>{item.user.name}</Typography>
-            <Typography sx={{ fontSize: '0.72rem', color: '#6B7280' }}>
-                Foreman · {item.foreman?.name ?? 'No foreman'}
-            </Typography>
-            <Typography sx={{ fontSize: '0.72rem', color: '#6B7280' }}>
-                {dayLabel(item.conflict.date, 'd MMM')} · {item.conflict.start_time ?? '--:--'} Start → {item.conflict.stop_time ?? '--:--'} Stop
-            </Typography>
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ mt: 0.75 }} flexWrap="wrap" useFlexGap>
-                <Pill label="0 check-ins all day" />
+    <ConflictTableRow
+        type="Check-in"
+        title={
+            <>
+                <ConflictProfileName userId={item.user.id} name={item.user.name} /> · Foreman · {item.foreman?.name ?? 'No foreman'}
+            </>
+        }
+        subtitle={
+            <>
+                {item.conflict.start_time ?? '--:--'} Start → {item.conflict.stop_time ?? '--:--'} Stop · 0 check-ins all day
                 {item.days_in_period > 1 && (
-                    <Typography component="span" onClick={(e) => { e.stopPropagation(); onHistory(); }} sx={{
-                        fontSize: '0.72rem', color: BLUE, cursor: 'pointer', '&:hover': { textDecoration: 'underline' },
-                    }}>
-                        {plural(item.days_in_period, 'workday')} without check-in {periodText}
-                    </Typography>
+                    <>
+                        {' · '}
+                        <Box component="span" onClick={(e) => { e.stopPropagation(); onHistory(); }} sx={{
+                            color: BLUE, cursor: 'pointer', '&:hover': { textDecoration: 'underline' },
+                        }}>
+                            {plural(item.days_in_period, 'workday')} without check-in {periodText}
+                        </Box>
+                    </>
                 )}
-                {item.conflict.status === 1 && <Pill label="Resolved" color="#047857" bg="#ECFDF5" />}
+            </>
+        }
+        date={dayLabel(item.conflict.date, 'dd/MM/yyyy')}
+        resolved={item.conflict.status === 1}
+        onOpen={onChat}
+        actions={
+            <Stack direction="row" alignItems="center" spacing={1.5}>
+                <MessageStatus item={item} />
+                <Button size="small" variant="outlined" startIcon={<IconMessage size={14} />}
+                        onClick={(e) => { e.stopPropagation(); onChat(); }}
+                        sx={{ textTransform: 'none', fontSize: '0.72rem', borderRadius: '8px', py: 0.25 }}>
+                    Open chat
+                </Button>
             </Stack>
-        </Box>
-        <Stack alignItems="flex-end" spacing={1} sx={{ flexShrink: 0 }}>
-            <MessageStatus item={item} />
-            <Button size="small" variant="outlined" startIcon={<IconMessage size={14} />}
-                    onClick={(e) => { e.stopPropagation(); onChat(); }}
-                    sx={{ textTransform: 'none', fontSize: '0.72rem', borderRadius: '8px', py: 0.25 }}>
-                Open chat
-            </Button>
-        </Stack>
-    </Box>
+        }
+    />
 ));
 CheckinConflictRow.displayName = 'CheckinConflictRow';
 
@@ -501,76 +502,56 @@ const HistoryDrawer = ({ userId, companyId, onClose, onOpenDay }: {
     );
 };
 
-// Section
-export default function CheckinConflicts({ companyId, searchTerm, onChanged }: {
-    companyId: number; searchTerm: string; onChanged: () => void;
-}) {
-    const [period, setPeriod] = useState<Period>('today');
-    const [status, setStatus] = useState<StatusFilter>('open');
+export const useCheckinConflicts = (companyId: number | undefined, period: Period, status: StatusFilter, enabled: boolean) => {
     const [cards, setCards] = useState<CheckinConflictCard[]>([]);
     const [loading, setLoading] = useState(false);
-    const [chatRef, setChatRef] = useState<ChatRef | null>(null);
-    const [historyUserId, setHistoryUserId] = useState<number | null>(null);
+    const request = useRef(0);
 
     const fetchCards = useCallback(async (quiet = false) => {
+        if (!enabled || !companyId) return;
+        const id = ++request.current;
         if (!quiet) setLoading(true);
         try {
             const res = await api.get('/checkin-conflicts/get', { params: { company_id: companyId, period, status } });
-            if (res.data.IsSuccess) setCards(res.data.info.data);
+            if (id === request.current && res.data.IsSuccess) setCards(res.data.info.data);
         } catch (err: any) {
             if (!quiet) toast.error(err?.response?.data?.message || 'Could not load check-in conflicts');
         } finally {
-            if (!quiet) setLoading(false);
+            if (id === request.current) setLoading(false);
         }
-    }, [companyId, period, status]);
+    }, [companyId, period, status, enabled]);
 
     useEffect(() => { fetchCards(); }, [fetchCards]);
 
-    const visible = useMemo(() => {
-        const words = searchTerm.trim().toLowerCase().split(/\s+/).filter(Boolean);
-        return words.length ? cards.filter((c) => words.every((w) => c.user.name.toLowerCase().includes(w))) : cards;
-    }, [cards, searchTerm]);
+    return { cards, loading, reload: fetchCards };
+};
 
-    const periodText = PERIODS.find((p) => p.value === period)!.text;
+// Section
+export default function CheckinConflicts({ data, companyId, periodText, onReload, onChanged }: {
+    data: CheckinConflictCard[]; companyId: number; periodText: string; onReload: () => void; onChanged: () => void;
+}) {
+    const [chatRef, setChatRef] = useState<ChatRef | null>(null);
+    const [historyUserId, setHistoryUserId] = useState<number | null>(null);
 
-    const handleMessage = useCallback(() => fetchCards(true), [fetchCards]);
     const handleStatusChanged = useCallback(() => {
-        fetchCards(true);
+        onReload();
         onChanged();
-    }, [fetchCards, onChanged]);
+    }, [onReload, onChanged]);
 
     return (
-        <Box>
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 2, py: 1.25, borderBottom: '1px solid #F3F4F6' }} flexWrap="wrap" useFlexGap>
-                {PERIODS.map((p) => <Chip key={p.value} label={p.label} active={period === p.value} onClick={() => setPeriod(p.value)} />)}
-                <Box sx={{ flex: 1 }} />
-                <Chip label="Open" active={status === 'open'} onClick={() => setStatus('open')} />
-                <Chip label="Resolved" active={status === 'resolved'} onClick={() => setStatus('resolved')} />
-            </Stack>
-            <Typography sx={{ px: 2, pt: 1, fontSize: '0.72rem', color: '#6B7280' }}>
-                Completed workdays (Stop Work recorded) with 0 apartment check-ins
-            </Typography>
-
-            {loading ? (
-                <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}><CircularProgress size={20} /></Box>
-            ) : visible.length === 0 ? (
-                <Typography sx={{ px: 2, py: 3, textAlign: 'center', fontSize: '0.8rem', color: '#9CA3AF' }}>
-                    {status === 'open' ? `No open check-in conflicts ${periodText}` : `No resolved check-in conflicts ${periodText}`}
-                </Typography>
-            ) : (
-                visible.map((item) => (
-                    <CheckinConflictRow key={item.user.id} item={item} periodText={periodText}
-                                        onChat={() => setChatRef({ user_id: item.user.id, date: item.conflict.date })}
-                                        onHistory={() => setHistoryUserId(item.user.id)} />
-                ))
-            )}
+        <>
+            {data.map((item) => (
+                <CheckinConflictRow key={item.user.id} item={item} periodText={periodText}
+                                    onChat={() => setChatRef({ user_id: item.user.id, date: item.conflict.date })}
+                                    onHistory={() => setHistoryUserId(item.user.id)} />
+            ))}
 
             <ChatDrawer chatRef={chatRef} companyId={companyId}
-                        onClose={() => { setChatRef(null); fetchCards(true); }}
+                        onClose={() => { setChatRef(null); onReload(); }}
                         onHistory={(userId) => setHistoryUserId(userId)}
-                        onMessage={handleMessage} onStatusChanged={handleStatusChanged} />
+                        onMessage={onReload} onStatusChanged={handleStatusChanged} />
             <HistoryDrawer userId={historyUserId} companyId={companyId} onClose={() => setHistoryUserId(null)}
                            onOpenDay={(ref) => { setHistoryUserId(null); setChatRef(ref); }} />
-        </Box>
+        </>
     );
 }

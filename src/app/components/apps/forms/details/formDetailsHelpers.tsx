@@ -1,23 +1,16 @@
 import React from 'react';
-import { Chip } from '@mui/material';
+import { Box } from '@mui/material';
+import { pillSx } from '@/app/components/apps/surveys/shared/listStyle';
 import { FormField, FormRecord } from '../types';
 import { getFormUserName } from '../common/FormUserIdentity';
 import { DetailsForm, FormEntry, UserRow } from './formDetailsTypes';
 
+// Form status as the client's soft pill (green Published, amber Scheduled, grey Draft / Archived).
 export const statusChip = (status?: FormRecord['status']) => {
-    if (status === 'PUBLISHED') {
-        return <Chip label="Published" size="small" color="success"/>;
-    }
-    
-    if (status === 'SCHEDULED') {
-        return <Chip label="Scheduled" size="small" color="warning"/>;
-    }
-    
-    if (status === 'ARCHIVED') {
-        return <Chip label="Archived" size="small" color="default"/>;
-    }
-    
-    return <Chip label="Draft" size="small" color="default" />;
+    if (status === 'PUBLISHED') return <Box component="span" sx={pillSx('green')}>Published</Box>;
+    if (status === 'SCHEDULED') return <Box component="span" sx={pillSx('amber')}>Scheduled</Box>;
+    if (status === 'ARCHIVED') return <Box component="span" sx={pillSx('grey')}>Archived</Box>;
+    return <Box component="span" sx={pillSx('grey')}>Draft</Box>;
 };
 
 export const fullName = (user?: { first_name?: string; last_name?: string; }) => {
@@ -111,7 +104,6 @@ export const buildUserRows = (form: DetailsForm | null): UserRow[] => {
         const userEntries = entryMap.get(userId) || [];
         const nameParts = splitName(user.name);
 
-        console.log(user, 'useruseruseruseruser')
         rows.set(userId, {
             id: userId,
             first_name: nameParts.firstName,

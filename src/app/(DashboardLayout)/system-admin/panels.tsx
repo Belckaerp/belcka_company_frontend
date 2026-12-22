@@ -31,7 +31,8 @@ const UserGroupSettings = load(() => import("@/app/components/apps/settings/user
 const AdminProjects = load(() => import("@/app/components/apps/settings/projects"));
 const Forms = load(() => import("@/app/components/apps/forms"));
 const PermissionAccess = load(() => import("@/app/components/apps/permission-access"));
-const UserSettings = load(() => import("@/app/components/apps/users/list/user-setting-drawer"));
+const IpSettings = load(() => import("@/app/components/apps/users/list/IpSettings"));
+const ArchiveSettings = load(() => import("@/app/components/apps/users/list/ArchiveSettings"));
 
 // Bookkeeper settings
 const BookkeeperGeneral = load(() => import("@/app/components/apps/time-clock/setting/menus/general"));
@@ -66,8 +67,6 @@ const NhfRates = load(() => import("@/app/components/apps/surveys/settings/nhf-r
 // Health & Safety settings (Health and Safety › Settings tab): Hazards | Incident types | Threat levels
 const SafetySettings = load(() => import("@/app/components/apps/health-safety/setting/SafetySettings"));
 
-const noop = () => {};
-
 // The pages of General's left menu (keys and permissions in generalPages.ts).
 const generalPages = ({ onSaveSuccess }: PanelContext): Record<string, () => React.ReactNode> => ({
   notifications: () => <NotificationSettings />,
@@ -76,8 +75,8 @@ const generalPages = ({ onSaveSuccess }: PanelContext): Record<string, () => Rea
   clients: () => <ClientList />,
   "location-radius": () => <CommercialGeneral onSaveSuccess={onSaveSuccess} />,
   forms: () => <Forms />,
-  "ip-settings": () => <UserSettings open onClose={noop} embedded section="ip" />,
-  "archive-settings": () => <UserSettings open onClose={noop} embedded section="archive" />,
+  "ip-settings": () => <IpSettings />,
+  "archive-settings": () => <ArchiveSettings />,
   "penalty-settings": () => <PenaltySettings />,
   "work-before-billing": () => <BookkeeperSetting onSaveSuccess={onSaveSuccess} limitedAccess={false} part="billing" />,
   "payroll-cycle": () => <Payroll onSaveSuccess={onSaveSuccess} />,

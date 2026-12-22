@@ -34,6 +34,7 @@ import {
   modalOutlinedBtnSx,
   modalPrimaryBtnSx,
 } from "@/app/components/apps/surveys/shared/FormModal";
+import { actionSx, dangerActionSx } from "@/app/components/apps/surveys/shared/listStyle";
 
 // Project roles (System Administration › General › Roles, and the Role page of Project settings), in the client's
 // look (.pa-toolbar, .pa-register): a toolbar with search and Add Role, a table (Name | Actions) and
@@ -45,7 +46,6 @@ type Role = { id: number; name: string };
 const LINE = "#e0e3e6";
 const MUTED = "#777e89";
 const TEXT = "#11142d";
-const DANGER = "#b74653";
 
 // Toolbar (client's .pa-toolbar): 61px, 12px 18px; search 235px; primary button 36px.
 const toolbarSx = { display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", minHeight: 61, p: "12px 18px", borderBottom: `1px solid ${LINE}`, flexShrink: 0 };
@@ -65,8 +65,6 @@ const tableSx = {
   "& td": { height: 59, p: "9px 13px", fontSize: "0.85rem", color: TEXT, borderBottom: `1px solid ${LINE}` },
 };
 // Row actions (client's .icon-button.pa-edit): 33px round; edit blue, delete red.
-const editBtnSx = { width: 33, height: 33, p: 0, color: "primary.main", "&:hover": { bgcolor: "primary.light", color: "primary.main" } };
-const deleteBtnSx = { width: 33, height: 33, p: 0, color: DANGER, "&:hover": { bgcolor: "#fbeff1", color: DANGER } };
 // Modal field (client's .hr-form label + input): label .85rem 500, input 40px with 7px corners.
 const fieldLabelSx = { fontSize: "0.85rem !important", fontWeight: "500 !important", color: TEXT, lineHeight: 1.5, mb: "0 !important" };
 const fieldSx = {
@@ -221,13 +219,13 @@ const ProjectRolesList = () => {
         // a click here never opens the row
         <Stack direction="row" alignItems="center" onClick={(e) => e.stopPropagation()}>
           <Tooltip title="Edit">
-            <IconButton aria-label={`Edit ${row.original.name}`} onClick={() => openEdit(row.original)} sx={editBtnSx}>
+            <IconButton aria-label={`Edit ${row.original.name}`} onClick={() => openEdit(row.original)} sx={actionSx}>
               <IconPencil size={16} />
             </IconButton>
           </Tooltip>
           {/* Delete straight from the row (no ⋮ menu); it still asks first */}
           <Tooltip title="Delete">
-            <IconButton aria-label={`Delete ${row.original.name}`} onClick={() => setDeleteIds([row.original.id])} sx={deleteBtnSx}>
+            <IconButton aria-label={`Delete ${row.original.name}`} onClick={() => setDeleteIds([row.original.id])} sx={dangerActionSx}>
               <IconTrash size={16} />
             </IconButton>
           </Tooltip>

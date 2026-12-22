@@ -134,6 +134,23 @@ const CategoryList = () => {
     { id: number; url: string; isMain: boolean }[]
   >([]);
 
+  useEffect(() => {
+    if (newMainImage && newImages.includes(newMainImage)) return;
+    if (uploadedImages.some((img) => img.isMain)) {
+      if (newMainImage) setNewMainImage(null);
+      return;
+    }
+    const first = uploadedImages[0];
+    if (first) {
+      setUploadedImages((prev) => prev.map((img) => ({ ...img, isMain: img.id === first.id })));
+      setMainImageId(first.id);
+      setNewMainImage(null);
+      return;
+    }
+    setNewMainImage(newImages[0] ?? null);
+    setMainImageId(null);
+  }, [uploadedImages, newImages, newMainImage]);
+
   const [formData, setFormData] = useState<CategoryFormData>({
     id: 0,
     company_id: user?.company_id,
@@ -448,7 +465,6 @@ const CategoryList = () => {
             alignItems="center"
             onMouseEnter={() => setHoveredRow(item.id)}
             onMouseLeave={() => setHoveredRow(null)}
-            sx={{ pl: 1 }}
           >
             <CustomCheckbox
               checked={isChecked}
@@ -1156,6 +1172,9 @@ const CategoryList = () => {
                         const isActive = header.column.getIsSorted();
                         const isAsc = header.column.getIsSorted() === "asc";
                         const isSortable = header.column.getCanSort();
+                        const fixedWidth = (
+                          { select: 50, drag: 50, image: 100 } as Record<string, number>
+                        )[header.column.id];
 
                         return (
                           <TableCell
@@ -1164,8 +1183,9 @@ const CategoryList = () => {
                             sx={{
                               paddingTop: "8px",
                               paddingBottom: "8px",
-                              width:
-                                header.column.id === "select" ? 30 : "auto",
+                              width: fixedWidth ?? "auto",
+                              ...(fixedWidth && { minWidth: fixedWidth, maxWidth: fixedWidth }),
+                              ...(header.column.id === "select" && { px: "4px" }),
 
                               ...(header.column.id === "actions" && {
                                 position: "sticky",

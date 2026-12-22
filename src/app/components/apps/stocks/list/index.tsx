@@ -274,6 +274,11 @@ const StockList = () => {
   useEffect(() => {
     if (!user?.id) return;
 
+    if (stores.length === 1 && store?.id !== stores[0].id) {
+      handleStoreChange(stores[0].id);
+      return;
+    }
+
     if (!storedStore && stores.length > 0) {
       setStoreModalOpen(true);
       return;
@@ -301,18 +306,17 @@ const StockList = () => {
     }
   }, [searchParams, stores]);
 
+  const saveSelectedStore = (store: { id: number; name: string }) => {
+    const value = JSON.stringify({ id: store.id, name: store.name });
+    Cookies.set(`user_store_${user.id}_${user.company_id}`, value, { expires: 365 });
+    Cookies.set(`tools_store_${user.id}_${user.company_id}`, value, { expires: 365 });
+  };
+
   const handleStoreConfirm = (store: { id: number; name: string }) => {
     if (!user?.id) return;
     skipNextDependencyPageResetRef.current = false;
 
-    Cookies.set(
-      `user_store_${user.id}_${user.company_id}`,
-      JSON.stringify({
-        id: store.id,
-        name: store.name,
-      }),
-      { expires: 365 },
-    );
+    saveSelectedStore(store);
 
     setStoreId(store.id);
     setStoreModalOpen(false);
@@ -325,14 +329,7 @@ const StockList = () => {
     skipNextDependencyPageResetRef.current = false;
 
     const productId = searchParams.get("product_id");
-    Cookies.set(
-      `user_store_${user.id}_${user.company_id}`,
-      JSON.stringify({
-        id: selectedStore.id,
-        name: selectedStore.name,
-      }),
-      { expires: 365 },
-    );
+    saveSelectedStore(selectedStore);
 
     setStoreId(selectedStore.id);
 

@@ -1,8 +1,8 @@
 "use client";
 import React, { useState } from "react";
-import { Avatar, Box, Button, Divider, IconButton, ListItemIcon, Menu, MenuItem, Stack, TextField, Tooltip } from "@mui/material";
+import { Avatar, Box, Button, Divider, IconButton, Stack, TextField, Tooltip } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import { IconArchive, IconCopy, IconDotsVertical, IconPencil, IconPlus } from "@tabler/icons-react";
+import { IconArchive, IconCopy, IconPencil, IconPlus } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
@@ -39,7 +39,7 @@ import ArchiveClient from "../archive";
 import ClientForm from "../form";
 
 // System Administration › General › Clients, in the client's list look (admin/Clients): a toolbar with search,
-// Columns and More (Add client, Archived clients), a table (Name | Email | Invite Link | Status | Project |
+// Columns, Archived clients and Add client, a table (Name | Email | Invite Link | Status | Project |
 // Invite Date | Expires In | Actions) and the paging footer. Add, edit, archive and re-invite open the client's
 // centred modals. Same APIs and behaviour as before.
 
@@ -63,8 +63,6 @@ export type ClientList = {
 const expiredPillSx = { ...pillSx("grey"), bgcolor: "#fbeff1", color: "#b74653" };
 // Small outlined buttons inside a row (Copy link, Re-invite): 30px, as tall as the row's icon buttons.
 const rowButtonSx = [modalOutlinedBtnSx, { "&&&": { minHeight: 30, height: 30, px: "10px", py: 0, fontSize: "0.8rem" } }];
-// "More" in the toolbar: a 35px square outlined button with ⋮ (client's .demo-more).
-const moreBtnSx = [toolbarButtonSx, { "&&&": { minWidth: 35, width: 35, px: 0 }, "&& > svg": { width: 19, height: 19, maxWidth: "none", maxHeight: "none" } }];
 // Disabled blue button (client's .button.primary:disabled): the same blue, faded, white text.
 const disabledPrimarySx = { "&.Mui-disabled": { bgcolor: "primary.main", color: "#fff", opacity: 0.4 } };
 
@@ -76,8 +74,7 @@ const ClientList = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
 
-  // Toolbar ⋮ menu, archived list
-  const [moreAnchor, setMoreAnchor] = useState<null | HTMLElement>(null);
+  // Archived list
   const [archiveDrawerOpen, setArchiveDrawerOpen] = useState(false);
 
   // Add / edit (formFor: null = closed, 0 = add, id = edit), then the new client's invite link
@@ -307,7 +304,7 @@ const ClientList = () => {
 
   return (
     <Box sx={{ height: "calc(100vh - var(--page-offset, 100px))", display: "flex", flexDirection: "column" }}>
-      {/* Toolbar: search (and Archive while rows are selected); Columns and More on the right (client's toolbar) */}
+      {/* Toolbar: search (and Archive while rows are selected); Columns, Archived clients and Add client on the right */}
       <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" gap={1} sx={toolbarRowSx}>
         <Stack direction="row" alignItems="center" gap="7px" flexWrap="wrap">
           <SearchField iconStart placeholder="Search..." value={searchTerm} onChange={setSearchTerm} sx={toolbarSearchSx} />
@@ -324,42 +321,13 @@ const ClientList = () => {
         </Stack>
         <Stack direction="row" alignItems="center" justifyContent="end" gap="7px">
           <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
-          <Tooltip title="More">
-            <Button variant="outlined" aria-label="More" onClick={(e) => setMoreAnchor(e.currentTarget)} sx={moreBtnSx}>
-              <IconDotsVertical size={19} />
-            </Button>
-          </Tooltip>
-          <Menu
-            anchorEl={moreAnchor}
-            open={Boolean(moreAnchor)}
-            onClose={() => setMoreAnchor(null)}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            transformOrigin={{ vertical: "top", horizontal: "right" }}
-            slotProps={{ paper: { sx: { minWidth: 180, mt: "6px" } } }}
-          >
-            <MenuItem
-              onClick={() => {
-                setMoreAnchor(null);
-                setFormFor(0);
-              }}
-            >
-              <ListItemIcon>
-                <IconPlus size={16} />
-              </ListItemIcon>
-              Add client
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                setMoreAnchor(null);
-                setArchiveDrawerOpen(true);
-              }}
-            >
-              <ListItemIcon>
-                <IconArchive size={16} />
-              </ListItemIcon>
-              Archived clients
-            </MenuItem>
-          </Menu>
+          {/* Archived clients and Add client straight in the toolbar (one click, no ⋮ menu) */}
+          <Button variant="outlined" startIcon={<IconArchive size={16} />} onClick={() => setArchiveDrawerOpen(true)} sx={toolbarButtonSx}>
+            Archived
+          </Button>
+          <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setFormFor(0)} sx={toolbarButtonSx}>
+            Add client
+          </Button>
         </Stack>
       </Stack>
       <Divider />

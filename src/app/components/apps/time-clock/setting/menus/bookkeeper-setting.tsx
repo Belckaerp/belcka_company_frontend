@@ -31,7 +31,9 @@ import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/material.css";
 import api from "@/utils/axios";
 import { SettingsPage, SettingsSection, SettingsRow, SettingsSaveButton } from "@/app/components/common/SettingsLayout";
+import PolicyCard, { PolicyToggleRow, policyHintSx, policyInputSx, policyLabelSx } from "@/app/components/common/PolicyCard";
 import toast from "react-hot-toast";
+import TimesheetActionsList from "./timesheet-actions-list";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { useTranslation } from "react-i18next";
@@ -123,6 +125,10 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
   const [savedRows, setSavedRows] = useState<AccessRow[]>([]);
   const [accessRows, setAccessRows] = useState<AccessRow[]>([]);
 
+  // Company settings as saved (General pages: Save changes is on only once something differs), and the "Saved" note.
+  const [savedSettings, setSavedSettings] = useState<Pick<SettingsState, "phone" | "extension" | "billing_days" | "is_billing_days"> | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
+
   const updateSettings = (updates: Partial<SettingsState>) => {
     setSettings((prev) => ({ ...prev, ...updates }));
   };
@@ -148,13 +154,14 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
         if (response.data?.IsSuccess) {
           const data = response.data.data || {};
 
-          updateSettings({
+          const loaded = {
             phone: data.hr_contact_number || "",
             extension: data.hr_contact_extension || "",
             billing_days: Number(data.allow_day_billing_info) || 0,
-            timeZone: data.timezone_id || 39,
-            is_billing_days: data.is_billing_days || false,
-          });
+            is_billing_days: !!data.is_billing_days,
+          };
+          updateSettings({ ...loaded, timeZone: data.timezone_id || 39 });
+          setSavedSettings(loaded);
         }
       } catch (error) {
         console.error("Error fetching settings:", error);
@@ -303,6 +310,13 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
       if (!approversSaved) return;
 
       toast.success(response.data.message);
+      setSavedSettings({
+        phone: settings.phone,
+        extension: settings.extension,
+        billing_days: settings.billing_days,
+        is_billing_days: settings.is_billing_days,
+      });
+      setJustSaved(true);
       onSaveSuccess();
     } catch (error) {
       console.error("Error saving settings:", error);
@@ -321,6 +335,67 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
       >
         <CircularProgress />
       </Box>
+    );
+  }
+
+  const settingsChanged =
+    !!savedSettings &&
+    (savedSettings.phone !== settings.phone ||
+      savedSettings.extension !== settings.extension ||
+      savedSettings.billing_days !== settings.billing_days ||
+      savedSettings.is_billing_days !== settings.is_billing_days);
+
+  // System Administration › General › Work before billing details, in the client's settings card.
+  if (part === "billing" && !limitedAccess) {
+    return (
+      <PolicyCard
+        title={t("Work before billing details")}
+        description={t("Manage whether an employee may start work before their billing information is complete.")}
+        dirty={settingsChanged}
+        saving={settings.isSaving}
+        justSaved={justSaved}
+        onSave={handleSave}
+        saveLabel={t("Save changes")}
+        savingLabel={t("Saving...")}
+        savedLabel={t("Saved")}
+      >
+        <PolicyToggleRow
+          label={t("Allow work before billing details are completed")}
+          description={t("When enabled, the employee can start work even if billing details are missing.")}
+          checked={settings.is_billing_days}
+          disabled={settings.isSaving}
+          onChange={(checked) => {
+            updateSettings({ is_billing_days: checked });
+            setJustSaved(false);
+          }}
+        />
+        <Box component="label" sx={[policyLabelSx, { opacity: settings.is_billing_days ? 1 : 0.55 }]}>
+          {t("Days allowed")}
+          <TextField
+            disabled={!settings.is_billing_days || settings.isSaving}
+            value={settings.billing_days}
+            onChange={(e) => {
+              const value = Number(e.target.value.replace(/\D/g, ""));
+              updateSettings({ billing_days: Math.max(0, Math.min(365, value || 0)) });
+              setJustSaved(false);
+            }}
+            sx={[policyInputSx, { width: { xs: "100%", sm: 220 } }]}
+            slotProps={{
+              htmlInput: { inputMode: "numeric", maxLength: 3, "aria-label": t("Days") },
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end" sx={{ "& .MuiTypography-root": { fontSize: ".8rem", color: "#777e89" } }}>
+                    {t("days")}
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+          <Typography component="small" sx={policyHintSx()}>
+            {t("Number of days they can work before billing info is required.")} {t("0 to 365")}
+          </Typography>
+        </Box>
+      </PolicyCard>
     );
   }
 
@@ -607,6 +682,74 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
       </>
     );
   };
+
+  // System Administration › General › HR contact, in the client's settings card (as Work before billing details).
+  if (part === "hr-contact" && !limitedAccess) {
+    return (
+      <PolicyCard
+        title={t("HR contact")}
+        description={t("Phone number employees can call about pay and timesheets.")}
+        dirty={settingsChanged}
+        saving={settings.isSaving}
+        justSaved={justSaved}
+        onSave={handleSave}
+        saveLabel={t("Save changes")}
+        savingLabel={t("Saving...")}
+        savedLabel={t("Saved")}
+      >
+        <Box sx={policyLabelSx}>
+          <Box component="span" id="hr-contact-phone">{t("HR contact number")}</Box>
+          {/* The site's phone field look comes from global.css (react-tel-input), as everywhere else */}
+          <Box sx={{ width: { xs: "100%", sm: 320 } }}>
+            <PhoneInput
+              country="gb"
+              value={`${settings.extension}${settings.phone}`}
+              onChange={(value, country: any) => {
+                const dialCode = country.dialCode;
+                updateSettings({ extension: `+${dialCode}`, phone: value.slice(dialCode.length) });
+                setJustSaved(false);
+              }}
+              disabled={settings.isSaving}
+              specialLabel=""
+              inputStyle={{ width: "100%" }}
+              enableSearch
+              inputProps={{ "aria-labelledby": "hr-contact-phone" }}
+            />
+          </Box>
+        </Box>
+      </PolicyCard>
+    );
+  }
+
+  // System Administration › General › Timesheet actions: full-width list (search, Add users, table, Save changes).
+  if (part === "timesheet-actions" && !limitedAccess) {
+    return (
+      <TimesheetActionsList
+        actions={TIMESHEET_ACTIONS}
+        options={approverOptions}
+        rows={accessRows}
+        adminCount={adminCount}
+        loadState={approverLoadState}
+        onRetry={fetchApprovers}
+        onAdd={(ids) => {
+          handleAccessUsersChange([...accessRows.map((row) => row.id), ...ids]);
+          setJustSaved(false);
+        }}
+        onToggle={(id, key, value) => {
+          toggleAction(id, key, value);
+          setJustSaved(false);
+        }}
+        onRemove={(id) => {
+          removeAccessUser(id);
+          setJustSaved(false);
+        }}
+        saving={settings.isSaving}
+        dirty={approversChanged}
+        justSaved={justSaved}
+        onSave={handleSave}
+      />
+    );
+  }
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
