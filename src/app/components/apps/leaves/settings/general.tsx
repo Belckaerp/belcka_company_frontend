@@ -3,21 +3,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Autocomplete, Avatar, Box, Button, Divider, IconButton, InputAdornment, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { IconCheck, IconInfoCircle, IconPlus, IconTrash } from '@tabler/icons-react';
-import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import { createColumnHelper, getCoreRowModel, getPaginationRowModel, useReactTable } from '@tanstack/react-table';
 import api from '@/utils/axios';
 import { useSession } from 'next-auth/react';
 import { User } from 'next-auth';
 import toast from 'react-hot-toast';
 import InventoryTable from '@/app/components/apps/inventory-new/shared/InventoryTable';
-import { selectColumn } from '@/app/components/apps/inventory-new/shared/selectColumn';
+import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
 import SearchField from '@/app/components/apps/surveys/shared/SearchField';
-import { ConfirmModal, ModalField, ModalShell, modalDangerBtnSx, modalPrimaryBtnSx, modalTextBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
+import { ConfirmModal, ModalField, ModalShell, modalPrimaryBtnSx, modalTextBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
 import { dangerActionSx, subLineSx, tableHeadSx, toolbarButtonSx, toolbarRowSx, toolbarSearchSx } from '@/app/components/apps/surveys/shared/listStyle';
 import { PolicyToggleRow, policyHintSx, policyInputSx } from '@/app/components/common/PolicyCard';
 
-// System Administration › General › Leave limit, full width as the other new-UI pages (as Pay rates): one settings row
-// (the on/off switch and the default limit), then the custom limits per employee as a list (search, Add user, note,
-// table with the limit editable in the row, "✓ Saved" + Save changes). Everything saves at once, as before
+// System Administration › General › Leave limit, laid out as Pay rates: one settings row (the on/off switch, the
+// default limit and Save changes), then the custom limits per employee as the same list as Pay rates (search, Add user,
+// note, table with the limit editable in the row, pagination footer). Everything saves at once, as before
 // (setting/leaves-general-settings, with removed_user_ids for the custom limits taken away).
 
 interface UserLimitEntry {
@@ -83,9 +83,8 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
     const [saved, setSaved] = useState<string | null>(null);
     const [justSaved, setJustSaved] = useState(false);
 
-    // List: search, ticked rows, Add user window, remove confirmation.
+    // List: search, Add user window, remove confirmation.
     const [search, setSearch] = useState('');
-    const [selected, setSelected] = useState<Set<number>>(new Set());
     const [addOpen, setAddOpen] = useState(false);
     const [addUser, setAddUser] = useState<any | null>(null);
     const [addLimit, setAddLimit] = useState<string>('20');
@@ -154,7 +153,6 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
     const removeUsers = (ids: number[]) => {
         setRemovedUserIds((prev) => [...new Set([...prev, ...ids])]);
         setSetting((prev) => ({ ...prev, user_limits: prev.user_limits.filter((u) => !ids.includes(Number(u.user_id))) }));
-        setSelected((prev) => new Set([...prev].filter((id) => !ids.includes(id))));
         setJustSaved(false);
     };
 
@@ -259,24 +257,15 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
     const off = !setting.is_leave_limit ? { opacity: 0.55, pointerEvents: 'none' as const } : {};
 
     const columns = [
-        selectColumn(shownRows, selected, setSelected),
         columnHelper.accessor('name', {
             header: () => 'User',
-            meta: { width: 320 },
             cell: ({ row }) => (
                 <Stack direction="row" alignItems="center" gap="10px" sx={{ minWidth: 0 }}>
-                    <Avatar src={row.original.image ?? undefined} sx={{ width: 32, height: 32, fontSize: 12 }}>
-                        {initials(row.original.name)}
+                    <Avatar alt={row.original.name} src={row.original.image ?? undefined} sx={{ width: 30, height: 30, fontSize: '.8rem', m: '0 !important' }}>
+                        {row.original.name ? row.original.name.charAt(0) : ''}
                     </Avatar>
-                    <Box sx={{ minWidth: 0 }}>
-                        <Typography noWrap sx={{ fontSize: '.875rem', fontWeight: 500, color: '#11142d' }}>
-                            {row.original.name}
-                        </Typography>
-                        {row.original.subtitle && (
-                            <Typography noWrap sx={subLineSx}>
-                                {row.original.subtitle}
-                            </Typography>
-                        )}
+                    <Box component="span" sx={{ fontSize: '.875rem', fontWeight: 500, color: '#11142d', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {row.original.name}
                     </Box>
                 </Stack>
             ),
@@ -284,14 +273,14 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
         columnHelper.display({
             id: 'limit',
             header: () => 'Leave limit',
-            meta: { width: 220 },
+            meta: { width: 200 },
             cell: ({ row }) => (
                 <TextField
                     value={row.original.limit}
                     onChange={(e) => setUserLimit(row.original.id, e.target.value.replace(/\D/g, ''))}
                     onBlur={() => setUserLimit(row.original.id, clampLimit(String(row.original.limit)))}
                     disabled={saving}
-                    sx={[policyInputSx, { width: 170, '& .MuiOutlinedInput-root': { height: 34, bgcolor: '#fff' } }]}
+                    sx={[policyInputSx, { width: 160, '& .MuiOutlinedInput-root': { height: 34, bgcolor: '#fff' } }]}
                     slotProps={{
                         htmlInput: { inputMode: 'numeric', maxLength: 3, 'aria-label': `Leave limit for ${row.original.name}` },
                         input: { endAdornment: <InputAdornment position="end" sx={unitSx}>days / year</InputAdornment> },
@@ -302,7 +291,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
         columnHelper.display({
             id: 'actions',
             header: () => 'Actions',
-            meta: { width: 90 },
+            meta: { width: 100 },
             cell: ({ row }) => (
                 <Tooltip title="Delete">
                     <span>
@@ -315,16 +304,23 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
         }),
     ];
 
-    const table = useReactTable({ data: shownRows, columns, getCoreRowModel: getCoreRowModel(), getRowId: (r) => String(r.id) });
+    const table = useReactTable({
+        data: shownRows,
+        columns,
+        getCoreRowModel: getCoreRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+        initialState: { pagination: { pageSize: 500 } },
+        getRowId: (r) => String(r.id),
+    });
 
     return (
         <>
             <Box sx={{ height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column' }}>
                 {/* Settings, full width in one row: the on/off switch, then the default limit */}
                 <Stack
-                    direction={{ xs: 'column', md: 'row' }}
-                    alignItems={{ xs: 'stretch', md: 'center' }}
-                    gap={{ xs: '12px', md: '32px' }}
+                    direction={{ xs: 'column', lg: 'row' }}
+                    alignItems={{ xs: 'stretch', lg: 'center' }}
+                    gap={{ xs: '12px', lg: '32px' }}
                     sx={{ px: '17px', py: '12px' }}
                 >
                     <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -336,7 +332,7 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                             onChange={(checked) => change({ is_leave_limit: checked })}
                         />
                     </Box>
-                    <Box sx={[{ display: 'flex', alignItems: 'center', gap: '12px', pl: { md: '32px' }, borderLeft: { md: LINE } }, off]}>
+                    <Box sx={[{ display: 'flex', alignItems: 'center', gap: '12px', pl: { lg: '32px' }, borderLeft: { lg: LINE } }, off]}>
                         <Box>
                             <Typography component="label" htmlFor="leave-default-limit" sx={{ display: 'block', fontSize: '.85rem', fontWeight: 500, color: '#11142d', whiteSpace: 'nowrap' }}>
                                 Default limit (all employees)
@@ -350,13 +346,35 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                             onBlur={() => change({ leave_limit: clampLimit(String(setting.leave_limit)) })}
                             disabled={loading || saving}
                             placeholder="Enter leave limit"
-                            sx={[policyInputSx, { width: { xs: '100%', md: 180 } }]}
+                            sx={[policyInputSx, { width: 180, ml: { xs: 'auto', lg: 0 } }]}
                             slotProps={{
                                 htmlInput: { inputMode: 'numeric', maxLength: 3 },
                                 input: { endAdornment: <InputAdornment position="end" sx={unitSx}>days / year</InputAdornment> },
                             }}
                         />
                     </Box>
+                    {/* Save: "Unsaved changes" / "✓ Saved", then Save changes (the switch, the default and the list save together) */}
+                    <Stack direction="row" alignItems="center" justifyContent="flex-end" gap="12px" sx={{ pl: { lg: '32px' }, borderLeft: { lg: LINE }, flexShrink: 0 }}>
+                        {dirty ? (
+                            <Box component="span" sx={{ color: '#a47108', fontSize: '.8rem', whiteSpace: 'nowrap' }}>Unsaved changes</Box>
+                        ) : (
+                            justSaved && (
+                                <Stack direction="row" alignItems="center" gap="6px" component="span" sx={{ color: '#777e89', fontSize: '.8rem' }}>
+                                    <IconCheck size={16} stroke={2} />
+                                    Saved
+                                </Stack>
+                            )
+                        )}
+                        <Button
+                            variant="contained"
+                            disableElevation
+                            onClick={handleSave}
+                            disabled={!dirty || saving}
+                            sx={[toolbarButtonSx, { whiteSpace: 'nowrap', '&.Mui-disabled': { bgcolor: 'primary.main', color: '#fff', opacity: 0.4 } }]}
+                        >
+                            {saving ? 'Saving...' : 'Save changes'}
+                        </Button>
+                    </Stack>
                 </Stack>
                 <Divider />
 
@@ -364,18 +382,6 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                 <Box sx={[{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }, off]}>
                     <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between" gap={1} sx={toolbarRowSx}>
                         <SearchField iconStart placeholder="Search users" value={search} onChange={setSearch} sx={toolbarSearchSx} />
-                        <Stack direction="row" gap={1} justifyContent="flex-end">
-                            {selected.size > 0 && (
-                                <Button
-                                    variant="outlined"
-                                    startIcon={<IconTrash size={16} />}
-                                    onClick={() => setToRemove(Array.from(selected))}
-                                    disabled={saving}
-                                    sx={[modalDangerBtnSx, { '&&&': { height: 35, minHeight: 35, py: 0, px: '12px' } }]}
-                                >
-                                    Delete {selected.size}
-                                </Button>
-                            )}
                             <Button
                                 variant="contained"
                                 startIcon={<IconPlus size={16} />}
@@ -388,7 +394,6 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                             >
                                 Add user
                             </Button>
-                        </Stack>
                     </Stack>
                     <Divider />
                     <Stack direction="row" alignItems="center" gap="8px" sx={{ px: '17px', py: '9px', bgcolor: '#f8f8f8', color: '#777e89', fontSize: '.8rem', lineHeight: 1.5 }}>
@@ -403,41 +408,14 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                             flex: 1,
                             minHeight: 130,
                             '& .MuiTableCell-root': { px: '12px' },
-                            '& table': { minWidth: 600 },
+                            '& table': { minWidth: 560 },
                             ...tableHeadSx,
                         }}
                     >
                         <InventoryTable table={table} loading={loading} rowCount={shownRows.length} />
                     </Box>
-                </Box>
-
-                {/* Footer: count and "✓ Saved" on the left, Save changes on the right */}
-                <Box sx={{ borderTop: LINE, p: '12px 17px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexShrink: 0 }}>
-                    <Stack direction="row" alignItems="center" gap="12px" sx={{ color: '#777e89', fontSize: '.8rem' }}>
-                        <span>
-                            {rows.length} {rows.length === 1 ? 'custom limit' : 'custom limits'}
-                            {selected.size > 0 && ` · ${selected.size} selected`}
-                        </span>
-                        {dirty ? (
-                            <Box component="span" sx={{ color: '#a47108' }}>Unsaved changes</Box>
-                        ) : (
-                            justSaved && (
-                                <Stack direction="row" alignItems="center" gap="6px" component="span">
-                                    <IconCheck size={16} stroke={2} />
-                                    Saved
-                                </Stack>
-                            )
-                        )}
-                    </Stack>
-                    <Button
-                        variant="contained"
-                        disableElevation
-                        onClick={handleSave}
-                        disabled={!dirty || saving}
-                        sx={[modalPrimaryBtnSx, { '&.Mui-disabled': { bgcolor: 'primary.main', color: '#fff', opacity: 0.4 } }]}
-                    >
-                        {saving ? 'Saving...' : 'Save changes'}
-                    </Button>
+                    <Divider />
+                    <TablePaginationFooter table={table} totalRows={shownRows.length} />
                 </Box>
             </Box>
 
@@ -498,15 +476,11 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                 </ModalField>
             </ModalShell>
 
-            {/* Delete one custom limit, or the selected ones: asked first. Nothing is saved until Save changes. */}
+            {/* Delete a custom limit: asked first. Nothing is saved until Save changes. */}
             <ConfirmModal
                 open={toRemove.length > 0}
-                title={toRemove.length > 1 ? `Delete ${toRemove.length} custom limits?` : 'Delete custom limit?'}
-                message={
-                    toRemove.length > 1
-                        ? 'These employees will use the default limit again.'
-                        : `${rows.find((r) => r.id === toRemove[0])?.name ?? 'This employee'} will use the default limit again.`
-                }
+                title="Delete custom limit?"
+                message={`${rows.find((r) => r.id === toRemove[0])?.name ?? 'This employee'} will use the default limit again.`}
                 confirmLabel="Delete"
                 confirmColor="error"
                 onClose={() => setToRemove([])}
