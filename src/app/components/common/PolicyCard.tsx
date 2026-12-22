@@ -47,6 +47,45 @@ export const policyInputSx = {
   "&& .MuiInputBase-input": { py: "7px", px: "10px", letterSpacing: "normal" },
 };
 
+// Select in the card (client's .hr-form select): 40px, 7px corners, light grey border, paper background.
+export const policySelectSx = {
+  height: 40,
+  fontSize: ".85rem",
+  bgcolor: "#fafbfb",
+  "&&": { borderRadius: "7px" },
+  "& .MuiSelect-select": { py: "7px", pl: "14px" },
+  "&& .MuiOutlinedInput-notchedOutline": { borderColor: "#dce0e4", borderRadius: "7px" },
+  "&&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#a0a8ce" },
+  "&&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "primary.main", borderWidth: 1 },
+};
+// Menu of a select in the card: under the field, 9px corners, light blue for the chosen item.
+export const policySelectMenuProps = {
+  anchorOrigin: { vertical: "bottom", horizontal: "left" },
+  transformOrigin: { vertical: "top", horizontal: "left" },
+  PaperProps: {
+    sx: {
+      mt: 0.5,
+      borderRadius: "9px",
+      border: "1px solid #e0e3e6",
+      boxShadow: "0 8px 24px rgba(0,0,0,.10)",
+      "& .MuiMenuItem-root": { fontSize: ".85rem", color: "#11142d", "&:hover": { bgcolor: "#f5f7fc" } },
+      "& .MuiMenuItem-root.Mui-selected, & .MuiMenuItem-root.Mui-selected:hover": { bgcolor: "primary.light", color: "primary.main", fontWeight: 500 },
+    },
+  },
+} as const;
+// Amber note in the card (client's warning colours), e.g. "changing this affects …".
+export const policyNoteSx = {
+  display: "flex",
+  alignItems: "flex-start",
+  gap: "8px",
+  p: "10px 12px",
+  borderRadius: "7px",
+  bgcolor: "#fff1d6",
+  color: "#a47108",
+  fontSize: ".8rem",
+  lineHeight: 1.5,
+};
+
 // On/off line in the card (client's .ag-toggle-row): bold label and a grey help line on the left, the switch on the right.
 export const PolicyToggleRow: React.FC<{
   label: React.ReactNode;
