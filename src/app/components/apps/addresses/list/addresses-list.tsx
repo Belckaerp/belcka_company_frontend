@@ -90,6 +90,7 @@ import {
   useJsApiLoader,
 } from "@react-google-maps/api";
 import { IconNotes } from "@tabler/icons-react";
+import { pillTabsSx } from "@/utils/theme/compactTokens";
 dayjs.extend(customParseFormat);
 
 interface AddressesListProps {
@@ -1922,39 +1923,13 @@ const AddressesList = ({
                 value={value}
                 onChange={handleTabChange}
                 aria-label="Sidebar Tabs"
-                variant="fullWidth"
                 TabIndicatorProps={{ style: { display: "none" } }}
-                sx={{
-                  backgroundColor: "#E0E0E0",
-                  borderRadius: "12px",
-                  minHeight: "40px",
-                  padding: "4px",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  mb: 2,
-                }}
+                sx={[pillTabsSx, { mb: 2 }]}
               >
                 {["Works", "Documents", "Trades"].map((label, index) => (
                   <Tab
                     key={label}
                     label={label}
-                    sx={{
-                      textTransform: "none",
-                      borderRadius: "10px",
-                      minHeight: "32px",
-                      minWidth: "auto",
-                      px: 3,
-                      py: 0.5,
-                      fontSize: "0.875rem",
-                      fontWeight: value === index ? "600" : "400",
-                      color: value === index ? "#000 !important" : "#888",
-                      backgroundColor: value === index ? "#fff" : "transparent",
-                      boxShadow:
-                        value === index
-                          ? "0px 2px 4px rgba(0,0,0,0.1)"
-                          : "none",
-                      transition: "all 0.3s ease",
-                    }}
                   />
                 ))}
               </Tabs>

@@ -24,6 +24,7 @@ import api from '@/utils/axios';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
 import {CopySetDialog} from './sets-list';
 import {apiMessage, appCount, appPermissionIds, Draft, LayoutItem, Layout, SetDetail, SetSummary, toDraft, webCount, webPermissionIds, webOn} from './lib';
+import {pillTabsSx} from '@/utils/theme/compactTokens';
 
 // Three text levels, used on every row: department / section (header), sub-department (subheader), permission.
 const HEADER = {fontSize: 15, fontWeight: 600};
@@ -301,7 +302,7 @@ const SetEditor = ({setId, sets, onBack, onSaved, onOpen}: {setId: number; sets:
             </Box>
 
             <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} mb={1}>
-                <Tabs value={platform} onChange={(_, v) => setPlatform(v)} sx={{'& .MuiTab-root': {textTransform: 'none', ...SUBHEADER}}}>
+                <Tabs value={platform} onChange={(_, v) => setPlatform(v)} sx={pillTabsSx}>
                     <Tab value="web" label={`Web permissions · ${webCount(layout, draft)}/${webPermissionIds(layout).length}`} />
                     <Tab value="app" label={`App permissions · ${appCount(layout, draft)}/${appPermissionIds(layout).length}`} />
                 </Tabs>

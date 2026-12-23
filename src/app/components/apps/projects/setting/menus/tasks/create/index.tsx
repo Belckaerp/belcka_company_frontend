@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import { IconArrowLeft } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
+import { pillTabsSx } from "@/utils/theme/compactTokens";
 
 interface Trade {
   id: string | number | null;
@@ -123,41 +124,13 @@ const CreateTask: React.FC<CreateTaskProps> = ({
                   value={activeTab}
                   onChange={handleTabChange}
                   aria-label="Sidebar Tabs"
-                  variant="fullWidth"
                   TabIndicatorProps={{ style: { display: "none" } }}
-                  sx={{
-                    backgroundColor: "#E0E0E0",
-                    borderRadius: "12px",
-                    minHeight: "40px",
-                    padding: "4px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    mb: 2,
-                    mt: 1,
-                  }}
+                  sx={[pillTabsSx, { mt: 1, mb: 2 }]}
                 >
                   {["Daywork", "Pricework"].map((label, index) => (
                     <Tab
                       key={label}
                       label={label}
-                      sx={{
-                        textTransform: "none",
-                        borderRadius: "10px",
-                        minHeight: "32px",
-                        minWidth: "auto",
-                        px: 3,
-                        py: 0.5,
-                        fontSize: "0.875rem",
-                        fontWeight: activeTab === index ? "600" : "400",
-                        color: activeTab === index ? "#000 !important" : "#888",
-                        backgroundColor:
-                          activeTab === index ? "#fff" : "transparent",
-                        boxShadow:
-                          activeTab === index
-                            ? "0px 2px 4px rgba(0,0,0,0.1)"
-                            : "none",
-                        transition: "all 0.3s ease",
-                      }}
                     />
                   ))}
                 </Tabs>

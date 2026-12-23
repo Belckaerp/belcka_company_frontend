@@ -14,29 +14,6 @@ export const compact = {
   icon: { small: 16, medium: 18 },
 } as const;
 
-// A screen's own tabs (e.g. Payslips / Payments / Invoices in a user's Payments): text only, no icons.
-// Put it on <Tabs>; same look as the Payslips tabs (MUI tab, grey labels, the open one in primary).
-export const pageTabsSx: SystemStyleObject<Theme> = {
-  // Same spacing as the section tabs above each page: tabs only as wide as their text.
-  px: "20px",
-  py: 0,
-  minHeight: 40,
-  "& .MuiTab-root": {
-    minHeight: 40,
-    minWidth: 0,
-    px: 1.5,
-    py: 1,
-    mr: 0.5,
-    textTransform: "none",
-    fontSize: "0.875rem",
-    fontWeight: compact.weight.medium,
-    color: "text.secondary",
-    "&:hover": { color: "text.primary" },
-    "&.Mui-selected": { color: "primary.main" },
-  },
-  "& .MuiTabs-indicator": { height: 2 },
-};
-
 // Client's design playground: the light blue fill of an open pill tab, a hovered tile or a tile's icon
 // (the theme's primary.light is a different colour).
 export const primaryTint = "#e7ecf7";
@@ -60,6 +37,14 @@ export const pillTabsSx: SystemStyleObject<Theme> = {
     "&:hover": { color: "text.primary" },
     "&.Mui-selected": { color: "primary.main", bgcolor: primaryTint, fontWeight: compact.weight.medium },
   },
+};
+
+// A screen's own sub tabs (e.g. Payslips / Payments / Invoices, a user's or project's tabs): the same pills
+// as pillTabsSx, in a row padded like the design's sub-tab bar. Put it on <Tabs>.
+export const pageTabsSx: SystemStyleObject<Theme> = {
+  ...pillTabsSx,
+  px: "16px",
+  py: "9px",
 };
 
 // The ⋮ (more actions) button at the end of a list toolbar, client's design playground: a 35px outlined square.

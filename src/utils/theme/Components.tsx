@@ -31,12 +31,25 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
   //  - error (delete / reject) buttons: same shape, red;
   //  - grey Cancel / Clear buttons (color="inherit" text, or outlined inherit in a drawer / pop-up)
   //    and the header profile button;
-  //  - the date range field (.date-field-button), which looks like an input.
+  //  - the date range field (.date-field-button), which looks like an input;
+  //  - pill tabs (a Button with role="tab"): no border, sized like the design's sub tabs below.
   // "&&" doubles the class so this wins over a button's own sx.
   const filledFilterButton = ":is(:has(> svg.tabler-icon-filter), .filled-button)";
   const anyButton =
-    "&&:not(.MuiButton-textInherit):not(:is(.MuiDrawer-paper, .MuiDialog-paper) .MuiButton-outlinedInherit):not(.date-field-button)";
+    "&&:not(.MuiButton-textInherit):not(:is(.MuiDrawer-paper, .MuiDialog-paper) .MuiButton-outlinedInherit):not(.date-field-button):not([role='tab'])";
   const borderedButtons: Record<string, any> = {
+    // Pill sub tabs (client's design, e.g. Payslips / Payments / Invoices): 8px 14px, 7px corners, no
+    // border. Colours come from the screen's own sx (light blue fill and primary text on the open tab).
+    "&&[role='tab']": {
+      minHeight: 0,
+      height: "auto",
+      padding: "8px 14px",
+      border: 0,
+      borderRadius: 7,
+      fontSize: "0.875rem",
+      lineHeight: 1.5,
+      boxShadow: "none",
+    },
     [anyButton]: {
       height: 36,
       minHeight: 36,
