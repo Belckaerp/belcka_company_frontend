@@ -496,17 +496,35 @@ input#project_id::placeholder {
 .header-icons {
   cursor: pointer;
   color: #474c52;
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
   box-sizing: content-box;
-  padding: 7px 4px;
-  margin: 0 1px;
+  padding: 7px;
+  margin: 0 2px;
   border-radius: 50%;
   transition: background-color 0.12s, color 0.12s;
 }
 
-.header-icons:hover {
+.header-icons:hover,
+.header-icons-active {
   color: #1e4db7;
+  background-color: #e7ecf7;
+}
+
+/* Flag / company avatar in the top bar: same 36px circle and hover as .header-icons. */
+.header-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  margin: 0 2px;
+  border-radius: 50%;
+  transition: background-color 0.12s;
+}
+
+.header-avatar:hover {
   background-color: #e7ecf7;
 }
 

@@ -26,7 +26,7 @@ const TimeTracking = () => {
   return (
     <Tooltip title={t("Time Tracking")}>
       <Link href={TIME_TRACKING_HREF} aria-label={t("Time Tracking")} style={{ display: "flex" }}>
-        <IconClockHour4 size={24} className="header-icons" color={active ? "#1e4db7" : undefined} />
+        <IconClockHour4 size={24} className={active ? "header-icons header-icons-active" : "header-icons"} />
       </Link>
     </Tooltip>
   );

@@ -659,17 +659,13 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
     <Box display={"flex"} alignItems={"center"} gap="2px">
       {user?.id && (
         <Tooltip title={user.company_name || "Select Company"}>
-          <Avatar
-            src={user?.company_image ? `${user?.company_image}` : ""}
-            alt={user?.company_name || ""}
-            sx={{
-              width: 30,
-              height: 30,
-              margin: "0 auto",
-              cursor: "pointer",
-            }}
-            onClick={handleAvatarClick}
-          />
+          <Box className="header-avatar" onClick={handleAvatarClick}>
+            <Avatar
+              src={user?.company_image ? `${user?.company_image}` : ""}
+              alt={user?.company_name || ""}
+              sx={{ width: 28, height: 28 }}
+            />
+          </Box>
         </Tooltip>
       )}
 

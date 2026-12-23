@@ -2,14 +2,12 @@ import React, {useContext, useState} from 'react';
 import {
     Avatar,
     Box,
-    IconButton,
     ListItemText,
     Menu,
     MenuItem,
     Tooltip,
     Typography,
 } from '@mui/material';
-import {IconChevronDown} from '@tabler/icons-react';
 import {useTranslation} from 'react-i18next';
 import {CustomizerContext} from '@/app/context/customizerContext';
 
@@ -88,18 +86,16 @@ const Language = () => {
     return (
         <Box>
             <Tooltip title={t('Language')}>
-                <IconButton
-                    color="inherit"
+                <Box
+                    className="header-avatar"
                     onClick={(event) => setAnchorEl(event.currentTarget)}
-                    sx={{gap: 0.5}}
                 >
                     <FlagAvatar
                         flag={selectedLanguage.flag}
                         label={selectedLanguage.label}
-                        size={30}
+                        size={28}
                     />
-                    <IconChevronDown size="16"/>
-                </IconButton>
+                </Box>
             </Tooltip>
 
             <Menu
