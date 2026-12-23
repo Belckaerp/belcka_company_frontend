@@ -600,8 +600,6 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
 
     const projectColumnCount = selectedProjectFilter ? displayedProjects.length : projects.length;
     const projectPageCount = Math.max(1, Math.ceil(projectColumnCount / projectColumnsPerPage));
-    const projectColumnStart = projectColumnCount === 0 ? 0 : projectPage * projectColumnsPerPage + 1;
-    const projectColumnEnd = Math.min(projectColumnCount, (projectPage + 1) * projectColumnsPerPage);
 
     const allFilteredRows = useMemo(() => {
         if (!searchTerm.trim()) return rows;
@@ -1318,9 +1316,6 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                                     </MenuItem>
                                 ))}
                             </Select>
-                            <Typography sx={{fontSize: '0.8rem', color: '#777e89', whiteSpace: 'nowrap', px: '3px'}}>
-                                Projects {projectColumnStart}-{projectColumnEnd} of {projectColumnCount}
-                            </Typography>
                         </>
                     )}
                 </Stack>
