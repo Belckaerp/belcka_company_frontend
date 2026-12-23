@@ -22,6 +22,7 @@ import {
   ListItemIcon,
   Menu,
   MenuItem,
+  Paper,
   FormControlLabel,
   Slider,
   Stack,
@@ -310,6 +311,35 @@ function statusColor(label?: string | null): "success" | "warning" | "default" {
 
 function hasPoint(lat?: number | null, lng?: number | null) {
   return Number.isFinite(lat) && Number.isFinite(lng);
+}
+
+const CLUSTER_RADIUS_PX = 44;
+const PIN_PATH =
+  "M12 0C5.37 0 0 5.37 0 12c0 8.4 10.2 18.6 11.2 19.6a1.1 1.1 0 0 0 1.6 0C13.8 30.6 24 20.4 24 12 24 5.37 18.63 0 12 0z";
+
+function clusterPins(pins: ParentAddress[], zoom: number) {
+  const clusters: { lat: number; lng: number; members: ParentAddress[] }[] = [];
+  for (const item of pins) {
+    const lat = Number(item.lat);
+    const lng = Number(item.lng);
+    const cos = Math.cos((lat * Math.PI) / 180);
+    const threshold =
+      (CLUSTER_RADIUS_PX * 156543.03392 * cos) / Math.pow(2, zoom);
+    const match = clusters.find((c) => {
+      const dLat = (c.lat - lat) * 111320;
+      const dLng = (c.lng - lng) * 111320 * cos;
+      return Math.sqrt(dLat * dLat + dLng * dLng) < threshold;
+    });
+    if (match) match.members.push(item);
+    else clusters.push({ lat, lng, members: [item] });
+  }
+  return clusters.map(({ members }) => ({
+    members,
+    position: {
+      lat: members.reduce((sum, m) => sum + Number(m.lat), 0) / members.length,
+      lng: members.reduce((sum, m) => sum + Number(m.lng), 0) / members.length,
+    },
+  }));
 }
 
 export async function searchPlaces(
@@ -2166,6 +2196,246 @@ function PlaceSearch({
   );
 }
 
+function AddressClusterPin({
+  members,
+  position,
+  open,
+  onOpen,
+}: {
+  members: ParentAddress[];
+  position: google.maps.LatLngLiteral;
+  open: boolean;
+  onOpen: () => void;
+}) {
+  const names = members.map(addressTitle);
+  return (
+    <OverlayView
+      position={position}
+      mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
+    >
+      <div
+        style={{
+          position: "relative",
+          width: 0,
+          height: 0,
+          zIndex: open ? 4 : 2,
+        }}
+      >
+        <Tooltip
+          arrow
+          placement="top"
+          disableHoverListener={open}
+          title={
+            open ? (
+              ""
+            ) : (
+              <Box
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpen();
+                }}
+                sx={{ cursor: "pointer" }}
+              >
+                <Typography sx={{ fontSize: 12, fontWeight: 600, mb: 0.25 }}>
+                  {members.length} addresses here
+                </Typography>
+                {names.slice(0, 5).map((name, index) => (
+                  <Typography
+                    key={index}
+                    variant="caption"
+                    display="block"
+                    noWrap
+                  >
+                    {name}
+                  </Typography>
+                ))}
+                {names.length > 5 && (
+                  <Typography
+                    variant="caption"
+                    display="block"
+                    sx={{ opacity: 0.8 }}
+                  >
+                    +{names.length - 5} more
+                  </Typography>
+                )}
+                <Box
+                  sx={{
+                    mt: 0.75,
+                    px: 1,
+                    py: 0.4,
+                    borderRadius: 1,
+                    backgroundColor: "rgba(255,255,255,0.16)",
+                    fontSize: 12,
+                    fontWeight: 600,
+                    textAlign: "center",
+                    "&:hover": { backgroundColor: "rgba(255,255,255,0.28)" },
+                  }}
+                >
+                  View all {members.length} addresses ›
+                </Box>
+              </Box>
+            )
+          }
+        >
+          <Box
+            data-map-overlay
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpen();
+            }}
+            sx={{
+              position: "absolute",
+              left: -15,
+              top: -40,
+              width: 30,
+              height: 40,
+              cursor: "pointer",
+              lineHeight: 0,
+              transformOrigin: "50% 100%",
+              transition: "transform 0.15s ease",
+              filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.35))",
+              "&:hover": { transform: "scale(1.12)" },
+            }}
+          >
+            <svg width={30} height={40} viewBox="0 0 24 32" aria-hidden="true">
+              <path
+                d={PIN_PATH}
+                fill="#e53935"
+                stroke="#fff"
+                strokeWidth="1.5"
+              />
+              <circle cx="12" cy="12" r="4.6" fill="#fff" />
+            </svg>
+            <Box
+              sx={{
+                position: "absolute",
+                top: -7,
+                right: -12,
+                minWidth: 20,
+                height: 20,
+                px: 0.6,
+                borderRadius: "10px",
+                bgcolor: open ? "#2563eb" : "#fff",
+                color: open ? "#fff" : "#b71c1c",
+                border: `1.5px solid ${open ? "#2563eb" : "#e53935"}`,
+                fontSize: 11,
+                fontWeight: 600,
+                lineHeight: "17px",
+                textAlign: "center",
+                boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
+              }}
+            >
+              {members.length > 99 ? "99+" : members.length}
+            </Box>
+          </Box>
+        </Tooltip>
+      </div>
+    </OverlayView>
+  );
+}
+
+function AddressClusterList({
+  members,
+  position,
+  onPick,
+  onClose,
+}: {
+  members: ParentAddress[];
+  position: google.maps.LatLngLiteral;
+  onPick: (address: ParentAddress) => void;
+  onClose: () => void;
+}) {
+  const sorted = [...members].sort((a, b) =>
+    addressTitle(a).localeCompare(addressTitle(b), undefined, {
+      numeric: true,
+    }),
+  );
+  return (
+    <OverlayView position={position} mapPaneName={OverlayView.FLOAT_PANE}>
+      <Paper
+        data-map-overlay
+        elevation={8}
+        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+        onWheel={(e) => e.stopPropagation()}
+        sx={{
+          position: "absolute",
+          left: -150,
+          bottom: 52,
+          width: 300,
+          borderRadius: 2,
+          overflow: "hidden",
+          cursor: "default",
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 1,
+            px: 1.5,
+            py: 1,
+            borderBottom: "1px solid #e2e8f0",
+            backgroundColor: "#fef2f2",
+          }}
+        >
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography
+              sx={{ fontSize: 13, fontWeight: 600, color: "#b71c1c" }}
+            >
+              {members.length} addresses at this location
+            </Typography>
+            <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
+              Click an address to select it
+            </Typography>
+          </Box>
+          <IconButton
+            size="small"
+            sx={{ p: 0.25, mt: -0.25 }}
+            onClick={onClose}
+            aria-label="Close"
+          >
+            <IconX size={16} />
+          </IconButton>
+        </Box>
+        <Box sx={{ maxHeight: 260, overflowY: "auto", py: 0.5 }}>
+          {sorted.map((item) => (
+            <Box
+              key={item.id}
+              onClick={() => onPick(item)}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                px: 1.5,
+                py: 0.75,
+                cursor: "pointer",
+                "&:hover": { backgroundColor: "#f8fafc" },
+              }}
+            >
+              <Box
+                sx={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: "50%",
+                  flexShrink: 0,
+                  backgroundColor: "#e53935",
+                }}
+              />
+              <Typography
+                noWrap
+                sx={{ fontSize: 12.5, fontWeight: 500, color: "text.primary" }}
+              >
+                {addressTitle(item)}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+      </Paper>
+    </OverlayView>
+  );
+}
+
 function MapWorkspace({
   isLoaded,
   addresses,
@@ -2188,7 +2458,136 @@ function MapWorkspace({
   onOpenCase: (address: ParentAddress, row: CaseRow) => void;
 }) {
   const [map, setMap] = useState<google.maps.Map | null>(null);
+  const [zoom, setZoom] = useState(12);
+  const [listed, setListed] = useState<{
+    members: ParentAddress[];
+    position: google.maps.LatLngLiteral;
+  } | null>(null);
   const pins = addresses.filter((item) => hasPoint(item.lat, item.lng));
+  const selectedPin = pins.find((item) => item.id === selected?.id) ?? null;
+  const center = useMemo(
+    () =>
+      selected && hasPoint(selected.lat, selected.lng)
+        ? { lat: Number(selected.lat), lng: Number(selected.lng) }
+        : LONDON,
+    [selected],
+  );
+  const clusters = clusterPins(
+    pins.filter((item) => item.id !== selected?.id),
+    zoom,
+  );
+
+  const zoomInto = (members: ParentAddress[]) => {
+    if (!map) return;
+    const bounds = new google.maps.LatLngBounds();
+    members.forEach((item) =>
+      bounds.extend({ lat: Number(item.lat), lng: Number(item.lng) }),
+    );
+    const currentZoom = map.getZoom() ?? zoom;
+    map.fitBounds(bounds, 80);
+    google.maps.event.addListenerOnce(map, "idle", () => {
+      const nextZoom = map.getZoom() ?? 0;
+      if (nextZoom <= currentZoom) {
+        map.setCenter(bounds.getCenter());
+        map.setZoom(Math.min(currentZoom + 2, 20));
+      } else if (nextZoom > 20) {
+        map.setZoom(20);
+      }
+    });
+  };
+
+  const openCluster = (
+    members: ParentAddress[],
+    position: google.maps.LatLngLiteral,
+  ) => {
+    const cos = Math.cos((position.lat * Math.PI) / 180);
+    const spread = Math.max(
+      ...members.map((item) => {
+        const dLat = (Number(item.lat) - position.lat) * 111320;
+        const dLng = (Number(item.lng) - position.lng) * 111320 * cos;
+        return Math.sqrt(dLat * dLat + dLng * dLng);
+      }),
+    );
+    if (spread < 25 || (map?.getZoom() ?? 0) >= 18) {
+      setListed({ members, position });
+      map?.panTo(position);
+      map?.panBy(0, -150);
+    } else {
+      setListed(null);
+      zoomInto(members);
+    }
+  };
+
+  const renderPin = (item: ParentAddress) => {
+    const position = { lat: Number(item.lat), lng: Number(item.lng) };
+    const isSelected = selected?.id === item.id;
+    return (
+      <React.Fragment key={`pin-${item.id}`}>
+        <Marker
+          position={position}
+          title={addressTitle(item)}
+          onClick={() => onSelect(item)}
+        >
+          {isSelected ? (
+            <InfoWindow onCloseClick={() => onSelect(null)}>
+              <div style={{ maxWidth: 240, padding: "2px 2px 4px" }}>
+                <div
+                  style={{
+                    fontWeight: 600,
+                    fontSize: "0.875rem",
+                    lineHeight: 1.3,
+                    color: "#111827",
+                  }}
+                >
+                  {addressTitle(item)}
+                </div>
+                {addressSubtitle(item) ? (
+                  <div
+                    style={{
+                      marginTop: 4,
+                      fontSize: 12,
+                      color: "#4b5563",
+                    }}
+                  >
+                    {addressSubtitle(item)}
+                  </div>
+                ) : null}
+              </div>
+            </InfoWindow>
+          ) : null}
+        </Marker>
+        <OverlayView
+          position={position}
+          mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
+        >
+          <Box
+            onClick={() => onSelect(item)}
+            sx={{
+              position: "absolute",
+              transform: "translate(-50%, calc(-100% - 36px))",
+              width: "max-content",
+              maxWidth: 220,
+              px: 1,
+              py: 0.4,
+              borderRadius: 1,
+              bgcolor: "#fff",
+              border: "1px solid",
+              borderColor: isSelected ? "#5D87FF" : "#d1d5db",
+              boxShadow: "0 1px 4px rgba(0,0,0,0.25)",
+              cursor: "pointer",
+            }}
+          >
+            <Typography
+              noWrap
+              sx={{ fontSize: 12, fontWeight: 600, color: "#111827" }}
+            >
+              {addressTitle(item)}
+            </Typography>
+          </Box>
+        </OverlayView>
+      </React.Fragment>
+    );
+  };
 
   useEffect(() => {
     if (!map || !pins.length || typeof google === "undefined") return;
@@ -2219,97 +2618,70 @@ function MapWorkspace({
         {isLoaded ? (
           <GoogleMap
             mapContainerStyle={{ width: "100%", height: "100%" }}
-            center={
-              selected && hasPoint(selected.lat, selected.lng)
-                ? { lat: Number(selected.lat), lng: Number(selected.lng) }
-                : LONDON
-            }
+            center={center}
             zoom={12}
             onLoad={setMap}
+            onZoomChanged={() => {
+              const nextZoom = map?.getZoom();
+              if (nextZoom != null) setZoom(nextZoom);
+              setListed(null);
+            }}
+            onClick={(e) => {
+              const target = e.domEvent?.target as HTMLElement | undefined;
+              if (target?.closest?.("[data-map-overlay]")) return;
+              setListed(null);
+            }}
             options={{ clickableIcons: false, streetViewControl: false }}
           >
             {pins.map((item) => {
-              const position = { lat: Number(item.lat), lng: Number(item.lng) };
-              const selectedPin = selected?.id === item.id;
+              const isSelected = selected?.id === item.id;
               return (
-                <React.Fragment key={item.id}>
-                  <Circle
-                    center={position}
-                    radius={Number(item.radius) > 0 ? Number(item.radius) : 80}
-                    onClick={() => onSelect(item)}
-                    options={{
-                      fillColor: selectedPin ? "#5D87FF" : "#E85D4C",
-                      fillOpacity: 0.25,
-                      strokeColor: selectedPin ? "#5D87FF" : "#E85D4C",
-                      strokeWeight: selectedPin ? 2 : 1,
-                      clickable: true,
-                    }}
-                  />
-                  <Marker
-                    position={position}
-                    title={addressTitle(item)}
-                    onClick={() => onSelect(item)}
-                  >
-                    {selectedPin ? (
-                      <InfoWindow onCloseClick={() => onSelect(null)}>
-                        <div style={{ maxWidth: 240, padding: "2px 2px 4px" }}>
-                          <div
-                            style={{
-                              fontWeight: 600,
-                              fontSize: "0.875rem",
-                              lineHeight: 1.3,
-                              color: "#111827",
-                            }}
-                          >
-                            {addressTitle(item)}
-                          </div>
-                          {addressSubtitle(item) ? (
-                            <div
-                              style={{
-                                marginTop: 4,
-                                fontSize: 12,
-                                color: "#4b5563",
-                              }}
-                            >
-                              {addressSubtitle(item)}
-                            </div>
-                          ) : null}
-                        </div>
-                      </InfoWindow>
-                    ) : null}
-                  </Marker>
-                  <OverlayView
-                    position={position}
-                    mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
-                  >
-                    <Box
-                      onClick={() => onSelect(item)}
-                      sx={{
-                        position: "absolute",
-                        transform: "translate(-50%, calc(-100% - 36px))",
-                        width: "max-content",
-                        maxWidth: 220,
-                        px: 1,
-                        py: 0.4,
-                        borderRadius: 1,
-                        bgcolor: "#fff",
-                        border: "1px solid",
-                        borderColor: selectedPin ? "#5D87FF" : "#d1d5db",
-                        boxShadow: "0 1px 4px rgba(0,0,0,0.25)",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <Typography
-                        noWrap
-                        sx={{ fontSize: 12, fontWeight: 600, color: "#111827" }}
-                      >
-                        {addressTitle(item)}
-                      </Typography>
-                    </Box>
-                  </OverlayView>
-                </React.Fragment>
+                <Circle
+                  key={`area-${item.id}`}
+                  center={{ lat: Number(item.lat), lng: Number(item.lng) }}
+                  radius={Number(item.radius) > 0 ? Number(item.radius) : 80}
+                  onClick={() => onSelect(item)}
+                  options={{
+                    fillColor: isSelected ? "#5D87FF" : "#E85D4C",
+                    fillOpacity: 0.25,
+                    strokeColor: isSelected ? "#5D87FF" : "#E85D4C",
+                    strokeWeight: isSelected ? 2 : 1,
+                    clickable: true,
+                  }}
+                />
               );
             })}
+            {clusters.map(({ members, position }) =>
+              members.length === 1 ? (
+                renderPin(members[0])
+              ) : (
+                <AddressClusterPin
+                  key={`cluster-${members.map((item) => item.id).join("-")}`}
+                  members={members}
+                  position={position}
+                  open={
+                    !!listed &&
+                    listed.members.length === members.length &&
+                    listed.members.every(
+                      (item, index) => item.id === members[index].id,
+                    )
+                  }
+                  onOpen={() => openCluster(members, position)}
+                />
+              ),
+            )}
+            {selectedPin ? renderPin(selectedPin) : null}
+            {listed ? (
+              <AddressClusterList
+                members={listed.members}
+                position={listed.position}
+                onPick={(item) => {
+                  setListed(null);
+                  onSelect(item);
+                }}
+                onClose={() => setListed(null)}
+              />
+            ) : null}
           </GoogleMap>
         ) : (
           <Stack alignItems="center" justifyContent="center" height="100%">
