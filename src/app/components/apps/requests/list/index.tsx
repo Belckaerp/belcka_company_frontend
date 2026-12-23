@@ -552,11 +552,7 @@ export default function UserRequests({
 
                 <Tooltip title="Filter requests" arrow>
                   <Button
-                    variant={
-                      Object.values(filters).some(Boolean)
-                        ? "contained"
-                        : "outlined"
-                    }
+                    variant="contained"
                     color="primary"
                     onClick={() => {
                       setTempFilters(filters);

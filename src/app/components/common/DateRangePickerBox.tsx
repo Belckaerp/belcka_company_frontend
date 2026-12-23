@@ -146,6 +146,8 @@ const DateRangePickerBox: React.FC<Props> = ({
                 onClick={handleOpen}
                 variant="outlined"
                 disableRipple
+                // Looks like an input field, so the theme's button look skips it.
+                className="date-field-button"
                 sx={{
                     minWidth: buttonMinWidth,
                     justifyContent: buttonLabelAlign === 'left' ? "flex-start" : "space-between",

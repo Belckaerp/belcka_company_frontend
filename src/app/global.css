@@ -730,7 +730,7 @@ table:not(.keep-column-widths) .MuiTableCell-body .MuiStack-root > :is(.MuiAvata
   padding: 3px;
 }
 /* Icon-only filter buttons: the same size on every screen (40 x 36), as high as the search box. */
-.MuiButton-root:has(> svg.tabler-icon-filter:only-child) {
+.MuiButton-root:has(> svg.tabler-icon-filter) {
   min-width: 40px !important;
   width: 40px;
   height: 36px;

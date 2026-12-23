@@ -23,6 +23,52 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
     icon: { small: 14, medium: 16 }, // icons inside buttons
   };
 
+  // Every button on every screen looks like the "Types" toolbar button (client's design): 36px high,
+  // 9px corners, soft blue border, blue text, light blue on hover. Whatever variant, colour, size or
+  // sx a button has. Only these keep their own look:
+  //  - the icon-only filter button: same size, but stays filled blue;
+  //  - error (delete / reject) buttons: same shape, red;
+  //  - grey Cancel / Clear buttons (color="inherit" text, or outlined inherit in a drawer / pop-up)
+  //    and the header profile button;
+  //  - the date range field (.date-field-button), which looks like an input.
+  // "&&" doubles the class so this wins over a button's own sx.
+  const filledFilterButton = ":has(> svg.tabler-icon-filter)";
+  const anyButton =
+    "&&:not(.MuiButton-textInherit):not(:is(.MuiDrawer-paper, .MuiDialog-paper) .MuiButton-outlinedInherit):not(.date-field-button)";
+  const borderedButtons: Record<string, any> = {
+    [anyButton]: {
+      height: 36,
+      minHeight: 36,
+      paddingTop: 0,
+      paddingBottom: 0,
+      borderRadius: control.radius,
+      fontSize: "0.8125rem",
+      fontWeight: 600,
+      lineHeight: "20px",
+      boxShadow: "none",
+    },
+    [`${anyButton}:not(${filledFilterButton})`]: {
+      backgroundColor: "transparent",
+      border: "1px solid #a0a8ce",
+      color: theme.palette.primary.main,
+      "&:hover": {
+        borderColor: theme.palette.primary.main,
+        backgroundColor: theme.palette.primary.light,
+        color: theme.palette.primary.main,
+      },
+      "&:is(.MuiButton-containedError, .MuiButton-outlinedError, .MuiButton-textError)": {
+        borderColor: theme.palette.error.main,
+        color: theme.palette.error.main,
+        "&:hover": { backgroundColor: theme.palette.error.main, color: "white" },
+      },
+      "&.Mui-disabled": {
+        backgroundColor: "transparent",
+        borderColor: theme.palette.action.disabledBackground,
+        color: theme.palette.action.disabled,
+      },
+    },
+  };
+
   return {
     MuiCssBaseline: {
       styleOverrides: {
@@ -325,6 +371,7 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
             maxWidth: control.icon.small,
             maxHeight: control.icon.small,
           },
+          ...borderedButtons,
         },
         text: {
           '&:hover': {
@@ -802,6 +849,18 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
           textTransform: "none",
           "&.MuiToggleButton-sizeMedium": { padding: "5px 12px" },
           "&.MuiToggleButton-sizeSmall": { padding: "4px 10px" },
+          // Same look as every other button (the "Types" button); the chosen one is light blue.
+          "&&": {
+            height: 36,
+            paddingTop: 0,
+            paddingBottom: 0,
+            fontSize: "0.8125rem",
+            fontWeight: 600,
+            borderColor: "#a0a8ce",
+            color: theme.palette.primary.main,
+          },
+          "&&:hover, &&.Mui-selected": { backgroundColor: theme.palette.primary.light },
+          "&&.Mui-disabled": { color: theme.palette.action.disabled, borderColor: theme.palette.action.disabledBackground },
         },
       },
     },
