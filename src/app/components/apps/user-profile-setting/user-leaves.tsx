@@ -79,6 +79,7 @@ import AddLeave from "../time-clock/time-clock-details/leaves/add-leave";
 import { useSearchParams } from "next/navigation";
 
 import ColumnsButton from "@/app/components/common/ColumnsButton";
+import { userMatchesSearch } from "@/utils/userSearch";
 interface UserLeaveProps {
     active: boolean;
     name: string | null;
@@ -424,7 +425,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
         return data.filter((item) => {
             const search = searchTerm.toLowerCase();
             const matchesSearch =
-                item.user_name?.toLowerCase().includes(search) ||
+                userMatchesSearch(item, searchTerm) ||
                 item.total_payable_amount?.toLowerCase().includes(search);
             return matchesSearch;
         });
@@ -577,7 +578,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                             <Typography
                                 className="f-14"
                                 color="textPrimary"
-                                sx={{ width: 190 }}
+                                sx={{ maxWidth: 190, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
                             >
                                 {user.user_name ?? "-"}
                             </Typography>

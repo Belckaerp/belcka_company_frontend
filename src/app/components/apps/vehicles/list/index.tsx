@@ -81,6 +81,7 @@ import CustomTextField from '@/app/components/forms/theme-elements/CustomTextFie
 import DateInput from '../shared/date-input';
 import dayjs from 'dayjs';
 import {vehicleDetailUrl} from '../lib/detail-link';
+import {presentOptions} from '@/utils/uniqueFilterOptions';
 
 type QuickFilter = 'all' | 'active' | 'due';
 type View = 'current' | 'archived';
@@ -732,7 +733,10 @@ const VehicleList: React.FC = () => {
                                 {
                                     key: 'type',
                                     label: 'Type',
-                                    options: FLEET_TYPES.map((t) => ({value: String(t.id), label: t.name})),
+                                    // only the types / statuses of the tab's vehicles (filtered on the client)
+                                    options: presentOptions(FLEET_TYPES, vehicles, (t) => t.id, (v) => v.type_id).map(
+                                        (t) => ({value: String(t.id), label: t.name}),
+                                    ),
                                 },
                                 ...(isArchiveView
                                     ? []
@@ -740,7 +744,12 @@ const VehicleList: React.FC = () => {
                                           {
                                               key: 'status',
                                               label: 'Status',
-                                              options: VEHICLE_STATUSES.filter((s) => s.value !== 'archived').map(
+                                              options: presentOptions(
+                                                  VEHICLE_STATUSES.filter((s) => s.value !== 'archived'),
+                                                  vehicles,
+                                                  (s) => s.value,
+                                                  (v) => v.status,
+                                              ).map(
                                                   (s) => ({
                                                       value: s.value,
                                                       label: s.label,

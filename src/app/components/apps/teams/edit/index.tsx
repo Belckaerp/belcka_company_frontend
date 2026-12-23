@@ -162,6 +162,7 @@ const EditTeam: React.FC<Props> = ({
                         id: user.id,
                         name: user.name,
                         image: user.image,
+                        trade_name: user.trade_name,
                     })) || []
             );
 

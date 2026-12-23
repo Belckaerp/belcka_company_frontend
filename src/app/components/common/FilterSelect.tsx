@@ -5,6 +5,8 @@ import { Autocomplete, Checkbox, SxProps, TextField, Theme } from "@mui/material
 export type FilterSelectOption = {
   value: string | number;
   label: string;
+  /** Extra text the search also matches (e.g. a user's trade name). */
+  searchText?: string;
 };
 
 type FilterSelectProps = {

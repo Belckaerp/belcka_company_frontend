@@ -3,7 +3,7 @@ import React from "react";
 import ListFiltersDialog from "@/app/components/common/ListFiltersDialog";
 import FilterSelect from "@/app/components/common/FilterSelect";
 
-const PURCHASE_ORDER_STATUS_OPTIONS = [
+export const PURCHASE_ORDER_STATUS_OPTIONS = [
   { value: "1", label: "Partially Delivered" },
   { value: "2", label: "Upcoming" },
   { value: "3", label: "Processing" },
@@ -21,6 +21,7 @@ type PurchaseOrderFiltersDialogProps = {
   tempFilters: PurchaseOrderFilters;
   setTempFilters: React.Dispatch<React.SetStateAction<PurchaseOrderFilters>>;
   normalizeStatus: (value?: string | number | null) => string;
+  statusOptions?: { value: string; label: string }[];
   onClear: () => void;
   onApply: () => void;
 };
@@ -31,6 +32,7 @@ const PurchaseOrderFiltersDialog: React.FC<PurchaseOrderFiltersDialogProps> = ({
   tempFilters,
   setTempFilters,
   normalizeStatus,
+  statusOptions = PURCHASE_ORDER_STATUS_OPTIONS,
   onClear,
   onApply,
 }) => (
@@ -43,7 +45,7 @@ const PurchaseOrderFiltersDialog: React.FC<PurchaseOrderFiltersDialogProps> = ({
     <FilterSelect
       label="Status"
       value={tempFilters.status === "all" ? "" : tempFilters.status}
-      options={PURCHASE_ORDER_STATUS_OPTIONS}
+      options={statusOptions}
       emptyValue="all"
       onChange={(v) =>
         setTempFilters({

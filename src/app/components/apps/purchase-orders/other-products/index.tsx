@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import FilterSelect from "@/app/components/common/FilterSelect";
+import { useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 import {
   Drawer,
   Box,
@@ -97,6 +98,7 @@ const OtherProductsDrawer = ({
   const [filterOpen, setFilterOpen] = useState(false);
   const [tempProject, setTempProject] = useState("");
   const [projects, setProjects] = useState<any[]>([]);
+  const [projectAddresses, setProjectAddresses] = useState<any[]>([]);
   const [openModel, setOpenModel] = useState(false);
 
   const handlePopoverOpen = (event: React.MouseEvent<HTMLElement>) => {
@@ -154,6 +156,25 @@ const OtherProductsDrawer = ({
     }
   };
 
+  // Project filter only offers projects of the addresses present in the loaded products.
+  const projectFilterOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const addressProject = new Map(
+        projectAddresses.map((a: any) => [String(a.id), String(a.project_id)]),
+      );
+      const projectIds = new Set(
+        data
+          .map((row) => addressProject.get(String(row?.address_id)))
+          .filter(Boolean),
+      );
+      return projects
+        .filter((proj) => projectIds.has(String(proj.id)))
+        .map((proj) => ({ value: proj.id.toString(), label: proj.name }));
+    }, [data, projects, projectAddresses]),
+    Boolean(selectedProject),
+    (o) => o.value,
+  );
+
   useEffect(() => {
     if (open) {
       const fetchResources = async () => {
@@ -161,6 +182,7 @@ const OtherProductsDrawer = ({
           const res = await api.get("/expense/get-resources");
           if (res.data) {
             setProjects(res.data.projects || []);
+            setProjectAddresses(res.data.addresses || []);
           }
         } catch (err) {
           console.error("Failed to fetch resources", err);
@@ -845,7 +867,7 @@ const OtherProductsDrawer = ({
                 label="Project"
                 placeholder="All Projects"
                 value={tempProject}
-                options={projects.map((proj) => ({ value: proj.id.toString(), label: proj.name }))}
+                options={projectFilterOptions}
                 onChange={(v) => setTempProject(v)}
               />
             </Stack>

@@ -1,6 +1,10 @@
 "use client";
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import FilterSelect from "@/app/components/common/FilterSelect";
+import {
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import {
   TableContainer,
   Table,
@@ -103,7 +107,6 @@ const TradeList = () => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const openMenu = Boolean(anchorEl);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [trade, setTrade] = useState<any[]>([]);
   const [usersToDelete, setUsersToDelete] = useState<number[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -154,20 +157,6 @@ const TradeList = () => {
     }
     setFetchTrade(false);
   };
-
-  useEffect(() => {
-    const fetchTrades = async () => {
-      try {
-        const res: AxiosResponse<any> = await api.get(
-          `get-company-resources?flag=tradeList&company_id=${id.company_id}`,
-        );
-        if (res.data) setTrade(res.data.info);
-      } catch (err) {
-        console.error("Failed to fetch trades", err);
-      }
-    };
-    fetchTrades();
-  }, [id.company_id]);
 
   const handleOpenCreateDrawer = () => {
     setFormData({
@@ -242,6 +231,12 @@ const TradeList = () => {
       setIsSaving(false);
     }
   };
+
+  // Trade filter options only from the loaded trades.
+  const trade = useVisibleFilterOptions(
+    useMemo(() => uniqueOptionsFromRows(data, "id", "name"), [data]),
+    !!filters.team && filters.team !== "All",
+  );
 
   const filteredData = useMemo(() => {
     return data;

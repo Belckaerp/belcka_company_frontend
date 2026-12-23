@@ -17,6 +17,7 @@ import {useRouter} from 'next/navigation';
 import {IconChevronRight, IconSearch, IconX} from '@tabler/icons-react';
 import api from '@/utils/axios';
 import {getUserDetailsHref} from '@/utils/userDetailsRoute';
+import {userMatchesSearch} from '@/utils/userSearch';
 
 export type OverviewType = 'signed' | 'waiting' | 'details_missing' | 'expiring';
 
@@ -35,6 +36,7 @@ interface OverviewContract {
 interface OverviewUser {
     user_id: number;
     name: string | null;
+    trade_name?: string | null;
     user_image: string | null;
     user_thumb_image: string | null;
     contracts: OverviewContract[];
@@ -85,7 +87,7 @@ const OverviewUsersDrawer = ({type, title, color, companyId, onClose}: Props) =>
         if (!term) return users;
         return users.filter(
             (u) =>
-                (u.name ?? '').toLowerCase().includes(term) ||
+                userMatchesSearch(u, term, u.name ?? '') ||
                 u.contracts.some((c) => (c.template_title ?? '').toLowerCase().includes(term)),
         );
     }, [users, search]);

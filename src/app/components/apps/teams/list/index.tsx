@@ -1,5 +1,6 @@
 "use client";
 import FilterSelect from "@/app/components/common/FilterSelect";
+import { useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 import React, {
   useEffect,
   useState,
@@ -365,7 +366,12 @@ const TablePagination = () => {
     setSelectedTeamId(null);
   };
 
-  const uniqueTrades = useMemo(() => {
+  // While a filter narrows the rows, keep the options seen before it.
+  const teamFiltersActive = [filters.team, filters.supervisor, filters.project].some(
+    (v) => !!normalizeTeamFilterValue(v),
+  );
+
+  const uniqueTrades = useVisibleFilterOptions(useMemo(() => {
     const map = new Map();
     data.forEach((item) => {
       if (item.name && item.team_id) {
@@ -373,9 +379,9 @@ const TablePagination = () => {
       }
     });
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [data]);
+  }, [data]), teamFiltersActive);
 
-  const uniqueSupervisors = useMemo(() => {
+  const uniqueSupervisors = useVisibleFilterOptions(useMemo(() => {
     const map = new Map();
     data.forEach((item) => {
       if (item.supervisor_name && item.supervisor_id) {
@@ -383,9 +389,9 @@ const TablePagination = () => {
       }
     });
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [data]);
+  }, [data]), teamFiltersActive);
 
-  const projects = useMemo(() => {
+  const projects = useVisibleFilterOptions(useMemo(() => {
     const map = new Map<number, string>();
     data.forEach((item) => {
       (item.projects ?? []).forEach((project) => {
@@ -396,7 +402,7 @@ const TablePagination = () => {
       });
     });
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [data]);
+  }, [data]), teamFiltersActive);
 
   const tableContainerRef = React.useRef<HTMLDivElement>(null);
   const [isScrollable, setIsScrollable] = React.useState(false);

@@ -62,7 +62,10 @@ import { User } from "next-auth";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
-import { tableFilterOptions } from "@/utils/uniqueFilterOptions";
+import {
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import {
   GOOGLE_MAPS_SHARED_LOADER_OPTIONS,
   MAP_ZOOM_BUTTONS,
@@ -751,16 +754,6 @@ export default function MapGantt({
   );
 
   const [filterDialogOpen, setFilterDialogOpen] = useState<any | null>(null);
-  const [resources, setResources] = useState<{
-    teams: any[];
-    trades: any[];
-    projects: any[];
-  }>({
-    teams: [],
-    trades: [],
-    projects: [],
-  });
-
   const [filters, setFilters] = useState({
     teams: [] as number[],
     trades: [] as number[],
@@ -795,8 +788,8 @@ export default function MapGantt({
   const [selected, setSelected] = useState<any | null>(null);
   const [addresses, setAddresses] = useState<any[]>([]);
   // Add/Edit Zone need every active company project. resources.projects only
-  // holds projects with users on the map today (get-resources filter), so it
-  // can't be used for the zone forms.
+  // holds projects of the users loaded on the map, so it can't be used for the
+  // zone forms.
   const [zoneProjects, setZoneProjects] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState(0);
@@ -822,6 +815,21 @@ export default function MapGantt({
   const [usersSearch, setUsersSearch] = useState("");
   const [userLocations, setUserLocations] = useState<any[]>([]);
   const [userLocationsLoading, setUserLocationsLoading] = useState(false);
+  // Trade/Team/Project filters only offer values of the users loaded on the map.
+  const resources = {
+    trades: useVisibleFilterOptions(
+      uniqueOptionsFromRows(userLocations, "trade_id", "trade_name"),
+      activeFilterCount > 0,
+    ),
+    teams: useVisibleFilterOptions(
+      uniqueOptionsFromRows(userLocations, "team_id", "team_name"),
+      activeFilterCount > 0,
+    ),
+    projects: useVisibleFilterOptions(
+      uniqueOptionsFromRows(userLocations, "project_id", "project_name"),
+      activeFilterCount > 0,
+    ),
+  };
   const [totalUsers, setTotalUsers] = useState(0);
   const [usersOnMapVisible] = useState(true);
   const [focusedUserId, setFocusedUserId] = useState<number | string | null>(
@@ -839,31 +847,6 @@ export default function MapGantt({
     ...GOOGLE_MAPS_SHARED_LOADER_OPTIONS,
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
   });
-
-  const fetchResources = async () => {
-    try {
-      const day = `${String(filterDateTime.getDate()).padStart(2, "0")}/${String(filterDateTime.getMonth() + 1).padStart(2, "0")}/${filterDateTime.getFullYear()}`;
-      const { data } = await api.get("work-zone/get-resources", {
-        params: {
-          company_id: user.company_id,
-          // start_date: day,
-          // end_date: day,
-        },
-      });
-
-      const mapped = Object.fromEntries(
-        (data.info || []).map((i: any) => [i.key, i.data]),
-      );
-
-      setResources({
-        teams: mapped.teams ?? [],
-        trades: mapped.trades ?? [],
-        projects: mapped.projects ?? [],
-      });
-    } catch (err) {
-      console.error("Resources fetch error:", err);
-    }
-  };
 
   const fetchProjectDetail = async (
     pid: number | null,
@@ -1013,26 +996,6 @@ export default function MapGantt({
         setUserLocations(data);
         setTotalUsers(Number(res.data.total_users ?? 0));
 
-        if (projectId) {
-          setResources((prev) => ({
-            teams: tableFilterOptions(
-              undefined,
-              data,
-              "team_id",
-              "team_name",
-              prev.teams,
-            ),
-            trades: tableFilterOptions(
-              undefined,
-              data,
-              "trade_id",
-              "trade_name",
-              prev.trades,
-            ),
-            projects: prev.projects,
-          }));
-        }
-
         const teams = groupByTeam(data);
         const initial: Record<string, boolean> = {};
         Object.keys(teams).forEach((t) => {
@@ -1101,12 +1064,9 @@ export default function MapGantt({
     if (addZoneOpen || selected?.mode === "edit") loadZoneProjects();
   }, [addZoneOpen, selected?.mode, user?.company_id]);
 
-  // get-resources only sends company_id (its date params are disabled), so
-  // changing the date doesn't need a refetch.
   useEffect(() => {
     if (open) {
       setActiveProjectId(projectId);
-      fetchResources();
     }
   }, [open, projectId]);
 
@@ -1304,7 +1264,6 @@ export default function MapGantt({
             variant="contained"
             onClick={() => {
               setFilterDialogOpen(true);
-              fetchResources();
             }}
             aria-label="Open filters"
             sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}

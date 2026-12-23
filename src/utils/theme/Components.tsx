@@ -1,6 +1,7 @@
 // project imports
 import "./DefaultColors";
 import { Components, Theme } from '@mui/material/styles';
+import { userFilterOptions } from "../userSearch";
 
 const components = (theme: Theme, isCardShadow: boolean): Components | any => {
 
@@ -709,6 +710,8 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
     },
     // Autocomplete: same 40px / 36px heights as the other inputs (chips can still make it taller).
     MuiAutocomplete: {
+      // Search on the label plus trade name / user code, so users can be found by trade everywhere.
+      defaultProps: { filterOptions: userFilterOptions },
       styleOverrides: {
         root: {
           "& .MuiOutlinedInput-root": { paddingTop: 2, paddingBottom: 2, paddingLeft: 8 },

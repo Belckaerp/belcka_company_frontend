@@ -53,6 +53,7 @@ import { User } from "next-auth";
 import PermissionGuard from '@/app/auth/PermissionGuard';
 import { AxiosResponse } from 'axios';
 import toast from 'react-hot-toast';
+import { userMatchesSearch } from '@/utils/userSearch';
 
 // Every request type an admin can give view / approve permission for.
 // `name` is what admins see; `slug` is the key the backend and mobile app use, so it never changes.
@@ -232,6 +233,7 @@ export interface UserData {
     user_image: string;
     can_approve: boolean;
     can_reject: boolean;
+    trade_name?: string | null;
 }
 
 const toNumber = (value: unknown): number | null => {
@@ -552,7 +554,7 @@ const RequestActionList = () => {
     // Filter users based on search input
     const filteredUsers = useMemo(() => {
         const query = searchFilter.trim().toLowerCase();
-        const list = query ? users.filter((u) => u.name.toLowerCase().includes(query)) : users;
+        const list = query ? users.filter((u) => userMatchesSearch(u, query)) : users;
         // users with access first (as when the modal opened, so rows don't jump while picking)
         const has = (id: number) => initialFormUsers.view_users.includes(id);
         return [...list].sort((a, b) => Number(has(b.id)) - Number(has(a.id)));
@@ -660,7 +662,7 @@ const RequestActionList = () => {
         return [...access.entries()]
             .map(([id, perType]) => ({ user: userDetailsById.get(id), perType }))
             .filter((item): item is { user: UserData; perType: Record<string, 'approve' | 'view'> } => Boolean(item.user))
-            .filter((item) => !s || item.user.name.toLowerCase().includes(s))
+            .filter((item) => !s || userMatchesSearch(item.user, s))
             .sort((x, y) => x.user.name.localeCompare(y.user.name));
     }, [moduleRows, userDetailsById, searchTerm]);
 

@@ -3,7 +3,7 @@ import React from "react";
 import ListFiltersDialog from "@/app/components/common/ListFiltersDialog";
 import FilterSelect from "@/app/components/common/FilterSelect";
 
-const CASE_OPTIONS = [
+export const CASE_OPTIONS = [
   { value: "with_cases", label: "With Cases" },
   { value: "without_cases", label: "Without Cases" },
 ];
@@ -19,6 +19,7 @@ type AddressFiltersDialogProps = {
   tempFilters: AddressListFilters;
   setTempFilters: React.Dispatch<React.SetStateAction<AddressListFilters>>;
   statusOptions: string[];
+  caseOptions?: { value: string; label: string }[];
   onClear: () => void;
   onApply: () => void;
 };
@@ -29,6 +30,7 @@ const AddressFiltersDialog: React.FC<AddressFiltersDialogProps> = ({
   tempFilters,
   setTempFilters,
   statusOptions,
+  caseOptions = CASE_OPTIONS,
   onClear,
   onApply,
 }) => (
@@ -50,7 +52,7 @@ const AddressFiltersDialog: React.FC<AddressFiltersDialogProps> = ({
     <FilterSelect
       label="Case"
       value={tempFilters.has_cases}
-      options={CASE_OPTIONS}
+      options={caseOptions}
       onChange={(v) =>
         setTempFilters({
           ...tempFilters,

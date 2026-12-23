@@ -27,6 +27,7 @@ import PageShell from '../shared/page-shell';
 import {Customer, ReadyRow, money, ukDate} from '../shared/lib';
 import InvoiceDrawer from '../invoices/invoice-drawer';
 import {FilterDialog, ListToolbar, listCardSx} from '../shared/list-kit';
+import {uniqueOptionsFromRows, useVisibleFilterOptions} from '@/utils/uniqueFilterOptions';
 
 // Flats whose survey QS pricing is completed, and approved variations, on projects linked to a customer.
 const ReadyToInvoice = () => {
@@ -65,10 +66,16 @@ const ReadyToInvoice = () => {
             .catch(() => undefined);
     }, []);
 
-    const projects = useMemo(() => {
-        const list = customerId ? customers.find((c) => String(c.id) === customerId)?.projects ?? [] : customers.flatMap((c) => c.projects);
-        return list.filter((p, i, all) => all.findIndex((x) => x.id === p.id) === i);
-    }, [customers, customerId]);
+    // Filters only offer the customers and projects of the loaded rows (a chosen customer narrows
+    // the rows, so its projects); while a filter is applied the options seen before stay.
+    const customerOptions = useVisibleFilterOptions(
+        useMemo(() => uniqueOptionsFromRows(rows.flatMap((r) => r.customers ?? []), 'id', 'name'), [rows]),
+        !!customerId || !!projectId,
+    );
+    const projects = useVisibleFilterOptions(
+        useMemo(() => uniqueOptionsFromRows(rows, 'project_id', 'project_name'), [rows]),
+        !!projectId,
+    );
 
     const chosen = rows.filter((r) => selected.includes(r.key));
     // The invoice's customer: the filter, or the one customer every chosen flat shares.
@@ -196,7 +203,7 @@ const ReadyToInvoice = () => {
             <FilterDialog open={filterOpen} onClose={() => setFilterOpen(false)} onClear={() => (setCustomerId(''), setProjectId(''), setSelected([]))}>
                 <TextField select size="small" label="Customer" value={customerId} onChange={(e) => (setCustomerId(e.target.value), setProjectId(''), setSelected([]))}>
                     <MenuItem value="">All customers</MenuItem>
-                    {customers.map((c) => (
+                    {customerOptions.map((c) => (
                         <MenuItem key={c.id} value={String(c.id)}>
                             {c.name}
                         </MenuItem>

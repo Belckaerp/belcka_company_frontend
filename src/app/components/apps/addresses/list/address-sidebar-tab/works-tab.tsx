@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Box,
   Button,
@@ -28,11 +34,13 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
+import {
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import toast from "react-hot-toast";
 import WorkDetailPage from "@/app/components/works";
 import Image from "next/image";
-import { useSession } from "next-auth/react";
-import { User } from "next-auth";
 import { format } from "date-fns";
 import ChecklogDetailPage from "../../../time-clock/time-clock-details/checklogs/checklog-details";
 import AddPricework from "../../../time-clock/time-clock-details/pricework/add-pricework";
@@ -62,7 +70,6 @@ export const WorksTab = ({
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedIds, setSelectedIds] = useState<number>(0);
   const [open, setOpen] = useState<boolean>(false);
-  const [filterOptions, setFilterOptions] = useState<any[]>([]);
   const [filters, setFilters] = useState<FilterState>({ type: "" });
   const [tempFilters, setTempFilters] = useState<FilterState>(filters);
   const [openSidebar, setOpenSidebar] = useState(false);
@@ -76,28 +83,7 @@ export const WorksTab = ({
   const [selectedPricework, setSelectedPricework] = useState<any>(null);
   const [selectedWorkId, setSelectedWorkId] = useState(null);
   const [fetchWork, setFetchWork] = useState(false);
-  const [trade, setTrade] = useState<any[]>([]);
   const requestSequenceRef = useRef(0);
-  const session = useSession();
-
-  const user = session.data?.user as User & {
-    company_id?: string | number | null;
-  };
-
-  useEffect(() => {
-    const fetchTrades = async () => {
-      try {
-        const res = await api.get(
-          `get-company-resources?flag=tradeList&company_id=${user.company_id}`,
-        );
-        if (res.data) setTrade(res.data.info);
-      } catch (err) {
-        console.error("Failed to fetch trades", err);
-      }
-    };
-    fetchTrades();
-  }, [user?.company_id]);
-
   const fetchWorkTabData = useCallback(async () => {
     const requestId = ++requestSequenceRef.current;
     const trimmedSearch = searchWork.trim();
@@ -175,25 +161,14 @@ export const WorksTab = ({
     checkinEndDate,
   ]);
 
-  useEffect(() => {
-    if (!trade || trade.length === 0) {
-      setFilterOptions([]);
-      return;
-    }
-
-    const uniqueTradesMap = new Map<number, any>();
-
-    trade.forEach((item: any) => {
-      if (item.id && !uniqueTradesMap.has(item.id)) {
-        uniqueTradesMap.set(item.id, {
-          id: item.id,
-          name: item.name,
-        });
-      }
-    });
-
-    setFilterOptions(Array.from(uniqueTradesMap.values()));
-  }, [trade]);
+  // Trade filter only offers the trades present in the loaded works.
+  const filterOptions = useVisibleFilterOptions(
+    useMemo(
+      () => uniqueOptionsFromRows(tabData, "trade_id", "trade_name"),
+      [tabData],
+    ),
+    Boolean(filters.type),
+  );
 
   const formatHour = (val: string | number | null | undefined): string => {
     if (val === null || val === undefined) return "-";

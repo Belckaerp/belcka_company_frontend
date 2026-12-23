@@ -25,6 +25,7 @@ import { User } from 'next-auth';
 import api from '@/utils/axios';
 import UserProfileLink from '@/app/components/common/UserProfileLink';
 import RejectReasonDialog from '@/app/components/common/RejectReasonDialog';
+import { userMatchesSearch } from '@/utils/userSearch';
 
 // Types 
 export interface ConflictItem {
@@ -330,7 +331,7 @@ export default function BillingConflicts({ data, searchTerm = '', onResolved }: 
 
     const filtered = searchTerm
         ? data.filter((c) =>
-            c.user_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            userMatchesSearch(c, searchTerm) ||
             c.formatted_date?.toLowerCase().includes(searchTerm.toLowerCase())
         )
         : data;

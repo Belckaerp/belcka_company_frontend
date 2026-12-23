@@ -30,6 +30,11 @@ import PermissionGuard from "@/app/auth/PermissionGuard";
 import InventoryTable from "../shared/InventoryTable";
 import ColumnVisibilityButton from "../shared/ColumnVisibilityButton";
 import FilterButton from "../shared/FilterButton";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import { money, qty, useInventoryOptions } from "../shared/useInventoryOptions";
 import { packsText, STOCK_LEVEL, StatusText } from "../shared/orderUtils";
 import AdjustDialog from "./adjust-dialog";
@@ -83,6 +88,23 @@ const StockList: React.FC = () => {
   const [filters, setFilters] = useState({ store_id: "", level: "" });
   const [adjusting, setAdjusting] = useState<any | null>(null);
   const [history, setHistory] = useState<any | null>(null);
+
+  // Filter options only offer stores/levels present in the loaded stock rows.
+  const stockFiltersActive = Boolean(filters.store_id || filters.level);
+  const storeFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "store_id", "store_name"),
+    stockFiltersActive,
+  );
+  const levelFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      Object.entries(STOCK_LEVEL),
+      data,
+      ([value]) => value,
+      (r: any) => r.level,
+    ),
+    stockFiltersActive,
+    ([value]) => value,
+  );
 
   const fetchStock = async () => {
     if (!companyId) return;
@@ -284,7 +306,7 @@ const StockList: React.FC = () => {
                     {
                       key: "store_id",
                       label: "Store",
-                      options: options.stores.map((s) => ({
+                      options: storeFilterOptions.map((s) => ({
                         value: s.id,
                         label: s.name,
                       })),
@@ -292,9 +314,10 @@ const StockList: React.FC = () => {
                     {
                       key: "level",
                       label: "Level",
-                      options: Object.entries(STOCK_LEVEL).map(
-                        ([value, l]) => ({ value, label: l.label }),
-                      ),
+                      options: levelFilterOptions.map(([value, l]) => ({
+                        value,
+                        label: l.label,
+                      })),
                     },
                   ]}
                 />

@@ -55,7 +55,7 @@ import {
     removeListingTableState,
     writeListingTableState,
 } from '@/utils/listingTableStateStorage';
-import {tableFilterOptions} from '@/utils/uniqueFilterOptions';
+import {mergeFilterOptions, tableFilterOptions, uniqueOptionsFromRows} from '@/utils/uniqueFilterOptions';
 import {useServerTable} from '@/hooks/useServerTable';
 import {usePersistentColumnVisibility} from '@/hooks/usePersistentColumnVisibility';
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
@@ -1552,14 +1552,14 @@ const PriceworkList = ({
 
                 if (projectId) {
                     const apiFilterOptions = res.data.filter_options || {};
+                    // Users keep their trade so the filter can be searched by trade.
                     setUsers((prev) =>
-                        tableFilterOptions(
-                            apiFilterOptions.users,
-                            responseData,
-                            'user_id',
-                            'user_name',
-                            prev,
-                        ),
+                        Array.isArray(apiFilterOptions.users)
+                            ? mergeFilterOptions(apiFilterOptions.users)
+                            : mergeFilterOptions(
+                                prev,
+                                uniqueOptionsFromRows(responseData, 'user_id', 'user_name', {trade_name: 'trade_name'}),
+                            ),
                     );
                     setProjects((prev) =>
                         tableFilterOptions(

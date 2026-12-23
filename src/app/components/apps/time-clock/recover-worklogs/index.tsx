@@ -31,6 +31,7 @@ import customParseFormat from 'dayjs/plugin/customParseFormat';
 import Image from 'next/image';
 
 import api from '@/utils/axios';
+import { userMatchesSearch } from '@/utils/userSearch';
 
 dayjs.extend(customParseFormat);
 
@@ -151,7 +152,7 @@ const RecoverWorklogs = ({ open, onClose, onDataRefresh, startDate, endDate }: R
         if (!s) return data;
         return data.filter(
             (item) =>
-                item.user_name?.toLowerCase().includes(s)    ||
+                userMatchesSearch(item, searchTerm)          ||
                 item.project_name?.toLowerCase().includes(s) ||
                 item.shift_name?.toLowerCase().includes(s)   ||
                 item.team_name?.toLowerCase().includes(s),

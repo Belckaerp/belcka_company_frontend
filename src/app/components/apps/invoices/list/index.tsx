@@ -68,6 +68,7 @@ import AttachmentLightbox from "@/app/components/common/AttachmentLightbox";
 import ArchiveInvoice from "@/app/components/apps/invoices/archive";
 import { InvoiceDocument, InvoiceRow, mapInvoiceApiRow } from "./mockData";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
+import { useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 
 import ColumnsButton from "@/app/components/common/ColumnsButton";
 const columnHelper = createColumnHelper<InvoiceRow>();
@@ -78,6 +79,21 @@ type FilterOption = {
   project_id?: number;
   user_image?: string | null;
   user_thumb_image?: string | null;
+};
+
+// Only the resource options whose id appears in the rows' `rowKey`.
+const presentIn = (
+  list: FilterOption[],
+  rows: InvoiceRow[],
+  rowKey: "project_id" | "address_id" | "ordered_by" | "supplier_id",
+) => {
+  const ids = new Set(
+    rows
+      .map((row) => row[rowKey])
+      .filter((id) => id !== null && id !== undefined)
+      .map(String),
+  );
+  return list.filter((item) => ids.has(String(item.id)));
 };
 
 const defaultFilters = {
@@ -208,10 +224,40 @@ const InvoiceList = () => {
   const [filters, setFilters] = useState(defaultFilters);
   const [tempFilters, setTempFilters] = useState(defaultFilters);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [projects, setProjects] = useState<FilterOption[]>([]);
-  const [addresses, setAddresses] = useState<FilterOption[]>([]);
-  const [orderedByOptions, setOrderedByOptions] = useState<FilterOption[]>([]);
-  const [suppliers, setSuppliers] = useState<FilterOption[]>([]);
+  const [projectResources, setProjects] = useState<FilterOption[]>([]);
+  const [addressResources, setAddresses] = useState<FilterOption[]>([]);
+  const [orderedByResources, setOrderedByOptions] = useState<FilterOption[]>(
+    [],
+  );
+  const [supplierResources, setSuppliers] = useState<FilterOption[]>([]);
+  // Filter options only offer the projects/addresses/users/suppliers present in the
+  // loaded invoices (the resource lists add trade names, photos and address projects).
+  const invoiceFiltersApplied = Boolean(
+    filters.project_id ||
+      filters.project_manual ||
+      filters.address_id ||
+      filters.ordered_by ||
+      filters.supplier_id,
+  );
+  const projects = useVisibleFilterOptions(
+    useMemo(() => presentIn(projectResources, data, "project_id"), [data, projectResources]),
+    invoiceFiltersApplied,
+  );
+  const addresses = useVisibleFilterOptions(
+    useMemo(() => presentIn(addressResources, data, "address_id"), [data, addressResources]),
+    invoiceFiltersApplied,
+  );
+  const orderedByOptions = useVisibleFilterOptions(
+    useMemo(
+      () => presentIn(orderedByResources, data, "ordered_by"),
+      [data, orderedByResources],
+    ),
+    invoiceFiltersApplied,
+  );
+  const suppliers = useVisibleFilterOptions(
+    useMemo(() => presentIn(supplierResources, data, "supplier_id"), [data, supplierResources]),
+    invoiceFiltersApplied,
+  );
   const [columnMenuAnchor, setColumnMenuAnchor] = useState<null | HTMLElement>(
     null,
   );

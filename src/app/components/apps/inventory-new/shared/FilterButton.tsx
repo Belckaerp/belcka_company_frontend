@@ -21,6 +21,7 @@ export interface FilterOption {
   value: string | number;
   label: string;
   image?: string | null; // used when the field has avatar
+  searchText?: string; // extra text the dropdown search matches (e.g. a user's trade)
 }
 
 export interface FilterField {
@@ -183,7 +184,11 @@ const FilterButton: React.FC<FilterButtonProps> = ({
                 label={field.label}
                 placeholder={placeholderOf(field)}
                 value={tempFilters[field.key] || ""}
-                options={field.options.map((o) => ({ value: String(o.value), label: o.label }))}
+                options={field.options.map((o) => ({
+                  value: String(o.value),
+                  label: o.label,
+                  searchText: o.searchText,
+                }))}
                 onChange={(v) => setTempFilters({ ...tempFilters, [field.key]: String(v) })}
               />
               ),

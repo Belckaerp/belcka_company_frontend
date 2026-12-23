@@ -1285,7 +1285,15 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                 label="User"
                 value={tempFilters.user === "All" ? "" : tempFilters.user}
                 emptyValue="All"
-                options={users.map((p) => ({ value: String(p.id), label: p.name }))}
+                options={users.map((p) => ({
+                  value: String(p.id),
+                  label: p.name,
+                  // searchable by trade too
+                  searchText:
+                    p.trade_name ??
+                    data.find((row: any) => String(row.user_id) === String(p.id))?.trade_name ??
+                    undefined,
+                }))}
                 onChange={(v) =>
                   setTempFilters({
                     ...tempFilters,

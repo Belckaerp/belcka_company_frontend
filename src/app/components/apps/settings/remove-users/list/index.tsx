@@ -318,7 +318,10 @@ const RemoveUsersList = () => {
                     sx={{
                       cursor: "pointer",
                       "&:hover": { color: "#173f98" },
-                      width: 190,
+                      maxWidth: 190,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
                     }}
                   >
                     {user.name ?? "-"}
@@ -335,7 +338,7 @@ const RemoveUsersList = () => {
                       }}
                       color="textSecondary"
                       variant="subtitle1"
-                      width={190}
+                      maxWidth={190}
                     >
                       {user.trade_name}
                     </Typography>

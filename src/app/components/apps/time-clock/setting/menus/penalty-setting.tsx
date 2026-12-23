@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Typography, Button, TextField } from "@mui/material";
 import api from "@/utils/axios";
+import { userMatchesSearch } from "@/utils/userSearch";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import toast from "react-hot-toast";
@@ -355,7 +356,7 @@ export default function PenaltySettings() {
     if (!s) return users;
     return users.filter(
       (u) =>
-        u.name?.toLowerCase().includes(s) ||
+        userMatchesSearch(u, s) ||
         u.team_name?.toLowerCase().includes(s),
     );
   }, [users, searchUser]);
@@ -371,7 +372,7 @@ export default function PenaltySettings() {
     if (!s) return swUsers;
     return swUsers.filter(
       (u) =>
-        u.name?.toLowerCase().includes(s) ||
+        userMatchesSearch(u, s) ||
         u.team_name?.toLowerCase().includes(s),
     );
   }, [swUsers, searchSwUser]);

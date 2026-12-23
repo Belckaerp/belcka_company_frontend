@@ -51,6 +51,7 @@ import {
     modalTitleSx,
 } from '@/app/components/apps/surveys/shared/FormModal';
 import {useSession} from 'next-auth/react';
+import {userMatchesSearch} from '@/utils/userSearch';
 
 const DEFAULT_SETTINGS: PublishSettings = {
     publishMode: 'now',
@@ -161,7 +162,8 @@ const SelectableUsersListDialog = ({open, title, searchPlaceholder, users, selec
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
         if (!q) return safeOptions;
-        return safeOptions.filter((option) => option.name.toLowerCase().includes(q));
+        // name or trade name
+        return safeOptions.filter((option) => userMatchesSearch(option, q, option.name));
     }, [safeOptions, search]);
 
     const allSelected = selectableOptions.length > 0 && selectableOptions.every((option) =>

@@ -23,6 +23,7 @@ import {
 import {IconSearch} from '@tabler/icons-react';
 import api from '@/utils/axios';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
+import {userMatchesSearch} from '@/utils/userSearch';
 import type {ContractGroup, ContractUserRow} from './contracts-api';
 
 export interface PublishAssignment {
@@ -125,7 +126,8 @@ const PublishDialog = ({
 
     const allUserIds = useMemo(() => users.map((u) => u.user_id), [users]);
     const term = search.trim().toLowerCase();
-    const visibleUsers = users.filter((u) => !term || u.name.toLowerCase().includes(term));
+    // name, trade or user code
+    const visibleUsers = users.filter((u) => !term || userMatchesSearch(u, term, u.name));
     const excludedCount = users.filter((u) => u.requirement?.type === 'EXEMPT').length;
     const groupNames = groups.map((g) => g.name).join(', ');
     const signsAgain = isFirstVersion || changeType === 'MAJOR';

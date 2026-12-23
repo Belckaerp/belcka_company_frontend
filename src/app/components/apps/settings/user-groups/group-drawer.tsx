@@ -18,6 +18,7 @@ export interface GroupMember {
     image?: string | null;
     group_id?: number | null;
     group_name?: string | null;
+    trade_name?: string | null;
 }
 
 export interface UserGroup {
@@ -77,6 +78,7 @@ const GroupDrawer: React.FC<GroupDrawerProps> = ({
                             image: u.user_thumb_image || u.user_image || null,
                             group_id: u.group_id ?? null,
                             group_name: u.group_name ?? null,
+                            trade_name: u.trade_name ?? null,
                         })),
                     );
                 }

@@ -26,6 +26,11 @@ import { ThemeProvider } from "@mui/material/styles";
 import { IconChevronRight, IconClipboardCheck, IconPaperclip, IconSearch } from "@tabler/icons-react";
 
 import api from "@/utils/axios";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import BlankCard from "@/app/components/shared/BlankCard";
 import EvidenceFilesDrawer from "@/app/components/common/EvidenceFilesDrawer";
 import { PaginationFooter } from "@/app/components/common/TablePaginationFooter";
@@ -48,7 +53,15 @@ import RequestReviewModal, {
 // (Employee | Module | Type | Request | Date | Until | Status | Action) and the paging footer. A row opens the
 // "Review request" modal with the request's details and Approve / Reject. Same APIs as before.
 
-type FilterOption = { id: number; name?: string };
+type FilterOption = { id: number; name?: string; trade_name?: string | null };
+
+// Request type id for a row as the Types filter knows it (rate changes are company
+// requests whose message mentions "Rate"; the filter has its own id for them).
+const rowFilterTypeId = (row: any) => {
+  const type = Number(row?.request_type);
+  if (type === 105 && `${row?.type_name ?? ""} ${row?.message ?? ""}`.includes("Rate")) return 9105;
+  return type;
+};
 type StatusTab = "pending" | "approved" | "rejected" | "all";
 
 const STATUS_TABS: { key: StatusTab; label: string }[] = [
@@ -91,8 +104,8 @@ export default function RequestsPage() {
   const [statusTab, setStatusTab] = useState<StatusTab>("pending");
   const [moduleFilter, setModuleFilter] = useState("");
   const [filters, setFilters] = useState(defaultFilters);
-  const [typeOptions, setTypeOptions] = useState<FilterOption[]>([]);
-  const [userOptions, setUserOptions] = useState<FilterOption[]>([]);
+  const [allTypeOptions, setAllTypeOptions] = useState<FilterOption[]>([]);
+  const [companyUserOptions, setCompanyUserOptions] = useState<FilterOption[]>([]);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(50);
   const [reviewId, setReviewId] = useState<number | null>(null);
@@ -103,8 +116,8 @@ export default function RequestsPage() {
     try {
       const res = await api.get("requests/get-filters");
       const info = res.data?.info || [];
-      setTypeOptions(info.find((item: any) => item.key === "types")?.data || []);
-      setUserOptions(info.find((item: any) => item.key === "users")?.data || []);
+      setAllTypeOptions(info.find((item: any) => item.key === "types")?.data || []);
+      setCompanyUserOptions(info.find((item: any) => item.key === "users")?.data || []);
     } catch (err) {
       console.error("Failed to fetch request filters", err);
     }
@@ -148,6 +161,27 @@ export default function RequestsPage() {
     fetchRequests();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companyId, filters, debouncedSearch]);
+
+  // Type and Employee only offer what the loaded requests show (employees keep their trade,
+  // so they can be searched by trade); while one is applied the options seen before stay.
+  const filtersActive = filters.users !== "" || filters.types !== "";
+  const typeOptions = useVisibleFilterOptions(
+    presentOptions(allTypeOptions, data, (option) => option.id, rowFilterTypeId),
+    filtersActive,
+  );
+  const userOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const tradeByUserId = new Map(
+        companyUserOptions.map((option) => [String(option.id), option.trade_name ?? null]),
+      );
+      return uniqueOptionsFromRows(data, "user_id", "user_name").map((option) => ({
+        ...option,
+        id: Number(option.id),
+        trade_name: tradeByUserId.get(String(option.id)) ?? null,
+      }));
+    }, [data, companyUserOptions]),
+    filtersActive,
+  );
 
   // Modules present in the list, in a fixed order.
   const moduleOptions = useMemo(() => {

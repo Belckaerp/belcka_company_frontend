@@ -63,7 +63,12 @@ dayjs.extend(customParseFormat);
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import api from "@/utils/axios";
-import { tableFilterOptions } from "@/utils/uniqueFilterOptions";
+import {
+  presentOptions,
+  tableFilterOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import PermissionGuard from "@/app/auth/PermissionGuard";
 import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import { ProgressBar } from "@/app/components/shared/page-blocks";
@@ -142,6 +147,17 @@ const readCasesTableStateCookie = (key: string): CasesTableCookieState => {
     return {};
   }
 };
+
+const CASE_STATUS_FILTER_OPTIONS = [
+  { value: "Completed", label: "Completed" },
+  { value: "To Do", label: "To Do" },
+  { value: "In Progress", label: "In Progress" },
+];
+
+const CASE_TYPE_FILTER_OPTIONS = [
+  { value: "address", label: "Address" },
+  { value: "location", label: "Location" },
+];
 
 const CASE_LIST_SORT_FIELDS: Record<string, string> = {
   name: "name",
@@ -465,6 +481,35 @@ const CasesList = ({
   const skipNextDependencyPageResetRef = useRef(false);
   const [isTableStateReady, setIsTableStateReady] = useState(
     Boolean(projectId),
+  );
+
+  // Filter options come only from the cases currently loaded in the list.
+  const filtersApplied = Boolean(
+    (filters.status && filters.status !== "All") ||
+      (!projectId && filters.project_id) ||
+      filters.type,
+  );
+  const statusFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      CASE_STATUS_FILTER_OPTIONS,
+      data,
+      (o) => o.value,
+      (r: any) => r.status_text,
+    ),
+    filtersApplied,
+  );
+  const typeFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      CASE_TYPE_FILTER_OPTIONS,
+      data,
+      (o) => o.value,
+      (r: any) => r.address_type,
+    ),
+    filtersApplied,
+  );
+  const projectFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data as any[], "project_id", "project_name"),
+    filtersApplied,
   );
 
   const getClearedFilters = () => ({
@@ -1766,11 +1811,7 @@ const CasesList = ({
                   <FilterSelect
                     label="Status"
                     value={tempFilters.status === "All" ? "" : tempFilters.status}
-                    options={[
-                      { value: "Completed", label: "Completed" },
-                      { value: "To Do", label: "To Do" },
-                      { value: "In Progress", label: "In Progress" },
-                    ]}
+                    options={statusFilterOptions}
                     onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
@@ -1781,13 +1822,13 @@ const CasesList = ({
 
                   {!projectId && (
                     <Autocomplete
-                      options={projectList}
+                      options={projectFilterOptions}
                       getOptionLabel={(option) => option.name || ""}
                       isOptionEqualToValue={(option, selected) =>
                         String(option.id) === String(selected.id)
                       }
                       value={
-                        projectList.find(
+                        projectFilterOptions.find(
                           (p) =>
                             String(p.id) === String(tempFilters.project_id),
                         ) || null
@@ -1835,10 +1876,7 @@ const CasesList = ({
                   <FilterSelect
                     label="Type"
                     value={tempFilters.type}
-                    options={[
-                      { value: "address", label: "Address" },
-                      { value: "location", label: "Location" },
-                    ]}
+                    options={typeFilterOptions}
                     onChange={(v) =>
                       setTempFilters({ ...tempFilters, type: v })
                     }

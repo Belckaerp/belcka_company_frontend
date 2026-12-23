@@ -57,6 +57,11 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 
 dayjs.extend(customParseFormat);
 
@@ -69,7 +74,20 @@ interface Props {
   showRequestActions?: boolean;
 }
 
-type FilterOption = { id: number; name?: string };
+type FilterOption = { id: number; name?: string; trade_name?: string | null };
+
+// Request type id for a row as the Types filter knows it (rate changes are company
+// requests whose message mentions "Rate"; the filter has its own id for them).
+const RATE_REQUEST_TYPE_ID = 9105;
+const COMPANY_REQUEST_TYPE_ID = 105;
+const rowFilterTypeId = (row: any) => {
+  const type = Number(row?.request_type);
+  if (type === COMPANY_REQUEST_TYPE_ID) {
+    const text = `${row?.type_name ?? ""} ${row?.message ?? ""}`;
+    if (text.includes("Rate")) return RATE_REQUEST_TYPE_ID;
+  }
+  return type;
+};
 
 const defaultFilters = {
   users: "" as string | number,
@@ -256,7 +274,7 @@ export default function UserRequests({
   const [filterOpen, setFilterOpen] = useState(false);
   const [statusOptions, setStatusOptions] = useState<FilterOption[]>([]);
   const [typeOptions, setTypeOptions] = useState<FilterOption[]>([]);
-  const [userOptions, setUserOptions] = useState<FilterOption[]>([]);
+  const [companyUserOptions, setCompanyUserOptions] = useState<FilterOption[]>([]);
   const [actioningId, setActioningId] = useState<number | null>(null);
   const [actioningType, setActioningType] = useState<
     "approve" | "reject" | null
@@ -286,6 +304,33 @@ export default function UserRequests({
     return Object.keys(payload).length ? payload : undefined;
   };
 
+  // Filters only offer what the loaded requests show: their users (with trade, so the
+  // user filter is searchable by trade), statuses and types. While a filter is applied
+  // the options seen before it stay.
+  const filtersActive = Boolean(buildFiltersPayload(filters));
+  const tradeByUserId = new Map(
+    companyUserOptions.map((option) => [String(option.id), option.trade_name ?? null]),
+  );
+  const userOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "user_id", "user_name").map((option) => {
+      const row = data.find((item) => String(item.user_id) === String(option.id));
+      return {
+        ...option,
+        id: Number(option.id),
+        trade_name: tradeByUserId.get(String(option.id)) ?? row?.trade_name ?? null,
+      };
+    }),
+    filtersActive,
+  );
+  const visibleStatusOptions = useVisibleFilterOptions(
+    presentOptions(statusOptions, data, (option) => option.id, (row) => row.status),
+    filtersActive,
+  );
+  const visibleTypeOptions = useVisibleFilterOptions(
+    presentOptions(typeOptions, data, (option) => option.id, rowFilterTypeId),
+    filtersActive,
+  );
+
   const fetchFilterOptions = async () => {
     try {
       const res = await api.get("requests/get-filters");
@@ -295,7 +340,7 @@ export default function UserRequests({
       const usersFilter = info.find((item: any) => item.key === "users");
       setStatusOptions(statusFilter?.data || []);
       setTypeOptions(typesFilter?.data || []);
-      setUserOptions(usersFilter?.data || []);
+      setCompanyUserOptions(usersFilter?.data || []);
     } catch (err) {
       console.error("Failed to fetch request filters", err);
     }
@@ -863,14 +908,14 @@ export default function UserRequests({
               )}
             />
             <Autocomplete
-              options={statusOptions}
+              options={visibleStatusOptions}
               getOptionLabel={(option) => (option.name ? t(option.name) : "")}
               getOptionKey={(option) => String(option.id)}
               isOptionEqualToValue={(option, value) =>
                 String(option.id) === String(value?.id)
               }
               value={
-                statusOptions.find(
+                visibleStatusOptions.find(
                   (s) => String(s.id) === String(tempFilters.status),
                 ) || null
               }
@@ -885,14 +930,14 @@ export default function UserRequests({
               )}
             />
             <Autocomplete
-              options={typeOptions}
+              options={visibleTypeOptions}
               getOptionLabel={(option) => (option.name ? t(option.name) : "")}
               getOptionKey={(option) => String(option.id)}
               isOptionEqualToValue={(option, value) =>
                 String(option.id) === String(value?.id)
               }
               value={
-                typeOptions.find(
+                visibleTypeOptions.find(
                   (t) => String(t.id) === String(tempFilters.types),
                 ) || null
               }

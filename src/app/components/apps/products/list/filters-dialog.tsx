@@ -4,7 +4,7 @@ import { Autocomplete, TextField } from "@mui/material";
 import ListFiltersDialog from "@/app/components/common/ListFiltersDialog";
 import FilterSelect from "@/app/components/common/FilterSelect";
 
-const PRODUCT_STATUS_OPTIONS = [
+export const PRODUCT_STATUS_OPTIONS = [
   { value: "5", label: "In Stock" },
   { value: "4", label: "Out of Stock" },
   { value: "2", label: "Minus Stock" },
@@ -37,6 +37,7 @@ type ProductFiltersDialogProps = {
   suppliers: any[];
   categories: any[];
   projects: any[];
+  statusOptions?: { value: string; label: string }[];
   onClear: () => void;
   onApply: () => void;
   normalizeFilterValue: (value?: string | number | null) => string;
@@ -51,6 +52,7 @@ const ProductFiltersDialog: React.FC<ProductFiltersDialogProps> = ({
   suppliers,
   categories,
   projects,
+  statusOptions = PRODUCT_STATUS_OPTIONS,
   onClear,
   onApply,
   normalizeFilterValue,
@@ -111,7 +113,7 @@ const ProductFiltersDialog: React.FC<ProductFiltersDialogProps> = ({
     <FilterSelect
       label="Status"
       value={tempFilters.status === "All" ? "" : tempFilters.status}
-      options={PRODUCT_STATUS_OPTIONS}
+      options={statusOptions}
       onChange={(v) =>
         setTempFilters({
           ...tempFilters,

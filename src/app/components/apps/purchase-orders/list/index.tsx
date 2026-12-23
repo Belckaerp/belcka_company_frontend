@@ -73,7 +73,13 @@ import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 import ListConfirmDialog from "@/app/components/common/ListConfirmDialog";
-import PurchaseOrderFiltersDialog from "./filters-dialog";
+import PurchaseOrderFiltersDialog, {
+  PURCHASE_ORDER_STATUS_OPTIONS,
+} from "./filters-dialog";
+import {
+  presentOptions,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import DeliveryDateDialog from "./delivery-date-dialog";
 import InvoicePreviewDialog from "./invoice-preview-dialog";
 import ReceivePurchaseOrder from "@/app/components/apps/receive-orders/index";
@@ -418,6 +424,17 @@ const PurchaseOrderList = () => {
 
   const hasActiveFilters = Boolean(
     filters.status && filters.status !== "all" && filters.status !== "All",
+  );
+
+  // Status filter only offers the statuses present in the loaded orders.
+  const statusFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      PURCHASE_ORDER_STATUS_OPTIONS,
+      data || [],
+      (o) => o.value,
+      (r: any) => r.status,
+    ),
+    hasActiveFilters,
   );
 
   const handleClearAppliedFilters = (event?: React.MouseEvent) => {
@@ -1336,6 +1353,7 @@ Team Belcka
               tempFilters={tempFilters}
               setTempFilters={setTempFilters}
               normalizeStatus={normalizePurchaseOrderStatus}
+              statusOptions={statusFilterOptions}
               onClear={() => {
                 handleClearAppliedFilters();
                 setFilterOpen(false);

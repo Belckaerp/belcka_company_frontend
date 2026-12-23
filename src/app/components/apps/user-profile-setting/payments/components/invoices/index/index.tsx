@@ -63,6 +63,7 @@ import {DateTime} from 'luxon';
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import { IconDownload } from '@tabler/icons-react';
+import {userMatchesSearch} from '@/utils/userSearch';
 
 dayjs.extend(customParseFormat);
 
@@ -507,7 +508,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
         const search = searchTerm.toLowerCase();
         return flattenedData.filter(
             (item) =>
-                item.user_name?.toLowerCase().includes(search) ||
+                userMatchesSearch(item, searchTerm) ||
                 item.from_date?.toLowerCase().includes(search) ||
                 item.date?.toLowerCase().includes(search) ||
                 item.description?.toLowerCase().includes(search) ||
@@ -674,7 +675,10 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                                 className="f-14"
                                 color="textPrimary"
                                 sx={{
-                                    width: 190,
+                                    maxWidth: 190,
+                                    whiteSpace: "nowrap",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
                                 }}
                             >
                                 {user.user_name ?? '-'}

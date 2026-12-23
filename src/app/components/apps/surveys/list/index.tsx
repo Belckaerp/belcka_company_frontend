@@ -40,6 +40,7 @@ import { STATUS_META, SurveyOptions, SurveyRow, SurveyStatus } from "./types";
 import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { WARN_TEXT } from "@/app/components/apps/surveys/shared/colors";
 import { usePageTitle } from "../shared/usePageTitle";
+import { uniqueOptionsFromRows, useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 import RowActions from "../shared/RowActions";
 import { STATUS_TONE, ddmmyyyy, pillSx, subLineSx, toolbarButtonSx, toolbarRowSx, toolbarSearchSx, tableHeadSx } from "../shared/listStyle";
 
@@ -285,6 +286,36 @@ const SurveyList: React.FC = () => {
   };
 
   const hasFilters = !!(searchTerm.trim() || filters.project_id || filters.surveyor_id || tile !== "all");
+  // Project and Surveyor only offer what the loaded surveys show (surveyors keep their trade
+  // from the options, so they can be searched by trade); while one is applied the options seen before stay.
+  const dropdownFiltersActive = !!(filters.project_id || filters.surveyor_id);
+  const projectFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(
+      data.map((row) => ({ id: row.project?.id, name: row.project?.name })),
+      "id",
+      "name",
+    ).map((p) => ({ value: String(p.id), label: p.name })),
+    dropdownFiltersActive,
+    (o) => o.value,
+  );
+  const surveyorTrades = new Map(
+    (options?.surveyors ?? []).map((u) => [String(u.id), (u as { trade_name?: string | null }).trade_name ?? undefined]),
+  );
+  const surveyorFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(
+      data.map((row) => ({ id: row.surveyor?.id, name: row.surveyor?.name, image: row.surveyor?.image })),
+      "id",
+      "name",
+      { image: "image" },
+    ).map((u) => ({
+      value: String(u.id),
+      label: u.name,
+      image: (u.image as string | null) ?? null,
+      searchText: surveyorTrades.get(String(u.id)),
+    })),
+    dropdownFiltersActive,
+    (o) => o.value,
+  );
 
   // The row's next-step button. Review steps open the survey's QS pricing tab, Mark client approved opens its popup here, a variation opens the survey page.
   const runNext = async (row: SurveyRow) => {
@@ -386,8 +417,8 @@ const SurveyList: React.FC = () => {
             value={filters}
             onApply={(v) => setFilters({ project_id: v.project_id ?? "", surveyor_id: v.surveyor_id ?? "" })}
             fields={[
-              { key: "project_id", label: "Project", searchable: true, options: (options?.projects ?? []).map((p) => ({ value: String(p.id), label: p.name })) },
-              { key: "surveyor_id", label: "Surveyor", avatar: true, options: (options?.surveyors ?? []).map((u) => ({ value: String(u.id), label: u.name, image: u.image })) },
+              { key: "project_id", label: "Project", searchable: true, options: projectFilterOptions },
+              { key: "surveyor_id", label: "Surveyor", avatar: true, options: surveyorFilterOptions },
             ]}
           />
         </Stack>

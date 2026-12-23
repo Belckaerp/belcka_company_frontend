@@ -41,6 +41,7 @@ interface Team {
 interface Users {
   id: number | null;
   name: string;
+  trade_name?: string | null;
 }
 
 export default function AnnouncementModal({ open, onClose, onCreated }: Props) {

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Avatar, Box, Button, Radio, Stack, Typography } from "@mui/material";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
+import { userMatchesSearch } from "@/utils/userSearch";
 import { apiMessage } from "../settings/nhf-rates/types";
 import { ModalShell, modalPrimaryBtnSx, modalSubtitleSx, modalTextBtnSx } from "../shared/FormModal";
 import SearchField from "../shared/SearchField";
@@ -32,7 +33,8 @@ export const AssignDialog: React.FC<{
     setPick(survey?.surveyor?.id ?? null);
     setQ("");
   }, [survey]);
-  const list = surveyors.filter((u) => u.name.toLowerCase().includes(q.trim().toLowerCase()));
+  // name or trade name
+  const list = surveyors.filter((u) => userMatchesSearch(u, q, u.name));
   const assign = async () => {
     if (!survey || !pick) return;
     setBusy(true);

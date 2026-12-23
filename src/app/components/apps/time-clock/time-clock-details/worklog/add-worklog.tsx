@@ -28,6 +28,7 @@ import { styled } from "@mui/material/styles";
 import { AxiosResponse } from "axios";
 import { useSession } from "next-auth/react";
 import EvidenceFilePicker from "@/app/components/common/EvidenceFilePicker";
+import { userMatchesSearch } from "@/utils/userSearch";
 
 interface User {
     id: number;
@@ -394,14 +395,14 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
         }
     };
 
+    const getUserName = (user: User) =>
+        user.name ||
+        `${user.first_name || ""} ${user.last_name || ""}`.trim() ||
+        "Unknown User";
+
+    // Name, trade name or user code.
     const filteredUsers = users.filter((user) =>
-        (
-            user.name ||
-            `${user.first_name || ""} ${user.last_name || ""}`.trim() ||
-            "Unknown User"
-        )
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase()),
+        userMatchesSearch(user, searchTerm, getUserName(user)),
     );
 
     const filteredProject = projects.filter((user) =>
@@ -411,11 +412,6 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
     const filteredShifts = shifts.filter((user) =>
         user.name.toLowerCase().includes(searchTerm.toLowerCase()),
     );
-
-    const getUserName = (user: User) =>
-        user.name ||
-        `${user.first_name || ""} ${user.last_name || ""}`.trim() ||
-        "Unknown User";
 
     if (loading) {
         return (

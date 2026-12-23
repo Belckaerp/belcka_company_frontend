@@ -8,6 +8,7 @@ import {
 import { Stack } from '@mui/system';
 import { IconChevronRight, IconFilter, IconSearch, IconX } from '@tabler/icons-react';
 import api from '@/utils/axios';
+import { uniqueOptionsFromRows } from '@/utils/uniqueFilterOptions';
 import Image from 'next/image';
 
 interface TradesTabProps {
@@ -20,13 +21,12 @@ type FilterState = {
     type: string;
 };
 
-export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) => {
+export const TradesTab = ({ addressId, projectId }: TradesTabProps) => {
     const [tabData, setTabData] = useState<any[]>([]);
     const [searchUser, setSearchUser] = useState<string>('');
     const [open, setOpen] = useState<boolean>(false);
     const [filters, setFilters] = useState<FilterState>({ type: '' });
     const [tempFilters, setTempFilters] = useState<FilterState>(filters);
-    const [filterOptions, setFilterOptions] = useState<any[]>([]);
     const [fetchWork, setFetchWork] = useState(false);
 
     const fetchTradeTabData = async () => {
@@ -46,19 +46,6 @@ export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) =
         setFetchWork(false)
     };
 
-    const fetchFilterOptions = async () => {
-        try {
-            const res = await api.get(`get-company-resources?flag=tradeList&company_id=${companyId}`);
-            if (res.data?.IsSuccess) {
-                setFilterOptions(res.data.info || []);
-            } else {
-                setFilterOptions([]);
-            }
-        } catch {
-            setFilterOptions([]);
-        }
-    };
-
     const formatHour = (val: string | number | null | undefined): string => {
         if (val === null || val === undefined) return '-';
         const num = parseFloat(val.toString());
@@ -72,10 +59,13 @@ export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) =
         if (addressId && projectId) {
             fetchTradeTabData();
         }
-        if (open) {
-            fetchFilterOptions();
-        }
-    }, [addressId, projectId, open]);
+    }, [addressId, projectId]);
+
+    // Trade filter only offers the trades present in this address's check-logs.
+    const filterOptions = useMemo(
+        () => uniqueOptionsFromRows(tabData, 'trade_id', 'trade_name'),
+        [tabData]
+    );
 
     /** ✅ Apply both search and filter */
     const filteredData = useMemo(() => {

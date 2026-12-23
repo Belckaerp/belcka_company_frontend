@@ -45,7 +45,7 @@ import SkeletonLoader from '@/app/components/SkeletonLoader';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
 import {usePersistentColumnVisibility} from '@/hooks/usePersistentColumnVisibility';
-import {tableFilterOptions} from '@/utils/uniqueFilterOptions';
+import {mergeFilterOptions, tableFilterOptions, uniqueOptionsFromRows} from '@/utils/uniqueFilterOptions';
 
 import ColumnsButton from "@/app/components/common/ColumnsButton";
 type LabourRow = {
@@ -82,6 +82,7 @@ type FilterOption = {
     id: number | string;
     name: string;
     user_code?: string | null;
+    trade_name?: string | null;
 };
 
 type LabourFilterState = {
@@ -625,13 +626,13 @@ const Labour = ({projectId}: { projectId: number }) => {
                     'team_name',
                     prev.teams,
                 ),
-                users: tableFilterOptions(
-                    apiFilterOptions.users,
-                    responseData,
-                    'user_id',
-                    'user_name',
-                    prev.users,
-                ),
+                // Users keep their trade so the filter can be searched by trade.
+                users: Array.isArray(apiFilterOptions.users)
+                    ? mergeFilterOptions(apiFilterOptions.users)
+                    : mergeFilterOptions(
+                        prev.users,
+                        uniqueOptionsFromRows(responseData, 'user_id', 'user_name', {trade_name: 'trade_name'}),
+                    ),
                 types: tableFilterOptions(
                     apiFilterOptions.types,
                     responseData,

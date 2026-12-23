@@ -597,6 +597,28 @@ const AddressesList = ({
     return dayjs(date ?? "").isValid() ? dayjs(date).format("DD/MM/YYYY") : "-";
   };
 
+  // Filter options only offer values present in the loaded addresses
+  // (filtering is client-side over `data`, so `data` stays the full list).
+  const statusFilterOptions = useMemo(() => {
+    const present = new Set(data.map((item) => item.status_text));
+    return status
+      .filter((statusItem) => present.has(statusItem))
+      .map((statusItem) => ({ value: statusItem, label: statusItem }));
+  }, [data]);
+  const projectFilterOptions = useMemo(() => {
+    const names = new Set<string>();
+    data.forEach((item) => {
+      String(item?.project_names || item?.project_name || "")
+        .split(",")
+        .map((name) => name.trim())
+        .filter(Boolean)
+        .forEach((name) => names.add(name));
+    });
+    return [...names]
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
+      .map((name) => ({ value: name, label: name }));
+  }, [data]);
+
   const currentFilteredData = useMemo(() => {
     let filtered = data.filter((item) => {
       const matchesStatus = filters.status
@@ -2000,10 +2022,7 @@ const AddressesList = ({
             <FilterSelect
               label="Status"
               value={tempFilters.status === "All" ? "" : tempFilters.status}
-              options={status.map((statusItem) => ({
-                value: statusItem,
-                label: statusItem,
-              }))}
+              options={statusFilterOptions}
               onChange={(v) => setTempFilters({ ...tempFilters, status: v })}
             />
 
@@ -2011,10 +2030,7 @@ const AddressesList = ({
               <FilterSelect
                 label="Project"
                 value={tempFilters.project === "All" ? "" : tempFilters.project}
-                options={(projects || []).map((p) => ({
-                  value: p.name,
-                  label: p.name,
-                }))}
+                options={projectFilterOptions}
                 onChange={(v) => setTempFilters({ ...tempFilters, project: v })}
               />
             )}

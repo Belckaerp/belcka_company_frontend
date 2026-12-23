@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Autocomplete, Avatar, Box, Button, Divider, IconButton, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
 import { IconInfoCircle, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
@@ -9,6 +9,8 @@ import { User } from "next-auth";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import api from "@/utils/axios";
+import { userMatchesSearch } from "@/utils/userSearch";
+import { uniqueOptionsFromRows, useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
@@ -30,7 +32,7 @@ import {
 // Actions) and the paging footer. Edit and Delete are direct row buttons; add / edit open the client's centred modal.
 // Same APIs and rules as before: user/get-allowed-ips, add-allowed-ip, update-allowed-ip, delete-allowed-ip.
 
-type CompanyUser = { id: number; name: string };
+type CompanyUser = { id: number; name: string; trade_name?: string | null };
 
 type AllowedIpRow = {
   id: number;
@@ -60,10 +62,8 @@ const userFilterSx = {
   "&& .MuiInputBase-input": { fontSize: "14px", letterSpacing: "normal", py: "6px" },
   "&& .MuiInputBase-input::placeholder": { color: "#a2a5aa", opacity: 1 },
 };
-const filterUsers = (list: CompanyUser[], query: string) => {
-  const q = query.trim().toLowerCase();
-  return q ? list.filter((u) => u.name.toLowerCase().includes(q)) : list;
-};
+const filterUsers = (list: CompanyUser[], query: string) =>
+  query.trim() ? list.filter((u) => userMatchesSearch(u, query)) : list;
 
 const columnHelper = createColumnHelper<AllowedIpRow>();
 
@@ -88,6 +88,20 @@ const IpSettings: React.FC = () => {
   // Delete
   const [toDelete, setToDelete] = useState<AllowedIpRow | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  // User filter options only from the loaded rows (trade from the company users for search).
+  const filterUserOptions = useVisibleFilterOptions<CompanyUser>(
+    useMemo(
+      () =>
+        uniqueOptionsFromRows(rows, "user_id", "user_name").map((o) => ({
+          id: Number(o.id),
+          name: o.name,
+          trade_name: companyUsers.find((u) => Number(u.id) === Number(o.id))?.trade_name ?? null,
+        })),
+      [rows, companyUsers],
+    ),
+    !!filterUser,
+  );
 
   const nameOf = (row: AllowedIpRow) =>
     row.user_name || companyUsers.find((u) => Number(u.id) === Number(row.user_id))?.name || `User #${row.user_id}`;
@@ -305,7 +319,7 @@ const IpSettings: React.FC = () => {
           <SearchField iconStart placeholder={t("Search IP or user")} value={search} onChange={setSearch} sx={toolbarSearchSx} />
           <Autocomplete
             size="small"
-            options={companyUsers}
+            options={filterUserOptions}
             value={filterUser}
             onChange={(_, value) => setFilterUser(value)}
             getOptionLabel={(o) => o.name || ""}

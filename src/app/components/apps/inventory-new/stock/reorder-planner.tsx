@@ -17,6 +17,10 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import InventoryTable from "../shared/InventoryTable";
 import FilterButton from "../shared/FilterButton";
+import {
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import { InventoryOptions, money, qty } from "../shared/useInventoryOptions";
 
 interface ReorderPlannerProps {
@@ -49,6 +53,12 @@ const ReorderPlanner: React.FC<ReorderPlannerProps> = ({
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [filters, setFilters] = useState({ store_id: "" });
+
+  // Store filter only offers stores present in the loaded reorder rows.
+  const storeFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(rows, "store_id", "store_name"),
+    Boolean(filters.store_id),
+  );
 
   // The plan covers every item below min (Create draft POs and the totals use all rows), so the rows are
   // loaded once per filter and paged in the browser; changing page keeps the edits.
@@ -306,7 +316,7 @@ const ReorderPlanner: React.FC<ReorderPlannerProps> = ({
               {
                 key: "store_id",
                 label: "Store",
-                options: options.stores.map((s) => ({
+                options: storeFilterOptions.map((s) => ({
                   value: s.id,
                   label: s.name,
                 })),

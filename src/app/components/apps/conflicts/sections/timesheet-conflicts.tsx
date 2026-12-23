@@ -25,6 +25,7 @@ import DeleteOnlyCase from '../resolution/delete-conflicts';
 import LeaveWorklogCase from '../resolution/leave-worklog-conflicts';
 import UserProfileLink from '@/app/components/common/UserProfileLink';
 import { ConflictProfileName, ConflictTableRow } from '../conflict-row';
+import { userMatchesSearch } from '@/utils/userSearch';
 
 export interface Conflict {
     user_thumb_image: string;
@@ -392,7 +393,7 @@ export default function TimesheetConflicts({
 
     const filtered = searchTerm
         ? data.filter((c) =>
-            c.user_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            userMatchesSearch(c, searchTerm) ||
             c.formatted_date?.toLowerCase().includes(searchTerm.toLowerCase())
         )
         : data;

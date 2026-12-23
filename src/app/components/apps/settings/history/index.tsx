@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   TableContainer,
@@ -78,9 +78,13 @@ import TablePaginationFooter from "@/app/components/common/TablePaginationFooter
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
 import ColumnsButton from "@/app/components/common/ColumnsButton";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 const HistoryList = () => {
   const [data, setData] = useState<any[]>([]);
-  const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [fetchHistory, setFetchHistory] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -205,24 +209,6 @@ const HistoryList = () => {
     { value: "139", label: "Permission" },
   ];
 
-  const fetchUsers = async () => {
-    try {
-      if (!startDate || !endDate) return;
-      const res = await api.get("history/get-filters", {
-        params: {
-          start_date: dayjs(startDate).format("DD/MM/YYYY"),
-          end_date: dayjs(endDate).format("DD/MM/YYYY"),
-        },
-      });
-      const usersFilter = (res.data?.info || []).find(
-        (item: { key?: string }) => item.key === "users",
-      );
-      setUsers(usersFilter?.data || []);
-    } catch (err) {
-      console.error("Failed to fetch location", err);
-    }
-  };
-
   const handleDateRangeChange = (range: {
     from: Date | null;
     to: Date | null;
@@ -234,19 +220,33 @@ const HistoryList = () => {
       saveDateRangeToStorage(range.from, range.to);
     }
   };
-  useEffect(() => {
-    if (user?.company_id && startDate && endDate) {
-      fetchUsers();
-    }
-  }, [user?.company_id, startDate, endDate]);
-
-  const uniqueUsers = useMemo(
-    () =>
-      users.filter(
-        (item, index, self) =>
-          index === self.findIndex((t) => t.id === item.id),
-      ),
-    [users],
+  // Filter options only from the loaded history rows.
+  const historyFiltersActive =
+    (!!filters.type && filters.type !== "All") ||
+    (!!filters.user && filters.user !== "All");
+  const uniqueUsers = useVisibleFilterOptions(
+    useMemo(
+      () =>
+        uniqueOptionsFromRows(data, "user_id", "user_name", {
+          trade_name: "trade_name",
+        }),
+      [data],
+    ),
+    historyFiltersActive,
+  );
+  const historyTypeOptions = useVisibleFilterOptions(
+    useMemo(
+      () =>
+        presentOptions(
+          HISTORY_TYPES.filter((type) => type.value !== "All"),
+          data,
+          (o) => o.value,
+          (r) => r.request_type,
+        ),
+      [data],
+    ),
+    historyFiltersActive,
+    (o) => o.value,
   );
 
   const filteredData = useMemo(() => {
@@ -518,7 +518,7 @@ const HistoryList = () => {
                 label="History Type"
                 value={tempFilters.type === "All" ? "" : tempFilters.type}
                 emptyValue="All"
-                options={HISTORY_TYPES.filter((type) => type.value !== "All")}
+                options={historyTypeOptions}
                 onChange={(v) =>
                   setTempFilters({ ...tempFilters, type: v })
                 }
@@ -529,7 +529,11 @@ const HistoryList = () => {
                   label="User"
                   value={tempFilters.user === "All" ? "" : tempFilters.user}
                   emptyValue="All"
-                  options={uniqueUsers.map((u) => ({ value: u.id, label: u.name }))}
+                  options={uniqueUsers.map((u) => ({
+                    value: u.id,
+                    label: u.name,
+                    searchText: (u.trade_name as string) || undefined,
+                  }))}
                   onChange={(v) =>
                     setTempFilters({
                       ...tempFilters,

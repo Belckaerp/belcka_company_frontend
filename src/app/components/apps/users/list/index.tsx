@@ -104,6 +104,7 @@ export interface Permission {
 import {useServerTable} from '@/hooks/useServerTable';
 import TablePaginationFooter, {normalizePageSize} from '@/app/components/common/TablePaginationFooter';
 import {useTranslation} from 'react-i18next';
+import {userFilterOptions} from '@/utils/userSearch';
 
 export interface UserList {
     // HR > Employees only (filters_for=hr_employees).
@@ -1138,7 +1139,10 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                         sx={{
                                             cursor: 'pointer',
                                             '&:hover': {color: '#173f98'},
-                                            width: 190,
+                                            maxWidth: 190,
+                                            whiteSpace: 'nowrap',
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
                                         }}
                                     >
                                         {user.name ?? '-'}
@@ -1159,7 +1163,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                             overflow: 'hidden',
                                             textOverflow: 'ellipsis',
                                             wordBreak: 'break-word',
-                                        }} color="textSecondary" variant="subtitle1" width={190}>
+                                        }} color="textSecondary" variant="subtitle1" maxWidth={190}>
                                             {user.trade_name ? t(user.trade_name) : '-'}
                                         </Typography>
                                     </Tooltip>
@@ -1900,16 +1904,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                     isOptionEqualToValue={(option, selectedOption) =>
                         String(option.id) === String(selectedOption.id)
                     }
-                    filterOptions={(list, state) => {
-                        const query = state.inputValue.trim().toLowerCase();
-                        if (!query) return list;
-
-                        return list.filter((option) =>
-                            `${option.name} ${option.user_code ?? ''}`
-                                .toLowerCase()
-                                .includes(query),
-                        );
-                    }}
+                    filterOptions={userFilterOptions}
                     onChange={(_, selected) => {
                         handleFilterValueChange(
                             key,

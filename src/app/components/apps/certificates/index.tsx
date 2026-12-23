@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Autocomplete,
   Avatar,
@@ -67,6 +67,7 @@ import AttachmentLightbox from "@/app/components/common/AttachmentLightbox";
 import PermissionGuard from "@/app/auth/PermissionGuard";
 
 import ColumnsButton from "@/app/components/common/ColumnsButton";
+import { presentOptions, useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 type CertificateRow = {
   id: number;
   document_type: string;
@@ -97,7 +98,7 @@ type DashboardCounts = {
 
 type Course = { id: number; name: string; type: number };
 type DocCategory = { id: number; name: string };
-type CompanyUser = { id: number; name: string };
+type CompanyUser = { id: number; name: string; trade_name?: string | null };
 
 type FilterKey =
   | "all"
@@ -583,6 +584,7 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
               item.name ||
               `${item.first_name || ""} ${item.last_name || ""}`.trim() ||
               "User",
+            trade_name: item.trade_name ?? null,
           })),
         );
       } catch (error) {
@@ -710,6 +712,47 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
   };
 
   const hasActiveFilters = !isProfileView && appliedUserId > 0;
+
+  // Filter options only from the loaded certificates. Rows carry user_name (user_id when
+  // sent), so company users are matched to them to keep sending the user's id.
+  const listFiltersActive = appliedUserId > 0 || filter !== "all";
+  const userOptions = useVisibleFilterOptions<CompanyUser>(
+    useMemo(() => {
+      const ids = new Set<number>();
+      const names = new Set<string>();
+      rows.forEach((r) => {
+        if (Number(r.user_id) > 0) ids.add(Number(r.user_id));
+        else if (r.user_name) names.add(r.user_name.trim().toLowerCase());
+      });
+      return users.filter(
+        (u) => ids.has(Number(u.id)) || names.has(String(u.name).trim().toLowerCase()),
+      );
+    }, [rows, users]),
+    listFiltersActive,
+  );
+  const hrStatusOptions = useVisibleFilterOptions(
+    useMemo(
+      () => [
+        HR_STATUS_OPTIONS[0],
+        ...presentOptions(
+          HR_STATUS_OPTIONS.slice(1),
+          rows,
+          (o) => o.key,
+          (r) =>
+            !r.expiry_date
+              ? "no_expiry"
+              : String(r.status).toLowerCase() === "expired"
+                ? "expired"
+                : String(r.status).toLowerCase() === "expiring soon"
+                  ? "expiring_soon"
+                  : "valid_dated",
+        ),
+      ],
+      [rows],
+    ),
+    listFiltersActive,
+    (o) => o.key,
+  );
   // Uploads are saved for the signed-in user, so on someone else's profile only viewing is allowed.
   const canUpload = !isProfileView || Number(profileUserId) === Number(user?.id);
   const visibleColCount =
@@ -804,7 +847,7 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
                   inputProps={{ "aria-label": "Document status" }}
                   sx={{ minWidth: 150 }}
                 >
-                  {HR_STATUS_OPTIONS.map((option) => (
+                  {hrStatusOptions.map((option) => (
                     <MenuItem key={option.key} value={option.key}>
                       {option.label}
                     </MenuItem>
@@ -1189,10 +1232,10 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
           <DialogContent>
             <Stack spacing={2} mt={1}>
               <Autocomplete
-                options={users}
+                options={userOptions}
                 getOptionLabel={(option) => option.name}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
-                value={users.find((item) => item.id === tempUserId) || null}
+                value={userOptions.find((item) => item.id === tempUserId) || null}
                 onChange={(_, value) => setTempUserId(value ? value.id : 0)}
                 // Two users can share a name, so key options by id (MUI keys them by label).
                 renderOption={(props, option) => {

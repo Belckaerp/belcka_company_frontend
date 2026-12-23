@@ -1,5 +1,6 @@
 "use client";
 import api from "@/utils/axios";
+import { userMatchesSearch } from "@/utils/userSearch";
 import { Avatar, Box, Button, Divider, IconButton, MenuItem, Select, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import { IconInfoCircle, IconPlus, IconTrash } from "@tabler/icons-react";
 import { createColumnHelper, getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
@@ -243,7 +244,7 @@ const RateSetting = () => {
   }, [user?.company_id]);
 
   const accessUsers = data.filter((item: any) => item?.permission !== null);
-  const shownUsers = accessUsers.filter((u: any) => !search.trim() || String(u.name ?? "").toLowerCase().includes(search.trim().toLowerCase()));
+  const shownUsers = accessUsers.filter((u: any) => !search.trim() || userMatchesSearch(u, search));
   const off = { opacity: enabled ? 1 : 0.55, pointerEvents: enabled ? "auto" : "none" } as const;
 
   const columns = [

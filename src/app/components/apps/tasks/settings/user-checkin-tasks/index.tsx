@@ -733,7 +733,10 @@ const TaskUserCheckinSettings: React.FC = () => {
                                     color="textPrimary"
                                     sx={{
                                         '&:hover': {color: '#173f98'},
-                                        width: 190,
+                                        maxWidth: 190,
+                                        whiteSpace: 'nowrap',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
                                     }}
                                 >
                                     {item.name ?? '-'}
@@ -750,7 +753,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                         }}
                                         color="textSecondary"
                                         variant="subtitle1"
-                                        width={190}
+                                        maxWidth={190}
                                     >
                                         {item.trade_name ? t(item.trade_name) : '-'}
                                     </Typography>

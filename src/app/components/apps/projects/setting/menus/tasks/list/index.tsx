@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import FilterSelect from "@/app/components/common/FilterSelect";
+import { useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 import {
   TableContainer,
   Table,
@@ -300,9 +301,20 @@ const TablePagination = () => {
     }
   };
 
-  const uniqueTrades = useMemo(
-    () => [...new Set(trade.map((item) => item.name).filter(Boolean))],
-    [trade],
+  // Trade filter options only from the loaded tasks (the name is mapped to the
+  // company trade id when the filter is applied).
+  const uniqueTrades = useVisibleFilterOptions(
+    useMemo(
+      () =>
+        [
+          ...new Set(
+            data.map((item) => String(item.trade_name ?? "").trim()).filter(Boolean),
+          ),
+        ].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })),
+      [data],
+    ),
+    !!filters.team && filters.team !== "All",
+    (name) => name,
   );
 
   const filteredData = data;

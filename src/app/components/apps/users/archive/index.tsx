@@ -2,6 +2,10 @@
 import React, { useEffect, useState, useMemo } from "react";
 import FilterSelect from "@/app/components/common/FilterSelect";
 import {
+    uniqueOptionsFromRows,
+    useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
+import {
     TableContainer,
     Table,
     TableRow,
@@ -74,6 +78,7 @@ export interface UserList {
     supervisor_name: string;
     user_image: string;
     trade_name: string;
+    team_id?: number | null;
     team_name: string;
     shifts: string;
     status: number;
@@ -119,8 +124,6 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
     const [dialogAction, setDialogAction] = useState<DialogAction>(null);
     const session = useSession();
     const user = session.data?.user as User & { company_id?: string | null };
-    const [trade, setTrade] = useState<TradeList[]>([]);
-    const [teams, setTeams] = useState<any[]>([]);
     const [fetchUser, setFetchUser] = useState<boolean>(false);
     const [supervisorReplacementOpen, setSupervisorReplacementOpen] = useState(false);
     const [newSupervisorId, setNewSupervisorId] = useState<number | ''>('');
@@ -184,37 +187,11 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
         }
     };
 
-    useEffect(() => {
-        const fetchTrades = async () => {
-            try {
-                const res = await api.get(
-                    `get-company-resources?flag=tradeList&company_id=${user.company_id}`,
-                );
-                if (res.data) setTrade(res.data.info);
-            } catch (err) {
-                console.error("Failed to fetch trades", err);
-            }
-        };
-        fetchTrades();
-    }, [user?.company_id]);
-
-    useEffect(() => {
-        const fetchTeams = async () => {
-            try {
-                const res = await api.get(
-                    `get-company-resources?flag=teamList&company_id=${user.company_id}`,
-                );
-                if (res.data) setTeams(res.data.info);
-            } catch (err) {
-                console.error("Failed to fetch teams", err);
-            }
-        };
-        fetchTeams();
-    }, [user?.company_id]);
-
-    const uniqueTeams = useMemo(
-        () => [...new Set(teams.map((item) => item.name).filter(Boolean))],
-        [data, teams],
+    // Team filter options only from the loaded archived users (the server filters by team_ids).
+    const teamFilterActive = !!filters.team && filters.team !== "All";
+    const uniqueTeams = useVisibleFilterOptions(
+        useMemo(() => uniqueOptionsFromRows(data, "team_id", "team_name"), [data]),
+        teamFilterActive,
     );
 
     const uniqueSupervisors = useMemo(
@@ -232,8 +209,6 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
             return "-";
         }
     };
-
-    const filteredData = data;
 
     const handleOpenConfirm = (action: DialogAction) => {
         const selectedIds = Array.from(selectedRowIds).filter(Boolean);
@@ -303,8 +278,8 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
                     <CustomCheckbox
                         className="header-checkbox"
                         checked={
-                            selectedRowIds.size === filteredData.length &&
-                            filteredData.length > 0
+                            selectedRowIds.size === data.length &&
+                            data.length > 0
                         }
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) => { e.stopPropagation(); e.preventDefault(); handleSelectAllRows(e.target.checked); }}
@@ -368,7 +343,10 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
                                             sx={{
                                                 cursor: 'pointer',
                                                 '&:hover': { color: '#173f98' },
-                                                width: 190,
+                                                maxWidth: 190,
+                                                whiteSpace: 'nowrap',
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis',
                                             }}
                                         >
                                             {rowUser.name ?? '-'}
@@ -377,7 +355,7 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
                                             <Typography
                                                 color="textSecondary"
                                                 variant="subtitle1"
-                                                width={190}
+                                                maxWidth={190}
                                                 noWrap
                                             >
                                                 {rowUser.trade_name}
@@ -441,7 +419,7 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
         columnFilters,
         setColumnFilters,
       } = useServerTable({
-        data: filteredData,
+        data,
         columns,
         fetchData: fetchUsers,
         debounceDependencies: [searchTerm, filters],
@@ -583,7 +561,7 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
                             <FilterSelect
                                 label="Team"
                                 value={tempFilters.team === "All" ? "" : tempFilters.team}
-                                options={uniqueTeams.map((team) => ({ value: String(team), label: String(team) }))}
+                                options={uniqueTeams.map((team) => ({ value: String(team.id), label: team.name }))}
                                 onChange={(v) =>
                                     setTempFilters({ ...tempFilters, team: v })
                                 }

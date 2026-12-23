@@ -47,6 +47,7 @@ import DiffChanges from "@/app/components/common/DiffChanges";
 import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
+import { presentOptions, useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 
 type ActivityRow = {
   id: number;
@@ -76,6 +77,21 @@ const ACTIVITY_TYPES = [
   { value: "user", label: "Personal Info" },
   { value: "checklog", label: "User checklog" },
 ] as const;
+
+// History request types (request_type) each activity type filter covers (same map as the API).
+const ACTIVITY_TYPE_REQUEST_TYPES: Record<string, number[]> = {
+  timesheet: [101, 146],
+  worklog: [102],
+  penalty: [118, 124],
+  expense: [111],
+  leave: [110],
+  pricework: [121, 144, 146],
+  checklog: [146],
+  adjustment: [126],
+  billing_info: [103],
+  rate: [105],
+  user: [104],
+};
 
 // Badge colour per activity type (same colours as the activities drawer).
 const typeColor = (requestType?: number | null) => {
@@ -139,6 +155,22 @@ const BookkeeperActivityList = () => {
   const [filterOpen, setFilterOpen] = useState(false);
 
   const hasFilters = types.length > 0;
+
+  // The filter only offers the activity types present in the loaded rows.
+  const typeOptions = useVisibleFilterOptions(
+    presentOptions(
+      [...ACTIVITY_TYPES],
+      rows.flatMap((row) =>
+        Object.entries(ACTIVITY_TYPE_REQUEST_TYPES)
+          .filter(([, requestTypes]) => requestTypes.includes(Number(row.request_type)))
+          .map(([type]) => ({ type })),
+      ),
+      (option) => option.value,
+      (row) => row.type,
+    ),
+    hasFilters,
+    (option) => option.value,
+  );
 
   // Only the latest request may fill the table (fast typing or filter changes
   // can make an older, slower answer arrive last).
@@ -506,7 +538,7 @@ const BookkeeperActivityList = () => {
         </DialogTitle>
         <DialogContent dividers>
           <FormGroup>
-            {ACTIVITY_TYPES.map((option) => (
+            {typeOptions.map((option) => (
               <FormControlLabel
                 key={option.value}
                 sx={{ m: 0 }}

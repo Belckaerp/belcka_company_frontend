@@ -77,7 +77,13 @@ import ImagePreviewDialog from "./image-preview-dialog";
 import AssignCategoryDialog from "./assign-category-dialog";
 import AssignProjectDialog from "./assign-project-dialog";
 import ImportConflictDialog from "./import-conflict-dialog";
-import ProductFiltersDialog from "./filters-dialog";
+import ProductFiltersDialog, {
+  PRODUCT_STATUS_OPTIONS,
+} from "./filters-dialog";
+import {
+  presentOptions,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 
 dayjs.extend(customParseFormat);
 interface TableRow {
@@ -2319,6 +2325,62 @@ const ProductList = () => {
     (Array.isArray(filters.projects) && filters.projects.length > 0) ||
     Boolean(filters.status && filters.status !== "All");
 
+  // Filter options only offer values present in the loaded products.
+  const splitList = (value: unknown) =>
+    String(value ?? "")
+      .split(",")
+      .map((v) => v.trim())
+      .filter(Boolean);
+  const supplierFilterOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const names = new Set<string>();
+      data.forEach((row) => {
+        if (row?.supplier_name) names.add(String(row.supplier_name));
+      });
+      return [...names]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
+        .map((name) => ({ id: name, name }));
+    }, [data]),
+    hasActiveFilters,
+  );
+  const categoryFilterOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const ids = new Set<string>();
+      const names = new Set<string>();
+      data.forEach((row) => {
+        splitList(row?.category_ids).forEach((id) => ids.add(id));
+        splitList(row?.product_categories).forEach((name) => names.add(name));
+      });
+      return categories.filter(
+        (c) => ids.has(String(c.id)) || names.has(String(c.name)),
+      );
+    }, [data, categories]),
+    hasActiveFilters,
+  );
+  const projectFilterOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const ids = new Set<string>();
+      const names = new Set<string>();
+      data.forEach((row) => {
+        splitList(row?.project_ids).forEach((id) => ids.add(id));
+        splitList(row?.project_names).forEach((name) => names.add(name));
+      });
+      return projects.filter(
+        (p) => ids.has(String(p.id)) || names.has(String(p.name)),
+      );
+    }, [data, projects]),
+    hasActiveFilters,
+  );
+  const statusFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      PRODUCT_STATUS_OPTIONS,
+      data,
+      (o) => o.value,
+      (r: any) => r.stock_status_id,
+    ),
+    hasActiveFilters,
+  );
+
   const handleClearAppliedFilters = (event?: React.MouseEvent) => {
     event?.stopPropagation();
     skipNextDependencyPageResetRef.current = false;
@@ -2750,9 +2812,10 @@ const ProductList = () => {
               onClose={() => setOpen(false)}
               tempFilters={tempFilters}
               setTempFilters={setTempFilters}
-              suppliers={suppliers}
-              categories={categories}
-              projects={projects}
+              suppliers={supplierFilterOptions}
+              categories={categoryFilterOptions}
+              projects={projectFilterOptions}
+              statusOptions={statusFilterOptions}
               normalizeFilterValue={normalizeProductFilterValue}
               normalizeProjects={normalizeProductProjects}
               onClear={() => {

@@ -34,6 +34,12 @@ import api from '@/utils/axios';
 import ActivityTagBadge from '@/app/components/common/ActivityTagBadge';
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
 import { DEFAULT_PAGE_SIZE, PaginationFooter } from '@/app/components/common/TablePaginationFooter';
+import {
+    presentOptions,
+    uniqueOptionsFromRows,
+    useVisibleFilterOptions,
+} from '@/utils/uniqueFilterOptions';
+import { userFilterOptions } from '@/utils/userSearch';
 
 export type ArchivedUserLeave = {
     id: number;
@@ -44,6 +50,7 @@ export type ArchivedUserLeave = {
     user_name: string;
     user_thumb_image?: string | null;
     trade_name?: string | null;
+    leave_id?: number | null;
     leave_name?: string | null;
     leave_type?: string | null;
     display_date?: string | null;
@@ -62,6 +69,7 @@ type FilterOption = {
     name: string;
     user_thumb_image?: string | null;
     user_image?: string | null;
+    trade_name?: string | null;
 };
 
 type ArchiveFilters = {
@@ -169,8 +177,6 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
     const [filters, setFilters] = useState<ArchiveFilters>(EMPTY_FILTERS);
     const [tempFilters, setTempFilters] = useState<ArchiveFilters>(EMPTY_FILTERS);
     const [filterDialogOpen, setFilterDialogOpen] = useState(false);
-    const [userOptions, setUserOptions] = useState<FilterOption[]>([]);
-    const [leaveOptions, setLeaveOptions] = useState<FilterOption[]>([]);
 
     useEffect(() => {
         const timer = setTimeout(() => setDebouncedSearch(searchTerm.trim()), 300);
@@ -193,45 +199,30 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
         );
     }, [filters]);
 
-    const loadFilterOptions = useCallback(async () => {
-        try {
-            const [usersRes, leavesRes] = await Promise.all([
-                api.get('user/list'),
-                authUser?.company_id
-                    ? api.get(`company-leaves/get?company_id=${authUser.company_id}`)
-                    : Promise.resolve({ data: { info: [] } }),
-            ]);
-
-            const users = Array.isArray(usersRes.data?.info) ? usersRes.data.info : [];
-            setUserOptions(
-                users.map((user: any) => ({
-                    id: user.id,
-                    name:
-                        user.name ||
-                        `${user.first_name || ''} ${user.last_name || ''}`.trim() ||
-                        `User ${user.id}`,
-                    user_thumb_image: user.user_thumb_image || null,
-                    user_image: user.user_image || user.image || null,
-                })),
-            );
-
-            const leaves = Array.isArray(leavesRes.data?.info) ? leavesRes.data.info : [];
-            setLeaveOptions(
-                leaves.map((leave: any) => ({
-                    id: leave.id,
-                    name: leave.name || `Leave ${leave.id}`,
-                })),
-            );
-        } catch (err) {
-            console.error('Failed to load archived leave filter options', err);
-        }
-    }, [authUser?.company_id]);
-
-    useEffect(() => {
-        if (open) {
-            loadFilterOptions();
-        }
-    }, [open, loadFilterOptions]);
+    // Filter options only from the loaded archived leaves (a user's trade for search).
+    const listFiltersActive = activeFilterCount > 0;
+    const userOptions = useVisibleFilterOptions<FilterOption>(
+        useMemo(
+            () =>
+                uniqueOptionsFromRows(data, 'user_id', 'user_name', {
+                    trade_name: 'trade_name',
+                    user_thumb_image: 'user_thumb_image',
+                }),
+            [data],
+        ),
+        listFiltersActive,
+    );
+    const leaveOptions = useVisibleFilterOptions<FilterOption>(
+        useMemo(() => uniqueOptionsFromRows(data, 'leave_id', 'leave_name'), [data]),
+        listFiltersActive,
+    );
+    const leaveTypeOptions = useVisibleFilterOptions<FilterOption>(
+        useMemo(
+            () => presentOptions(LEAVE_TYPE_OPTIONS, data, (o) => o.id, (r) => r.leave_type),
+            [data],
+        ),
+        listFiltersActive,
+    );
 
     // Only the latest request may update the table, so a slow earlier response
     // can't overwrite newer results.
@@ -368,16 +359,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     isOptionEqualToValue={(option, selectedOption) =>
                         String(option.id) === String(selectedOption.id)
                     }
-                    filterOptions={(list, state) => {
-                        const query = state.inputValue.trim().toLowerCase();
-                        if (!query) return list;
-                        const words = query.split(/\s+/).filter(Boolean);
-                        return list.filter((option) => {
-                            const haystack = option.name.toLowerCase();
-                            if (haystack.includes(query)) return true;
-                            return words.every((word) => haystack.includes(word));
-                        });
-                    }}
+                    filterOptions={userFilterOptions}
                     onChange={(_, selected) => {
                         setTempFilters((prev) => ({
                             ...prev,
@@ -933,7 +915,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     <Stack spacing={2} mt={1}>
                         {renderFilterSelect('Users', 'users', userOptions, true)}
                         {renderFilterSelect('Leave', 'leaves', leaveOptions)}
-                        {renderFilterSelect('Type', 'leaveTypes', LEAVE_TYPE_OPTIONS)}
+                        {renderFilterSelect('Type', 'leaveTypes', leaveTypeOptions)}
                     </Stack>
                 </DialogContent>
                 <DialogActions>

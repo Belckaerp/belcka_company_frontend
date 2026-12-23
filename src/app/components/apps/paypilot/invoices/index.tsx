@@ -1,5 +1,5 @@
 'use client';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
     Box,
     Button,
@@ -26,6 +26,7 @@ import ImportDialog from './import-dialog';
 import PillTabs from '../shared/pill-tabs';
 import {FilterDialog, ListFooter, ListToolbar, listCardSx} from '../shared/list-kit';
 import {DEFAULT_PAGE_SIZE} from '@/app/components/common/TablePaginationFooter';
+import {uniqueOptionsFromRows, useVisibleFilterOptions} from '@/utils/uniqueFilterOptions';
 
 const FILTERS = [
     {value: '', label: 'All'},
@@ -68,6 +69,12 @@ const InvoiceList = () => {
         const t = setTimeout(load, 250);
         return () => clearTimeout(t);
     }, [load]);
+
+    // The Customer filter only offers the customers of the loaded invoices (the full list is for the import).
+    const customerOptions = useVisibleFilterOptions(
+        useMemo(() => uniqueOptionsFromRows(rows.map((r) => ({id: r.customer?.id, name: r.customer?.name})), 'id', 'name'), [rows]),
+        !!customerId,
+    );
 
     useEffect(() => {
         api.get('paypilot/customers/get', {params: {status: 'all', limit: 200}})
@@ -154,7 +161,7 @@ const InvoiceList = () => {
             <FilterDialog open={filterOpen} onClose={() => setFilterOpen(false)} onClear={() => (setCustomerId(''), setPage(0))}>
                 <TextField select size="small" label="Customer" value={customerId} onChange={(e) => (setCustomerId(e.target.value), setPage(0))}>
                     <MenuItem value="">All customers</MenuItem>
-                    {customers.map((c) => (
+                    {customerOptions.map((c) => (
                         <MenuItem key={c.id} value={String(c.id)}>
                             {c.name}
                         </MenuItem>

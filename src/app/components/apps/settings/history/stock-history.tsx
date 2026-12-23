@@ -2,6 +2,10 @@
 import React, { useEffect, useState, useMemo } from "react";
 import FilterSelect from "@/app/components/common/FilterSelect";
 import {
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
+import {
   TableContainer,
   Table,
   TableRow,
@@ -100,9 +104,6 @@ interface Props {
 
 const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
   const [data, setData] = useState<any[]>([]);
-  const [users, setUsers] = useState<any[]>([]);
-  const [projects, setProjects] = useState<any[]>([]);
-  const [addresses, setAddresses] = useState<any[]>([]);
   const [fetchHistory, setFetchHistory] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
@@ -249,29 +250,6 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
     setFetchHistory(false);
   };
 
-  const fetchUsers = async () => {
-    try {
-      const res = await api.get("user/get-user-lists");
-      if (res.data) {
-        setUsers(res.data.info);
-      }
-    } catch (err) {
-      console.error("Failed to fetch location", err);
-    }
-  };
-
-  const fetchExpenseResources = async () => {
-    try {
-      const res = await api.get("/expense/get-resources");
-      if (res.data) {
-        setProjects(res.data.projects || []);
-        setAddresses(res.data.addresses || []);
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
   const handleDateRangeChange = (range: {
     from: Date | null;
     to: Date | null;
@@ -283,13 +261,6 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
       saveDateRangeToStorage(range.from, range.to);
     }
   };
-  useEffect(() => {
-    if (openDrawer && user?.company_id) {
-      fetchUsers();
-      fetchExpenseResources();
-    }
-  }, [openDrawer, user?.company_id]);
-
   const exportStockHistory = async () => {
     try {
       const selectedIds = Array.from(selectedRowIds);
@@ -331,6 +302,35 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
     }
   };
 
+  // Filter options only from the loaded stock history rows.
+  const stockFiltersActive = [filters.user, filters.project, filters.address].some(
+    (v) => !!v && v !== "All",
+  );
+  const users = useVisibleFilterOptions(
+    useMemo(
+      () =>
+        uniqueOptionsFromRows(
+          data.map((r) => ({
+            user_id: r?.user?.id,
+            user_name: r?.user?.name,
+            trade_name: r?.user?.trade_name ?? r?.trade_name,
+          })),
+          "user_id",
+          "user_name",
+          { trade_name: "trade_name" },
+        ),
+      [data],
+    ),
+    stockFiltersActive,
+  );
+  const projects = useVisibleFilterOptions(
+    useMemo(() => uniqueOptionsFromRows(data, "project_id", "project_name"), [data]),
+    stockFiltersActive,
+  );
+  const addresses = useVisibleFilterOptions(
+    useMemo(() => uniqueOptionsFromRows(data, "address_id", "address_name"), [data]),
+    stockFiltersActive,
+  );
   const uniqueSupervisors = useMemo(
     () => [...new Set(users.map((item) => item.name).filter(Boolean))],
     [users],
@@ -811,6 +811,9 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                     options={uniqueSupervisors.map((supervisor) => ({
                       value: supervisor,
                       label: supervisor,
+                      searchText:
+                        (users.find((u) => u.name === supervisor)
+                          ?.trade_name as string) || undefined,
                     }))}
                     onChange={(v) =>
                       setTempFilters({

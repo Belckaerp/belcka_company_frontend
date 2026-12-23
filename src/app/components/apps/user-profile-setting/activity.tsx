@@ -37,6 +37,8 @@ import {
 } from "@tabler/icons-react";
 import { Stack } from "@mui/system";
 import api from "@/utils/axios";
+import { presentOptions, useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
+import { userFilterOptions } from "@/utils/userSearch";
 import {
   PaginationFooter,
   DEFAULT_PAGE_SIZE,
@@ -389,6 +391,15 @@ const EmptyState: React.FC = () => {
   );
 };
 
+// Type filter value → activity `module` (as the server maps it).
+const TYPE_MODULES: Record<string, string> = {
+  User: "users",
+  "Billing info": "billing_infos",
+  "Company Rate": "user_companies",
+  Team: "teams",
+  Penalty: "penalty_details",
+};
+
 const DEFAULT_USER_FILTERS: UserFilters = {
   type: [],
   status: [],
@@ -476,6 +487,23 @@ const UserActivity: React.FC<UserActivityProps> = ({
   const rows = flattenActivities(info?.activities);
   const total = totalItems || info?.total || 0;
 
+  // Status / Type filters only offer the values present in the loaded activity.
+  const activityFiltersActive = filters.type.length > 0 || filters.status.length > 0;
+  const statusOptions = useVisibleFilterOptions(
+    presentOptions(status, rows, (o) => o.id, (r) => {
+      const title = String(r.title ?? "").toLowerCase();
+      if (title.includes("approved")) return "Approved";
+      if (title.includes("rejected")) return "Rejected";
+      if (title.includes("requested")) return "Pending Approval";
+      return "";
+    }),
+    activityFiltersActive,
+  );
+  const typeOptions = useVisibleFilterOptions(
+    presentOptions(types, rows, (o) => TYPE_MODULES[o.id], (r) => r.module),
+    activityFiltersActive,
+  );
+
   const handleFilterValueChange = (key: keyof UserFilters, value: string[]) => {
     setTempFilters((prev) => ({
       ...prev,
@@ -531,16 +559,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
           isOptionEqualToValue={(option, selectedOption) =>
             String(option.id) === String(selectedOption.id)
           }
-          filterOptions={(list, state) => {
-            const query = state.inputValue.trim().toLowerCase();
-            if (!query) return list;
-
-            return list.filter((option) =>
-              `${option.name} ${option.user_code ?? ""}`
-                .toLowerCase()
-                .includes(query),
-            );
-          }}
+          filterOptions={userFilterOptions}
           onChange={(_, selected) => {
             handleFilterValueChange(
               key,
@@ -790,8 +809,8 @@ const UserActivity: React.FC<UserActivityProps> = ({
 
         <DialogContent sx={{ overflowX: "hidden" }}>
           <Stack spacing={2} mt={1} sx={{ width: "100%", minWidth: 0 }}>
-            {renderFilterSelect(t("Statuses"), "status", status)}
-            {renderFilterSelect(t("Types"), "type", types)}
+            {renderFilterSelect(t("Statuses"), "status", statusOptions)}
+            {renderFilterSelect(t("Types"), "type", typeOptions)}
           </Stack>
         </DialogContent>
 

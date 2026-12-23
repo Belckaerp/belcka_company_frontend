@@ -1,5 +1,9 @@
 "use client";
 import FilterSelect from "@/app/components/common/FilterSelect";
+import {
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import {
   readListingTableState,
@@ -182,10 +186,6 @@ const CollectList = () => {
   const skipNextDependencyPageResetRef = useRef(false);
   const [isTableStateReady, setIsTableStateReady] = useState(false);
 
-  const [projects, setProjects] = useState<any[]>([]);
-  const [suppliers, setSuppliers] = useState<any[]>([]);
-  const [addresses, setAddresses] = useState<any[]>([]);
-  const [users, setUsers] = useState<any[]>([]);
   const [conflictOpen, setConflictOpen] = useState(false);
   const [collectConflicts, setCollectConflicts] = useState<CollectConflict[]>(
     [],
@@ -193,31 +193,9 @@ const CollectList = () => {
 
   useEffect(() => {
     if (user?.company_id) {
-      fetchFilters();
       fetchCollectConflicts();
     }
   }, [user?.company_id]);
-
-  const fetchFilters = async () => {
-    try {
-      const res = await api.get(
-        `po-invoices/get-resources?company_id=${user?.company_id}`,
-      );
-      if (res.data && res.data.info) {
-        setProjects(res.data.info.projects || []);
-        setSuppliers(res.data.info.suppliers || []);
-        setAddresses(
-          (res.data.info.addresses || []).map((address: any) => ({
-            ...address,
-            name: address.address_name || address.name,
-          })),
-        );
-        setUsers(res.data.info.ordered_by || res.data.info.users || []);
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   const fetchCollectConflicts = async () => {
     try {
@@ -818,6 +796,26 @@ const CollectList = () => {
     Boolean(filters.addressId) ||
     Boolean(filters.createdById);
 
+  // Filter options only offer values present in the loaded collects.
+  const projects = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "project_id", "project_name"),
+    hasActiveFilters,
+  );
+  const suppliers = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "supplier_id", "supplier_name"),
+    hasActiveFilters,
+  );
+  const addresses = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "address_id", "address_name"),
+    hasActiveFilters,
+  );
+  const users = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "order_by_id", "order_by_name", {
+      trade_name: "order_by_trade_name",
+    }),
+    hasActiveFilters,
+  );
+
   const handleClearAppliedFilters = (event?: React.MouseEvent) => {
     event?.stopPropagation();
     skipNextDependencyPageResetRef.current = false;
@@ -1308,8 +1306,8 @@ const CollectList = () => {
               value={tempFilters.createdById}
               options={users.map((u) => ({
                 value: String(u.id),
-                label:
-                  u.name || `${u.first_name || ""} ${u.last_name || ""}`.trim(),
+                label: u.name,
+                searchText: (u.trade_name as string) || undefined,
               }))}
               onChange={(v) =>
                 setTempFilters({

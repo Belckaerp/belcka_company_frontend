@@ -36,6 +36,11 @@ import InventoryTable from "../shared/InventoryTable";
 import ConfirmDialog from "../shared/ConfirmDialog";
 import ColumnVisibilityButton from "../shared/ColumnVisibilityButton";
 import FilterButton from "../shared/FilterButton";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import { keepVisibleSelection, selectColumn } from "../shared/selectColumn";
 import { money, useInventoryOptions } from "../shared/useInventoryOptions";
 import { dateText, IO_STATUS, StatusText } from "../shared/orderUtils";
@@ -70,6 +75,29 @@ const InternalOrderList: React.FC = () => {
   const [detailId, setDetailId] = useState<number | null>(null);
   const [action, setAction] = useState<IoAction>(null);
   const [toDelete, setToDelete] = useState<number[]>([]);
+
+  // Filter options only offer statuses/stores/projects present in the loaded orders.
+  const orderFiltersActive = Boolean(
+    filters.status || filters.store_id || filters.project_id,
+  );
+  const statusFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      Object.entries(IO_STATUS),
+      data,
+      ([value]) => value,
+      (r: any) => r.status,
+    ),
+    orderFiltersActive,
+    ([value]) => value,
+  );
+  const storeFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "store_id", "store_name"),
+    orderFiltersActive,
+  );
+  const projectFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "project_id", "project_name"),
+    orderFiltersActive,
+  );
 
   const detail = data.find((d) => d.id === detailId) ?? null;
 
@@ -296,7 +324,7 @@ const InternalOrderList: React.FC = () => {
                 {
                   key: "status",
                   label: "Status",
-                  options: Object.entries(IO_STATUS).map(([value, s]) => ({
+                  options: statusFilterOptions.map(([value, s]) => ({
                     value,
                     label: s.label,
                   })),
@@ -304,7 +332,7 @@ const InternalOrderList: React.FC = () => {
                 {
                   key: "store_id",
                   label: "Store",
-                  options: options.stores.map((s) => ({
+                  options: storeFilterOptions.map((s) => ({
                     value: s.id,
                     label: s.name,
                   })),
@@ -312,7 +340,7 @@ const InternalOrderList: React.FC = () => {
                 {
                   key: "project_id",
                   label: "Project",
-                  options: options.projects.map((p) => ({
+                  options: projectFilterOptions.map((p) => ({
                     value: p.id,
                     label: p.name,
                   })),

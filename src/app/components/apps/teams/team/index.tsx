@@ -2,6 +2,11 @@
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import FilterSelect from "@/app/components/common/FilterSelect";
 import {
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
+import { userMatchesSearch } from "@/utils/userSearch";
+import {
   TableContainer,
   Table,
   TableRow,
@@ -115,8 +120,6 @@ export interface UserList {
 
 const TablePagination = () => {
   const [data, setData] = useState<TeamList[]>([]);
-  const [trade, setTrade] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
   const [fetchTeam, setFetchTeam] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
@@ -130,7 +133,6 @@ const TablePagination = () => {
   };
   const [editDrawer, setEditDrawer] = useState(false);
   const rerender = React.useReducer(() => ({}), {})[1];
-  const [users, setUsers] = useState<UserList[]>([]);
   const [user, setUser] = useState<UserList[]>([]);
   const [teamInfo, setTeamInfo] = useState<any>(null);
   const [totalUsersListCount, setTotalUsersListCount] = useState<
@@ -269,22 +271,6 @@ const TablePagination = () => {
     }
   };
 
-  // fetch compnay trades
-  const fetchTrades = async () => {
-    try {
-      const res = await api.get(
-        `get-company-resources?flag=tradeList&company_id=${id.company_id}`,
-      );
-      if (res.data) setTrade(res.data.info);
-    } catch (err) {
-      console.error("Failed to fetch trades", err);
-    }
-  };
-
-  useEffect(() => {
-    fetchTrades();
-  }, [api]);
-
   // fetch team member's
   const fetchData = async (restorePage?: number) => {
     setFetchTeam(true);
@@ -343,10 +329,9 @@ const TablePagination = () => {
             .filter(Boolean);
 
           const users = searchWords.length
-            ? team.users.filter((user: any) => {
-                const name = String(user.name ?? "").toLowerCase();
-                return searchWords.every((word) => name.includes(word));
-              })
+            ? team.users.filter((user: any) =>
+                userMatchesSearch(user, searchTerm),
+              )
             : team.users;
 
           return users.map((user: any) => ({
@@ -437,6 +422,7 @@ const TablePagination = () => {
     setFetchTeam(false);
   };
 
+  // Users for the "Add User To Team" dialog.
   const fetchUniqueUsers = async () => {
     try {
       const res = await api.get(`team/user-list?company_id=${id.company_id}`);
@@ -445,7 +431,6 @@ const TablePagination = () => {
       }
     } catch (err) {
       console.error("Failed to fetch users", err);
-    } finally {
     }
   };
 
@@ -463,23 +448,6 @@ const TablePagination = () => {
       router.push("/apps/teams/list");
     }
   }, [teamId]);
-
-  // fetch user list
-  useEffect(() => {
-    const fetchUsers = async () => {
-      setLoading(true);
-      try {
-        const res = await api.get(`user/get-user-lists`);
-        if (res.data) {
-          setUsers(res.data.info);
-        }
-      } catch (err) {
-        console.error("Failed to fetch trades", err);
-      }
-      setLoading(false);
-    };
-    fetchUsers();
-  }, []);
 
   const handleClose = () => {
     setModelOpen(false);
@@ -580,25 +548,22 @@ const TablePagination = () => {
     setAnchorEl(null);
   };
 
-  const uniqueUsers = useMemo(() => {
-    const map = new Map();
-    users.forEach((item) => {
-      if (item.name && item.id) {
-        map.set(item.id, item.name);
-      }
-    });
-    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [users]);
-
-  const uniqueTrades = useMemo(() => {
-    const map = new Map();
-    trade.forEach((item) => {
-      if (item.name && item.id) {
-        map.set(item.id, item.name);
-      }
-    });
-    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [trade]);
+  // Member / Trade filter options only from the loaded team members.
+  const memberFiltersActive =
+    (!!filters.team && filters.team !== "All") ||
+    (!!filters.trade && filters.trade !== "All");
+  const uniqueUsers = useVisibleFilterOptions(
+    useMemo(
+      () =>
+        uniqueOptionsFromRows(data, "id", "name", { trade_name: "trade_name" }),
+      [data],
+    ),
+    memberFiltersActive,
+  );
+  const uniqueTrades = useVisibleFilterOptions(
+    useMemo(() => uniqueOptionsFromRows(data, "trade_id", "trade_name"), [data]),
+    memberFiltersActive,
+  );
   //Add team to company
   const joinCompany = async () => {
     try {
@@ -753,7 +718,10 @@ const TablePagination = () => {
                     sx={{
                       cursor: "pointer",
                       "&:hover": { color: "#173f98" },
-                      width: 190,
+                      maxWidth: 190,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
                     }}
                   >
                     {item.name ?? "-"}
@@ -1218,7 +1186,11 @@ const TablePagination = () => {
                       <FilterSelect
                         label="Team member"
                         value={tempFilters.team === "All" ? "" : tempFilters.team}
-                        options={uniqueUsers.map((member) => ({ value: member.id, label: member.name }))}
+                        options={uniqueUsers.map((member) => ({
+                          value: member.id,
+                          label: member.name,
+                          searchText: (member.trade_name as string) || undefined,
+                        }))}
                         onChange={(v) =>
                           setTempFilters({
                             ...tempFilters,

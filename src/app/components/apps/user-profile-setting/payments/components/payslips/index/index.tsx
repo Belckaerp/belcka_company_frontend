@@ -740,7 +740,10 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                 className="f-14"
                                 color="textPrimary"
                                 sx={{
-                                    width: 190,
+                                    maxWidth: 190,
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
                                 }}
                             >
                                 {user.user_name ?? '-'}

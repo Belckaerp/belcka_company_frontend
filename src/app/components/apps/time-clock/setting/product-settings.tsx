@@ -1,5 +1,6 @@
 "use client";
 import api from "@/utils/axios";
+import { userMatchesSearch } from "@/utils/userSearch";
 import {
   Avatar,
   Box,
@@ -217,7 +218,7 @@ const ProductSetting = () => {
 
   const withPermission = data.filter((item: any) => item?.product_permission !== null);
   const q = search.trim().toLowerCase();
-  const rows = withPermission.filter((item: any) => !q || String(item.name ?? "").toLowerCase().includes(q));
+  const rows = withPermission.filter((item: any) => !q || userMatchesSearch(item, q));
 
   return (
     <Box

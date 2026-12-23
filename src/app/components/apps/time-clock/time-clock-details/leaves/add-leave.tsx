@@ -29,6 +29,7 @@ import 'react-day-picker/dist/style.css';
 import api from '@/utils/axios';
 import { AxiosResponse } from 'axios';
 import toast from 'react-hot-toast';
+import { userMatchesSearch } from '@/utils/userSearch';
 
 interface User {
     id: number;
@@ -456,14 +457,11 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
         }
     };
 
-    const filteredUsers = users.filter((user) =>
-        (user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Unknown User')
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase())
-    );
-
     const getUserName = (user: User) =>
         user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Unknown User';
+
+    // Name, trade name or user code.
+    const filteredUsers = users.filter((user) => userMatchesSearch(user, searchTerm, getUserName(user)));
 
     const open = Boolean(anchorEl);
 

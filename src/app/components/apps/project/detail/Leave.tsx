@@ -36,7 +36,11 @@ import { User } from "next-auth";
 import dayjs from "dayjs";
 import Image from "next/image";
 import api from "@/utils/axios";
-import { tableFilterOptions } from "@/utils/uniqueFilterOptions";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
@@ -71,6 +75,7 @@ type LeaveRow = {
 type FilterOption = {
   id: number | string;
   name: string;
+  trade_name?: string | null;
 };
 
 type LeaveFilterState = {
@@ -296,29 +301,35 @@ const Leave = ({ projectId }: { projectId: number }) => {
       const apiFilterOptions = res.data?.filter_options || {};
 
       setData(responseData);
-      setFilterOptions((prev) => ({
-        users: tableFilterOptions(
-          apiFilterOptions.users,
-          responseData,
-          "user_id",
-          "user_name",
-          prev.users,
+      // Filters only offer what the loaded rows show: their users (with trade from the API
+      // user list, so the filter is searchable by trade), leave types and statuses.
+      const apiUsers: FilterOption[] = Array.isArray(apiFilterOptions.users)
+        ? apiFilterOptions.users
+        : [];
+      const tradeByUserId = new Map(
+        apiUsers.map((option) => [String(option.id), option.trade_name ?? null]),
+      );
+      setFilterOptions({
+        users: uniqueOptionsFromRows(responseData as LeaveRow[], "user_id", "user_name").map(
+          (option) => ({ ...option, trade_name: tradeByUserId.get(String(option.id)) ?? null }),
         ),
-        leaveTypes: tableFilterOptions(
-          apiFilterOptions.leave_types,
-          responseData,
-          "leave_type",
-          "leave_type",
-          prev.leaveTypes,
+        leaveTypes: presentOptions(
+          Array.isArray(apiFilterOptions.leave_types)
+            ? (apiFilterOptions.leave_types as FilterOption[])
+            : uniqueOptionsFromRows(responseData as LeaveRow[], "leave_type", "leave_type"),
+          responseData as LeaveRow[],
+          (option) => option.id,
+          (row) => row.leave_type,
         ),
-        statuses: tableFilterOptions(
-          apiFilterOptions.statuses,
-          responseData,
-          "request_status",
-          "status_text",
-          prev.statuses,
-        ),
-      }));
+        statuses: Array.isArray(apiFilterOptions.statuses)
+          ? presentOptions(
+              apiFilterOptions.statuses as FilterOption[],
+              responseData as LeaveRow[],
+              (option) => option.id,
+              (row) => row.request_status,
+            )
+          : uniqueOptionsFromRows(responseData as LeaveRow[], "request_status", "status_text"),
+      });
 
       const pagMeta =
         res.data?.data?.totalPages !== undefined ||
@@ -443,6 +454,16 @@ const Leave = ({ projectId }: { projectId: number }) => {
     filters.users.length + filters.leaveTypes.length + filters.statuses.length;
   const hasActiveFilters =
     activeFilterCount > 0 || Boolean(startDate || endDate);
+  // While a filter narrows the rows, keep the options seen before it.
+  const visibleUserOptions = useVisibleFilterOptions(filterOptions.users, activeFilterCount > 0);
+  const visibleLeaveTypeOptions = useVisibleFilterOptions(
+    filterOptions.leaveTypes,
+    activeFilterCount > 0,
+  );
+  const visibleStatusOptions = useVisibleFilterOptions(
+    filterOptions.statuses,
+    activeFilterCount > 0,
+  );
 
   const handleOpenFilters = () => {
     setTempFilters(filters);
@@ -809,9 +830,9 @@ const Leave = ({ projectId }: { projectId: number }) => {
         </DialogTitle>
         <DialogContent sx={{ overflowX: "hidden" }}>
           <Stack spacing={2} mt={1} sx={{ width: "100%", minWidth: 0 }}>
-            {renderFilterSelect("Users", "users", filterOptions.users, true)}
-            {renderFilterSelect("Leave type", "leaveTypes", filterOptions.leaveTypes)}
-            {renderFilterSelect("Status", "statuses", filterOptions.statuses)}
+            {renderFilterSelect("Users", "users", visibleUserOptions, true)}
+            {renderFilterSelect("Leave type", "leaveTypes", visibleLeaveTypeOptions)}
+            {renderFilterSelect("Status", "statuses", visibleStatusOptions)}
           </Stack>
         </DialogContent>
         <DialogActions>

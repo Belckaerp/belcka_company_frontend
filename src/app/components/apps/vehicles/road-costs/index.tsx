@@ -38,6 +38,7 @@ import CustomTextField from '@/app/components/forms/theme-elements/CustomTextFie
 import InventoryTable from '../../inventory-new/shared/InventoryTable';
 import ConfirmDialog from '../../inventory-new/shared/ConfirmDialog';
 import FilterButton from '../../inventory-new/shared/FilterButton';
+import {presentOptions} from '@/utils/uniqueFilterOptions';
 import FleetNav, {FLEET_PAGE_SX} from '../shared/fleet-nav';
 import ImportDialog, {PreviewRow} from '../shared/import-dialog';
 import {downloadExcel, normaliseReg, parseAmount, parseDate, pick} from '../lib/csv';
@@ -503,7 +504,11 @@ const RoadCostsPage: React.FC = () => {
                                     {
                                         key: 'type',
                                         label: 'Type',
-                                        options: ROAD_TYPES.map((k) => ({value: k, label: EVENT_TYPES[k].label})),
+                                        // only the types of the loaded charges
+                                        options: presentOptions(ROAD_TYPES, charges, (k) => k, (e) => e.type).map((k) => ({
+                                            value: k,
+                                            label: EVENT_TYPES[k].label,
+                                        })),
                                     },
                                     {
                                         key: 'vehicle',

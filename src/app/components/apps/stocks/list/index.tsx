@@ -7,6 +7,7 @@ import React, {
   useRef,
 } from "react";
 import FilterSelect from "@/app/components/common/FilterSelect";
+import { useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 import {
   TableContainer,
   Table,
@@ -1244,6 +1245,44 @@ const StockList = () => {
     Boolean(filters.supplier && filters.supplier !== "All") ||
     Boolean(filters.category && filters.category !== "All");
 
+  // Filter options only offer suppliers/categories present in the loaded stock rows.
+  const supplierFilterOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const names = new Set<string>();
+      data.forEach((row) => {
+        if (row?.supplier_name) names.add(String(row.supplier_name));
+      });
+      return [...names]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
+        .map((name) => ({ value: name, label: name }));
+    }, [data]),
+    hasActiveFilters,
+    (o) => o.value,
+  );
+  const categoryFilterOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const ids = new Set<string>();
+      const names = new Set<string>();
+      data.forEach((row) => {
+        String(row?.category_ids ?? "")
+          .split(",")
+          .map((v) => v.trim())
+          .filter(Boolean)
+          .forEach((id) => ids.add(id));
+        String(row?.product_categories ?? "")
+          .split(",")
+          .map((v) => v.trim())
+          .filter(Boolean)
+          .forEach((name) => names.add(name));
+      });
+      return categories
+        .filter((c) => ids.has(String(c.id)) || names.has(String(c.name)))
+        .map((item) => ({ value: item.name, label: item.name }));
+    }, [data, categories]),
+    hasActiveFilters,
+    (o) => o.value,
+  );
+
   const handleClearAppliedFilters = (event?: React.MouseEvent) => {
     event?.stopPropagation();
     skipNextDependencyPageResetRef.current = false;
@@ -1572,10 +1611,7 @@ const StockList = () => {
                   <FilterSelect
                     label="Suppliers"
                     value={normalizeStockFilterValue(tempFilters.supplier)}
-                    options={suppliers.map((item) => ({
-                      value: item.name,
-                      label: item.name,
-                    }))}
+                    options={supplierFilterOptions}
                     onChange={(v) => {
                       setTempFilters({
                         ...tempFilters,
@@ -1587,10 +1623,7 @@ const StockList = () => {
                   <FilterSelect
                     label="Category"
                     value={normalizeStockFilterValue(tempFilters.category)}
-                    options={categories.map((item) => ({
-                      value: item.name,
-                      label: item.name,
-                    }))}
+                    options={categoryFilterOptions}
                     onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,

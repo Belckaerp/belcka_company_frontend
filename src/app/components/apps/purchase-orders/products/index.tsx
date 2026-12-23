@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import FilterSelect from "@/app/components/common/FilterSelect";
+import { useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 import {
   TableContainer,
   Table,
@@ -89,6 +90,18 @@ const QTY_BTN_SX = {
   borderRadius: "6px",
   color: "text.primary",
 } as const;
+
+// Distinct { value: name, label: name } options of a name field in the loaded rows.
+const rowNameOptions = (rows: any[], key: string) =>
+  Array.from(
+    new Set(
+      (rows || [])
+        .map((row) => String(row?.[key] ?? "").trim())
+        .filter(Boolean),
+    ),
+  )
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
+    .map((name) => ({ value: name, label: name }));
 
 const PurchaseProductList: React.FC<Props> = ({
   open,
@@ -480,6 +493,29 @@ const PurchaseProductList: React.FC<Props> = ({
     } finally {
     }
   };
+
+  // Filter options only offer suppliers/projects/addresses present in the loaded products.
+  // Values stay names; fetchOrders maps them to ids with the full resource lists.
+  const nameFiltersApplied = Boolean(
+    (filters.supplier && filters.supplier !== "All") ||
+      (filters.project && filters.project !== "All") ||
+      (filters.address && filters.address !== "All"),
+  );
+  const supplierFilterOptions = useVisibleFilterOptions(
+    useMemo(() => rowNameOptions(data, "supplier_name"), [data]),
+    nameFiltersApplied,
+    (o) => o.value,
+  );
+  const projectFilterOptions = useVisibleFilterOptions(
+    useMemo(() => rowNameOptions(data, "project_name"), [data]),
+    nameFiltersApplied,
+    (o) => o.value,
+  );
+  const addressFilterOptions = useVisibleFilterOptions(
+    useMemo(() => rowNameOptions(data, "address_name"), [data]),
+    nameFiltersApplied,
+    (o) => o.value,
+  );
 
   const filteredData = useMemo(() => {
     return data;
@@ -1391,7 +1427,7 @@ const PurchaseProductList: React.FC<Props> = ({
                     label="Suppliers"
                     value={tempFilters.supplier === "All" ? "" : tempFilters.supplier}
                     emptyValue="All"
-                    options={suppliers.map((item) => ({ value: item.name, label: item.name }))}
+                    options={supplierFilterOptions}
                     onChange={(v) => {
                       setTempFilters({
                         ...tempFilters,
@@ -1404,7 +1440,7 @@ const PurchaseProductList: React.FC<Props> = ({
                     label="Projects"
                     value={tempFilters.project === "All" ? "" : tempFilters.project}
                     emptyValue="All"
-                    options={projects.map((item) => ({ value: item.name, label: item.name }))}
+                    options={projectFilterOptions}
                     onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
@@ -1417,7 +1453,7 @@ const PurchaseProductList: React.FC<Props> = ({
                     label="Addresses"
                     value={tempFilters.address === "All" ? "" : tempFilters.address}
                     emptyValue="All"
-                    options={addresses.map((item) => ({ value: item.name, label: item.name }))}
+                    options={addressFilterOptions}
                     onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,

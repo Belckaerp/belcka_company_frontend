@@ -62,6 +62,7 @@ import {
 } from '../lib/types';
 import {NewPermit} from '../lib/requests';
 import {vehicleDetailUrl} from '../lib/detail-link';
+import {presentOptions} from '@/utils/uniqueFilterOptions';
 
 type Focus = 'all' | 'active' | 'attention';
 
@@ -405,15 +406,23 @@ const PermitsPage: React.FC = () => {
     const zoneOptions = [...new Map(all.map((p) => [p.zone.trim().toLowerCase(), p.zone.trim()])).entries()]
         .map(([value, label]) => ({value, label}))
         .sort((a, b) => a.label.localeCompare(b.label));
-    // the types on Add vehicle, "No type" first
-    const typeOptions = [
-        {value: 'none', label: 'No type'},
-        ...FLEET_TYPES.map((t) => ({value: String(t.id), label: t.name})),
-    ];
-    const stateOptions = (Object.keys(PERMIT_STATE) as PermitState[]).map((s) => ({
-        value: s,
-        label: PERMIT_STATE[s].label,
-    }));
+    // the types of the permits' vehicles, "No type" first (only those present)
+    const typeOptions = presentOptions(
+        [{value: 'none', label: 'No type'}, ...FLEET_TYPES.map((t) => ({value: String(t.id), label: t.name}))],
+        all,
+        (o) => o.value,
+        (p) => {
+            const type = typeByVehicle.get(p.vehicle_id);
+            return type === undefined ? undefined : type === '' ? 'none' : type;
+        },
+    );
+    // the states the permits are in
+    const stateOptions = presentOptions(
+        (Object.keys(PERMIT_STATE) as PermitState[]).map((s) => ({value: s, label: PERMIT_STATE[s].label})),
+        all,
+        (o) => o.value,
+        (p) => permitState(p),
+    );
 
     const cards: {
         key: Focus;

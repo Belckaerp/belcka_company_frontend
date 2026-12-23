@@ -48,6 +48,7 @@ import { format, parse } from "date-fns";
 import { AxiosResponse } from "axios";
 import dynamic from "next/dynamic";
 import { useTranslation } from "react-i18next";
+import { presentOptions, useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 
 // These panels only appear after a header click, so load them on demand instead of with every page.
 // Feed type filter: label -> feeds.request_type values sent to get-feeds.
@@ -207,6 +208,22 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
   const [unreedFeed, setUnreedFeed] = useState<Set<number>>(new Set());
   const [count, setCount] = useSharedHeaderState(sharedOwner, "count");
   const [filterRequest, setFilterRequest] = useState<string>("all");
+  // The type filter only offers the feed types present in the loaded feeds; while one is
+  // chosen the types seen before stay, so it can be changed.
+  const feedTypeOptions = useVisibleFilterOptions(
+    presentOptions(
+      FEED_TYPE_OPTIONS,
+      feed.flatMap((item: any) =>
+        FEED_TYPE_OPTIONS.filter((option) =>
+          option.types.split(",").includes(String(item?.request_type)),
+        ).map((option) => ({ value: option.value })),
+      ),
+      (option) => option.value,
+      (row) => row.value,
+    ),
+    filterRequest !== "all",
+    (option) => option.value,
+  );
   const [announcemntCount, setAnnouncemntCount] = useSharedHeaderState(sharedOwner, "announcemntCount");
   const [openannouncementDrawer, setOpenAnnouncementDrawer] = useState(false);
   const [companyDrawerMounted, setCompanyDrawerMounted] = useState(false);
@@ -764,7 +781,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
                       sx={{ minWidth: 200, ml: 3 }}
                     >
                       <MenuItem value="all">{t("All")}</MenuItem>
-                      {FEED_TYPE_OPTIONS.map((option) => (
+                      {feedTypeOptions.map((option) => (
                         <MenuItem key={option.value} value={option.value}>
                           {t(option.label)}
                         </MenuItem>

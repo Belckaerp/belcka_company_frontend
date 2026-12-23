@@ -28,6 +28,7 @@ import TablePaginationFooter from '@/app/components/common/TablePaginationFooter
 import api from '@/utils/axios';
 import InventoryTable from '../../inventory-new/shared/InventoryTable';
 import FilterButton from '../../inventory-new/shared/FilterButton';
+import {presentOptions} from '@/utils/uniqueFilterOptions';
 import FleetNav, {FLEET_PAGE_SX} from '../shared/fleet-nav';
 import {DriverName, NoCompany, RegPlate} from '../shared';
 import {Activity, ACTIVITY_AREA, ActivityArea} from '../lib/types';
@@ -205,7 +206,13 @@ const ActivityPage: React.FC = () => {
                             {
                                 key: 'area',
                                 label: 'Area',
-                                options: (Object.keys(ACTIVITY_AREA) as ActivityArea[]).map((k) => ({
+                                // only the areas in the log
+                                options: presentOptions(
+                                    Object.keys(ACTIVITY_AREA) as ActivityArea[],
+                                    activities,
+                                    (k) => k,
+                                    (a) => a.area,
+                                ).map((k) => ({
                                     value: k,
                                     label: ACTIVITY_AREA[k],
                                 })),

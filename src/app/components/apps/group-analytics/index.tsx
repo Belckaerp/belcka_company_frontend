@@ -44,6 +44,8 @@ import {User} from 'next-auth';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
+import {userMatchesSearch} from '@/utils/userSearch';
+import {uniqueOptionsFromRows, useVisibleFilterOptions} from '@/utils/uniqueFilterOptions';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
 
@@ -66,6 +68,7 @@ interface ProjectSpend extends Amounts {
 interface UserSpend extends Amounts {
     user_id: number;
     user_name: string;
+    trade_name?: string | null;
     user_image: string | null;
     projects: ProjectSpend[];
 }
@@ -134,6 +137,7 @@ type StatusFilter = 'all' | 'paid' | 'locked';
 interface UserOption {
     id: number;
     name: string;
+    trade_name?: string | null;
 }
 
 const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
@@ -149,7 +153,6 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
     // No dates = all time.
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
-    const [groupOptions, setGroupOptions] = useState<GroupOption[]>([]);
     const [selectedGroups, setSelectedGroups] = useState<GroupOption[]>([]);
     const [data, setData] = useState<AnalyticsData | null>(null);
     const [loading, setLoading] = useState(true);
@@ -260,17 +263,6 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
 
     useEffect(() => {
         if (!user?.company_id) return;
-        api
-            .get(`user-groups/list?company_id=${user.company_id}`)
-            .then((res) => {
-                const groups = (res.data?.info ?? []).map((g: any) => ({id: g.id, name: g.name}));
-                setGroupOptions(groups);
-            })
-            .catch((err) => console.error('Failed to fetch groups', err));
-    }, [user?.company_id]);
-
-    useEffect(() => {
-        if (!user?.company_id) return;
         // A newer date range / filter replaces this request; its late answer is ignored.
         let cancelled = false;
         const fetchAnalytics = async () => {
@@ -298,6 +290,20 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
         };
     }, [user?.company_id, startDate, endDate, selectedGroups, status]);
 
+    // Groups that have amounts in the loaded period; while a group/status filter narrows the data,
+    // the groups seen before it stay so the choice can be changed.
+    const groupOptions = useVisibleFilterOptions<GroupOption>(
+        useMemo(
+            () =>
+                uniqueOptionsFromRows(data?.groups ?? [], 'group_id', 'group_name').map((g) => ({
+                    id: Number(g.id),
+                    name: g.name,
+                })),
+            [data],
+        ),
+        selectedGroups.length > 0 || status !== 'all',
+    );
+
     // Projects that have paid amounts in the loaded period.
     const projectOptions = useMemo(() => {
         const map = new Map<number | null, ProjectOption>();
@@ -313,7 +319,9 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
     const userOptions = useMemo(() => {
         const map = new Map<number, UserOption>();
         for (const group of data?.groups ?? []) {
-            for (const u of group.users) map.set(u.user_id, {id: u.user_id, name: u.user_name});
+            for (const u of group.users) {
+                map.set(u.user_id, {id: u.user_id, name: u.user_name, trade_name: u.trade_name ?? null});
+            }
         }
         return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
     }, [data]);
@@ -342,7 +350,7 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
         for (const group of data.groups) {
             const users: UserSpend[] = [];
             for (const u of group.users) {
-                if (query && !(u.user_name ?? '').toLowerCase().includes(query)) continue;
+                if (query && !userMatchesSearch(u, query)) continue;
                 if (userIds.size && !userIds.has(u.user_id)) continue;
                 // Search / user filter only: keep the user's full totals, which include adjustments and paid leave
                 // (those have no project, so they are not in the project rows).
@@ -402,16 +410,14 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
     const drawerUserOptions = useMemo(() => {
         const group = data?.groups.find((g) => g.group_id === usersGroupId);
         return (group?.users ?? [])
-            .map((u) => ({id: u.user_id, name: u.user_name}))
+            .map((u) => ({id: u.user_id, name: u.user_name, trade_name: u.trade_name ?? null}))
             .sort((a, b) => a.name.localeCompare(b.name));
     }, [data, usersGroupId]);
     const drawerFilterCount =
         (status !== 'all' ? 1 : 0) + (selectedProjects.length ? 1 : 0) + (selectedUsers.length ? 1 : 0);
 
-    const userQuery = userSearch.trim().toLowerCase();
-    const filteredUsers = (usersGroup?.users ?? []).filter((u) =>
-        (u.user_name ?? '').toLowerCase().includes(userQuery)
-    );
+    // Name or trade name.
+    const filteredUsers = (usersGroup?.users ?? []).filter((u) => userMatchesSearch(u, userSearch));
 
     const openUsers = (group: GroupSpend) => {
         setExpandedUsers(new Set());

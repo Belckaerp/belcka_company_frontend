@@ -36,6 +36,11 @@ import InventoryTable from "../shared/InventoryTable";
 import ConfirmDialog from "../shared/ConfirmDialog";
 import ColumnVisibilityButton from "../shared/ColumnVisibilityButton";
 import FilterButton from "../shared/FilterButton";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import { keepVisibleSelection, selectColumn } from "../shared/selectColumn";
 import { money, useInventoryOptions } from "../shared/useInventoryOptions";
 import { dateText, PO_STATUS, StatusText } from "../shared/orderUtils";
@@ -86,6 +91,28 @@ const PurchaseOrderList: React.FC = () => {
     store_id: "",
   });
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
+  // Filter options only offer statuses/suppliers/stores present in the loaded orders.
+  const poFiltersActive = Boolean(
+    filters.status || filters.supplier_id || filters.store_id,
+  );
+  const statusFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      Object.entries(PO_STATUS),
+      data,
+      ([value]) => value,
+      (r: any) => r.status,
+    ),
+    poFiltersActive,
+    ([value]) => value,
+  );
+  const supplierFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "supplier_id", "supplier_name"),
+    poFiltersActive,
+  );
+  const storeFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "store_id", "store_name"),
+    poFiltersActive,
+  );
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<any | null>(null);
@@ -335,7 +362,7 @@ const PurchaseOrderList: React.FC = () => {
                 {
                   key: "status",
                   label: "Status",
-                  options: Object.entries(PO_STATUS).map(([value, s]) => ({
+                  options: statusFilterOptions.map(([value, s]) => ({
                     value,
                     label: s.label,
                   })),
@@ -343,7 +370,7 @@ const PurchaseOrderList: React.FC = () => {
                 {
                   key: "supplier_id",
                   label: "Supplier",
-                  options: options.suppliers.map((s) => ({
+                  options: supplierFilterOptions.map((s) => ({
                     value: s.id,
                     label: s.name,
                   })),
@@ -351,7 +378,7 @@ const PurchaseOrderList: React.FC = () => {
                 {
                   key: "store_id",
                   label: "Store",
-                  options: options.stores.map((s) => ({
+                  options: storeFilterOptions.map((s) => ({
                     value: s.id,
                     label: s.name,
                   })),

@@ -100,6 +100,8 @@ import dynamic from 'next/dynamic';
 import {useHasOpened} from '@/hooks/useHasOpened';
 
 import ColumnsButton from "@/app/components/common/ColumnsButton";
+import {userMatchesSearch} from '@/utils/userSearch';
+import {presentOptions, useVisibleFilterOptions} from '@/utils/uniqueFilterOptions';
 // Drawers, dialogs and side panels only render after a click, so load them on demand instead of with the page.
 const TimeClockDetails = dynamic(() => import('./time-clock-details'), {ssr: false});
 const AddLeave = dynamic(() => import('./time-clock-details/leaves/add-leave'), {ssr: false});
@@ -341,6 +343,7 @@ type FilterOption = {
     id: number | string;
     name: string;
     user_code?: string | null;
+    trade_name?: string | null;
     user_image?: string | null;
     user_thumb_image?: string | null;
 };
@@ -398,6 +401,20 @@ const EMPTY_QUERY_PARAMS: QueryParams = {
     open: null,
     type: null,
     recordId: null,
+};
+
+const toAmount = (value: unknown): number =>
+    parseFloat(String(value ?? '').replace(/[^0-9.-]/g, '')) || 0;
+
+// Data types (Type filter values) a time-clock row has data for.
+const getTimeClockRowDataTypes = (row: Index): string[] => {
+    const raw = row as Index & { penalty_amount?: number | string };
+    const types: string[] = [];
+    if (toAmount(row.daylog_payable_amount) !== 0 || toAmount(row.total_hours) !== 0) types.push('day_work');
+    if (toAmount(row.total_expense_amount) !== 0) types.push('expense');
+    if (toAmount(row.pricework_total_amount) !== 0) types.push('pricework');
+    if (toAmount(raw.penalty_amount) !== 0) types.push('penalty');
+    return types;
 };
 
 const isValidTimeClockTypeFilter = (value: unknown): value is string =>
@@ -692,6 +709,19 @@ const TimeClock = ({queryParams}: Props) => {
         filters.users.length +
         filters.projects.length;
     const activeTypeFilter = typeFilter !== 'all_data';
+    // Type filter only offers the data types present in the loaded rows ("All Data" always).
+    const typeFilterOptions = useVisibleFilterOptions(
+        TIME_CLOCK_TYPE_OPTIONS.filter((option) => option.value === 'all_data').concat(
+            presentOptions(
+                TIME_CLOCK_TYPE_OPTIONS.filter((option) => option.value !== 'all_data'),
+                data.flatMap(getTimeClockRowDataTypes).map((type) => ({type})),
+                (option) => option.value,
+                (row) => row.type,
+            ),
+        ),
+        activeTypeFilter,
+        (option) => option.value,
+    );
     // Every toolbar control is 36px high (the global filter-button height); icon-only ones are 36px squares.
     const toolbarButtonSx = {
         whiteSpace: 'nowrap',
@@ -1514,14 +1544,8 @@ const TimeClock = ({queryParams}: Props) => {
                             return true;
                         });
 
-                        const words = query.split(/\s+/).filter(Boolean);
-                        return unique.filter((option) => {
-                            const haystack =
-                                `${option.name} ${option.user_code ?? ''}`.toLowerCase();
-                            // Keep legacy contiguous match, plus token AND for full names.
-                            if (haystack.includes(query)) return true;
-                            return words.every((word) => haystack.includes(word));
-                        });
+                        // Name, user code or trade name (every word must match).
+                        return unique.filter((option) => userMatchesSearch(option, query, option.name));
                     }}
                     onChange={(_, selected) => {
                         const selectedIds = selected.map((option) =>
@@ -3463,7 +3487,7 @@ const TimeClock = ({queryParams}: Props) => {
                             <FilterSelect
                                 label={t('Type')}
                                 value={tempTypeFilter}
-                                options={TIME_CLOCK_TYPE_OPTIONS.map((option) => ({
+                                options={typeFilterOptions.map((option) => ({
                                     value: option.value,
                                     label: t(option.label),
                                 }))}

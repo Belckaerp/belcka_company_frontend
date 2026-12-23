@@ -26,6 +26,7 @@ import { DateTime } from 'luxon';
 import api from '@/utils/axios';
 import AddLeave from '@/app/components/apps/time-clock/time-clock-details/leaves/add-leave';
 import {format} from 'date-fns';
+import {userMatchesSearch} from '@/utils/userSearch';
 import {LeaveRequestDetail} from '@/app/components/apps/time-clock/types/timeClock';
 
 interface LeaveRequestDetails {
@@ -182,6 +183,8 @@ const LeaveRequest: React.FC<LeaveRequestProps> = ({open, startDate, endDate, on
         if (searchQuery.trim()) {
             const query = searchQuery.toLowerCase();
             filtered = filtered.filter(req =>
+                // Name, trade name or user code (when the row carries them).
+                userMatchesSearch(req, query) ||
                 (req.first_name?.toLowerCase() || '').includes(query) ||
                 (req.last_name?.toLowerCase() || '').includes(query) ||
                 (req.leave_type?.toLowerCase() || '').includes(query) ||

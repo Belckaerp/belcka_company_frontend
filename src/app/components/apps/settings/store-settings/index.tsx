@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { Box } from "@mui/system";
 import api from "@/utils/axios";
+import { userMatchesSearch } from "@/utils/userSearch";
 import toast from "react-hot-toast";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import { IconSearch } from "@tabler/icons-react";
@@ -31,6 +32,7 @@ interface TeamItem {
     id: number;
     name: string;
     image?: string | null;
+    trade_name?: string | null;
   }[];
 }
 
@@ -75,6 +77,7 @@ export default function StoreSettings() {
                 id: uid,
                 name,
                 image,
+                trade_name: u.trade_name ?? null,
               };
             })
             : [];
@@ -111,7 +114,7 @@ export default function StoreSettings() {
       .map((t) => {
         const matchingUsers = t.users.filter((u) => {
           if (!s) return true;
-          return u.name.toLowerCase().includes(s);
+          return userMatchesSearch(u, s);
         });
         return {
           ...t,

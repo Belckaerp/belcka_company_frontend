@@ -38,6 +38,11 @@ import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibi
 import PermissionGuard from "@/app/auth/PermissionGuard";
 import ColumnVisibilityButton from "../shared/ColumnVisibilityButton";
 import FilterButton from "../shared/FilterButton";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import InventoryTable from "../shared/InventoryTable";
 import ConfirmDialog from "../shared/ConfirmDialog";
@@ -70,6 +75,26 @@ const StoreItemList: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState({ store_id: "", approval_status: "" });
+  // Filter options only offer stores/approval states present in the loaded items.
+  const storeItemFiltersActive = Boolean(
+    filters.store_id || filters.approval_status,
+  );
+  const storeFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "store_id", "store_name"),
+    storeItemFiltersActive,
+  );
+  const approvalFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      Object.entries(STATUS_CHIP).map(([value, chip]) => ({
+        value,
+        label: chip.label,
+      })),
+      data,
+      (o) => o.value,
+      (r: any) => r.approval_status,
+    ),
+    storeItemFiltersActive,
+  );
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -419,7 +444,7 @@ const StoreItemList: React.FC = () => {
                   {
                     key: "store_id",
                     label: "Store",
-                    options: options.stores.map((s) => ({
+                    options: storeFilterOptions.map((s) => ({
                       value: s.id,
                       label: s.name,
                     })),
@@ -427,11 +452,7 @@ const StoreItemList: React.FC = () => {
                   {
                     key: "approval_status",
                     label: "Approval status",
-                    options: [
-                      { value: "0", label: "Waiting for admin" },
-                      { value: "1", label: "Approved" },
-                      { value: "2", label: "Rejected" },
-                    ],
+                    options: approvalFilterOptions,
                   },
                 ]}
               />

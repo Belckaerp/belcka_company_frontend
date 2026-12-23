@@ -87,6 +87,7 @@ interface ApproverOption {
   name: string;
   image: string | null;
   subtitle: string | null;
+  trade_name?: string | null;
 }
 
 type ApproverLoadState = "loading" | "ready" | "error";
@@ -197,6 +198,7 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
           name: u.name || `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim(),
           image: u.user_thumb_image || u.user_image || u.image || null,
           subtitle: u.trade_name || null,
+          trade_name: u.trade_name || null,
         });
       }
 

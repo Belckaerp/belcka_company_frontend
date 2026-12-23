@@ -53,7 +53,11 @@ import { IconExclamationCircle } from "@tabler/icons-react";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 import ExcelImportModal from "@/app/components/common/ExcelImportModal";
 import ListConfirmDialog from "@/app/components/common/ListConfirmDialog";
-import AddressFiltersDialog from "./filters-dialog";
+import AddressFiltersDialog, { CASE_OPTIONS } from "./filters-dialog";
+import {
+  presentOptions,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import ChildAddressesDrawer from "./child-addresses-drawer";
 import ParentAddressFormDrawer from "./parent-address-form-drawer";
 import AddressConflictDialog from "./conflict-dialog";
@@ -127,6 +131,23 @@ const TablePagination: React.FC<ProjectListingProps> = ({
   const [projectId, setProjectId] = useState<number | null>(null);
   const openMenu = Boolean(anchorEl);
   const status = ["Completed", "To Do", "In Progress"];
+  // Filter options only offer values present in the loaded addresses.
+  const addressFiltersApplied = Boolean(filters.status || filters.has_cases);
+  const statusFilterOptions = useVisibleFilterOptions(
+    presentOptions(status, data, (s) => s, (r: any) => r.status_text),
+    addressFiltersApplied,
+    (s) => s,
+  );
+  const caseFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      CASE_OPTIONS,
+      data,
+      (o) => o.value,
+      (r: any) =>
+        Number(r.cases) > 0 ? "with_cases" : "without_cases",
+    ),
+    addressFiltersApplied,
+  );
   const COOKIE_PREFIX = "project_";
   const projectID = Cookies.get(COOKIE_PREFIX + user.id + user.company_id);
   const [anchorEl2, setAnchorEl2] = React.useState<null | HTMLElement>(null);
@@ -986,7 +1007,8 @@ const TablePagination: React.FC<ProjectListingProps> = ({
               onClose={() => setOpen(false)}
               tempFilters={tempFilters}
               setTempFilters={setTempFilters}
-              statusOptions={status}
+              statusOptions={statusFilterOptions}
+              caseOptions={caseFilterOptions}
               onClear={() => {
                 setTempFilters({
                   status: "",
