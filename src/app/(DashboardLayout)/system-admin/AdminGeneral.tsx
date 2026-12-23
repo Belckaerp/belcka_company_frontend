@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Box, ButtonBase, Typography } from "@mui/material";
 import { IconChevronRight } from "@tabler/icons-react";
@@ -13,6 +13,8 @@ const LINE = "#e0e3e6";
 const MUTED = "#777e89";
 // Height of the "General settings" heading, so lists sized with --page-offset fit under it.
 const HEADER_HEIGHT = 66;
+// The left menu's scroll is kept for the tab, so a refresh opens it where it was.
+const NAV_SCROLL_KEY = "admin-general-nav-scroll";
 
 // System Administration › Admin General › General (client's design): a "General settings" heading, a left menu of
 // pages in groups, and the open page on the right. The open page is kept in the address (?page=).
@@ -22,6 +24,39 @@ const AdminGeneral: React.FC<{ isAdmin: boolean; pages: Record<string, () => Rea
   const pathname = usePathname();
   const params = useSearchParams();
   const { permissions, loading } = usePermissions();
+  const navRef = useRef<HTMLElement | null>(null);
+  const pageParam = params?.get("page") ?? "";
+
+  // After a refresh (or opening a ?page= link) put the menu back where it was and keep the open page in view.
+  // It is placed again while the page is still loading, until the user scrolls the menu themselves.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (loading || !nav) return;
+    let userMoved = false;
+    const stop = () => (userMoved = true);
+    const place = () => {
+      if (userMoved) return;
+      const saved = Number(sessionStorage.getItem(NAV_SCROLL_KEY));
+      if (saved > 0) nav.scrollTop = saved;
+      const item = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!item) return;
+      const box = nav.getBoundingClientRect();
+      const r = item.getBoundingClientRect();
+      if (r.top < box.top || r.bottom > box.bottom) nav.scrollTop += r.top - box.top - (box.height - r.height) / 2;
+    };
+    place();
+    const timers = [100, 400, 1200].map((ms) => window.setTimeout(place, ms));
+    nav.addEventListener("wheel", stop, { passive: true });
+    nav.addEventListener("touchstart", stop, { passive: true });
+    nav.addEventListener("pointerdown", stop);
+    return () => {
+      timers.forEach(clearTimeout);
+      nav.removeEventListener("wheel", stop);
+      nav.removeEventListener("touchstart", stop);
+      nav.removeEventListener("pointerdown", stop);
+    };
+  }, [loading, pageParam]);
+
   if (loading) return null;
 
   const groups = GENERAL_GROUPS.map((group) => ({
@@ -47,7 +82,12 @@ const AdminGeneral: React.FC<{ isAdmin: boolean; pages: Record<string, () => Rea
         </Typography>
       </Box>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "195px minmax(0,1fr)", lg: "250px minmax(0,1fr)" }, flex: 1, minHeight: 0 }}>
-        <Box component="nav" aria-label={t("General settings categories")} sx={{ overflow: "auto", p: "15px 10px", borderRight: `1px solid ${LINE}` }}>
+        <Box
+          component="nav"
+          ref={navRef}
+          aria-label={t("General settings categories")}
+          onScroll={(e: React.UIEvent<HTMLElement>) => sessionStorage.setItem(NAV_SCROLL_KEY, String(e.currentTarget.scrollTop))}
+          sx={{ overflow: "auto", p: "15px 10px", borderRight: `1px solid ${LINE}` }}>
           {groups.map((group, i) => (
             <Box component="section" key={group.title} sx={{ mt: i ? "19px" : 0 }}>
               <Typography
