@@ -42,6 +42,7 @@ export type DailyBreakdown = {
     // expenseAmount?: string;
     // netWorklogAmount?: string;
     netPayableAmount?: string;
+    dailyNetPayableAmount?: number;
     payableAmount?: string;
     regular?: string;
     employeeNotes?: string;

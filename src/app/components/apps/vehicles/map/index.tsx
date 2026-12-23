@@ -48,7 +48,7 @@ import DateInput from '../shared/date-input';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
 import {GOOGLE_MAPS_SHARED_LOADER_OPTIONS} from '@/utils/googleMaps';
 import ChecklistDialog from '../shared/checklist-dialog';
-import FleetNav, {FLEET_PAGE_SX} from '../shared/fleet-nav';
+import FleetNav, {FLEET_FILL, FLEET_PAGE_SX} from '../shared/fleet-nav';
 import {DriverName, NoCompany, PersonInline, RegPlate} from '../shared';
 import {DailyChecklist, DriverLocation, FleetPlace, LOCATION_TYPE, LocationType, PLACE_TYPE} from '../lib/types';
 import {PlaceBadge, PlaceDialog, PlaceDraft, PlacePin} from './places';
@@ -373,7 +373,7 @@ const MapPage: React.FC = () => {
                 </Stack>
             </Stack>
 
-            <Grid container spacing={2} sx={{p: 2, flex: 1}}>
+            <Grid container spacing={2} className={FLEET_FILL} sx={{p: 2, flex: 1}}>
                 <Grid size={{xs: 12, md: 4}} sx={{display: showList ? undefined : 'none'}}>
                     <Paper
                         variant="outlined"

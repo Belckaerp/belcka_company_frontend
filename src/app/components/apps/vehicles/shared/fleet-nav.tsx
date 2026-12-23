@@ -8,7 +8,13 @@ export const FLEET_PAGE_SX = {
     display: 'flex',
     flexDirection: 'column',
     overflowY: 'auto',
+    // keep the heading, tabs and tables at their own height when the page is long (the page scrolls);
+    // only a block marked FLEET_FILL stretches into / shrinks to the space left
+    '& > :not(.fleet-fill)': {flexShrink: 0},
 } as const;
+
+// className for the one block of a fleet page that fills the height left (and scrolls inside)
+export const FLEET_FILL = 'fleet-fill';
 
 interface FleetNavProps {
     // change it after a save on the page to read the counts again

@@ -905,6 +905,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                 selected={singleDate}
                                 onSelect={handleSingleDateChange}
                                 showOutsideDays
+                                weekStartsOn={1}
                                 defaultMonth={singleDate || new Date()}
                                 disabled={{ after: new Date() }}
                                 modifiersClassNames={{

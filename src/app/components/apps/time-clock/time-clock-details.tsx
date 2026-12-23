@@ -34,6 +34,7 @@ import {useEditingState} from './hooks/useEditingState';
 import {useNewRecords} from './hooks/useNewRecords';
 import TimeClockHeader from './components/TimeClockHeader';
 import TimeClockStats from './components/TimeClockStats';
+import TimeClockSummary from './components/TimeClockSummary';
 import TimeClockTable from './components/TimeClockTable';
 import ActionBar from './components/ActionBar';
 import {AdjustmentActivity, DailyBreakdown, TimeClockDetailsProps, RecordType} from '@/app/components/apps/time-clock/types/timeClock';
@@ -1252,6 +1253,7 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         dailyTotal: formatHour(day.daily_total),
                         // netWorklogAmount: `${currency}${day.daily_net_worklog_amount}`,
                         netPayableAmount: `${currency}${day.daily_net_payable_amount}`,
+                        dailyNetPayableAmount: Number(day.daily_net_payable_amount) || 0,
                         daily_adjustment_amount: day.daily_adjustment_amount ?? 0,
                         payableAmount: `${currency}${day.daily_payable_amount}`,
                         adjustment_id: day.adjustment_id ?? null,
@@ -2234,6 +2236,10 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                 userHasRatePermission={userHasRatePermission}
                 amountColumns={Array.from(TIME_CLOCK_DETAILS_AMOUNT_COLUMNS)}
             />
+
+            {userHasRatePermission && (
+                <TimeClockSummary dailyData={dailyData} currency={currency} />
+            )}
 
             <TimeClockTable
                 key={user_id}
