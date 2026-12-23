@@ -1,44 +1,16 @@
 'use client';
 
 import React, {useEffect, useState} from 'react';
-import {
-    Avatar,
-    Box,
-    Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    Divider,
-    Drawer,
-    FormControl,
-    IconButton,
-    InputLabel,
-    List,
-    ListItem,
-    ListItemAvatar,
-    ListItemSecondaryAction,
-    ListItemText,
-    MenuItem,
-    Select,
-    Typography,
-} from '@mui/material';
-import {
-    IconPlus,
-    IconArchive,
-    IconSettings,
-    IconTrash,
-    IconUserCog,
-    IconNetwork,
-    IconX,
-} from '@tabler/icons-react';
+import {Box, Drawer, Typography} from '@mui/material';
+import {IconArchive, IconSettings, IconUserCog, IconNetwork} from '@tabler/icons-react';
 import {useSession} from 'next-auth/react';
 import {User} from 'next-auth';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
-import IOSSwitch from '@/app/components/common/IOSSwitch';
 import {useTranslation} from 'react-i18next';
 import IpSettings from './IpSettings';
+import {PolicyToggleRow} from '@/app/components/common/PolicyCard';
+import {AccessListCard, AddAccessModal, SettingsCard, settingsColumnSx} from '@/app/components/apps/permission-access/AccessListCard';
 import ArchiveSettings from './ArchiveSettings';
 
 interface UserSettingDrawerProps {
@@ -79,8 +51,6 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
     const [companyUsers, setCompanyUsers] = useState<CompanyUser[]>([]);
     const [permissionUsers, setPermissionUsers] = useState<PermissionUser[]>([]);
     const [dialogOpen, setDialogOpen] = useState(false);
-    const [selectedUserId, setSelectedUserId] = useState('');
-    const [permission, setPermission] = useState<UserPermission>('view');
     const [loading, setLoading] = useState(false);
     const [enabled, setEnabled] = useState(false);
     const [activeTab, setActiveTab] = useState<'permissions' | 'archive' | 'ip'>(section ?? 'permissions');
@@ -127,11 +97,7 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
         }
     }, [open, companyId]);
 
-    const openAddDialog = () => {
-        setSelectedUserId('');
-        setPermission('view');
-        setDialogOpen(true);
-    };
+    const openAddDialog = () => setDialogOpen(true);
 
     const togglePermissions = async () => {
         const nextEnabled = !enabled;
@@ -154,7 +120,7 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
         }
     };
 
-    const savePermission = async () => {
+    const savePermission = async (selectedUserId: string, permission: UserPermission) => {
         if (!selectedUserId || !companyId) return;
 
         setLoading(true);
@@ -358,155 +324,41 @@ const UserSettingDrawer: React.FC<UserSettingDrawerProps> = ({
                     <Box sx={{flex: 1, overflow: 'auto'}}>
                         {/* IP settings and Archive settings: their own pages (IpSettings.tsx, ArchiveSettings.tsx) */}
                         {activeTab === 'ip' ? <IpSettings/> : activeTab === 'archive' ? <ArchiveSettings/> : (
-                        <Box sx={{p: 3}} mx="auto" width="60%">
-                            {activeTab === 'permissions' && (
-                                <>
-                                    <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-                                        <Box>
-                                            <Typography fontWeight={600}>{t('Enable user management')}</Typography>
-                                            <Typography variant="body2" color="text.secondary">
-                                                {t('Assigned users can access user details only while this is enabled.')}
-                                            </Typography>
-                                        </Box>
-                                        <IOSSwitch
-                                            checked={enabled}
-                                            disabled={loading}
-                                            onChange={togglePermissions}
-                                        />
-                                    </Box>
-                                    <Divider sx={{borderWidth: 1}}/>
+                        // Users › User Settings, in the look of System Administration › General: an on/off card, then the access list.
+                        <Box sx={{...settingsColumnSx, p: embedded ? 0 : 3}}>
+                            <SettingsCard title={t('User management')}>
+                                <PolicyToggleRow
+                                    label={t('Enable user management')}
+                                    description={t('Assigned users can access user details only while this is enabled.')}
+                                    checked={enabled}
+                                    disabled={loading}
+                                    onChange={togglePermissions}
+                                />
+                            </SettingsCard>
 
-                                    <Box
-                                        display="flex"
-                                        justifyContent="space-between"
-                                        alignItems="center"
-                                        mt={3}
-                                    >
-                                        <Typography variant="h1" fontSize="20px !important">
-                                            {t('Access List')}
-                                        </Typography>
-                                        <Button
-                                            variant="contained"
-                                            startIcon={<IconPlus size={16}/>}
-                                            sx={{borderRadius: 30}}
-                                            onClick={openAddDialog}
-                                            disabled={!enabled || loading || availableUsers.length === 0}
-                                        >
-                                            {t('Add')}
-                                        </Button>
-                                    </Box>
-
-                                    <Typography variant="body2" color="text.secondary" mt={1} mb={3}>
-                                        {t('Choose who can access user details and whether they have view-only or view and edit access.')}
-                                    </Typography>
-
-                                    <List sx={{mb: 4}}>
-                                        {permissionUsers.map((item) => (
-                                            <Box key={item.id}>
-                                                <ListItem sx={{py: 2, pr: 22}}>
-                                                    <ListItemAvatar>
-                                                        <Avatar alt={item.name} src={item.user_image || undefined}>
-                                                            {item.name?.charAt(0)}
-                                                        </Avatar>
-                                                    </ListItemAvatar>
-                                                    <ListItemText primary={item.name}/>
-                                                    <ListItemSecondaryAction>
-                                                        <Select
-                                                            value={item.permission}
-                                                            disabled={!enabled || loading}
-                                                            onChange={(event) =>
-                                                                updatePermission(
-                                                                    item.user_id,
-                                                                    event.target.value as UserPermission,
-                                                                )
-                                                            }
-                                                        >
-                                                            <MenuItem value="view">{t('View only')}</MenuItem>
-                                                            <MenuItem value="view_edit">{t('View & Edit')}</MenuItem>
-                                                        </Select>
-                                                        <IconButton
-                                                            edge="end"
-                                                            disabled={!enabled || loading}
-                                                            aria-label={t('Remove user permission', {name: item.name})}
-                                                            onClick={() => deletePermission(item.id)}
-                                                        >
-                                                            <IconTrash/>
-                                                        </IconButton>
-                                                    </ListItemSecondaryAction>
-                                                </ListItem>
-                                                <Divider sx={{borderWidth: 1}}/>
-                                            </Box>
-                                        ))}
-                                    </List>
-                                </>
-                            )}
-                            
+                            <AccessListCard
+                                description={t('Choose who can access user details and whether they have view-only or view and edit access.')}
+                                users={permissionUsers}
+                                disabled={!enabled}
+                                disabledNote={t('Turn on user management to change this list.')}
+                                addDisabled={loading || availableUsers.length === 0}
+                                onAdd={openAddDialog}
+                                onChange={(item, next) => updatePermission(item.user_id, next)}
+                                onRemove={(item) => deletePermission(item.id)}
+                            />
                         </Box>
                         )}
                     </Box>
                 </Box>
             </Drawer>
 
-            <Dialog
+            <AddAccessModal
                 open={dialogOpen}
-                onClose={() => !loading && setDialogOpen(false)}
-                className="permission_dialog"
-                fullWidth
-                maxWidth="sm"
-            >
-                <DialogTitle sx={{display: 'flex', justifyContent: 'space-between'}}>
-                    <Typography fontSize="1rem" fontWeight={500}>{t('Select User and Permission')}</Typography>
-                    <IconButton size="small"
-                        aria-label={t('Close')}
-                        disabled={loading}
-                        onClick={() => setDialogOpen(false)}
-                    >
-                        <IconX size={18} />
-                    </IconButton>
-                </DialogTitle>
-                <DialogContent>
-                    <FormControl fullWidth margin="normal">
-                        <InputLabel>{t('Select User')}</InputLabel>
-                        <Select
-                            value={selectedUserId}
-                            label={t('Select User')}
-                            onChange={(event) => setSelectedUserId(event.target.value)}
-                        >
-                            {availableUsers.map((item) => (
-                                <MenuItem key={item.id} value={String(item.id)}>
-                                    {item.name}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-
-                    <FormControl fullWidth margin="normal">
-                        <InputLabel>{t('Permission')}</InputLabel>
-                        <Select
-                            value={permission}
-                            label={t('Permission')}
-                            onChange={(event) =>
-                                setPermission(event.target.value as UserPermission)
-                            }
-                        >
-                            <MenuItem value="view">{t('View only')}</MenuItem>
-                            <MenuItem value="view_edit">{t('View & Edit')}</MenuItem>
-                        </Select>
-                    </FormControl>
-                </DialogContent>
-                <DialogActions>
-                    <Button disabled={loading} onClick={() => setDialogOpen(false)}>
-                        {t('Cancel')}
-                    </Button>
-                    <Button
-                        variant="contained"
-                        disabled={loading || !selectedUserId}
-                        onClick={savePermission}
-                    >
-                        {loading ? t('Saving...') : t('Save')}
-                    </Button>
-                </DialogActions>
-            </Dialog>
+                users={availableUsers}
+                busy={loading}
+                onClose={() => setDialogOpen(false)}
+                onSave={(userId, perm) => savePermission(userId, perm)}
+            />
         </>
     );
 };

@@ -1,29 +1,15 @@
 "use client";
 import api from "@/utils/axios";
+import { Box, Button, TextField } from "@mui/material";
+import { IconCheck } from "@tabler/icons-react";
+import { modalPrimaryBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import { policyInputSx, policyLabelSx } from "@/app/components/common/PolicyCard";
 import {
-    Box,
-    Button,
-    Divider,
-    MenuItem,
-    Select,
-    Typography,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    FormControl,
-    InputLabel,
-    IconButton,
-    Avatar,
-    List,
-    ListItem,
-    ListItemAvatar,
-    ListItemText,
-    ListItemSecondaryAction,
-    TextField,
-    CircularProgress,
-} from "@mui/material";
-import { IconPlus, IconX, IconTrash } from "@tabler/icons-react";
+    AccessListCard,
+    AddAccessModal,
+    SettingsCard,
+    settingsColumnSx,
+} from "@/app/components/apps/permission-access/AccessListCard";
 import { User } from "next-auth";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
@@ -47,12 +33,13 @@ const UserSettings = () => {
     const [users, setUsers] = useState<any[]>([]);
     const [data, setData] = useState<any>([]);
     const [openModal, setOpenModal] = useState<boolean>(false);
-    const [selectedUser, setSelectedUser] = useState<string | null>(null);
-    const [permission, setPermission] = useState<string>("view");
     const [loading, setLoading] = useState<boolean>(false);
     const [visibilityDays, setVisibilityDays] = useState("");
     const [loadingVisibility, setLoadingVisibility] = useState(false);
     const [savingVisibility, setSavingVisibility] = useState(false);
+    // what is saved, so Save changes is on only after a change, and "✓ Saved" after saving
+    const [savedDays, setSavedDays] = useState("");
+    const [justSaved, setJustSaved] = useState(false);
     const { data: session } = useSession();
     const user = session?.user as User & { company_id?: string | null } & {
         currency_id?: number | null;
@@ -105,9 +92,9 @@ const UserSettings = () => {
         try {
             const res = await api.get("setting/general-settings");
             if (res.data?.IsSuccess) {
-                setVisibilityDays(
-                    parseVisibilityDays(res.data.data?.last_working_date_visibility),
-                );
+                const days = parseVisibilityDays(res.data.data?.last_working_date_visibility);
+                setVisibilityDays(days);
+                setSavedDays(days);
             }
         } catch (err) {
             console.error("Failed to fetch last working date visibility", err);
@@ -133,6 +120,9 @@ const UserSettings = () => {
                 last_working_date_visibility: days ? Number(days) : null,
             });
             if (res.data?.IsSuccess) {
+                setSavedDays(days);
+                setVisibilityDays(days);
+                setJustSaved(true);
                 toast.success(
                     res.data.message || "Last worked as of updated",
                 );
@@ -147,13 +137,7 @@ const UserSettings = () => {
         }
     };
 
-    useEffect(() => {
-        if (openModal) {
-            setSelectedUser("");
-        }
-    }, [openModal]);
-
-    const handleSave = async () => {
+    const handleSave = async (selectedUser: string, permission: string) => {
         if (!selectedUser) return;
         try {
             const payload = {
@@ -226,200 +210,69 @@ const UserSettings = () => {
         setLoading(false);
     };
 
+    const daysChanged = visibilityDays.trim() !== savedDays;
+
+    // System Administration › Permission Sets › Other Permissions › Users Permissions, in the look of the General pages:
+    // a "Last worked as of" card (Save in its footer) and the access list card.
     return (
-        <Box display={"flex"} overflow="auto">
-            <Box sx={{ p: 3 }} m="auto" width={"60%"}>
-                <Box
-                    display="flex"
-                    flexDirection="column"
-                    justifyContent="space-between"
-                >
-                    <Typography variant="h1" fontSize={"20px !important"} mb={1}>
-                        Last worked as of
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" mb={2}>
-                        Show a user&apos;s last worked date after this many days.
-                        Leave empty to show all dates.
-                    </Typography>
-                    {loadingVisibility ? (
-                        <CircularProgress size={24} />
-                    ) : (
-                        <Box display="flex" alignItems="center" gap={2} mb={3} maxWidth={360}>
-                            <TextField
-                                type="number"
-                                size="small"
-                                fullWidth
-                                label="Days"
-                                placeholder="e.g. 2"
-                                value={visibilityDays}
-                                inputProps={{ min: 1, step: 1 }}
-                                onChange={(event) => setVisibilityDays(event.target.value)}
-                            />
-                            <Button
-                                variant="contained"
-                                color="primary"
-                                onClick={handleSaveVisibility}
-                                disabled={savingVisibility}
-                                sx={{ borderRadius: 3, whiteSpace: "nowrap" }}
-                            >
-                                {savingVisibility ? "Saving..." : "Save"}
-                            </Button>
+        <Box sx={settingsColumnSx}>
+            <SettingsCard
+                title="Last worked as of"
+                description="Show a user's last worked date after this many days. Leave empty to show all dates."
+                footer={
+                    <>
+                        <Box component="span" sx={{display: "flex", alignItems: "center", gap: "7px", color: "#777e89", fontSize: ".8rem"}}>
+                            {justSaved && !daysChanged && (
+                                <>
+                                    <IconCheck size={16} stroke={2} />
+                                    Saved
+                                </>
+                            )}
                         </Box>
-                    )}
-                    <Divider sx={{ borderWidth: 1, mb: 3 }} />
-                    <Box
-                        display="flex"
-                        alignItems="center"
-                        gap={1}
-                        justifyContent={"space-between"}
-                        mb={3}
-                    >
-                        <Typography variant="h1" fontSize={"20px !important"}>
-                            Users Permissions
-                        </Typography>
-                    </Box>
-                    <Divider sx={{ borderWidth: 1 }} />
-                    <Box
-                        display="flex"
-                        justifyContent="space-between"
-                        mt={3}
-                    >
-                        <Box display="flex" alignItems="center" gap={1} sx={{ height: 32 }}>
-                            <Typography variant="h1" fontSize={"20px !important"}>
-                                Access List
-                            </Typography>
-                        </Box>
-                        <Box>
-                            <Button
-                                variant="contained"
-                                startIcon={<IconPlus size={16} />}
-                                sx={{ borderRadius: 30 }}
-                                color="primary"
-                                onClick={() => setOpenModal(true)}
-                                disabled={loading}
-                            >
-                                Add
-                            </Button>
-                        </Box>
-                    </Box>
-
-                    <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        mb={3}
-                    >
-                        Select users who can open Users permissions and assign either
-                        view-only or view & edit access.
-                    </Typography>
-                </Box>
-
-                {/* Displaying Users Permissions */}
-                <List>
-                    {data.map((user: any) => (
-                        <Box key={user.id}>
-                            <ListItem
-                                key={user.id}
-                                sx={{
-                                    display: "flex",
-                                    justifyContent: "space-between",
-                                    alignItems: "center",
-                                    mb: 2,
-                                    mt: 2,
-                                }}
-                            >
-                                <ListItemAvatar>
-                                    <Avatar alt={user.name} src={user.user_image}>
-                                        {user.name ? user.name.charAt(0) : ""}
-                                    </Avatar>
-                                </ListItemAvatar>
-                                <ListItemText primary={user.name} />
-                                <ListItemSecondaryAction sx={{ mb: 2 }}>
-                                    <Select
-                                        value={user.permission}
-                                        onChange={(e) =>
-                                            handlePermissionChange(user.user_id, e.target.value)
-                                        }
-                                    >
-                                        <MenuItem value="view">View only</MenuItem>
-                                        <MenuItem value="view_edit">View & Edit</MenuItem>
-                                    </Select>
-                                    {!loading && (
-                                        <IconButton
-                                            edge="end"
-                                            disabled={loading}
-                                            aria-label="delete"
-                                            onClick={() => handleDeleteUser(user.id)}
-                                        >
-                                            <IconTrash />
-                                        </IconButton>
-                                    )}
-                                </ListItemSecondaryAction>
-                            </ListItem>
-                            <Divider sx={{ borderWidth: 1 }} />
-                        </Box>
-                    ))}
-                </List>
-            </Box>
-
-            {/* Modal for adding users */}
-            <Dialog
-                open={openModal}
-                onClose={() => setOpenModal(false)}
-                className="permission_dialog"
+                        <Button
+                            variant="contained"
+                            disableElevation
+                            onClick={handleSaveVisibility}
+                            disabled={!daysChanged || savingVisibility || loadingVisibility}
+                            sx={[modalPrimaryBtnSx, {"&.Mui-disabled": {bgcolor: "primary.main", color: "#fff", opacity: 0.4}}]}
+                        >
+                            {savingVisibility ? "Saving..." : "Save changes"}
+                        </Button>
+                    </>
+                }
             >
-                <DialogTitle
-                    sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                    }}
-                >
-                    <Typography fontSize="1rem" fontWeight={500}>Select User and Permission</Typography>
-                    <IconButton size="small" aria-label="close" onClick={() => setOpenModal(false)}>
-                        <IconX size={18} />
-                    </IconButton>
-                </DialogTitle>
-                <DialogContent>
-                    <FormControl fullWidth margin="normal">
-                        <InputLabel>Select User</InputLabel>
-                        <Select
-                            value={selectedUser || ""}
-                            onChange={(e) => setSelectedUser(e.target.value)}
-                            label="Select User"
-                        >
-                            {users.map((user) => (
-                                <MenuItem key={user.id} value={user.id}>
-                                    {user.name}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
+                <Box component="label" sx={policyLabelSx}>
+                    Days
+                    <TextField
+                        type="number"
+                        size="small"
+                        fullWidth
+                        placeholder="e.g. 2"
+                        value={visibilityDays}
+                        disabled={loadingVisibility}
+                        inputProps={{min: 1, step: 1}}
+                        onChange={(event) => setVisibilityDays(event.target.value)}
+                        sx={policyInputSx}
+                    />
+                </Box>
+            </SettingsCard>
 
-                    <FormControl fullWidth margin="normal">
-                        <InputLabel>Permission</InputLabel>
-                        <Select
-                            value={permission}
-                            onChange={(e) => setPermission(e.target.value)}
-                            label="Permission"
-                        >
-                            <MenuItem value="view">Only view</MenuItem>
-                            <MenuItem value="view_edit">View & Edit</MenuItem>
-                        </Select>
-                    </FormControl>
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setOpenModal(false)} color="primary">
-                        Cancel
-                    </Button>
-                    <Button
-                        onClick={handleSave}
-                        color="primary"
-                        disabled={loading || !selectedUser}
-                    >
-                        {loading ? "Saving..." : "Save"}
-                    </Button>
-                </DialogActions>
-            </Dialog>
+            <AccessListCard
+                description="Users who can open Users permissions, with view-only or view & edit access."
+                users={data}
+                addDisabled={loading}
+                onAdd={() => setOpenModal(true)}
+                onChange={(item, next) => handlePermissionChange(String(item.user_id), next)}
+                onRemove={(item) => handleDeleteUser(String(item.id))}
+            />
+
+            <AddAccessModal
+                open={openModal}
+                users={users}
+                busy={loading}
+                onClose={() => setOpenModal(false)}
+                onSave={(userId, perm) => handleSave(userId, perm)}
+            />
         </Box>
     );
 };
