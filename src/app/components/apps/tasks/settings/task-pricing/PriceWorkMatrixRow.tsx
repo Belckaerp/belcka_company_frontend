@@ -20,6 +20,7 @@ import {IconGripVertical, IconPlus, IconTrash} from '@tabler/icons-react';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import PriceInput from './PriceInput';
+import {actionSx, dangerActionSx} from '@/app/components/apps/surveys/shared/listStyle';
 import type {NamedOption, PricingRow, SubCategoryOption, UserOption} from './types';
 
 const filterOptionsByWordStart = <T,>(
@@ -88,7 +89,7 @@ const tableAutocompleteSlotProps = {
 
 const tableAutocompleteSx = {
     '& .MuiOutlinedInput-root': {
-        minHeight: 36,
+        minHeight: 32,
         bgcolor: '#fff',
         fontSize: '0.8rem',
         py: 0,
@@ -170,7 +171,7 @@ const PriceWorkMatrixRow = React.memo(({
                 zIndex: isDragging ? 2 : undefined,
             }}
         >
-            <TableCell align="center" sx={{borderRight: '1px solid #e2e8f0', minWidth: 36, px: 0.5, py: 1}}>
+            <TableCell align="center" sx={{minWidth: 36, px: 0.5, py: 1}}>
                 <Tooltip title="Drag row">
                     <IconButton
                         ref={setActivatorNodeRef}
@@ -182,8 +183,8 @@ const PriceWorkMatrixRow = React.memo(({
                             width: 22,
                             height: 22,
                             cursor: isDragging ? 'grabbing' : 'grab',
-                            color: '#64748b',
-                            '&:hover': {backgroundColor: 'transparent', color: '#1976d2'},
+                            color: '#777e89',
+                            '&:hover': {backgroundColor: 'transparent', color: 'primary.main'},
                         }}
                         onClick={(event) => event.stopPropagation()}
                     >
@@ -192,14 +193,14 @@ const PriceWorkMatrixRow = React.memo(({
                 </Tooltip>
             </TableCell>
 
-            <TableCell align="center" sx={{borderRight: '1px solid #e2e8f0', minWidth: 52, px: 0.5, py: 1}}>
+            <TableCell align="center" sx={{minWidth: 52, px: 0.5, py: 1}}>
                 <CustomCheckbox
                     checked={selected}
                     onChange={() => onToggleSelect(row.id)}
                 />
             </TableCell>
 
-            <TableCell sx={{borderRight: '1px solid #e2e8f0', minWidth: 300, py: 1}}>
+            <TableCell sx={{minWidth: 300, py: 1}}>
                 <Box sx={{display: 'flex', alignItems: 'center', gap: 0.75}}>
                     <Autocomplete
                         size="small"
@@ -257,21 +258,16 @@ const PriceWorkMatrixRow = React.memo(({
                                 disabled={!row.user_id}
                                 onClick={() => onAddBelow(row.id)}
                                 aria-label="Add row below with selected user"
-                                sx={{
-                                    width: 28,
-                                    height: 28,
-                                    color: '#1976d2',
-                                    '&:hover': {backgroundColor: 'transparent'},
-                                }}
+                                sx={actionSx}
                             >
-                                <IconPlus size={18}/>
+                                <IconPlus size={17}/>
                             </IconButton>
                         </span>
                     </Tooltip>
                 </Box>
             </TableCell>
 
-            <TableCell sx={{borderRight: '1px solid #e2e8f0', minWidth: 210, py: 1}}>
+            <TableCell sx={{minWidth: 210, py: 1}}>
                 <Autocomplete
                     size="small"
                     fullWidth
@@ -298,7 +294,7 @@ const PriceWorkMatrixRow = React.memo(({
                 />
             </TableCell>
 
-            <TableCell sx={{borderRight: '1px solid #e2e8f0', minWidth: 230, py: 1}}>
+            <TableCell sx={{minWidth: 230, py: 1}}>
                 <FormControl size="small" fullWidth>
                     <Select
                         value={row.category_id}
@@ -314,7 +310,7 @@ const PriceWorkMatrixRow = React.memo(({
                                 'Select category';
                         }}
                         MenuProps={selectMenuProps}
-                        sx={{height: 36, fontSize: '0.8rem', bgcolor: '#fff'}}
+                        sx={{height: 32, fontSize: '0.8rem', bgcolor: '#fff'}}
                     >
                         <MenuItem value="">Select category</MenuItem>
                         {categoryOptions.map((category) => (
@@ -326,7 +322,7 @@ const PriceWorkMatrixRow = React.memo(({
                 </FormControl>
             </TableCell>
 
-            <TableCell sx={{borderRight: '1px solid #e2e8f0', minWidth: 230, py: 1}}>
+            <TableCell sx={{minWidth: 230, py: 1}}>
                 <FormControl size="small" fullWidth>
                     <Select
                         value={row.sub_category_id}
@@ -351,7 +347,7 @@ const PriceWorkMatrixRow = React.memo(({
                             return row.sub_category_name || selectedTaskName?.sub_category_name || 'Select subcategory';
                         }}
                         MenuProps={selectMenuProps}
-                        sx={{height: 36, fontSize: '0.8rem', bgcolor: '#fff'}}
+                        sx={{height: 32, fontSize: '0.8rem', bgcolor: '#fff'}}
                     >
                         <MenuItem value="">Select subcategory</MenuItem>
                         {subCategoryOptions.map((subCategory) => (
@@ -363,7 +359,7 @@ const PriceWorkMatrixRow = React.memo(({
                 </FormControl>
             </TableCell>
 
-            <TableCell sx={{borderRight: '1px solid #e2e8f0', px: 1, py: 1, minWidth: 150}}>
+            <TableCell sx={{px: 1, py: 1, minWidth: 150}}>
                 <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1}}>
                     <IOSSwitch
                         checked={row.base_active}
@@ -389,7 +385,7 @@ const PriceWorkMatrixRow = React.memo(({
                     <TableCell
                         key={project.id}
                         align="center"
-                        sx={{borderRight: '1px solid #e2e8f0', px: 1, py: 1, minWidth: 165}}
+                        sx={{px: 1, py: 1, minWidth: 165}}
                     >
                         <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1}}>
                             <IOSSwitch
@@ -416,12 +412,12 @@ const PriceWorkMatrixRow = React.memo(({
             <TableCell align="center" sx={{py: 1, minWidth: 80}}>
                 <Tooltip title="Remove row">
                     <IconButton
-                        color="error"
                         size="small"
                         onClick={() => onRemove(row.id)}
                         aria-label="Remove price work row"
+                        sx={dangerActionSx}
                     >
-                        <IconTrash size={18}/>
+                        <IconTrash size={17}/>
                     </IconButton>
                 </Tooltip>
             </TableCell>

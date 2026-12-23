@@ -38,6 +38,7 @@ const PriceInput = React.memo(({value, disabled = false, emphasized = false, onC
             placeholder="0.00"
             sx={{
                 width: 90,
+                '& .MuiInputBase-root': {height: 32, bgcolor: '#fff'},
                 '& .MuiInputBase-input': {
                     fontSize: '0.825rem',
                     py: 0.5,

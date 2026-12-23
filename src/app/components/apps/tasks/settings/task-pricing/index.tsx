@@ -5,20 +5,17 @@ import {
     Box,
     Button,
     CircularProgress,
-    FormControl,
     IconButton,
-    InputAdornment,
     ListSubheader,
     MenuItem,
-    Paper,
     Select,
+    Stack,
     Table,
     TableBody,
     TableCell,
     TableContainer,
     TableHead,
     TableRow,
-    TextField,
     Tooltip,
     Typography,
 } from '@mui/material';
@@ -38,7 +35,11 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import {useVirtualizer} from '@tanstack/react-virtual';
-import {IconDeviceFloppy, IconPlus, IconRefresh, IconSearch, IconTrash} from '@tabler/icons-react';
+import {IconPlus, IconRefresh, IconTrash} from '@tabler/icons-react';
+import SearchField from '@/app/components/apps/surveys/shared/SearchField';
+import {DEFAULT_PAGE_SIZE, PaginationFooter} from '@/app/components/common/TablePaginationFooter';
+import {modalDangerBtnSx} from '@/app/components/apps/surveys/shared/FormModal';
+import {actionSx, tableHeadSx, toolbarButtonSx, toolbarRowSx, toolbarSearchSx} from '@/app/components/apps/surveys/shared/listStyle';
 import api from '@/utils/axios';
 import {useSession} from 'next-auth/react';
 import {User} from 'next-auth';
@@ -73,7 +74,16 @@ const PROJECT_COLUMNS_PER_PAGE_OPTIONS = [8, 12, 20];
 const PRICE_WORK_ROW_ORDER_STORAGE_KEY_PREFIX = 'price-work-settings-row-order';
 const PRICE_WORK_CACHE_TTL_MS = 5 * 60 * 1000;
 const PRICE_WORK_SEARCH_DEBOUNCE_MS = 300;
-const PRICE_WORK_ROW_HEIGHT = 52;
+// Selects in the toolbar: 35px, like the toolbar buttons.
+const toolbarSelectSx = {
+    height: 35,
+    fontSize: '14px',
+    bgcolor: '#fff',
+    borderRadius: '7px',
+    '& .MuiSelect-select': {py: 0, display: 'flex', alignItems: 'center'},
+};
+// 32px fields + 8px above and below + the 1px row line
+const PRICE_WORK_ROW_HEIGHT = 49;
 const EMPTY_NAMED_OPTIONS: NamedOption[] = [];
 const EMPTY_SUB_CATEGORY_OPTIONS: SubCategoryOption[] = [];
 
@@ -593,7 +603,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
     const projectColumnStart = projectColumnCount === 0 ? 0 : projectPage * projectColumnsPerPage + 1;
     const projectColumnEnd = Math.min(projectColumnCount, (projectPage + 1) * projectColumnsPerPage);
 
-    const filteredRows = useMemo(() => {
+    const allFilteredRows = useMemo(() => {
         if (!searchTerm.trim()) return rows;
         if (!serverSearchRowKeys) return rows;
 
@@ -603,6 +613,21 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
             return serverSearchRowKeys.has(getPricingRowOrderKey(row));
         });
     }, [rows, searchTerm, serverSearchRowKeys]);
+
+    // Footer pagination (same footer as the other lists): the table, select-all and drag work on this page's rows.
+    const [page, setPage] = useState(0);
+    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+    const pageCount = Math.max(1, Math.ceil(allFilteredRows.length / pageSize));
+    useEffect(() => {
+        setPage(0);
+    }, [searchTerm, selectedProjectFilter]);
+    useEffect(() => {
+        if (page > pageCount - 1) setPage(pageCount - 1);
+    }, [page, pageCount]);
+    const filteredRows = useMemo(
+        () => allFilteredRows.slice(page * pageSize, (page + 1) * pageSize),
+        [allFilteredRows, page, pageSize],
+    );
 
     const selectedVisibleRowIds = useMemo(
         () => filteredRows.filter((row) => selectedRowIds.has(row.id)).map((row) => row.id),
@@ -666,7 +691,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
     useEffect(() => {
         if (!tableScrollEl || filteredRows.length === 0) return;
         rowVirtualizer.scrollToIndex(0, {align: 'start'});
-    }, [projectPage, searchTerm, selectedProjectFilter, tableScrollEl]);
+    }, [projectPage, searchTerm, selectedProjectFilter, tableScrollEl, page, pageSize]);
 
     const isAllVisibleSelected = filteredRows.length > 0 && selectedVisibleRowIds.length === filteredRows.length;
     const isSomeVisibleSelected = selectedVisibleRowIds.length > 0 && selectedVisibleRowIds.length < filteredRows.length;
@@ -987,6 +1012,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
 
             return nextRows;
         });
+        setPage(0);
         tableScrollEl?.scrollTo({top: 0});
     };
 
@@ -1220,154 +1246,139 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
     };
 
     return (
-        <Box sx={{p: 2, display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', gap: 2}}>
-            <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap'}}>
-                <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap'}}>
-                    <TextField
-                        size="small"
+        <Box sx={{display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden'}}>
+            <Stack
+                direction={{xs: 'column', sm: 'row'}}
+                alignItems={{xs: 'stretch', sm: 'center'}}
+                justifyContent="space-between"
+                gap={1}
+                sx={toolbarRowSx}
+            >
+                <Stack direction="row" alignItems="center" gap="7px" flexWrap="wrap">
+                    <SearchField
+                        iconStart
                         placeholder="Search user, trade..."
                         value={searchTerm}
-                        onChange={(event) => setSearchTerm(event.target.value)}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <IconSearch size={18}/>
-                                </InputAdornment>
-                            ),
-                        }}
-                        sx={{width: 220, bgcolor: '#fff', '& .MuiOutlinedInput-root': {borderRadius: '8px'}}}
+                        onChange={setSearchTerm}
+                        sx={toolbarSearchSx}
                     />
 
-                    <FormControl size="small" sx={{minWidth: 240, bgcolor: '#fff'}}>
-                        <Select
-                            value={selectedProjectFilter}
-                            onChange={(event) => setSelectedProjectFilter(String(event.target.value))}
-                            displayEmpty
-                            MenuProps={selectMenuProps}
-                            sx={{borderRadius: '8px', fontSize: '0.875rem', '& .MuiSelect-select': {py: 1}}}
-                        >
-                            <MenuItem value="">All projects</MenuItem>
-                            {projects.length > 0 && (
-                                <ListSubheader sx={{bgcolor: '#fff', lineHeight: '32px', fontSize: '0.75rem'}}>
-                                    Filter by project
-                                </ListSubheader>
-                            )}
-                            {projects.map((project) => (
-                                <MenuItem key={project.id} value={String(project.id)}>
-                                    {getProjectName(project)}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
+                    <Select
+                        size="small"
+                        value={selectedProjectFilter}
+                        onChange={(event) => setSelectedProjectFilter(String(event.target.value))}
+                        displayEmpty
+                        MenuProps={selectMenuProps}
+                        sx={{...toolbarSelectSx, minWidth: 170, maxWidth: 260}}
+                    >
+                        <MenuItem value="">All projects</MenuItem>
+                        {projects.length > 0 && (
+                            <ListSubheader sx={{bgcolor: '#fff', lineHeight: '32px', fontSize: '0.75rem'}}>
+                                Filter by project
+                            </ListSubheader>
+                        )}
+                        {projects.map((project) => (
+                            <MenuItem key={project.id} value={String(project.id)}>
+                                {getProjectName(project)}
+                            </MenuItem>
+                        ))}
+                    </Select>
 
                     {!selectedProjectFilter && projectColumnCount > DEFAULT_PROJECT_COLUMNS_PER_PAGE && (
-                        <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+                        <>
                             <Button
-                                size="small"
                                 variant="outlined"
                                 disabled={projectPage === 0}
                                 onClick={() => setProjectPage((prev) => Math.max(0, prev - 1))}
-                                sx={{textTransform: 'none', minWidth: 70}}
+                                sx={toolbarButtonSx}
                             >
                                 Prev
                             </Button>
-
-                            <Typography sx={{fontSize: '0.8rem', color: '#64748b', minWidth: 118, textAlign: 'center'}}>
-                                Projects {projectColumnStart}-{projectColumnEnd} of {projectColumnCount}
-                            </Typography>
-
                             <Button
-                                size="small"
                                 variant="outlined"
                                 disabled={projectPage >= projectPageCount - 1}
                                 onClick={() => setProjectPage((prev) => Math.min(projectPageCount - 1, prev + 1))}
-                                sx={{textTransform: 'none', minWidth: 70}}
+                                sx={toolbarButtonSx}
                             >
                                 Next
                             </Button>
-
-                            <FormControl size="small" sx={{minWidth: 88, bgcolor: '#fff'}}>
-                                <Select
-                                    value={String(projectColumnsPerPage)}
-                                    onChange={(event) => {
-                                        setProjectColumnsPerPage(Number(event.target.value));
-                                        setProjectPage(0);
-                                    }}
-                                    sx={{borderRadius: '8px', fontSize: '0.8rem', '& .MuiSelect-select': {py: 0.75}}}
-                                >
-                                    {PROJECT_COLUMNS_PER_PAGE_OPTIONS.map((option) => (
-                                        <MenuItem key={option} value={String(option)}>
-                                            {option} cols
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
-                        </Box>
+                            <Select
+                                size="small"
+                                value={String(projectColumnsPerPage)}
+                                onChange={(event) => {
+                                    setProjectColumnsPerPage(Number(event.target.value));
+                                    setProjectPage(0);
+                                }}
+                                MenuProps={selectMenuProps}
+                                sx={{...toolbarSelectSx, minWidth: 92}}
+                            >
+                                {PROJECT_COLUMNS_PER_PAGE_OPTIONS.map((option) => (
+                                    <MenuItem key={option} value={String(option)}>
+                                        {option} cols
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                            <Typography sx={{fontSize: '0.8rem', color: '#777e89', whiteSpace: 'nowrap', px: '3px'}}>
+                                Projects {projectColumnStart}-{projectColumnEnd} of {projectColumnCount}
+                            </Typography>
+                        </>
                     )}
-                </Box>
+                </Stack>
 
-                <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+                <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexWrap="wrap">
                     {selectedRowIds.size > 0 && (
                         <Button
                             variant="outlined"
-                            color="error"
                             onClick={deleteSelectedRows}
                             disabled={deleting}
-                            startIcon={<IconTrash size={18}/>}
-                            sx={{textTransform: 'none', borderRadius: '8px', px: 2.25, py: 0.8, fontWeight: 600}}
+                            startIcon={<IconTrash size={16}/>}
+                            sx={[modalDangerBtnSx, {'&&&': {height: 35, minHeight: 35, py: 0, px: '12px'}}]}
                         >
-                            {deleting ? 'Deleting...' : `Delete selected (${selectedRowIds.size})`}
+                            {deleting ? 'Deleting...' : `Delete ${selectedRowIds.size}`}
                         </Button>
                     )}
 
-                    <Tooltip title="Refresh price work settings">
-                        <span>
-                            <IconButton
-                                color="primary"
-                                onClick={() => fetchData(true)}
-                                disabled={loading || saving || deleting}
-                                aria-label="Refresh price work settings"
-                            >
-                                <IconRefresh size={18}/>
-                            </IconButton>
-                        </span>
-                    </Tooltip>
+                    <Button
+                        variant="outlined"
+                        onClick={() => fetchData(true)}
+                        disabled={loading || saving || deleting}
+                        startIcon={<IconRefresh size={16}/>}
+                        sx={toolbarButtonSx}
+                    >
+                        Refresh
+                    </Button>
 
                     <Button
                         type="button"
                         variant="contained"
                         onClick={handleSave}
                         disabled={saving}
-                        startIcon={saving ? <CircularProgress size={16} color="inherit"/> : <IconDeviceFloppy size={18}/>}
-                        sx={{
-                            color: '#fff',
-                            textTransform: 'none',
-                            borderRadius: '8px',
-                            minWidth: 146,
-                            px: 3,
-                            py: 0.8,
-                            fontWeight: 600,
-                            boxShadow: '0 2px 6px rgba(25, 118, 210, 0.3)',
-                        }}
+                        startIcon={saving ? <CircularProgress size={14} color="inherit"/> : undefined}
+                        sx={toolbarButtonSx}
                     >
                         {saving ? 'Saving...' : 'Save Changes'}
                     </Button>
-                </Box>
-            </Box>
+                </Stack>
+            </Stack>
 
             <TableContainer
                 ref={setTableScrollEl}
-                component={Paper}
-                elevation={0}
                 sx={{
                     flex: 1,
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
+                    minHeight: 0,
                     overflow: 'auto',
-                    maxHeight: 'calc(90vh - 160px)',
+                    borderTop: '1px solid #e0e3e6',
                 }}
             >
-                <Table stickyHeader size="small" sx={{borderCollapse: 'separate', borderSpacing: 0}}>
+                {/* DndContext adds hidden helper <div>s, so it wraps the table (a <div> inside <table> breaks hydration) */}
+                <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragStart={() => setIsDragging(true)}
+                    onDragCancel={() => setIsDragging(false)}
+                    onDragEnd={handleDragEnd}
+                >
+                <Table stickyHeader size="small" sx={{borderCollapse: 'separate', borderSpacing: 0, ...tableHeadSx}}>
                     <TableHead>
                         <TableRow>
                             {[
@@ -1382,13 +1393,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                                 <TableCell
                                     key={key}
                                     align={label ? 'left' : 'center'}
-                                    sx={{
-                                        bgcolor: '#f8fafc',
-                                        fontWeight: 600,
-                                        borderRight: '1px solid #e2e8f0',
-                                        minWidth: width,
-                                        color: '#1e293b',
-                                    }}
+                                    sx={{minWidth: width}}
                                 >
                                     {key === 'select' && (
                                         <CustomCheckbox
@@ -1409,15 +1414,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                                 <TableCell
                                     key={project.id}
                                     align="center"
-                                    sx={{
-                                        bgcolor: '#f8fafc',
-                                        fontWeight: 600,
-                                        minWidth: 165,
-                                        color: '#1e293b',
-                                        borderRight: '1px solid #e2e8f0',
-                                        px: 1,
-                                        py: 0.75,
-                                    }}
+                                    sx={{minWidth: 165, px: 1, py: 0.75}}
                                 >
                                     <Tooltip title={getProjectName(project)}>
                                         <Typography
@@ -1428,7 +1425,7 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                                                 WebkitLineClamp: 2,
                                                 overflow: 'hidden',
                                                 textOverflow: 'ellipsis',
-                                                fontSize: '0.82rem',
+                                                fontSize: 'inherit',
                                                 fontWeight: 600,
                                                 lineHeight: 1.2,
                                                 maxWidth: 145,
@@ -1443,25 +1440,13 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
 
                             <TableCell
                                 align="center"
-                                sx={{
-                                    bgcolor: '#f8fafc',
-                                    fontWeight: 600,
-                                    minWidth: 80,
-                                    color: '#1e293b',
-                                }}
+                                sx={{minWidth: 80}}
                             >
                                 Action
                             </TableCell>
                         </TableRow>
                     </TableHead>
 
-                    <DndContext
-                        sensors={sensors}
-                        collisionDetection={closestCenter}
-                        onDragStart={() => setIsDragging(true)}
-                        onDragCancel={() => setIsDragging(false)}
-                        onDragEnd={handleDragEnd}
-                    >
                     <TableBody>
                         {isInitialLoading && (
                             <TableRow>
@@ -1478,7 +1463,6 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                                         position: 'sticky',
                                         top: 41,
                                         zIndex: 3,
-                                        borderRight: '1px solid #e2e8f0',
                                         py: 1,
                                         minWidth: 36,
                                         bgcolor: '#fff',
@@ -1489,7 +1473,6 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                                         position: 'sticky',
                                         top: 41,
                                         zIndex: 3,
-                                        borderRight: '1px solid #e2e8f0',
                                         py: 1,
                                         minWidth: 52,
                                         bgcolor: '#fff',
@@ -1500,7 +1483,6 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                                         position: 'sticky',
                                         top: 41,
                                         zIndex: 3,
-                                        borderRight: '1px solid #e2e8f0',
                                         py: 1,
                                         minWidth: 300,
                                         bgcolor: '#fff',
@@ -1510,9 +1492,9 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                                         <IconButton
                                             size="small"
                                             onClick={addRow}
-                                            sx={{width: 28, height: 28, '&:hover': {backgroundColor: 'transparent'}}}
+                                            sx={actionSx}
                                         >
-                                            <IconPlus size={18} color="#1976d2"/>
+                                            <IconPlus size={17}/>
                                         </IconButton>
                                     </Tooltip>
                                 </TableCell>
@@ -1573,13 +1555,23 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                             </SortableContext>
                         )}
                     </TableBody>
-                    </DndContext>
                 </Table>
+                </DndContext>
             </TableContainer>
 
-            <Typography sx={{fontSize: '0.8rem', color: '#64748b', pl: 1}}>
-                {filteredRows.length} row{filteredRows.length === 1 ? '' : 's'}
-            </Typography>
+            <PaginationFooter
+                page={page}
+                pageSize={pageSize}
+                totalRows={allFilteredRows.length}
+                visibleRows={filteredRows.length}
+                pageCount={pageCount}
+                onPageChange={setPage}
+                onPageSizeChange={(size) => {
+                    setPageSize(size);
+                    setPage(0);
+                }}
+                selectedCount={selectedRowIds.size}
+            />
         </Box>
     );
 };

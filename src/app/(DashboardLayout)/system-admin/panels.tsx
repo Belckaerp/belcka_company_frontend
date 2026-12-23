@@ -103,7 +103,7 @@ const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
       label="Pricework settings"
       isAdmin={isAdmin}
       sections={[
-        { key: "pricework", label: "Pricework", slug: "kb_settings_price_work", render: () => <TaskPricingMatrix onSaveSuccess={onSaveSuccess} /> },
+        { key: "pricework", label: "Pricework rates", slug: "kb_settings_price_work", render: () => <TaskPricingMatrix onSaveSuccess={onSaveSuccess} /> },
         {
           key: "nhf",
           label: "NHF Rates",
