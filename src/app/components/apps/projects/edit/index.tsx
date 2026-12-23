@@ -1204,7 +1204,7 @@ const EditProject: React.FC<EditProjectProps> = ({
           width={640}
           onSubmit={handleSubmit}
           // IOSSwitch already sets the knob's 3px margin: no extra padding from the modal's switch style.
-          contentSx={{ "&&& .MuiSwitch-root .MuiSwitch-switchBase": { p: 0 } }}
+          contentSx={{ "&&& .MuiSwitch-root .MuiSwitch-switchBase": { p: 0 }, borderBottom: "1px solid #e0e3e6" }}
           footerStart={
             <Stack direction="row" gap="4px" flexWrap="wrap">
               <Button
@@ -1245,6 +1245,7 @@ const EditProject: React.FC<EditProjectProps> = ({
           subtitle={formData.name || project?.name}
           onClose={handleBudgetClose}
           busy={isBudgetSaving}
+          contentSx={{ borderBottom: "1px solid #e0e3e6" }}
           width={480}
           onSubmit={handleBudgetSubmit}
           footerStart={

@@ -24,6 +24,7 @@ import {
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface ToolCategoriesDrawerProps {
   open: boolean;
@@ -277,9 +278,9 @@ const ToolCategoriesDrawer: React.FC<ToolCategoriesDrawerProps> = ({
             onChange={(e) => setCategoryName(e.target.value)}
           />
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenDialog(false)} color="inherit" variant="outlined">
-            Cancel
+        <DialogActions disableSpacing sx={modalFooterSx}>
+          <Button onClick={() => setOpenDialog(false)} variant="outlined">
+            Close
           </Button>
           <Button
             onClick={handleAddEdit}

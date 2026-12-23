@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 type AssignCategoryDialogProps = {
   open: boolean;
@@ -87,14 +88,9 @@ const AssignCategoryDialog: React.FC<AssignCategoryDialogProps> = ({
           )}
         />
       </DialogContent>
-      <DialogActions>
-        <Button
-          onClick={onClose}
-          variant="outlined"
-          color="error"
-          disabled={saving}
-        >
-          Cancel
+      <DialogActions disableSpacing sx={modalFooterSx}>
+        <Button onClick={onClose} variant="outlined" disabled={saving}>
+          Close
         </Button>
         <Button
           onClick={handleAssign}

@@ -32,6 +32,7 @@ import CustomTextField from "@/app/components/forms/theme-elements/CustomTextFie
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import { useSession } from "next-auth/react";
 import Cookies from "js-cookie";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface DraftPurchaseOrderProps {
   open: boolean;
@@ -530,17 +531,15 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
       </Drawer>
 
       {/* Edit Draft Drawer */}
-      <Drawer
-        anchor="bottom"
+      <Dialog
         open={editOpen}
         onClose={() => setEditOpen(false)}
+        fullWidth
+        maxWidth="lg"
         PaperProps={{
           sx: {
-            borderRadius: 0,
-            height: "97vh",
-            boxShadow: "none",
-            borderTopLeftRadius: 12,
-            borderTopRightRadius: 12,
+            height: "calc(100% - 64px)",
+            borderRadius: 3,
             overflow: "hidden",
           },
         }}
@@ -934,47 +933,26 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
         </Box>
 
         {/* Action buttons */}
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 2,
-            p: 2,
-            mt: "auto",
-          }}
-        >
-          <Box display="flex" gap={2} flexWrap="wrap">
-            <Button
-              color="primary"
-              variant="contained"
-              size="large"
-              onClick={() => handleSaveDraft(false)}
-              disabled={isSaving}
-              sx={{ minWidth: 120 }}
-            >
-              Create Order
-            </Button>
-            <Button
-              color="inherit"
-              variant="outlined"
-              onClick={() => setEditOpen(false)}
-            >
-              Close
-            </Button>
-          </Box>
+        <Box sx={modalFooterSx}>
+          <Button variant="outlined" onClick={() => setEditOpen(false)}>
+            Close
+          </Button>
           <Button
-            color="primary"
-            variant="contained"
-            size="large"
+            variant="outlined"
             onClick={() => handleSaveDraft(true)}
             disabled={isSaving}
-            >
+          >
             Update Draft
           </Button>
+          <Button
+            variant="contained"
+            onClick={() => handleSaveDraft(false)}
+            disabled={isSaving}
+          >
+            Create Order
+          </Button>
         </Box>
-      </Drawer>
+      </Dialog>
     </>
   );
 };

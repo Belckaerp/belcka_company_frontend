@@ -4,13 +4,16 @@ import {
   Autocomplete,
   Box,
   Button,
-  Drawer,
-  Grid,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   IconButton,
+  Stack,
   TextField,
   Typography,
 } from "@mui/material";
-import { IconArrowLeft } from "@tabler/icons-react";
+import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import { GOOGLE_MAPS_SHARED_LOADER_OPTIONS } from "@/utils/googleMaps";
@@ -20,6 +23,7 @@ import {
   Marker,
   useJsApiLoader,
 } from "@react-google-maps/api";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface CaseAddDrawerProps {
   open: boolean;
@@ -220,180 +224,201 @@ export default function CaseAddDrawer({
     }
   };
 
+  const projectOptions = projects || [];
+  const addressOptions = (parentAddresses || []).filter(
+    (item) => !item.is_conflict,
+  );
+  const panelSx = {
+    flex: 1,
+    minWidth: 0,
+    border: 1,
+    borderColor: "divider",
+    borderRadius: 2,
+  };
+
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={handleClose}
-      sx={{
-        width: 500,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
-          width: 500,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
-        },
-      }}
+      fullWidth
+      maxWidth="md"
+      PaperProps={{ sx: { borderRadius: 3 } }}
     >
-      <Box display="flex" flexDirection="column" height="100%">
-        <Box height={"100%"}>
-          <form onSubmit={handleSubmit} className="address-form">
-            <Grid container>
-              <Grid size={{ xs: 12 }}>
-                <Box
-                  display={"flex"}
-                  alignContent={"center"}
-                  alignItems={"center"}
-                  flexWrap={"wrap"}
-                >
-                  <IconButton size="small" onClick={handleClose}>
-                    <IconArrowLeft size={18} />
-                  </IconButton>
-                  <Typography variant="h6" color="inherit" fontWeight={600}>
-                    Add Case
-                  </Typography>
-                </Box>
-
-                <Box mb={2} mt={2}>
-                  <Autocomplete
-                    fullWidth
-                    disabled={Boolean(projectId)}
-                    options={projects || []}
-                    value={
-                      (projects || []).find(
-                        (p: any) => Number(p.id) === Number(formData.project_id),
-                      ) || null
-                    }
-                    onChange={(_e, newVal: any) =>
-                      setFormData((prev: any) => ({
-                        ...prev,
-                        project_id: newVal ? newVal.id : null,
-                        ...(newVal?.radius != null
-                          ? { radius: newVal.radius }
-                          : {}),
-                        ...(newVal?.color ? { color: newVal.color } : {}),
-                      }))
-                    }
-                    getOptionLabel={(option: any) => option.name || ""}
-                    isOptionEqualToValue={(option: any, value: any) =>
-                      option.id === value.id
-                    }
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Select Project"
-                        placeholder="Project"
-                      />
-                    )}
-                  />
-                </Box>
-
-                <Box mb={2} mt={2}>
-                  <Autocomplete
-                    fullWidth
-                    options={
-                      parentAddresses.filter((item) => !item.is_conflict) || []
-                    }
-                    value={
-                      parentAddresses
-                        ?.filter((item) => !item.is_conflict)
-                        .find(
-                          (p: any) => p.id === formData.parent_address_id,
-                        ) || null
-                    }
-                    onChange={handleParentAddressChange}
-                    getOptionLabel={(option: any) => option.name || ""}
-                    isOptionEqualToValue={(option: any, value: any) =>
-                      option.id === value?.id
-                    }
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Select Address"
-                        placeholder="Address"
-                      />
-                    )}
-                  />
-                </Box>
-
-                {isLoaded && selectedLocation && (
-                  <Box
-                    sx={{ marginTop: 3 }}
-                    width={"98%"}
-                    className="slider_wrapper"
-                  >
-                    <GoogleMap
-                      zoom={17}
-                      center={selectedLocation}
-                      onLoad={(map) => {
-                        mapRef.current = map;
-                      }}
-                      mapContainerStyle={{
-                        width: "100%",
-                        height: "400px",
-                        marginTop: "20px",
-                      }}
-                    >
-                      <Marker position={selectedLocation} />
-
-                      <Circle
-                        center={selectedLocation}
-                        radius={formData.radius}
-                        onLoad={(circle) => {
-                          circleRef.current = circle;
-                          if (mapRef.current) {
-                            const bounds = circle.getBounds();
-                            if (bounds) {
-                              mapRef.current.fitBounds(bounds);
-                            }
-                          }
-                        }}
-                        options={{
-                          draggable: false,
-                          editable: false,
-                          clickable: false,
-                          fillColor: formData.color ?? "#FF0000",
-                          fillOpacity: 0.3,
-                          strokeColor: formData.color ?? "#FF0000",
-                          strokeOpacity: 1,
-                          strokeWeight: 1,
-                        }}
-                      />
-                    </GoogleMap>
-                  </Box>
-                )}
-              </Grid>
-            </Grid>
-
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "start",
-                gap: 2,
-                marginTop: 3,
-              }}
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}
+      >
+        <DialogTitle sx={{ px: 2.5, pt: 2, pb: 1 }}>
+          <Stack direction="row" spacing={1} alignItems="flex-start">
+            <IconButton
+              aria-label="Back"
+              onClick={handleClose}
+              sx={{ mt: 0.25 }}
             >
-              <Button
-                color="primary"
-                variant="contained"
-                size="large"
-                type="submit"
-                className="drawer_buttons"
-                disabled={isSaving}
-              >
-                {isSaving ? "Saving..." : "Save"}
-              </Button>
-              <Button
-                color="inherit"
-                variant="outlined"
-                onClick={handleClose}
-              >
-                Close
-              </Button>
+              <IconArrowLeft size={18} />
+            </IconButton>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography variant="h5" fontWeight={600}>
+                Add case
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Pick a project and an address to create a case.
+              </Typography>
             </Box>
-          </form>
-        </Box>
+            <IconButton aria-label="Close" onClick={handleClose}>
+              <IconX size={18} />
+            </IconButton>
+          </Stack>
+        </DialogTitle>
+        <DialogContent sx={{ px: 2.5, pt: 1 }}>
+          <Stack
+            direction={{ xs: "column", md: "row" }}
+            spacing={2}
+            alignItems="stretch"
+          >
+            <Box sx={{ ...panelSx, p: 2 }}>
+              <Typography fontWeight={600} mb={1.5}>
+                Case details
+              </Typography>
+              <Autocomplete
+                fullWidth
+                disabled={Boolean(projectId)}
+                options={projectOptions}
+                value={
+                  projectOptions.find(
+                    (p: any) => Number(p.id) === Number(formData.project_id),
+                  ) || null
+                }
+                onChange={(_e, newVal: any) =>
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    project_id: newVal ? newVal.id : null,
+                    ...(newVal?.radius != null ? { radius: newVal.radius } : {}),
+                    ...(newVal?.color ? { color: newVal.color } : {}),
+                  }))
+                }
+                getOptionLabel={(option: any) => option.name || ""}
+                isOptionEqualToValue={(option: any, value: any) =>
+                  option.id === value.id
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Select Project"
+                    placeholder="Project"
+                  />
+                )}
+              />
+              <Autocomplete
+                fullWidth
+                sx={{ mt: 2 }}
+                options={addressOptions}
+                value={
+                  addressOptions.find(
+                    (p: any) => p.id === formData.parent_address_id,
+                  ) || null
+                }
+                onChange={handleParentAddressChange}
+                getOptionLabel={(option: any) => option.name || ""}
+                isOptionEqualToValue={(option: any, value: any) =>
+                  option.id === value?.id
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Select Address"
+                    placeholder="Address"
+                  />
+                )}
+              />
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                display="block"
+                mt={1.5}
+              >
+                The case uses the address location and the project radius.
+              </Typography>
+            </Box>
+            <Box sx={{ ...panelSx, flex: 1.15, p: 1.5 }}>
+              <Typography fontWeight={600} mb={1}>
+                Location preview
+              </Typography>
+              <Box
+                sx={{
+                  height: 340,
+                  borderRadius: 2,
+                  overflow: "hidden",
+                  border: 1,
+                  borderColor: "divider",
+                  bgcolor: "grey.100",
+                  display: "grid",
+                  placeItems: "center",
+                }}
+              >
+                {isLoaded && selectedLocation ? (
+                  <GoogleMap
+                    zoom={17}
+                    center={selectedLocation}
+                    onLoad={(map) => {
+                      mapRef.current = map;
+                    }}
+                    mapContainerStyle={{ width: "100%", height: "100%" }}
+                  >
+                    <Marker position={selectedLocation} />
+                    <Circle
+                      center={selectedLocation}
+                      radius={formData.radius}
+                      onLoad={(circle) => {
+                        circleRef.current = circle;
+                        if (mapRef.current) {
+                          const bounds = circle.getBounds();
+                          if (bounds) {
+                            mapRef.current.fitBounds(bounds);
+                          }
+                        }
+                      }}
+                      options={{
+                        draggable: false,
+                        editable: false,
+                        clickable: false,
+                        fillColor: formData.color ?? "#FF0000",
+                        fillOpacity: 0.3,
+                        strokeColor: formData.color ?? "#FF0000",
+                        strokeOpacity: 1,
+                        strokeWeight: 1,
+                      }}
+                    />
+                  </GoogleMap>
+                ) : (
+                  <Typography variant="body2" color="text.secondary">
+                    No address selected
+                  </Typography>
+                )}
+              </Box>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                display="block"
+                mt={1}
+              >
+                {selectedLocation
+                  ? `${formData.name || "Selected address"} · radius ${formData.radius ?? defaultRadius} m`
+                  : "Select an address to see it on the map."}
+              </Typography>
+            </Box>
+          </Stack>
+        </DialogContent>
+        <DialogActions disableSpacing sx={modalFooterSx}>
+          <Button variant="outlined" onClick={handleClose}>
+            Close
+          </Button>
+          <Button variant="contained" type="submit" disabled={isSaving}>
+            {isSaving ? "Saving..." : "Save case"}
+          </Button>
+        </DialogActions>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 }

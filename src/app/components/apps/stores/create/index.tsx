@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
@@ -15,6 +14,7 @@ import {
   TableRow,
   TableCell,
   TableBody,
+  Dialog,
 } from "@mui/material";
 import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
@@ -38,6 +38,7 @@ import {
   useReactTable} from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface SupplierFormData {
   id: number;
@@ -353,17 +354,15 @@ const CreateStore: React.FC<CreateStoreProps> = ({
   }));
 
   return (
-    <Drawer
-      anchor="bottom"
+    <Dialog
       open={open}
       onClose={onClose}
+      fullWidth
+      maxWidth="lg"
       PaperProps={{
         sx: {
-          borderRadius: 0,
-          height: "95vh",
-          boxShadow: "none",
-          borderTopLeftRadius: 12,
-          borderTopRightRadius: 12,
+          height: "calc(100% - 64px)",
+          borderRadius: 3,
           overflow: "hidden",
         },
       }}
@@ -664,44 +663,18 @@ const CreateStore: React.FC<CreateStoreProps> = ({
                 </Box>
               </form>
             </Box>
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "start",
-                gap: 2,
-                mt: 2,
-                mb: 2,
-              }}
-            >
-              <Button
-                color="primary"
-                variant="contained"
-                type="submit"
-                onClick={handleSubmit}
-                disabled={isSaving}
-                sx={{ borderRadius: 3, width: "20%" }}
-              >
-                {isSaving ? "Saving..." : "Save"}
-              </Button>
-              <Button
-                color="inherit"
-                variant="outlined"
-                onClick={onClose}
-              >
-                Close
-              </Button>
-            </Box>
           </Grid>
 
           <Grid
             container
             spacing={2}
-            height="calc(100vh - var(--page-offset, 100px))"
+            height="100%"
             display="flex"
             flexDirection="column"
+            flexWrap="nowrap"
             size={{ xs: 12, md: 8 }}
             sx={{
-              overflowY: "auto",
+              overflow: "hidden",
               pl: 1,
             }}
           >
@@ -709,10 +682,12 @@ const CreateStore: React.FC<CreateStoreProps> = ({
               sx={{
                 flex: 1,
                 minHeight: 0,
-                overflow: "auto",
+                display: "flex",
+                flexDirection: "column",
+                overflow: "hidden",
               }}
             >
-              <TableContainer>
+              <TableContainer sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
                 <Table stickyHeader aria-label="sticky table">
                   <TableHead>
                     {table.getHeaderGroups().map((headerGroup) => (
@@ -831,7 +806,20 @@ const CreateStore: React.FC<CreateStoreProps> = ({
           </Grid>
         </Grid>
       </Box>
-    </Drawer>
+      <Box sx={modalFooterSx}>
+        <Button variant="outlined" onClick={onClose}>
+          Close
+        </Button>
+        <Button
+          variant="contained"
+          type="submit"
+          onClick={handleSubmit}
+          disabled={isSaving}
+        >
+          {isSaving ? "Saving..." : "Save"}
+        </Button>
+      </Box>
+    </Dialog>
   );
 };
 

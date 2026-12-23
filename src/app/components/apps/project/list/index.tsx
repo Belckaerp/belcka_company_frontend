@@ -80,7 +80,7 @@ import { useRouter } from "next/navigation";
 import { Grid } from "@mui/system";
 import type { SystemStyleObject } from "@mui/system";
 import type { Theme } from "@mui/material/styles";
-import { primaryTint } from "@/utils/theme/compactTokens";
+import { primaryTint, modalFooterSx } from "@/utils/theme/compactTokens";
 import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -2026,13 +2026,13 @@ const ProjectDashboard = () => {
               helperText={sectionError || " "}
             />
           </DialogContent>
-          <DialogActions>
+          <DialogActions disableSpacing sx={modalFooterSx}>
             <Button
-              color="inherit"
+              variant="outlined"
               disabled={sectionSaving}
               onClick={() => setSectionDialogOpen(false)}
             >
-              Cancel
+              Close
             </Button>
             <Button
               variant="contained"

@@ -316,10 +316,11 @@ const ProductSetting = () => {
         onClose={() => setOpenModal(false)}
         onSubmit={handleSave}
         busy={loading}
+        contentSx={{ borderBottom: "1px solid #e0e3e6" }}
         footer={
           <>
             <Button variant="outlined" onClick={() => setOpenModal(false)} sx={[modalOutlinedBtnSx, { "&&&": { py: "8px" } }]}>
-              Cancel
+              Close
             </Button>
             <Button type="submit" variant="contained" disabled={loading || !selectedUser} sx={[modalPrimaryBtnSx, disabledPrimarySx]}>
               {loading ? "Saving..." : "Save changes"}

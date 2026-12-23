@@ -1349,6 +1349,13 @@ const PurchaseProductList: React.FC<Props> = ({
             >
               Low stock
             </Button>
+            <Button
+              variant="contained"
+              startIcon={<IconFileImport size={16} />}
+              onClick={handleModelOpen}
+            >
+              Import
+            </Button>
             <Box display={"flex"} gap={2}>
               {filters.project && (
                 <Typography display={"flex"} alignItems={"flex-start"} gap={2}>
@@ -1503,13 +1510,6 @@ const PurchaseProductList: React.FC<Props> = ({
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
-            <Button
-              variant="contained"
-              startIcon={<IconFileImport size={16} />}
-              onClick={handleModelOpen}
-            >
-              Import
-            </Button>
             <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}

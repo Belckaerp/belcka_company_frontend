@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import {
-  Drawer,
   Box,
   Typography,
   IconButton,
@@ -11,11 +10,13 @@ import {
   MenuItem,
   InputAdornment,
   Avatar,
+  Dialog,
 } from "@mui/material";
 import { IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import SearchIcon from "@mui/icons-material/Search";
 import { debounce } from "lodash";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface OtherProductFormProps {
   open: boolean;
@@ -88,7 +89,18 @@ const OtherProductForm = ({
   );
 
   return (
-    <Drawer anchor="right" open={open} onClose={onClose}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth={false}
+      PaperProps={{
+        sx: {
+          width: 600,
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
+        },
+      }}
+    >
       <Box
         sx={{
           bgcolor: "white",
@@ -97,6 +109,7 @@ const OtherProductForm = ({
           display: "flex",
           flexDirection: "column",
           height: "100%",
+          minHeight: 0,
         }}
       >
         {/* Header */}
@@ -638,27 +651,17 @@ const OtherProductForm = ({
             </Box>
           </Box>
           {/* Static Footer */}
-          <Box
-            px={3}
-            py={2}
-            borderTop="1px solid #f0f0f0"
-            display="flex"
-            justifyContent="flex-start"
-            bgcolor="white"
-          >
-            <Button
-              variant="contained"
-              color="primary"
-              className="drawer_buttons"
-              type="submit"
-              disabled={isSaving}
-                >
+          <Box sx={modalFooterSx}>
+            <Button variant="outlined" onClick={onClose}>
+              Close
+            </Button>
+            <Button variant="contained" type="submit" disabled={isSaving}>
               {isSaving ? "Saving..." : mode === "create" ? "Submit" : "Update"}
             </Button>
           </Box>
         </Box>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

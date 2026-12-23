@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Box, Button, Drawer, IconButton, Typography } from "@mui/material";
+import { Box, Button, IconButton, Typography, Dialog } from "@mui/material";
 import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
@@ -14,6 +14,7 @@ interface Props {
 import toast from "react-hot-toast";
 import { AxiosResponse } from "axios";
 import TiptapEditor from "@/app/(DashboardLayout)/forms/form-tiptap/TiptapEditor";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 const TermsAndConditions: React.FC<Props> = ({ open, onClose, companyId }) => {
   const [data, setData] = useState<any[]>([]);
@@ -64,19 +65,16 @@ const TermsAndConditions: React.FC<Props> = ({ open, onClose, companyId }) => {
     }
   };
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={onClose}
-      sx={{
-        width: 500,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
+      maxWidth={false}
+      PaperProps={{
+        sx: {
           width: 500,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
-          display: "flex",
-          flexDirection: "column",
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
+          p: 2,
         },
       }}
     >
@@ -122,35 +120,20 @@ const TermsAndConditions: React.FC<Props> = ({ open, onClose, companyId }) => {
           </Box>
         </form>
       </Box>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "start",
-          gap: 2,
-          p: 2,
-          pb: 0,
-          mt: "auto",
-        }}
-      >
+      <Box sx={{ ...modalFooterSx, mx: -2, mb: -2, mt: 2 }}>
+        <Button variant="outlined" onClick={onClose}>
+          Close
+        </Button>
         <Button
-          color="primary"
           variant="contained"
-          size="large"
           type="submit"
           onClick={handleSubmit}
           disabled={isSaving}
         >
           {isSaving ? "Saving..." : "Save"}
         </Button>
-        <Button
-          color="inherit"
-          onClick={onClose}
-          variant="outlined"
-        >
-          Close
-        </Button>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

@@ -894,18 +894,6 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                             },
                         }}
                     />
-                    <Button
-                        variant="contained"
-                        className="filled-button"
-                        startIcon={<IconPlus size={16} />}
-                        onClick={(e) => {
-                            e.preventDefault();
-                            handleOpenCreateDrawer();
-                        }}
-                        sx={{ flexShrink: 0 }}
-                    >
-                        Add
-                    </Button>
                 </Stack>
                 <Stack
                     direction="row"
@@ -1090,6 +1078,18 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                   </FormGroup>
               </Box>
                     </Popover>
+                     <Button
+                        variant="contained"
+                        className="filled-button"
+                        startIcon={<IconPlus size={16} />}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleOpenCreateDrawer();
+                        }}
+                        sx={{ flexShrink: 0 }}
+                    >
+                        Add
+                    </Button>
                     {!readOnly && <Button
                         variant="outlined"
                         color="primary"

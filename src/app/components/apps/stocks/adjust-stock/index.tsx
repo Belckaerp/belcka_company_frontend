@@ -7,10 +7,10 @@ import {
   Button,
   createFilterOptions,
   Divider,
-  Drawer,
   IconButton,
   TextField,
   Typography,
+  Dialog,
 } from "@mui/material";
 import {
   IconArrowLeft,
@@ -27,6 +27,7 @@ import CustomTextField from "@/app/components/forms/theme-elements/CustomTextFie
 import { useSession } from "next-auth/react";
 import Cookies from "js-cookie";
 import { User } from "next-auth";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface Props {
   open: boolean;
@@ -293,18 +294,16 @@ const AdjustStock: React.FC<Props> = ({
   };
 
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={onClose}
+      maxWidth={false}
       PaperProps={{
         sx: {
           width: 460,
-          maxWidth: "100%",
-          borderRadius: 0,
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
           overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
         },
       }}
     >
@@ -641,21 +640,12 @@ const AdjustStock: React.FC<Props> = ({
         </Box>
       </Box>
 
-      <Box
-        display="flex"
-        gap={1}
-        px={2.5}
-        py={1.5}
-        mt="auto"
-        borderTop="1px solid"
-        borderColor="divider"
-        sx={{ bgcolor: "#fafafa" }}
-      >
-        <Button color="inherit" variant="outlined" onClick={onClose}>
+      <Box sx={modalFooterSx}>
+        <Button variant="outlined" onClick={onClose}>
           Close
         </Button>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

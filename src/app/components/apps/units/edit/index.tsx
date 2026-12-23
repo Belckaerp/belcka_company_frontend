@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
@@ -9,11 +8,13 @@ import {
   Select,
   MenuItem,
   SelectChangeEvent,
+  Dialog,
 } from "@mui/material";
-import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
+import { IconArrowLeft as ArrowBackIcon, IconX } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import { Stack } from "@mui/system";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 const typeMap: Record<string, string> = {
   1: "Length",
@@ -92,20 +93,19 @@ const EditUnit: React.FC<EditUnitProps> = ({
   }, [id, open]);
 
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={onClose}
-      sx={{
-        width: 450,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
+      maxWidth={false}
+      PaperProps={{
+        sx: {
           width: 450,
-          backgroundColor: "#f9f9f9",
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
         },
       }}
     >
-      <Box display="flex" flexDirection="column" height="100%">
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
         <Box display="flex" alignItems="center" flexWrap="wrap" p={1}>
           <IconButton size="small" onClick={onClose} aria-label="close drawer">
             <ArrowBackIcon size={18} />
@@ -113,10 +113,18 @@ const EditUnit: React.FC<EditUnitProps> = ({
           <Typography variant="h6" fontWeight={500}>
             Edit Unit
           </Typography>
+          <IconButton
+            size="small"
+            aria-label="Close"
+            onClick={onClose}
+            sx={{ ml: "auto" }}
+          >
+            <IconX size={18} />
+          </IconButton>
         </Box>
 
-        <Box height="100%" p={2}>
-          <form onSubmit={EditUnit} className="address-form">
+        <Box flex={1} minHeight={0} overflow="auto" p={2}>
+          <form id="unit-edit-form" onSubmit={EditUnit} className="address-form">
             <Box>
               <Typography>Name</Typography>
               <CustomTextField
@@ -151,7 +159,10 @@ const EditUnit: React.FC<EditUnitProps> = ({
                     }}
                     renderValue={(value) =>
                       value ? (
-                        <Typography sx={{ fontSize: "0.875rem" }} component="span">
+                        <Typography
+                          sx={{ fontSize: "0.875rem" }}
+                          component="span"
+                        >
                           {typeMap[value] || "Select unit type"}
                         </Typography>
                       ) : (
@@ -171,36 +182,23 @@ const EditUnit: React.FC<EditUnitProps> = ({
               </Stack>
             </Box>
 
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "start",
-                gap: 2,
-                mt: "auto",
-              }}
-            >
-              <Button
-                color="primary"
-                variant="contained"
-                size="large"
-                type="submit"
-                disabled={isSaving}
-                className="drawer_buttons"
-              >
-                {isSaving ? "Saving..." : "Save"}
-              </Button>
-              <Button
-                color="inherit"
-                variant="outlined"
-                onClick={onClose}
-              >
-                Close
-              </Button>
-            </Box>
           </form>
         </Box>
+        <Box sx={modalFooterSx}>
+          <Button variant="outlined" onClick={onClose}>
+            Close
+          </Button>
+          <Button
+            variant="contained"
+            type="submit"
+            form="unit-edit-form"
+            disabled={isSaving}
+          >
+            {isSaving ? "Saving..." : "Save"}
+          </Button>
+        </Box>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 
