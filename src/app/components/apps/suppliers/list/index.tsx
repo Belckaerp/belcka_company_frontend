@@ -52,6 +52,7 @@ import TablePaginationFooter from "@/app/components/common/TablePaginationFooter
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
 import ColumnsButton from "@/app/components/common/ColumnsButton";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 dayjs.extend(customParseFormat);
 
 interface SupplierFormData {
@@ -1362,8 +1363,10 @@ const SupplierList = () => {
               ))}
             </Grid>
           </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setOpenImageManager(false)}>Cancel</Button>
+          <DialogActions disableSpacing sx={modalFooterSx}>
+            <Button variant="outlined" onClick={() => setOpenImageManager(false)}>
+              Close
+            </Button>
             <Button
               variant="contained"
               onClick={() => {

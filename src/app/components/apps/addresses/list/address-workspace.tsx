@@ -80,12 +80,7 @@ import ExcelImportModal from "@/app/components/common/ExcelImportModal";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { useServerTable } from "@/hooks/useServerTable";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
-import {
-  moreButtonSx,
-  pillTabsSx,
-  statusBadgeSx,
-  type StatusTone,
-} from "@/utils/theme/compactTokens";
+import { moreButtonSx, pillTabsSx, statusBadgeSx, type StatusTone, modalFooterSx } from "@/utils/theme/compactTokens";
 
 dayjs.extend(customParseFormat);
 
@@ -1523,352 +1518,351 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
           ) : null}
         </Box>
 
-        {panel ? (
-          <Box
-            sx={{
-              width: { xs: "100%", md: 400 },
-              flexShrink: 0,
-              borderLeft: 1,
-              borderColor: "divider",
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <Stack
-              direction="row"
-              alignItems="flex-start"
-              justifyContent="space-between"
-              sx={{ p: 2 }}
+        <Dialog
+          open={Boolean(panel)}
+          onClose={() => setPanel(null)}
+          fullWidth
+          maxWidth="sm"
+          PaperProps={{ sx: { borderRadius: 3 } }}
+        >
+          {panel ? (
+            <Box
+              sx={{
+                minHeight: 0,
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+              }}
             >
-              <Box>
-                <Typography variant="h6" fontWeight={500}>
-                  {panel.mode === "address"
-                    ? "Edit address"
-                    : panel.caseId
-                      ? "Edit case"
-                      : "Create case"}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {panel.mode === "address"
-                    ? "Shared location details for every case."
-                    : panel.caseId
-                      ? "Project, scope and progress for this case."
-                      : panel.addressIds.length > 1
-                        ? "Creates a separate case for each selected address."
-                        : "Allocates this address to a project."}
-                </Typography>
-              </Box>
-              <IconButton
-                aria-label="Close panel"
-                onClick={() => setPanel(null)}
+              <Stack
+                direction="row"
+                alignItems="flex-start"
+                justifyContent="space-between"
+                sx={{ p: 2 }}
               >
-                <IconX size={18} />
-              </IconButton>
-            </Stack>
-            <Divider />
-            <Stack
-              spacing={2}
-              sx={{ p: 2, flex: 1, minHeight: 0, overflow: "auto" }}
-            >
-              {panel.mode === "address" && panelAddress ? (
-                <>
-                  <TextField
-                    label="Address name"
-                    value={addressForm.shortName}
-                    onChange={(event) =>
-                      setAddressForm((current) => ({
-                        ...current,
-                        shortName: event.target.value,
-                      }))
-                    }
-                  />
-                  <TextField
-                    label="Street / address"
-                    value={addressForm.street}
-                    onChange={(event) =>
-                      setAddressForm((current) => ({
-                        ...current,
-                        street: event.target.value,
-                      }))
-                    }
-                    required
-                  />
-                  <TextField
-                    label="Postcode"
-                    value={addressForm.postcode}
-                    onChange={(event) =>
-                      setAddressForm((current) => ({
-                        ...current,
-                        postcode: event.target.value,
-                      }))
-                    }
-                    required
-                  />
-                  <PlaceSearch
-                    mapsReady={isLoaded}
-                    onPick={(place) => {
-                      if (!hasPoint(place.lat, place.lng)) {
-                        toast.error(
-                          "That address has no map location, so its boundary cannot be shown.",
-                        );
-                      }
-                      setAddressForm((current) => ({
-                        ...current,
-                        street: place.street,
-                        postcode: place.postcode || current.postcode,
-                        lat: hasPoint(place.lat, place.lng)
-                          ? place.lat
-                          : current.lat,
-                        lng: hasPoint(place.lat, place.lng)
-                          ? place.lng
-                          : current.lng,
-                        useRadius:
-                          hasPoint(place.lat, place.lng) || current.useRadius,
-                      }));
-                    }}
-                  />
-                  <TextField
-                    select
-                    label="Type"
-                    value={addressForm.type}
-                    onChange={(event) =>
-                      setAddressForm((current) => ({
-                        ...current,
-                        type: event.target.value,
-                      }))
-                    }
-                  >
-                    <MenuItem value="address">Address</MenuItem>
-                    <MenuItem value="location">Location</MenuItem>
-                  </TextField>
-                  <Box>
-                    <Stack direction="row" justifyContent="space-between">
-                      <Typography variant="body2">
-                        Location radius {addressForm.radius} m
-                      </Typography>
-                    </Stack>
-                    <Slider
-                      min={10}
-                      max={Math.max(200, addressForm.radius)}
-                      value={addressForm.radius}
-                      disabled={!hasPoint(addressForm.lat, addressForm.lng)}
-                      onChange={(_event, value) =>
+                <Box>
+                  <Typography variant="h6" fontWeight={500}>
+                    {panel.mode === "address"
+                      ? "Edit address"
+                      : panel.caseId
+                        ? "Edit case"
+                        : "Create case"}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {panel.mode === "address"
+                      ? "Shared location details for every case."
+                      : panel.caseId
+                        ? "Project, scope and progress for this case."
+                        : panel.addressIds.length > 1
+                          ? "Creates a separate case for each selected address."
+                          : "Allocates this address to a project."}
+                  </Typography>
+                </Box>
+                <IconButton
+                  aria-label="Close panel"
+                  onClick={() => setPanel(null)}
+                >
+                  <IconX size={18} />
+                </IconButton>
+              </Stack>
+              <Divider />
+              <Stack
+                spacing={2}
+                sx={{ p: 2, flex: 1, minHeight: 0, overflow: "auto" }}
+              >
+                {panel.mode === "address" && panelAddress ? (
+                  <>
+                    <TextField
+                      label="Address name"
+                      value={addressForm.shortName}
+                      onChange={(event) =>
                         setAddressForm((current) => ({
                           ...current,
-                          radius: Array.isArray(value) ? value[0] : value,
-                          useRadius: true,
+                          shortName: event.target.value,
                         }))
                       }
                     />
-                    {hasPoint(addressForm.lat, addressForm.lng) ? (
-                      <BoundaryMap
-                        isLoaded={isLoaded}
-                        lat={Number(addressForm.lat)}
-                        lng={Number(addressForm.lng)}
-                        radius={addressForm.radius}
-                      />
-                    ) : (
-                      <Typography variant="caption" color="text.secondary">
-                        Search and select an address to see its boundary.
-                      </Typography>
-                    )}
-                    <Typography variant="caption" color="text.secondary">
-                      Changes apply to the address. Each case keeps its own
-                      project, dates and scope.
-                    </Typography>
-                  </Box>
-                </>
-              ) : (
-                <>
-                  <Box
-                    sx={{
-                      p: 1.5,
-                      borderRadius: 2,
-                      bgcolor: "action.hover",
-                    }}
-                  >
-                    <Stack direction="row" spacing={1}>
-                      <IconMapPin size={18} />
-                      <Box>
-                        <Typography fontWeight={600}>
-                          {caseAddresses.length === 1
-                            ? addressTitle(caseAddresses[0])
-                            : `${caseAddresses.length} addresses`}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {caseAddresses.length === 1
-                            ? addressSubtitle(caseAddresses[0])
-                            : "Each address gets its own case."}
-                        </Typography>
-                      </Box>
-                    </Stack>
-                  </Box>
-                  <TextField
-                    select
-                    label="Project"
-                    value={caseForm.projectId}
-                    onChange={(event) =>
-                      setCaseForm((current) => ({
-                        ...current,
-                        projectId: event.target.value,
-                      }))
-                    }
-                    required
-                  >
-                    <MenuItem value="">Select a project</MenuItem>
-                    {projects.map((project) => (
-                      <MenuItem key={project.id} value={String(project.id)}>
-                        {project.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                  <TextField
-                    label="Scope / case title"
-                    value={caseForm.scope}
-                    onChange={(event) =>
-                      setCaseForm((current) => ({
-                        ...current,
-                        scope: event.target.value,
-                      }))
-                    }
-                    required
-                  />
-                  <TextField
-                    label="Reference (optional)"
-                    value={caseForm.reference}
-                    onChange={(event) =>
-                      setCaseForm((current) => ({
-                        ...current,
-                        reference: event.target.value,
-                      }))
-                    }
-                  />
-                  {caseForm.caseId ? (
-                    <>
-                      <TextField
-                        label="PO sum"
-                        value={caseForm.poSum}
-                        onChange={(event) =>
-                          setCaseForm((current) => ({
-                            ...current,
-                            poSum: event.target.value,
-                          }))
+                    <TextField
+                      label="Street / address"
+                      value={addressForm.street}
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          street: event.target.value,
+                        }))
+                      }
+                      required
+                    />
+                    <TextField
+                      label="Postcode"
+                      value={addressForm.postcode}
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          postcode: event.target.value,
+                        }))
+                      }
+                      required
+                    />
+                    <PlaceSearch
+                      mapsReady={isLoaded}
+                      onPick={(place) => {
+                        if (!hasPoint(place.lat, place.lng)) {
+                          toast.error(
+                            "That address has no map location, so its boundary cannot be shown.",
+                          );
                         }
-                      />
-                      <TextField
-                        label="Variation sum"
-                        value={caseForm.variationSum}
-                        onChange={(event) =>
-                          setCaseForm((current) => ({
-                            ...current,
-                            variationSum: event.target.value,
-                          }))
-                        }
-                      />
-                      <TextField
-                        label="Variation status"
-                        value={caseForm.variationStatus}
-                        onChange={(event) =>
-                          setCaseForm((current) => ({
-                            ...current,
-                            variationStatus: event.target.value,
-                          }))
-                        }
-                      />
-                      <TextField
-                        label="Client PO"
-                        value={caseForm.clientPo}
-                        onChange={(event) =>
-                          setCaseForm((current) => ({
-                            ...current,
-                            clientPo: event.target.value,
-                          }))
-                        }
-                      />
-                      <TextField
-                        label="Excel status"
-                        value={caseForm.excelStatus}
-                        multiline
-                        minRows={2}
-                        onChange={(event) =>
-                          setCaseForm((current) => ({
-                            ...current,
-                            excelStatus: event.target.value,
-                          }))
-                        }
-                      />
-                    </>
-                  ) : null}
-                  {caseForm.caseId ? (
+                        setAddressForm((current) => ({
+                          ...current,
+                          street: place.street,
+                          postcode: place.postcode || current.postcode,
+                          lat: hasPoint(place.lat, place.lng)
+                            ? place.lat
+                            : current.lat,
+                          lng: hasPoint(place.lat, place.lng)
+                            ? place.lng
+                            : current.lng,
+                          useRadius:
+                            hasPoint(place.lat, place.lng) || current.useRadius,
+                        }));
+                      }}
+                    />
+                    <TextField
+                      select
+                      label="Type"
+                      value={addressForm.type}
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          type: event.target.value,
+                        }))
+                      }
+                    >
+                      <MenuItem value="address">Address</MenuItem>
+                      <MenuItem value="location">Location</MenuItem>
+                    </TextField>
                     <Box>
                       <Stack direction="row" justifyContent="space-between">
-                        <Typography variant="body2">Progress</Typography>
                         <Typography variant="body2">
-                          {caseForm.progress}%
+                          Location radius {addressForm.radius} m
                         </Typography>
                       </Stack>
                       <Slider
-                        min={0}
-                        max={100}
-                        value={caseForm.progress}
+                        min={10}
+                        max={Math.max(200, addressForm.radius)}
+                        value={addressForm.radius}
+                        disabled={!hasPoint(addressForm.lat, addressForm.lng)}
                         onChange={(_event, value) =>
-                          setCaseForm((current) => ({
+                          setAddressForm((current) => ({
                             ...current,
-                            progress: Array.isArray(value) ? value[0] : value,
+                            radius: Array.isArray(value) ? value[0] : value,
+                            useRadius: true,
                           }))
                         }
                       />
+                      {hasPoint(addressForm.lat, addressForm.lng) ? (
+                        <BoundaryMap
+                          isLoaded={isLoaded}
+                          lat={Number(addressForm.lat)}
+                          lng={Number(addressForm.lng)}
+                          radius={addressForm.radius}
+                        />
+                      ) : (
+                        <Typography variant="caption" color="text.secondary">
+                          Search and select an address to see its boundary.
+                        </Typography>
+                      )}
                       <Typography variant="caption" color="text.secondary">
-                        {[
-                          activeCase?.status_text,
-                          recordDate(activeCase?.end_date)
-                            ? `End date ${recordDate(activeCase?.end_date)}`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ") ||
-                          "Status and end date update from this progress."}
+                        Changes apply to the address. Each case keeps its own
+                        project, dates and scope.
                       </Typography>
                     </Box>
-                  ) : null}
-                  {caseForm.caseId ? (
+                  </>
+                ) : (
+                  <>
+                    <Box
+                      sx={{
+                        p: 1.5,
+                        borderRadius: 2,
+                        bgcolor: "action.hover",
+                      }}
+                    >
+                      <Stack direction="row" spacing={1}>
+                        <IconMapPin size={18} />
+                        <Box>
+                          <Typography fontWeight={600}>
+                            {caseAddresses.length === 1
+                              ? addressTitle(caseAddresses[0])
+                              : `${caseAddresses.length} addresses`}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {caseAddresses.length === 1
+                              ? addressSubtitle(caseAddresses[0])
+                              : "Each address gets its own case."}
+                          </Typography>
+                        </Box>
+                      </Stack>
+                    </Box>
+                    <TextField
+                      select
+                      label="Project"
+                      value={caseForm.projectId}
+                      onChange={(event) =>
+                        setCaseForm((current) => ({
+                          ...current,
+                          projectId: event.target.value,
+                        }))
+                      }
+                      required
+                    >
+                      <MenuItem value="">Select a project</MenuItem>
+                      {projects.map((project) => (
+                        <MenuItem key={project.id} value={String(project.id)}>
+                          {project.name}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                    <TextField
+                      label="Scope / case title"
+                      value={caseForm.scope}
+                      onChange={(event) =>
+                        setCaseForm((current) => ({
+                          ...current,
+                          scope: event.target.value,
+                        }))
+                      }
+                      required
+                    />
+                    <TextField
+                      label="Reference (optional)"
+                      value={caseForm.reference}
+                      onChange={(event) =>
+                        setCaseForm((current) => ({
+                          ...current,
+                          reference: event.target.value,
+                        }))
+                      }
+                    />
+                    {caseForm.caseId ? (
+                      <>
+                        <TextField
+                          label="PO sum"
+                          value={caseForm.poSum}
+                          onChange={(event) =>
+                            setCaseForm((current) => ({
+                              ...current,
+                              poSum: event.target.value,
+                            }))
+                          }
+                        />
+                        <TextField
+                          label="Variation sum"
+                          value={caseForm.variationSum}
+                          onChange={(event) =>
+                            setCaseForm((current) => ({
+                              ...current,
+                              variationSum: event.target.value,
+                            }))
+                          }
+                        />
+                        <TextField
+                          label="Variation status"
+                          value={caseForm.variationStatus}
+                          onChange={(event) =>
+                            setCaseForm((current) => ({
+                              ...current,
+                              variationStatus: event.target.value,
+                            }))
+                          }
+                        />
+                        <TextField
+                          label="Client PO"
+                          value={caseForm.clientPo}
+                          onChange={(event) =>
+                            setCaseForm((current) => ({
+                              ...current,
+                              clientPo: event.target.value,
+                            }))
+                          }
+                        />
+                        <TextField
+                          label="Excel status"
+                          value={caseForm.excelStatus}
+                          multiline
+                          minRows={2}
+                          onChange={(event) =>
+                            setCaseForm((current) => ({
+                              ...current,
+                              excelStatus: event.target.value,
+                            }))
+                          }
+                        />
+                      </>
+                    ) : null}
+                    {caseForm.caseId ? (
+                      <Box>
+                        <Stack direction="row" justifyContent="space-between">
+                          <Typography variant="body2">Progress</Typography>
+                          <Typography variant="body2">
+                            {caseForm.progress}%
+                          </Typography>
+                        </Stack>
+                        <Slider
+                          min={0}
+                          max={100}
+                          value={caseForm.progress}
+                          onChange={(_event, value) =>
+                            setCaseForm((current) => ({
+                              ...current,
+                              progress: Array.isArray(value) ? value[0] : value,
+                            }))
+                          }
+                        />
+                        <Typography variant="caption" color="text.secondary">
+                          {[
+                            activeCase?.status_text,
+                            recordDate(activeCase?.end_date)
+                              ? `End date ${recordDate(activeCase?.end_date)}`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") ||
+                            "Status and end date update from this progress."}
+                        </Typography>
+                      </Box>
+                    ) : null}
+                    {caseForm.caseId ? (
+                      <Typography variant="caption" color="text.secondary">
+                        Case ID {caseForm.caseId}
+                      </Typography>
+                    ) : null}
                     <Typography variant="caption" color="text.secondary">
-                      Case ID {caseForm.caseId}
+                      The same address can have another case for a different
+                      project, date or scope.
                     </Typography>
-                  ) : null}
-                  <Typography variant="caption" color="text.secondary">
-                    The same address can have another case for a different
-                    project, date or scope.
-                  </Typography>
-                </>
-              )}
-            </Stack>
-            <Divider />
-            <Stack
-              direction="row"
-              justifyContent="flex-end"
-              spacing={1}
-              sx={{ p: 2, flexShrink: 0, borderTop: 0 }}
-            >
-              <Button color="inherit" onClick={() => setPanel(null)}>
-                Cancel
-              </Button>
-              <Button
-                variant="contained"
-                startIcon={<IconCheck size={16} />}
-                disabled={saving}
-                onClick={panel.mode === "address" ? saveAddress : saveCase}
-              >
-                {panel.mode === "address"
-                  ? "Save address"
-                  : panel.caseId
-                    ? "Save case"
-                    : "Create case"}
-              </Button>
-            </Stack>
-          </Box>
-        ) : null}
+                  </>
+                )}
+              </Stack>
+              <Box sx={modalFooterSx}>
+                <Button variant="outlined" onClick={() => setPanel(null)}>
+                  Close
+                </Button>
+                <Button
+                  variant="contained"
+                  startIcon={<IconCheck size={16} />}
+                  disabled={saving}
+                  onClick={panel.mode === "address" ? saveAddress : saveCase}
+                >
+                  {panel.mode === "address"
+                    ? "Save address"
+                    : panel.caseId
+                      ? "Save case"
+                      : "Create case"}
+                </Button>
+              </Box>
+            </Box>
+          ) : null}
+        </Dialog>
       </Box>
 
       <AddAddressDialog
@@ -3372,11 +3366,11 @@ function AddAddressDialog({
           </Stack>
         </Stack>
       </DialogContent>
-      <DialogActions sx={{ px: 2.5, pb: 2 }}>
+      <DialogActions disableSpacing sx={modalFooterSx}>
         <Typography
           variant="body2"
           color="text.secondary"
-          sx={{ mr: "auto", pl: 1 }}
+          sx={{ mr: "auto", pl: 2 }}
         >
           {mode === "group"
             ? selectedProject
@@ -3386,8 +3380,8 @@ function AddAddressDialog({
               ? "This address will be allocated to the selected project."
               : "You can allocate this address later."}
         </Typography>
-        <Button color="inherit" onClick={onClose}>
-          Cancel
+        <Button variant="outlined" onClick={onClose}>
+          Close
         </Button>
         <Button variant="contained" disabled={saving} onClick={save}>
           {saving

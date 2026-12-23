@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
@@ -37,6 +36,7 @@ import CreateSupplier from "../../suppliers/create";
 import ToolCategoriesDrawer from "../../tools/categories";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 export interface ProductFormData {
   id: number;
@@ -642,22 +642,18 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
   }));
 
   return (
-    <Drawer
-      anchor="bottom"
+    <Dialog
       open={open}
       onClose={onClose}
+      fullWidth
+      maxWidth="lg"
+      disableEscapeKeyDown={isSaving}
       PaperProps={{
         sx: {
-          borderRadius: 0,
-          height: "95vh",
-          boxShadow: "none",
-          borderTopLeftRadius: 12,
-          borderTopRightRadius: 12,
+          height: "calc(100% - 64px)",
+          borderRadius: 3,
           overflow: "hidden",
         },
-      }}
-      ModalProps={{
-        disableEscapeKeyDown: isSaving,
       }}
     >
       <Box
@@ -1882,24 +1878,17 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
         </Dialog>
 
         {/* Action Buttons */}
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "start",
-            gap: 2,
-            marginTop: 1,
-          }}
-        >
+        <Box sx={{ ...modalFooterSx, mx: -3, mb: -3, mt: 2 }}>
+          <Button variant="outlined" onClick={onClose}>
+            Close
+          </Button>
           <Button
-            color="primary"
             variant="contained"
-            size="large"
             type="submit"
             onClick={(e) =>
               handleSubmit(e, galleryFiles, barcodes, removedImageIds)
             }
             disabled={isSaving}
-            sx={{ borderRadius: 3, width: "10%" }}
           >
             {isSaving
               ? isEdit
@@ -1908,14 +1897,6 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
               : isEdit
                 ? "Update"
                 : "Save"}
-          </Button>
-
-          <Button
-            color="inherit"
-            variant="outlined"
-            onClick={onClose}
-          >
-            Close
           </Button>
         </Box>
 
@@ -1950,7 +1931,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
           companyId={companyId ?? null}
         />
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

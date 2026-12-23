@@ -69,6 +69,7 @@ import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibi
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 
 import ColumnsButton from "@/app/components/common/ColumnsButton";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 dayjs.extend(customParseFormat);
 
 interface CategoryFormData {
@@ -1113,8 +1114,10 @@ const CategoryList = () => {
               ))}
             </Grid>
           </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setOpenImageManager(false)}>Cancel</Button>
+          <DialogActions disableSpacing sx={modalFooterSx}>
+            <Button variant="outlined" onClick={() => setOpenImageManager(false)}>
+              Close
+            </Button>
             <Button
               variant="contained"
               onClick={() => {

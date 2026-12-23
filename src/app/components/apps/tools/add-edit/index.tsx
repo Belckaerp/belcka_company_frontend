@@ -1,18 +1,19 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
   Button,
   Autocomplete,
+  Dialog,
 } from "@mui/material";
 import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface AddEditToolProps {
   open: boolean;
@@ -159,16 +160,15 @@ const AddEditTool: React.FC<AddEditToolProps> = ({
   };
 
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={onClose}
+      maxWidth={false}
       PaperProps={{
         sx: {
           width: 460,
-          maxWidth: "100%",
-          display: "flex",
-          flexDirection: "column",
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
         },
       }}
     >
@@ -292,23 +292,15 @@ const AddEditTool: React.FC<AddEditToolProps> = ({
         </Box>
       </Box>
 
-      <Box
-        display="flex"
-        gap={1}
-        px={2.5}
-        py={1.5}
-        borderTop="1px solid"
-        borderColor="divider"
-        sx={{ bgcolor: "#fafafa" }}
-      >
+      <Box sx={modalFooterSx}>
+        <Button variant="outlined" onClick={onClose}>
+          Close
+        </Button>
         <Button variant="contained" onClick={handleSave} disabled={isSaving}>
           {isSaving ? "Saving..." : "Save"}
         </Button>
-        <Button color="inherit" variant="outlined" onClick={onClose}>
-          Close
-        </Button>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

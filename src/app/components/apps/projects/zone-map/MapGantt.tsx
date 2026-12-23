@@ -1834,19 +1834,16 @@ export default function MapGantt({
         </Box>
       </Box>
 
-      <Drawer
-        anchor="bottom"
+      <Dialog
         open={selected?.mode === "edit"}
         onClose={() => setSelected(null)}
-        sx={{
-          "& .MuiDrawer-paper": {
-            height: "95vh",
-            width: "100%",
-            maxWidth: "100vw",
-            display: "flex",
-            flexDirection: "column",
+        fullWidth
+        maxWidth="lg"
+        PaperProps={{
+          sx: {
+            height: "calc(100% - 64px)",
+            borderRadius: 3,
             overflow: "hidden",
-            backgroundColor: "#fff",
           },
         }}
       >
@@ -1863,21 +1860,14 @@ export default function MapGantt({
             projects={zoneProjects}
           />
         )}
-      </Drawer>
+      </Dialog>
 
-      <Drawer
-        anchor="bottom"
+      <Dialog
         open={addZoneOpen}
         onClose={() => setAddZoneOpen(false)}
-        sx={{
-          "& .MuiDrawer-paper": {
-            height: "95vh",
-            width: { xs: "100%" },
-            display: "flex",
-            flexDirection: "column",
-            backgroundColor: "#fff",
-          },
-        }}
+        fullWidth
+        maxWidth="lg"
+        PaperProps={{ sx: { borderRadius: 3 } }}
       >
         <AddZone
           projectId={activeProjectId}
@@ -1891,7 +1881,7 @@ export default function MapGantt({
           }}
           onCancel={() => setAddZoneOpen(false)}
         />
-      </Drawer>
+      </Dialog>
 
       {/* ── Staff on Site Drawer ── */}
       <Drawer

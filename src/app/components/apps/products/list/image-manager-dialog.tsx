@@ -14,6 +14,7 @@ import { IconTrash } from "@tabler/icons-react";
 import { useDropzone } from "react-dropzone";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 type ProductImage = { id: number; url: string; isMain: boolean };
 
@@ -320,8 +321,10 @@ const ProductImageManagerDialog: React.FC<ProductImageManagerDialogProps> = ({
           ))}
         </Grid>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancel</Button>
+      <DialogActions disableSpacing sx={modalFooterSx}>
+        <Button variant="outlined" onClick={onClose}>
+          Close
+        </Button>
         <Button
           variant="contained"
           onClick={handleSaveImages}

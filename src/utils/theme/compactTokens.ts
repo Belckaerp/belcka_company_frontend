@@ -83,3 +83,13 @@ export const statusBadgeSx = (tone: StatusTone): SystemStyleObject<Theme> => ({
   bgcolor: STATUS_TONES[tone].bg,
   color: STATUS_TONES[tone].fg,
 });
+
+export const modalFooterSx = {
+  display: "flex",
+  justifyContent: "flex-end",
+  alignItems: "center",
+  gap: "6px",
+  p: "8px",
+  borderTop: "1px solid #e0e3e6",
+  flexShrink: 0,
+};

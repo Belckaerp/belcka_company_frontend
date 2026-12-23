@@ -39,7 +39,7 @@ import AssigneeRoleChips, {
   ProjectRoleOption,
 } from "./AssigneeRoleChips";
 import { ProjectDetailFiltersProvider } from "./ProjectDetailFiltersContext";
-import FavoriteProductsDrawer from "../FavoriteProductsDrawer";
+import FavoriteProducts from "../FavoriteProductsDrawer";
 import RejectReasonDialog from "@/app/components/common/RejectReasonDialog";
 import MapGantt from "../../projects/zone-map/MapGantt";
 
@@ -51,6 +51,7 @@ const TABS = [
   { key: "materials", label: "Materials" },
   { key: "labour", label: "Labour" },
   { key: "internal-orders", label: "Internal Orders" },
+  { key: "favorite", label: "Favorite" },
   // {
   //   key: "assigned-materials",
   //   label: "Assigned Materials",
@@ -81,7 +82,6 @@ const ProjectDetail = () => {
   const [tab, setTab] = useState<TabKey>(
     TABS.some((item) => item.key === requestedTab) ? requestedTab : "overview",
   );
-  const [favoriteOpen, setFavoriteOpen] = useState(false);
   const [projectName, setProjectName] = useState("Project");
   const [projectCode, setProjectCode] = useState("");
   const [assignedUsers, setAssignedUsers] = useState<AssignedProjectUser[]>([]);
@@ -251,6 +251,13 @@ const ProjectDetail = () => {
         return <Labour projectId={projectId} />;
       case "internal-orders":
         return <InternalOrders projectId={projectId} />;
+      case "favorite":
+        return (
+          <FavoriteProducts
+            projectId={projectId}
+            companyId={user?.company_id}
+          />
+        );
       case "map":
         return (
           <MapGantt
@@ -296,6 +303,7 @@ const ProjectDetail = () => {
     tab === "materials" ||
     tab === "labour" ||
     tab === "internal-orders" ||
+    tab === "favorite" ||
     tab === "leave" ||
     tab === "requests";
 
@@ -356,39 +364,21 @@ const ProjectDetail = () => {
         >
           <Tabs
             value={tabValue}
-            onChange={(_, value: TabKey | "favorite-products") => {
-              if (value === "favorite-products") return;
-              setTab(value);
-            }}
+            onChange={(_, value: TabKey) => setTab(value)}
             variant="scrollable"
             scrollButtons="auto"
             allowScrollButtonsMobile
             // Text-only tabs, same look as the Payslips / Payments / Invoices tabs.
             sx={pageTabsSx}
           >
-            {visibleTabs.flatMap((item) => {
-              const tab = (
-                <Tab
-                  key={item.key}
-                  value={item.key}
-                  label={item.label}
-                  disableRipple
-                />
-              );
-              if (item.key !== "internal-orders") return [tab];
-              return [
-                tab,
-                <Tab
-                  key="favorite-products"
-                  value="favorite-products"
-                  label="Favorite"
-                  title="Favorite Products"
-                  disableRipple
-                  aria-label="Favorite Products"
-                  onClick={() => setFavoriteOpen(true)}
-                />,
-              ];
-            })}
+            {visibleTabs.map((item) => (
+              <Tab
+                key={item.key}
+                value={item.key}
+                label={item.label}
+                disableRipple
+              />
+            ))}
           </Tabs>
         </Box>
 
@@ -432,12 +422,6 @@ const ProjectDetail = () => {
             </Box>
           ) : null}
         </Box>
-        <FavoriteProductsDrawer
-          open={favoriteOpen}
-          projectId={projectId || null}
-          companyId={user?.company_id}
-          onClose={() => setFavoriteOpen(false)}
-        />
         <RejectReasonDialog
           open={rejectDialogOpen}
           onClose={() => setRejectDialogOpen(false)}

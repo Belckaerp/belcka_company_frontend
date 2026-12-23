@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
@@ -18,6 +17,7 @@ import {
   InputAdornment,
   LinearProgress,
   CircularProgress,
+  Dialog,
 } from "@mui/material";
 import { Grid } from "@mui/system";
 import {
@@ -35,6 +35,7 @@ import api from "@/utils/axios";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 export interface CollectFormData {
   id: number;
@@ -1009,24 +1010,22 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
             : "Save";
 
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={onClose}
+      maxWidth={false}
+      disableEscapeKeyDown={isSaving}
       PaperProps={{
         sx: {
-          width: { xs: "100%", sm: 520, md: 640 },
-          borderRadius: 0,
-          boxShadow: "none",
+          width: 640,
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
         },
-      }}
-      ModalProps={{
-        disableEscapeKeyDown: isSaving,
       }}
     >
       <form
         onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", height: "100%" }}
+        style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}
       >
         {/* Header */}
         <Box
@@ -1604,15 +1603,9 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
         {/* Footer */}
         <Box
           sx={{
-            display: "flex",
-            alignItems: "center",
+            ...modalFooterSx,
             justifyContent: "space-between",
-            gap: 2,
-            px: { xs: 2, sm: 2.5 },
-            py: 1.5,
-            borderTop: "1px solid",
-            borderColor: "divider",
-            bgcolor: "background.paper",
+            pl: { xs: 2, sm: 3 },
           }}
         >
           <Box>
@@ -1625,29 +1618,21 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
                 : "£0.00"}
             </Typography>
           </Box>
-          <Box display="flex" gap={1.5}>
-            <Button
-              color="inherit"
-              variant="outlined"
-              onClick={onClose}
-              disabled={isSaving}
-              sx={{ borderRadius: 2, minWidth: 100, borderColor: "divider" }}
-            >
-              Cancel
+          <Box display="flex" gap="6px">
+            <Button variant="outlined" onClick={onClose} disabled={isSaving}>
+              Close
             </Button>
             <Button
-              color="primary"
               variant="contained"
               type="submit"
               disabled={isSaving || fetching || scanning}
-              sx={{ borderRadius: 2, minWidth: 120 }}
             >
               {submitLabel}
             </Button>
           </Box>
         </Box>
       </form>
-    </Drawer>
+    </Dialog>
   );
 };
 

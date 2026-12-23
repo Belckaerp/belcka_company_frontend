@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 type AssignProjectDialogProps = {
   open: boolean;
@@ -88,14 +89,9 @@ const AssignProjectDialog: React.FC<AssignProjectDialogProps> = ({
           )}
         />
       </DialogContent>
-      <DialogActions>
-        <Button
-          onClick={onClose}
-          variant="outlined"
-          color="error"
-          disabled={saving}
-        >
-          Cancel
+      <DialogActions disableSpacing sx={modalFooterSx}>
+        <Button onClick={onClose} variant="outlined" disabled={saving}>
+          Close
         </Button>
         <Button
           onClick={handleAssign}

@@ -1,5 +1,5 @@
 "use client";
-import { pageTabsSx } from "@/utils/theme/compactTokens";
+import { pageTabsSx, modalFooterSx } from "@/utils/theme/compactTokens";
 
 import React, { useRef, useState, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
@@ -7,7 +7,11 @@ import api from "@/utils/axios";
 import {
   Box,
   Button,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   IconButton,
+  Stack,
   List,
   ListItem,
   ListItemButton,
@@ -30,7 +34,7 @@ import {
   Polygon,
   Polyline,
 } from "@react-google-maps/api";
-import { IconArrowLeft } from "@tabler/icons-react";
+import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import {
   consumePlacesSessionToken,
@@ -658,45 +662,48 @@ const AddZone = ({
 
   const [projectSearch, setProjectSearch] = useState("");
 
-  return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        bgcolor: "#f5f5f5",
-      }}
-    >
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          px: 3,
-          py: 2,
-          bgcolor: "white",
-          borderBottom: "1px solid #e0e0e0",
-        }}
-      >
-        <IconButton size="small" onClick={onCancel}>
-          <IconArrowLeft size={18} />
-        </IconButton>
-        <Typography variant="h6" fontWeight={600}>
-          Add Zone
-        </Typography>
-      </Box>
+  const cardSx = {
+    boxShadow: "none",
+    border: 1,
+    borderColor: "divider",
+    borderRadius: 2,
+  };
 
-      <Box sx={{ p: { xs: 1.5, sm: 3 }, flex: 1, overflowY: "auto" }}>
-        <Grid container spacing={3} sx={{ height: "100%" }}>
+  return (
+    <>
+      <DialogTitle sx={{ px: 2.5, pt: 2, pb: 1 }}>
+        <Stack direction="row" spacing={1} alignItems="flex-start">
+          <IconButton aria-label="Back" onClick={onCancel} sx={{ mt: 0.25 }}>
+            <IconArrowLeft size={18} />
+          </IconButton>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography variant="h5" fontWeight={600}>
+              Add zone
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {activeTab === 0
+                ? "Draw a zone on the map and link it to a project."
+                : "Draw a zone on the map for an address."}
+            </Typography>
+          </Box>
+          <IconButton aria-label="Close" onClick={onCancel}>
+            <IconX size={18} />
+          </IconButton>
+        </Stack>
+      </DialogTitle>
+
+      <DialogContent sx={{ px: 2.5, pt: 1 }}>
+        <Grid container spacing={2}>
           {/* LEFT COLUMN: PROJECTS */}
           <Grid size={{ xs: 12, md: 4 }}>
             <Card
               sx={{
+                ...cardSx,
                 p: 0,
                 height: "100%",
                 display: "flex",
                 flexDirection: "column",
                 minHeight: 400,
-                boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
               }}
             >
               <Tabs value={0} sx={[pageTabsSx, { borderBottom: 1, borderColor: "divider", px: 0 }]}>
@@ -718,7 +725,14 @@ const AddZone = ({
                   }}
                 />
               </Box>
-              <List sx={{ flex: 1, overflowY: "auto", p: 0 }}>
+              <List
+                sx={{
+                  flex: 1,
+                  overflowY: "auto",
+                  p: 0,
+                  maxHeight: { xs: 300, md: 560 },
+                }}
+              >
                 {projects
                   .filter((p) =>
                     p.name.toLowerCase().includes(projectSearch.toLowerCase()),
@@ -793,9 +807,9 @@ const AddZone = ({
           <Grid size={{ xs: 12, md: 8 }}>
             <Card
               sx={{
-                p: { xs: 1.5, sm: 2.5 },
-                mb: 3,
-                boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
+                ...cardSx,
+                p: { xs: 1.5, sm: 2 },
+                mb: 2,
               }}
             >
               <Box
@@ -831,21 +845,6 @@ const AddZone = ({
                     }}
                   />
                 </Box>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={handleSave}
-                  disabled={isSaving}
-                  sx={{
-                    mt: 2.5,
-                    px: 4,
-                    borderRadius: 1.5,
-                    fontWeight: 600,
-                    textTransform: "none",
-                  }}
-                >
-                  {isSaving ? "Saving..." : "Save"}
-                </Button>
               </Box>
 
               {/* MAP */}
@@ -1153,7 +1152,7 @@ const AddZone = ({
 
             {/* Zone Color Card (projects only: case zones are always red) */}
             {activeTab === 0 && (
-            <Card sx={{ p: 2, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
+            <Card sx={{ ...cardSx, p: 2 }}>
               <Typography
                 variant="caption"
                 color="text.secondary"
@@ -1213,8 +1212,17 @@ const AddZone = ({
             )}
           </Grid>
         </Grid>
-      </Box>
-    </Box>
+      </DialogContent>
+
+      <DialogActions disableSpacing sx={modalFooterSx}>
+        <Button variant="outlined" onClick={onCancel}>
+          Close
+        </Button>
+        <Button variant="contained" onClick={handleSave} disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save zone"}
+        </Button>
+      </DialogActions>
+    </>
   );
 };
 

@@ -129,7 +129,7 @@ const ClientForm: React.FC<Props> = ({ open, clientId, onClose, onSaved }) => {
             Cancel
           </Button>
           <Button type="submit" variant="contained" disabled={saving || loading} sx={[modalPrimaryBtnSx, disabledPrimarySx]}>
-            {saving ? "Saving..." : clientId ? "Save changes" : "Add client"}
+            {saving ? "Saving..." : clientId ? "Save changes" : "Save"}
           </Button>
         </>
       }

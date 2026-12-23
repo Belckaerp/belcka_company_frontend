@@ -81,6 +81,7 @@ import TablePaginationFooter from "@/app/components/common/TablePaginationFooter
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
 import ColumnsButton from "@/app/components/common/ColumnsButton";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 dayjs.extend(customParseFormat);
 interface TableRow {
   id: number;
@@ -1185,9 +1186,9 @@ const ToolsList = () => {
               sx={{ width: 400 }}
             />
           </DialogContent>
-          <DialogActions>
-            <Button onClick={() => handleTradeClose()} color="error">
-              Cancel
+          <DialogActions disableSpacing sx={modalFooterSx}>
+            <Button onClick={() => handleTradeClose()} variant="outlined">
+              Close
             </Button>
             <Button
               onClick={() => {
@@ -1237,15 +1238,15 @@ const ToolsList = () => {
               sx={{ width: 400 }}
             />
           </DialogContent>
-          <DialogActions>
+          <DialogActions disableSpacing sx={modalFooterSx}>
             <Button
               onClick={() => {
                 setOpenCategoryModal(false);
                 setDraftCategories([]);
               }}
-              color="error"
+              variant="outlined"
             >
-              Cancel
+              Close
             </Button>
             <Button
               onClick={() => {
@@ -1314,14 +1315,15 @@ const ToolsList = () => {
               </Box>
             )}
           </DialogContent>
-          <DialogActions>
+          <DialogActions disableSpacing sx={modalFooterSx}>
             <Button
               onClick={() => {
                 setOpenImageManager(false);
                 setNewMainImage(null);
               }}
+              variant="outlined"
             >
-              Cancel
+              Close
             </Button>
             <Button
               variant="contained"

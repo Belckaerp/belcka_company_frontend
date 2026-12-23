@@ -31,6 +31,7 @@ import {
   Grid,
   Select,
   FormControl,
+  ListItemIcon,
 } from "@mui/material";
 import {
   IconX,
@@ -41,9 +42,10 @@ import {
   IconFileExport,
   IconFileImport,
   IconFilter,
+  IconPlus,
 } from "@tabler/icons-react";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
@@ -410,23 +412,43 @@ const OtherProductsDrawer = ({
     }),
     columnHelper.accessor("cost", {
       header: "Cost",
-      cell: (info) => <Typography className="f-14" ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => (
+        <Typography className="f-14" ml={1}>
+          {info.getValue() ?? "-"}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("qty", {
       header: "Qty",
-      cell: (info) => <Typography className="f-14" ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => (
+        <Typography className="f-14" ml={1}>
+          {info.getValue() ?? "-"}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("unit_of_qty", {
       header: "Unit",
-      cell: (info) => <Typography className="f-14" ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => (
+        <Typography className="f-14" ml={1}>
+          {info.getValue() ?? "-"}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("supplier_name", {
       header: "Supplier Name",
-      cell: (info) => <Typography className="f-14" ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => (
+        <Typography className="f-14" ml={1}>
+          {info.getValue() ?? "-"}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("supplier_code", {
       header: "Supplier Code",
-      cell: (info) => <Typography className="f-14" ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => (
+        <Typography className="f-14" ml={1}>
+          {info.getValue() ?? "-"}
+        </Typography>
+      ),
     }),
     columnHelper.display({
       id: "actions",
@@ -502,7 +524,12 @@ const OtherProductsDrawer = ({
               <IconButton size="small" onClick={onClose}>
                 <IconArrowLeft size={18} />
               </IconButton>
-              <Typography fontSize="1rem" fontWeight={500} color="text.primary" noWrap>
+              <Typography
+                fontSize="1rem"
+                fontWeight={500}
+                color="text.primary"
+                noWrap
+              >
                 Other Products
               </Typography>
               <TextField
@@ -534,6 +561,21 @@ const OtherProductsDrawer = ({
               >
                 <IconFilter width={18} />
               </Button>
+              <Button
+                variant="contained"
+                onClick={exportProducts}
+                sx={{ mt: { xs: 1, sm: 0 } }}
+                startIcon={<IconFileExport size={16} />}
+              >
+                Export
+              </Button>
+              <Button
+                variant="contained"
+                startIcon={<IconFileImport size={16} />}
+                onClick={() => setOpenModel(true)}
+              >
+                Import
+              </Button>
             </Box>
 
             <Stack direction="row" spacing={1}>
@@ -547,23 +589,11 @@ const OtherProductsDrawer = ({
                   Remove
                 </Button>
               )}
-              <Button
-                variant="contained"
-                onClick={exportProducts}
-                sx={{ mt: { xs: 1, sm: 0 } }}
-              startIcon={<IconFileExport size={16} />}
-            >Export
-              </Button>
-              <Button
-                variant="contained"
-                startIcon={<IconFileImport size={16} />}
-                onClick={() => setOpenModel(true)}
-              >
-                Import
-              </Button>
+              <ColumnsButton onClick={handlePopoverOpen} />
               <Button
                 variant="contained"
                 color="primary"
+                startIcon={<IconPlus width={18} />}
                 onClick={() => {
                   setFormData({
                     product_name: "",
@@ -582,7 +612,6 @@ const OtherProductsDrawer = ({
               >
                 Add New
               </Button>
-              <ColumnsButton onClick={handlePopoverOpen} />
               <Popover
                 open={Boolean(anchorEl2)}
                 anchorEl={anchorEl2}
@@ -762,7 +791,11 @@ const OtherProductsDrawer = ({
                           align="left"
                           sx={{ py: 1.5 }}
                         >
-                          <Typography variant="subtitle2" fontWeight={500} component="div">
+                          <Typography
+                            variant="subtitle2"
+                            fontWeight={500}
+                            component="div"
+                          >
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),

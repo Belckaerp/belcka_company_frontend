@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
@@ -12,13 +11,14 @@ import {
   DialogContent,
   Slider,
 } from "@mui/material";
-import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
+import { IconArrowLeft as ArrowBackIcon, IconX } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import { useDropzone } from "react-dropzone";
 import toast from "react-hot-toast";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import Cropper from "react-easy-crop";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface CategoryFormData {
   id: number;
@@ -189,16 +189,19 @@ const EditCategory: React.FC<EditCategoryProps> = ({
 
   return (
     <>
-      <Drawer
-        anchor="right"
+      <Dialog
         open={open}
         onClose={onClose}
-        sx={{
-          width: 480,
-          "& .MuiDrawer-paper": { width: 480, backgroundColor: "#f9f9f9" },
+        maxWidth={false}
+        PaperProps={{
+          sx: {
+            width: 480,
+            maxWidth: "calc(100% - 32px)",
+            borderRadius: 3,
+          },
         }}
       >
-        <Box display="flex" flexDirection="column" height="100%">
+        <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
           <Box display="flex" alignItems="center" p={1}>
             <IconButton size="small" onClick={onClose}>
               <ArrowBackIcon size={18} />
@@ -206,10 +209,22 @@ const EditCategory: React.FC<EditCategoryProps> = ({
             <Typography variant="h6" fontWeight={500}>
               Edit Category
             </Typography>
+            <IconButton
+              size="small"
+              aria-label="Close"
+              onClick={onClose}
+              sx={{ ml: "auto" }}
+            >
+              <IconX size={18} />
+            </IconButton>
           </Box>
 
-          <Box height="100%" px={2}>
-            <form onSubmit={EditCategory} className="category-form">
+          <Box flex={1} minHeight={0} overflow="auto" px={2}>
+            <form
+              id="category-edit-form"
+              onSubmit={EditCategory}
+              className="category-form"
+            >
               <Box display="flex" justifyContent="end">
                 <IOSSwitch
                   checked={Boolean(formData.status)}
@@ -293,37 +308,23 @@ const EditCategory: React.FC<EditCategoryProps> = ({
                   </Box>
                 </Box>
               </Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "start",
-                  gap: 2,
-                  mt: "auto",
-                  mb: 2,
-                }}
-              >
-                <Button
-                  color="primary"
-                  variant="contained"
-                  size="large"
-                  type="submit"
-                  disabled={isSaving}
-                  className="drawer_buttons"
-                >
-                  {isSaving ? "Saving..." : "Save"}
-                </Button>
-                <Button
-                  color="inherit"
-                  variant="outlined"
-                  onClick={onClose}
-                >
-                  Close
-                </Button>
-              </Box>
             </form>
           </Box>
+          <Box sx={modalFooterSx}>
+            <Button variant="outlined" onClick={onClose}>
+              Close
+            </Button>
+            <Button
+              variant="contained"
+              type="submit"
+              form="category-edit-form"
+              disabled={isSaving}
+            >
+              {isSaving ? "Saving..." : "Save"}
+            </Button>
+          </Box>
         </Box>
-      </Drawer>
+      </Dialog>
 
       {/* Crop Dialog */}
       <Dialog open={showCrop} maxWidth="sm" fullWidth>

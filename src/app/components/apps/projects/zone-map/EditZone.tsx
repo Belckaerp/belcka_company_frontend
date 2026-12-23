@@ -1,5 +1,5 @@
 "use client";
-import { pageTabsSx } from "@/utils/theme/compactTokens";
+import { pageTabsSx, modalFooterSx } from "@/utils/theme/compactTokens";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import api from "@/utils/axios";
@@ -16,6 +16,7 @@ import {
   MenuItem,
   Select,
   Slider,
+  Stack,
   Tab,
   Tabs,
   TextField,
@@ -29,7 +30,7 @@ import {
   Polygon,
   Polyline,
 } from "@react-google-maps/api";
-import { IconArrowLeft } from "@tabler/icons-react";
+import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import {
   consumePlacesSessionToken,
@@ -735,6 +736,13 @@ const EditZone = ({
     setIsSaving(false);
   };
 
+  const cardSx = {
+    boxShadow: "none",
+    border: 1,
+    borderColor: "divider",
+    borderRadius: 2,
+  };
+
   return (
     <Box
       sx={{
@@ -742,32 +750,38 @@ const EditZone = ({
         minHeight: 0,
         display: "flex",
         flexDirection: "column",
-        bgcolor: "#f5f5f5",
         overflow: "hidden",
       }}
     >
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          px: 3,
-          py: 2,
-          bgcolor: "white",
-          borderBottom: "1px solid #e0e0e0",
-          flexShrink: 0,
-        }}
+      <Stack
+        direction="row"
+        spacing={1}
+        alignItems="flex-start"
+        sx={{ px: 2.5, pt: 2, pb: 1, flexShrink: 0 }}
       >
-        <IconButton size="small" onClick={onCancel}>
+        <IconButton aria-label="Back" onClick={onCancel} sx={{ mt: 0.25 }}>
           <IconArrowLeft size={18} />
         </IconButton>
-        <Typography variant="h6" fontWeight={600}>
-          Edit Zone
-        </Typography>
-      </Box>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography variant="h5" fontWeight={600}>
+            Edit zone
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {activeTab === 0
+              ? "Change the zone on the map and the projects it is linked to."
+              : "Change the zone on the map for this address."}
+          </Typography>
+        </Box>
+        <IconButton aria-label="Close" onClick={onCancel}>
+          <IconX size={18} />
+        </IconButton>
+      </Stack>
 
       <Box
         sx={{
-          p: { xs: 1, sm: 1.5, md: 2 },
+          px: 2.5,
+          pt: 1,
+          pb: 1,
           flex: 1,
           minHeight: 0,
           overflow: "hidden",
@@ -798,12 +812,12 @@ const EditZone = ({
             <Box sx={{ minWidth: 0, minHeight: 0, overflow: "hidden" }}>
               <Card
                 sx={{
+                  ...cardSx,
                   p: 0,
                   height: "100%",
                   minHeight: 0,
                   display: "flex",
                   flexDirection: "column",
-                  boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
                   overflow: "hidden",
                 }}
               >
@@ -919,8 +933,8 @@ const EditZone = ({
           >
             <Card
               sx={{
+                ...cardSx,
                 p: { xs: 1.25, sm: 2 },
-                boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
                 flex: 1,
                 minHeight: 0,
                 display: "flex",
@@ -971,21 +985,6 @@ const EditZone = ({
                     }}
                   />
                 </Box>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={handleSave}
-                  disabled={isSaving}
-                  sx={{
-                    mt: { xs: 0, sm: 0 },
-                    px: 4,
-                    borderRadius: 1.5,
-                    fontWeight: 600,
-                    textTransform: "none",
-                  }}
-                >
-                  {isSaving ? "Saving..." : "Save"}
-                </Button>
               </Box>
 
               <Box sx={{ position: "relative", mb: 0, flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
@@ -1281,7 +1280,7 @@ const EditZone = ({
 
             {activeTab === 0 && (
               <Box sx={{ flexShrink: 0, width: "100%" }}>
-              <Card sx={{ p: 2, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
+              <Card sx={{ ...cardSx, p: 2 }}>
                 <Typography
                   variant="caption"
                   color="text.secondary"
@@ -1342,6 +1341,15 @@ const EditZone = ({
             )}
           </Box>
         </Box>
+      </Box>
+
+      <Box sx={modalFooterSx}>
+        <Button variant="outlined" onClick={onCancel}>
+          Close
+        </Button>
+        <Button variant="contained" onClick={handleSave} disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save zone"}
+        </Button>
       </Box>
     </Box>
   );
