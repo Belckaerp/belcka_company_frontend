@@ -6,14 +6,11 @@ import {
     Button,
     Divider,
     IconButton,
-    ListItemIcon,
-    Menu,
-    MenuItem,
     Stack,
     Tooltip,
 } from '@mui/material';
 import {createColumnHelper, getCoreRowModel, getPaginationRowModel, useReactTable} from '@tanstack/react-table';
-import {IconDotsVertical, IconEye, IconPencil, IconPlus, IconTrash} from '@tabler/icons-react';
+import {IconEye, IconPencil, IconPlus, IconTrash} from '@tabler/icons-react';
 import api from '@/utils/axios';
 import {useSession} from 'next-auth/react';
 import {User} from 'next-auth';
@@ -24,16 +21,18 @@ import SearchField from '@/app/components/apps/surveys/shared/SearchField';
 import {ConfirmModal} from '@/app/components/apps/surveys/shared/FormModal';
 import {
     actionSx,
+    dangerActionSx,
     tableHeadSx,
     toolbarButtonSx,
     toolbarRowSx,
     toolbarSearchSx,
 } from '@/app/components/apps/surveys/shared/listStyle';
 import GroupDrawer, {GroupFormData, UserGroup} from './group-drawer';
+import GroupView from './group-view';
 
 // System Administration › Admin › Groups, in the client's list look: search and Add Group in the toolbar, then the
-// table (Name | Description | Users | Actions) and the paging footer. View / edit open the group drawer, Delete sits
-// in the row's ⋮ menu. Same APIs as before (user-groups/list, create, update, delete).
+// table (Name | Description | Users | Actions) and the paging footer. View opens the group read only, Edit the
+// Add / Edit modal, Delete asks first. Same APIs as before (user-groups/list, create, update, delete).
 
 const columnHelper = createColumnHelper<UserGroup>();
 const cellSx = {fontSize: '.875rem', color: '#11142d'};
@@ -54,9 +53,8 @@ export default function UserGroupSettings() {
     const [isSaving, setIsSaving] = useState(false);
     const [groupToDelete, setGroupToDelete] = useState<UserGroup | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
-    // Row ⋮ menu
-    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
-    const [menuGroup, setMenuGroup] = useState<UserGroup | null>(null);
+    // Group opened with the row's View button (read only)
+    const [viewGroup, setViewGroup] = useState<UserGroup | null>(null);
 
     const session = useSession();
     const user = session.data?.user as User & { company_id?: number | null };
@@ -94,10 +92,6 @@ export default function UserGroupSettings() {
         setEditingGroup(null);
     };
 
-    const closeMenu = () => {
-        setMenuAnchor(null);
-        setMenuGroup(null);
-    };
 
     const saveGroup = async (data: GroupFormData) => {
         setIsSaving(true);
@@ -220,7 +214,7 @@ export default function UserGroupSettings() {
                     <Tooltip title="View">
                         <IconButton
                             aria-label={`View ${row.original.name}`}
-                            onClick={() => openDrawer(row.original)}
+                            onClick={() => setViewGroup(row.original)}
                             sx={actionSx}
                         >
                             <IconEye size={17}/>
@@ -235,16 +229,13 @@ export default function UserGroupSettings() {
                             <IconPencil size={15}/>
                         </IconButton>
                     </Tooltip>
-                    <Tooltip title="More actions">
+                    <Tooltip title="Delete">
                         <IconButton
-                            aria-label={`More actions for ${row.original.name}`}
-                            onClick={(e) => {
-                                setMenuAnchor(e.currentTarget);
-                                setMenuGroup(row.original);
-                            }}
-                            sx={actionSx}
+                            aria-label={`Delete ${row.original.name}`}
+                            onClick={() => setGroupToDelete(row.original)}
+                            sx={dangerActionSx}
                         >
-                            <IconDotsVertical size={17}/>
+                            <IconTrash size={17}/>
                         </IconButton>
                     </Tooltip>
                 </Stack>
@@ -286,7 +277,7 @@ export default function UserGroupSettings() {
                         onClick={() => openDrawer(null)}
                         sx={toolbarButtonSx}
                     >
-                        Add Group
+                        Add group
                     </Button>
                 </Stack>
             </Stack>
@@ -313,27 +304,14 @@ export default function UserGroupSettings() {
             <Divider/>
             <TablePaginationFooter table={table} totalRows={filteredGroups.length}/>
 
-            {/* Row ⋮ menu */}
-            <Menu
-                anchorEl={menuAnchor}
-                open={Boolean(menuAnchor)}
-                onClose={closeMenu}
-                anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
-                transformOrigin={{vertical: 'top', horizontal: 'right'}}
-            >
-                <MenuItem
-                    onClick={() => {
-                        setGroupToDelete(menuGroup);
-                        closeMenu();
-                    }}
-                    sx={{color: '#b74653', fontSize: '.875rem'}}
-                >
-                    <ListItemIcon sx={{color: '#b74653'}}>
-                        <IconTrash size={17}/>
-                    </ListItemIcon>
-                    Delete
-                </MenuItem>
-            </Menu>
+            <GroupView
+                group={viewGroup}
+                onClose={() => setViewGroup(null)}
+                onEdit={(group) => {
+                    setViewGroup(null);
+                    openDrawer(group);
+                }}
+            />
 
             <GroupDrawer
                 open={drawerOpen}

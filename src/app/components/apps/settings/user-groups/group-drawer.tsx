@@ -1,15 +1,14 @@
 import React, {useEffect, useState} from 'react';
 import {
-    Drawer,
     Box,
-    IconButton,
     Typography,
     Button,
     Autocomplete,
     Avatar,
     Chip,
+    TextField,
 } from '@mui/material';
-import { IconArrowLeft } from '@tabler/icons-react';
+import {ModalField, ModalShell, modalPrimaryBtnSx, modalTextBtnSx} from '@/app/components/apps/surveys/shared/FormModal';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import api from '@/utils/axios';
 
@@ -94,69 +93,65 @@ const GroupDrawer: React.FC<GroupDrawerProps> = ({
         onSubmit(formData);
     };
 
+    // Add / edit group as a modal (client's design, like the other Add / Edit forms).
     return (
-        <Drawer
-            anchor="right"
+        <ModalShell
             open={open}
+            title={group ? 'Edit group' : 'Add group'}
+            subtitle="Name the group and choose its users."
             onClose={onClose}
-            sx={{
-                width: 400,
-                flexShrink: 0,
-                '& .MuiDrawer-paper': {
-                    width: 400,
-                    padding: 2,
-                    backgroundColor: '#f9f9f9',
-                },
-            }}
+            busy={isSaving}
+            onSubmit={handleSubmit}
+            footer={
+                <>
+                    <Button onClick={onClose} sx={modalTextBtnSx}>
+                        Close
+                    </Button>
+                    <Button
+                        type="submit"
+                        variant="contained"
+                        disabled={isSaving || !formData.name.trim()}
+                        sx={modalPrimaryBtnSx}
+                    >
+                        {isSaving ? 'Saving...' : 'Save'}
+                    </Button>
+                </>
+            }
         >
-            <form onSubmit={handleSubmit}>
-                <Box display={'flex'} alignItems={'center'} flexWrap={'wrap'}>
-                    <IconButton size="small" onClick={onClose}>
-                        <IconArrowLeft size={18} />
-                    </IconButton>
-                    <Typography variant="h6" color="inherit" fontWeight={600}>
-                        {group ? 'Edit group' : 'Add group'}
-                    </Typography>
-                </Box>
-
-                <Typography variant="body2" mt={2}>
-                    Name
-                </Typography>
+            <ModalField label="Name">
                 <CustomTextField
                     id="name"
                     name="name"
-                    className="custom_input"
-                    placeholder="Enter group name.."
+                    autoFocus
+                    placeholder="Enter group name..."
                     value={formData.name}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                         setFormData({...formData, name: e.target.value})
                     }
                     inputProps={{maxLength: 100}}
-                    variant="outlined"
                     fullWidth
                 />
+            </ModalField>
 
-                <Typography variant="body2" mt={2}>
-                    Description
-                </Typography>
-                <CustomTextField
+            <ModalField label="Description">
+                <TextField
                     id="description"
                     name="description"
-                    className="custom_input"
-                    placeholder="Enter description.."
+                    placeholder="Enter description..."
                     value={formData.description}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                         setFormData({...formData, description: e.target.value})
                     }
-                    variant="outlined"
                     fullWidth
                     multiline
                     minRows={2}
                 />
+            </ModalField>
 
-                <Typography variant="body2" mt={2}>
-                    Users
-                </Typography>
+            <ModalField
+                label="Users"
+                hint="A user can be in only one group. Users already in another group can't be selected; remove them from that group first."
+            >
                 <Autocomplete
                     multiple
                     fullWidth
@@ -176,13 +171,17 @@ const GroupDrawer: React.FC<GroupDrawerProps> = ({
                         Number(option.id) === Number(value.id)
                     }
                     renderOption={({key, ...props}, option) => (
-                        <li {...props} key={option.id}>
+                        <Box component="li" key={option.id} {...props} sx={{display: 'flex', alignItems: 'center', gap: 1.5}}>
                             <Avatar
                                 src={option.image ?? ''}
                                 alt={option.name}
-                                sx={{width: 24, height: 24, mr: 1}}
-                            />
-                            {option.name}
+                                sx={{width: 28, height: 28, fontSize: '12px'}}
+                            >
+                                {option.name?.[0]?.toUpperCase()}
+                            </Avatar>
+                            <Typography component="span" variant="body2">
+                                {option.name}
+                            </Typography>
                             {option.group_id && option.group_id !== group?.id && (
                                 <Typography
                                     variant="caption"
@@ -192,16 +191,16 @@ const GroupDrawer: React.FC<GroupDrawerProps> = ({
                                     In: {option.group_name}
                                 </Typography>
                             )}
-                        </li>
+                        </Box>
                     )}
-                    renderTags={(value, getTagProps) =>
+                    renderValue={(value, getItemProps) =>
                         value.map((option, index) => {
-                            const {key, ...tagProps} = getTagProps({index});
+                            const {key, ...tagProps} = getItemProps({index});
                             return (
                                 <Chip
                                     {...tagProps}
                                     key={option.id}
-                                    avatar={<Avatar src={option.image ?? ''} alt={option.name}/>}
+                                    avatar={<Avatar src={option.image ?? ''} alt={option.name}>{option.name?.[0]?.toUpperCase()}</Avatar>}
                                     label={option.name}
                                     sx={{maxWidth: '100%'}}
                                 />
@@ -213,18 +212,15 @@ const GroupDrawer: React.FC<GroupDrawerProps> = ({
                             {...params}
                             placeholder={formData.members.length ? '' : 'Select users'}
                             sx={{
+                                // Many selected users scroll inside the box (max 160px) instead of growing the modal.
                                 '& .MuiAutocomplete-inputRoot': {
                                     flexWrap: 'wrap',
                                     alignItems: 'center',
                                     height: 'auto',
                                     minHeight: 36,
-                                    paddingTop: '6px',
-                                    paddingBottom: '6px',
+                                    paddingTop: '4px',
+                                    paddingBottom: '4px',
                                     paddingRight: '65px !important',
-                                    // Many selected users would otherwise grow the box over the
-                                    // whole drawer and push the options list off screen. Static
-                                    // positioning keeps the end buttons anchored to the
-                                    // FormControl so they don't scroll with the chips.
                                     position: 'static',
                                     maxHeight: 160,
                                     overflowY: 'auto',
@@ -236,52 +232,15 @@ const GroupDrawer: React.FC<GroupDrawerProps> = ({
                                 '& .MuiAutocomplete-tag': {margin: '3px', maxWidth: '100%'},
                                 '& .MuiAutocomplete-endAdornment': {
                                     right: '8px',
-                                    top: '22px',
+                                    top: '20px',
                                     transform: 'translateY(-50%)',
                                 },
                             }}
                         />
                     )}
                 />
-
-                <Typography
-                    variant="caption"
-                    color="textSecondary"
-                    display="block"
-                    mt={0.5}
-                >
-                    A user can be in only one group. Users already in another group can&apos;t
-                    be selected; remove them from that group first.
-                </Typography>
-
-                <Box sx={{display: 'flex', justifyContent: 'start', gap: 2, mt: 3}}>
-                    <Button
-                        color="primary"
-                        variant="contained"
-                        size="large"
-                        type="submit"
-                        disabled={isSaving || !formData.name.trim()}
-                        sx={{borderRadius: 3}}
-                        className="drawer_buttons"
-                    >
-                        {isSaving ? 'Saving...' : 'Save'}
-                    </Button>
-                    <Button
-                        color="inherit"
-                        onClick={onClose}
-                        variant="contained"
-                        size="large"
-                        sx={{
-                            backgroundColor: 'transparent',
-                            borderRadius: 3,
-                            color: 'GrayText',
-                        }}
-                    >
-                        Close
-                    </Button>
-                </Box>
-            </form>
-        </Drawer>
+            </ModalField>
+        </ModalShell>
     );
 };
 
