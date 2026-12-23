@@ -42,10 +42,12 @@ const FlagAvatar = ({
     flag,
     label,
     size = 26,
+    bordered = true,
 }: {
     flag: string;
     label: string;
     size?: number;
+    bordered?: boolean;
 }) => (
     <Avatar
         src={flag}
@@ -59,7 +61,7 @@ const FlagAvatar = ({
             width: size,
             height: size,
             bgcolor: 'transparent',
-            border: '1px solid',
+            border: bordered ? '1px solid' : 'none',
             borderColor: 'divider',
             '& img': {
                 objectFit: 'cover',
@@ -87,13 +89,15 @@ const Language = () => {
         <Box>
             <Tooltip title={t('Language')}>
                 <Box
-                    className="header-avatar"
+                    className="header-icons"
                     onClick={(event) => setAnchorEl(event.currentTarget)}
+                    sx={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}
                 >
                     <FlagAvatar
                         flag={selectedLanguage.flag}
                         label={selectedLanguage.label}
-                        size={28}
+                        size={22}
+                        bordered={false}
                     />
                 </Box>
             </Tooltip>

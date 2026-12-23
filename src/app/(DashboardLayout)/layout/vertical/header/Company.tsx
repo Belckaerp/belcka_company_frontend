@@ -36,6 +36,7 @@ import toast from "react-hot-toast";
 import {
   IconArrowLeft,
   IconBell,
+  IconBuildingSkyscraper,
   IconFilter,
   IconPlus,
   IconSpeakerphone,
@@ -657,17 +658,6 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
 
   return (
     <Box display={"flex"} alignItems={"center"} gap="2px">
-      {user?.id && (
-        <Tooltip title={user.company_name || "Select Company"}>
-          <Box className="header-avatar" onClick={handleAvatarClick}>
-            <Avatar
-              src={user?.company_image ? `${user?.company_image}` : ""}
-              alt={user?.company_name || ""}
-              sx={{ width: 28, height: 28 }}
-            />
-          </Box>
-        </Tooltip>
-      )}
 
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>
         <Button
@@ -717,6 +707,35 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
           className="header-icons"
         />
       </Badge>
+      {user?.id && (
+        <Tooltip title={user.company_name || "Select Company"}>
+          {/* Company logo, or its first letter, in the same bordered circle as the icons. */}
+          <Box
+            className="header-icons"
+            onClick={handleAvatarClick}
+            sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+          >
+            {/* The letter is also the Avatar's fallback, so a logo that fails to load still shows it. */}
+            <Avatar
+              src={user?.company_image || undefined}
+              alt={user?.company_name || ""}
+              sx={{
+                width: 22,
+                height: 22,
+                bgcolor: "transparent",
+                color: "#2a3547",
+                fontSize: 21,
+                fontWeight: 500,
+                lineHeight: 1,
+              }}
+            >
+              {(user?.company_name || "").trim().charAt(0).toUpperCase() || (
+                <IconBuildingSkyscraper size={20} />
+              )}
+            </Avatar>
+          </Box>
+        </Tooltip>
+      )}
       <Drawer
         anchor="bottom"
         open={openDrawer}

@@ -58,14 +58,27 @@ const Profile = () => {
         }}
         onClick={handleClick2}
       >
-        <Avatar
-          src={user?.user_image || "/default-avatar.png"}
-          alt={contact.first_name || "User"}
-          sx={{
-            width: 30,
-            height: 30,
-          }}
-        />
+        {/* Photo, or the first letter, in the same bordered circle as the top bar icons. */}
+        <Box
+          className="header-icons"
+          sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+        >
+          <Avatar
+            src={user?.user_image || undefined}
+            alt={contact.first_name || "User"}
+            sx={{
+              width: 22,
+              height: 22,
+              bgcolor: "transparent",
+              color: "#2a3547",
+              fontSize: 21,
+              fontWeight: 500,
+              lineHeight: 1,
+            }}
+          >
+            {(contact.first_name || user?.name || "").trim().charAt(0).toUpperCase() || undefined}
+          </Avatar>
+        </Box>
         <Box
           sx={{
             display: {

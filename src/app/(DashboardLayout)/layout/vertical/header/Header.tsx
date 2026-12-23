@@ -127,9 +127,9 @@ const Header = () => {
 
         <Box flexGrow={1} />
         <Stack direction="row" alignItems="center">
-          <Language />
-          <Company />
           <TimeTracking />
+          <Company />
+          <Language />
 
           {/* <IconButton color="inherit">
             {activeMode === "light" ? (
