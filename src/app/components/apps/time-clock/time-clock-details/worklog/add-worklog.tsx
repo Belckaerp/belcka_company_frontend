@@ -4,7 +4,6 @@ import React, { useEffect, useState, useCallback } from "react";
 import {
     Box,
     CircularProgress,
-    IconButton,
     Typography,
     Select,
     MenuItem,
@@ -16,7 +15,6 @@ import {
     SelectChangeEvent,
     Popover,
 } from "@mui/material";
-import { IconX } from "@tabler/icons-react";
 import SearchIcon from "@mui/icons-material/Search";
 import { debounce } from "lodash";
 import "react-day-picker/dist/style.css";
@@ -29,7 +27,7 @@ import { AxiosResponse } from "axios";
 import { useSession } from "next-auth/react";
 import EvidenceFilePicker from "@/app/components/common/EvidenceFilePicker";
 import { userMatchesSearch } from "@/utils/userSearch";
-import { PopupFooter, PopupHeader, useCentredDrawer } from "@/app/components/common/CenterDrawer";
+import { PopupFooter, PopupHeader } from "@/app/components/common/CenterDrawer";
 
 interface User {
     id: number;
@@ -107,8 +105,6 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                                    selectUser = true,
                                                    sourceScreen,
                                                }) => {
-    // In a centred popup: popup header / footer
-    const centred = useCentredDrawer("right");
     const [loading, setLoading] = useState<boolean>(false);
     const [users, setUsers] = useState<User[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
@@ -437,41 +433,9 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                 display: "flex",
                 flexDirection: "column",
                 height: "100%",
-                ...(centred ? {} : {
-                    borderRadius: "12px",
-                    maxWidth: "550px",
-                    boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
-                }),
             }}
         >
-            {centred ? (
-                <PopupHeader title="Add Worklog" onClose={onClose} />
-            ) : (
-            <Box
-                display="flex"
-                alignItems="center"
-                gap={1.5}
-                px={3}
-                py={2}
-                borderBottom="1px solid #f0f0f0"
-            >
-                <IconButton
-                    onClick={onClose}
-                    size="small"
-                    sx={{ p: 0.5, color: "#666" }}
-                >
-                    <IconX size={20} />
-                </IconButton>
-                <Typography
-                    variant="h6"
-                    fontWeight={600}
-                    sx={{ fontSize: "18px", color: "#1a1a1a" }}
-                    component="div"
-                >
-                    {"Add Worklog"}
-                </Typography>
-            </Box>
-            )}
+            <PopupHeader title="Add Worklog" onClose={onClose} />
 
             <Box
                 component="form"
@@ -1053,67 +1017,19 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                 </Box>
             </Box>
 
-            {centred ? (
-                <PopupFooter>
-                    <Button color="inherit" variant="outlined" onClick={onClose} disabled={loading}>
-                        Cancel
-                    </Button>
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        onClick={handleSubmit}
-                        disabled={!newRecord.userId || loading}
-                    >
-                        {loading ? <CircularProgress size={24} /> : "Add Worklog"}
-                    </Button>
-                </PopupFooter>
-            ) : (
-            <Box
-                display="flex"
-                gap={2}
-                px={3}
-                py={2.5}
-                borderTop="1px solid #f0f0f0"
-                sx={{
-                    bgcolor: "#fafafa",
-                    paddingX: "24px",
-                    paddingY: "16px",
-                    boxShadow: "0 -2px 8px rgba(0,0,0,0.05)",
-                }}
-            >
+            <PopupFooter>
+                <Button color="inherit" variant="outlined" onClick={onClose} disabled={loading}>
+                    Cancel
+                </Button>
                 <Button
                     variant="contained"
+                    color="primary"
                     onClick={handleSubmit}
                     disabled={!newRecord.userId || loading}
-                    sx={{
-                        textTransform: "none",
-                        fontWeight: 500,
-                        bgcolor: !newRecord.userId ? "#e0e0e0" : "#1e4db7",
-                        color: "white",
-                        boxShadow: "none",
-                        px: 3,
-                        "&:hover": {
-                            bgcolor: !newRecord.userId ? "#e0e0e0" : "#1e4db7",
-                            boxShadow: "none",
-                        },
-                        "&:disabled": {
-                            bgcolor: "#e0e0e0",
-                            color: "#999",
-                        },
-                    }}
                 >
                     {loading ? <CircularProgress size={24} /> : "Add Worklog"}
                 </Button>
-                <Button
-                    variant="outlined"
-                    color="error"
-                    onClick={onClose}
-                    disabled={loading}
-                >
-                    Cancel
-                </Button>
-            </Box>
-            )}
+            </PopupFooter>
         </Box>
     );
 };

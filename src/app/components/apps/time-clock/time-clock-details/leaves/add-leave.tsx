@@ -4,7 +4,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import {
     Box,
     CircularProgress,
-    IconButton,
     Typography,
     Select,
     MenuItem,
@@ -20,7 +19,6 @@ import {
     Popover,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { IconX } from '@tabler/icons-react';
 import SearchIcon from '@mui/icons-material/Search';
 import { debounce } from 'lodash';
 import {format, parseISO, differenceInDays, parse, differenceInCalendarDays} from 'date-fns';
@@ -30,7 +28,7 @@ import api from '@/utils/axios';
 import { AxiosResponse } from 'axios';
 import toast from 'react-hot-toast';
 import { userMatchesSearch } from '@/utils/userSearch';
-import { PopupFooter, PopupHeader, useCentredDrawer } from '@/app/components/common/CenterDrawer';
+import { PopupFooter, PopupHeader } from '@/app/components/common/CenterDrawer';
 
 interface User {
     id: number;
@@ -164,9 +162,6 @@ const StyledDayPicker = styled(Box)(({ theme }) => ({
 }));
 
 const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveData = null , onDataRefresh}) => {
-    // In a centred popup: popup header / footer and 24px sides
-    const centred = useCentredDrawer('right');
-    const sectionPx = centred ? '24px' : '20px';
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const [users, setUsers] = useState<User[]>([]);
@@ -485,34 +480,9 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                 display: 'flex',
                 flexDirection: 'column',
                 height: '100%',
-                ...(centred ? {} : {
-                    borderRadius: '12px',
-                    maxWidth: '550px',
-                    boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
-                }),
             }}
         >
-            {centred ? (
-                <PopupHeader title={isEditMode ? 'Edit leave' : 'Add leave'} onClose={onClose} />
-            ) : (
-            <Box
-                display="flex"
-                alignItems="center"
-                justifyContent="space-between"
-                gap={1.5}
-                px={2.5}
-                py={1.5}
-                borderBottom="1px solid"
-                borderColor="divider"
-            >
-                <Typography fontSize="1rem" fontWeight={500} color="text.primary" component="div">
-                    {isEditMode ? 'Edit leave' : 'Add leave'}
-                </Typography>
-                <IconButton onClick={onClose} size="small" aria-label="Close">
-                    <IconX size={18} />
-                </IconButton>
-            </Box>
-            )}
+            <PopupHeader title={isEditMode ? 'Edit leave' : 'Add leave'} onClose={onClose} />
 
             <Box
                 component="form"
@@ -526,14 +496,14 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                 }}
             >
                 {error && (
-                    <Box px={sectionPx} pt={2}>
+                    <Box px="24px" pt={2}>
                         <Alert severity="error" onClose={() => setError(null)}>
                             {error}
                         </Alert>
                     </Box>
                 )}
 
-                <Box px={sectionPx} py={2}>
+                <Box px="24px" py={2}>
                     <Box
                         display="grid"
                         gridTemplateColumns="140px 1fr"
@@ -993,7 +963,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                             backgroundColor: '#f6f6f6',
                             borderTop: '1px solid #e0e0e0',
                             borderBottom: '1px solid #e0e0e0',
-                            paddingX: sectionPx,
+                            paddingX: '24px',
                             paddingY: '12px',
                         }}
                     >
@@ -1019,7 +989,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
 
                 <Box
                     sx={{
-                        paddingX: sectionPx,
+                        paddingX: '24px',
                         paddingY: '16px',
                     }}
                 >
@@ -1045,34 +1015,13 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                 </Box>
             </Box>
 
-            {centred ? (
-                <PopupFooter>
-                    <Button color="inherit" variant="outlined" onClick={onClose} disabled={loading}>
-                        Cancel
-                    </Button>
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        onClick={handleSubmit}
-                        disabled={!formData.userId || !formData.leaveId || loading || isInvalidRange}
-                        startIcon={loading ? <CircularProgress size={14} color="inherit" /> : undefined}
-                        sx={{ boxShadow: 'none', '&:hover': { boxShadow: 'none' } }}
-                    >
-                        {isEditMode ? 'Update leave' : 'Add leave'}
-                    </Button>
-                </PopupFooter>
-            ) : (
-            <Box
-                display="flex"
-                gap={1}
-                px={2.5}
-                py={1.5}
-                borderTop="1px solid"
-                borderColor="divider"
-                sx={{ bgcolor: '#fafafa' }}
-            >
+            <PopupFooter>
+                <Button color="inherit" variant="outlined" onClick={onClose} disabled={loading}>
+                    Cancel
+                </Button>
                 <Button
                     variant="contained"
+                    color="primary"
                     onClick={handleSubmit}
                     disabled={!formData.userId || !formData.leaveId || loading || isInvalidRange}
                     startIcon={loading ? <CircularProgress size={14} color="inherit" /> : undefined}
@@ -1080,16 +1029,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                 >
                     {isEditMode ? 'Update leave' : 'Add leave'}
                 </Button>
-                <Button
-                    variant="outlined"
-                    color="error"
-                    onClick={onClose}
-                    disabled={loading}
-                >
-                    Cancel
-                </Button>
-            </Box>
-            )}
+            </PopupFooter>
         </Box>
     );
 };

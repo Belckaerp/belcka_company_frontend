@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Avatar, Box, Button, ButtonBase, Dialog, IconButton, Tooltip, Typography } from '@mui/material';
-import Drawer, { PopupHeader, popupBodySx, useCentredDrawer } from '@/app/components/common/CenterDrawer';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import { IconFileTypePdf, IconPaperclip, IconPlayerPlayFilled, IconX } from '@tabler/icons-react';
 import AttachmentLightbox from '@/app/components/common/AttachmentLightbox';
 
@@ -315,8 +315,6 @@ export const EvidenceButton: React.FC<{ count: number; onClick: () => void }> = 
 };
 
 const EvidenceFilesDrawer: React.FC<EvidenceFilesDrawerProps> = ({ open, onClose, files, userName, userImage, date }) => {
-    // centred popup (HR / Bookkeeper / Vehicles screens): popup heading and 24px sides
-    const centred = useCentredDrawer('right');
     const avatar = (
         <Avatar src={userImage || undefined} sx={{ width: 32, height: 32 }}>
             {userName?.charAt(0).toUpperCase() || 'U'}
@@ -338,33 +336,10 @@ const EvidenceFilesDrawer: React.FC<EvidenceFilesDrawerProps> = ({ open, onClose
             }}
         >
             {/* Header */}
-            {centred ? (
-                <PopupHeader title={userName || 'Evidence'} subtitle={date} onClose={onClose} start={avatar} />
-            ) : (
-                <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', flexShrink: 0 }}>
-                    <Box display="flex" alignItems="center" justifyContent="space-between" gap={1}>
-                        <Box display="flex" alignItems="center" gap={1.5} minWidth={0}>
-                            {avatar}
-                            <Box minWidth={0}>
-                                <Typography fontWeight={600} noWrap>
-                                    {userName || 'Evidence'}
-                                </Typography>
-                                {date && (
-                                    <Typography variant="caption" color="text.secondary">
-                                        {date}
-                                    </Typography>
-                                )}
-                            </Box>
-                        </Box>
-                        <IconButton onClick={onClose} size="small" aria-label="Close">
-                            <IconX size={20} />
-                        </IconButton>
-                    </Box>
-                </Box>
-            )}
+            <PopupHeader title={userName || 'Evidence'} subtitle={date} onClose={onClose} start={avatar} />
 
             {/* Evidence list (remounted on open so viewers start closed) */}
-            <Box sx={centred ? popupBodySx : { flex: 1, overflowY: 'auto', px: 2.5, py: 2 }}>
+            <Box sx={popupBodySx}>
                 {open && <EvidenceFileList files={files} />}
             </Box>
         </Drawer>

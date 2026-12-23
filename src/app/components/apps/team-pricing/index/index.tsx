@@ -5,7 +5,6 @@ import {
   Box,
   Stack,
   IconButton,
-  Drawer,
   TextField,
   InputAdornment,
   Divider,
@@ -14,11 +13,10 @@ import {
   CircularProgress,
   Button,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   IconArrowsShuffle,
   IconSearch,
-  IconX,
-  IconArrowLeft,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
@@ -517,38 +515,21 @@ const TeamPricing = () => {
               xs: "100%",
               sm: 600,
             },
+            backgroundColor: "#fff",
           },
         }}
       >
-        <Box
-          display="flex"
-          justifyContent="space-between"
+        <PopupHeader
+          title={selectedTeam?.name}
+          onClose={() => setOpenDrawer(false)}
+        />
+
+        <Stack
+          direction="row"
+          spacing={2}
           alignItems="center"
-          p={2}
+          sx={{ px: "24px", pt: "20px", flexShrink: 0 }}
         >
-          <Box display={"flex"} alignItems={"center"}>
-            <IconButton size="small" onClick={() => setOpenDrawer(false)}>
-              <IconArrowLeft size={18} />
-            </IconButton>
-
-            <Typography fontSize="1rem" fontWeight={500}>
-              {selectedTeam?.name}
-            </Typography>
-            {/* {teamPercentage && (
-              <Typography variant="body2">
-                Applied {teamPercentage}% on Price
-              </Typography>
-            )} */}
-          </Box>
-
-          <IconButton size="small" onClick={() => setOpenDrawer(false)}>
-            <IconX size={18} />
-          </IconButton>
-        </Box>
-
-        <Divider />
-
-        <Stack direction="row" spacing={2} alignItems="center" p={2}>
           <TextField
             id="search"
             type="text"
@@ -568,14 +549,7 @@ const TeamPricing = () => {
           />
         </Stack>
 
-        <Box
-          sx={{
-            flex: 1,
-            overflow: "auto",
-            px: 2,
-            pb: 12,
-          }}
-        >
+        <Box sx={{ ...popupBodySx, pt: 2 }}>
           {loadingProducts && products.length === 0 ? (
             <Box display="flex" justifyContent="center" mt={5}>
               <CircularProgress />

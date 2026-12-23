@@ -1,14 +1,12 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
-  IconButton,
   Typography,
   CircularProgress,
   Button,
 } from "@mui/material";
-import { IconX, IconArrowLeft } from "@tabler/icons-react";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
 import ActivityCard from "@/app/components/common/ActivityCard";
 
@@ -80,89 +78,66 @@ const ProductHistory: React.FC<ProductHistoryProps> = ({
         sx: {
           width: 500,
           maxWidth: "100%",
+          backgroundColor: "#fff",
         },
       }}
     >
-      <Box p={2}>
-        <IconButton
-          size="small"
-          onClick={onClose}
-          sx={{
-            position: "absolute",
-            right: 10,
-            top: 10,
-          }}
-        >
-          <IconX size={18} />
-        </IconButton>
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+        <PopupHeader title="Tools Activities" onClose={onClose} />
 
-        <Box display="flex" alignItems="center">
-          <IconButton size="small" onClick={onClose}>
-            <IconArrowLeft size={18} />
-          </IconButton>
+        <Box sx={popupBodySx}>
+          {loading && history.length === 0 && (
+            <Box display="flex" justifyContent="center" mt={4}>
+              <CircularProgress />
+            </Box>
+          )}
 
-          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
-            Tools Activities
-          </Typography>
+          {/* Data */}
+          {!loading && history.length > 0 && (
+            <Box sx={{ mt: 1 }}>
+              {history.map((addr, index) => {
+                let color = "#0066ff";
+
+                if (
+                  addr.module === "product_trades" ||
+                  addr.request_type === 129
+                ) {
+                  color = "#FF7F00";
+                }
+
+                return (
+                  <ActivityCard
+                    key={addr.id ?? index}
+                    color={color}
+                    label={addr.type_name || "Activity"}
+                    userName={addr.user_name || "System"}
+                    message={addr.message}
+                    date={addr.date || "-"}
+                  />
+                );
+              })}
+
+              {/* See More */}
+              {hasMore && (
+                <Box display="flex" justifyContent="center" my={2}>
+                  <Button
+                    variant="outlined"
+                    disabled={loading}
+                    onClick={handleSeeMore}
+                  >
+                    {loading ? <CircularProgress size={18} /> : "See More"}
+                  </Button>
+                </Box>
+              )}
+            </Box>
+          )}
+
+          {!loading && history.length === 0 && (
+            <Typography mt={3} textAlign="center" className="f-14" color="text.secondary">
+              No activity found for this product.
+            </Typography>
+          )}
         </Box>
-
-        {loading && history.length === 0 && (
-          <Box display="flex" justifyContent="center" mt={4}>
-            <CircularProgress />
-          </Box>
-        )}
-
-        {/* Data */}
-        {!loading && history.length > 0 && (
-          <Box
-            sx={{
-              mt: 1,
-              maxHeight: "80vh",
-              overflow: "auto",
-            }}
-          >
-            {history.map((addr, index) => {
-              let color = "#0066ff";
-
-              if (
-                addr.module === "product_trades" ||
-                addr.request_type === 129
-              ) {
-                color = "#FF7F00";
-              }
-
-              return (
-                <ActivityCard
-                  key={addr.id ?? index}
-                  color={color}
-                  label={addr.type_name || "Activity"}
-                  userName={addr.user_name || "System"}
-                  message={addr.message}
-                  date={addr.date || "-"}
-                />
-              );
-            })}
-
-            {/* See More */}
-            {hasMore && (
-              <Box display="flex" justifyContent="center" my={2}>
-                <Button
-                  variant="outlined"
-                  disabled={loading}
-                  onClick={handleSeeMore}
-                >
-                  {loading ? <CircularProgress size={18} /> : "See More"}
-                </Button>
-              </Box>
-            )}
-          </Box>
-        )}
-
-        {!loading && history.length === 0 && (
-          <Typography mt={3} textAlign="center" className="f-14" color="text.secondary">
-            No activity found for this product.
-          </Typography>
-        )}
       </Box>
     </Drawer>
   );

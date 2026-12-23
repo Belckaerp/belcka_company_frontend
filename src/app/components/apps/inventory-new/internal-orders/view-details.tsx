@@ -4,8 +4,6 @@ import {
   Box,
   Button,
   Divider,
-  Drawer,
-  IconButton,
   Stack,
   Table,
   TableBody,
@@ -15,7 +13,8 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { IconArrowLeft, IconEdit, IconX } from "@tabler/icons-react";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
+import { IconEdit } from "@tabler/icons-react";
 import { money } from "../shared/useInventoryOptions";
 import {
   dateText,
@@ -75,60 +74,18 @@ const InternalOrderDetails: React.FC<InternalOrderDetailsProps> = ({
       PaperProps={{
         sx: {
           width: { xs: "100%", sm: 600, md: 680 },
-          borderRadius: 0,
-          boxShadow: "none",
+          bgcolor: "#fff",
         },
       }}
     >
-      <Box p={3} pt={2} height="100%" display="flex" flexDirection="column">
-        <Box display="flex" alignItems="center" justifyContent="space-between">
-          <Box display="flex" alignItems="center">
-            <IconButton size="small" onClick={onClose}>
-              <IconArrowLeft size={18} />
-            </IconButton>
-            <Typography variant="h6" fontWeight={500}>
-              {order?.order_number ?? "Internal Order"}
-            </Typography>
-          </Box>
-          <Box display="flex" alignItems="center" gap={1}>
-            {order?.status === 0 && (
-              <>
-                <Button
-                  size="small"
-                  variant="outlined"
-                  startIcon={<IconEdit size={16} />}
-                  onClick={() => onEdit(order)}
-                  sx={actionSx}
-                >
-                  Edit
-                </Button>
-                <Button
-                  size="small"
-                  variant="contained"
-                  onClick={() => onIssue(order)}
-                  sx={actionSx}
-                >
-                  Issue
-                </Button>
-                <Button
-                  size="small"
-                  variant="outlined"
-                  color="error"
-                  onClick={() => onCancel(order)}
-                  sx={actionSx}
-                >
-                  Cancel
-                </Button>
-              </>
-            )}
-            <IconButton size="small" onClick={onClose}>
-              <IconX size={18} />
-            </IconButton>
-          </Box>
-        </Box>
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+        <PopupHeader
+          title={order?.order_number ?? "Internal Order"}
+          onClose={onClose}
+        />
 
         {order && (
-          <Box flex={1} overflow="auto" sx={{ pr: 1, mt: 1 }}>
+          <Box sx={popupBodySx}>
             <Box mb={2}>
               <StatusText label={status.label} tone={status.tone} />
             </Box>
@@ -219,6 +176,38 @@ const InternalOrderDetails: React.FC<InternalOrderDetailsProps> = ({
               </Typography>
             )}
           </Box>
+        )}
+
+        {order?.status === 0 && (
+          <PopupFooter>
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<IconEdit size={16} />}
+              onClick={() => onEdit(order)}
+              sx={actionSx}
+            >
+              Edit
+            </Button>
+            <Button
+              size="small"
+              variant="outlined"
+              color="error"
+              onClick={() => onCancel(order)}
+              sx={actionSx}
+            >
+              Cancel
+            </Button>
+            <Button
+              size="small"
+              variant="contained"
+              color="primary"
+              onClick={() => onIssue(order)}
+              sx={actionSx}
+            >
+              Issue
+            </Button>
+          </PopupFooter>
         )}
       </Box>
     </Drawer>

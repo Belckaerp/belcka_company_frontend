@@ -33,10 +33,10 @@ import {
   Popover,
   FormGroup,
   FormControlLabel,
-  Drawer,
   CircularProgress,
   Menu,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import { createColumnHelper } from "@tanstack/react-table";
 import { flexRender } from "@/utils/flexRender";
 import {
@@ -1869,275 +1869,245 @@ const StockList = () => {
             width: 900,
             "& .MuiDrawer-paper": {
               width: 900,
-              backgroundColor: "#f9f9f9",
+              backgroundColor: "#fff",
               display: "flex",
               flexDirection: "column",
               overflow: "hidden",
             },
           }}
         >
-          <Box
-            sx={{
-              position: "sticky",
-              top: 0,
-              zIndex: 2,
-              flexShrink: 0,
-              bgcolor: "#f9f9f9",
-            }}
-          >
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                p: 2,
-              }}
-            >
-              <Typography variant="h6" fontWeight={600}>
-                Stock History
+          <PopupHeader
+            title="Stock History"
+            subtitle={productName}
+            onClose={() => setDrawerOpen(false)}
+            actions={
+              <Typography
+                variant="subtitle1"
+                color="textSecondary"
+                fontWeight={500}
+                noWrap
+              >
+                Qty in Stock: {isSubQty ? qty : stockQty}{" "}
+                {isSubQty ? `(${stockQty} ${packOfUnit})` : ""}
               </Typography>
-              <Box display={"flex"} gap={2} alignItems={"center"}>
-                <Typography
-                  variant="subtitle1"
-                  color="textSecondary"
-                  fontWeight={500}
-                  fontSize={20}
-                >
-                  Qty in Stock: {isSubQty ? qty : stockQty}{" "}
-                  {isSubQty ? `(${stockQty} ${packOfUnit})` : ""}
-                </Typography>
-                <IconButton onClick={() => setDrawerOpen(false)}>
-                  <IconX size={18} />
-                </IconButton>
+            }
+          />
+
+          <Box sx={{ ...popupBodySx, display: "flex", flexDirection: "column" }}>
+            {loading ? (
+              <Box sx={{ textAlign: "center" }} mt={3}>
+                <CircularProgress />
               </Box>
-            </Box>
-            <Divider />
-            <Typography
-              variant="subtitle1"
-              color="text.secondary"
-              fontWeight="medium"
-              gutterBottom
-              ml={2}
-              mt={3}
-            >
-              {productName}
-            </Typography>
-            <Divider sx={{ mt: 2 }} />
-          </Box>
+            ) : history.length === 0 ? (
+              <Typography
+                ml={3}
+                mt={2}
+                textAlign={"center"}
+                fontSize={18}
+                fontWeight={500}
+              >
+                No history available
+              </Typography>
+            ) : (
+              <TableContainer sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+                <Table stickyHeader size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>Date</TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>
+                        {isSubQty ? "Sub Qty" : "Qty"}
+                      </TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>Type</TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>Project</TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>Location</TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>Reference</TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>Price</TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>New Qty</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {history.map((h, index) => {
+                      const qtyNum = parseFloat(h.qty);
+                      const qtyColor =
+                        qtyNum > 0 ? "#1a8f03ff" : qtyNum < 0 ? "red" : "inherit";
+                      return (
+                        <>
+                          <TableRow key={index} sx={{ alignItems: "start" }}>
+                            <TableCell>
+                              <Box>{h.date || "-"}</Box>
+                              <Box
+                                display={"flex"}
+                                alignContent={"center"}
+                                alignItems={"center"}
+                                mr={2}
+                              >
+                                {h?.user && (
+                                  <>
+                                    <IconUser size={18} />{" "}
+                                    <Typography variant="body2">
+                                      {h?.user?.name}
+                                    </Typography>
+                                  </>
+                                )}
+                              </Box>
+                            </TableCell>
 
-          {loading ? (
-            <Box sx={{ textAlign: "center" }} mt={3}>
-              <CircularProgress />
-            </Box>
-          ) : history.length === 0 ? (
-            <Typography
-              ml={3}
-              mt={2}
-              textAlign={"center"}
-              fontSize={18}
-              fontWeight={500}
-            >
-              No history available
-            </Typography>
-          ) : (
-            <TableContainer sx={{ flex: 1, overflow: "auto" }}>
-              <Table stickyHeader size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell sx={{ bgcolor: "#f9f9f9" }}>Date</TableCell>
-                    <TableCell sx={{ bgcolor: "#f9f9f9" }}>
-                      {isSubQty ? "Sub Qty" : "Qty"}
-                    </TableCell>
-                    <TableCell sx={{ bgcolor: "#f9f9f9" }}>Type</TableCell>
-                    <TableCell sx={{ bgcolor: "#f9f9f9" }}>Project</TableCell>
-                    <TableCell sx={{ bgcolor: "#f9f9f9" }}>Location</TableCell>
-                    <TableCell sx={{ bgcolor: "#f9f9f9" }}>Reference</TableCell>
-                    <TableCell sx={{ bgcolor: "#f9f9f9" }}>Price</TableCell>
-                    <TableCell sx={{ bgcolor: "#f9f9f9" }}>New Qty</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {history.map((h, index) => {
-                    const qtyNum = parseFloat(h.qty);
-                    const qtyColor =
-                      qtyNum > 0 ? "#1a8f03ff" : qtyNum < 0 ? "red" : "inherit";
-                    return (
-                      <>
-                        <TableRow key={index} sx={{ alignItems: "start" }}>
-                          <TableCell>
-                            <Box>{h.date || "-"}</Box>
-                            <Box
-                              display={"flex"}
-                              alignContent={"center"}
-                              alignItems={"center"}
-                              mr={2}
+                            <TableCell
+                              sx={{
+                                fontWeight: 600,
+                              }}
                             >
-                              {h?.user && (
-                                <>
-                                  <IconUser size={18} />{" "}
-                                  <Typography variant="body2">
-                                    {h?.user?.name}
+                              <Box display="flex" alignItems="center">
+                                <Typography
+                                  className="f-14"
+                                  sx={{
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  {isSubQty && h.qty_in_pack
+                                    ? h.qty_in_pack
+                                    : (h.qty ?? 0)}
+                                </Typography>
+
+                                <Typography
+                                  color="text.secondary"
+                                  className="f-14"
+                                  fontWeight={600}
+                                  ml={0.5}
+                                >
+                                  {isSubQty &&
+                                    h.qty_in_pack &&
+                                    `(${h.qty} ${h.pack_off_unit_name})`}
+                                </Typography>
+                              </Box>
+                            </TableCell>
+                            <TableCell>
+                              <Typography className="f-14" fontWeight={600}>
+                                {h.order_type ?? "-"}
+                              </Typography>
+                            </TableCell>
+                            <TableCell>
+                              <Tooltip title={h.project_name ?? ""}>
+                                <Typography
+                                  color="text.secondary"
+                                  className="f-14"
+                                  fontWeight={600}
+                                  ml={0.5}
+                                  sx={{
+                                    display: "-webkit-box",
+                                    WebkitBoxOrient: "vertical",
+                                    WebkitLineClamp: 1,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    wordBreak: "break-word",
+                                    minWidth: "100px",
+                                    width: "100%",
+                                    maxWidth: "200px",
+                                  }}
+                                >
+                                  {h.project_name ?? "-"}
+                                </Typography>
+                              </Tooltip>
+                            </TableCell>
+                            <TableCell>
+                              <Tooltip title={h.address_name ?? ""}>
+                                <Typography
+                                  color="text.secondary"
+                                  className="f-14"
+                                  fontWeight={600}
+                                  ml={0.5}
+                                  sx={{
+                                    display: "-webkit-box",
+                                    WebkitBoxOrient: "vertical",
+                                    WebkitLineClamp: 1,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    wordBreak: "break-word",
+                                    minWidth: "100px",
+                                    width: "100%",
+                                    maxWidth: "200px",
+                                  }}
+                                >
+                                  {h.address_name ?? "-"}
+                                </Typography>
+                              </Tooltip>
+                            </TableCell>
+                            <TableCell>
+                              <Tooltip
+                                title={h.reference ?? ""}
+                                placement="top"
+                                arrow
+                              >
+                                <Typography
+                                  className="f-14"
+                                  sx={{
+                                    minWidth: "150px",
+                                    width: "100%",
+                                    maxWidth: "500px",
+                                    display: "-webkit-box",
+                                    WebkitBoxOrient: "vertical",
+                                    WebkitLineClamp: 1,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    lineHeight: 1.25,
+
+                                    wordBreak: "break-word",
+                                  }}
+                                >
+                                  {h.reference || "-"}
+                                </Typography>
+                              </Tooltip>
+                            </TableCell>
+
+                            <TableCell>
+                              {h.price == null ||
+                              h.price == undefined ||
+                              Number.isNaN(h.price)
+                                ? 0
+                                : (h.price ?? "-")}
+                            </TableCell>
+
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              {isSubQty && h.new_qty_in_pack ? (
+                                <Box display="flex" alignItems="center" gap={1}>
+                                  <Typography
+                                    color={qtyColor}
+                                    className="f-14"
+                                    sx={{ fontWeight: 600 }}
+                                  >
+                                    {Number(h.qty_in_pack || 0).toFixed(2)}
                                   </Typography>
-                                </>
+                                  <Typography className="f-14" fontWeight={600}>
+                                    ({Number(h.new_qty_in_pack || 0).toFixed(2)})
+                                  </Typography>
+                                </Box>
+                              ) : (
+                                // <Typography color={qtyColor} className="f-14" sx={{ fontWeight: 600 }}>
+                                //   {Number(h.new_qty || 0).toFixed(2)}
+                                // </Typography>
+                                <Box display="flex" alignItems="center" gap={1}>
+                                  <Typography
+                                    color={qtyColor}
+                                    className="f-14"
+                                    sx={{ fontWeight: 600 }}
+                                  >
+                                    {Number(h.qty_in_pack || 0).toFixed(2)}
+                                  </Typography>
+                                  <Typography className="f-14" fontWeight={600}>
+                                    ({Number(h.new_qty || 0).toFixed(2)})
+                                  </Typography>
+                                </Box>
                               )}
-                            </Box>
-                          </TableCell>
-
-                          <TableCell
-                            sx={{
-                              fontWeight: 600,
-                            }}
-                          >
-                            <Box display="flex" alignItems="center">
-                              <Typography
-                                className="f-14"
-                                sx={{
-                                  fontWeight: 600,
-                                }}
-                              >
-                                {isSubQty && h.qty_in_pack
-                                  ? h.qty_in_pack
-                                  : (h.qty ?? 0)}
-                              </Typography>
-
-                              <Typography
-                                color="text.secondary"
-                                className="f-14"
-                                fontWeight={600}
-                                ml={0.5}
-                              >
-                                {isSubQty &&
-                                  h.qty_in_pack &&
-                                  `(${h.qty} ${h.pack_off_unit_name})`}
-                              </Typography>
-                            </Box>
-                          </TableCell>
-                          <TableCell>
-                            <Typography className="f-14" fontWeight={600}>
-                              {h.order_type ?? "-"}
-                            </Typography>
-                          </TableCell>
-                          <TableCell>
-                            <Tooltip title={h.project_name ?? ""}>
-                              <Typography
-                                color="text.secondary"
-                                className="f-14"
-                                fontWeight={600}
-                                ml={0.5}
-                                sx={{
-                                  display: "-webkit-box",
-                                  WebkitBoxOrient: "vertical",
-                                  WebkitLineClamp: 1,
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                  wordBreak: "break-word",
-                                  minWidth: "100px",
-                                  width: "100%",
-                                  maxWidth: "200px",
-                                }}
-                              >
-                                {h.project_name ?? "-"}
-                              </Typography>
-                            </Tooltip>
-                          </TableCell>
-                          <TableCell>
-                            <Tooltip title={h.address_name ?? ""}>
-                              <Typography
-                                color="text.secondary"
-                                className="f-14"
-                                fontWeight={600}
-                                ml={0.5}
-                                sx={{
-                                  display: "-webkit-box",
-                                  WebkitBoxOrient: "vertical",
-                                  WebkitLineClamp: 1,
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                  wordBreak: "break-word",
-                                  minWidth: "100px",
-                                  width: "100%",
-                                  maxWidth: "200px",
-                                }}
-                              >
-                                {h.address_name ?? "-"}
-                              </Typography>
-                            </Tooltip>
-                          </TableCell>
-                          <TableCell>
-                            <Tooltip
-                              title={h.reference ?? ""}
-                              placement="top"
-                              arrow
-                            >
-                              <Typography
-                                className="f-14"
-                                sx={{
-                                  minWidth: "150px",
-                                  width: "100%",
-                                  maxWidth: "500px",
-                                  display: "-webkit-box",
-                                  WebkitBoxOrient: "vertical",
-                                  WebkitLineClamp: 1,
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                  lineHeight: 1.25,
-
-                                  wordBreak: "break-word",
-                                }}
-                              >
-                                {h.reference || "-"}
-                              </Typography>
-                            </Tooltip>
-                          </TableCell>
-
-                          <TableCell>
-                            {h.price == null ||
-                            h.price == undefined ||
-                            Number.isNaN(h.price)
-                              ? 0
-                              : (h.price ?? "-")}
-                          </TableCell>
-
-                          <TableCell sx={{ fontWeight: 600 }}>
-                            {isSubQty && h.new_qty_in_pack ? (
-                              <Box display="flex" alignItems="center" gap={1}>
-                                <Typography
-                                  color={qtyColor}
-                                  className="f-14"
-                                  sx={{ fontWeight: 600 }}
-                                >
-                                  {Number(h.qty_in_pack || 0).toFixed(2)}
-                                </Typography>
-                                <Typography className="f-14" fontWeight={600}>
-                                  ({Number(h.new_qty_in_pack || 0).toFixed(2)})
-                                </Typography>
-                              </Box>
-                            ) : (
-                              // <Typography color={qtyColor} className="f-14" sx={{ fontWeight: 600 }}>
-                              //   {Number(h.new_qty || 0).toFixed(2)}
-                              // </Typography>
-                              <Box display="flex" alignItems="center" gap={1}>
-                                <Typography
-                                  color={qtyColor}
-                                  className="f-14"
-                                  sx={{ fontWeight: 600 }}
-                                >
-                                  {Number(h.qty_in_pack || 0).toFixed(2)}
-                                </Typography>
-                                <Typography className="f-14" fontWeight={600}>
-                                  ({Number(h.new_qty || 0).toFixed(2)})
-                                </Typography>
-                              </Box>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      </>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
+                            </TableCell>
+                          </TableRow>
+                        </>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+          </Box>
         </Drawer>
 
         {/* Edit stock */}

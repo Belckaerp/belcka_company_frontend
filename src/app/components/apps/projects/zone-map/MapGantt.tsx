@@ -29,7 +29,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import Drawer, { PopupHeader, useCentredDrawer } from "@/app/components/common/CenterDrawer";
+import Drawer, { PopupHeader } from "@/app/components/common/CenterDrawer";
 import {
   Circle,
   GoogleMap,
@@ -812,8 +812,6 @@ export default function MapGantt({
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   const [usersDrawerOpen, setUsersDrawerOpen] = useState(false);
-  // staff drawer opens as a centred popup on HR / Bookkeeper / Vehicles screens
-  const centredUsersDrawer = useCentredDrawer("right");
   const [usersSearch, setUsersSearch] = useState("");
   const [userLocations, setUserLocations] = useState<any[]>([]);
   const [userLocationsLoading, setUserLocationsLoading] = useState(false);
@@ -1897,44 +1895,22 @@ export default function MapGantt({
           },
         }}
       >
-        {centredUsersDrawer ? (
-          <PopupHeader
-            onClose={handleCloseUsers}
-            title={
-              <>
-                Staff on site
-                <Box component="span" color="text.secondary" fontWeight={400} ml={0.75}>
-                  ({Object.values(groupedUsers).reduce((sum, list) => sum + list.length, 0)})
-                </Box>
-              </>
-            }
-          />
-        ) : (
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            alignItems="center"
-            px={2}
-            py={1.5}
-            sx={{ borderBottom: "1px solid", borderColor: "divider" }}
-          >
-            {/* Same title size as the app's other side panels */}
-            <Typography fontSize="1rem" fontWeight={500} color="text.primary">
+        <PopupHeader
+          onClose={handleCloseUsers}
+          title={
+            <>
               Staff on site
               <Box component="span" color="text.secondary" fontWeight={400} ml={0.75}>
                 ({Object.values(groupedUsers).reduce((sum, list) => sum + list.length, 0)})
               </Box>
-            </Typography>
-            <IconButton size="small" onClick={handleCloseUsers}>
-              <IconX size={18} />
-            </IconButton>
-          </Box>
-        )}
+            </>
+          }
+        />
 
         <Box
           display="flex"
           gap={1}
-          px={centredUsersDrawer ? "24px" : 2}
+          px="24px"
           py={1.25}
           sx={{ borderBottom: "1px solid", borderColor: "divider" }}
         >
@@ -1954,7 +1930,7 @@ export default function MapGantt({
           />
         </Box>
 
-        <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: centredUsersDrawer ? "24px" : 1.5, py: 1.5 }}>
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: "24px", py: 1.5 }}>
           {userLocationsLoading ? (
             <Typography
               className="f-14"

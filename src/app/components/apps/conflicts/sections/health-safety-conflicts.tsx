@@ -4,15 +4,13 @@ import {
     Avatar,
     Box,
     Button,
-    Drawer,
     Stack,
-    Tooltip,
     Typography,
 } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import React, { useCallback, useState } from 'react';
 import {
     IconAlertTriangle,
-    IconX,
 } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 
@@ -85,41 +83,17 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge, userI
     title: string; subtitle?: string; image?: string;
     onClose: () => void; badge?: React.ReactNode; userId?: number;
 }) => (
-    <Box sx={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        px: 2.5, py: 2, borderBottom: '1px solid #E5E7EB', bgcolor: '#FAFAFA', flexShrink: 0,
-    }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
+    <PopupHeader
+        start={
             <UserProfileLink userId={userId}>
                 <UserAvatar name={title} image={image} size={36} />
             </UserProfileLink>
-            <Box>
-                <UserProfileLink userId={userId}>
-                    <Typography sx={{
-                        fontSize: '0.92rem',
-                        fontWeight: 500,
-                        color: '#111827',
-                        '&:hover': userId ? { color: '#173f98' } : undefined,
-                    }}>
-                        {title}
-                    </Typography>
-                </UserProfileLink>
-                {subtitle && <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }}>{subtitle}</Typography>}
-            </Box>
-        </Stack>
-        <Stack direction="row" alignItems="center" spacing={1}>
-            {badge}
-            <Tooltip title="Close">
-                <Box component="span" onClick={onClose} sx={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    width: 28, height: 28, bgcolor: '#F3F4F6', borderRadius: '8px',
-                    cursor: 'pointer', '&:hover': { bgcolor: '#E5E7EB' },
-                }}>
-                    <IconX size={15} />
-                </Box>
-            </Tooltip>
-        </Stack>
-    </Box>
+        }
+        title={<UserProfileLink userId={userId}>{title}</UserProfileLink>}
+        subtitle={subtitle}
+        actions={badge}
+        onClose={onClose}
+    />
 ));
 DrawerHeader.displayName = 'DrawerHeader';
 
@@ -169,7 +143,7 @@ const HSDetailPanel = React.memo(({ conflict, onClose, onResolved }: {
     }, [conflict.record_id, conflict.conflict_type, onResolved, isLoading])
     
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: '#fff' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, bgcolor: '#fff' }}>
             <DrawerHeader
                 title={conflict.reported_by_name}
                 subtitle={conflict.hazard_name}
@@ -185,7 +159,7 @@ const HSDetailPanel = React.memo(({ conflict, onClose, onResolved }: {
                     />
                 }
             />
-            <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
+            <Box sx={popupBodySx}>
 
                 {/* Warning */}
                 <Typography sx={{
@@ -319,7 +293,7 @@ export default function HealthSafetyConflicts({ data, searchTerm = '', onResolve
                 anchor="right"
                 open={!!openConflict}
                 onClose={() => setOpenConflict(null)}
-                PaperProps={{ sx: { width: 480, borderTopLeftRadius: 18, borderBottomLeftRadius: 18, overflow: 'hidden' } }}
+                PaperProps={{ sx: { width: 480, overflow: 'hidden', bgcolor: '#fff' } }}
             >
                 {openConflict && (
                     <HSDetailPanel

@@ -5,10 +5,9 @@ import {
     Avatar,
     Box,
     Stack,
-    IconButton,
     Typography,Badge,
 } from '@mui/material';
-import Drawer, { PopupHeader, useCentredDrawer } from '@/app/components/common/CenterDrawer';
+import Drawer, { PopupHeader } from '@/app/components/common/CenterDrawer';
 import {
     GoogleMap,
     OverlayView,
@@ -18,7 +17,6 @@ import {
     Polyline,
 } from '@react-google-maps/api';
 import {
-    IconX,
     IconClock,
     IconMapPin, IconUsers,
     IconMapPinCheck,
@@ -422,9 +420,6 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
     locations: providedLocations,
     isWorking: providedIsWorking,
 }) => {
-    // Centred popup (Bookkeeper / HR screens): popup header, 24px sides
-    const centred = useCentredDrawer('right');
-    const sidePx = centred ? '24px' : 2.5;
     const [locations, setLocations] = useState<LocationPoint[]>([]);
     const [geofences, setGeofences] = useState<Geofence[]>([]);
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -649,69 +644,27 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
             }}
         >
             {/* Header */}
-            {centred ? (
-                <>
-                    <PopupHeader
-                        start={avatarNode}
-                        title={headerUserName}
-                        subtitle={(date || shiftName) ? [date, shiftName].filter(Boolean).join(' · ') : undefined}
-                        onClose={onClose}
-                    />
-                    {legendNode && (
-                        <Box sx={{ px: sidePx, pb: 1.5, borderBottom: '1px solid #f0f0f0', flexShrink: 0 }}>
-                            {legendNode}
-                        </Box>
-                    )}
-                </>
-            ) : (
-            <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid #f0f0f0', flexShrink: 0 }}>
-                <Box display="flex" alignItems="center" justifyContent="space-between">
-                    <Box display="flex" alignItems="center" gap={1.5}>
-                        {avatarNode}
-
-                        <Box>
-                            <Typography fontWeight={600} fontSize={15} color="#1a1a1a">
-                                {headerUserName}
-                            </Typography>
-                            <Stack direction="row" spacing={1} alignItems="center" mt={0.25}>
-                                {date && (
-                                    <Typography variant="caption" color="textSecondary">
-                                        {date}
-                                    </Typography>
-                                )}
-                                {shiftName && (
-                                    <>
-                                        <Typography variant="caption" color="textSecondary">
-                                            ·
-                                        </Typography>
-                                        <Typography variant="caption" color="textSecondary">
-                                            {shiftName}
-                                        </Typography>
-                                    </>
-                                )}
-                            </Stack>
-                        </Box>
-                    </Box>
-
-                    <IconButton size="small" onClick={onClose}>
-                        <IconX size={18} />
-                    </IconButton>
+            <PopupHeader
+                start={avatarNode}
+                title={headerUserName}
+                subtitle={(date || shiftName) ? [date, shiftName].filter(Boolean).join(' · ') : undefined}
+                onClose={onClose}
+            />
+            {legendNode && (
+                <Box sx={{ px: '24px', pb: 1.5, borderBottom: '1px solid #f0f0f0', flexShrink: 0 }}>
+                    {legendNode}
                 </Box>
-
-                {/* Legend / counts */}
-                {legendNode}
-            </Box>
             )}
 
             {/* Location timeline */}
             {isLoading && locations.length === 0 && (
-                <Box sx={{ px: sidePx, py: 2, borderBottom: '1px solid #f0f0f0', flexShrink: 0 }}>
+                <Box sx={{ px: '24px', py: 2, borderBottom: '1px solid #f0f0f0', flexShrink: 0 }}>
                     <Typography color="textSecondary" fontSize={13}>Loading locations…</Typography>
                 </Box>
             )}
 
             {locations.length > 0 && (
-                <Box sx={{ px: sidePx, py: 1.5, borderBottom: '1px solid #f0f0f0', flexShrink: 0, maxHeight: '45%', overflowY: 'auto' }}>
+                <Box sx={{ px: '24px', py: 1.5, borderBottom: '1px solid #f0f0f0', flexShrink: 0, maxHeight: '45%', overflowY: 'auto' }}>
                     {locations.map((loc, index) => {
                         const color = getPointColor(loc);
                         const Icon = TYPE_META[loc.type]?.Icon ?? IconMapPin;

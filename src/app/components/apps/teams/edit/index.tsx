@@ -7,16 +7,15 @@ import {
     Typography,
     Grid,
     Autocomplete,
-    Drawer,
-    IconButton,
     TextField,
     InputAdornment,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import toast from "react-hot-toast";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import { useSession } from "next-auth/react";
-import { IconArrowLeft, IconUsers } from "@tabler/icons-react";
+import { IconUsers } from "@tabler/icons-react";
 
 interface User {
     id: number;
@@ -301,30 +300,21 @@ const EditTeam: React.FC<Props> = ({
                 flexShrink: 0,
                 "& .MuiDrawer-paper": {
                     width: 400,
-                    padding: 2,
-                    backgroundColor: "#f9f9f9",
+                    backgroundColor: "#fff",
                     display: "flex",
                     flexDirection: "column",
                 },
             }}
         >
-            <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
+            <PopupHeader title="Edit Team" onClose={hanleClose} />
+
+            <Box sx={popupBodySx}>
                 <Box className="task-form">
                     <Grid container>
                         <Grid size={{ xs: 12, lg: 12 }}>
 
-                            {/* ── Header ── */}
-                            <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                                <IconButton size="small" onClick={hanleClose}>
-                                    <IconArrowLeft size={18} />
-                                </IconButton>
-                                <Typography variant="h6" color="inherit" fontWeight={600}>
-                                    Edit Team
-                                </Typography>
-                            </Box>
-
                             {/* ── Name ── */}
-                            <Typography variant="body2" mt={3}>Name</Typography>
+                            <Typography variant="body2">Name</Typography>
                             <CustomTextField
                                 name="name"
                                 placeholder="Enter team name..."
@@ -532,17 +522,7 @@ const EditTeam: React.FC<Props> = ({
             </Box>
 
             {/* ── Footer ── */}
-            <Box sx={{ display: "flex", justifyContent: "start", gap: 2, marginTop: 3 }}>
-                <Button
-                    color="primary"
-                    variant="contained"
-                    size="large"
-                    onClick={handleSave}
-                    className="drawer_buttons"
-                    disabled={isSaving}
-                >
-                    {isSaving ? "Saving..." : "Save"}
-                </Button>
+            <PopupFooter>
                 <Button
                     color="inherit"
                     variant="outlined"
@@ -550,7 +530,16 @@ const EditTeam: React.FC<Props> = ({
                 >
                     Close
                 </Button>
-            </Box>
+                <Button
+                    color="primary"
+                    variant="contained"
+                    onClick={handleSave}
+                    className="drawer_buttons"
+                    disabled={isSaving}
+                >
+                    {isSaving ? "Saving..." : "Save"}
+                </Button>
+            </PopupFooter>
         </Drawer>
     );
 };

@@ -2,21 +2,18 @@
 import { pageTabsSx } from "@/utils/theme/compactTokens";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
-  IconButton,
   Typography,
   Tabs,
   Tab,
   Button,
   Divider,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
-import CloseIcon from "@mui/icons-material/Close";
 import { Grid } from "@mui/system";
 import Image from "next/image";
-import { IconArrowLeft } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 
@@ -154,37 +151,23 @@ const HireHistory: React.FC<HireHistoryProps> = ({
       onClose={onClose}
       sx={{
         width: 480,
-        "& .MuiDrawer-paper": { width: 480, backgroundColor: "#f9f9f9" },
+        "& .MuiDrawer-paper": { width: 480, backgroundColor: "#fff" },
       }}
     >
-      <Box sx={{ flex: 1, overflowY: "auto", p: 1 }}>
-        {/* HEADER */}
-        <Box
-          display="flex"
-          justifyContent="space-between"
-          textAlign={"center"}
-          alignItems={"center"}
-        >
-          <Box display={"flex"} alignItems={"center"}>
-            <IconButton size="small" onClick={onClose}>
-              <IconArrowLeft size={18} />
-            </IconButton>
-            <Typography fontWeight={600}>Hire</Typography>
-          </Box>
-          <IconButton onClick={onClose}>
-            <CloseIcon />
-          </IconButton>
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+        <PopupHeader title="Hire" onClose={onClose} />
+
+        <Box sx={{ px: "24px", flexShrink: 0 }}>
+          <Tabs sx={pageTabsSx} value={value} onChange={handleTabChange}>
+            <Tab label="Available" className="hire_tabs" />
+            <Tab label="Request" className="hire_tabs" />
+            <Tab label="Hired" className="hire_tabs" />
+            <Tab label="In Service" className="hire_tabs" />
+            <Tab label="Cancel" className="hire_tabs" />
+          </Tabs>
         </Box>
 
-        <Tabs sx={pageTabsSx} value={value} onChange={handleTabChange}>
-          <Tab label="Available" className="hire_tabs" />
-          <Tab label="Request" className="hire_tabs" />
-          <Tab label="Hired" className="hire_tabs" />
-          <Tab label="In Service" className="hire_tabs" />
-          <Tab label="Cancel" className="hire_tabs" />
-        </Tabs>
-
-        <Box p={2}>
+        <Box sx={popupBodySx}>
           {value === 1 ? (
             requestOrders.length > 0 ? (
               <Grid container spacing={2}>

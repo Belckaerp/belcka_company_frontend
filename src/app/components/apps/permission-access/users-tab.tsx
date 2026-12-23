@@ -6,8 +6,6 @@ import {
     Box,
     Button,
     Chip,
-    Drawer,
-    IconButton,
     InputAdornment,
     LinearProgress,
     MenuItem,
@@ -25,7 +23,8 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import {IconDeviceMobile, IconEye, IconPencil, IconSearch, IconShieldLock, IconWorld, IconX} from '@tabler/icons-react';
+import Drawer, {PopupHeader} from '@/app/components/common/CenterDrawer';
+import {IconDeviceMobile, IconEye, IconPencil, IconSearch, IconShieldLock, IconWorld} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import {getCoreRowModel, getPaginationRowModel, useReactTable} from '@tanstack/react-table';
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
@@ -71,26 +70,20 @@ const ViewDrawer = ({user, set, onClose, onEditSet}: {user: AccessUser | null; s
     const shown = groups.filter((g) => g.items.length);
 
     return (
-        <Drawer anchor="right" open={!!user} onClose={onClose} sx={{'& .MuiDrawer-paper': {width: {xs: '100%', sm: 440}}}}>
+        <Drawer anchor="right" open={!!user} onClose={onClose} sx={{'& .MuiDrawer-paper': {width: {xs: '100%', sm: 440}, backgroundColor: '#fff'}}}>
             {user && (
-                <Box sx={{height: '100%', display: 'flex', flexDirection: 'column'}}>
+                <Box sx={{height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column'}}>
                     {/* Header: user */}
-                    <Stack direction="row" alignItems="center" gap={1.5} px={3} py={2.5} borderBottom={1} borderColor="divider" flexShrink={0}>
-                        <Avatar src={user.image ?? undefined} sx={{width: 48, height: 48, fontSize: 16}}>
-                            {initials(user.name)}
-                        </Avatar>
-                        <Box flex={1} minWidth={0}>
-                            <Typography variant="h6" noWrap>
-                                {user.name}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary" noWrap>
-                                {user.trade_name ?? '—'}
-                            </Typography>
-                        </Box>
-                        <IconButton onClick={onClose} aria-label="Close" size="small">
-                            <IconX size={20} />
-                        </IconButton>
-                    </Stack>
+                    <PopupHeader
+                        start={
+                            <Avatar src={user.image ?? undefined} sx={{width: 40, height: 40, fontSize: 15, flexShrink: 0}}>
+                                {initials(user.name)}
+                            </Avatar>
+                        }
+                        title={user.name}
+                        subtitle={user.trade_name ?? '—'}
+                        onClose={onClose}
+                    />
 
                     {/* Set summary */}
                     <Box px={3} pt={2.5} flexShrink={0}>

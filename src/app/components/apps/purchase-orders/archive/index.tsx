@@ -1,7 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   Grid,
   IconButton,
@@ -14,8 +13,9 @@ import {
   Stack,
   Tooltip,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
-import { IconArrowBackUp, IconArrowLeft, IconTrash } from "@tabler/icons-react";
+import { IconArrowBackUp, IconTrash } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
 interface ArchivePurchaseOrderProps {
@@ -100,37 +100,30 @@ const ArchivePurchaseOrder: React.FC<ArchivePurchaseOrderProps> = ({
         flexShrink: 0,
         "& .MuiDrawer-paper": {
           width: 380,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "#fff",
           display: "flex",
           flexDirection: "column",
         },
       }}
     >
-      <Box
-        sx={{
-          flex: 1,
-          overflowY: "auto",
-          paddingRight: 1,
-        }}
-      >
+      <PopupHeader
+        title={
+          <>
+            Archived purchase orders
+            {data.length > 0 && (
+              <Typography component="span" fontSize="0.8125rem" color="text.secondary" ml={1}>
+                ({data.length})
+              </Typography>
+            )}
+          </>
+        }
+        onClose={onClose}
+      />
+
+      <Box sx={popupBodySx}>
         <Box className="task-form">
           <Grid container>
             <Grid size={{ xs: 12, lg: 12 }}>
-              <Box display="flex" alignItems="center" gap={1} mb={1.5}>
-                <IconButton size="small" onClick={onClose} aria-label="Back">
-                  <IconArrowLeft size={18} />
-                </IconButton>
-                <Typography fontSize="1rem" fontWeight={500} color="text.primary">
-                  Archived purchase orders
-                </Typography>
-                {data.length > 0 && (
-                  <Typography fontSize="0.8125rem" color="text.secondary">
-                    ({data.length})
-                  </Typography>
-                )}
-              </Box>
-
               {data.length === 0 ? (
                 <Box
                   p={3}
@@ -210,11 +203,11 @@ const ArchivePurchaseOrder: React.FC<ArchivePurchaseOrderProps> = ({
         </Box>
       </Box>
 
-      <Box pt={1.5} display="flex" justifyContent="flex-end">
+      <PopupFooter>
         <Button color="inherit" variant="outlined" onClick={onClose}>
           Close
         </Button>
-      </Box>
+      </PopupFooter>
 
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
         <DialogTitle>

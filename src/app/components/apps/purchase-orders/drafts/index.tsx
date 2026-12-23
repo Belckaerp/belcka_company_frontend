@@ -1,7 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Drawer,
   Box,
   Grid,
   IconButton,
@@ -23,6 +22,7 @@ import {
   TextField,
   Chip,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import { IconArrowLeft } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import { IconCheck, IconTrash, IconX, IconPlus } from "@tabler/icons-react";
@@ -344,26 +344,18 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 420,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
         }}
       >
-        <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
+        <PopupHeader title="Draft Purchase Orders" onClose={onClose} />
+
+        <Box sx={popupBodySx}>
           <Box className="task-form">
             <Grid container>
               <Grid size={{ xs: 12 }}>
-                <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                  <IconButton size="small" onClick={onClose}>
-                    <IconArrowLeft size={18} />
-                  </IconButton>
-                  <Typography fontSize="1rem" fontWeight={500} color="text.primary">
-                    Draft Purchase Orders
-                  </Typography>
-                </Box>
-
                 {data.map((item, index) => (
                   <Box
                     key={index}
@@ -483,7 +475,7 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
           </Box>
         </Box>
 
-        <Box mt={2}>
+        <PopupFooter>
           <Button
             color="inherit"
             onClick={onClose}
@@ -491,7 +483,7 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
           >
             Close
           </Button>
-        </Box>
+        </PopupFooter>
 
         <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
           <DialogTitle>

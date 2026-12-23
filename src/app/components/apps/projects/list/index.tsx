@@ -27,7 +27,6 @@ import React, { useState, useEffect, useMemo } from "react";
 import {
   Box,
   Button,
-  Grid,
   IconButton,
   Stack,
   Table,
@@ -40,7 +39,6 @@ import {
   TextField,
   InputAdornment,
   Typography,
-  Drawer,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -48,14 +46,13 @@ import {
   CircularProgress,
   Divider,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   IconMapPin,
   IconSearch,
   IconTrash,
-  IconX,
 } from "@tabler/icons-react";
 import Autocomplete from "@mui/material/Autocomplete";
-import { IconArrowLeft } from "@tabler/icons-react";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import api from "@/utils/axios";
 import ActivityCard from "@/app/components/common/ActivityCard";
@@ -770,133 +767,99 @@ const ProjectList = ({ projectId }: { projectId?: number | null }) => {
             sx: {
               width: 500,
               maxWidth: "100%",
-              "& .MuiDrawer-paper": {
-                width: 500,
-                padding: 2,
-                backgroundColor: "#f9f9f9",
-              },
+              backgroundColor: "#fff",
+              display: "flex",
+              flexDirection: "column",
             },
           }}
         >
-          <Box sx={{ position: "relative", p: 2 }}>
-            <IconButton
-              aria-label="close"
-              onClick={() => {
-                setOpenDrawer(false);
-                setHistoryProjectId("all");
-              }}
-              size="small"
-              sx={{
-                position: "absolute",
-                right: 0,
-                top: 8,
-                color: (theme) => theme.palette.grey[900],
-                backgroundColor: "transparent",
-                zIndex: 10,
-              }}
-            >
-              <IconX size={18} />
-            </IconButton>
+          <PopupHeader
+            title="Project Activities"
+            onClose={() => {
+              setOpenDrawer(false);
+              setHistoryProjectId("all");
+            }}
+          />
 
-            <Grid container spacing={2} display="block">
-              <Box
-                display="flex"
-                alignContent="center"
-                alignItems="center"
-                flexWrap="wrap"
-              >
-                <IconButton size="small"
-                  onClick={() => {
-                    setOpenDrawer(false);
-                    setHistoryProjectId("all");
-                  }}
-                >
-                  <IconArrowLeft size={18} />
-                </IconButton>
-                <Typography fontSize="1rem" fontWeight={500} color="text.primary">
-                  Project Activities
-                </Typography>
+          <Box sx={popupBodySx}>
+            <Box>
+              <Autocomplete
+                size="small"
+                options={allProjects}
+                getOptionLabel={(option) => option.name || ""}
+                value={
+                  historyProjectId === "all"
+                    ? null
+                    : allProjects.find((p) => p.id === historyProjectId) ||
+                      null
+                }
+                onChange={(e, newValue) => {
+                  setHistoryProjectId(newValue ? newValue.id : "all");
+                  setPage(1);
+                  setHistory([]);
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Filter by Project"
+                    variant="outlined"
+                  />
+                )}
+              />
+            </Box>
+
+            {historyLoading ? (
+              <Box display="flex" justifyContent="center" mt={4}>
+                <CircularProgress />
               </Box>
-
-              <Box px={2} mt={2}>
-                <Autocomplete
-                  size="small"
-                  options={allProjects}
-                  getOptionLabel={(option) => option.name || ""}
-                  value={
-                    historyProjectId === "all"
-                      ? null
-                      : allProjects.find((p) => p.id === historyProjectId) ||
-                        null
-                  }
-                  onChange={(e, newValue) => {
-                    setHistoryProjectId(newValue ? newValue.id : "all");
-                    setPage(1);
-                    setHistory([]);
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label="Filter by Project"
+            ) : history.length > 0 ? (
+              <Box mt={1}>
+                <Box sx={{ maxHeight: "auto", overflow: "visible", pr: 0 }}>
+                  {history.map((addr, index) => {
+                    return (
+                      <ActivityCard
+                        key={addr.id ?? index}
+                        color={
+                            addr.request_type === 102 && addr.status_int == 3
+                              ? "#7d54f0ff"
+                              : addr.request_type === 102 && addr.status_int == 4
+                                ? "#f53c3cff"
+                                : "#FF7F00"
+                          }
+                        label={
+                            addr.request_type === 102 && addr.status_int == 3
+                              ? "Start shift"
+                              : addr.request_type === 102 && addr.status_int == 4
+                                ? "Stop shift"
+                                : addr.type_name
+                          }
+                        userName={addr.user_name}
+                        message={addr.message}
+                        date={formatDate(addr.date_added)}
+                      />
+                    );
+                  })}
+                </Box>
+                {history.length < totalItems && (
+                  <Box display="flex" justifyContent="center" my={2}>
+                    <Button
                       variant="outlined"
-                    />
-                  )}
-                />
-              </Box>
-
-              {historyLoading ? (
-                <Box display="flex" justifyContent="center" mt={4}>
-                  <CircularProgress />
-                </Box>
-              ) : history.length > 0 ? (
-                <Box mt={1}>
-                  <Box sx={{ maxHeight: "auto", overflow: "visible", pr: 0 }}>
-                    {history.map((addr, index) => {
-                      return (
-                        <ActivityCard
-                          key={addr.id ?? index}
-                          color={
-                              addr.request_type === 102 && addr.status_int == 3
-                                ? "#7d54f0ff"
-                                : addr.request_type === 102 && addr.status_int == 4
-                                  ? "#f53c3cff"
-                                  : "#FF7F00"
-                            }
-                          label={
-                              addr.request_type === 102 && addr.status_int == 3
-                                ? "Start shift"
-                                : addr.request_type === 102 && addr.status_int == 4
-                                  ? "Stop shift"
-                                  : addr.type_name
-                            }
-                          userName={addr.user_name}
-                          message={addr.message}
-                          date={formatDate(addr.date_added)}
-                        />
-                      );
-                    })}
+                      disabled={historyLoading}
+                      onClick={handleSeeMore}
+                      startIcon={
+                        historyLoading && <CircularProgress size={16} />
+                      }
+                    >
+                      See More
+                    </Button>
                   </Box>
-                  {history.length < totalItems && (
-                    <Box display="flex" justifyContent="center" my={2}>
-                      <Button
-                        variant="outlined"
-                        disabled={historyLoading}
-                        onClick={handleSeeMore}
-                        startIcon={
-                          historyLoading && <CircularProgress size={16} />
-                        }
-                      >
-                        See More
-                      </Button>
-                    </Box>
-                  )}
-                </Box>
-              ) : (
-                <Typography mt={2} ml={2} className="f-14" color="text.secondary">
-                  No activity found for this project.
-                </Typography>
-              )}
-            </Grid>
+                )}
+              </Box>
+            ) : (
+              <Typography mt={2} className="f-14" color="text.secondary">
+                No activity found for this project.
+              </Typography>
+            )}
           </Box>
         </Drawer>
 

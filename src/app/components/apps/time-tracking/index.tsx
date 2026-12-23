@@ -30,8 +30,8 @@ import {
     Card,
     CardContent,
     IconButton,
-    Drawer,
 } from '@mui/material';
+import Drawer from '@/app/components/common/CenterDrawer';
 
 import {
     IconClockPlay,
@@ -2685,8 +2685,7 @@ const TimeTracking: React.FC<Props> = () => {
                         PaperProps={{
                             sx: {
                                 width: '504px',
-                                borderTopLeftRadius: 18,
-                                borderBottomLeftRadius: 18,
+                                backgroundColor: '#fff',
                                 overflow: 'hidden'
                             }
                         }}>
@@ -2702,8 +2701,7 @@ const TimeTracking: React.FC<Props> = () => {
                         PaperProps={{
                             sx: {
                                 width: '504px',
-                                borderTopLeftRadius: 18,
-                                borderBottomLeftRadius: 18,
+                                backgroundColor: '#fff',
                                 overflow: 'hidden'
                             }
                         }}>
@@ -2724,8 +2722,7 @@ const TimeTracking: React.FC<Props> = () => {
                         PaperProps={{
                             sx: {
                                 width: '504px',
-                                borderTopLeftRadius: 18,
-                                borderBottomLeftRadius: 18,
+                                backgroundColor: '#fff',
                                 overflow: 'hidden'
                             }
                         }}>
@@ -2746,8 +2743,7 @@ const TimeTracking: React.FC<Props> = () => {
                         PaperProps={{
                             sx: {
                                 width: '504px',
-                                borderTopLeftRadius: 18,
-                                borderBottomLeftRadius: 18,
+                                backgroundColor: '#fff',
                                 overflow: 'hidden'
                             }
                         }}>
@@ -2763,8 +2759,7 @@ const TimeTracking: React.FC<Props> = () => {
                         PaperProps={{
                             sx: {
                                 width: '500px',
-                                borderTopLeftRadius: 18,
-                                borderBottomLeftRadius: 18,
+                                backgroundColor: '#fff',
                                 overflow: 'hidden'
                             }
                         }}>

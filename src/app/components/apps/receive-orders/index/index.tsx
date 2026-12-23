@@ -9,7 +9,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Drawer,
   Fab,
   IconButton,
   Stack,
@@ -27,6 +26,7 @@ import {
   Tooltip,
   Chip,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   IconArrowLeft,
   IconDownload,
@@ -1186,22 +1186,18 @@ const ReceivePurchaseOrder = ({
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 500,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
         }}
       >
-        <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
-          <Box mb={2} display="flex" alignItems="center" gap={1}>
-            <IconButton size="small" onClick={() => setCancelModalOpen(false)} aria-label="Back">
-              <IconArrowLeft size={18} />
-            </IconButton>
-            <Typography fontSize="1rem" fontWeight={500} color="text.primary">
-              Order {order?.order_id || ""}
-            </Typography>
-          </Box>
+        <PopupHeader
+          title={`Order ${order?.order_id || ""}`}
+          onClose={() => setCancelModalOpen(false)}
+        />
+
+        <Box sx={popupBodySx}>
 
           <Stack spacing={2}>
             <Card
@@ -1509,8 +1505,8 @@ const ReceivePurchaseOrder = ({
         </Box>
 
         {/* Buttons */}
-        <Box mt={2} display="flex" gap={2}>
-          {order?.status !== 5 && (
+        {order?.status !== 5 && (
+          <PopupFooter>
             <Button
               color="error"
               variant="contained"
@@ -1523,8 +1519,8 @@ const ReceivePurchaseOrder = ({
             >
               {isSaving ? "Saving..." : "Cancel"}
             </Button>
-          )}
-        </Box>
+          </PopupFooter>
+        )}
       </Drawer>
 
       {/* order receive */}
@@ -1537,32 +1533,19 @@ const ReceivePurchaseOrder = ({
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 550,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
         }}
       >
-        <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
-          <Box
-            mb={2}
-            display="flex"
-            justifyContent="space-between"
-            alignItems="center"
-          >
-            <Box display="flex" alignItems="center" gap={1}>
-              <IconButton size="small" onClick={() => setReceiveModalOpen(false)}>
-                <IconArrowLeft size={18} />
-              </IconButton>
-              <Typography variant="h4" fontWeight={500} color="textSecondary">
-                {supplierIdsFromPO.join(", ")}
-              </Typography>
-            </Box>
-            <Typography variant="h4" fontWeight={500}>
-              Order ID: {order?.order_id || ""}
-            </Typography>
-          </Box>
+        <PopupHeader
+          title={`Order ID: ${order?.order_id || ""}`}
+          subtitle={supplierIdsFromPO.join(", ")}
+          onClose={() => setReceiveModalOpen(false)}
+        />
+
+        <Box sx={popupBodySx}>
           <TextField
             fullWidth
             size="small"
@@ -1815,8 +1798,8 @@ const ReceivePurchaseOrder = ({
         </Box>
 
         {/* Buttons */}
-        <Box mt={2} display="flex" gap={2}>
-          {order?.status !== 5 && (
+        {order?.status !== 5 && (
+          <PopupFooter>
             <Button
               color="primary"
               variant="contained"
@@ -1828,8 +1811,8 @@ const ReceivePurchaseOrder = ({
             >
               {isSaving ? "Saving..." : "Mark as Receive"}
             </Button>
-          )}
-        </Box>
+          </PopupFooter>
+        )}
       </Drawer>
 
       {/* note and image history */}
@@ -1842,39 +1825,17 @@ const ReceivePurchaseOrder = ({
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 550,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
         }}
       >
-        <Box display="flex" justifyContent="space-between">
-          <Box display="flex" alignItems="center" gap={1}>
-            <IconButton size="small" onClick={() => setHistoryReceiveModalOpen(false)}>
-              <IconArrowLeft size={18} />
-            </IconButton>
-            <Box>
-              {/* <Typography variant="h6" fontWeight={600} lineHeight={1.2}>
-                History
-              </Typography> */}
-              {selectedProduct?.short_name && (
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  fontWeight={600}
-                  lineHeight={1.2}
-                >
-                  {selectedProduct.short_name}
-                </Typography>
-              )}
-            </Box>
-          </Box>
-          <IconButton size="small" onClick={() => setHistoryReceiveModalOpen(false)}>
-            <IconX size={18} />
-          </IconButton>
-        </Box>
-        <Box sx={{ flex: 1, overflowY: "auto", p: 1 }}>
+        <PopupHeader
+          title={selectedProduct?.short_name}
+          onClose={() => setHistoryReceiveModalOpen(false)}
+        />
+        <Box sx={popupBodySx}>
           <Box display="flex" flexDirection="column" gap={2} mb={3}>
             <Box
               flex={1}
@@ -2155,7 +2116,7 @@ const ReceivePurchaseOrder = ({
           </Box>
         </Box>
 
-        <Box mt={2} display="flex" justifyContent="flex-start">
+        <PopupFooter>
           <Button
             color="inherit"
             variant="outlined"
@@ -2163,7 +2124,7 @@ const ReceivePurchaseOrder = ({
           >
             Close
           </Button>
-        </Box>
+        </PopupFooter>
       </Drawer>
     </Drawer>
   );

@@ -3,10 +3,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     Avatar, Box, Chip, Divider, IconButton,  Stack, Table, TableBody,
-    TableCell, TableContainer, TableHead, TableRow, TextField, Typography,
-    Drawer, InputAdornment, Snackbar, Button, Autocomplete, Tooltip,
+    TableCell, TableContainer, TableHead, TableRow, TextField, Typography, InputAdornment, Snackbar, Button, Autocomplete, Tooltip,
     Dialog, DialogTitle, DialogContent, DialogActions, LinearProgress,
 } from '@mui/material';
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import {
     IconSearch, IconX, IconPlus,
     IconPencil, IconTrash,
@@ -953,23 +953,17 @@ const InductionTraining = ({ companyId }: Props) => {
 
             {/* ── Create / Edit Drawer ── */}
             <Drawer anchor="right" open={drawerOpen} onClose={resetAndClose}
-                    PaperProps={{ sx: { width: 520, borderTopLeftRadius: 18, borderBottomLeftRadius: 18 } }}>
-                <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                    <Box sx={{
-                        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                        px: 3, py: 2, borderBottom: '1px solid', borderColor: 'divider',
-                    }}>
-                        <Typography fontWeight={600} fontSize="1.05rem">
-                            {isEditing ? 'Edit Induction Training' : 'Add Induction Training'}
-                        </Typography>
-                        <IconButton size="small" onClick={resetAndClose} disabled={submitting}>
-                            <IconX size={18} />
-                        </IconButton>
-                    </Box>
+                    PaperProps={{ sx: { width: 520, bgcolor: '#fff' } }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+                    <PopupHeader
+                        title={isEditing ? 'Edit Induction Training' : 'Add Induction Training'}
+                        onClose={resetAndClose}
+                        disabled={submitting}
+                    />
 
                     {submitting && <LinearProgress sx={{ height: 2 }} />}
 
-                    <Box flex={1} overflow="auto" px={3} py={3}>
+                    <Box sx={popupBodySx}>
                         <Stack spacing={3}>
                             {/* Title */}
                             <Box>
@@ -1116,20 +1110,16 @@ const InductionTraining = ({ companyId }: Props) => {
                         </Stack>
                     </Box>
 
-                    <Box px={3} py={2} borderTop="1px solid" sx={{ borderColor: 'divider' }}>
-                        <Stack direction="row" gap={1.5}>
-                            <Button variant="contained" color="primary" onClick={handleSubmit}
-                                    disabled={submitting} sx={{ flex: 1, textTransform: 'none', fontWeight: 600 }}>
-                                {submitting
-                                    ? (isEditing ? 'Updating…' : 'Submitting…')
-                                    : (isEditing ? 'Update Training' : 'Submit Training')}
-                            </Button>
-                            <Button variant="outlined" onClick={resetAndClose} disabled={submitting}
-                                    sx={{ textTransform: 'none', fontWeight: 600, px: 3 }}>
-                                Cancel
-                            </Button>
-                        </Stack>
-                    </Box>
+                    <PopupFooter>
+                        <Button color="inherit" variant="outlined" onClick={resetAndClose} disabled={submitting}>
+                            Cancel
+                        </Button>
+                        <Button variant="contained" color="primary" onClick={handleSubmit} disabled={submitting}>
+                            {submitting
+                                ? (isEditing ? 'Updating…' : 'Submitting…')
+                                : (isEditing ? 'Update Training' : 'Submit Training')}
+                        </Button>
+                    </PopupFooter>
                 </Box>
             </Drawer>
 
@@ -1138,25 +1128,16 @@ const InductionTraining = ({ companyId }: Props) => {
                 anchor="right"
                 open={attachmentDrawerOpen}
                 onClose={() => setAttachmentDrawerOpen(false)}
-                PaperProps={{ sx: { width: { xs: '100%', sm: 560 }, borderTopLeftRadius: 18, borderBottomLeftRadius: 18 } }}
+                PaperProps={{ sx: { width: { xs: '100%', sm: 560 }, bgcolor: '#fff' } }}
             >
-                <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                    <Box sx={{
-                        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                        px: 3, py: 2.5, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.paper',
-                    }}>
-                        <Stack direction="row" alignItems="center" spacing={1.5}>
-                            <IconPaperclip size={24} />
-                            <Typography fontWeight={600} fontSize="1.15rem">
-                                Attachments ({selectedAttachments.length})
-                            </Typography>
-                        </Stack>
-                        <IconButton size="small" onClick={() => setAttachmentDrawerOpen(false)}>
-                            <IconX size={22} />
-                        </IconButton>
-                    </Box>
+                <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+                    <PopupHeader
+                        start={<IconPaperclip size={24} />}
+                        title={`Attachments (${selectedAttachments.length})`}
+                        onClose={() => setAttachmentDrawerOpen(false)}
+                    />
 
-                    <Box flex={1} overflow="auto" p={3} sx={{ bgcolor: '#f8fafc' }}>
+                    <Box sx={popupBodySx}>
                         {selectedAttachments.length === 0 ? (
                             <Box sx={{ textAlign: 'center', py: 10 }}>
                                 <Typography color="text.secondary" variant="h6">No attachments available</Typography>
@@ -1170,13 +1151,11 @@ const InductionTraining = ({ companyId }: Props) => {
                         )}
                     </Box>
 
-                    <Box sx={{ p: 3, borderTop: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
-                        <Button fullWidth variant="outlined" size="large"
-                                onClick={() => setAttachmentDrawerOpen(false)}
-                                sx={{ textTransform: 'none', fontWeight: 600 }}>
+                    <PopupFooter>
+                        <Button color="inherit" variant="outlined" onClick={() => setAttachmentDrawerOpen(false)}>
                             Close
                         </Button>
-                    </Box>
+                    </PopupFooter>
                 </Box>
             </Drawer>
 

@@ -4,17 +4,15 @@ import {
   Box,
   Button,
   CircularProgress,
-  Drawer,
   Stack,
-  Tooltip,
   Typography,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import React, { useCallback, useState } from "react";
 import {
   IconChevronRight,
   IconEdit,
   IconReceipt,
-  IconX,
 } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
@@ -160,55 +158,27 @@ const StickyActionBar = ({
   onEdit: () => void;
   onResolve: () => void;
 }) => (
-  <Box
-    sx={{
-      flexShrink: 0,
-      px: 2.5,
-      py: 1.75,
-      borderTop: "1px solid #E5E7EB",
-      bgcolor: "#fff",
-      zIndex: 2,
-      boxShadow: "0 -4px 16px rgba(17, 24, 39, 0.06)",
-    }}
-  >
-    <Stack direction="row" spacing={1.25} flexWrap="nowrap">
-      <Button
-        variant="outlined"
-        disabled={isSaving}
-        onClick={onEdit}
-        startIcon={<IconEdit size={16} />}
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          whiteSpace: "nowrap",
-          textTransform: "none",
-          fontWeight: 500,
-          borderRadius: "8px",
-        }}
-      >
-        Edit
-      </Button>
-      <Button
-        variant="contained"
-        color="error"
-        disabled={isSaving}
-        onClick={onResolve}
-        startIcon={
-          isSaving ? <CircularProgress size={14} color="inherit" /> : null
-        }
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          whiteSpace: "nowrap",
-          textTransform: "none",
-          fontWeight: 500,
-          borderRadius: "8px",
-        }}
-      >
-        Resolve
-      </Button>
-    </Stack>
-  </Box>
+  <PopupFooter>
+    <Button
+      variant="outlined"
+      disabled={isSaving}
+      onClick={onEdit}
+      startIcon={<IconEdit size={16} />}
+    >
+      Edit
+    </Button>
+    <Button
+      variant="contained"
+      color="error"
+      disabled={isSaving}
+      onClick={onResolve}
+      startIcon={
+        isSaving ? <CircularProgress size={14} color="inherit" /> : null
+      }
+    >
+      Resolve
+    </Button>
+  </PopupFooter>
 );
 
 const CollectDetailPanel = ({
@@ -236,50 +206,13 @@ const CollectDetailPanel = ({
         bgcolor: "#fff",
       }}
     >
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          px: 2.5,
-          py: 2,
-          borderBottom: "1px solid #E5E7EB",
-          bgcolor: "#FAFAFA",
-          flexShrink: 0,
-        }}
-      >
-        <Box>
-          <Typography
-            sx={{ fontSize: "0.92rem", fontWeight: 500, color: "#111827" }}
-          >
-            {conflict.invoice_number || `Collect #${conflict.id}`}
-          </Typography>
-          <Typography sx={{ fontSize: "0.7rem", color: "#6B7280" }}>
-            Collect amount conflict
-          </Typography>
-        </Box>
-        <Tooltip title="Close">
-          <Box
-            component="span"
-            onClick={onClose}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 28,
-              height: 28,
-              bgcolor: "#F3F4F6",
-              borderRadius: "8px",
-              cursor: "pointer",
-              "&:hover": { bgcolor: "#E5E7EB" },
-            }}
-          >
-            <IconX size={15} />
-          </Box>
-        </Tooltip>
-      </Box>
+      <PopupHeader
+        title={conflict.invoice_number || `Collect #${conflict.id}`}
+        subtitle="Collect amount conflict"
+        onClose={onClose}
+      />
 
-      <Box sx={{ flex: 1, overflowY: "auto", p: 2.5 }}>
+      <Box sx={popupBodySx}>
         <Typography
           sx={{
             fontSize: "0.7rem",
@@ -417,9 +350,8 @@ const CollectConflicts = ({ data, onResolved }: CollectConflictListProps) => {
         PaperProps={{
           sx: {
             width: { xs: "100%", sm: 480 },
-            borderTopLeftRadius: 18,
-            borderBottomLeftRadius: 18,
             overflow: "hidden",
+            bgcolor: "#fff",
           },
         }}
       >

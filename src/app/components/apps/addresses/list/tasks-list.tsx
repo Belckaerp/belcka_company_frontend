@@ -16,7 +16,6 @@ import {
   Badge,
   Button,
   Tooltip,
-  Drawer,
   Autocomplete,
   Divider,
   MenuItem,
@@ -25,11 +24,11 @@ import {
   DialogContent,
   DialogActions,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   createColumnHelper} from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
 import {
-  IconArrowLeft,
   IconDownload,
   IconEdit,
   IconTrash,
@@ -771,126 +770,123 @@ const TasksList = ({
         sx={{
           "& .MuiDrawer-paper": {
             width: 500,
-            padding: 3,
+            backgroundColor: "#fff",
             boxSizing: "border-box",
           },
         }}
       >
-        <Box display="flex" flexDirection="column" height="100%">
-          <Box height={"100%"}>
-            <form onSubmit={handleTaskSubmit} className="address-form">
-              <Grid>
-                <Stack direction="row" alignItems="center" spacing={2} mb={2}>
-                  <IconButton size="small" onClick={() => setDrawerOpen(false)}>
-                    <IconArrowLeft size={18} />
-                  </IconButton>
-                  <Typography variant="h6">
-                    {selectedTask ? "Edit Task" : "Add Task"}
-                  </Typography>
-                </Stack>
-                <CustomTextField
-                  fullWidth
-                  label="Task Name"
-                  value={formData.company_task_name || ""}
-                  onChange={(e: any) =>
+        <Box
+          component="form"
+          onSubmit={handleTaskSubmit}
+          className="address-form"
+          sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}
+        >
+          <PopupHeader
+            title={selectedTask ? "Edit Task" : "Add Task"}
+            onClose={() => setDrawerOpen(false)}
+          />
+          <Box sx={popupBodySx}>
+            <Grid>
+              <CustomTextField
+                fullWidth
+                label="Task Name"
+                value={formData.company_task_name || ""}
+                onChange={(e: any) =>
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    company_task_name: e.target.value,
+                  }))
+                }
+              />
+
+              <Autocomplete
+                options={trade}
+                className="trade-selection"
+                value={trade.find((t) => t.id === formData.trade_id) ?? null}
+                disabled
+                //   onChange={(e, val) =>
+                //     setFormData((prev: any) => ({
+                //       ...prev,
+                //       trade_id: val ? val.id : null,
+                //     }))
+                //   }
+                getOptionLabel={(option) => option.name}
+                renderInput={(params) => (
+                  <CustomTextField {...params} label="" />
+                )}
+                sx={{ mt: 2, width: "100% !important" }}
+              />
+
+              <Autocomplete
+                options={address}
+                value={
+                  address.find((a) => a.id === formData.address_id) ?? null
+                }
+                onChange={(e, val) =>
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    address_id: val ? val.id : null,
+                  }))
+                }
+                getOptionLabel={(option) => option.name}
+                renderInput={(params) => (
+                  <CustomTextField {...params} label="Select Address" />
+                )}
+                sx={{ mt: 2 }}
+              />
+
+              <Autocomplete
+                options={location}
+                value={
+                  location.find((l) => l.id === formData.location_id) ?? null
+                }
+                onChange={(e, val) =>
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    location_id: val ? val.id : null,
+                  }))
+                }
+                getOptionLabel={(option) => option.name}
+                renderInput={(params) => (
+                  <CustomTextField {...params} label="Select Location" />
+                )}
+                sx={{ mt: 2 }}
+              />
+            </Grid>
+            <Box>
+              <Stack direction="row" alignItems="center" gap={1}>
+                <CustomCheckbox
+                  checked={formData.is_attchment || false}
+                  onChange={(e) =>
                     setFormData((prev: any) => ({
                       ...prev,
-                      company_task_name: e.target.value,
+                      is_attchment: e.target.checked,
                     }))
                   }
-                  sx={{ mt: 2 }}
                 />
-
-                <Autocomplete
-                  options={trade}
-                  className="trade-selection"
-                  value={trade.find((t) => t.id === formData.trade_id) ?? null}
-                  disabled
-                  //   onChange={(e, val) =>
-                  //     setFormData((prev: any) => ({
-                  //       ...prev,
-                  //       trade_id: val ? val.id : null,
-                  //     }))
-                  //   }
-                  getOptionLabel={(option) => option.name}
-                  renderInput={(params) => (
-                    <CustomTextField {...params} label="" />
-                  )}
-                  sx={{ mt: 2, width: "100% !important" }}
-                />
-
-                <Autocomplete
-                  options={address}
-                  value={
-                    address.find((a) => a.id === formData.address_id) ?? null
-                  }
-                  onChange={(e, val) =>
-                    setFormData((prev: any) => ({
-                      ...prev,
-                      address_id: val ? val.id : null,
-                    }))
-                  }
-                  getOptionLabel={(option) => option.name}
-                  renderInput={(params) => (
-                    <CustomTextField {...params} label="Select Address" />
-                  )}
-                  sx={{ mt: 2 }}
-                />
-
-                <Autocomplete
-                  options={location}
-                  value={
-                    location.find((l) => l.id === formData.location_id) ?? null
-                  }
-                  onChange={(e, val) =>
-                    setFormData((prev: any) => ({
-                      ...prev,
-                      location_id: val ? val.id : null,
-                    }))
-                  }
-                  getOptionLabel={(option) => option.name}
-                  renderInput={(params) => (
-                    <CustomTextField {...params} label="Select Location" />
-                  )}
-                  sx={{ mt: 2 }}
-                />
-              </Grid>
-              <Box>
-                <Stack direction="row" alignItems="center" gap={1}>
-                  <CustomCheckbox
-                    checked={formData.is_attchment || false}
-                    onChange={(e) =>
-                      setFormData((prev: any) => ({
-                        ...prev,
-                        is_attchment: e.target.checked,
-                      }))
-                    }
-                  />
-                  <Typography>Attachment Mandatory</Typography>
-                </Stack>
-
-                <Box mt={2} display="flex" justifyContent="start" gap={2}>
-                  <Button
-                    color="primary"
-                    variant="contained"
-                    size="large"
-                    type="submit"
-                    disabled={isSaving}
-                    className="drawer_buttons"
-                  >
-                    {isSaving ? "Saving..." : "Save"}
-                  </Button>
-                  <Button
-                    color="inherit"
-                    variant="outlined"
-                    onClick={() => setDrawerOpen(false)}
-                  >
-                    Cancel
-                  </Button>
-                </Box>
-              </Box>
-            </form>
+                <Typography>Attachment Mandatory</Typography>
+              </Stack>
+            </Box>
           </Box>
+
+          <PopupFooter>
+            <Button
+              color="inherit"
+              variant="outlined"
+              onClick={() => setDrawerOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              color="primary"
+              variant="contained"
+              type="submit"
+              disabled={isSaving}
+              className="drawer_buttons"
+            >
+              {isSaving ? "Saving..." : "Save"}
+            </Button>
+          </PopupFooter>
         </Box>
       </Drawer>
 

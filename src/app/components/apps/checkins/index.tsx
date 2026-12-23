@@ -18,7 +18,6 @@ import {
   InputAdornment,
   Typography,
   Divider,
-  Drawer,
   Grid,
   Popover,
   FormControlLabel,
@@ -29,11 +28,11 @@ import {
   DialogActions,
   Avatar,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   IconSearch,
   IconX,
   IconFilter,
-  IconArrowLeft,
   IconZoomIn,
   IconZoomOut,
   IconDownload,
@@ -1141,42 +1140,15 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
               width: { xs: "100%", sm: 450 },
               display: "flex",
               flexDirection: "column",
+              backgroundColor: "#fff",
             },
           }}
         >
           {/* Header */}
-          <Box
-            display="flex"
-            alignItems="center"
-            justifyContent="space-between"
-            px={2}
-            py={1.5}
-          >
-            <Box display="flex" alignItems="center" gap={1}>
-              <IconButton onClick={() => setDrawerOpen(false)}>
-                <IconArrowLeft size={20} />
-              </IconButton>
-
-              <Typography variant="h6" fontWeight={600}>
-                Images
-              </Typography>
-            </Box>
-
-            <IconButton onClick={() => setDrawerOpen(false)}>
-              <IconX size={20} />
-            </IconButton>
-          </Box>
-
-          <Divider />
+          <PopupHeader title="Images" onClose={() => setDrawerOpen(false)} />
 
           {/* Content */}
-          <Box
-            sx={{
-              flex: 1,
-              overflowY: "auto",
-              p: 2,
-            }}
-          >
+          <Box sx={popupBodySx}>
             <Grid container spacing={2}>
               {drawerImages.map((item, i) => (
                 <Grid size={{ xs: 6 }} key={item.id ?? i}>

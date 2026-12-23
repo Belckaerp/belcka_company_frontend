@@ -14,7 +14,8 @@ import {
   useTheme,
 } from "@mui/material";
 import { Grid } from "@mui/system";
-import { IconArrowLeft, IconCamera, IconMessage, IconTrash } from "@tabler/icons-react";
+import { IconCamera, IconMessage, IconTrash } from "@tabler/icons-react";
+import { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import ThumbUpAltIcon from "@mui/icons-material/ThumbUpAlt";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import api from "@/utils/axios";
@@ -249,18 +250,14 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
 
   return (
     <Box display="flex" flexDirection="column" height="100%">
-      {/* Header */}
-      <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-        <IconButton size="small" onClick={onClose}>
-          <IconArrowLeft size={18} />
-        </IconButton>
-        <Typography variant="h6" color="inherit" fontWeight={600}>
-          {t("Announcement")}
-        </Typography>
-      </Box>
+      <PopupHeader title={t("Announcement")} onClose={onClose} />
 
-      <Box height={"100%"}>
-        <form onSubmit={handleSubmit} className="address-form">
+      <form
+        onSubmit={handleSubmit}
+        className="address-form"
+        style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}
+      >
+        <Box sx={popupBodySx}>
           <Grid container>
             <Grid size={{ lg: 12, xs: 12 }}>
               {/* Top Card */}
@@ -523,38 +520,25 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
                 </Box>
               )}
 
-              {/* Buttons */}
             </Grid>
           </Grid>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "start",
-              gap: 2,
-              mt: 3,
-            }}
-          >
-            <Button
-              color="primary"
-              variant="contained"
-              size="large"
-              type="submit"
-              disabled={loading}
-              className="drawer_buttons"
-            >
-              {loading ? t("Saving...") : t("Save")}
-            </Button>
+        </Box>
 
-            <Button
-              color="inherit"
-              variant="outlined"
-              onClick={onClose}
-            >
-              {t("Close")}
-            </Button>
-          </Box>
-        </form>
-      </Box>
+        <PopupFooter>
+          <Button color="inherit" variant="outlined" onClick={onClose}>
+            {t("Close")}
+          </Button>
+          <Button
+            color="primary"
+            variant="contained"
+            type="submit"
+            disabled={loading}
+            className="drawer_buttons"
+          >
+            {loading ? t("Saving...") : t("Save")}
+          </Button>
+        </PopupFooter>
+      </form>
     </Box>
   );
 }

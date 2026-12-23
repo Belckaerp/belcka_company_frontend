@@ -1,7 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Drawer,
   Box,
   Grid,
   IconButton,
@@ -14,7 +13,7 @@ import {
   TextField,
   InputAdornment,
 } from "@mui/material";
-import { IconArrowLeft } from "@tabler/icons-react";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
 import { IconArrowBackUp, IconSearch, IconTrash } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -147,31 +146,18 @@ const ArchiveTeam: React.FC<ArchiveTeamProps> = ({
         flexShrink: 0,
         "& .MuiDrawer-paper": {
           width: 450,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "#fff",
           display: "flex",
           flexDirection: "column",
         },
       }}
     >
-      <Box
-        sx={{
-          flex: 1,
-          overflowY: "auto",
-          paddingRight: 1,
-        }}
-      >
+      <PopupHeader title="Archived Team List" onClose={onClose} />
+
+      <Box sx={popupBodySx}>
         <Box className="task-form">
           <Grid container>
             <Grid size={{ xs: 12, lg: 12 }}>
-              <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                <IconButton size="small" onClick={onClose}>
-                  <IconArrowLeft size={18} />
-                </IconButton>
-                <Typography variant="h6" color="inherit" fontWeight={600}>
-                  Archived Team List
-                </Typography>
-              </Box>
               <Box display={"flex"} gap={1} justifyItems={"center"}>
                 <TextField
                   id="search"
@@ -291,11 +277,17 @@ const ArchiveTeam: React.FC<ArchiveTeamProps> = ({
         </Box>
       </Box>
 
-      <Box mt={2}>
+      <PopupFooter>
+        <Button
+          color="inherit"
+          variant="outlined"
+          onClick={onClose}
+        >
+          Close
+        </Button>
         <Button
           variant="contained"
           color="primary"
-          sx={{ borderRadius: 3, mr: 2 }}
           startIcon={<IconArrowBackUp />}
           disabled={selectedIds.length === 0}
           onClick={() => {
@@ -308,7 +300,6 @@ const ArchiveTeam: React.FC<ArchiveTeamProps> = ({
         <Button
           variant="contained"
           color="error"
-          sx={{ borderRadius: 3, mr: 2 }}
           startIcon={<IconTrash />}
           disabled={selectedIds.length === 0}
           onClick={() => {
@@ -318,15 +309,7 @@ const ArchiveTeam: React.FC<ArchiveTeamProps> = ({
         >
           Delete
         </Button>
-
-        <Button
-          color="inherit"
-          variant="outlined"
-          onClick={onClose}
-        >
-          Close
-        </Button>
-      </Box>
+      </PopupFooter>
 
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
         <DialogTitle>

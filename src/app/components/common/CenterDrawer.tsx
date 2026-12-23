@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { usePathname } from "next/navigation";
 import { Box, Dialog, Drawer as MuiDrawer, DrawerProps, IconButton, Typography } from "@mui/material";
 import { IconX } from "@tabler/icons-react";
 import {
@@ -13,29 +12,14 @@ import {
 } from "@/app/components/apps/surveys/shared/FormModal";
 
 /**
- * Drop-in for MUI's Drawer. On the Vehicles, Bookkeeper and HR screens a right-hand drawer opens as a
- * centred popup instead (same content, same open / onClose); everywhere else, and for any other anchor,
- * it is the normal drawer. Shared drawers (archive, evidence, inventory form…) can use it safely.
+ * Drop-in for MUI's Drawer: a right-hand drawer opens as a centred popup instead (same content, same
+ * open / onClose). Any other anchor, and a permanent / persistent drawer, is the normal MUI drawer.
  */
 
-// Screens of the three modules (Bookkeeper: time clock, activity, pricework, expense, group report, users,
-// payments, map; HR: overview, employees, leaves, documents & contracts, approvals).
-const CENTER_POPUP_ROUTES = [
-  "/apps/vehicles",
-  "/apps/time-clock",
-  "/apps/priceworks",
-  "/apps/expenses",
-  "/apps/users",
-  "/apps/payments",
-  "/apps/map",
-  "/apps/hr",
-  "/apps/leaves",
-  "/apps/certificates",
-  "/apps/contracts",
-  "/apps/contract-approvals",
-];
-
 const GAP = 16;
+/** every popup is at least this wide (as the app's other modals); a wider drawer keeps its own width */
+export const POPUP_MIN_WIDTH = 600;
+const popupMinWidth = `min(${POPUP_MIN_WIDTH}px, calc(100% - ${GAP * 2}px))`;
 
 type Props = DrawerProps & {
   /** popup as tall as the screen allows (e.g. content with a map that fills the rest) */
@@ -44,14 +28,13 @@ type Props = DrawerProps & {
 
 const isPlainObject = (v: unknown): v is Record<string, any> => !!v && typeof v === "object" && !Array.isArray(v);
 
-/** true when a drawer with this anchor opens as a centred popup on the current screen */
+/** true when a drawer with this anchor opens as a centred popup (every right-hand one does) */
 export function useCentredDrawer(anchor: DrawerProps["anchor"] = "left") {
-  const pathname = usePathname() || "";
-  return anchor === "right" && CENTER_POPUP_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+  return anchor === "right";
 }
 
 export default function Drawer({ fullHeight, ...props }: Props) {
-  const centred = useCentredDrawer(props.anchor);
+  const centred = useCentredDrawer(props.anchor) && (props.variant ?? "temporary") === "temporary";
 
   if (!centred) return <MuiDrawer {...props} />;
 
@@ -87,6 +70,7 @@ export default function Drawer({ fullHeight, ...props }: Props) {
             // centred box: no full-height side panel, rounded on every corner, scrolls inside when taller than the screen
             m: `${GAP}px`,
             maxWidth,
+            minWidth: popupMinWidth,
             height: fullHeight ? `calc(100% - ${GAP * 2}px)` : "auto",
             maxHeight: `calc(100% - ${GAP * 2}px)`,
             borderRadius: modalPaperSx.borderRadius,
@@ -172,6 +156,7 @@ export function PopupFooter({ children, start }: { children: React.ReactNode; st
         display: "flex",
         justifyContent: "flex-end",
         alignItems: "center",
+        flexWrap: "wrap",
         gap: "6px",
         px: "16px",
         py: "12px",

@@ -33,11 +33,11 @@ import {
   Popover,
   FormGroup,
   Divider,
-  Drawer,
   Grid,
   Autocomplete,
   createFilterOptions,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
     IconPlus,
     IconSearch,
@@ -49,7 +49,6 @@ import {
     IconFileImport,
     IconFileExport,
     IconFilter,
-    IconArrowLeft,
     IconZoomIn,
     IconZoomOut,
     IconDownload,
@@ -2005,42 +2004,17 @@ const TaskLists = () => {
               width: { xs: "100%", sm: 450 },
               display: "flex",
               flexDirection: "column",
+              backgroundColor: "#fff",
             },
           }}
         >
-          {/* Header */}
-          <Box
-            display="flex"
-            alignItems="center"
-            justifyContent="space-between"
-            px={2}
-            py={1.5}
-          >
-            <Box display="flex" alignItems="center" gap={1}>
-              <IconButton onClick={() => setImagesDrawerOpen(false)}>
-                <IconArrowLeft size={20} />
-              </IconButton>
-
-              <Typography variant="h6" fontWeight={600}>
-                Attachments
-              </Typography>
-            </Box>
-
-            <IconButton onClick={() => setImagesDrawerOpen(false)}>
-              <IconX size={20} />
-            </IconButton>
-          </Box>
-
-          <Divider />
+          <PopupHeader
+            title="Attachments"
+            onClose={() => setImagesDrawerOpen(false)}
+          />
 
           {/* Content */}
-          <Box
-            sx={{
-              flex: 1,
-              overflowY: "auto",
-              p: 2,
-            }}
-          >
+          <Box sx={popupBodySx}>
             <Grid container spacing={2}>
               {drawerImages.map((item, i) => {
                 const isPdf = item.image_url?.toLowerCase().endsWith(".pdf");

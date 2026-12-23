@@ -16,7 +16,7 @@ type Props = {
 };
 
 // Shared look of the client's modal (.modal), also used by the Create survey form.
-export const modalPaperSx = { borderRadius: "9px", bgcolor: "#fafbfb", boxShadow: "0 20px 40px rgba(0,0,0,.25)", overflow: "hidden" };
+export const modalPaperSx = { borderRadius: "9px", bgcolor: "#fff", boxShadow: "0 20px 40px rgba(0,0,0,.25)", overflow: "hidden" };
 export const modalBackdropSx = { bgcolor: "rgba(0,0,0,.5)" };
 export const modalTitleSx = { fontSize: "1.25rem", fontWeight: 600, letterSpacing: "-0.025em", lineHeight: 1.5, color: "#11142d" };
 export const modalCloseIconSx = { width: 40, height: 40, color: "#11142d", "&:hover": { bgcolor: "primary.light", color: "primary.main" } };
@@ -41,7 +41,8 @@ export const modalFieldsSx = {
   // switch: the client's 35×21 pill, grey off / blue on, 15px white knob
   // (root class repeated so these beat the theme's .MuiSwitch-sizeMedium sizes)
   "&& .MuiSwitch-root.MuiSwitch-root": { width: 35, height: 21, p: 0, m: 0 },
-  "&& .MuiSwitch-root.MuiSwitch-root .MuiSwitch-switchBase": { p: "3px", top: 0, left: 0, "&.Mui-checked": { transform: "translateX(14px)", color: "#fff" } },
+  // knob 3px in: margin only, as IOSSwitch (padding as well would push it 6px in)
+  "&& .MuiSwitch-root.MuiSwitch-root .MuiSwitch-switchBase": { p: 0, m: "3px", top: 0, left: 0, "&.Mui-checked": { transform: "translateX(14px)", color: "#fff" } },
   "&& .MuiSwitch-root.MuiSwitch-root .MuiSwitch-thumb": { width: 15, height: 15, boxShadow: "0 1px 3px rgba(0,0,0,.13)", color: "#fff" },
   "&& .MuiSwitch-root.MuiSwitch-root .MuiSwitch-track": { borderRadius: "99px", opacity: 1, bgcolor: "#b5b9bd" },
   "&& .MuiSwitch-root.MuiSwitch-root .Mui-checked + .MuiSwitch-track": { opacity: 1, bgcolor: "primary.main" },
@@ -98,8 +99,8 @@ export const ModalShell: React.FC<ShellProps> = ({ open, title, subtitle, onClos
       onSubmit={onSubmit}
       sx={{ display: "flex", flexDirection: "column", minHeight: 0, maxHeight: "calc(100vh - 30px)" }}
     >
-      {/* .modal-heading: 66px, title on the left, round ✕ on the right */}
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, minHeight: 66, py: "10px", pl: "24px", pr: "18px", flexShrink: 0 }}>
+      {/* .modal-heading: 66px, title on the left, round ✕ on the right, a line below (as the popup drawers) */}
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, minHeight: 66, py: "10px", pl: "24px", pr: "18px", flexShrink: 0, borderBottom: "1px solid #e0e3e6" }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography component="h2" sx={modalTitleSx}>
             {title}
@@ -112,14 +113,14 @@ export const ModalShell: React.FC<ShellProps> = ({ open, title, subtitle, onClos
       </Box>
 
       {/* .modal-content + .demo-form-fields: 24px at the sides, fields 17px apart, 42px inputs with 8px corners */}
-      <Box sx={{ px: "24px", pb: "20px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "17px", minHeight: 0, ...modalFieldsSx, ...contentSx }}>
+      <Box sx={{ px: "24px", py: "20px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "17px", minHeight: 0, ...modalFieldsSx, ...contentSx }}>
         {children}
       </Box>
 
       {/* .modal-footer */}
       {(footer || footerStart) && (
-        <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "6px", p: "8px", flexShrink: 0 }}>
-          {footerStart && <Box sx={{ mr: "auto", pl: "16px", minWidth: 0 }}>{footerStart}</Box>}
+        <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: "6px", px: "16px", py: "12px", flexShrink: 0, borderTop: "1px solid #e0e3e6" }}>
+          {footerStart && <Box sx={{ mr: "auto", minWidth: 0 }}>{footerStart}</Box>}
           {footer}
         </Box>
       )}

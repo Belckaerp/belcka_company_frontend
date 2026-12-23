@@ -4,18 +4,16 @@ import {
   Box,
   Button,
   Divider,
-  Drawer,
   Stack,
   TextField,
-  Tooltip,
   Typography,
   IconButton,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import React, { useCallback, useState } from "react";
 import {
   IconEdit,
   IconUsers,
-  IconX,
   IconPhone,
   IconMail,
   IconBuilding,
@@ -131,19 +129,8 @@ const DrawerHeader = React.memo(
     onClose: () => void;
     badge?: React.ReactNode;
   }) => (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        px: 2.5,
-        py: 2,
-        borderBottom: "1px solid #E5E7EB",
-        bgcolor: "#FAFAFA",
-        flexShrink: 0,
-      }}
-    >
-      <Stack direction="row" alignItems="center" spacing={1.5}>
+    <PopupHeader
+      start={
         <Box
           sx={{
             width: 36,
@@ -153,44 +140,17 @@ const DrawerHeader = React.memo(
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            flexShrink: 0,
           }}
         >
           <IconUsers size={20} color="#5D87FF" />
         </Box>
-        <Box>
-          <Typography
-            sx={{ fontSize: "0.92rem", fontWeight: 500, color: "#111827" }}
-          >
-            {title}
-          </Typography>
-          <Typography sx={{ fontSize: "0.7rem", color: "#6B7280" }}>
-            Resolve duplicate user names
-          </Typography>
-        </Box>
-      </Stack>
-      <Stack direction="row" alignItems="center" spacing={1}>
-        {badge}
-        <Tooltip title="Close">
-          <Box
-            component="span"
-            onClick={onClose}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 28,
-              height: 28,
-              bgcolor: "#F3F4F6",
-              borderRadius: "8px",
-              cursor: "pointer",
-              "&:hover": { bgcolor: "#E5E7EB" },
-            }}
-          >
-            <IconX size={15} />
-          </Box>
-        </Tooltip>
-      </Stack>
-    </Box>
+      }
+      title={title}
+      subtitle="Resolve duplicate user names"
+      actions={badge}
+      onClose={onClose}
+    />
   ),
 );
 DrawerHeader.displayName = "DrawerHeader";
@@ -258,6 +218,7 @@ const UserDetailPanel = React.memo(
           display: "flex",
           flexDirection: "column",
           height: "100%",
+          minHeight: 0,
           bgcolor: "#fff",
         }}
       >
@@ -273,7 +234,7 @@ const UserDetailPanel = React.memo(
             />
           }
         />
-        <Box sx={{ flex: 1, overflowY: "auto", p: 2.5, bgcolor: "#FAFAFA" }}>
+        <Box sx={popupBodySx}>
           <Typography
             sx={{
               fontSize: "0.7rem",
@@ -363,18 +324,17 @@ const UserDetailPanel = React.memo(
               </Box>
             ))}
           </Stack>
-
-          </Box>
-          <Box sx={{ m: 2, display: "flex", justifyContent: "flex-start" }}>
-            <Button
-              variant="contained"
-              color="success"
-              disabled={isSaving}
-              onClick={handleApprove}
-            >
-              {isSaving ? "Approving..." : "Approve"}
-            </Button>
         </Box>
+        <PopupFooter>
+          <Button
+            variant="contained"
+            color="success"
+            disabled={isSaving}
+            onClick={handleApprove}
+          >
+            {isSaving ? "Approving..." : "Approve"}
+          </Button>
+        </PopupFooter>
       </Box>
     );
   },
@@ -416,9 +376,8 @@ export default function UserConflicts({
         PaperProps={{
           sx: {
             width: 500,
-            borderTopLeftRadius: 18,
-            borderBottomLeftRadius: 18,
             overflow: "hidden",
+            bgcolor: "#fff",
           },
         }}
       >

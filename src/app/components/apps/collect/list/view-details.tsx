@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
@@ -15,8 +14,8 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
-  IconX,
   IconCalendar,
   IconMapPin,
   IconBuilding,
@@ -25,7 +24,6 @@ import {
   IconEye,
   IconFileText,
   IconCheck,
-  IconArrowLeft,
   IconEdit,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
@@ -161,32 +159,17 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
       PaperProps={{
         sx: {
           width: { xs: "100%", sm: 500, md: 550 },
-          borderRadius: 0,
-          boxShadow: "none",
+          backgroundColor: "#fff",
         },
       }}
     >
-      <Box p={3} pt={2} height="100%" display="flex" flexDirection="column">
+      <Box height="100%" minHeight={0} display="flex" flexDirection="column">
         {/* Header */}
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-        >
-          <Box
-            display="flex"
-            alignItems="center"
-            justifyContent="space-between"
-          >
-            <IconButton size="small" onClick={onClose}>
-              <IconArrowLeft size={18} />
-            </IconButton>
-            <Typography variant="h6" fontWeight={500}>
-              Collect Details
-            </Typography>
-          </Box>
-          <Box display="flex" alignItems="center" gap={1}>
-            {onEdit && collectId && (
+        <PopupHeader
+          title="Collect Details"
+          onClose={onClose}
+          actions={
+            onEdit && collectId && (
               <Button
                 variant="contained"
                 size="small"
@@ -199,19 +182,16 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
               >
                 Edit
               </Button>
-            )}
-            <IconButton size="small" onClick={onClose}>
-              <IconX size={18} />
-            </IconButton>
-          </Box>
-        </Box>
+            )
+          }
+        />
 
         {loading ? (
-          <Box flex={1} overflow="auto">
+          <Box sx={popupBodySx}>
             <SkeletonLoader columns={[{ name: "" }]} rowCount={5} />
           </Box>
         ) : data ? (
-          <Box flex={1} overflow="auto" sx={{ pr: 1, mt: 1 }}>
+          <Box sx={popupBodySx}>
             <Box mb={3}>
               <Typography
                 variant="body2"
@@ -583,23 +563,17 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
 
         {/* Footer */}
         {data && data.status === "New" && (
-          <Box pt={2} mt="auto" borderTop="1px solid" borderColor="divider">
+          <PopupFooter>
             <Button
               variant="contained"
               color="primary"
-              fullWidth
-              size="large"
               startIcon={<IconCheck size={16} />}
               onClick={handleReview}
               disabled={reviewing}
-              sx={{
-                borderRadius: 2,
-                textTransform: "none",
-              }}
             >
               {reviewing ? "Reviewing..." : "Mark as Reviewed"}
             </Button>
-          </Box>
+          </PopupFooter>
         )}
       </Box>
     </Drawer>

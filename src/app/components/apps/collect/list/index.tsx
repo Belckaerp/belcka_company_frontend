@@ -26,7 +26,6 @@ import {
   Tooltip,
   Divider,
   Badge,
-  Drawer,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -37,6 +36,7 @@ import {
   Tabs,
   Tab,
 } from "@mui/material";
+import Drawer, { PopupHeader } from "@/app/components/common/CenterDrawer";
 import { createColumnHelper } from "@tanstack/react-table";
 import { flexRender } from "@/utils/flexRender";
 import {
@@ -1029,37 +1029,22 @@ const CollectList = () => {
             PaperProps={{
               sx: {
                 width: { xs: "100%", sm: 480 },
-                borderRadius: 0,
-                boxShadow: "none",
-                overflow: "hidden",
+                backgroundColor: "#fff",
               },
             }}
           >
             <Box
               height="100%"
+              minHeight={0}
               display="flex"
               flexDirection="column"
               overflow="hidden"
             >
-              <Box
-                display="flex"
-                alignItems="center"
-                justifyContent="space-between"
-                px={2}
-                py={1.5}
-                borderBottom="1px solid"
-                borderColor="divider"
-              >
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <IconAlertTriangle size={20} color="#F97316" />
-                  <Typography variant="h6" fontWeight={500}>
-                    Collect amount conflicts
-                  </Typography>
-                </Stack>
-                <IconButton onClick={() => setConflictOpen(false)}>
-                  <IconX size={18} />
-                </IconButton>
-              </Box>
+              <PopupHeader
+                title="Collect amount conflicts"
+                start={<IconAlertTriangle size={20} color="#F97316" />}
+                onClose={() => setConflictOpen(false)}
+              />
               <Box
                 flex={1}
                 minHeight={0}

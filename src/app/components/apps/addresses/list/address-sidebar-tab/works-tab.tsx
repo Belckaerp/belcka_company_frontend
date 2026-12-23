@@ -21,9 +21,9 @@ import {
   DialogActions,
   Autocomplete,
   Badge,
-  Drawer,
   Skeleton,
 } from "@mui/material";
+import Drawer from "@/app/components/common/CenterDrawer";
 import { Stack } from "@mui/system";
 import {
   IconChevronRight,
@@ -805,12 +805,8 @@ export const WorksTab = ({
         onClose={closePriceworkDetailsSidebar}
         PaperProps={{
           sx: {
-            borderRadius: 0,
-            boxShadow: "none",
-            overflow: "hidden",
             width: "504px",
-            borderTopLeftRadius: 18,
-            borderBottomLeftRadius: 18,
+            backgroundColor: "#fff",
           },
         }}
       >
@@ -827,12 +823,8 @@ export const WorksTab = ({
         onClose={closeAddPriceworkSidebar}
         PaperProps={{
           sx: {
-            borderRadius: 0,
-            boxShadow: "none",
-            overflow: "hidden",
             width: "504px",
-            borderTopLeftRadius: 18,
-            borderBottomLeftRadius: 18,
+            backgroundColor: "#fff",
           },
         }}
       >

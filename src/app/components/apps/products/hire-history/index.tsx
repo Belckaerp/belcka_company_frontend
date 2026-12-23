@@ -4,11 +4,9 @@ import {
   Typography,
   Box,
   Button,
-  IconButton,
-  Drawer,
   CircularProgress,
 } from "@mui/material";
-import { IconX, IconArrowLeft } from "@tabler/icons-react";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import api from "@/utils/axios";
@@ -78,64 +76,18 @@ const HireOrderHistory: React.FC<ProductProps> = ({ open, onClose }) => {
             maxWidth: "100%",
             "& .MuiDrawer-paper": {
               width: 500,
-              padding: 2,
-              backgroundColor: "#f9f9f9",
+              backgroundColor: "#fff",
               display: "flex",
               flexDirection: "column",
             },
           },
         }}
       >
-        <Box
-          sx={{
-            p: 2,
-            display: "flex",
-            flexDirection: "column",
-            height: "100%",
-            overflow: "hidden",
-          }}
-        >
-          {/* Close Button */}
-          <IconButton
-            aria-label="close"
-            onClick={() => onClose()}
-            size="small"
-            sx={{
-              position: "absolute",
-              right: 0,
-              top: 8,
-              color: (theme) => theme.palette.grey[900],
-              backgroundColor: "transparent",
-              zIndex: 10,
-            }}
-          >
-            <IconX size={18} />
-          </IconButton>
+        <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+          <PopupHeader title="Hire History" onClose={() => onClose()} />
 
           {/* Activity History List */}
-
-          <Box
-            display="flex"
-            flexDirection="column"
-            flex={1}
-            overflow="hidden"
-            className="address-form"
-          >
-            <Box
-              display={"flex"}
-              alignContent={"center"}
-              alignItems={"center"}
-              flexWrap={"wrap"}
-              pb={1}
-            >
-              <IconButton size="small" onClick={() => onClose()}>
-                <IconArrowLeft size={18} />
-              </IconButton>
-              <Typography fontSize="1rem" fontWeight={500} color="text.primary">
-                Hire History
-              </Typography>
-            </Box>
-
+          <Box sx={popupBodySx}>
             {loading && history.length === 0 ? (
               <Box display="flex" justifyContent="center" mt={4}>
                 <CircularProgress />

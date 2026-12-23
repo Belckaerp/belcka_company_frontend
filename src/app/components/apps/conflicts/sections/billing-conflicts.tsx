@@ -6,17 +6,15 @@ import {
     Button,
     Chip,
     Divider,
-    Drawer,
     Stack,
-    Tooltip,
     Typography,
 } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import React, { useCallback, useState } from 'react';
 import {
     IconAlertTriangle,
     IconCalendarEvent,
     IconChevronRight,
-    IconX,
 } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import { useSession } from 'next-auth/react';
@@ -90,41 +88,17 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge, userI
     title: string; subtitle?: string; image?: string;
     onClose: () => void; badge?: React.ReactNode; userId?: number;
 }) => (
-    <Box sx={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        px: 2.5, py: 2, borderBottom: '1px solid #E5E7EB', bgcolor: '#FAFAFA', flexShrink: 0,
-    }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
+    <PopupHeader
+        start={
             <UserProfileLink userId={userId}>
                 <UserAvatar name={title} image={image} />
             </UserProfileLink>
-            <Box>
-                <UserProfileLink userId={userId}>
-                    <Typography sx={{
-                        fontSize: '0.92rem',
-                        fontWeight: 500,
-                        color: '#111827',
-                        '&:hover': userId ? { color: '#173f98' } : undefined,
-                    }}>
-                        {title}
-                    </Typography>
-                </UserProfileLink>
-                {subtitle && <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }}>{subtitle}</Typography>}
-            </Box>
-        </Stack>
-        <Stack direction="row" alignItems="center" spacing={1}>
-            {badge}
-            <Tooltip title="Close">
-                <Box component="span" onClick={onClose} sx={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    width: 28, height: 28, bgcolor: '#F3F4F6', borderRadius: '8px',
-                    cursor: 'pointer', '&:hover': { bgcolor: '#E5E7EB' },
-                }}>
-                    <IconX size={15} />
-                </Box>
-            </Tooltip>
-        </Stack>
-    </Box>
+        }
+        title={<UserProfileLink userId={userId}>{title}</UserProfileLink>}
+        subtitle={subtitle}
+        actions={badge}
+        onClose={onClose}
+    />
 ));
 DrawerHeader.displayName = 'DrawerHeader';
 
@@ -270,7 +244,7 @@ const BillingDetailPanel = React.memo(({
     };
 
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: '#fff' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, bgcolor: '#fff' }}>
             <DrawerHeader
                 title={conflict.user_name}
                 image={conflict.user_thumb_image}
@@ -291,7 +265,7 @@ const BillingDetailPanel = React.memo(({
                     />
                 }
             />
-            <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
+            <Box sx={popupBodySx}>
                 <Typography sx={{
                     fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.25,
@@ -407,7 +381,7 @@ export default function BillingConflicts({ data, searchTerm = '', onResolved }: 
                 anchor="right"
                 open={!!openConflict}
                 onClose={() => setOpenConflict(null)}
-                PaperProps={{ sx: { width: 480, borderTopLeftRadius: 18, borderBottomLeftRadius: 18, overflow: 'hidden' } }}
+                PaperProps={{ sx: { width: 480, overflow: 'hidden', bgcolor: '#fff' } }}
             >
                 {openConflict && (
                     <BillingDetailPanel

@@ -6,7 +6,6 @@ import {
     Box,
     Typography,
     CircularProgress,
-    IconButton,
     Button,
     Divider,
     Dialog,
@@ -15,7 +14,7 @@ import {
     DialogActions,
     TextField,
 } from '@mui/material';
-import {IconArrowLeft, IconMapPin} from '@tabler/icons-react';
+import {IconMapPin} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import {
     Circle,
@@ -30,7 +29,7 @@ import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import { EvidenceFile, EvidenceFileList } from '@/app/components/common/EvidenceFilesDrawer';
 import EvidenceFilePicker from '@/app/components/common/EvidenceFilePicker';
-import {PopupHeader, popupBodySx, useCentredDrawer} from '@/app/components/common/CenterDrawer';
+import {PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 
 interface ChecklogsPageProps {
     worklogId: number;
@@ -443,8 +442,6 @@ const OutsideBoundaryMap = ({penalty}: { penalty: PenaltyItem }) => {
 };
 
 export default function Penalties({worklogId, onClose, onMutated, requestOnly = false, variant = 'time-clock'}: ChecklogsPageProps) {
-    // In a centred popup: popup header and a scrolling body
-    const centred = useCentredDrawer('right');
     const [loading, setLoading] = useState(false);
     const [penalties, setPenalties] = useState<PenaltyItem[]>([]);
     const [day, setDay] = useState('');
@@ -742,27 +739,11 @@ export default function Penalties({worklogId, onClose, onMutated, requestOnly = 
     }
 
     return (
-        <Box
-            p={centred ? 0 : 2}
-            sx={centred
-                ? {height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#fff'}
-                : {height: '100%', overflowY: 'auto', overflowX: 'hidden'}}
-        >
+        <Box sx={{height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#fff'}}>
             {/* Header */}
-            {centred ? (
-                <PopupHeader title={`${date} ${day}`} onClose={onClose}/>
-            ) : (
-            <Box display="flex" alignItems="center" mb={3}>
-                <IconButton size="small" onClick={onClose}>
-                    <IconArrowLeft size={18} />
-                </IconButton>
-                <Typography variant="h6" fontWeight={500}>
-                    {date} {day}
-                </Typography>
-            </Box>
-            )}
+            <PopupHeader title={`${date} ${day}`} onClose={onClose}/>
 
-            <Box sx={centred ? {...popupBodySx, overflowX: 'hidden'} : undefined}>
+            <Box sx={{...popupBodySx, overflowX: 'hidden'}}>
 
             {/* Penalty Cards */}
             {penalties.length > 0 ? (

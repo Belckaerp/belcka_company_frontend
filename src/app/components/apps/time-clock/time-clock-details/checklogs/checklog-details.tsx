@@ -20,7 +20,7 @@ import {
     FormControl,
     TextField,
 } from '@mui/material';
-import Drawer, {PopupHeader, popupBodySx, useCentredDrawer} from '@/app/components/common/CenterDrawer';
+import Drawer, {PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import {
     IconArrowLeft,
     IconArrowRight,
@@ -171,8 +171,6 @@ const firstAttachmentList = (...lists: (Attachment[] | null | undefined)[]) =>
     lists.map(asAttachmentList).find((list) => list.length > 0) ?? [];
 
 export default function ChecklogDetailPage({checklogId, open, onClose, onUpdated}: ChecklogDetailPageProps) {
-    // Centred popup (Bookkeeper / HR screens): popup header, white background, scrolling body
-    const centred = useCentredDrawer('right');
     const [loading, setLoading] = useState<boolean>(false);
     const [checklogTasks, setChecklogTasks] = useState<ChecklogTask[]>([]);
     const [data, setData] = useState<any>([]);
@@ -559,41 +557,19 @@ export default function ChecklogDetailPage({checklogId, open, onClose, onUpdated
                 flexShrink: 0,
                 '& .MuiDrawer-paper': {
                     width: {xs: '100%', sm: 500},
-                    padding: centred ? 0 : 2,
-                    backgroundColor: centred ? '#fff' : '#f9f9f9',
+                    padding: 0,
+                    backgroundColor: '#fff',
                 },
             }}
         >
             <Box
                 className="checklog_detail_wrapper"
-                sx={centred ? {height: '100%', display: 'flex', flexDirection: 'column'} : undefined}
+                sx={{height: '100%', display: 'flex', flexDirection: 'column'}}
             >
-                {centred ? (
-                    <PopupHeader
-                        title="Checklog Details"
-                        onClose={onClose}
-                        actions={checklogTasks.length > 0 && canEditChecklog(checklogTasks[0], data) && (
-                            <Button
-                                variant="contained"
-                                size="small"
-                                startIcon={<IconEdit size={18}/>}
-                                onClick={handleOpenEdit}
-                            >
-                                Edit
-                            </Button>
-                        )}
-                    />
-                ) : (
-                <Box display="flex" alignItems="center" justifyContent="space-between" flexWrap="wrap" mb={2} gap={1}>
-                    <Box display="flex" alignItems="center" flexWrap="wrap">
-                        <IconButton size="small" onClick={onClose}>
-                            <IconArrowLeft size={18} />
-                        </IconButton>
-                        <Typography variant="h6" fontWeight={500}>
-                            Checklog Details
-                        </Typography>
-                    </Box>
-                    {checklogTasks.length > 0 && canEditChecklog(checklogTasks[0], data) && (
+                <PopupHeader
+                    title="Checklog Details"
+                    onClose={onClose}
+                    actions={checklogTasks.length > 0 && canEditChecklog(checklogTasks[0], data) && (
                         <Button
                             variant="contained"
                             size="small"
@@ -603,10 +579,9 @@ export default function ChecklogDetailPage({checklogId, open, onClose, onUpdated
                             Edit
                         </Button>
                     )}
-                </Box>
-                )}
+                />
 
-                <Box sx={centred ? popupBodySx : undefined}>
+                <Box sx={popupBodySx}>
                 {loading ? (
                     <Box
                         display="flex"

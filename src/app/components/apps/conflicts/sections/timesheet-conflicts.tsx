@@ -7,14 +7,12 @@ import {
     Chip,
     Divider,
     Stack,
-    Tooltip,
     Typography,
 } from '@mui/material';
-import Drawer, { PopupHeader, popupBodySx, useCentredDrawer } from '@/app/components/common/CenterDrawer';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import React, { useCallback, useState } from 'react';
 import {
     IconAlertTriangle,
-    IconX,
 } from '@tabler/icons-react';
 import { DateTime } from 'luxon';
 import api from '@/utils/axios';
@@ -178,48 +176,6 @@ const UserAvatar = React.memo(({ name, image, size = 36 }: {
 ));
 UserAvatar.displayName = 'UserAvatar';
 
-const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge, userId }: {
-    title: string; subtitle?: string; image?: string;
-    onClose: () => void; badge?: React.ReactNode; userId?: number;
-}) => (
-    <Box sx={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        px: 2.5, py: 2, borderBottom: '1px solid #E5E7EB', bgcolor: '#FAFAFA', flexShrink: 0,
-    }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
-            <UserProfileLink userId={userId}>
-                <UserAvatar name={title} image={image} />
-            </UserProfileLink>
-            <Box>
-                <UserProfileLink userId={userId}>
-                    <Typography sx={{
-                        fontSize: '0.92rem',
-                        fontWeight: 500,
-                        color: '#111827',
-                        '&:hover': userId ? { color: '#173f98' } : undefined,
-                    }}>
-                        {title}
-                    </Typography>
-                </UserProfileLink>
-                {subtitle && <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }}>{subtitle}</Typography>}
-            </Box>
-        </Stack>
-        <Stack direction="row" alignItems="center" spacing={1}>
-            {badge}
-            <Tooltip title="Close">
-                <Box component="span" onClick={onClose} sx={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    width: 28, height: 28, bgcolor: '#F3F4F6', borderRadius: '8px',
-                    cursor: 'pointer', '&:hover': { bgcolor: '#E5E7EB' },
-                }}>
-                    <IconX size={15} />
-                </Box>
-            </Tooltip>
-        </Stack>
-    </Box>
-));
-DrawerHeader.displayName = 'DrawerHeader';
-
 // ShiftBar
 const ShiftBar = React.memo(({ item }: { item: ConflictItem }) => {
     const isLeave = item.is_leave;
@@ -297,8 +253,6 @@ const TimesheetDetailPanel = React.memo(({ conflict, startDate, endDate, onClose
     const isPriceworkTimesheet = conflictType === 'pricework-timesheet';
     const displayConflict = {...conflict, items: sortConflictItems(conflict.items)};
     const commonProps = { conflict: displayConflict as any, index: 0, startDate, endDate, onClose: onResolved };
-    // centred popup (HR / Bookkeeper / Vehicles screens): popup heading and 24px sides
-    const centred = useCentredDrawer('right');
 
     const renderActions = () => {
         if (isPriceworkTimesheet) return <Box mt={2}><CutDeleteCase {...commonProps} showResolveConflict /></Box>;
@@ -324,29 +278,18 @@ const TimesheetDetailPanel = React.memo(({ conflict, startDate, endDate, onClose
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, bgcolor: '#fff' }}>
-            {centred ? (
-                <PopupHeader
-                    start={
-                        <UserProfileLink userId={conflict.user_id}>
-                            <UserAvatar name={conflict.user_name} image={conflict.user_thumb_image} />
-                        </UserProfileLink>
-                    }
-                    title={<UserProfileLink userId={conflict.user_id}>{conflict.user_name}</UserProfileLink>}
-                    subtitle={conflict.formatted_date}
-                    actions={conflictBadge}
-                    onClose={onClose}
-                />
-            ) : (
-                <DrawerHeader
-                    title={conflict.user_name}
-                    image={conflict.user_thumb_image}
-                    subtitle={conflict.formatted_date}
-                    userId={conflict.user_id}
-                    onClose={onClose}
-                    badge={conflictBadge}
-                />
-            )}
-            <Box sx={centred ? popupBodySx : { flex: 1, overflowY: 'auto', p: 2.5 }}>
+            <PopupHeader
+                start={
+                    <UserProfileLink userId={conflict.user_id}>
+                        <UserAvatar name={conflict.user_name} image={conflict.user_thumb_image} />
+                    </UserProfileLink>
+                }
+                title={<UserProfileLink userId={conflict.user_id}>{conflict.user_name}</UserProfileLink>}
+                subtitle={conflict.formatted_date}
+                actions={conflictBadge}
+                onClose={onClose}
+            />
+            <Box sx={popupBodySx}>
                 <Typography sx={{
                     fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.25,
@@ -408,7 +351,6 @@ export default function TimesheetConflicts({
    onResolved
 }: TimesheetConflictsProps) {
     const [openConflict, setOpenConflict] = useState<TimesheetConflict | null>(null);
-    const centred = useCentredDrawer('right');
 
     const filtered = searchTerm
         ? data.filter((c) =>
@@ -436,7 +378,7 @@ export default function TimesheetConflicts({
                 anchor="right"
                 open={!!openConflict}
                 onClose={() => setOpenConflict(null)}
-                PaperProps={{ sx: centred ? { width: 480, overflow: 'hidden', bgcolor: '#fff' } : { width: 480, borderTopLeftRadius: 18, borderBottomLeftRadius: 18, overflow: 'hidden' } }}
+                PaperProps={{ sx: { width: 480, overflow: 'hidden', bgcolor: '#fff' } }}
             >
                 {openConflict && (
                     <TimesheetDetailPanel

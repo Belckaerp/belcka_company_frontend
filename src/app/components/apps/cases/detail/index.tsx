@@ -6,8 +6,6 @@ import {
   Button,
   CircularProgress,
   Dialog,
-  Divider,
-  Drawer,
   Grid,
   IconButton,
   Paper,
@@ -21,6 +19,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import toast from "react-hot-toast";
 import {
   IconArrowLeft,
@@ -1002,54 +1001,23 @@ const CaseDetail: React.FC<Props> = ({
             width: { xs: "100%", sm: 720, md: 1080 },
             display: "flex",
             flexDirection: "column",
-            boxShadow: "none",
+            backgroundColor: "#fff",
           },
         }}
       >
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-          px={2}
-          py={1.5}
-        >
-          <Box display="flex" alignItems="center" gap={1} minWidth={0}>
-            <IconButton
-              onClick={() => {
-                setCheckinsDrawerOpen(false);
-                closeCheckinImages();
-              }}
-              aria-label="Back"
-            >
-              <IconArrowLeft size={20} />
-            </IconButton>
-            <Box minWidth={0}>
-              <Typography variant="h6" fontWeight={500} noWrap>
-                Check ins
-              </Typography>
-              <Typography fontSize={13} color="text.secondary" noWrap>
-                {detail?.name || detail?.case_id || `Case #${detail?.id}`}
-              </Typography>
-            </Box>
-          </Box>
-          <IconButton
-            onClick={() => {
-              setCheckinsDrawerOpen(false);
-              closeCheckinImages();
-            }}
-            aria-label="Close"
-          >
-            <IconX size={20} />
-          </IconButton>
-        </Box>
-        <Divider />
+        <PopupHeader
+          title="Check ins"
+          subtitle={detail?.name || detail?.case_id || `Case #${detail?.id}`}
+          onClose={() => {
+            setCheckinsDrawerOpen(false);
+            closeCheckinImages();
+          }}
+        />
         <Box
           sx={{
-            flex: 1,
-            minHeight: 0,
+            ...popupBodySx,
             display: "flex",
             flexDirection: "column",
-            p: 2,
           }}
         >
           {checkinsLoading && checkins.length === 0 ? (
@@ -1191,36 +1159,12 @@ const CaseDetail: React.FC<Props> = ({
             width: { xs: "100%", sm: 450 },
             display: "flex",
             flexDirection: "column",
+            backgroundColor: "#fff",
           },
         }}
       >
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-          px={2}
-          py={1.5}
-        >
-          <Box display="flex" alignItems="center" gap={1}>
-            <IconButton
-              onClick={() => setImageDrawerOpen(false)}
-              aria-label="Back"
-            >
-              <IconArrowLeft size={20} />
-            </IconButton>
-            <Typography variant="h6" fontWeight={600}>
-              Images
-            </Typography>
-          </Box>
-          <IconButton
-            onClick={() => setImageDrawerOpen(false)}
-            aria-label="Close"
-          >
-            <IconX size={20} />
-          </IconButton>
-        </Box>
-        <Divider />
-        <Box sx={{ flex: 1, overflowY: "auto", p: 2 }}>
+        <PopupHeader title="Images" onClose={() => setImageDrawerOpen(false)} />
+        <Box sx={popupBodySx}>
           <Grid container spacing={2}>
             {drawerImages.map((item, index) => (
               <Grid size={{ xs: 6 }} key={item.id ?? index}>
@@ -1427,48 +1371,20 @@ const CaseDetail: React.FC<Props> = ({
             width: { xs: "100%", sm: 720, md: 860 },
             display: "flex",
             flexDirection: "column",
-            boxShadow: "none",
+            backgroundColor: "#fff",
           },
         }}
       >
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-          px={2}
-          py={1.5}
-        >
-          <Box display="flex" alignItems="center" gap={1} minWidth={0}>
-            <IconButton
-              onClick={() => setActivityDrawerOpen(false)}
-              aria-label="Back"
-            >
-              <IconArrowLeft size={20} />
-            </IconButton>
-            <Box minWidth={0}>
-              <Typography variant="h6" fontWeight={500} noWrap>
-                Activity
-              </Typography>
-              <Typography fontSize={13} color="text.secondary" noWrap>
-                {detail?.name || detail?.case_id || `Case #${detail?.id}`}
-              </Typography>
-            </Box>
-          </Box>
-          <IconButton
-            onClick={() => setActivityDrawerOpen(false)}
-            aria-label="Close"
-          >
-            <IconX size={20} />
-          </IconButton>
-        </Box>
-        <Divider />
+        <PopupHeader
+          title="Activity"
+          subtitle={detail?.name || detail?.case_id || `Case #${detail?.id}`}
+          onClose={() => setActivityDrawerOpen(false)}
+        />
         <Box
           sx={{
-            flex: 1,
-            minHeight: 0,
+            ...popupBodySx,
             display: "flex",
             flexDirection: "column",
-            p: 2,
           }}
         >
           {activityLoading && activity.length === 0 ? (

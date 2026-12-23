@@ -9,13 +9,12 @@ import {
   Grid,
   LinearProgress,
   IconButton,
-  Drawer,
   Button,
   Tooltip,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import Image from "next/image";
 import {
-  IconArrowLeft,
   IconNotes,
   IconPlus,
   IconTrash,
@@ -248,19 +247,29 @@ export default function WorkDetailPage({
         flexShrink: 0,
         "& .MuiDrawer-paper": {
           width: 500,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "#fff",
         },
       }}
     >
-      <Box display="flex" flexDirection="column" height="100%">
-        <Box
-          sx={{
-            flex: 1,
-            overflowY: "auto",
-            paddingRight: 1,
-          }}
-        >
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+        <PopupHeader
+          title="Work details"
+          onClose={onClose}
+          actions={
+            work &&
+            Object.keys(work).length > 0 &&
+            work.images.length > 0 && (
+              <Button
+                variant="contained"
+                color="success"
+                onClick={handleUpload}
+              >
+                Save
+              </Button>
+            )
+          }
+        />
+        <Box sx={popupBodySx}>
           <Box className="task-form">
             {!work || Object.keys(work).length === 0 ? (
               <>
@@ -270,34 +279,8 @@ export default function WorkDetailPage({
               </>
             ) : (
               <Box>
-                <Box mb={2}>
-                  <Box
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="space-between"
-                  >
-                    <Box display="flex" alignItems="center" gap={1}>
-                      <IconButton onClick={onClose}>
-                        <IconArrowLeft />
-                      </IconButton>
-                      <Typography variant="h6" fontWeight={600}>
-                        Work details
-                      </Typography>
-                    </Box>
-                    {work.images.length > 0 && (
-                      <Button
-                        variant="contained"
-                        color="success"
-                        onClick={handleUpload}
-                      >
-                        Save
-                      </Button>
-                    )}
-                  </Box>
-                </Box>
-
                 {/* Work Info */}
-                <Box p={2} pt={0}>
+                <Box pb={2}>
                   <Box display="flex" flexWrap="wrap" gap={1} mb={2}>
                     <Box
                       sx={{
@@ -507,7 +490,7 @@ export default function WorkDetailPage({
 
                 {/* Photos Before */}
                 {work?.images.length > 0 && (
-                  <Box p={2}>
+                  <Box py={2}>
                     <Box
                       display={"flex"}
                       justifyContent={"space-between"}
@@ -636,7 +619,7 @@ export default function WorkDetailPage({
 
                 {/* Photos After */}
                 {work?.images.length > 0 && (
-                  <Box p={2}>
+                  <Box py={2}>
                     <Box
                       display={"flex"}
                       justifyContent={"space-between"}
@@ -801,27 +784,17 @@ export default function WorkDetailPage({
           </Box>
         </Box>
         {work?.status_int !== 4 && editableProgress !== originalProgress && (
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "start",
-              gap: 2,
-              mt: 2,
-            }}
-          >
+          <PopupFooter>
             <Button
               color="primary"
               variant="contained"
-              size="large"
               type="submit"
-              fullWidth
-              sx={{ borderRadius: 3, width: "50%" }}
               disabled={updatingProgress}
               onClick={handleUpdateProgress}
             >
               {updatingProgress ? "Updating..." : "Update Progress"}
             </Button>
-          </Box>
+          </PopupFooter>
         )}
       </Box>
     </Drawer>

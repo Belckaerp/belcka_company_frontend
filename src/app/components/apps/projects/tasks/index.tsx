@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Grid,
-  IconButton,
   Typography,
   Button,
   Autocomplete,
   Box,
 } from "@mui/material";
-import { IconArrowLeft } from "@tabler/icons-react";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import api from "@/utils/axios";
@@ -272,257 +270,258 @@ const CreateProjectTask: React.FC<CreateProjectTaskProps> = ({
         flexShrink: 0,
         "& .MuiDrawer-paper": {
           width: 500,
-          padding: 2,
           boxSizing: "border-box",
+          backgroundColor: "#fff",
         },
       }}
     >
-      <Box display="flex" flexDirection="column" height="100%">
-        <Box height={"100%"}>
-          <form onSubmit={handleTaskSubmit} className="address-form">
-            <Grid container spacing={2} mt={1}>
-              {/* Trade Selection */}
-              <Grid size={{ lg: 12, xs: 12 }}>
-                <Box
-                  display={"flex"}
-                  alignContent={"center"}
-                  alignItems={"center"}
-                  flexWrap={"wrap"}
-                  mb={1}
-                >
-                  <IconButton size="small" onClick={handleResetAndClose}>
-                    <IconArrowLeft size={18} />
-                  </IconButton>
-                  <Autocomplete
-                    fullWidth
-                    className="trade-selection"
+      <Box
+        component="form"
+        onSubmit={handleTaskSubmit}
+        className="address-form"
+        sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}
+      >
+        <PopupHeader title="Add Task" onClose={handleResetAndClose} />
+
+        <Box sx={popupBodySx}>
+          <Grid container spacing={2}>
+            {/* Trade Selection */}
+            <Grid size={{ lg: 12, xs: 12 }}>
+              <Box
+                display={"flex"}
+                alignContent={"center"}
+                alignItems={"center"}
+                flexWrap={"wrap"}
+                mb={1}
+              >
+                <Autocomplete
+                  fullWidth
+                  className="trade-selection"
+                  size="small"
+                  options={trade}
+                  value={
+                    trade.find((t) => t.id === formData.trade_id) ?? null
+                  }
+                  onChange={(e, val) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      trade_id: val ? val.id : null,
+                    }))
+                  }
+                  getOptionLabel={(option) => option.name}
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  renderInput={(params) => (
+                    <CustomTextField {...params} placeholder="Search Trade" />
+                  )}
+                />
+              </Box>
+              {formData.trade_id && (
+                <Box mt={1} mb={1} display={"flex"} justifyContent={"start"}>
+                  <CustomTextField
                     size="small"
-                    options={trade}
-                    value={
-                      trade.find((t) => t.id === formData.trade_id) ?? null
-                    }
-                    onChange={(e, val) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        trade_id: val ? val.id : null,
-                      }))
-                    }
-                    getOptionLabel={(option) => option.name}
-                    isOptionEqualToValue={(option, value) =>
-                      option.id === value.id
-                    }
-                    renderInput={(params) => (
-                      <CustomTextField {...params} placeholder="Search Trade" />
-                    )}
+                    placeholder="Search task"
+                    value={taskSearch}
+                    onChange={(e: any) => setTaskSearch(e.target.value)}
+                    fullWidth
+                    sx={{ width: "100%" }}
                   />
                 </Box>
-                {formData.trade_id && (
-                  <Box mt={1} mb={1} display={"flex"} justifyContent={"start"}>
-                    <CustomTextField
-                      size="small"
-                      placeholder="Search task"
-                      value={taskSearch}
-                      onChange={(e: any) => setTaskSearch(e.target.value)}
-                      fullWidth
-                      sx={{ width: "90%", ml: 5 }}
-                    />
-                  </Box>
-                )}
+              )}
 
-                {/* Task list */}
-                <Box mt={2}>
-                  {tasks
-                    .filter((task) =>
-                      task.name
-                        .toLowerCase()
-                        .includes(taskSearch.toLowerCase()),
-                    )
-                    .map((task) => {
-                      const selected = selectedTasks.find(
-                        (t) => t.taskId === task.id,
-                      );
-                      const quantityInfo = quantities[task.id] || {
-                        quantity: 0,
-                        rate: task.is_pricework ? Number(task.rate) : 0,
-                        duration: task.is_pricework ? task.duration : 0,
-                      };
-                      const quantity = quantityInfo.quantity;
+              {/* Task list */}
+              <Box mt={2}>
+                {tasks
+                  .filter((task) =>
+                    task.name
+                      .toLowerCase()
+                      .includes(taskSearch.toLowerCase()),
+                  )
+                  .map((task) => {
+                    const selected = selectedTasks.find(
+                      (t) => t.taskId === task.id,
+                    );
+                    const quantityInfo = quantities[task.id] || {
+                      quantity: 0,
+                      rate: task.is_pricework ? Number(task.rate) : 0,
+                      duration: task.is_pricework ? task.duration : 0,
+                    };
+                    const quantity = quantityInfo.quantity;
 
-                      return (
+                    return (
+                      <Box
+                        key={task.id}
+                        mb={1}
+                        sx={{
+                          padding: 1,
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 1,
+                        }}
+                      >
                         <Box
-                          key={task.id}
-                          mb={1}
-                          sx={{
-                            padding: 1,
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: 1,
-                          }}
+                          display="flex"
+                          alignItems="center"
+                          gap={2}
+                          className="task_wrapper"
                         >
+                          <CustomCheckbox
+                            checked={!!selected}
+                            onChange={(e) =>
+                              handleTaskCheckbox(task, e.target.checked)
+                            }
+                          />
+
+                          <CustomTextField
+                            id="name"
+                            name="name"
+                            className="task-input"
+                            disabled
+                            value={task.name}
+                          />
+
+                          <CustomTextField
+                            type="text"
+                            inputProps={{
+                              inputMode: "numeric",
+                              pattern: "[0-9]*",
+                            }}
+                            value={quantity}
+                            onChange={(e: any) =>
+                              handleQuantityChange(task, e.target.value)
+                            }
+                            sx={{ width: 80 }}
+                          />
+                        </Box>
+
+                        {task.is_pricework && (
                           <Box
                             display="flex"
-                            alignItems="center"
-                            gap={2}
-                            className="task_wrapper"
+                            justifyContent="start"
+                            gap={10}
+                            ml={8}
                           >
-                            <CustomCheckbox
-                              checked={!!selected}
-                              onChange={(e) =>
-                                handleTaskCheckbox(task, e.target.checked)
-                              }
-                            />
-
-                            <CustomTextField
-                              id="name"
-                              name="name"
-                              className="task-input"
-                              disabled
-                              value={task.name}
-                            />
-
-                            <CustomTextField
-                              type="text"
-                              inputProps={{
-                                inputMode: "numeric",
-                                pattern: "[0-9]*",
-                              }}
-                              value={quantity}
-                              onChange={(e: any) =>
-                                handleQuantityChange(task, e.target.value)
-                              }
-                              sx={{ width: 80 }}
-                            />
-                          </Box>
-
-                          {task.is_pricework && (
-                            <Box
-                              display="flex"
-                              justifyContent="start"
-                              gap={10}
-                              ml={8}
+                            <Typography
+                              variant="caption"
+                              color="textSecondary"
+                              fontWeight={500}
                             >
-                              <Typography
-                                variant="caption"
-                                color="textSecondary"
-                                fontWeight={500}
-                              >
-                                Duration: {quantityInfo.duration} min
-                              </Typography>
-                              <Typography
-                                variant="caption"
-                                color="textSecondary"
-                                fontWeight={500}
-                              >
-                                Rate: £
-                                {Number(quantityInfo?.rate || 0).toFixed(2)}
-                              </Typography>
-                            </Box>
-                          )}
-                        </Box>
-                      );
-                    })}
-                </Box>
-              </Grid>
+                              Duration: {quantityInfo.duration} min
+                            </Typography>
+                            <Typography
+                              variant="caption"
+                              color="textSecondary"
+                              fontWeight={500}
+                            >
+                              Rate: £
+                              {Number(quantityInfo?.rate || 0).toFixed(2)}
+                            </Typography>
+                          </Box>
+                        )}
+                      </Box>
+                    );
+                  })}
+              </Box>
             </Grid>
+          </Grid>
 
-            {/* Submit buttons */}
-            <Box>
-              <Box className="task_wrapper">
-                <Typography variant="h5" color="textSecondary" mt={2}>
-                  Select Address
-                </Typography>
-                <Autocomplete
-                  fullWidth
-                  options={address}
-                  value={
-                    address.find((a) => a.id === formData.address_id) ?? null
-                  }
-                  onChange={(e, newVal) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      address_id: newVal ? newVal.id : 0,
+          <Box>
+            <Box className="task_wrapper">
+              <Typography variant="h5" color="textSecondary" mt={2}>
+                Select Address
+              </Typography>
+              <Autocomplete
+                fullWidth
+                options={address}
+                value={
+                  address.find((a) => a.id === formData.address_id) ?? null
+                }
+                onChange={(e, newVal) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    address_id: newVal ? newVal.id : 0,
+                  }))
+                }
+                getOptionLabel={(option) => option.name}
+                isOptionEqualToValue={(option, value) =>
+                  option.id === value.id
+                }
+                renderInput={(params) => (
+                  <CustomTextField {...params} placeholder="Address" />
+                )}
+              />
+              {/* Location Select */}
+              <Typography variant="h5" color="textSecondary" mt={2}>
+                Select Location
+              </Typography>
+              <Autocomplete
+                fullWidth
+                options={location}
+                value={
+                  location.find((l) => l.id === formData.location_id) ?? null
+                }
+                onChange={(e, newVal) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    location_id: newVal ? newVal.id : null,
+                  }))
+                }
+                getOptionLabel={(option) => option.name}
+                isOptionEqualToValue={(option, value) =>
+                  option.id === value.id
+                }
+                renderInput={(params) => (
+                  <CustomTextField {...params} placeholder="Location" />
+                )}
+              />
+              <Typography
+                variant="h5"
+                mt={2}
+                mb={2}
+                ml={"-8px"}
+                display="flex"
+                justifyContent="start"
+                flexDirection="row-reverse"
+                alignItems="center"
+                gap={1}
+              >
+                Attachment Mandatory
+                <CustomCheckbox
+                  name="is_attchment"
+                  checked={formData.is_attchment}
+                  onChange={(e) =>
+                    setFormData((prevData) => ({
+                      ...prevData,
+                      is_attchment: e.target.checked,
                     }))
                   }
-                  getOptionLabel={(option) => option.name}
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  renderInput={(params) => (
-                    <CustomTextField {...params} placeholder="Address" />
-                  )}
                 />
-                {/* Location Select */}
-                <Typography variant="h5" color="textSecondary" mt={2}>
-                  Select Location
-                </Typography>
-                <Autocomplete
-                  fullWidth
-                  options={location}
-                  value={
-                    location.find((l) => l.id === formData.location_id) ?? null
-                  }
-                  onChange={(e, newVal) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      location_id: newVal ? newVal.id : null,
-                    }))
-                  }
-                  getOptionLabel={(option) => option.name}
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  renderInput={(params) => (
-                    <CustomTextField {...params} placeholder="Location" />
-                  )}
-                />
-                <Typography
-                  variant="h5"
-                  mt={2}
-                  mb={2}
-                  ml={"-8px"}
-                  display="flex"
-                  justifyContent="start"
-                  flexDirection="row-reverse"
-                  alignItems="center"
-                  gap={1}
-                >
-                  Attachment Mandatory
-                  <CustomCheckbox
-                    name="is_attchment"
-                    checked={formData.is_attchment}
-                    onChange={(e) =>
-                      setFormData((prevData) => ({
-                        ...prevData,
-                        is_attchment: e.target.checked,
-                      }))
-                    }
-                  />
-                </Typography>
-              </Box>
-              <Box mt={2} display="flex" justifyContent="start" gap={2}>
-                <Button
-                  color="primary"
-                  variant="contained"
-                  size="large"
-                  type="submit"
-                  disabled={isSaving}
-                  className="drawer_buttons"
-                >
-                  {isSaving ? "Saving..." : "Save"}
-                </Button>
-                <Button
-                  color="inherit"
-                  variant="outlined"
-                  onClick={() => {
-                    onClose();
-                  }}
-                >
-                  Cancel
-                </Button>
-              </Box>
+              </Typography>
             </Box>
-          </form>
+          </Box>
         </Box>
+
+        <PopupFooter>
+          <Button
+            color="inherit"
+            variant="outlined"
+            onClick={() => {
+              onClose();
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            color="primary"
+            variant="contained"
+            type="submit"
+            disabled={isSaving}
+            className="drawer_buttons"
+          >
+            {isSaving ? "Saving..." : "Save"}
+          </Button>
+        </PopupFooter>
       </Box>
     </Drawer>
   );

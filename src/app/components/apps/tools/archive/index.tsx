@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   Grid,
   IconButton,
@@ -11,7 +10,7 @@ import {
   DialogContent,
   DialogActions,
 } from "@mui/material";
-import { IconArrowLeft } from "@tabler/icons-react";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
@@ -118,31 +117,18 @@ const ArchiveTools: React.FC<ArchiveToolsProps> = ({
         flexShrink: 0,
         "& .MuiDrawer-paper": {
           width: 400,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "#fff",
           display: "flex",
           flexDirection: "column",
         },
       }}
     >
-      <Box
-        sx={{
-          flex: 1,
-          overflowY: "auto",
-          paddingRight: 1,
-        }}
-      >
+      <PopupHeader title="Archived Tool List" onClose={onClose} />
+
+      <Box sx={popupBodySx}>
         <Box className="task-form">
           <Grid container>
             <Grid size={{ xs: 12, lg: 12 }}>
-              <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                <IconButton size="small" onClick={onClose}>
-                  <IconArrowLeft size={18} />
-                </IconButton>
-                <Typography variant="h6" color="inherit" fontWeight={600}>
-                  Archived Tool List
-                </Typography>
-              </Box>
               {data.length === 0 && (
                 <Box mt={2} p={2} textAlign="center">
                   <Typography variant="body1" color="textSecondary">
@@ -224,7 +210,7 @@ const ArchiveTools: React.FC<ArchiveToolsProps> = ({
         </Box>
       </Box>
 
-      <Box mt={2}>
+      <PopupFooter>
         <Button
           color="inherit"
           variant="outlined"
@@ -232,7 +218,7 @@ const ArchiveTools: React.FC<ArchiveToolsProps> = ({
         >
           Close
         </Button>
-      </Box>
+      </PopupFooter>
 
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
         <DialogTitle>

@@ -1,8 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import {
-  Drawer,
   Box,
-  IconButton,
   Typography,
   Button,
   InputLabel,
@@ -12,7 +10,11 @@ import {
   DialogContent,
   Slider,
 } from "@mui/material";
-import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
+import Drawer, {
+  PopupFooter,
+  PopupHeader,
+  popupBodySx,
+} from "@/app/components/common/CenterDrawer";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import { useDropzone } from "react-dropzone";
@@ -196,25 +198,22 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
         onClose={onClose}
         sx={{
           width: 480,
-          "& .MuiDrawer-paper": { width: 480, backgroundColor: "#f9f9f9" },
+          "& .MuiDrawer-paper": { width: 480, backgroundColor: "#fff" },
         }}
       >
-        <Box display="flex" flexDirection="column" height="100%">
-          <Box display="flex" alignItems="center" p={1}>
-            <IconButton size="small" onClick={onClose}>
-              <ArrowBackIcon size={18} />
-            </IconButton>
-            <Typography variant="h6" fontWeight={500}>
-              {supplierId ? "Edit Category" : "Add Category"}
-            </Typography>
-          </Box>
+        <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+          <PopupHeader
+            title={supplierId ? "Edit Category" : "Add Category"}
+            onClose={onClose}
+          />
 
-          <Box height="100%" px={2}>
-            <form
-              className="category-form"
-              onSubmit={onSubmit}
-              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-            >
+          <form
+            className="category-form"
+            onSubmit={onSubmit}
+            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+            style={{ flex: 1, minHeight: 0 }}
+          >
+            <Box sx={popupBodySx}>
               <Box display="flex" justifyContent="end">
                 <IOSSwitch
                   checked={Boolean(formData.status)}
@@ -298,35 +297,23 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
                   </Box>
                 </Box>
               </Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "start",
-                  gap: 2,
-                  mt: "auto",
-                  mb: 2,
-                }}
+            </Box>
+
+            <PopupFooter>
+              <Button color="inherit" variant="outlined" onClick={onClose}>
+                Close
+              </Button>
+              <Button
+                color="primary"
+                variant="contained"
+                type="submit"
+                disabled={isSaving}
+                className="drawer_buttons"
               >
-                <Button
-                  color="primary"
-                  variant="contained"
-                  size="large"
-                  type="submit"
-                  disabled={isSaving}
-                  className="drawer_buttons"
-                >
-                  {isSaving ? "Saving..." : "Save"}
-                </Button>
-                <Button
-                  color="inherit"
-                  variant="outlined"
-                  onClick={onClose}
-                >
-                  Close
-                </Button>
-              </Box>
-            </form>
-          </Box>
+                {isSaving ? "Saving..." : "Save"}
+              </Button>
+            </PopupFooter>
+          </form>
         </Box>
       </Drawer>
 

@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
@@ -15,12 +14,11 @@ import {
   Stack,
   Tooltip,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
-  IconArrowLeft,
   IconEdit,
   IconTrash,
   IconPlus,
-  IconX,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
@@ -150,30 +148,16 @@ const ToolCategoriesDrawer: React.FC<ToolCategoriesDrawerProps> = ({
         sx: {
           width: 460,
           maxWidth: "100%",
+          backgroundColor: "#fff",
           display: "flex",
           flexDirection: "column",
         },
       }}
     >
-      <Box
-        display="flex"
-        alignItems="center"
-        justifyContent="space-between"
-        gap={1}
-        px={2.5}
-        py={1.5}
-        borderBottom="1px solid"
-        borderColor="divider"
-      >
-        <Box display="flex" alignItems="center" gap={1} minWidth={0}>
-          <IconButton size="small" onClick={onClose} aria-label="Back">
-            <IconArrowLeft size={18} />
-          </IconButton>
-          <Typography fontSize="1rem" fontWeight={500} color="text.primary" noWrap>
-            Tool categories{categories.length ? ` (${categories.length})` : ""}
-          </Typography>
-        </Box>
-        <Box display="flex" alignItems="center" gap={0.5}>
+      <PopupHeader
+        title={`Tool categories${categories.length ? ` (${categories.length})` : ""}`}
+        onClose={onClose}
+        actions={
           <Button
             variant="contained"
             size="small"
@@ -182,13 +166,10 @@ const ToolCategoriesDrawer: React.FC<ToolCategoriesDrawerProps> = ({
           >
             Add category
           </Button>
-          <IconButton size="small" onClick={onClose} aria-label="Close">
-            <IconX size={18} />
-          </IconButton>
-        </Box>
-      </Box>
+        }
+      />
 
-      <Box sx={{ flex: 1, overflowY: "auto", px: 2.5, py: 1.5 }}>
+      <Box sx={popupBodySx}>
         {loading ? (
           <Box display="flex" justifyContent="center" py={4}>
             <CircularProgress size={24} />

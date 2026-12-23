@@ -1,25 +1,20 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Avatar, Box, Button, CircularProgress, Drawer, IconButton, Stack, Typography } from "@mui/material";
-import { IconArrowBackUp, IconArrowLeft, IconTrash, IconX } from "@tabler/icons-react";
+import { Avatar, Box, Button, CircularProgress, Stack, Typography } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader } from "@/app/components/common/CenterDrawer";
+import { IconArrowBackUp, IconTrash } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import SearchField from "@/app/components/apps/surveys/shared/SearchField";
-import {
-    ConfirmModal,
-    modalCloseIconSx,
-    modalDangerBtnSx,
-    modalOutlinedBtnSx,
-} from "@/app/components/apps/surveys/shared/FormModal";
+import { ConfirmModal } from "@/app/components/apps/surveys/shared/FormModal";
 import { subLineSx } from "@/app/components/apps/surveys/shared/listStyle";
 import { FormRecord } from "./types";
 import { normalizeFormRecord } from "./common/formStatusUtils";
 import { getFormUserImage, getFormUserName } from "./common/FormUserIdentity";
 
-// Archived forms: the right drawer in the client's drawer look (as Archived clients: grey, 66px heading with back
-// and ✕, a scrolling body, the buttons at the bottom). Same behaviour as before: search, select all, then
+// Archived forms: a centred popup (popup heading with ✕, a scrolling body, the buttons at the bottom right). Same behaviour as before: search, select all, then
 // Unarchive or Delete the selected forms (forms/archive-list, forms/unarchive, forms/delete).
 
 type ArchiveFormsDrawerProps = {
@@ -34,8 +29,6 @@ const LINE = "#e0e3e6";
 const MUTED = "#777e89";
 const TEXT = "#11142d";
 
-// 34px buttons in the drawer footer; the same faded look as the client's disabled buttons
-const footerBtnSx = { "&&&": { height: 34, minHeight: 34, py: 0 }, "&.Mui-disabled": { opacity: 0.45 } };
 const checkboxSx = { p: "4px !important" };
 
 const getApiErrorMessage = (err: unknown, fallback: string) => {
@@ -163,29 +156,17 @@ const ArchiveFormsDrawer = ({ open, onClose, onUpdated }: ArchiveFormsDrawerProp
                         sx: {
                             width: { xs: "100%", sm: 500 },
                             maxWidth: "100%",
-                            bgcolor: "#f8f8f8",
-                            boxShadow: "-6px 0 18px rgba(0,0,0,.06)",
+                            bgcolor: "#fff",
                             display: "flex",
                             flexDirection: "column",
                         },
                     },
                 }}
             >
-                {/* .drawer-header: 66px, back, title, ✕ */}
-                <Box sx={{ display: "flex", alignItems: "center", gap: "4px", height: 66, flex: "0 0 66px", p: "0 5px 0 8px", borderBottom: `1px solid ${LINE}` }}>
-                    <IconButton aria-label="Back" onClick={onClose} sx={modalCloseIconSx}>
-                        <IconArrowLeft size={20} />
-                    </IconButton>
-                    <Typography component="h2" sx={{ flex: 1, fontSize: "1rem", fontWeight: 600, lineHeight: 1.5, color: TEXT }}>
-                        Archived forms
-                    </Typography>
-                    <IconButton aria-label="Close" onClick={onClose} sx={modalCloseIconSx}>
-                        <IconX size={20} />
-                    </IconButton>
-                </Box>
+                <PopupHeader title="Archived forms" onClose={onClose} />
 
                 {/* .drawer-body: search, select all, then the forms */}
-                <Box sx={{ p: "14px 16px", flex: 1, minHeight: 0, overflow: "auto", display: "flex", flexDirection: "column", gap: "12px" }}>
+                <Box sx={{ p: "20px 24px", flex: 1, minHeight: 0, overflow: "auto", display: "flex", flexDirection: "column", gap: "12px" }}>
                     <SearchField
                         iconStart
                         fullWidth
@@ -258,31 +239,30 @@ const ArchiveFormsDrawer = ({ open, onClose, onUpdated }: ArchiveFormsDrawerProp
                     )}
                 </Box>
 
-                {/* .drawer-footer: Close, then Unarchive and Delete for the selected forms */}
-                <Box sx={{ display: "flex", alignItems: "center", gap: "8px", p: "15px 16px", flexShrink: 0, borderTop: `1px solid ${LINE}` }}>
-                    <Button onClick={onClose} sx={{ height: 34, minWidth: 80, color: MUTED, bgcolor: "transparent", fontWeight: 600, borderRadius: "9px", "&:hover": { bgcolor: "primary.light", color: TEXT } }}>
+                {/* Close, then Unarchive and Delete for the selected forms */}
+                <PopupFooter>
+                    <Button color="inherit" variant="outlined" onClick={onClose}>
                         Close
                     </Button>
-                    <Box sx={{ flex: 1 }} />
                     <Button
+                        color="primary"
                         variant="outlined"
                         startIcon={<IconArrowBackUp size={16} />}
                         disabled={!count || loading}
                         onClick={() => setConfirmAction("unarchive")}
-                        sx={[modalOutlinedBtnSx, footerBtnSx]}
                     >
                         Unarchive
                     </Button>
                     <Button
-                        variant="outlined"
+                        color="error"
+                        variant="contained"
                         startIcon={<IconTrash size={16} />}
                         disabled={!count || loading}
                         onClick={() => setConfirmAction("delete")}
-                        sx={[modalDangerBtnSx, footerBtnSx]}
                     >
                         Delete
                     </Button>
-                </Box>
+                </PopupFooter>
             </Drawer>
 
             <ConfirmModal

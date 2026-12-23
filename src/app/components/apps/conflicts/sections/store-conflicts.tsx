@@ -5,16 +5,14 @@ import {
     Box,
     Button,
     Divider,
-    Drawer,
     Stack,
-    Tooltip,
     Typography,
 } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import React, { useCallback, useState } from 'react';
 import {
     IconAlertTriangle,
     IconExternalLink,
-    IconX,
 } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
@@ -77,30 +75,13 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge }: {
     title: string; subtitle?: string; image?: string;
     onClose: () => void; badge?: React.ReactNode;
 }) => (
-    <Box sx={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        px: 2.5, py: 2, borderBottom: '1px solid #E5E7EB', bgcolor: '#FAFAFA', flexShrink: 0,
-    }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
-            <UserAvatar name={title} image={image} />
-            <Box>
-                <Typography sx={{ fontSize: '0.92rem', fontWeight: 500, color: '#111827' }}>{title}</Typography>
-                {subtitle && <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }}>{subtitle}</Typography>}
-            </Box>
-        </Stack>
-        <Stack direction="row" alignItems="center" spacing={1}>
-            {badge}
-            <Tooltip title="Close">
-                <Box component="span" onClick={onClose} sx={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    width: 28, height: 28, bgcolor: '#F3F4F6', borderRadius: '8px',
-                    cursor: 'pointer', '&:hover': { bgcolor: '#E5E7EB' },
-                }}>
-                    <IconX size={15} />
-                </Box>
-            </Tooltip>
-        </Stack>
-    </Box>
+    <PopupHeader
+        start={<UserAvatar name={title} image={image} />}
+        title={title}
+        subtitle={subtitle}
+        actions={badge}
+        onClose={onClose}
+    />
 ));
 DrawerHeader.displayName = 'DrawerHeader';
 
@@ -141,14 +122,14 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
     }, [conflict.product_id, conflict.store_id, onResolved]);
 
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: '#fff' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, bgcolor: '#fff' }}>
             <DrawerHeader
                 title={conflict.store_name}
                 subtitle={conflict.store_name}
                 onClose={onClose}
                 badge={<LabelPill label="Amount Limit Exceeded" color="#0E7490" bg="#ECFEFF" border="#A5F3FC" />}
             />
-            <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
+            <Box sx={popupBodySx}>
                 <Typography sx={{
                     fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.5,
@@ -274,7 +255,7 @@ export default function StoreConflicts({ data, onResolved }: StoreConflictsProps
                 anchor="right"
                 open={!!openConflict}
                 onClose={() => setOpenConflict(null)}
-                PaperProps={{ sx: { width: 480, borderTopLeftRadius: 18, borderBottomLeftRadius: 18, overflow: 'hidden' } }}
+                PaperProps={{ sx: { width: 480, overflow: 'hidden', bgcolor: '#fff' } }}
             >
                 {openConflict && (
                     <StoreDetailPanel

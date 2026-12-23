@@ -9,7 +9,6 @@ import {
     Dialog,
     DialogActions,
     DialogContent,
-    Drawer,
     Divider,
     FormControlLabel,
     IconButton,
@@ -22,8 +21,8 @@ import {
     Stack,
     Typography,
 } from '@mui/material';
+import Drawer, {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import {
-    IconArrowLeft,
     IconChevronDown,
     IconGripVertical,
     IconHash,
@@ -1967,42 +1966,17 @@ const FieldSettingsDialog = ({
                     sx: {
                         width: {xs: '100%', sm: 520},
                         maxWidth: '100vw',
+                        bgcolor: '#fff',
                     },
                 }}
                 sx={{
                     zIndex: (theme) => theme.zIndex.modal + 2,
                 }}
             >
-                <Box sx={{height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#fff'}}>
-                    <Stack
-                        direction="row"
-                        alignItems="center"
-                        sx={{
-                            minHeight: 66,
-                            px: '8px',
-                            borderBottom: '1px solid #e0e3e6',
-                            position: 'relative',
-                        }}
-                    >
-                        <IconButton
-                            aria-label="Back"
-                            onClick={closeImportDrawer}
-                            sx={modalCloseIconSx}
-                        >
-                            <IconArrowLeft size={20}/>
-                        </IconButton>
-                        
-                        <Typography
-                            fontSize="1rem"
-                            fontWeight={600}
-                            color="#11142d"
-                            sx={{position: 'absolute', left: 0, right: 0, textAlign: 'center', pointerEvents: 'none'}}
-                        >
-                            Import Items
-                        </Typography>
-                    </Stack>
+                <Box sx={{height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column', bgcolor: '#fff'}}>
+                    <PopupHeader title="Import Items" onClose={closeImportDrawer}/>
 
-                    <Box sx={{flex: 1, overflowY: 'auto', px: 3.5, py: 3}}>
+                    <Box sx={popupBodySx}>
                         <Box
                             sx={{
                                 bgcolor: '#F5F5F5',
@@ -2130,33 +2104,19 @@ const FieldSettingsDialog = ({
                         </Typography>
                     </Box>
 
-                    <Stack
-                        direction="row"
-                        spacing={3}
-                        alignItems="center"
-                        sx={{
-                            px: 3,
-                            py: 2,
-                            borderTop: '1px solid',
-                            borderColor: 'divider',
-                        }}
-                    >
+                    <PopupFooter>
+                        <Button color="inherit" variant="outlined" onClick={closeImportDrawer}>
+                            Cancel import
+                        </Button>
                         <Button
-                            variant="outlined"
+                            variant="contained"
+                            color="primary"
                             onClick={importOptions}
                             disabled={!canImportOptions}
-                            sx={{borderRadius: '9px', textTransform: 'none', fontWeight: 600}}
                         >
                             Import items
                         </Button>
-                        
-                        <Button
-                            onClick={closeImportDrawer}
-                            sx={{color: '#11142d', textTransform: 'none'}}
-                        >
-                            Cancel import
-                        </Button>
-                    </Stack>
+                    </PopupFooter>
                 </Box>
             </Drawer>
 

@@ -35,12 +35,12 @@ import {
   FormGroup,
   FormControlLabel,
   Checkbox,
-  Drawer,
   Badge,
   CircularProgress,
   Avatar,
   Alert,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   getCoreRowModel,
   createColumnHelper,
@@ -54,7 +54,6 @@ import {
   IconSearch,
   IconTrash,
   IconUserPlus,
-  IconArrowLeft,
   IconEdit,
   IconCheck,
 } from "@tabler/icons-react";
@@ -1867,98 +1866,69 @@ const TablePagination = () => {
           sx: {
             width: 500,
             maxWidth: "100%",
-            "& .MuiDrawer-paper": {
-              width: 500,
-              padding: 2,
-              backgroundColor: "#f9f9f9",
-              display: "flex",
-              flexDirection: "column",
-            },
+            backgroundColor: "#fff",
+            display: "flex",
+            flexDirection: "column",
           },
         }}
       >
-        <Box sx={{ p: 2 }}>
-          <IconButton
-            aria-label="close"
-            onClick={handleCloseTeamHistory}
-            size="small"
-            sx={{
-              position: "absolute",
-              right: 0,
-              top: 8,
-              color: (theme) => theme.palette.grey[900],
-              backgroundColor: "transparent",
-              zIndex: 10,
-            }}
-          >
-            <IconX size={18} />
-          </IconButton>
+        <PopupHeader
+          title={
+            data[0]?.team_name
+              ? `${data[0]?.team_name} Activity`
+              : "Team Activity"
+          }
+          onClose={handleCloseTeamHistory}
+        />
 
-          <Grid container spacing={2} display="block">
-            <Box
-              display={"flex"}
-              alignContent={"center"}
-              alignItems={"center"}
-              flexWrap={"wrap"}
-            >
-              <IconButton size="small" onClick={handleCloseTeamHistory}>
-                <IconArrowLeft size={18} />
-              </IconButton>
-              <Typography fontSize="1rem" fontWeight={500} color="text.primary">
-                {data[0]?.team_name
-                  ? `${data[0]?.team_name} Activity`
-                  : "Team Activity"}
-              </Typography>
-            </Box>
-
-            {history.length > 0 ? (
-              <Box sx={{ flex: 1, overflowY: "auto" }}>
-                <Box
-                  sx={{
-                    maxHeight: history.length > 3 ? "auto" : "auto",
-                    overflow: history.length > 3 ? "auto" : "visible",
-                    pr: 0,
-                  }}
-                >
-                  {history.map((item: any, index: number) => {
-                    return (
-                      <ActivityCard
-                        key={item.id ?? index}
-                        color="#FF7F00"
-                        label={item.type_name || "Activity"}
-                        userName={item.user_name}
-                        message={item.message}
-                        date={item.date}
-                      />
-                    );
-                  })}
-                </Box>
-
-                {history.length < historyTotal && (
-                  <Box display="flex" justifyContent="center" my={2}>
-                    <Button
-                      variant="outlined"
-                      startIcon={
-                        historyLoading ? (
-                          <CircularProgress size={16} color="inherit" />
-                        ) : null
-                      }
-                      onClick={() => fetchTeamHistory(historyPage + 1)}
-                      disabled={historyLoading}
-                    >
-                      See More
-                    </Button>
-                  </Box>
-                )}
+        <Box sx={popupBodySx}>
+          {history.length > 0 ? (
+            <Box sx={{ flex: 1, overflowY: "auto" }}>
+              <Box
+                sx={{
+                  maxHeight: history.length > 3 ? "auto" : "auto",
+                  overflow: history.length > 3 ? "auto" : "visible",
+                  pr: 0,
+                }}
+              >
+                {history.map((item: any, index: number) => {
+                  return (
+                    <ActivityCard
+                      key={item.id ?? index}
+                      color="#FF7F00"
+                      label={item.type_name || "Activity"}
+                      userName={item.user_name}
+                      message={item.message}
+                      date={item.date}
+                    />
+                  );
+                })}
               </Box>
-            ) : (
-              <>
-                <Typography mt={2} ml={2} className="f-14" color="text.secondary">
-                  No activity found for team.
-                </Typography>
-              </>
-            )}
-          </Grid>
+
+              {history.length < historyTotal && (
+                <Box display="flex" justifyContent="center" my={2}>
+                  <Button
+                    variant="outlined"
+                    startIcon={
+                      historyLoading ? (
+                        <CircularProgress size={16} color="inherit" />
+                      ) : null
+                    }
+                    onClick={() => fetchTeamHistory(historyPage + 1)}
+                    disabled={historyLoading}
+                  >
+                    See More
+                  </Button>
+                </Box>
+              )}
+            </Box>
+          ) : (
+            <>
+              <Typography className="f-14" color="text.secondary">
+                No activity found for team.
+              </Typography>
+            </>
+          )}
         </Box>
       </Drawer>
 

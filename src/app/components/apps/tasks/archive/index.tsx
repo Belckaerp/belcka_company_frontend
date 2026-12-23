@@ -1,9 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Drawer,
   Box,
-  IconButton,
   Typography,
   Button,
   Dialog,
@@ -15,7 +13,7 @@ import {
   TextField,
   InputAdornment,
 } from "@mui/material";
-import { IconArrowLeft } from "@tabler/icons-react";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
 import { IconArrowBackUp, IconSearch, IconTrash } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -132,30 +130,17 @@ const ArchiveTasks: React.FC<ArchiveTasksProps> = ({
         width: 450,
         "& .MuiDrawer-paper": {
           width: 450,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "#fff",
           display: "flex",
           flexDirection: "column",
         },
       }}
     >
-      {/* Task List */}
-      <Box sx={{ flex: 1, overflowY: "auto" }}>
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-          mb={2}
-        >
-          <Box display="flex" alignItems="center">
-            <IconButton size="small" onClick={onClose}>
-              <IconArrowLeft size={18} />
-            </IconButton>
-            <Typography variant="h6" fontWeight={500}>
-              Archived Task List
-            </Typography>
-          </Box>
-          {data.length > 0 && (
+      <PopupHeader
+        title="Archived Task List"
+        onClose={onClose}
+        actions={
+          data.length > 0 && (
             <Box display="flex" alignItems="center">
               <FormControlLabel
                 label="Select All"
@@ -168,8 +153,12 @@ const ArchiveTasks: React.FC<ArchiveTasksProps> = ({
                 }
               />
             </Box>
-          )}
-        </Box>
+          )
+        }
+      />
+
+      {/* Task List */}
+      <Box sx={popupBodySx}>
         <TextField
           id="search"
           type="text"
@@ -240,7 +229,15 @@ const ArchiveTasks: React.FC<ArchiveTasksProps> = ({
       </Box>
 
       {/* Bottom Action Buttons */}
-      <Box mt={2} display="flex" gap={2}>
+      <PopupFooter>
+        <Button
+          color="inherit"
+          variant="outlined"
+          onClick={onClose}
+        >
+          Close
+        </Button>
+
         <Button
           variant="contained"
           color="primary"
@@ -268,15 +265,7 @@ const ArchiveTasks: React.FC<ArchiveTasksProps> = ({
         >
           Delete
         </Button>
-
-        <Button
-          color="inherit"
-          variant="outlined"
-          onClick={onClose}
-        >
-          Close
-        </Button>
-      </Box>
+      </PopupFooter>
 
       {/* Confirmation Dialog */}
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>

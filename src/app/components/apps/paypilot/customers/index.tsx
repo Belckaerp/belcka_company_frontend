@@ -9,7 +9,6 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
-    Drawer,
     FormControlLabel,
     IconButton,
     InputAdornment,
@@ -24,7 +23,8 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import {IconEdit, IconPlus, IconTrash, IconX} from '@tabler/icons-react';
+import Drawer, {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
+import {IconEdit, IconPlus, IconTrash} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
@@ -226,58 +226,55 @@ const CustomerList = () => {
                 </Table>
             </TableContainer>
 
-            <Drawer anchor="right" open={!!form} onClose={() => !saving && setForm(null)} PaperProps={{sx: {width: {xs: '100%', sm: 480}}}}>
+            <Drawer anchor="right" open={!!form} onClose={() => !saving && setForm(null)} PaperProps={{sx: {width: {xs: '100%', sm: 480}, bgcolor: '#fff'}}}>
                 {form && (
-                    <Box sx={{p: 3, display: 'flex', flexDirection: 'column', gap: 2, height: '100%'}}>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center">
-                            <Typography variant="h5">{form.id ? 'Edit customer' : 'Add customer'}</Typography>
-                            <IconButton onClick={() => setForm(null)} aria-label="Close">
-                                <IconX size={20} />
-                            </IconButton>
-                        </Stack>
-                        <TextField label="Name" required value={form.name} onChange={(e) => set('name', e.target.value)} />
-                        <TextField label="Billing address" multiline minRows={3} value={form.billing_address} onChange={(e) => set('billing_address', e.target.value)} />
-                        <TextField label="Invoice email" type="email" value={form.invoice_email} onChange={(e) => set('invoice_email', e.target.value)} helperText="Invoices are sent here." />
-                        <Stack direction="row" gap={1.5}>
-                            <TextField label="Finance contact" fullWidth value={form.finance_contact_name} onChange={(e) => set('finance_contact_name', e.target.value)} />
-                            <TextField label="Finance contact email" fullWidth type="email" value={form.finance_contact_email} onChange={(e) => set('finance_contact_email', e.target.value)} />
-                        </Stack>
-                        <Stack direction="row" gap={1.5}>
-                            <TextField label="VAT number" fullWidth value={form.vat_number} onChange={(e) => set('vat_number', e.target.value)} />
-                            <TextField label="Their reference for us" fullWidth value={form.reference} onChange={(e) => set('reference', e.target.value)} />
-                        </Stack>
-                        <TextField
-                            label="Payment terms"
-                            type="number"
-                            value={form.payment_terms_days}
-                            onChange={(e) => set('payment_terms_days', e.target.value)}
-                            InputProps={{endAdornment: <InputAdornment position="end">days</InputAdornment>}}
-                        />
-                        <Autocomplete
-                            multiple
-                            options={projects}
-                            getOptionLabel={(o) => o.name}
-                            value={projects.filter((p) => form.project_ids.includes(p.id))}
-                            onChange={(_, v) => set('project_ids', v.map((p) => p.id))}
-                            isOptionEqualToValue={(a, b) => a.id === b.id}
-                            renderInput={(params) => <TextField {...params} label="Projects billed to this customer" helperText="Flats on these projects appear in Ready to invoice." />}
-                        />
-                        <FormControlLabel sx={{ml: 0, gap: 1.5}} control={<IOSSwitch checked={form.requires_po} onChange={(e) => set('requires_po', e.target.checked)} />} label="Every invoice needs a PO number" />
-                        {form.id && (
-                            <FormControlLabel
-                                sx={{ml: 0, gap: 1.5}}
-                                control={<IOSSwitch checked={form.status === 'archived'} onChange={(e) => set('status', e.target.checked ? 'archived' : 'active')} />}
-                                label="Archived (no new invoices)"
+                    <Box sx={{display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0}}>
+                        <PopupHeader title={form.id ? 'Edit customer' : 'Add customer'} onClose={() => setForm(null)} />
+                        <Box sx={{...popupBodySx, display: 'flex', flexDirection: 'column', gap: 2}}>
+                            <TextField label="Name" required value={form.name} onChange={(e) => set('name', e.target.value)} />
+                            <TextField label="Billing address" multiline minRows={3} value={form.billing_address} onChange={(e) => set('billing_address', e.target.value)} />
+                            <TextField label="Invoice email" type="email" value={form.invoice_email} onChange={(e) => set('invoice_email', e.target.value)} helperText="Invoices are sent here." />
+                            <Stack direction="row" gap={1.5}>
+                                <TextField label="Finance contact" fullWidth value={form.finance_contact_name} onChange={(e) => set('finance_contact_name', e.target.value)} />
+                                <TextField label="Finance contact email" fullWidth type="email" value={form.finance_contact_email} onChange={(e) => set('finance_contact_email', e.target.value)} />
+                            </Stack>
+                            <Stack direction="row" gap={1.5}>
+                                <TextField label="VAT number" fullWidth value={form.vat_number} onChange={(e) => set('vat_number', e.target.value)} />
+                                <TextField label="Their reference for us" fullWidth value={form.reference} onChange={(e) => set('reference', e.target.value)} />
+                            </Stack>
+                            <TextField
+                                label="Payment terms"
+                                type="number"
+                                value={form.payment_terms_days}
+                                onChange={(e) => set('payment_terms_days', e.target.value)}
+                                InputProps={{endAdornment: <InputAdornment position="end">days</InputAdornment>}}
                             />
-                        )}
-                        <Box sx={{mt: 'auto', display: 'flex', gap: 1, justifyContent: 'flex-end'}}>
-                            <Button onClick={() => setForm(null)} disabled={saving}>
+                            <Autocomplete
+                                multiple
+                                options={projects}
+                                getOptionLabel={(o) => o.name}
+                                value={projects.filter((p) => form.project_ids.includes(p.id))}
+                                onChange={(_, v) => set('project_ids', v.map((p) => p.id))}
+                                isOptionEqualToValue={(a, b) => a.id === b.id}
+                                renderInput={(params) => <TextField {...params} label="Projects billed to this customer" helperText="Flats on these projects appear in Ready to invoice." />}
+                            />
+                            <FormControlLabel sx={{ml: 0, gap: 1.5}} control={<IOSSwitch checked={form.requires_po} onChange={(e) => set('requires_po', e.target.checked)} />} label="Every invoice needs a PO number" />
+                            {form.id && (
+                                <FormControlLabel
+                                    sx={{ml: 0, gap: 1.5}}
+                                    control={<IOSSwitch checked={form.status === 'archived'} onChange={(e) => set('status', e.target.checked ? 'archived' : 'active')} />}
+                                    label="Archived (no new invoices)"
+                                />
+                            )}
+                        </Box>
+                        <PopupFooter>
+                            <Button color="inherit" variant="outlined" onClick={() => setForm(null)} disabled={saving}>
                                 Cancel
                             </Button>
-                            <Button variant="contained" onClick={save} disabled={saving}>
+                            <Button variant="contained" color="primary" onClick={save} disabled={saving}>
                                 {saving ? 'Saving…' : 'Save'}
                             </Button>
-                        </Box>
+                        </PopupFooter>
                     </Box>
                 )}
             </Drawer>

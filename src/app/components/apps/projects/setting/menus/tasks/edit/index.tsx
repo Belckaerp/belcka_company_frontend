@@ -1,16 +1,14 @@
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   Grid,
-  IconButton,
   Typography,
   Button,
   Autocomplete,
   Tabs,
   Tab,
 } from "@mui/material";
-import { IconArrowLeft } from "@tabler/icons-react";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import { TaskList } from "../list";
@@ -128,193 +126,175 @@ const EditTask: React.FC<EditTaskProps> = ({
         flexShrink: 0,
         "& .MuiDrawer-paper": {
           width: 400,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "#fff",
         },
       }}
     >
-      <Box display="flex" flexDirection="column" height="100%">
-        <Box height={"100%"}>
-          <form onSubmit={EditTask} className="address-form">
-            <Grid container>
-              <Grid size={{ lg: 12, xs: 12 }}>
-                <Box
-                  display={"flex"}
-                  alignContent={"center"}
-                  alignItems={"center"}
-                  flexWrap={"wrap"}
-                >
-                  <IconButton size="small" onClick={onClose}>
-                    <IconArrowLeft size={18} />
-                  </IconButton>
-                  <Typography variant="h6" fontWeight={500}>
-                    Edit Template
-                  </Typography>
-                </Box>
+      <Box
+        component="form"
+        onSubmit={EditTask}
+        className="address-form"
+        sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}
+      >
+        <PopupHeader title="Edit Template" onClose={onClose} />
 
-                <Tabs
-                  className="address-sidebar-tabs"
-                  value={activeTab}
-                  onChange={handleTabChange}
-                  aria-label="Sidebar Tabs"
-                  TabIndicatorProps={{ style: { display: "none" } }}
-                  sx={[pillTabsSx, { mt: 1, mb: 2 }]}
-                >
-                  {["Daywork", "Pricework"].map((label, index) => (
-                    <Tab
-                      key={label}
-                      label={label}
-                    />
-                  ))}
-                </Tabs>
-
-                <Typography variant="body2" mt={2}>
-                  Name
-                </Typography>
-                <CustomTextField
-                  id="name"
-                  name="name"
-                  className="custom_input"
-                  placeholder="Enter address name.."
-                  value={formData.name}
-                  onChange={handleChange}
-                  variant="outlined"
-                  inputProps={{ maxLength: 60 }}
-                  fullWidth
-                />
-
-                {activeTab === 1 && (
-                  <>
-                    <Typography variant="body2" mt={2}>
-                      Units
-                    </Typography>
-                    <CustomTextField
-                      id="units"
-                      name="units"
-                      className="custom_input"
-                      placeholder="Enter units.."
-                      value={formData.units || ""}
-                      onChange={handleChange}
-                      variant="outlined"
-                      fullWidth
-                    />
-                  </>
-                )}
-                <Typography variant="body2" mt={2}>
-                  Recommended duration
-                </Typography>
-                <CustomTextField
-                  id="duration"
-                  name="duration"
-                  className="custom_input"
-                  type="text"
-                  placeholder="Enter minutes.."
-                  value={formData.duration === 0 ? "" : formData.duration}
-                  onChange={handleChange}
-                  variant="outlined"
-                  inputProps={{
-                    inputMode: "numeric",
-                    pattern: "[0-9]*",
-                  }}
-                  fullWidth
-                />
-
-                {/* Show rate field only if Pricework tab */}
-                {activeTab === 1 && (
-                  <>
-                    <Typography variant="body2" mt={2}>
-                      Rate
-                    </Typography>
-                    <CustomTextField
-                      id="rate"
-                      name="rate"
-                      className="custom_input"
-                      type="text"
-                      placeholder="Enter rate.."
-                      value={formData.rate === 0 ? "" : formData.rate}
-                      onChange={(e: any) => {
-                        const value = e.target.value;
-                        if (/^\d*\.?\d{0,2}$/.test(value)) {
-                          const numericValue = Number(value);
-
-                          if (
-                            value === "" ||
-                            numericValue < 1000 ||
-                            (numericValue === 1000 && !value.includes("."))
-                          ) {
-                            setFormData((prev) => ({
-                              ...prev,
-                              rate: value,
-                            }));
-                          }
-                        }
-                      }}
-                      variant="outlined"
-                      fullWidth
-                    />
-                  </>
-                )}
-
-                <Typography variant="body2" mt={2}>
-                  Select Trade
-                </Typography>
-                <Autocomplete
-                  fullWidth
-                  id="trade_id"
-                  options={trade}
-                  value={
-                    trade.find((trade) => trade.id === formData.trade_id) ??
-                    null
-                  }
-                  onChange={(event, newValue) => {
-                    setFormData({
-                      ...formData,
-                      trade_id: newValue ? newValue.id : null,
-                    });
-                  }}
-                  getOptionLabel={(option) => option.name}
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  renderInput={(params) => (
-                    <CustomTextField {...params} placeholder="Trades" />
-                  )}
-                />
-
-                <Typography variant="body1" mt={1}>
-                  You can choose only one trade
-                </Typography>
-              </Grid>
-            </Grid>
-
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "start",
-                gap: 2,
-                mt: 3,
-              }}
-            >
-              <Button
-                color="primary"
-                variant="contained"
-                size="large"
-                type="submit"
-                disabled={isSaving}
-                className="drawer_buttons"
+        <Box sx={popupBodySx}>
+          <Grid container>
+            <Grid size={{ lg: 12, xs: 12 }}>
+              <Tabs
+                className="address-sidebar-tabs"
+                value={activeTab}
+                onChange={handleTabChange}
+                aria-label="Sidebar Tabs"
+                TabIndicatorProps={{ style: { display: "none" } }}
+                sx={[pillTabsSx, { mt: 1, mb: 2 }]}
               >
-                {isSaving ? "Saving..." : "Save"}
-              </Button>
-              <Button
-                color="inherit"
+                {["Daywork", "Pricework"].map((label, index) => (
+                  <Tab
+                    key={label}
+                    label={label}
+                  />
+                ))}
+              </Tabs>
+
+              <Typography variant="body2" mt={2}>
+                Name
+              </Typography>
+              <CustomTextField
+                id="name"
+                name="name"
+                className="custom_input"
+                placeholder="Enter address name.."
+                value={formData.name}
+                onChange={handleChange}
                 variant="outlined"
-                onClick={onClose}
-              >
-                Close
-              </Button>
-            </Box>
-          </form>
+                inputProps={{ maxLength: 60 }}
+                fullWidth
+              />
+
+              {activeTab === 1 && (
+                <>
+                  <Typography variant="body2" mt={2}>
+                    Units
+                  </Typography>
+                  <CustomTextField
+                    id="units"
+                    name="units"
+                    className="custom_input"
+                    placeholder="Enter units.."
+                    value={formData.units || ""}
+                    onChange={handleChange}
+                    variant="outlined"
+                    fullWidth
+                  />
+                </>
+              )}
+              <Typography variant="body2" mt={2}>
+                Recommended duration
+              </Typography>
+              <CustomTextField
+                id="duration"
+                name="duration"
+                className="custom_input"
+                type="text"
+                placeholder="Enter minutes.."
+                value={formData.duration === 0 ? "" : formData.duration}
+                onChange={handleChange}
+                variant="outlined"
+                inputProps={{
+                  inputMode: "numeric",
+                  pattern: "[0-9]*",
+                }}
+                fullWidth
+              />
+
+              {/* Show rate field only if Pricework tab */}
+              {activeTab === 1 && (
+                <>
+                  <Typography variant="body2" mt={2}>
+                    Rate
+                  </Typography>
+                  <CustomTextField
+                    id="rate"
+                    name="rate"
+                    className="custom_input"
+                    type="text"
+                    placeholder="Enter rate.."
+                    value={formData.rate === 0 ? "" : formData.rate}
+                    onChange={(e: any) => {
+                      const value = e.target.value;
+                      if (/^\d*\.?\d{0,2}$/.test(value)) {
+                        const numericValue = Number(value);
+
+                        if (
+                          value === "" ||
+                          numericValue < 1000 ||
+                          (numericValue === 1000 && !value.includes("."))
+                        ) {
+                          setFormData((prev) => ({
+                            ...prev,
+                            rate: value,
+                          }));
+                        }
+                      }
+                    }}
+                    variant="outlined"
+                    fullWidth
+                  />
+                </>
+              )}
+
+              <Typography variant="body2" mt={2}>
+                Select Trade
+              </Typography>
+              <Autocomplete
+                fullWidth
+                id="trade_id"
+                options={trade}
+                value={
+                  trade.find((trade) => trade.id === formData.trade_id) ??
+                  null
+                }
+                onChange={(event, newValue) => {
+                  setFormData({
+                    ...formData,
+                    trade_id: newValue ? newValue.id : null,
+                  });
+                }}
+                getOptionLabel={(option) => option.name}
+                isOptionEqualToValue={(option, value) =>
+                  option.id === value.id
+                }
+                renderInput={(params) => (
+                  <CustomTextField {...params} placeholder="Trades" />
+                )}
+              />
+
+              <Typography variant="body1" mt={1}>
+                You can choose only one trade
+              </Typography>
+            </Grid>
+          </Grid>
         </Box>
+
+        <PopupFooter>
+          <Button
+            color="inherit"
+            variant="outlined"
+            onClick={onClose}
+          >
+            Close
+          </Button>
+          <Button
+            color="primary"
+            variant="contained"
+            type="submit"
+            disabled={isSaving}
+            className="drawer_buttons"
+          >
+            {isSaving ? "Saving..." : "Save"}
+          </Button>
+        </PopupFooter>
       </Box>
     </Drawer>
   );

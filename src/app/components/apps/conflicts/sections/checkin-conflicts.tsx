@@ -9,15 +9,15 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
-    Drawer,
     IconButton,
     Stack,
     TextField,
     Tooltip,
     Typography,
 } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { IconCheck, IconChecks, IconChevronRight, IconMessage, IconRotate, IconSend, IconX } from '@tabler/icons-react';
+import { IconCheck, IconChecks, IconChevronRight, IconMessage, IconRotate, IconSend } from '@tabler/icons-react';
 import { format, parseISO } from 'date-fns';
 import toast from 'react-hot-toast';
 
@@ -130,24 +130,17 @@ UserAvatar.displayName = 'UserAvatar';
 const DrawerHeader = ({ person, subtitle, onClose, action }: {
     person: Person | null; subtitle?: string; onClose: () => void; action?: React.ReactNode;
 }) => (
-    <Box sx={{
-        display: 'flex', alignItems: 'center', gap: 1.5, px: 2.5, py: 2,
-        borderBottom: '1px solid #E5E7EB', bgcolor: '#FAFAFA', flexShrink: 0,
-    }}>
-        <UserProfileLink userId={person?.id}>
-            <UserAvatar name={person?.name ?? ''} image={person?.image} />
-        </UserProfileLink>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontSize: '0.92rem', fontWeight: 500, color: '#111827' }} noWrap>{person?.name ?? '…'}</Typography>
-            {subtitle && <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }} noWrap>{subtitle}</Typography>}
-        </Box>
-        {action}
-        <Tooltip title="Close">
-            <IconButton size="small" onClick={onClose} sx={{ bgcolor: '#F3F4F6', borderRadius: '8px', '&:hover': { bgcolor: '#E5E7EB' } }}>
-                <IconX size={15} />
-            </IconButton>
-        </Tooltip>
-    </Box>
+    <PopupHeader
+        start={
+            <UserProfileLink userId={person?.id}>
+                <UserAvatar name={person?.name ?? ''} image={person?.image} />
+            </UserProfileLink>
+        }
+        title={person?.name ?? '…'}
+        subtitle={subtitle}
+        actions={action}
+        onClose={onClose}
+    />
 );
 
 // Last message state shown on a row: unread replies, or whether the employee has read ours.
@@ -311,13 +304,13 @@ const ChatDrawer = ({ chatRef, companyId, onClose, onHistory, onMessage, onStatu
 
     return (
         <Drawer anchor="right" open={Boolean(chatRef)} onClose={onClose}
-                PaperProps={{ sx: { width: { xs: '100%', sm: 480 }, borderTopLeftRadius: 18, borderBottomLeftRadius: 18, overflow: 'hidden' } }}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+                PaperProps={{ sx: { width: { xs: '100%', sm: 480 }, overflow: 'hidden', bgcolor: '#fff' } }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
                 <DrawerHeader person={info?.user ?? null}
                               subtitle={info ? `Foreman · ${info.foreman?.name ?? 'No foreman'}` : undefined}
                               onClose={onClose} action={action} />
 
-                <Box sx={{ flex: 1, overflowY: 'auto', bgcolor: '#F9FAFB', px: 2, py: 2 }}>
+                <Box sx={popupBodySx}>
                     {loading && !info ? (
                         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}><CircularProgress size={22} /></Box>
                     ) : day ? (
@@ -403,7 +396,7 @@ const ChatDrawer = ({ chatRef, companyId, onClose, onHistory, onMessage, onStatu
                 </Box>
 
                 {/* Composer */}
-                <Box sx={{ display: 'flex', gap: 1, p: 1.5, borderTop: '1px solid #E5E7EB', bgcolor: '#fff' }}>
+                <Box sx={{ display: 'flex', gap: 1, px: '24px', py: 1.5, flexShrink: 0, borderTop: '1px solid #e0e3e6', bgcolor: '#fff' }}>
                     <TextField fullWidth size="small" multiline maxRows={4} placeholder="Write a message" value={text}
                                onChange={(e) => setText(e.target.value)}
                                onKeyDown={(e) => {
@@ -459,22 +452,22 @@ const HistoryDrawer = ({ userId, companyId, onClose, onOpenDay }: {
 
     return (
         <Drawer anchor="right" open={Boolean(userId)} onClose={onClose}
-                PaperProps={{ sx: { width: { xs: '100%', sm: 440 }, borderTopLeftRadius: 18, borderBottomLeftRadius: 18, overflow: 'hidden' } }}>
+                PaperProps={{ sx: { width: { xs: '100%', sm: 440 }, overflow: 'hidden', bgcolor: '#fff' } }}>
             <DrawerHeader person={info?.user ?? null}
                           subtitle={info ? `Foreman · ${info.foreman?.name ?? 'No foreman'}` : undefined} onClose={onClose} />
-            <Stack direction="row" spacing={1} sx={{ px: 2.5, pt: 1.5 }}>
+            <Stack direction="row" spacing={1} sx={{ px: '24px', pt: '20px', flexShrink: 0 }}>
                 {PERIODS.map((p) => <Chip key={p.value} label={p.label} active={period === p.value} onClick={() => setPeriod(p.value)} />)}
             </Stack>
             {loading && !info ? (
                 <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}><CircularProgress size={22} /></Box>
             ) : info ? (
-                <Box sx={{ overflowY: 'auto', flex: 1 }}>
-                    <Typography sx={{ fontSize: '0.78rem', color: '#6B7280', px: 2.5, py: 1.5, borderBottom: '1px solid #F3F4F6' }}>
+                <Box sx={{ overflowY: 'auto', flex: 1, minHeight: 0 }}>
+                    <Typography sx={{ fontSize: '0.78rem', color: '#6B7280', px: '24px', py: 1.5, borderBottom: '1px solid #F3F4F6' }}>
                         {plural(info.data.length, 'completed workday')} without any check-in · {dayLabel(info.period.from, 'd MMM')} – {dayLabel(info.period.to, 'd MMM')}
                     </Typography>
                     {info.data.map((d) => (
                         <Box key={d.date} onClick={() => onOpenDay({ user_id: d.user_id, date: d.date })} sx={{
-                            px: 2.5, py: 1.5, borderBottom: '1px solid #F3F4F6', cursor: 'pointer', '&:hover': { bgcolor: '#F9FAFB' },
+                            px: '24px', py: 1.5, borderBottom: '1px solid #F3F4F6', cursor: 'pointer', '&:hover': { bgcolor: '#F9FAFB' },
                         }}>
                             <Stack direction="row" justifyContent="space-between" alignItems="center">
                                 <Typography sx={{ fontSize: '0.85rem', fontWeight: 500 }}>{dayLabel(d.date)}</Typography>

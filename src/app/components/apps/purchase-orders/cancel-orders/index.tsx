@@ -4,13 +4,11 @@ import React, { useEffect, useState } from "react";
 import {
   Box,
   Button,
-  Divider,
-  Drawer,
   IconButton,
   Typography,
 } from "@mui/material";
-import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
-import { IconDownload, IconX } from "@tabler/icons-react";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
+import { IconDownload } from "@tabler/icons-react";
 import api from "@/utils/axios";
 
 interface Props {
@@ -72,40 +70,18 @@ const CancelOrder: React.FC<Props> = ({ open, onClose, companyId, id }) => {
         width: 450,
         "& .MuiDrawer-paper": {
           width: 450,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "#fff",
           display: "flex",
           flexDirection: "column",
         },
       }}
     >
-      <Box
-        display={"flex"}
-        alignItems={"center"}
-        justifyContent={"space-between"}
-      >
-        <Box display="flex" alignItems="center" gap={1}>
-          <IconButton size="small" onClick={onClose}>
-            <ArrowBackIcon size={18} />
-          </IconButton>
-          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
-            Cancel Order
-          </Typography>
-          {product?.order_id}
-        </Box>
-        <IconButton size="small" onClick={onClose}>
-          <IconX size={18} />
-        </IconButton>
-      </Box>
-      <Divider sx={{ p: 1 }} />
-      <Box
-        sx={{
-          flex: 1,
-          overflowY: "auto",
-          paddingRight: 1,
-          px: 4,
-        }}
-      >
+      <PopupHeader
+        title="Cancel Order"
+        subtitle={product?.order_id}
+        onClose={onClose}
+      />
+      <Box sx={popupBodySx}>
         <Typography
           color="textSecondary"
           variant="body1"
@@ -189,15 +165,7 @@ const CancelOrder: React.FC<Props> = ({ open, onClose, companyId, id }) => {
           </Box>
         ))}
       </Box>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "start",
-          gap: 2,
-          p: 2,
-          mt: "auto",
-        }}
-      >
+      <PopupFooter>
         <Button
           color="inherit"
           onClick={onClose}
@@ -205,7 +173,7 @@ const CancelOrder: React.FC<Props> = ({ open, onClose, companyId, id }) => {
         >
           Close
         </Button>
-      </Box>
+      </PopupFooter>
     </Drawer>
   );
 };

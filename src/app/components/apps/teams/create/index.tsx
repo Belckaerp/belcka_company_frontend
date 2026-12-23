@@ -6,18 +6,17 @@ import {
     Box,
     Grid,
     Autocomplete,
-    Drawer,
-    IconButton,
     TextField,
     InputAdornment,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import toast from "react-hot-toast";
 import { TeamList, UserList } from "../list";
 import api from "@/utils/axios";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
-import { IconArrowLeft, IconUsers } from "@tabler/icons-react";
+import { IconUsers } from "@tabler/icons-react";
 
 interface Props {
     open: boolean;
@@ -192,30 +191,21 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
                 flexShrink: 0,
                 "& .MuiDrawer-paper": {
                     width: 400,
-                    padding: 2,
-                    backgroundColor: "#f9f9f9",
+                    backgroundColor: "#fff",
                     display: "flex",
                     flexDirection: "column",
                 },
             }}
         >
-            <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
+            <PopupHeader title="Add Team" onClose={onClose} />
+
+            <Box sx={popupBodySx}>
                 <Box className="task-form">
                     <Grid container>
                         <Grid size={{ xs: 12, lg: 12 }}>
 
-                            {/* ── Header ── */}
-                            <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                                <IconButton size="small" onClick={onClose}>
-                                    <IconArrowLeft size={18} />
-                                </IconButton>
-                                <Typography variant="h6" color="inherit" fontWeight={600}>
-                                    Add Team
-                                </Typography>
-                            </Box>
-
                             {/* ── Name ── */}
-                            <Typography variant="body2" mt={3}>Name</Typography>
+                            <Typography variant="body2">Name</Typography>
                             <CustomTextField
                                 id="name"
                                 name="name"
@@ -420,17 +410,7 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
             </Box>
 
             {/* ── Footer ── */}
-            <Box sx={{ display: "flex", justifyContent: "start", gap: 2, marginTop: 3 }}>
-                <Button
-                    color="primary"
-                    variant="contained"
-                    size="large"
-                    onClick={handleSubmit}
-                    className="drawer_buttons"
-                    disabled={isSaving}
-                >
-                    {isSaving ? "Saving..." : "Save"}
-                </Button>
+            <PopupFooter>
                 <Button
                     color="inherit"
                     variant="outlined"
@@ -438,7 +418,16 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
                 >
                     Close
                 </Button>
-            </Box>
+                <Button
+                    color="primary"
+                    variant="contained"
+                    onClick={handleSubmit}
+                    className="drawer_buttons"
+                    disabled={isSaving}
+                >
+                    {isSaving ? "Saving..." : "Save"}
+                </Button>
+            </PopupFooter>
         </Drawer>
     );
 };

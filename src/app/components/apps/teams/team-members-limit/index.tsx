@@ -4,14 +4,13 @@ import {
     Button,
     Typography,
     Box,
-    Drawer,
-    IconButton,
     TextField,
     InputAdornment,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
-import { IconArrowLeft, IconUsers } from "@tabler/icons-react";
+import { IconUsers } from "@tabler/icons-react";
 
 interface Props {
     open: boolean;
@@ -74,23 +73,16 @@ const TeamMembersLimit: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => 
                 width: 400,
                 "& .MuiDrawer-paper": {
                     width: 400,
-                    padding: 2,
+                    backgroundColor: "#fff",
                 },
             }}
         >
-            <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
+            <Box sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
                 {/* Header */}
-                <Box display="flex" alignItems="center" mb={2}>
-                    <IconButton size="small" onClick={onClose} edge="start">
-                        <IconArrowLeft size={18} />
-                    </IconButton>
-                    <Typography variant="h6" fontWeight={500} ml={1}>
-                        Team Members Limit
-                    </Typography>
-                </Box>
+                <PopupHeader title="Team Members Limit" onClose={onClose} />
 
                 {/* Main content */}
-                <Box sx={{ flex: 1 }}>
+                <Box sx={popupBodySx}>
                     <Typography variant="body2" mb={1}>
                         Max Members
                     </Typography>
@@ -118,17 +110,7 @@ const TeamMembersLimit: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => 
                 </Box>
 
                 {/* Footer buttons */}
-                <Box sx={{ display: "flex", gap: 2, mt: 4 }}>
-                    <Button
-                        variant="contained"
-                        size="large"
-                        onClick={handleApply}
-                        className="drawer_buttons"
-                        disabled={isDisabled}
-                    >
-                        {applying ? "Saving..." : "Save"}
-                    </Button>
-
+                <PopupFooter>
                     <Button
                         color="inherit"
                         variant="outlined"
@@ -136,7 +118,17 @@ const TeamMembersLimit: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => 
                     >
                         Close
                     </Button>
-                </Box>
+
+                    <Button
+                        color="primary"
+                        variant="contained"
+                        onClick={handleApply}
+                        className="drawer_buttons"
+                        disabled={isDisabled}
+                    >
+                        {applying ? "Saving..." : "Save"}
+                    </Button>
+                </PopupFooter>
             </Box>
         </Drawer>
     );

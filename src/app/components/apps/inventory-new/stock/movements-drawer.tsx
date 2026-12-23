@@ -1,8 +1,8 @@
 "use client";
 import React, { useState } from "react";
-import { Box, Divider, Drawer, IconButton, Typography } from "@mui/material";
+import { Box, Divider, Typography } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import { createColumnHelper } from "@tanstack/react-table";
-import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
@@ -126,34 +126,18 @@ const MovementsDrawer: React.FC<MovementsDrawerProps> = ({
       PaperProps={{
         sx: {
           width: { xs: "100%", sm: 680, md: 820 },
-          borderRadius: 0,
-          boxShadow: "none",
+          bgcolor: "#fff",
         },
       }}
     >
-      <Box p={3} pt={2} height="100%" display="flex" flexDirection="column">
-        <Box display="flex" alignItems="center" justifyContent="space-between">
-          <Box display="flex" alignItems="center">
-            <IconButton size="small" onClick={onClose}>
-              <IconArrowLeft size={18} />
-            </IconButton>
-            <Box>
-              <Typography variant="h6" fontWeight={500}>
-                Stock Movements
-              </Typography>
-              {row && (
-                <Typography variant="body2" color="textSecondary">
-                  {row.uuid} · {row.name} at {row.store_name}
-                </Typography>
-              )}
-            </Box>
-          </Box>
-          <IconButton size="small" onClick={onClose}>
-            <IconX size={18} />
-          </IconButton>
-        </Box>
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+        <PopupHeader
+          title="Stock Movements"
+          subtitle={row ? `${row.uuid} · ${row.name} at ${row.store_name}` : undefined}
+          onClose={onClose}
+        />
 
-        <Box flex={1} overflow="auto" mt={2} display="flex" flexDirection="column">
+        <Box sx={{ ...popupBodySx, display: "flex", flexDirection: "column" }}>
           <InventoryTable table={table} loading={loading} rowCount={rows.length} />
           <Divider />
           <TablePaginationFooter table={table} totalRows={totalRows} />

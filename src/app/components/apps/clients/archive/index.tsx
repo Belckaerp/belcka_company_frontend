@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { Avatar, Box, Button, CircularProgress, Drawer, IconButton, Stack, Tooltip, Typography } from "@mui/material";
-import { IconArrowBackUp, IconArrowLeft, IconX } from "@tabler/icons-react";
+import { Avatar, Box, Button, CircularProgress, IconButton, Stack, Tooltip, Typography } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
+import { IconArrowBackUp } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import toast from "react-hot-toast";
 import { AxiosResponse } from "axios";
-import { ConfirmModal, modalCloseIconSx } from "@/app/components/apps/surveys/shared/FormModal";
+import { ConfirmModal } from "@/app/components/apps/surveys/shared/FormModal";
 import { actionSx } from "@/app/components/apps/surveys/shared/listStyle";
 
-// Archived clients: the right drawer in the client's drawer look (.drawer: grey, 66px heading with back and ✕,
-// a scrolling body, Close at the bottom). Each archived client is a row with Restore. Same APIs as before:
+// Archived clients: a centred popup (heading with ✕, a scrolling body, Close at the bottom). Each archived client is a row with Restore. Same APIs as before:
 // company-clients/archive-list and company-clients/unarchive.
 
 interface ArchiveClientProps {
@@ -94,7 +94,7 @@ const ArchiveClient: React.FC<ArchiveClientProps> = ({ open, onClose, onWorkUpda
           sx: {
             width: 500,
             maxWidth: "100%",
-            bgcolor: "#f8f8f8",
+            bgcolor: "#fff",
             boxShadow: "-6px 0 18px rgba(0,0,0,.06)",
             display: "flex",
             flexDirection: "column",
@@ -102,21 +102,10 @@ const ArchiveClient: React.FC<ArchiveClientProps> = ({ open, onClose, onWorkUpda
         },
       }}
     >
-      {/* .drawer-header: 66px, back, title, ✕ */}
-      <Box sx={{ display: "flex", alignItems: "center", gap: "4px", height: 66, flex: "0 0 66px", p: "0 5px 0 8px", borderBottom: `1px solid ${LINE}` }}>
-        <IconButton aria-label="Back" onClick={onClose} sx={modalCloseIconSx}>
-          <IconArrowLeft size={20} />
-        </IconButton>
-        <Typography component="h2" sx={{ flex: 1, fontSize: "1rem", fontWeight: 600, lineHeight: 1.5, color: TEXT }}>
-          Archived clients
-        </Typography>
-        <IconButton aria-label="Close" onClick={onClose} sx={modalCloseIconSx}>
-          <IconX size={20} />
-        </IconButton>
-      </Box>
+      <PopupHeader title="Archived clients" onClose={onClose} />
 
-      {/* .drawer-body */}
-      <Box sx={{ p: "14px 16px", flex: 1, minHeight: 0, overflow: "auto" }}>
+      {/* body */}
+      <Box sx={popupBodySx}>
         {loading && !data.length ? (
           <Box sx={{ display: "flex", justifyContent: "center", py: 5 }}>
             <CircularProgress size={26} />
@@ -154,12 +143,11 @@ const ArchiveClient: React.FC<ArchiveClientProps> = ({ open, onClose, onWorkUpda
         )}
       </Box>
 
-      {/* .drawer-footer */}
-      <Box sx={{ display: "flex", alignItems: "center", gap: "14px", p: "15px 16px", flexShrink: 0, borderTop: `1px solid ${LINE}` }}>
-        <Button onClick={onClose} sx={{ height: 37, minWidth: 80, color: MUTED, bgcolor: "transparent", fontWeight: 600, borderRadius: "9px", "&:hover": { bgcolor: "primary.light", color: TEXT } }}>
+      <PopupFooter>
+        <Button color="inherit" variant="outlined" onClick={onClose}>
           Close
         </Button>
-      </Box>
+      </PopupFooter>
 
       <ConfirmModal
         open={!!selectedItem}
