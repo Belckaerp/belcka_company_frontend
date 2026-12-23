@@ -176,6 +176,7 @@ const ToolsList = () => {
   const [viewDrawerOpen, setViewDrawerOpen] = useState(false);
   const [trades, setTrades] = useState<any[]>([]);
   const [stores, setStores] = useState<any[]>([]);
+  const [storesLoaded, setStoresLoaded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [openStoreDialog, setOpenStoreDialog] = useState(false);
   const [selectedStore, setSelectedStore] = useState<number | null>(null);
@@ -648,6 +649,8 @@ const ToolsList = () => {
       }
     } catch (err) {
       console.error("Failed to fetch inventory resources", err);
+    } finally {
+      setStoresLoaded(true);
     }
   };
 
@@ -1421,7 +1424,9 @@ const ToolsList = () => {
                 sx={{ cursor: "pointer" }}
                 onClick={handleStoreOpen}
               >
-                {stores.find((s) => s.id === storeId)?.name || "Select Store"}
+                {stores.find((s) => s.id === (storeId ?? activeStore?.id))?.name ||
+                  (stores.length === 1 ? stores[0].name : "") ||
+                  (storesLoaded ? "Select Store" : activeStore?.name || "")}
               </Typography>
 
               <Menu

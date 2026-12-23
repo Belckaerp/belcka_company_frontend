@@ -393,12 +393,12 @@ const SurveyList: React.FC = () => {
         </Stack>
         <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexWrap="wrap">
           <HowItWorksButton outlined open={help} onClick={() => setHelp((x) => !x)} sx={toolbarButtonSx} />
+          <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
           {manage && (
             <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setFormFor({ id: null })} sx={toolbarButtonSx}>
               Create survey
             </Button>
           )}
-          <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
         </Stack>
       </Stack>
       <HowItWorksNotes

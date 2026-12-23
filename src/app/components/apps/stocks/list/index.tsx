@@ -215,6 +215,7 @@ const StockList = () => {
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [stores, setStores] = useState<any[]>([]);
+  const [storesLoaded, setStoresLoaded] = useState(false);
   const [editDrawerOpen, setEditDrawerOpen] = useState(false);
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
   const [editStockOpen, setEditStockOpen] = useState(false);
@@ -345,6 +346,8 @@ const StockList = () => {
       }
     } catch (err) {
       console.error("Failed to fetch inventory resource", err);
+    } finally {
+      setStoresLoaded(true);
     }
   };
 
@@ -1337,7 +1340,9 @@ const StockList = () => {
                 sx={{ cursor: "pointer" }}
                 onClick={handleStoreOpen}
               >
-                {stores.find((s) => s.id === storeId)?.name || "Select Store"}
+                {stores.find((s) => s.id === (storeId ?? store?.id))?.name ||
+                  (stores.length === 1 ? stores[0].name : "") ||
+                  (storesLoaded ? "Select Store" : store?.name || "")}
               </Typography>
 
               <Menu
