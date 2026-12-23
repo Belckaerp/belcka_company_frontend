@@ -2177,6 +2177,49 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                 <IconX size={18}/>
                             </Button>
                         )}
+                        {selectedRowIds.size > 0 && (
+                            <>
+                                <Button
+                                    size="medium"
+                                    variant="contained"
+                                    color="primary"
+                                    sx={{
+                                        px: 2,
+                                        ml: 1,
+                                    }}
+                                    onClick={handleExportClick}
+                                    endIcon={
+                                        openModel ? (
+                                            <IconChevronUp size={20}/>
+                                        ) : (
+                                            <IconChevronDown size={20}/>
+                                        )
+                                    }
+                                >
+                                    <Typography sx={{fontWeight: 600}}>{t('Export')}</Typography>
+                                </Button>
+                                <Menu
+                                    anchorEl={anchorEl3}
+                                    open={openModel}
+                                    onClose={() => handleExportClose('')}
+                                    anchorOrigin={{
+                                        vertical: 'bottom',
+                                        horizontal: 'right',
+                                    }}
+                                    transformOrigin={{
+                                        vertical: 'top',
+                                        horizontal: 'right',
+                                    }}
+                                >
+                                    <MenuItem onClick={() => handleExportClose('excel')}>
+                                        {t('Excel')}
+                                    </MenuItem>
+                                    <MenuItem onClick={() => handleExportClose('pdf')}>
+                                        {t('PDF')}
+                                    </MenuItem>
+                                </Menu>
+                            </>
+                        )}
                         {hrMode && (
                             <Stack direction="row" gap={0.75} sx={{ml: 1.5, overflowX: 'auto', scrollbarWidth: 'none'}}>
                                 {hrQuickFilters.map((f) => {
@@ -2379,50 +2422,6 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                             >
                                 {t('Remove')}
                             </Button>
-                        )}
-
-                        {selectedRowIds.size > 0 && (
-                            <>
-                                <Button
-                                    size="small"
-                                    variant="contained"
-                                    color="primary"
-                                    sx={{
-                                        px: 2,
-                                        ml: 2,
-                                    }}
-                                    onClick={handleExportClick}
-                                    endIcon={
-                                        openModel ? (
-                                            <IconChevronUp size={20}/>
-                                        ) : (
-                                            <IconChevronDown size={20}/>
-                                        )
-                                    }
-                                >
-                                    <Typography sx={{fontWeight: 600}}>{t('Export')}</Typography>
-                                </Button>
-                                <Menu
-                                    anchorEl={anchorEl3}
-                                    open={openModel}
-                                    onClose={() => handleExportClose('')}
-                                    anchorOrigin={{
-                                        vertical: 'bottom',
-                                        horizontal: 'right',
-                                    }}
-                                    transformOrigin={{
-                                        vertical: 'top',
-                                        horizontal: 'right',
-                                    }}
-                                >
-                                    <MenuItem onClick={() => handleExportClose('excel')}>
-                                        {t('Excel')}
-                                    </MenuItem>
-                                    <MenuItem onClick={() => handleExportClose('pdf')}>
-                                        {t('PDF')}
-                                    </MenuItem>
-                                </Menu>
-                            </>
                         )}
 
                         {!hrMode && (

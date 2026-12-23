@@ -26,6 +26,7 @@ import {
   DialogContent,
   DialogActions,
   Drawer,
+  Tooltip,
 } from "@mui/material";
 import {
   getCoreRowModel,
@@ -33,8 +34,9 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   createColumnHelper,
-  SortingState} from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+  SortingState,
+} from "@tanstack/react-table";
+import { flexRender } from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import {
@@ -471,9 +473,25 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
       header: () => "Name",
       cell: (info) => {
         return (
-          <Typography className="f-14" color="textPrimary">
-            {info.getValue() ?? "-"}
-          </Typography>
+          <Tooltip title={info.getValue() ?? ""}>
+            <Typography
+              className="f-14"
+              color="textPrimary"
+              sx={{
+                display: "-webkit-box",
+                WebkitBoxOrient: "vertical",
+                WebkitLineClamp: 1,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                lineHeight: 1.25,
+                maxWidth: 300,
+                width: 200,
+                wordBreak: "break-word",
+              }}
+            >
+              {info.getValue() ?? "-"}
+            </Typography>
+          </Tooltip>
         );
       },
     }),
@@ -507,9 +525,25 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
       header: () => "Address",
       cell: (info) => {
         return (
-          <Typography className="f-14" color="textPrimary">
-            {info.getValue() ?? "-"}
-          </Typography>
+          <Tooltip title={info.getValue() ?? ""}>
+            <Typography
+              className="f-14"
+              color="textPrimary"
+              sx={{
+                display: "-webkit-box",
+                WebkitBoxOrient: "vertical",
+                WebkitLineClamp: 1,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                lineHeight: 1.25,
+                maxWidth: 300,
+                width: 200,
+                wordBreak: "break-word",
+              }}
+            >
+              {info.getValue() ?? "-"}
+            </Typography>
+          </Tooltip>
         );
       },
     }),
@@ -731,6 +765,14 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
             >
               <IconFilter width={18} />
             </Button>
+            <Button
+              variant="contained"
+              onClick={exportStockHistory}
+              sx={{ minWidth: 32, px: 0, mr: 1 }}
+              startIcon={<IconFileExport size={16} />}
+            >
+              Export
+            </Button>
           </Grid>
           <Dialog
             open={open}
@@ -766,7 +808,10 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                     label="User"
                     value={tempFilters.user === "All" ? "" : tempFilters.user}
                     emptyValue="All"
-                    options={uniqueSupervisors.map((supervisor) => ({ value: supervisor, label: supervisor }))}
+                    options={uniqueSupervisors.map((supervisor) => ({
+                      value: supervisor,
+                      label: supervisor,
+                    }))}
                     onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
@@ -781,9 +826,14 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                 {projects.length > 0 ? (
                   <FilterSelect
                     label="Projects"
-                    value={tempFilters.project === "All" ? "" : tempFilters.project}
+                    value={
+                      tempFilters.project === "All" ? "" : tempFilters.project
+                    }
                     emptyValue="All"
-                    options={projects.map((supervisor) => ({ value: supervisor.name, label: supervisor.name }))}
+                    options={projects.map((supervisor) => ({
+                      value: supervisor.name,
+                      label: supervisor.name,
+                    }))}
                     onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
@@ -798,9 +848,14 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                 {addresses.length > 0 ? (
                   <FilterSelect
                     label="Location"
-                    value={tempFilters.address === "All" ? "" : tempFilters.address}
+                    value={
+                      tempFilters.address === "All" ? "" : tempFilters.address
+                    }
                     emptyValue="All"
-                    options={addresses.map((supervisor) => ({ value: supervisor.name, label: supervisor.name }))}
+                    options={addresses.map((supervisor) => ({
+                      value: supervisor.name,
+                      label: supervisor.name,
+                    }))}
                     onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
@@ -846,13 +901,6 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
-            <Button
-              variant="contained"
-              onClick={exportStockHistory}
-              sx={{ minWidth: 32, px: 0, mr: 1 }}
-              startIcon={<IconFileExport size={16} />}
-            >Export
-            </Button>
             <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}

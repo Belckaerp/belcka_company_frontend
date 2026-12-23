@@ -562,6 +562,17 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
                             </Button>
                         </Tooltip>
                     )}
+                     <Button
+                        variant="contained"
+                        color="primary"
+                        size="medium"
+                        startIcon={<IconDownload size={18}/>}
+                        endIcon={<IconChevronDown size={18}/>}
+                        onClick={(e) => setExportAnchor(e.currentTarget)}
+                        disabled={loading || exporting || !view?.groups.length}
+                    >
+                        {exporting ? 'Exporting...' : 'Export'}
+                    </Button>
                 </Stack>
 
                 <Stack direction="row" alignItems="center" gap={1}>
@@ -573,17 +584,6 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
                             <IconInfoCircle size={18}/>
                         </IconButton>
                     </Tooltip>
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        size="small"
-                        startIcon={<IconDownload size={16}/>}
-                        endIcon={<IconChevronDown size={16}/>}
-                        onClick={(e) => setExportAnchor(e.currentTarget)}
-                        disabled={loading || exporting || !view?.groups.length}
-                    >
-                        {exporting ? 'Exporting...' : 'Export'}
-                    </Button>
                     <Menu
                         anchorEl={exportAnchor}
                         open={Boolean(exportAnchor)}

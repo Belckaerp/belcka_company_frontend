@@ -32,17 +32,14 @@ import {
   Popover,
   FormGroup,
   FormControlLabel,
-  Checkbox,
   Drawer,
   CircularProgress,
   Menu,
-  ListItemIcon,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
 import { flexRender } from "@/utils/flexRender";
 import {
   IconClock,
-  IconDotsVertical,
   IconFilter,
   IconPlus,
   IconPlusMinus,
@@ -61,7 +58,6 @@ import { IconEdit } from "@tabler/icons-react";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Image from "next/image";
 import PermissionGuard from "@/app/auth/PermissionGuard";
-import { IconEye } from "@tabler/icons-react";
 import ProductAddEdit from "../../products/create";
 import AdjustStock from "../adjust-stock";
 import Cookies from "js-cookie";
@@ -72,7 +68,6 @@ import {
 import StoreModal from "../../modals/store-model";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import StockHistoryList from "../../settings/history/stock-history";
 
 dayjs.extend(customParseFormat);
@@ -112,7 +107,9 @@ export interface ProductFormData {
 }
 
 import { useServerTable } from "@/hooks/useServerTable";
-import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {
+  normalizePageSize,
+} from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
 import ColumnsButton from "@/app/components/common/ColumnsButton";
@@ -243,8 +240,6 @@ const StockList = () => {
   });
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const openMenu = Boolean(anchorEl);
   const [editing, setEditing] = useState<{
     id: number | null;
     field: string | null;
@@ -254,13 +249,6 @@ const StockList = () => {
   });
 
   const [inputValue, setInputValue] = useState<string>("");
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-
   const handleStoreOpen = (event: React.MouseEvent<HTMLElement>) => {
     setStoreAnchorEl(event.currentTarget);
   };
@@ -308,8 +296,12 @@ const StockList = () => {
 
   const saveSelectedStore = (store: { id: number; name: string }) => {
     const value = JSON.stringify({ id: store.id, name: store.name });
-    Cookies.set(`user_store_${user.id}_${user.company_id}`, value, { expires: 365 });
-    Cookies.set(`tools_store_${user.id}_${user.company_id}`, value, { expires: 365 });
+    Cookies.set(`user_store_${user.id}_${user.company_id}`, value, {
+      expires: 365,
+    });
+    Cookies.set(`tools_store_${user.id}_${user.company_id}`, value, {
+      expires: 365,
+    });
   };
 
   const handleStoreConfirm = (store: { id: number; name: string }) => {
@@ -1369,7 +1361,17 @@ const StockList = () => {
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
-            <ColumnsButton onClick={handlePopoverOpen} sx={{ mr: 1 }} />
+            <Tooltip title="History">
+              <IconButton
+                onClick={(e) => {
+                  e.preventDefault();
+                  setHistoryDrawerOpen(true);
+                }}
+              >
+                <IconClock width={18} />
+              </IconButton>
+            </Tooltip>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ mr: 1, ml: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -1538,51 +1540,6 @@ const StockList = () => {
             >
               Add Stock
             </Button>
-            <IconButton
-              sx={{ margin: "0px" }}
-              id="basic-button"
-              aria-controls={openMenu ? "basic-menu" : undefined}
-              aria-haspopup="true"
-              aria-expanded={openMenu ? "true" : undefined}
-              onClick={handleClick}
-            >
-              <IconDotsVertical width={18} />
-            </IconButton>
-            <Menu
-              id="basic-menu"
-              anchorEl={anchorEl}
-              open={openMenu}
-              onClose={handleClose}
-              slotProps={{
-                list: {
-                  "aria-labelledby": "basic-button",
-                },
-              }}
-            >
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setHistoryDrawerOpen(true);
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconClock width={18} />
-                  </ListItemIcon>
-                  History
-                </Link>
-              </MenuItem>
-            </Menu>
             {/* Filter Dialog */}
             <Dialog
               open={open}

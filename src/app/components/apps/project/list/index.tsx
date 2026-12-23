@@ -1585,11 +1585,7 @@ const ProjectDashboard = () => {
                 <IconX size={18} />
               </Button>
             )}
-          </Box>
-
-          <Box display="flex" alignItems="center">
-  
-            <Button
+             <Button
               variant="contained"
               onClick={openExportPreview}
               startIcon={<IconFileExport size={16} />}
@@ -1597,7 +1593,9 @@ const ProjectDashboard = () => {
             >
               Export
             </Button>
+          </Box>
 
+          <Box display="flex" alignItems="center">
             <ColumnsButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ ml: 1 }} />
 
             <Popover

@@ -1355,20 +1355,6 @@ Team Belcka
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
-            <ColumnsButton onClick={(event) => setAnchorEl2(event.currentTarget)} sx={{ mr: 1 }} />
-
-            <Button
-              color="primary"
-              variant="outlined"
-              onClick={() => setOpenDrawer(true)}
-              sx={{
-                whiteSpace: "nowrap",
-                mr: 1,
-              }}
-            >
-              Activity
-            </Button>
-
             {selectedRowIds.size > 0 && (
               <>
                 <Button
@@ -1386,7 +1372,18 @@ Team Belcka
                 </Button>
               </>
             )}
-
+            <Button
+              color="primary"
+              variant="outlined"
+              onClick={() => setOpenDrawer(true)}
+              sx={{
+                whiteSpace: "nowrap",
+                mr: 1,
+              }}
+            >
+              Activity
+            </Button>
+            <ColumnsButton onClick={(event) => setAnchorEl2(event.currentTarget)} sx={{ mr: 1 }} />
             <Button
               variant="contained"
               startIcon={<IconPlus size={18} />}

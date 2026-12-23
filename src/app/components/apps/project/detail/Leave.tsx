@@ -646,6 +646,7 @@ const Leave = ({ projectId }: { projectId: number }) => {
                 onClick={() => setCalendarOpen(true)}
                 color="primary"
                 size="small"
+                sx={{ mr:1}}
               >
                 <IconCalendar size={20} />
               </IconButton>

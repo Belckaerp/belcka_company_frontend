@@ -802,6 +802,9 @@ const VehicleList: React.FC = () => {
                                 variant="outlined"
                             />
                         )}
+                         <Button variant="contained" startIcon={<IconDownload size={18} />} onClick={exportCsv}>
+                            Export Excel
+                        </Button>
                     </Grid>
 
                     <Stack direction="row" alignItems="center" spacing={1}>
@@ -824,9 +827,6 @@ const VehicleList: React.FC = () => {
                                 Archived ({counts.archived})
                             </ToggleButton>
                         </ToggleButtonGroup>
-                        <Button variant="contained" startIcon={<IconDownload size={18} />} onClick={exportCsv}>
-                            Export Excel
-                        </Button>
                         <ColumnVisibilityButton table={table} />
 
                         {!isArchiveView && (

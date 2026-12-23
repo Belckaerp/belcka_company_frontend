@@ -16,28 +16,19 @@ import {
   Stack,
   TextField,
   InputAdornment,
-  MenuItem,
   DialogActions,
   DialogTitle,
   DialogContent,
   Dialog,
-  Menu,
-  ListItemIcon,
   Tooltip,
-  Popover,
-  FormGroup,
-  FormControlLabel,
-  Checkbox,
   Drawer,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import { IconSearch, IconTrash, IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import Link from "next/link";
-import { IconDotsVertical } from "@tabler/icons-react";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import { IconPlus } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -46,7 +37,6 @@ import { User } from "next-auth";
 import { IconEdit } from "@tabler/icons-react";
 import Image from "next/image";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
-import { IconEye } from "@tabler/icons-react";
 import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import AddEditSet from "../add-edit";
 
@@ -85,23 +75,12 @@ const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
       enabled: !!user?.id,
     });
 
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const openMenu = Boolean(anchorEl);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [usersToDelete, setUsersToDelete] = useState<number[]>([]);
-  const [isSaving, setIsSaving] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
   const [anchorEl2, setAnchorEl2] = React.useState<null | HTMLElement>(null);
-  const [search, setSearch] = useState("");
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
-
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
 
   const handleModelClose = () => {
     setDrawerOpen(false);
@@ -415,7 +394,6 @@ const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
                 variant="outlined"
                 color="error"
                 startIcon={<IconTrash width={18} />}
-                sx={{ marginRight: "5px" }}
                 onClick={() => {
                   const selectedIds = Array.from(selectedRowIds);
                   setUsersToDelete(selectedIds);
@@ -425,7 +403,7 @@ const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
                 Remove
               </Button>
             )}
-            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 ,mr: 1}} />
             <ColumnVisibilityPopover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -433,6 +411,22 @@ const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
               table={table}
               excludedColumns={["conflicts", "select"]}
             />
+
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={18} />}
+              onClick={() => {
+                setSelectedTaskId(null);
+                setDrawerOpen(true);
+              }}
+              sx={{
+                mt: { xs: 1, sm: 0 },
+                flexShrink: 0,
+                whiteSpace: "nowrap",
+              }}
+            >
+              Add Set
+            </Button>
 
             <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
               <DialogTitle>Confirm Deletion</DialogTitle>
@@ -475,52 +469,6 @@ const SetList: React.FC<Props> = ({ openDrawer, onClose }) => {
                 </Button>
               </DialogActions>
             </Dialog>
-            <IconButton
-              sx={{ margin: "0px" }}
-              id="basic-button"
-              aria-controls={openMenu ? "basic-menu" : undefined}
-              aria-haspopup="true"
-              aria-expanded={openMenu ? "true" : undefined}
-              onClick={handleClick}
-            >
-              <IconDotsVertical width={18} />
-            </IconButton>
-            <Menu
-              id="basic-menu"
-              anchorEl={anchorEl}
-              open={openMenu}
-              onClose={handleClose}
-              slotProps={{
-                list: {
-                  "aria-labelledby": "basic-button",
-                },
-              }}
-            >
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setSelectedTaskId(null);
-                    setDrawerOpen(true);
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Set
-                </Link>
-              </MenuItem>
-            </Menu>
           </Stack>
         </Stack>
         <Divider />

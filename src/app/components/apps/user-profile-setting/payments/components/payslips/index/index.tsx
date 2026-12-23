@@ -915,7 +915,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                     <Button
                         variant="outlined"
                         color="primary"
-                        size="small"
+                        size="medium"
                         onClick={handlePopoverOpen}
                         startIcon={<IconLayoutGrid size={15} />}
                         endIcon={<IconChevronDown size={13} />}

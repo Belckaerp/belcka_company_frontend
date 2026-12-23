@@ -1340,7 +1340,6 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                         disabled={saving}
                         startIcon={saving ? <CircularProgress size={16} color="inherit"/> : <IconDeviceFloppy size={18}/>}
                         sx={{
-                            bgcolor: '#1976d2',
                             color: '#fff',
                             textTransform: 'none',
                             borderRadius: '8px',
@@ -1349,7 +1348,6 @@ const TaskPricingMatrix: React.FC<TaskPricingMatrixProps> = ({onSaveSuccess}) =>
                             py: 0.8,
                             fontWeight: 600,
                             boxShadow: '0 2px 6px rgba(25, 118, 210, 0.3)',
-                            '&:hover': {bgcolor: '#1565c0'},
                         }}
                     >
                         {saving ? 'Saving...' : 'Save Changes'}

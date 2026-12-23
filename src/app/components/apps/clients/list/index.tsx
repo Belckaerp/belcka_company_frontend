@@ -310,7 +310,6 @@ const ClientList = () => {
           <SearchField iconStart placeholder="Search..." value={searchTerm} onChange={setSearchTerm} sx={toolbarSearchSx} />
         </Stack>
         <Stack direction="row" alignItems="center" justifyContent="end" gap="7px">
-          <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
           {/* Archived clients and Add client straight in the toolbar (one click, no ⋮ menu) */}
           <Button variant="outlined" startIcon={<IconArchive size={16} />} onClick={() => setArchiveDrawerOpen(true)} sx={toolbarButtonSx}>
             Archived
@@ -325,6 +324,7 @@ const ClientList = () => {
               Archive {selectedRowIds.size}
             </Button>
           )}
+          <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
           <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setFormFor(0)} sx={toolbarButtonSx}>
             Add client
           </Button>

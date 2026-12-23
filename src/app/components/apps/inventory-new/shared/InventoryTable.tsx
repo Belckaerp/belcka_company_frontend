@@ -110,12 +110,16 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                           (header.column.id === "actions"
                             ? 120
                             : header.column.id === "select"
-                              ? 30
+                              ? 50
                               : "auto"),
+                        ...(header.column.id === "select" && { px: 0 }),
                         ...(header.column.id === "actions" &&
                           stickyActions(isScrollable, 3)),
                       }}
                     >
+                      {header.column.id === "select" ? (
+                        flexRender(header.column.columnDef.header, header.getContext())
+                      ) : (
                       <Box
                         onClick={header.column.getToggleSortingHandler()}
                         p={0}
@@ -153,6 +157,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                           </Box>
                         )}
                       </Box>
+                      )}
                     </TableCell>
                   );
                 })}
@@ -206,7 +211,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                         <TableCell
                           key={cell.id}
                           sx={{
-                            padding: "8px 10px",
+                            padding: cell.column.id === "select" ? "8px 0" : "8px 10px",
                             ...(cell.column.id === "actions" &&
                               stickyActions(isScrollable, 1)),
                           }}

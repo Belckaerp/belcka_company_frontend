@@ -857,7 +857,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                     <Button
                         variant="outlined"
                         color="primary"
-                        size="small"
+                        size="medium"
                         onClick={handlePopoverOpen}
                         startIcon={<IconLayoutGrid size={15} />}
                         endIcon={<IconChevronDown size={13} />}

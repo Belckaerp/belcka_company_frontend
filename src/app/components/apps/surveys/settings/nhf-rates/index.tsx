@@ -385,12 +385,12 @@ const NhfRates: React.FC = () => {
         </Stack>
         {sheets.length > 0 && (
           <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexShrink={0}>
+            <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
             {canEdit && (
               <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setMultiOpen(true)} sx={[toolbarButtonSx, { whiteSpace: "nowrap" }]}>
                 Add element
               </Button>
             )}
-            <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
           </Stack>
         )}
       </Stack>

@@ -5,6 +5,8 @@ import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox
 // Class InventoryTable uses to show a row's checkbox while the row is hovered.
 export const ROW_CHECKBOX_CLASS = "row-select-checkbox";
 
+const centredSx = { mx: "auto", "& span": { ml: 0 } };
+
 // Checkbox column used for bulk actions (remove, approve, reject) on the Inventory New lists.
 // The header checkbox only looks at, and only selects or clears, the rows on the current page.
 export function selectColumn(
@@ -25,6 +27,7 @@ export function selectColumn(
           checked={allSelected}
           indeterminate={selectedOnPage > 0 && !allSelected}
           disabled={pageIds.length === 0}
+          sx={centredSx}
           onClick={(e: React.MouseEvent) => e.stopPropagation()}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             const next = new Set(selected);
@@ -40,7 +43,7 @@ export function selectColumn(
       const id = row.original.id as number;
       const isChecked = selected.has(id);
       return (
-        <Stack direction="row" alignItems="center" sx={{ pl: 1 }}>
+        <Stack direction="row" alignItems="center">
           <CustomCheckbox
             className={ROW_CHECKBOX_CLASS}
             checked={isChecked}
@@ -52,6 +55,7 @@ export function selectColumn(
               setSelected(next);
             }}
             sx={{
+              ...centredSx,
               opacity: isChecked ? 1 : 0,
               pointerEvents: isChecked ? "auto" : "none",
               transition: "opacity 0.2s ease",

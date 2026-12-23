@@ -2511,7 +2511,21 @@ const ProductList = () => {
                 <IconHistory width={18} />
               </IconButton>
             </Tooltip>
-
+            {selectedRowIds.size > 0 && (
+              <Button
+                variant="outlined"
+                color="error"
+                startIcon={<IconTrash width={18} />}
+                sx={{ marginRight: "5px" }}
+                onClick={() => {
+                  const selectedIds = Array.from(selectedRowIds);
+                  setUsersToDelete(selectedIds);
+                  setConfirmOpen(true);
+                }}
+              >
+                Archive
+              </Button>
+            )}
             <Button
               color="primary"
               variant="outlined"
@@ -2524,23 +2538,6 @@ const ProductList = () => {
               Activity
             </Button>
             <ColumnsButton onClick={(event) => setAnchorEl2(event.currentTarget)} sx={{ mr: 1 }} />
-
-            {selectedRowIds.size > 0 && (
-              <Button
-                variant="outlined"
-                color="error"
-                startIcon={<IconTrash width={18} />}
-                sx={{ marginRight: "5px", marginLeft: 1 }}
-                onClick={() => {
-                  const selectedIds = Array.from(selectedRowIds);
-                  setUsersToDelete(selectedIds);
-                  setConfirmOpen(true);
-                }}
-              >
-                Archive
-              </Button>
-            )}
-
             {canView && (
               <Button
                 variant="contained"

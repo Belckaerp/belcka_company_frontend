@@ -941,7 +941,7 @@ Team Belcka
                 Archive
               </Button>
             )}
-            <ColumnsButton onClick={(e) => setColumnMenuAnchor(e.currentTarget)} sx={{ ml: 1 }} />
+            <ColumnsButton onClick={(e) => setColumnMenuAnchor(e.currentTarget)} />
             <ColumnVisibilityPopover
               open={Boolean(columnMenuAnchor)}
               anchorEl={columnMenuAnchor}
@@ -952,6 +952,14 @@ Team Belcka
               table={table}
               excludedColumns={["actions", "select"]}
             />
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={18} />}
+              onClick={() => openCreateInvoice()}
+              sx={{ mt: { xs: 1, sm: 0 }, flexShrink: 0, whiteSpace: "nowrap" ,ml:1, mr:1}}
+            >
+              Add Invoice
+            </Button>
             <IconButton
               sx={{ margin: "0px" }}
               id="invoices-menu-button"
@@ -973,29 +981,6 @@ Team Belcka
                 },
               }}
             >
-              <MenuItem onClick={() => setMenuAnchor(null)}>
-                <Link
-                  underline="none"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    openCreateInvoice();
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Invoice
-                </Link>
-              </MenuItem>
               <MenuItem
                 onClick={() => {
                   setMenuAnchor(null);

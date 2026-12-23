@@ -945,7 +945,16 @@ const Labour = ({projectId}: { projectId: number }) => {
                                 <IconX size={18}/>
                             </Button>
                         )}
-                        
+                         <Button
+                            variant="contained"
+                            size="small"
+                            onClick={exportLabour}
+                            disabled={exporting || totalRows === 0}
+                            startIcon={<IconFileExport size={18}/>}
+                            sx={{whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 600}}
+                        >
+                            {exporting ? 'Exporting...' : 'Export'}
+                        </Button>
                     </Box>
                     <Box display="flex" justifyContent="flex-end" alignItems="center" gap={0.75} flexWrap="wrap">
                         <FormControlLabel
@@ -989,16 +998,6 @@ const Labour = ({projectId}: { projectId: number }) => {
                                 </Typography>
                             </Box>
                         ))}
-                        <Button
-                            variant="contained"
-                            size="small"
-                            onClick={exportLabour}
-                            disabled={exporting || totalRows === 0}
-                            startIcon={<IconFileExport size={18}/>}
-                            sx={{whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 600}}
-                        >
-                            {exporting ? 'Exporting...' : 'Export'}
-                        </Button>
                         <ColumnsButton onClick={(e) => setColumnMenuAnchor(e.currentTarget)} />
                     </Box>
                 </Stack>

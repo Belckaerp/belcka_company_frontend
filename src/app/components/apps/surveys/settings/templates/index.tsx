@@ -168,14 +168,18 @@ const Templates: React.FC = () => {
         gap={1}
         sx={toolbarRowSx}
       >
-        <SearchField iconStart placeholder="Search templates..." value={searchTerm} onChange={setSearchTerm} sx={toolbarSearchSx} />
+        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexWrap="wrap">
+          <SearchField iconStart placeholder="Search templates..." value={searchTerm} onChange={setSearchTerm} sx={toolbarSearchSx} />
+          {canEdit && (
+            <Button variant="contained" startIcon={<IconUpload size={15} />} onClick={() => setImportOpen(true)} sx={toolbarButtonSx}>
+              Import from Excel
+            </Button>
+          )}
+        </Stack>
         <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexWrap="wrap">
           <HowItWorksButton outlined open={help} onClick={() => setHelp((x) => !x)} sx={toolbarButtonSx} />
           {canEdit && (
             <>
-              <Button variant="contained" startIcon={<IconUpload size={15} />} onClick={() => setImportOpen(true)} sx={toolbarButtonSx}>
-                Import from Excel
-              </Button>
               <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setNameDlg({ row: null })} sx={toolbarButtonSx}>
                 Add template
               </Button>
