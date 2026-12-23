@@ -6,11 +6,11 @@ import {
     Button,
     Chip,
     Divider,
-    Drawer,
     Stack,
     Tooltip,
     Typography,
 } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx, useCentredDrawer } from '@/app/components/common/CenterDrawer';
 import React, { useCallback, useState } from 'react';
 import {
     IconAlertTriangle,
@@ -297,6 +297,8 @@ const TimesheetDetailPanel = React.memo(({ conflict, startDate, endDate, onClose
     const isPriceworkTimesheet = conflictType === 'pricework-timesheet';
     const displayConflict = {...conflict, items: sortConflictItems(conflict.items)};
     const commonProps = { conflict: displayConflict as any, index: 0, startDate, endDate, onClose: onResolved };
+    // centred popup (HR / Bookkeeper / Vehicles screens): popup heading and 24px sides
+    const centred = useCentredDrawer('right');
 
     const renderActions = () => {
         if (isPriceworkTimesheet) return <Box mt={2}><CutDeleteCase {...commonProps} showResolveConflict /></Box>;
@@ -306,29 +308,45 @@ const TimesheetDetailPanel = React.memo(({ conflict, startDate, endDate, onClose
         return <Box mt={2}><DeleteOnlyCase {...commonProps} /></Box>;
     };
 
+    const conflictBadge = (
+        <Chip
+            icon={<IconAlertTriangle size={10} />}
+            label="Conflict"
+            size="small"
+            sx={{
+                height: 22, fontSize: '0.68rem', fontWeight: 500,
+                bgcolor: '#FEF3C7', color: '#92400E', border: '1px solid #FDE68A',
+                '& .MuiChip-icon': { color: '#D97706', ml: 0.75 },
+                '& .MuiChip-label': { px: 0.75 },
+            }}
+        />
+    );
+
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: '#fff' }}>
-            <DrawerHeader
-                title={conflict.user_name}
-                image={conflict.user_thumb_image}
-                subtitle={conflict.formatted_date}
-                userId={conflict.user_id}
-                onClose={onClose}
-                badge={
-                    <Chip
-                        icon={<IconAlertTriangle size={10} />}
-                        label="Conflict"
-                        size="small"
-                        sx={{
-                            height: 22, fontSize: '0.68rem', fontWeight: 500,
-                            bgcolor: '#FEF3C7', color: '#92400E', border: '1px solid #FDE68A',
-                            '& .MuiChip-icon': { color: '#D97706', ml: 0.75 },
-                            '& .MuiChip-label': { px: 0.75 },
-                        }}
-                    />
-                }
-            />
-            <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, bgcolor: '#fff' }}>
+            {centred ? (
+                <PopupHeader
+                    start={
+                        <UserProfileLink userId={conflict.user_id}>
+                            <UserAvatar name={conflict.user_name} image={conflict.user_thumb_image} />
+                        </UserProfileLink>
+                    }
+                    title={<UserProfileLink userId={conflict.user_id}>{conflict.user_name}</UserProfileLink>}
+                    subtitle={conflict.formatted_date}
+                    actions={conflictBadge}
+                    onClose={onClose}
+                />
+            ) : (
+                <DrawerHeader
+                    title={conflict.user_name}
+                    image={conflict.user_thumb_image}
+                    subtitle={conflict.formatted_date}
+                    userId={conflict.user_id}
+                    onClose={onClose}
+                    badge={conflictBadge}
+                />
+            )}
+            <Box sx={centred ? popupBodySx : { flex: 1, overflowY: 'auto', p: 2.5 }}>
                 <Typography sx={{
                     fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.25,
@@ -390,6 +408,7 @@ export default function TimesheetConflicts({
    onResolved
 }: TimesheetConflictsProps) {
     const [openConflict, setOpenConflict] = useState<TimesheetConflict | null>(null);
+    const centred = useCentredDrawer('right');
 
     const filtered = searchTerm
         ? data.filter((c) =>
@@ -417,7 +436,7 @@ export default function TimesheetConflicts({
                 anchor="right"
                 open={!!openConflict}
                 onClose={() => setOpenConflict(null)}
-                PaperProps={{ sx: { width: 480, borderTopLeftRadius: 18, borderBottomLeftRadius: 18, overflow: 'hidden' } }}
+                PaperProps={{ sx: centred ? { width: 480, overflow: 'hidden', bgcolor: '#fff' } : { width: 480, borderTopLeftRadius: 18, borderBottomLeftRadius: 18, overflow: 'hidden' } }}
             >
                 {openConflict && (
                     <TimesheetDetailPanel

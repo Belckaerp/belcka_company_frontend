@@ -13,7 +13,6 @@ import {
     Avatar,
     Box,
     Chip,
-    Drawer,
     IconButton,
     InputAdornment,
     Menu,
@@ -29,6 +28,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
+import Drawer, {PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import {
     IconChevronDown,
     IconChevronRight,
@@ -976,55 +976,50 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
             >
                 {usersGroup && (
                     <Box sx={{height: '100%', display: 'flex', flexDirection: 'column'}}>
-                        <Stack
-                            direction="row"
-                            alignItems="center"
-                            justifyContent="space-between"
-                            sx={{px: 2, py: 1.5, borderBottom: '1px solid', borderColor: 'divider'}}
-                        >
-                            <Box>
-                                <Typography fontWeight={600}>{usersGroup.group_name}</Typography>
-                                <Typography variant="body2" color="textSecondary">
+                        <PopupHeader
+                            title={usersGroup.group_name}
+                            subtitle={
+                                <>
                                     {usersGroup.users_count} user{usersGroup.users_count === 1 ? '' : 's'} ·{' '}
                                     {money(usersGroup.gross_amount)} gross
-                                </Typography>
-                            </Box>
-                            <Stack direction="row" alignItems="center" spacing={1}>
-                                <CustomTextField
-                                    size="small"
-                                    placeholder="Search user..."
-                                    value={userSearch}
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUserSearch(e.target.value)}
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <IconSearch size={16}/>
-                                            </InputAdornment>
-                                        ),
-                                    }}
-                                    sx={{width: 220}}
-                                />
-                                <Tooltip title="Filters" arrow>
-                                    <Badge color="error" badgeContent={drawerFilterCount}
-                                           invisible={!drawerFilterCount}>
-                                        <Button
-                                            color="primary"
-                                            variant="contained"
-                                            size="small"
-                                            onClick={() => openFilters('drawer')}
-                                            aria-label="Open filters"
-                                            sx={{minWidth: 32, px: 0}}
-                                        >
-                                            <IconFilter size={18}/>
-                                        </Button>
-                                    </Badge>
-                                </Tooltip>
-                                <IconButton size="small" onClick={() => setUsersGroupId(undefined)}>
-                                    <IconX size={18}/>
-                                </IconButton>
-                            </Stack>
-                        </Stack>
-                        <TableContainer sx={{flex: 1, overflow: 'auto'}}>
+                                </>
+                            }
+                            onClose={() => setUsersGroupId(undefined)}
+                            actions={
+                                <Stack direction="row" alignItems="center" spacing={1}>
+                                    <CustomTextField
+                                        size="small"
+                                        placeholder="Search user..."
+                                        value={userSearch}
+                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUserSearch(e.target.value)}
+                                        InputProps={{
+                                            startAdornment: (
+                                                <InputAdornment position="start">
+                                                    <IconSearch size={16}/>
+                                                </InputAdornment>
+                                            ),
+                                        }}
+                                        sx={{width: 220}}
+                                    />
+                                    <Tooltip title="Filters" arrow>
+                                        <Badge color="error" badgeContent={drawerFilterCount}
+                                               invisible={!drawerFilterCount}>
+                                            <Button
+                                                color="primary"
+                                                variant="contained"
+                                                size="small"
+                                                onClick={() => openFilters('drawer')}
+                                                aria-label="Open filters"
+                                                sx={{minWidth: 32, px: 0}}
+                                            >
+                                                <IconFilter size={18}/>
+                                            </Button>
+                                        </Badge>
+                                    </Tooltip>
+                                </Stack>
+                            }
+                        />
+                        <TableContainer sx={{...popupBodySx, py: 0, pb: '20px'}}>
                             <Table size="small" stickyHeader>
                                 <TableHead>
                                     <TableRow>

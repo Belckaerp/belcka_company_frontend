@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Box, Button } from "@mui/material";
+import { Box, ButtonBase } from "@mui/material";
 import PayslipsList from "./components/payslips/index";
 import InvoicesList from "./components/invoices/index";
 import PaymentsList from "./components/payments/index";
@@ -40,9 +40,9 @@ const Payments: React.FC<PayslipListingProps> = ({companyId, active, userId, isS
                     sx={{
                         display: "flex",
                         alignItems: "center",
-                        gap: 0.5,
+                        gap: "3px",
                         px: 2,
-                        py: 1,
+                        py: "9px",
                         overflowX: "auto",
                         scrollbarWidth: "none",
                         borderBottom: "1px solid",
@@ -52,7 +52,8 @@ const Payments: React.FC<PayslipListingProps> = ({companyId, active, userId, isS
                     {[t("Payslips"), t("Payments"), t("Invoices")].map((label, index) => {
                         const isActiveTab = activeTab === index;
                         return (
-                            <Button
+                            // ButtonBase, so the theme's bordered button look does not apply.
+                            <ButtonBase
                                 key={index}
                                 role="tab"
                                 aria-selected={isActiveTab}
@@ -60,13 +61,13 @@ const Payments: React.FC<PayslipListingProps> = ({companyId, active, userId, isS
                                 disableRipple
                                 sx={{
                                     flexShrink: 0,
-                                    minWidth: 0,
-                                    px: 1.75,
+                                    px: "14px",
                                     py: 1,
                                     borderRadius: "7px",
-                                    textTransform: "none",
                                     whiteSpace: "nowrap",
+                                    fontFamily: "inherit",
                                     fontSize: "0.875rem",
+                                    lineHeight: 1.5,
                                     fontWeight: isActiveTab ? 500 : 400,
                                     color: isActiveTab ? "primary.main" : "text.secondary",
                                     bgcolor: isActiveTab ? "primary.light" : "transparent",
@@ -74,12 +75,12 @@ const Payments: React.FC<PayslipListingProps> = ({companyId, active, userId, isS
                                 }}
                             >
                                 {label}
-                            </Button>
+                            </ButtonBase>
                         );
                     })}
                 </Box>
 
-                <Box mt={2}>
+                <Box>
                     {activeTab === 0 && <PayslipsList userId={userId} isShow={isShow} disableDateFilter={disableDateFilter} readOnly={readOnly} />}
                     {activeTab === 1 && <PaymentsList userId={userId} isShow={isShow} disableDateFilter={disableDateFilter} />}
                     {activeTab === 2 && <InvoicesList userId={userId} isShow={isShow} disableDateFilter={disableDateFilter} readOnly={readOnly} />}

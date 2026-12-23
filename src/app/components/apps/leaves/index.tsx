@@ -13,7 +13,6 @@ import {
     DialogContent,
     DialogTitle,
     Divider,
-    Drawer,
     FormControlLabel,
     FormGroup,
     IconButton,
@@ -33,6 +32,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import {
     IconCalendar,
     IconChevronDown,
@@ -377,31 +377,6 @@ const ACTION_COLOR: Record<string, string> = {
 };
 
 // Drawer header used by the leave drawers: title, optional subtitle and a small close button.
-function LeaveDrawerHeader({ title, subtitle, onClose }: { title: string; subtitle?: string; onClose: () => void }) {
-    return (
-        <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
-            sx={{ px: 2.5, py: 1.5, borderBottom: '1px solid', borderColor: 'divider', flexShrink: 0 }}
-        >
-            <Box sx={{ minWidth: 0 }}>
-                <Typography fontSize="1rem" fontWeight={500} color="text.primary" noWrap>
-                    {title}
-                </Typography>
-                {subtitle && (
-                    <Typography fontSize="0.75rem" color="text.secondary" noWrap>
-                        {subtitle}
-                    </Typography>
-                )}
-            </Box>
-            <IconButton size="small" onClick={onClose} aria-label="Close">
-                <IconX size={18} />
-            </IconButton>
-        </Stack>
-    );
-}
-
 // One line of secondary detail ("Request note: ...") with the label in medium weight.
 function LeaveNote({ label, children }: { label: string; children: React.ReactNode }) {
     return (
@@ -480,11 +455,11 @@ function LeaveActivityDrawer({
             anchor="right"
             open={open}
             onClose={onClose}
-            PaperProps={{ sx: { width: { xs: '100%', sm: 440 }, display: 'flex', flexDirection: 'column' } }}
+            PaperProps={{ sx: { width: { xs: '100%', sm: 440 }, display: 'flex', flexDirection: 'column', bgcolor: '#fff' } }}
         >
-            <LeaveDrawerHeader title="Leave activity" subtitle={subtitle} onClose={onClose} />
+            <PopupHeader title="Leave activity" subtitle={subtitle} onClose={onClose} />
 
-            <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 2 }}>
+            <Box sx={popupBodySx}>
                 {loading ? (
                     <Box display="flex" justifyContent="center" py={5}><CircularProgress size={24} /></Box>
                 ) : history.length ? (
@@ -575,15 +550,15 @@ function LeaveDetailsDrawer({
             anchor="right"
             open={open}
             onClose={onClose}
-            PaperProps={{ sx: { width: { xs: '100%', sm: 480 }, display: 'flex', flexDirection: 'column' } }}
+            PaperProps={{ sx: { width: { xs: '100%', sm: 480 }, display: 'flex', flexDirection: 'column', bgcolor: '#fff' } }}
         >
-            <LeaveDrawerHeader
+            <PopupHeader
                 title={title}
                 subtitle={`${leaves.length} record${leaves.length === 1 ? '' : 's'}`}
                 onClose={onClose}
             />
 
-            <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 2 }}>
+            <Box sx={popupBodySx}>
                 {loading ? (
                     <Box display="flex" justifyContent="center" py={5}><CircularProgress size={24} /></Box>
                 ) : sortedLeaves.length ? (
@@ -2097,9 +2072,8 @@ const Leaves = () => {
                 PaperProps={{
                     sx: {
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
-                        overflow: 'hidden'
+                        overflow: 'hidden',
+                        bgcolor: '#fff'
                     }
                 }}
             >

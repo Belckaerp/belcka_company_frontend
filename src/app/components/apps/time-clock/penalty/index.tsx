@@ -5,8 +5,6 @@ import {
   Box,
   Grid,
   Button,
-  IconButton,
-  Drawer,
   CircularProgress,
   Tooltip,
   Stack,
@@ -15,9 +13,9 @@ import {
   Paper,
   Avatar,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   IconX,
-  IconArrowLeft,
   IconClock,
   IconCurrencyDollar,
   IconUser,
@@ -166,8 +164,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
             maxWidth: "100%",
             "& .MuiDrawer-paper": {
               width: 500,
-              padding: 2,
-              backgroundColor: "#f9f9f9",
+              backgroundColor: "#fff",
             },
           },
         }}
@@ -175,37 +172,16 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
         <Box
           sx={{
             position: "relative",
-            p: 2,
+            height: "100%",
+            display: "flex",
+            flexDirection: "column",
           }}
         >
+          <PopupHeader title="Penalty Activities" onClose={onClose} />
+
+          <Box sx={popupBodySx}>
           <Grid container spacing={2} display="block">
-            <Box
-              display="flex"
-              alignItems="center"
-              justifyContent="space-between"
-            >
-              <Box display="flex" alignItems="center">
-                <IconButton size="small" onClick={onClose}>
-                  <IconArrowLeft size={18} />
-                </IconButton>
-
-                <Typography fontSize="1rem" fontWeight={500} color="text.primary">
-                  Penalty Activities
-                </Typography>
-              </Box>
-              <IconButton
-                onClick={onClose}
-                sx={{
-                  position: "absolute",
-                  right: 0,
-                  top: 8,
-                }}
-              >
-                <IconX size={18} />
-              </IconButton>
-            </Box>
-
-            <Stack direction="row" alignItems="center" spacing={1} mt={1}>
+            <Stack direction="row" alignItems="center" spacing={1}>
               <DateRangePickerBox
                 from={startDate}
                 to={endDate}
@@ -297,6 +273,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
               </Box>
             )}
           </Grid>
+          </Box>
         </Box>
       </Drawer>
 
@@ -309,32 +286,15 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
           sx: {
             width: 500,
             maxWidth: "100%",
-            p: 2,
             backgroundColor: "#fff",
           },
         }}
       >
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-          mb={2}
-        >
-          <Box display="flex" alignItems="center">
-            <IconButton size="small" onClick={() => setSelectedPenalty(null)}>
-              <IconArrowLeft size={18} />
-            </IconButton>
-            <Typography fontSize="1rem" fontWeight={500} color="text.primary">
-              Penalty Detail
-            </Typography>
-          </Box>
-          <IconButton size="small" onClick={() => setSelectedPenalty(null)}>
-            <IconX size={18} />
-          </IconButton>
-        </Box>
+        <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
+        <PopupHeader title="Penalty Detail" onClose={() => setSelectedPenalty(null)} />
 
         {selectedPenalty && (
-          <Box>
+          <Box sx={popupBodySx}>
             {/* Header section */}
             <Box display="flex" alignItems="center" gap={2} mb={2}>
               <Avatar
@@ -695,6 +655,7 @@ const PenaltyHistory: React.FC<PenaltyProps> = ({ open, onClose }) => {
             ) : null}
           </Box>
         )}
+        </Box>
       </Drawer>
     </Box>
   );

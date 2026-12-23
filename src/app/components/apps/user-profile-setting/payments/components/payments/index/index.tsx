@@ -23,8 +23,8 @@ import {
   FormControlLabel,
   Checkbox,
   Avatar,
-  Drawer,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   getCoreRowModel,
   createColumnHelper,
@@ -46,9 +46,8 @@ import { User } from "next-auth";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Image from "next/image";
 import { IconChevronDown, IconEye, IconLayoutGrid } from "@tabler/icons-react";
-import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
+import DateRangePickerBox, {TOOLBAR_DATE_FIELD_SX} from "@/app/components/common/DateRangePickerBox";
 import { format } from "date-fns";
-import { IconArrowLeft } from "@tabler/icons-react";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
@@ -470,14 +469,14 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
     >
       {/* Render the search and table */}
       <Stack
-        mx={2}
-        mb={2}
+        px="17px"
+        py="10px"
         direction={{ xs: "column", md: "row" }}
         alignItems={{ xs: "stretch", md: "center" }}
       >
         <Stack
           direction={{ xs: "column", sm: "row" }}
-          spacing={1.5}
+          spacing={1}
           alignItems={{ xs: "stretch", sm: "center" }}
           sx={{ flex: 1, minWidth: 0 }}
         >
@@ -487,7 +486,8 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
               to={endDate}
               onChange={handleDateRangeChange}
               buttonLabelAlign="left"
-              buttonMinWidth={210}
+              buttonMinWidth={0}
+              buttonSx={TOOLBAR_DATE_FIELD_SX}
             />
           </Box>
 
@@ -499,12 +499,12 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
             placeholder="Search..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            sx={{ width: { xs: "100%", sm: 220 } }}
+            sx={{width: {xs: "100%", sm: 225}, '& .MuiOutlinedInput-root': {borderRadius: '9px'}, '& .MuiOutlinedInput-notchedOutline': {borderColor: '#e0e3e6'}}}
             slotProps={{
               input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconSearch size={"16"} />
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <IconSearch size={17} color="#777e89"/>
                   </InputAdornment>
                 ),
               },
@@ -846,33 +846,18 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 400,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
         }}
       >
-        <Box
-          sx={{
-            flex: 1,
-            overflowY: "auto",
-            paddingRight: 1,
-          }}
-        >
+        <PopupHeader title={payment?.week_range} onClose={() => handleCloseDrawer()} />
+
+        <Box sx={popupBodySx}>
             <Box className="task-form">
                 <Grid container spacing={2}>
                     <Grid size={{ xs: 12 }}>
-
-                        {/* Header */}
-                        <Box display="flex" alignItems="center" mb={2} gap={1}>
-                            <IconButton onClick={() => handleCloseDrawer()} size="small">
-                                <IconArrowLeft size={18} />
-                            </IconButton>
-                            <Typography variant="h6" fontWeight={500}>
-                                {payment?.week_range}
-                            </Typography>
-                        </Box>
 
                         {/* ── Net Amounts ── */}
                         <Box
@@ -1023,7 +1008,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
             </Box>
         </Box>
 
-        <Box mt={2}>
+        <PopupFooter>
           <Button
             color="inherit"
             variant="outlined"
@@ -1031,7 +1016,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
           >
             Close
           </Button>
-        </Box>
+        </PopupFooter>
       </Drawer>
     </Box>
   );

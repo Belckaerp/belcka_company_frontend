@@ -26,13 +26,14 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
   // Every button on every screen looks like the "Types" toolbar button (client's design): 36px high,
   // 9px corners, soft blue border, blue text, light blue on hover. Whatever variant, colour, size or
   // sx a button has. Only these keep their own look:
-  //  - the icon-only filter button: same size, but stays filled blue;
+  //  - the icon-only filter button, and a contained button with the "filled-button" class (e.g. a
+  //    toolbar's Add): same size, but stay filled blue;
   //  - error (delete / reject) buttons: same shape, red;
   //  - grey Cancel / Clear buttons (color="inherit" text, or outlined inherit in a drawer / pop-up)
   //    and the header profile button;
   //  - the date range field (.date-field-button), which looks like an input.
   // "&&" doubles the class so this wins over a button's own sx.
-  const filledFilterButton = ":has(> svg.tabler-icon-filter)";
+  const filledFilterButton = ":is(:has(> svg.tabler-icon-filter), .filled-button)";
   const anyButton =
     "&&:not(.MuiButton-textInherit):not(:is(.MuiDrawer-paper, .MuiDialog-paper) .MuiButton-outlinedInherit):not(.date-field-button)";
   const borderedButtons: Record<string, any> = {

@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
-import {
-    Drawer, Box, IconButton, Typography, Button, InputLabel,
+import {Box, Typography, Button, InputLabel,
     Avatar, Select, MenuItem, Stack, Chip, CircularProgress,
 } from "@mui/material";
-import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
@@ -236,27 +235,22 @@ const EditPayslip: React.FC<EditPayslipProps> = ({
                 onClose={onClose}
                 sx={{
                     width: 480,
-                    "& .MuiDrawer-paper": { width: 480, backgroundColor: "#f9f9f9" },
+                    "& .MuiDrawer-paper": { width: 480, backgroundColor: "#fff" },
                 }}
             >
                 <Box display="flex" flexDirection="column" height="100%">
                     {/* Header */}
-                    <Box display="flex" alignItems="center" p={1}>
-                        <IconButton size="small" onClick={onClose}>
-                            <ArrowBackIcon size={18} />
-                        </IconButton>
-                        <Typography variant="h6" fontWeight={500}>
-                            Edit Payslip
-                        </Typography>
-                    </Box>
+                    <PopupHeader title="Edit Payslip" onClose={onClose} />
 
                     {/* Form */}
-                    <Box height="100%" px={2}>
-                        <form
-                            onSubmit={handleFormSubmit}
-                            className="address-form"
-                            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-                        >
+                    <Box
+                        component="form"
+                        onSubmit={handleFormSubmit}
+                        className="address-form"
+                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                        sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
+                    >
+                        <Box sx={popupBodySx}>
                             <Box display="flex" gap={2} mt={2}>
                                 <Box flex={1}>
                                     <Typography variant="body2">From Date</Typography>
@@ -387,23 +381,19 @@ const EditPayslip: React.FC<EditPayslipProps> = ({
                                     />
                                 </Box>
                             )}
+                        </Box>
 
-                            {/* Actions */}
-                            <Box sx={{ display: "flex", justifyContent: "start", gap: 2, mt: "auto", mb: 2 }}>
-                                <Button
-                                    color="primary" variant="contained" size="large" type="submit"
-                                    disabled={isSaving || isScanning}
-                                >
-                                    {isSaving ? "Saving..." : isScanning ? "Scanning..." : "Save"}
-                                </Button>
-                                <Button
-                                    color="inherit"
-                                    variant="outlined" onClick={onClose}
-                                >
-                                    Close
-                                </Button>
-                            </Box>
-                        </form>
+                        <PopupFooter>
+                            <Button color="inherit" variant="outlined" onClick={onClose}>
+                                Close
+                            </Button>
+                            <Button
+                                color="primary" variant="contained" type="submit"
+                                disabled={isSaving || isScanning}
+                            >
+                                {isSaving ? "Saving..." : isScanning ? "Scanning..." : "Save"}
+                            </Button>
+                        </PopupFooter>
                     </Box>
                 </Box>
             </Drawer>

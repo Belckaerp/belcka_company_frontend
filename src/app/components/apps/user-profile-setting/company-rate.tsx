@@ -8,13 +8,11 @@ import {
   TextField,
   Button,
   Alert,
-  DialogContent,
-  IconButton,
   Divider,
-  Drawer,
   Autocomplete,
   Chip,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import { useParams } from "next/navigation";
@@ -945,35 +943,17 @@ const ComapnyRate: React.FC<ProjectListingProps> = ({
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 600,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
         }}
       >
-        <Box textAlign={"center"} color="textSecondary" mb={2}>
-          <Typography color="textSecondary">
-            {name ? `${name}'s pay rates` : ""}
-          </Typography>
-
-          <IconButton
-            aria-label="close"
-            onClick={handleClose}
-            size="small"
-            sx={{
-              position: "absolute",
-              right: 12,
-              top: 6,
-              color: (theme) => theme.palette.grey[900],
-              backgroundColor: "transparent",
-              zIndex: 10,
-            }}
-          >
-            <IconX size={18} />
-          </IconButton>
-        </Box>
-        <DialogContent dividers>
+        <PopupHeader
+          title={name ? `${name}'s pay rates` : ""}
+          onClose={handleClose}
+        />
+        <Box sx={popupBodySx}>
           {loading ? (
             <Box
               display="flex"
@@ -1149,7 +1129,7 @@ const ComapnyRate: React.FC<ProjectListingProps> = ({
               </Typography>
             </Box>
           )}
-        </DialogContent>
+        </Box>
       </Drawer>
     </Box>
   );

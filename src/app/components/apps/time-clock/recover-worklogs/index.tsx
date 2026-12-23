@@ -6,7 +6,6 @@ import {
     Box,
     Chip,
     Divider,
-    Drawer,
     IconButton,
     InputAdornment,
     Stack,
@@ -16,6 +15,7 @@ import {
     Tooltip,
     CircularProgress,
 } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import {
     IconX,
     IconSearch,
@@ -173,8 +173,7 @@ const RecoverWorklogs = ({ open, onClose, onDataRefresh, startDate, endDate }: R
                 PaperProps={{
                     sx: {
                         width: '420px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
+                        backgroundColor: '#fff',
                         boxShadow: 'none',
                         overflow: 'hidden',
                         display: 'flex',
@@ -183,26 +182,10 @@ const RecoverWorklogs = ({ open, onClose, onDataRefresh, startDate, endDate }: R
                 }}
             >
                 {/* ── Header ── */}
-                <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    px={2.5}
-                    py={2}
-                    sx={{ flexShrink: 0 }}
-                >
-                    <Stack direction="row" alignItems="center" spacing={1}>
-                        <IconButton size="small" onClick={onClose} sx={{ mr: 0.5 }}>
-                            <IconX size={18} />
-                        </IconButton>
-                        <Typography variant="h6" fontWeight={500}>
-                            Recover Worklogs
-                        </Typography>
-                    </Stack>
-                </Stack>
+                <PopupHeader title="Recover Worklogs" onClose={onClose} />
 
                 {/* ── Search ── */}
-                <Box px={2.5} pb={1.5} sx={{ flexShrink: 0 }}>
+                <Box px="24px" pt="16px" pb={1.5} sx={{ flexShrink: 0 }}>
                     <TextField
                         fullWidth
                         size="small"
@@ -228,7 +211,7 @@ const RecoverWorklogs = ({ open, onClose, onDataRefresh, startDate, endDate }: R
                 <Divider />
 
                 {/* ── Card list ── */}
-                <Box sx={{ flex: 1, overflowY: 'auto', px: 2, py: 1.5 }}>
+                <Box sx={popupBodySx}>
                     {loading ? (
                         <Stack alignItems="center" justifyContent="center" height="200px" spacing={1}>
                             <CircularProgress size={32} />
@@ -269,7 +252,7 @@ const RecoverWorklogs = ({ open, onClose, onDataRefresh, startDate, endDate }: R
                 {!loading && filteredData.length > 0 && (
                     <>
                         <Divider />
-                        <Box px={2.5} py={1.5} sx={{ flexShrink: 0 }}>
+                        <Box px="24px" py={1.5} sx={{ flexShrink: 0 }}>
                             <Typography variant="caption" color="textSecondary">
                                 {filteredData.length} deleted worklog{filteredData.length !== 1 ? 's' : ''} found
                             </Typography>

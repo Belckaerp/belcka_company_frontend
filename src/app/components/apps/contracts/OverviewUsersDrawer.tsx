@@ -6,15 +6,14 @@ import {
     Box,
     Chip,
     CircularProgress,
-    Drawer,
-    IconButton,
     InputAdornment,
     Stack,
     TextField,
     Typography,
 } from '@mui/material';
+import Drawer, {PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import {useRouter} from 'next/navigation';
-import {IconChevronRight, IconSearch, IconX} from '@tabler/icons-react';
+import {IconChevronRight, IconSearch} from '@tabler/icons-react';
 import api from '@/utils/axios';
 import {getUserDetailsHref} from '@/utils/userDetailsRoute';
 import {userMatchesSearch} from '@/utils/userSearch';
@@ -102,22 +101,15 @@ const OverviewUsersDrawer = ({type, title, color, companyId, onClose}: Props) =>
             anchor="right"
             open={Boolean(type)}
             onClose={onClose}
-            sx={{'& .MuiDrawer-paper': {width: {xs: '100%', sm: 420}}}}
+            sx={{'& .MuiDrawer-paper': {width: {xs: '100%', sm: 420}, bgcolor: '#fff'}}}
         >
-            <Stack direction="row" alignItems="center" justifyContent="space-between"
-                   sx={{p: 2.5, borderBottom: 1, borderColor: 'divider'}}>
-                <Box>
-                    <Typography variant="h6">{title}</Typography>
-                    <Typography variant="body2" color="textSecondary">
-                        {loading ? 'Loading...' : `${users.length} user${users.length === 1 ? '' : 's'}`}
-                    </Typography>
-                </Box>
-                <IconButton onClick={onClose} aria-label="Close">
-                    <IconX size={20}/>
-                </IconButton>
-            </Stack>
+            <PopupHeader
+                title={title}
+                subtitle={loading ? 'Loading...' : `${users.length} user${users.length === 1 ? '' : 's'}`}
+                onClose={onClose}
+            />
 
-            <Box sx={{px: 2.5, pt: 2}}>
+            <Box sx={{px: '24px', pt: '20px', flexShrink: 0}}>
                 <TextField
                     fullWidth
                     size="small"
@@ -134,7 +126,7 @@ const OverviewUsersDrawer = ({type, title, color, companyId, onClose}: Props) =>
                 />
             </Box>
 
-            <Box sx={{flex: 1, overflowY: 'auto', px: 2.5, py: 2}}>
+            <Box sx={{...popupBodySx, pt: 2}}>
                 {loading ? (
                     <Box display="flex" justifyContent="center" py={4}>
                         <CircularProgress size={24}/>

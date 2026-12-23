@@ -3,7 +3,6 @@ import React, {useState, useMemo, useEffect} from 'react';
 import {
     Box,
     Typography,
-    IconButton,
     Tabs,
     Tab,
     TextField,
@@ -13,10 +12,9 @@ import {
     Chip,
     Paper,
     CircularProgress,
-    Drawer,
 } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import {
-    Close as CloseIcon,
     Search as SearchIcon,
     Edit as EditIcon,
     Check as CheckIcon,
@@ -197,36 +195,18 @@ const LeaveRequest: React.FC<LeaveRequestProps> = ({open, startDate, endDate, on
     }, [leaveRequestDetails, activeTab, searchQuery]);
 
     return (
-        <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    p: 2,
-                    borderBottom: 1,
-                    borderColor: 'divider',
-                }}
-            >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <IconButton onClick={onClose} size="small">
-                        <CloseIcon />
-                    </IconButton>
-                    <Typography variant="h6" fontWeight={600}>
-                        Leave requests
-                    </Typography>
-                </Box>
-            </Box>
+        <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#fff' }}>
+            <PopupHeader title="Leave requests" onClose={onClose} />
 
             <Tabs
                 value={activeTab}
                 onChange={handleTabChange}
-                sx={[pageTabsSx, { borderBottom: 1, borderColor: 'divider', px: 2 }]}
+                sx={[pageTabsSx, { borderBottom: 1, borderColor: 'divider', px: 3 }]}
             >
                 <Tab label="Pending Approvals" />
             </Tabs>
 
-            <Box sx={{ p: 2 }}>
+            <Box sx={{ px: 3, py: 2 }}>
                 <TextField
                     fullWidth
                     size="small"
@@ -243,7 +223,7 @@ const LeaveRequest: React.FC<LeaveRequestProps> = ({open, startDate, endDate, on
                 />
             </Box>
 
-            <Box sx={{ flex: 1, overflowY: 'auto', px: 2, pb: 2 }}>
+            <Box sx={{ ...popupBodySx, pt: 0 }}>
                 {isLoading ? (
                     <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
                         <CircularProgress />
@@ -428,8 +408,6 @@ const LeaveRequest: React.FC<LeaveRequestProps> = ({open, startDate, endDate, on
                         overflow: 'hidden',
                         width: {xs: '100%', sm: '504px'},
                         maxWidth: '100%',
-                        borderTopLeftRadius: {xs: 0, sm: 18},
-                        borderBottomLeftRadius: {xs: 0, sm: 18},
                     },
                 }}
             >

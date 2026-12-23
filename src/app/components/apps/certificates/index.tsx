@@ -10,7 +10,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Drawer,
   FormControlLabel,
   FormGroup,
   IconButton,
@@ -30,9 +29,13 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import Drawer, {
+  PopupFooter,
+  PopupHeader,
+  popupBodySx,
+} from "@/app/components/common/CenterDrawer";
 import {
   IconAlertTriangle,
-  IconArrowLeft,
   IconCar,
   IconCertificate,
   IconChevronDown,
@@ -1286,41 +1289,21 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
               width: { xs: "100%", sm: 450 },
               display: "flex",
               flexDirection: "column",
-              height: "100%",
+              bgcolor: "#fff",
             },
           }}
         >
-          <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-            sx={{
-              py: 1.75,
-              borderBottom: "1px solid",
-              borderColor: "divider",
-            }}
-          >
-            <Box display={"flex"} alignItems={"center"}>
-              <IconButton onClick={() => setDetailOpen(false)}>
-                <IconArrowLeft size={18} />
-              </IconButton>
-              <Typography fontSize="1rem" fontWeight={500}>
-                Document details
-              </Typography>
-            </Box>
-            <IconButton onClick={() => setDetailOpen(false)}>
-              <IconX size={18} />
-            </IconButton>
-          </Stack>
+          <PopupHeader
+            title="Document details"
+            onClose={() => setDetailOpen(false)}
+          />
           {detailLoading || !detail ? (
             <Box sx={{ py: 8, display: "flex", justifyContent: "center" }}>
               <Typography color="text.secondary">Loading...</Typography>
             </Box>
           ) : (
             <>
-              <Box
-                sx={{ flex: 1, minHeight: 0, overflow: "auto", px: 2.5, py: 2 }}
-              >
+              <Box sx={popupBodySx}>
                 <Stack spacing={2}>
                   <Stack
                     direction="row"
@@ -1389,16 +1372,7 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
                   )}
                 </Stack>
               </Box>
-              <Stack
-                spacing={1}
-                sx={{
-                  px: 2.5,
-                  py: 2,
-                  borderTop: "1px solid",
-                  borderColor: "divider",
-                  bgcolor: "background.paper",
-                }}
-              >
+              <PopupFooter>
                 {detail.file_url && (
                   <Button
                     variant="outlined"
@@ -1436,6 +1410,7 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
                   </>
                 )}
                 <Button
+                  variant="contained"
                   color="error"
                   startIcon={<IconTrash size={18} />}
                   onClick={() => setDeleteOpen(true)}
@@ -1443,7 +1418,7 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
                 >
                   Delete document
                 </Button>
-              </Stack>
+              </PopupFooter>
             </>
           )}
         </Drawer>
@@ -1457,33 +1432,15 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
               width: { xs: "100%", sm: 450 },
               display: "flex",
               flexDirection: "column",
-              height: "100%",
+              bgcolor: "#fff",
             },
           }}
         >
-          <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-            sx={{
-              py: 1.75,
-              borderBottom: "1px solid",
-              borderColor: "divider",
-            }}
-          >
-            <Box display={"flex"} alignItems={"center"}>
-              <IconButton onClick={() => setUploadOpen(false)}>
-                <IconArrowLeft size={18} />
-              </IconButton>
-              <Typography fontSize="1rem" fontWeight={500}>
-                Upload certificate
-              </Typography>
-            </Box>
-            <IconButton onClick={() => setUploadOpen(false)}>
-              <IconX size={18} />
-            </IconButton>
-          </Stack>
-          <Box sx={{ flex: 1, minHeight: 0, overflow: "auto", px: 2.5, py: 2 }}>
+          <PopupHeader
+            title="Upload certificate"
+            onClose={() => setUploadOpen(false)}
+          />
+          <Box sx={popupBodySx}>
             <Stack spacing={2}>
               <TextField
                 select
@@ -1549,19 +1506,10 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
               </Button>
             </Stack>
           </Box>
-          <Stack
-            direction="row"
-            spacing={1}
-            justifyContent="flex-end"
-            sx={{
-              px: 2.5,
-              py: 2,
-              borderTop: "1px solid",
-              borderColor: "divider",
-              bgcolor: "background.paper",
-            }}
-          >
+          <PopupFooter>
             <Button
+              color="inherit"
+              variant="outlined"
               onClick={() => setUploadOpen(false)}
               sx={{ textTransform: "none" }}
             >
@@ -1569,13 +1517,14 @@ const Certificates = ({ userId: profileUserId, hrMode = false }: CertificatesPro
             </Button>
             <Button
               variant="contained"
+              color="primary"
               onClick={saveDocument}
               disabled={saving}
               sx={{ textTransform: "none", borderRadius: "8px" }}
             >
               {saving ? "Saving..." : "Save document"}
             </Button>
-          </Stack>
+          </PopupFooter>
         </Drawer>
 
         <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)}>

@@ -28,7 +28,6 @@ import {
     DialogTitle,
     DialogContent,
     Dialog,
-    Drawer,
     Autocomplete,
     Menu,
     ListItemIcon,
@@ -39,6 +38,7 @@ import {
     Tooltip,
     Badge,
 } from '@mui/material';
+import Drawer, {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import {
     createColumnHelper} from '@tanstack/react-table';
 import {flexRender} from '@/utils/flexRender';
@@ -48,7 +48,6 @@ import {
     writeListingTableState,
 } from '@/utils/listingTableStateStorage';
 import {
-    IconArrowLeft,
     IconFilter,
     IconSearch,
     IconTrash,
@@ -2475,8 +2474,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                         flexShrink: 0,
                         '& .MuiDrawer-paper': {
                             width: 450,
-                            padding: 2,
-                            backgroundColor: '#f9f9f9',
+                            backgroundColor: '#fff',
                             display: 'flex',
                             flexDirection: 'column',
                         },
@@ -2488,40 +2486,21 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                         height="100%"
                         sx={{overflow: 'hidden'}}
                     >
-                        {/* Drawer Header */}
-                        <Box
-                            display="flex"
-                            alignContent="center"
-                            alignItems="center"
-                            flexWrap="wrap"
-                            sx={{mb: 2, flexShrink: 0}}
-                        >
-                            <IconButton
-                                onClick={() => setPermissionsDrawerOpen(false)}
-                                sx={{p: 0, mr: 1}}
-                            >
-                                <IconArrowLeft size={24}/>
-                            </IconButton>
-                            <Typography variant="h5" fontWeight={600}>
-                                {t('Manage Permissions')} - {selectedUserPermissions?.name}
-                            </Typography>
-                            <IconButton
-                                aria-label="close"
-                                onClick={() => setPermissionsDrawerOpen(false)}
-                                size="small"
-                                sx={{
-                                    position: 'absolute',
-                                    right: 8,
-                                    top: 8,
-                                    color: (theme) => theme.palette.grey[900],
-                                    backgroundColor: 'transparent',
-                                    zIndex: 10,
-                                }}
-                            >
-                                <IconX size={18}/>
-                            </IconButton>
-                        </Box>
+                        <PopupHeader
+                            title={<>{t('Manage Permissions')} - {selectedUserPermissions?.name}</>}
+                            onClose={() => setPermissionsDrawerOpen(false)}
+                        />
 
+                        <Box
+                            sx={{
+                                flex: 1,
+                                minHeight: 0,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                px: '24px',
+                                py: '20px',
+                            }}
+                        >
                         {/* Permission mode indicator */}
                         {!canEditPermissions() && (
                             <Box
@@ -2604,7 +2583,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                     style={{
                                         position: 'sticky',
                                         top: 0,
-                                        backgroundColor: '#f9f9f9',
+                                        backgroundColor: '#fff',
                                         zIndex: 1,
                                     }}
                                 >
@@ -2628,7 +2607,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                             'rgba(0,0,0,0.04)')
                                     }
                                     onMouseLeave={(e) =>
-                                        (e.currentTarget.style.backgroundColor = '#f9f9f9')
+                                        (e.currentTarget.style.backgroundColor = '#fff')
                                     }
                                 >
                                     <td style={{padding: '8px 8px'}}>
@@ -2698,42 +2677,27 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                             </table>
                         </Box>
 
+                        </Box>
+
                         {/* Save/Cancel Buttons */}
                         {canEditPermissions() && (
-                            <Box
-                                mb={1}
-                                display="flex"
-                                justifyContent="flex-start"
-                                gap={2}
-                                sx={{
-                                    flexShrink: 0,
-                                    paddingTop: 2,
-                                }}
-                            >
-                                <Button
-                                    color="primary"
-                                    variant="contained"
-                                    size="large"
-                                    onClick={handleSavePermissions}
-                                    className="drawer_buttons"
-                                    sx={{borderRadius: 3}}
-                                >
-                                    {t('Save')}
-                                </Button>
+                            <PopupFooter>
                                 <Button
                                     color="inherit"
+                                    variant="outlined"
                                     onClick={() => setPermissionsDrawerOpen(false)}
-                                    variant="contained"
-                                    size="large"
-                                    sx={{
-                                        backgroundColor: 'transparent',
-                                        borderRadius: 3,
-                                        color: 'GrayText',
-                                    }}
                                 >
                                     {t('Cancel')}
                                 </Button>
-                            </Box>
+                                <Button
+                                    color="primary"
+                                    variant="contained"
+                                    onClick={handleSavePermissions}
+                                    className="drawer_buttons"
+                                >
+                                    {t('Save')}
+                                </Button>
+                            </PopupFooter>
                         )}
                     </Box>
                 </Drawer>
@@ -3072,42 +3036,19 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                         flexShrink: 0,
                         '& .MuiDrawer-paper': {
                             width: 500,
-                            padding: 2,
-                            backgroundColor: '#f9f9f9',
+                            backgroundColor: '#fff',
                         },
                     }}
                 >
                     <Box display="flex" flexDirection="column" height="100%">
+                        <PopupHeader title={t('Invite User')} onClose={closeInviteDrawer}/>
                         <Box
-                            display={'flex'}
-                            alignContent={'center'}
-                            alignItems={'center'}
-                            flexWrap={'wrap'}
+                            component="form"
+                            onSubmit={handleRegister}
+                            className="address-form"
+                            sx={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}
                         >
-                            <IconButton size="small" onClick={closeInviteDrawer} sx={{p: 0}}>
-                                <IconArrowLeft size={18} />
-                            </IconButton>
-                            <Typography variant="h6" fontWeight={500}>
-                                {t('Invite User')}
-                            </Typography>
-                            <IconButton
-                                aria-label="close"
-                                onClick={closeInviteDrawer}
-                                size="small"
-                                sx={{
-                                    position: 'absolute',
-                                    right: 0,
-                                    top: 8,
-                                    color: (theme) => theme.palette.grey[900],
-                                    backgroundColor: 'transparent',
-                                    zIndex: 10,
-                                }}
-                            >
-                                <IconX size={18}/>
-                            </IconButton>
-                        </Box>
-                        <Box height={'100%'}>
-                            <form onSubmit={handleRegister} className="address-form">
+                            <Box sx={popupBodySx}>
                                 <Grid container spacing={2} mt={1}>
                                     <Grid size={{lg: 12, xs: 12}}>
                                         <Typography variant="body2" mt={2}>
@@ -3241,35 +3182,25 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                         )}
                                     </Grid>
                                 </Grid>
-                                <Box>
-                                    <Box mt={2} display="flex" justifyContent="start" gap={2}>
-                                        <Button
-                                            color="primary"
-                                            variant="contained"
-                                            size="large"
-                                            type="submit"
-                                            sx={{borderRadius: 3}}
-                                            className="drawer_buttons"
-                                            disabled={loading}
-                                        >
-                                            {t('Save')}
-                                        </Button>
-                                        <Button
-                                            color="inherit"
-                                            onClick={() => setInviteUser(false)}
-                                            variant="contained"
-                                            size="large"
-                                            sx={{
-                                                backgroundColor: 'transparent',
-                                                borderRadius: 3,
-                                                color: 'GrayText',
-                                            }}
-                                        >
-                                            {t('Close')}
-                                        </Button>
-                                    </Box>
-                                </Box>
-                            </form>
+                            </Box>
+                            <PopupFooter>
+                                <Button
+                                    color="inherit"
+                                    variant="outlined"
+                                    onClick={() => setInviteUser(false)}
+                                >
+                                    {t('Close')}
+                                </Button>
+                                <Button
+                                    color="primary"
+                                    variant="contained"
+                                    type="submit"
+                                    className="drawer_buttons"
+                                    disabled={loading}
+                                >
+                                    {t('Save')}
+                                </Button>
+                            </PopupFooter>
                         </Box>
                     </Box>
                 </Drawer>

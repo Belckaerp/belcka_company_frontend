@@ -17,7 +17,6 @@ import {
     TableRow,
     TextField,
     Typography,
-    Drawer,
     InputAdornment,
     Snackbar,
     Popover,
@@ -37,6 +36,7 @@ import {
     CircularProgress,
     Backdrop,
 } from '@mui/material';
+import Drawer from '@/app/components/common/CenterDrawer';
 import {
     IconSearch,
     IconLock,
@@ -4070,8 +4070,6 @@ const TimeClock = ({queryParams}: Props) => {
                         boxShadow: 'none',
                         overflow: 'hidden',
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
                     },
                 }}
             >
@@ -4094,8 +4092,6 @@ const TimeClock = ({queryParams}: Props) => {
                         boxShadow: 'none',
                         overflow: 'hidden',
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
                     },
                 }}
             >
@@ -4119,8 +4115,6 @@ const TimeClock = ({queryParams}: Props) => {
                         boxShadow: 'none',
                         overflow: 'hidden',
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
                     },
                 }}
             >
@@ -4144,8 +4138,6 @@ const TimeClock = ({queryParams}: Props) => {
                         boxShadow: 'none',
                         overflow: 'hidden',
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
                     },
                 }}
             >
@@ -4247,8 +4239,6 @@ const TimeClock = ({queryParams}: Props) => {
                         boxShadow: 'none',
                         overflow: 'hidden',
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
                     },
                 }}
             >
@@ -4277,8 +4267,6 @@ const TimeClock = ({queryParams}: Props) => {
                         boxShadow: 'none',
                         overflow: 'hidden',
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
                     },
                 }}
             >

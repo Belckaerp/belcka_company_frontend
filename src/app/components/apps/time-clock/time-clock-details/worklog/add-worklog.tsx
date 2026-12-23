@@ -29,6 +29,7 @@ import { AxiosResponse } from "axios";
 import { useSession } from "next-auth/react";
 import EvidenceFilePicker from "@/app/components/common/EvidenceFilePicker";
 import { userMatchesSearch } from "@/utils/userSearch";
+import { PopupFooter, PopupHeader, useCentredDrawer } from "@/app/components/common/CenterDrawer";
 
 interface User {
     id: number;
@@ -106,6 +107,8 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                                    selectUser = true,
                                                    sourceScreen,
                                                }) => {
+    // In a centred popup: popup header / footer
+    const centred = useCentredDrawer("right");
     const [loading, setLoading] = useState<boolean>(false);
     const [users, setUsers] = useState<User[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
@@ -430,15 +433,20 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
         <Box
             sx={{
                 bgcolor: "white",
-                borderRadius: "12px",
                 width: "100%",
-                maxWidth: "550px",
-                boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
                 display: "flex",
                 flexDirection: "column",
                 height: "100%",
+                ...(centred ? {} : {
+                    borderRadius: "12px",
+                    maxWidth: "550px",
+                    boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
+                }),
             }}
         >
+            {centred ? (
+                <PopupHeader title="Add Worklog" onClose={onClose} />
+            ) : (
             <Box
                 display="flex"
                 alignItems="center"
@@ -463,12 +471,14 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                     {"Add Worklog"}
                 </Typography>
             </Box>
+            )}
 
             <Box
                 component="form"
                 onSubmit={handleSubmit}
                 sx={{
                     flex: 1,
+                    minHeight: 0,
                     overflowY: "auto",
                     display: "flex",
                     flexDirection: "column",
@@ -1043,6 +1053,21 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                 </Box>
             </Box>
 
+            {centred ? (
+                <PopupFooter>
+                    <Button color="inherit" variant="outlined" onClick={onClose} disabled={loading}>
+                        Cancel
+                    </Button>
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={handleSubmit}
+                        disabled={!newRecord.userId || loading}
+                    >
+                        {loading ? <CircularProgress size={24} /> : "Add Worklog"}
+                    </Button>
+                </PopupFooter>
+            ) : (
             <Box
                 display="flex"
                 gap={2}
@@ -1088,6 +1113,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                     Cancel
                 </Button>
             </Box>
+            )}
         </Box>
     );
 };

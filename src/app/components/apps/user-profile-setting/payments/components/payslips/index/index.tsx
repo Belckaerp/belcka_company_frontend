@@ -57,7 +57,7 @@ import { User } from 'next-auth';
 import { IconEdit } from '@tabler/icons-react';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import Image from 'next/image';
-import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
+import DateRangePickerBox, {TOOLBAR_DATE_FIELD_SX} from '@/app/components/common/DateRangePickerBox';
 import { format } from 'date-fns';
 import CreatePayslip from '../create';
 import EditPayslip from '../edit';
@@ -853,14 +853,14 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
         >
             {/* Render the search and table */}
             <Stack
-                mx={2}
-                mb={2}
+                px="17px"
+                py="10px"
                 direction={{ xs: 'column', md: 'row' }}
                 alignItems={{ xs: 'stretch', md: 'center' }}
             >
                 <Stack
                     direction={{ xs: 'column', sm: 'row' }}
-                    spacing={1.5}
+                    spacing={1}
                     alignItems={{ xs: 'stretch', sm: 'center' }}
                     sx={{ flex: 1, minWidth: 0 }}
                 >
@@ -870,7 +870,8 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                             to={endDate}
                             onChange={handleDateRangeChange}
                             buttonLabelAlign="left"
-                            buttonMinWidth={210}
+                            buttonMinWidth={0}
+                            buttonSx={TOOLBAR_DATE_FIELD_SX}
                         />
                     </Box>
 
@@ -882,17 +883,29 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         placeholder="Search..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        sx={{ width: { xs: '100%', sm: 220 } }}
+                        sx={{width: {xs: '100%', sm: 225}, '& .MuiOutlinedInput-root': {borderRadius: '9px'}, '& .MuiOutlinedInput-notchedOutline': {borderColor: '#e0e3e6'}}}
                         slotProps={{
                             input: {
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconSearch size={'16'} />
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <IconSearch size={17} color="#777e89"/>
                                     </InputAdornment>
                                 ),
                             },
                         }}
                     />
+                    <Button
+                        variant="contained"
+                        className="filled-button"
+                        startIcon={<IconPlus size={16} />}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleOpenCreateDrawer();
+                        }}
+                        sx={{ flexShrink: 0 }}
+                    >
+                        Add
+                    </Button>
                 </Stack>
                 <Stack
                     direction="row"
@@ -1077,17 +1090,6 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                   </FormGroup>
               </Box>
                     </Popover>
-                     <Button
-                        variant="contained"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            handleOpenCreateDrawer();
-                        }}
-                        sx={{ mt: { xs: 1, sm: 0 }}}
-                    >
-                        <IconPlus width={18} />
-                        Add
-                    </Button>
                     {!readOnly && <Button
                         variant="outlined"
                         color="primary"

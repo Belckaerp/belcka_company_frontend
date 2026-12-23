@@ -6,12 +6,10 @@ import {
     Card,
     CardMedia,
     CircularProgress,
-    Drawer,
-    IconButton,
     Stack,
     Typography,
 } from '@mui/material';
-import {IconX} from '@tabler/icons-react';
+import Drawer, {PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import AttachmentLightbox from '@/app/components/common/AttachmentLightbox';
@@ -195,22 +193,7 @@ const PriceworkAttachmentsDrawer = ({open, pricework, onClose}: Props) => {
                     },
                 }}
             >
-                <Box
-                    sx={{
-                        px: 2.5,
-                        py: 2,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        borderBottom: '1px solid',
-                        borderColor: 'divider',
-                    }}
-                >
-                    <Typography sx={{fontSize: 18, fontWeight: 600}}>Attachments</Typography>
-                    <IconButton size="small" onClick={onClose} aria-label="Close">
-                        <IconX size={20} />
-                    </IconButton>
-                </Box>
+                <PopupHeader title="Attachments" onClose={onClose} />
 
                 {loading && !hasAnyAttachment ? (
                     <Box
@@ -224,7 +207,7 @@ const PriceworkAttachmentsDrawer = ({open, pricework, onClose}: Props) => {
                         <CircularProgress size={26} />
                     </Box>
                 ) : (
-                    <Box sx={{flex: 1, overflow: 'auto', px: 2.5, py: 2.5}}>
+                    <Box sx={popupBodySx}>
                         {hasAnyAttachment ? (
                             hasLabeledGroups ? (
                                 <Stack spacing={3}>

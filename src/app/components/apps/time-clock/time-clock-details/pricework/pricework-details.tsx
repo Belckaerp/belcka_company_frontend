@@ -33,6 +33,7 @@ import {
 } from '@tabler/icons-react';
 import {Stack} from '@mui/system';
 import api from '@/utils/axios';
+import {PopupHeader, popupBodySx, useCentredDrawer} from '@/app/components/common/CenterDrawer';
 
 type Attachment = {
     id: number;
@@ -143,6 +144,8 @@ const PriceworkDetails: React.FC<PriceworkDetailsProps> = ({
                                                                onClose,
                                                                onEdit,
                                                            }) => {
+    // In a centred popup: popup header and a scrolling body
+    const centred = useCentredDrawer('right');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [details, setDetails] = useState<any>(pricework);
@@ -347,12 +350,34 @@ const PriceworkDetails: React.FC<PriceworkDetailsProps> = ({
 
     return (
         <Box
-            sx={{
+            sx={centred ? {
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                bgcolor: '#fff',
+            } : {
                 height: '100%',
                 overflowY: 'auto',
                 p: 2,
             }}
         >
+            {centred ? (
+                <PopupHeader
+                    title="Pricework Details"
+                    onClose={onClose}
+                    actions={!hideEditAction && (
+                        <Button
+                            variant="contained"
+                            size="small"
+                            startIcon={<IconEdit size={18}/>}
+                            onClick={() => onEdit(details)}
+                            disabled={loading || !details}
+                        >
+                            Edit
+                        </Button>
+                    )}
+                />
+            ) : (
             <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
                 <Box display="flex" alignItems="center">
                     <IconButton size="small" onClick={onClose}>
@@ -374,7 +399,9 @@ const PriceworkDetails: React.FC<PriceworkDetailsProps> = ({
                     </Button>
                 )}
             </Box>
+            )}
 
+            <Box sx={centred ? popupBodySx : undefined}>
             {error && <Alert severity="error" sx={{mb: 2}}>{error}</Alert>}
 
             {loading ? (
@@ -635,6 +662,7 @@ const PriceworkDetails: React.FC<PriceworkDetailsProps> = ({
                     </Dialog>
                 </>
             )}
+            </Box>
         </Box>
     );
 };

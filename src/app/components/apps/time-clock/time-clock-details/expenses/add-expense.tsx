@@ -26,6 +26,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import { AxiosResponse } from 'axios';
 import toast from 'react-hot-toast';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
+import { PopupFooter, PopupHeader, useCentredDrawer } from '@/app/components/common/CenterDrawer';
 
 interface Project { id: number; name: string; }
 interface Address { id: number; name: string; project_id: number; show_in_lists?: boolean; }
@@ -38,6 +39,8 @@ interface UploadedFile {
 
 const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: number; selectUser: boolean, onDataRefresh?: () => void;
 }> = ({ onClose, userId, companyId, selectUser , onDataRefresh}) => {
+    // In a centred popup: popup header / footer
+    const centred = useCentredDrawer('right');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [projects, setProjects] = useState<Project[]>([]);
@@ -291,16 +294,21 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
         <Box
             sx={{
                 bgcolor: 'white',
-                borderRadius: '12px',
                 width: '100%',
-                maxWidth: '560px',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
                 display: 'flex',
                 flexDirection: 'column',
                 height: '100%',
+                ...(centred ? {} : {
+                    borderRadius: '12px',
+                    maxWidth: '560px',
+                    boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+                }),
             }}
         >
             {/* Header */}
+            {centred ? (
+                <PopupHeader title="Add Expense" onClose={onClose} />
+            ) : (
             <Box
                 display="flex"
                 alignItems="center"
@@ -318,9 +326,10 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
                     </Typography>
                 </Box>
             </Box>
+            )}
 
             {/* Form */}
-            <Box component="form" onSubmit={handleSubmit} sx={{ flex: 1, overflowY: 'auto' }}>
+            <Box component="form" onSubmit={handleSubmit} sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
                 {error && (
                     <Box px={3} pt={2}>
                         <Alert severity="error" onClose={() => setError(null)}>
@@ -908,6 +917,29 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
             </Box>
 
             {/* Footer */}
+            {centred ? (
+                <PopupFooter>
+                    <Button color="inherit" variant="outlined" onClick={onClose} disabled={loading}>
+                        Cancel
+                    </Button>
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={handleSubmit}
+                        disabled={
+                            loading ||
+                            !selectedProject ||
+                            !selectedAddress ||
+                            !selectedCategory ||
+                            !amount ||
+                            !date ||
+                            (isVehicleCategory && !carRegisterNumber.trim())
+                        }
+                    >
+                        {loading ? <CircularProgress size={24} /> : "Add Expense"}
+                    </Button>
+                </PopupFooter>
+            ) : (
             <Box
                 display="flex"
                 gap={2}
@@ -950,6 +982,7 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
                     Cancel
                 </Button>
             </Box>
+            )}
         </Box>
     );
 };

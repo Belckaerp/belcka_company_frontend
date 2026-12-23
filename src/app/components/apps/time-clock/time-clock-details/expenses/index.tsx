@@ -6,7 +6,6 @@ import {
     Box,
     Typography,
     CircularProgress,
-    IconButton,
     Button,
     Dialog,
     DialogTitle,
@@ -24,9 +23,10 @@ import {
     InputAdornment,
 } from '@mui/material';
 import {
-    IconArrowLeft, IconFileText, IconCalendar, IconUser, IconBuilding, IconTag, IconCamper, IconPencil,
+    IconFileText, IconCalendar, IconUser, IconBuilding, IconTag, IconCamper, IconPencil,
 } from '@tabler/icons-react';
 import {DayPicker} from 'react-day-picker';
+import {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import 'react-day-picker/dist/style.css';
 import {Stack} from '@mui/system';
 import toast from 'react-hot-toast';
@@ -460,29 +460,17 @@ export default function Expenses({expenseId, onClose, onMutated, attachmentsOnly
 
     return (
         <Box
-            p={2}
             sx={{
                 height: '100%',
-                overflowY: 'auto',
-                overflowX: 'hidden',
+                display: 'flex',
+                flexDirection: 'column',
                 bgcolor: '#fff',
             }}
         >
-            <Box
-                display="flex"
-                alignItems="center"
-                justifyContent="space-between"
-                mb={3}
-            >
-                <Box display="flex" alignItems="center">
-                    <IconButton size="small" onClick={handleBackClick}>
-                        <IconArrowLeft size={18} />
-                    </IconButton>
-                    <Typography variant="h6" fontWeight={500} ml={1}>
-                        {editing ? 'Edit Expense' : attachmentsOnly ? 'Attachments' : 'Expense Details'}
-                    </Typography>
-                </Box>
-                {!attachmentsOnly && canEdit && !editing && (
+            <PopupHeader
+                title={editing ? 'Edit Expense' : attachmentsOnly ? 'Attachments' : 'Expense Details'}
+                onClose={handleBackClick}
+                actions={!attachmentsOnly && canEdit && !editing && (
                     <Button
                         size="small"
                         variant="outlined"
@@ -492,8 +480,9 @@ export default function Expenses({expenseId, onClose, onMutated, attachmentsOnly
                         Edit
                     </Button>
                 )}
-            </Box>
+            />
 
+            <Box sx={{...popupBodySx, overflowX: 'hidden'}}>
             {!attachmentsOnly && (
             <Box mb={3}>
                 {editing ? (
@@ -786,28 +775,6 @@ export default function Expenses({expenseId, onClose, onMutated, attachmentsOnly
                 </Box>
             )}
 
-            {editing && (
-                <Stack direction="row" spacing={1.5} mb={3}>
-                    <Button
-                        variant="contained"
-                        size="small"
-                        onClick={handleSaveExpense}
-                        disabled={saving}
-                    >
-                        {saving ? 'Saving…' : 'Save'}
-                    </Button>
-                    <Button
-                        variant="outlined"
-                        size="small"
-                        color="inherit"
-                        disabled={saving}
-                        onClick={handleCancelEdit}
-                    >
-                        Cancel
-                    </Button>
-                </Stack>
-            )}
-
             {expenseDetail.attachments && expenseDetail.attachments.length > 0 ? (
                 <Box>
                     {!attachmentsOnly && (
@@ -877,6 +844,28 @@ export default function Expenses({expenseId, onClose, onMutated, attachmentsOnly
                         )}
                     </Box>
                 </>
+            )}
+            </Box>
+
+            {editing && (
+                <PopupFooter>
+                    <Button
+                        variant="outlined"
+                        color="inherit"
+                        disabled={saving}
+                        onClick={handleCancelEdit}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={handleSaveExpense}
+                        disabled={saving}
+                    >
+                        {saving ? 'Saving…' : 'Save'}
+                    </Button>
+                </PopupFooter>
             )}
 
             <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>

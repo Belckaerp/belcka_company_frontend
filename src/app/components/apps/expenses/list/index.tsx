@@ -11,6 +11,7 @@ import {
     Avatar,
     Box,
     Button,
+    ButtonBase,
     Dialog,
     DialogActions,
     DialogContent,
@@ -66,7 +67,7 @@ import {mergeFilterOptions, tableFilterOptions, uniqueOptionsFromRows} from '@/u
 import {useServerTable} from '@/hooks/useServerTable';
 import {usePersistentColumnVisibility} from '@/hooks/usePersistentColumnVisibility';
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
-import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
+import DateRangePickerBox, {TOOLBAR_DATE_FIELD_SX} from '@/app/components/common/DateRangePickerBox';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import ExpenseAttachmentsDrawer from './components/ExpenseAttachmentsDrawer';
@@ -485,28 +486,32 @@ const ExpenseList = ({
                 const name = row.user_name?.trim() || 'Unknown';
 
                 return (
-                    <Stack direction="row" alignItems="center" spacing={4}>
+                    <Stack
+                        direction="row"
+                        alignItems="center"
+                        spacing={1.5}
+                        title={row.trade_name?.trim() || undefined}
+                    >
                         <Avatar
                             src={row.user_thumb_image || '/images/users/user.png'}
                             alt={name}
-                            sx={{width: 32, height: 32}}
+                            sx={{width: 30, height: 30}}
                         />
-                        <Box>
-                            <Typography
-                                className="f-14"
-                                color="textPrimary"
-                                sx={{width: 150}}
-                            >
-                                {name}
-                            </Typography>
-                            <Typography
-                                color="textSecondary"
-                                variant="subtitle1"
-                                width={150}
-                                noWrap
-                            >
-                                {row.trade_name?.trim() || '—'}
-                            </Typography>
+                        {/* A plain Box, not Typography: the global list-table rule makes
+                            Typography names beside an avatar semibold; the design keeps it regular. */}
+                        <Box
+                            component="span"
+                            sx={{
+                                maxWidth: 150,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                fontSize: '0.875rem',
+                                fontWeight: 400,
+                                color: 'text.primary',
+                            }}
+                        >
+                            {name}
                         </Box>
                     </Stack>
                 );
@@ -1791,10 +1796,9 @@ const ExpenseList = ({
                     sx={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))',
-                        gap: 1.25,
-                        px: 2,
-                        pt: 1.75,
-                        pb: 1.25,
+                        gap: '10px',
+                        px: '18px',
+                        py: '14px',
                         flexShrink: 0,
                     }}
                 >
@@ -1804,11 +1808,10 @@ const ExpenseList = ({
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 1,
-                            py: 1.5,
-                            px: 2,
-                            border: '1px solid',
-                            borderColor: 'divider',
-                            borderRadius: 1.5,
+                            py: '13px',
+                            px: '15px',
+                            border: '1px solid #e0e3e6',
+                            borderRadius: '12px',
                             bgcolor: 'background.paper',
                         }}
                     >
@@ -1826,9 +1829,9 @@ const ExpenseList = ({
                     sx={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 0.5,
+                        gap: '3px',
                         px: 2,
-                        py: 1,
+                        py: '9px',
                         overflowX: 'auto',
                         scrollbarWidth: 'none',
                         borderBottom: '1px solid',
@@ -1839,7 +1842,7 @@ const ExpenseList = ({
                     {tabs.map((tab) => {
                         const isActiveTab = activeTab === tab.key;
                         return (
-                            <Button
+                            <ButtonBase
                                 key={tab.key}
                                 role="tab"
                                 aria-selected={isActiveTab}
@@ -1847,13 +1850,13 @@ const ExpenseList = ({
                                 disableRipple
                                 sx={{
                                     flexShrink: 0,
-                                    minWidth: 0,
-                                    px: 1.75,
+                                    px: '14px',
                                     py: 1,
                                     borderRadius: '7px',
-                                    textTransform: 'none',
                                     whiteSpace: 'nowrap',
+                                    fontFamily: 'inherit',
                                     fontSize: '0.875rem',
+                                    lineHeight: 1.5,
                                     fontWeight: isActiveTab ? 500 : 400,
                                     color: isActiveTab ? 'primary.main' : 'text.secondary',
                                     bgcolor: isActiveTab ? 'primary.light' : 'transparent',
@@ -1868,7 +1871,7 @@ const ExpenseList = ({
                                         ? `${tab.label} (${tab.count})`
                                         : tab.label
                                 }
-                            </Button>
+                            </ButtonBase>
                         );
                     })}
                 </Box>
@@ -1888,6 +1891,9 @@ const ExpenseList = ({
                             from={startDate}
                             to={endDate}
                             onChange={handleDateRangeChange}
+                            buttonLabelAlign="left"
+                            buttonMinWidth={0}
+                            buttonSx={TOOLBAR_DATE_FIELD_SX}
                         />
                         <TextField
                             size="small"
@@ -1895,13 +1901,17 @@ const ExpenseList = ({
                             value={search}
                             onChange={(e) => handleSearchChange(e.target.value)}
                             InputProps={{
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconSearch size={16}/>
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <IconSearch size={17} color="#777e89"/>
                                     </InputAdornment>
                                 ),
                             }}
-                            sx={{width: {xs: '100%', sm: 180}}}
+                            sx={{
+                                width: {xs: '100%', sm: 225},
+                                '& .MuiOutlinedInput-root': {borderRadius: '9px'},
+                                '& .MuiOutlinedInput-notchedOutline': {borderColor: '#e0e3e6'},
+                            }}
                         />
 
                         <Button
@@ -1950,7 +1960,9 @@ const ExpenseList = ({
                             to={sentEndDate}
                             onChange={handleSentDateRangeChange}
                             placeholder="Sent Date"
-                            buttonMinWidth={210}
+                            buttonLabelAlign="left"
+                            buttonMinWidth={0}
+                            buttonSx={TOOLBAR_DATE_FIELD_SX}
                         />
                         <Button
                             variant="outlined"
@@ -2117,10 +2129,8 @@ const ExpenseList = ({
                                                     header.column.id === 'select' ? 'checkbox' : 'normal'
                                                 }
                                                 sx={{
-                                                    paddingTop: '8px',
-                                                    paddingBottom: '8px',
                                                     whiteSpace: 'nowrap',
-                                                    bgcolor: 'background.paper',
+                                                    height: 47,
                                                 }}
                                             >
                                                 <Box
@@ -2201,6 +2211,7 @@ const ExpenseList = ({
                                             isSelectAll || selectedRowIds.has(row.original.id)
                                         }
                                         key={row.id}
+                                        sx={{height: 64}}
                                     >
                                         {row.getVisibleCells().map((cell) => (
                                             <TableCell

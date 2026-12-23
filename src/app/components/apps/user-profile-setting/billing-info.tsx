@@ -12,10 +12,9 @@ import {
   Alert,
   MenuItem,
   Autocomplete,
-  Drawer,
-  IconButton,
   Chip,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import PhoneInput from "react-phone-input-2";
@@ -26,7 +25,6 @@ import {
   IconCheck,
   IconX,
   IconAlertCircle,
-  IconArrowLeft,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import RejectReasonDialog from "@/app/components/common/RejectReasonDialog";
@@ -429,27 +427,22 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
         onClose={() => setDrawerOpen(false)}
       >
         <Box
-          p={2}
           width={600}
+          maxWidth="100%"
           sx={{ display: "flex", flexDirection: "column", height: "100%" }}
         >
-          <Box display={"flex"} alignItems={"center"} gap={1}>
-            <IconButton size="small" onClick={() => setDrawerOpen(false)}>
-              <IconArrowLeft size={18} />
-            </IconButton>
-            <Typography variant="h6" fontWeight={500}>
-              Pending Request
-            </Typography>
-          </Box>
+          <PopupHeader
+            title="Pending Request"
+            onClose={() => setDrawerOpen(false)}
+          />
 
           {user.user_role_id == 1 || actionUsers.includes(user.id) ? (
+            <>
             <Box
               sx={{
+                ...popupBodySx,
                 display: "flex",
                 flexDirection: "column",
-                flexGrow: 1,
-                padding: 2,
-                overflow: "hidden",
               }}
             >
               <Typography
@@ -581,46 +574,35 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                   </Box>
                 )}
 
-              <Box
-                sx={{
-                  mt: "auto",
-                  display: "flex",
-                  justifyContent: "start",
-                  gap: 2,
-                }}
-              >
-                <Button
-                  color="success"
-                  variant="contained"
-                  onClick={() => {
-                    handleApprove(billingInfo?.request_log_id);
-                    setDrawerOpen(false);
-                  }}
-                  className="drawer_buttons"
-                >
-                  Approve
-                </Button>
-                <Button
-                  color="error"
-                  onClick={() => setRejectDialogOpen(true)}
-                  variant="contained"
-                  className="drawer_buttons"
-                  sx={{
-                    borderRadius: 3,
-                  }}
-                >
-                  Reject
-                </Button>
-              </Box>
             </Box>
+            <PopupFooter>
+              <Button
+                color="error"
+                onClick={() => setRejectDialogOpen(true)}
+                variant="contained"
+                className="drawer_buttons"
+              >
+                Reject
+              </Button>
+              <Button
+                color="success"
+                variant="contained"
+                onClick={() => {
+                  handleApprove(billingInfo?.request_log_id);
+                  setDrawerOpen(false);
+                }}
+                className="drawer_buttons"
+              >
+                Approve
+              </Button>
+            </PopupFooter>
+            </>
           ) : (
             <Box
               sx={{
+                ...popupBodySx,
                 display: "flex",
                 flexDirection: "column",
-                flexGrow: 1,
-                padding: 2,
-                overflow: "hidden",
               }}
             >
               <Box

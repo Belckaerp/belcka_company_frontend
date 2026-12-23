@@ -7,7 +7,6 @@ import {
     Button,
     CircularProgress,
     Divider,
-    Drawer,
     FormControl,
     IconButton,
     InputAdornment,
@@ -18,6 +17,7 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
+import Drawer, {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import {
     IconCheck,
     IconCalendar,
@@ -399,22 +399,11 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
         >
             {!expense ? null : (
                 <>
-                    <Box
-                        sx={{
-                            px: 2.5,
-                            py: 2,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            borderBottom: '1px solid',
-                            borderColor: 'divider',
-                        }}
-                    >
-                        <Typography sx={{fontSize: 18, fontWeight: 600}}>
-                            Expense Details
-                        </Typography>
-                        <Stack direction="row" spacing={1}>
-                            {canEdit && (
+                    <PopupHeader
+                        title="Expense Details"
+                        onClose={handleClose}
+                        actions={
+                            canEdit ? (
                                 <IconButton
                                     size="small"
                                     onClick={() => {
@@ -428,19 +417,16 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                 >
                                     <IconPencil size={20}/>
                                 </IconButton>
-                            )}
-                            <IconButton size="small" onClick={handleClose} aria-label={editing ? 'Cancel editing' : 'Close'}>
-                                <IconX size={20}/>
-                            </IconButton>
-                        </Stack>
-                    </Box>
+                            ) : undefined
+                        }
+                    />
 
                     {loading ? (
                         <Box sx={{flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
                             <CircularProgress size={26}/>
                         </Box>
                     ) : (
-                        <Box sx={{flex: 1, overflow: 'auto', px: 2.5, py: 2.5}}>
+                        <Box sx={popupBodySx}>
                             <Stack direction="row" alignItems="center" justifyContent="space-between" mb={2}>
                                 {editingHeroAmount && !editing ? (
                                     <Stack direction="row" alignItems="center" spacing={1}>
@@ -878,41 +864,28 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                     )}
 
                     {(showApproveButton || showRejectButton) && (
-                        <Box
-                            sx={{
-                                px: 2.5,
-                                py: 2,
-                                borderTop: '1px solid',
-                                borderColor: 'divider',
-                                display: 'flex',
-                                gap: 1.5,
-                            }}
-                        >
-                            {showApproveButton && (
-                                <Button
-                                    fullWidth
-                                    startIcon={<IconCheck size={15}/>}
-                                    variant="outlined"
-                                    color="success"
-                                    size="small"
-                                    onClick={() => onApprove?.(expense.id)}
-                                >
-                                    Approve
-                                </Button>
-                            )}
+                        <PopupFooter>
                             {showRejectButton && (
                                 <Button
-                                    fullWidth
                                     startIcon={<IconX size={15}/>}
                                     variant="outlined"
                                     color="error"
-                                    size="small"
                                     onClick={() => onReject?.(expense.id)}
                                 >
                                     Reject
                                 </Button>
                             )}
-                        </Box>
+                            {showApproveButton && (
+                                <Button
+                                    startIcon={<IconCheck size={15}/>}
+                                    variant="contained"
+                                    color="success"
+                                    onClick={() => onApprove?.(expense.id)}
+                                >
+                                    Approve
+                                </Button>
+                            )}
+                        </PopupFooter>
                     )}
                 </>
             )}

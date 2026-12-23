@@ -1,6 +1,6 @@
 import React from 'react';
-import { Box, Divider, IconButton, Stack, Typography } from '@mui/material';
-import { IconX } from '@tabler/icons-react';
+import { Box, Divider, Stack, Typography } from '@mui/material';
+import { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import { AdjustmentActivity } from '@/app/components/apps/time-clock/types/timeClock';
 
 interface AdjustmentActivitySidebarProps {
@@ -34,30 +34,13 @@ const AdjustmentActivitySidebar: React.FC<AdjustmentActivitySidebarProps> = ({
 }) => {
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#fff' }}>
-            <Box
-                sx={{
-                    px: 3,
-                    py: 2,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    borderBottom: '1px solid #eef2f6',
-                }}
-            >
-                <Box>
-                    <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
-                        Adjustment Activity
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
-                        {activities.length} record{activities.length === 1 ? '' : 's'}
-                    </Typography>
-                </Box>
-                <IconButton onClick={onClose} sx={{ color: '#5b6574' }}>
-                    <IconX size={20} />
-                </IconButton>
-            </Box>
+            <PopupHeader
+                title="Adjustment Activity"
+                subtitle={`${activities.length} record${activities.length === 1 ? '' : 's'}`}
+                onClose={onClose}
+            />
 
-            <Box sx={{ flex: 1, overflowY: 'auto', px: 3, py: 2 }}>
+            <Box sx={popupBodySx}>
                 {activities.length === 0 ? (
                     <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                         No adjustment activity found.

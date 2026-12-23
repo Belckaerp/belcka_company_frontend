@@ -9,10 +9,11 @@ import {
     IconButton,
     TextField, InputAdornment, Button, Dialog, DialogTitle, DialogContent, Autocomplete, DialogActions, Tooltip,
 } from '@mui/material';
-import {IconArrowLeft, IconFilter, IconSearch, IconTrash, IconX} from '@tabler/icons-react';
+import {IconFilter, IconSearch, IconTrash, IconX} from '@tabler/icons-react';
 import {Stack} from '@mui/system';
 import ChecklogDetailPage from './checklog-details';
 import toast from 'react-hot-toast';
+import {PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 
 interface ChecklogsPageProps {
     worklogId: number;
@@ -196,31 +197,15 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
 
     return (
         <Box
-            p={2}
-            sx={{ height: "100%", display: "flex", flexDirection: "column", minHeight: 0 }}
+            sx={{ height: "100%", display: "flex", flexDirection: "column", minHeight: 0, bgcolor: "#fff" }}
         >
-            <Box
-                display={"flex"}
-                alignContent={"center"}
-                alignItems={"center"}
-                flexWrap={"wrap"}
-                mb={2}
-                flexShrink={0}
-            >
-                <IconButton size="small" onClick={() => onClose()}>
-                    <IconArrowLeft size={18} />
-                </IconButton>
-                <Typography variant="h6" fontWeight={500}>
-                    {date} {day}
-                </Typography>
-            </Box>
+            <PopupHeader title={`${date} ${day}`} onClose={() => onClose()} />
 
             <Stack
                 direction="row"
                 alignItems="center"
                 justifyContent="space-between"
-                mb={2}
-                sx={{ flexWrap: "wrap", flexShrink: 0 }}
+                sx={{ flexWrap: "wrap", flexShrink: 0, px: "24px", pt: "20px" }}
             >
                 <TextField
                     placeholder="Search..."
@@ -338,12 +323,8 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
             {/* List of works */}
             <Box
                 sx={{
-                    flex: 1,
-                    minHeight: 0,
-                    overflowY: "auto",
+                    ...popupBodySx,
                     overflowX: "hidden",
-                    pt: 1.5,
-                    pr: 0.5,
                 }}
             >
             {filteredData.length > 0 ? (

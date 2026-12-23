@@ -18,6 +18,7 @@ import {
 import {IconCalendar, IconPhotoPlus, IconTrash, IconX} from '@tabler/icons-react';
 import api from '@/utils/axios';
 import toast from 'react-hot-toast';
+import {PopupFooter, PopupHeader, popupBodySx, useCentredDrawer} from '@/app/components/common/CenterDrawer';
 
 type Resource = { id: number; name: string };
 type ProjectResource = Resource & { team_ids?: number[] };
@@ -101,6 +102,8 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                                                        onDataRefresh,
                                                        pricework
 }) => {
+    // In a centred popup: popup header / footer
+    const centred = useCentredDrawer('right');
     const updateDecimalValue = (value: string, setter: React.Dispatch<React.SetStateAction<string>>) => {
         if (/^\d*(?:\.\d{0,2})?$/.test(value)) setter(value);
     };
@@ -465,7 +468,10 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
     };
 
     return (
-        <Box sx={{height: '100%', display: 'flex', flexDirection: 'column'}}>
+        <Box sx={{height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#fff'}}>
+            {centred ? (
+                <PopupHeader title={isEditMode ? 'Edit Pricework' : 'Add Pricework'} onClose={onClose}/>
+            ) : (
             <Box sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -477,8 +483,9 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                 <Typography variant="h6" sx={{fontWeight: 600}}>{isEditMode ? 'Edit Pricework' : 'Add Pricework'}</Typography>
                 <IconButton onClick={onClose}><IconX size={20}/></IconButton>
             </Box>
+            )}
 
-            <Box sx={{flex: 1, overflowY: 'auto', p: 3}}>
+            <Box sx={centred ? popupBodySx : {flex: 1, overflowY: 'auto', p: 3}}>
                 {error && <Alert severity="error" sx={{mb: 2}}>{error}</Alert>}
                 {resourcesLoading ? (
                     <Box sx={{display: 'flex', justifyContent: 'center', py: 5}}><CircularProgress/></Box>
@@ -813,6 +820,17 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                 )}
             </Box>
 
+            {centred ? (
+                <PopupFooter>
+                    <Button color="inherit" variant="outlined" onClick={onClose} disabled={loading}>Cancel</Button>
+                    <Button variant="contained" color="primary" onClick={handleSubmit} disabled={loading || resourcesLoading}>
+                        {loading
+                            ? <CircularProgress size={22} color="inherit"/>
+                            : isEditMode ? 'Update Pricework' : 'Add Pricework'
+                        }
+                    </Button>
+                </PopupFooter>
+            ) : (
             <Box sx={{display: 'flex', justifyContent: 'flex-end', gap: 1.5, p: 2.5, borderTop: '1px solid #e5e7eb'}}>
                 <Button variant="outlined" onClick={onClose} disabled={loading}>Cancel</Button>
                 <Button variant="contained" onClick={handleSubmit} disabled={loading || resourcesLoading}>
@@ -822,6 +840,7 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                     }
                 </Button>
             </Box>
+            )}
         </Box>
     );
 };
