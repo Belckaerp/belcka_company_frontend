@@ -123,11 +123,28 @@ const SetEditor = ({setId, sets, onBack, onSaved, onOpen}: {setId: number; sets:
     const permRow = (item: LayoutItem, kind: 'web' | 'app', level: 1 | 2, disabled: boolean, off: boolean) => (
         <Box key={`${kind}-${item.permission_id}`} sx={rowSx(level, off)}>
             <span />
-            <Tooltip title={item.description || ''} placement="top-start" disableInteractive>
-                <Typography sx={ITEM} noWrap>
-                    {item.name}
-                </Typography>
-            </Tooltip>
+            {/* The description opens beside the name, in the row itself: above it, a row at the top of the
+                scrolling list covered the tabs. Hidden once the row scrolls out of the list. */}
+            <Box sx={{minWidth: 0}}>
+                <Tooltip
+                    title={item.description || ''}
+                    placement="right"
+                    disableInteractive
+                    slotProps={{
+                        popper: {
+                            modifiers: [
+                                {name: 'flip', options: {fallbackPlacements: ['bottom-start']}},
+                                {name: 'hide', enabled: true},
+                            ],
+                            sx: {'&[data-popper-reference-hidden]': {visibility: 'hidden', pointerEvents: 'none'}},
+                        },
+                    }}
+                >
+                    <Typography component="span" sx={{...ITEM, display: 'inline-block', maxWidth: '100%', verticalAlign: 'middle'}} noWrap>
+                        {item.name}
+                    </Typography>
+                </Tooltip>
+            </Box>
             <span />
             {sw(
                 kind === 'web' ? !!draft.web[item.permission_id] : !!draft.app[item.permission_id],
