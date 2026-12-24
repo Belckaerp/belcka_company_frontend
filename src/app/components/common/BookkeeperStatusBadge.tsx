@@ -3,7 +3,7 @@
 import React from 'react';
 import {Box, Typography} from '@mui/material';
 
-export type BookkeeperStatus = 'pending' | 'unlocked' | 'locked' | 'paid';
+export type BookkeeperStatus = 'pending' | 'unlocked' | 'locked' | 'paid' | 'paid_by_invoice';
 
 const STATUS_STYLES: Record<
     BookkeeperStatus,
@@ -29,6 +29,11 @@ const STATUS_STYLES: Record<
         color: '#1E4DB7',
         label: 'Paid',
     },
+    paid_by_invoice: {
+        bg: '#F3E8FD',
+        color: '#7B1FA2',
+        label: 'Paid by Invoice',
+    },
 };
 
 export const normalizeBookkeeperStatus = (
@@ -41,6 +46,7 @@ export const normalizeBookkeeperStatus = (
     if (key === '6' || key === 'locked') return 'locked';
     if (key === '7' || key === 'unlocked') return 'unlocked';
     if (key === '9' || key === 'paid') return 'paid';
+    if (key === '16' || key === 'paid by invoice' || key === 'paid_by_invoice') return 'paid_by_invoice';
 
     return null;
 };

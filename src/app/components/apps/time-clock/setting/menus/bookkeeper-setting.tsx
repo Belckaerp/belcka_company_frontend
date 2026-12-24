@@ -19,6 +19,7 @@ import {
 import {
   IconAlertTriangle,
   IconCash,
+  IconFileInvoice,
   IconClockEdit,
   IconLock,
   IconLockOpen,
@@ -40,13 +41,15 @@ import { useTranslation } from "react-i18next";
 import { useSession } from "next-auth/react";
 
 // Who can run each Time Clock action. Saved per action in request_actions
-// (timesheet_edit_hours, timesheet_lock, timesheet_unlock, timesheet_paid, timesheet_delete) and checked by the backend.
+// (timesheet_edit_hours, timesheet_lock, timesheet_unlock, timesheet_paid, timesheet_paid_by_invoice, timesheet_delete)
+// and checked by the backend. Paid by Invoice follows Paid until the company saves it here.
 // Separate from Request Settings: with no users saved, only admins can run the action.
 const TIMESHEET_ACTIONS = [
   { key: "edit_hours", label: "Edit hours", icon: IconClockEdit },
   { key: "lock", label: "Lock", icon: IconLock },
   { key: "unlock", label: "Unlock", icon: IconLockOpen },
   { key: "paid", label: "Paid", icon: IconCash },
+  { key: "paid_by_invoice", label: "Paid by Invoice", icon: IconFileInvoice },
   { key: "delete", label: "Delete", icon: IconTrash },
 ] as const;
 
@@ -56,8 +59,8 @@ interface AccessRow extends ActionAccess {
   id: number;
 }
 
-// New users can edit hours, lock, unlock and mark as paid. Delete is left off because it can't be undone.
-const NEW_USER_ACCESS: ActionAccess = { edit_hours: true, lock: true, unlock: true, paid: true, delete: false };
+// New users can edit hours, lock, unlock, mark as paid and mark as paid by invoice. Delete is left off because it can't be undone.
+const NEW_USER_ACCESS: ActionAccess = { edit_hours: true, lock: true, unlock: true, paid: true, paid_by_invoice: true, delete: false };
 
 const hasAnyAction = (row: ActionAccess) => TIMESHEET_ACTIONS.some((action) => row[action.key]);
 
@@ -213,6 +216,7 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
           lock: Boolean(u.lock),
           unlock: Boolean(u.unlock),
           paid: Boolean(u.paid),
+          paid_by_invoice: Boolean(u.paid_by_invoice),
           delete: Boolean(u.delete),
         }))
         .filter((row: AccessRow) => optionIds.has(row.id));
@@ -487,7 +491,7 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
           >
             <IconUsers size={22} style={{ opacity: 0.5 }} />
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              {t("No users added, only Admins can edit hours, lock, unlock, mark as paid or delete timesheets")}
+              {t("No users added, only Admins can edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets")}
             </Typography>
           </Box>
         ) : (
@@ -843,7 +847,7 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
               {t('Timesheet actions')}
             </Box>
           }
-          description={t('Choose who can lock, unlock, mark as paid and delete timesheets in Time Clock')}
+          description={t('Choose who can lock, unlock, mark as paid, mark as paid by invoice and delete timesheets in Time Clock')}
         >
           <Box sx={{ p: 2.5 }}>{renderApproverPicker()}</Box>
         </SettingsSection>

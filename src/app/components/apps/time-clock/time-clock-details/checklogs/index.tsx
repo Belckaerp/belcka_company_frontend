@@ -148,7 +148,7 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
         return ![
             checklog.status,
             checklog.timesheet_status,
-        ].some((status) => ['6', '9'].includes(String(status ?? '')));
+        ].some((status) => ['6', '9', '16'].includes(String(status ?? '')));
     };
 
     const handleChecklogDelete = async () => {

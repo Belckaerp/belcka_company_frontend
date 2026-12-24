@@ -265,10 +265,19 @@ const components = (theme: Theme, isCardShadow: boolean): Components | any => {
           boxShadow: "none",
         },
 
+        // Small round "+" / "−" next to a form field (quick add category, supplier, receive qty): outlined
+        // like the toolbar buttons, whatever colour it has. Larger Fabs (dashboard tiles) keep their fill.
         sizeSmall: {
           width: 30,
           height: 30,
           minHeight: 30,
+          backgroundColor: "transparent",
+          border: "1px solid #a0a8ce",
+          color: theme.palette.primary.main,
+          "&:hover": {
+            backgroundColor: theme.palette.primary.light,
+            borderColor: theme.palette.primary.main,
+          },
         },
       },
     },

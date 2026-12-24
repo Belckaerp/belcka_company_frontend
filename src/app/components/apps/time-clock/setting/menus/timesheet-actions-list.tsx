@@ -18,7 +18,7 @@ import { policyNoteSx } from "@/app/components/common/PolicyCard";
 // Selected rows can be removed together (Remove N); every remove is asked first.
 // The state and the save stay in BookkeeperSetting (request-action/timesheet-actions); this only draws it.
 
-export type TimesheetActionKey = "edit_hours" | "lock" | "unlock" | "paid" | "delete";
+export type TimesheetActionKey = "edit_hours" | "lock" | "unlock" | "paid" | "paid_by_invoice" | "delete";
 export interface TimesheetAction {
   key: TimesheetActionKey;
   label: string;
@@ -209,10 +209,10 @@ const TimesheetActionsList: React.FC<Props> = ({
         <Stack direction="row" alignItems="center" gap="8px" sx={{ px: "17px", py: "9px", bgcolor: "#f8f8f8", color: "#777e89", fontSize: ".8rem", lineHeight: 1.5 }}>
           <IconInfoCircle size={16} style={{ flexShrink: 0 }} />
           <span>
-            {t("Choose who can edit hours, lock, unlock, mark as paid and delete timesheets in Time Clock")}
+            {t("Choose who can edit hours, lock, unlock, mark as paid, mark as paid by invoice and delete timesheets in Time Clock")}
             {". "}
             {t("Admins can always do everything")}
-            {rows.length === 0 && ` · ${t("No users added, only Admins can edit hours, lock, unlock, mark as paid or delete timesheets")}`}
+            {rows.length === 0 && ` · ${t("No users added, only Admins can edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets")}`}
           </span>
         </Stack>
         <Divider />
@@ -291,8 +291,8 @@ const TimesheetActionsList: React.FC<Props> = ({
         title={toRemove.length > 1 ? t("Remove {{count}} users?", { count: toRemove.length }) : t("Remove user?")}
         message={
           toRemove.length > 1
-            ? t("They will no longer be able to edit hours, lock, unlock, mark as paid or delete timesheets.")
-            : `${optionsById.get(toRemove[0])?.name ?? ""} ${t("will no longer be able to edit hours, lock, unlock, mark as paid or delete timesheets.")}`
+            ? t("They will no longer be able to edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets.")
+            : `${optionsById.get(toRemove[0])?.name ?? ""} ${t("will no longer be able to edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets.")}`
         }
         confirmLabel={t("Remove")}
         confirmColor="error"
@@ -310,7 +310,7 @@ const TimesheetActionsList: React.FC<Props> = ({
       <ModalShell
         open={addOpen}
         title={t("Add users")}
-        subtitle={t("New users can edit hours, lock, unlock and mark as paid. Tick Delete for them on the list if needed.")}
+        subtitle={t("New users can edit hours, lock, unlock, mark as paid and mark as paid by invoice. Tick Delete for them on the list if needed.")}
         onClose={closeAdd}
         width={480}
         footer={
