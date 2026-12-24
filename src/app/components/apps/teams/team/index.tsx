@@ -48,6 +48,7 @@ import {
 import {flexRender} from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
 import {
+  IconArrowLeft,
   IconDotsVertical,
   IconFilter,
   IconRotate,
@@ -986,6 +987,13 @@ const TablePagination = () => {
         >
           <BlankCard>
             <Grid display="flex" gap={1} mt={2} ml={2} alignItems={"center"}>
+              <IconButton
+                aria-label="Back to all teams"
+                title="All teams"
+                onClick={() => router.push("/apps/teams/list")}
+              >
+                <IconArrowLeft size={20} />
+              </IconButton>
               <Typography variant="h3">
                 {teamInfo?.team_name || data[0]?.team_name}
               </Typography>

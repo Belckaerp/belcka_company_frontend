@@ -1876,6 +1876,12 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
           setAddOpen(false);
           await fetchAddresses();
         }}
+        onUseExisting={(address, chosenProjectId) => {
+          setAddOpen(false);
+          setSelectedById({ [address.id]: address });
+          setPanel({ mode: "case", addressIds: [address.id], caseId: null });
+          setCaseForm({ ...emptyCaseForm(), projectId: chosenProjectId });
+        }}
       />
       <ExcelImportModal
         open={importOpen}
@@ -2806,6 +2812,7 @@ function AddAddressDialog({
   companyId,
   onClose,
   onSaved,
+  onUseExisting,
 }: {
   open: boolean;
   initialMode: "single" | "group";
@@ -2814,6 +2821,7 @@ function AddAddressDialog({
   companyId?: number;
   onClose: () => void;
   onSaved: () => Promise<void> | void;
+  onUseExisting: (address: ParentAddress, projectId: string) => void;
 }) {
   const [mode, setMode] = useState<"single" | "group">("single");
   const [sites, setSites] = useState<DraftSite[]>([emptySite()]);
@@ -2824,6 +2832,7 @@ function AddAddressDialog({
     null,
   );
   const duplicateCheckSeq = useRef(0);
+  const [existingMatches, setExistingMatches] = useState<ParentAddress[]>([]);
 
   useEffect(() => {
     if (!open) return;
@@ -2897,6 +2906,46 @@ function AddAddressDialog({
     mode === "group" ? "Allocate group to project" : "Allocate to project";
   const selectedProject =
     projects.find((project) => String(project.id) === projectId) || null;
+  const activeStreet = active?.street.trim() || "";
+  const activePostcode = active?.postcode.trim() || "";
+
+  // Addresses already in the system that match the one being added.
+  useEffect(() => {
+    if (!open || !companyId || !activeStreet) {
+      setExistingMatches([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({
+          company_id: String(companyId),
+          search: activeStreet.split(",")[0].trim(),
+          page: "1",
+          limit: "20",
+        });
+        const res = await api.get(`address/get-parent?${params.toString()}`);
+        if (cancelled) return;
+        const postcodeKey = (value?: string | null) =>
+          String(value || "").replace(/\s+/g, "").toLowerCase();
+        const wanted = postcodeKey(activePostcode);
+        setExistingMatches(
+          asList<ParentAddress>(res.data?.info)
+            .filter(
+              (row) =>
+                !wanted || !row.pin_code || postcodeKey(row.pin_code) === wanted,
+            )
+            .slice(0, 3),
+        );
+      } catch {
+        if (!cancelled) setExistingMatches([]);
+      }
+    }, 500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [open, companyId, activeStreet, activePostcode]);
 
   const patchSite = (key: string, patch: Partial<DraftSite>) => {
     setSites((current) =>
@@ -3015,6 +3064,76 @@ function AddAddressDialog({
           label="Allow duplicate"
         />
       </Tooltip>
+    ) : null;
+
+  const renderExistingMatches = () =>
+    existingMatches.length ? (
+      <Box
+        sx={{
+          mt: 1.5,
+          border: 1,
+          borderColor: "#f3d9a4",
+          bgcolor: "#fff8ea",
+          borderRadius: 2,
+          px: 1.5,
+          py: 1,
+        }}
+      >
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={1}
+          sx={{ color: "#956208", pb: 0.75 }}
+        >
+          <IconMapPin size={16} />
+          <Typography variant="body2" fontWeight={600}>
+            {existingMatches.length === 1
+              ? "This address is already in the system"
+              : "These addresses are already in the system"}
+          </Typography>
+        </Stack>
+        {existingMatches.map((match) => (
+          <Stack
+            key={match.id}
+            direction="row"
+            alignItems="center"
+            spacing={1}
+            sx={{ py: 0.75, borderTop: 1, borderColor: "#f3d9a4" }}
+          >
+            <Box flex={1} minWidth={0}>
+              <Typography variant="body2" fontWeight={600} noWrap>
+                {match.short_name || match.name}
+              </Typography>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                display="block"
+                noWrap
+              >
+                {[
+                  match.short_name ? match.name : null,
+                  match.pin_code,
+                  Number(match.cases) === 1
+                    ? "1 case"
+                    : `${Number(match.cases) || 0} cases`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </Typography>
+            </Box>
+            {mode === "single" ? (
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() => onUseExisting(match, projectId)}
+                sx={{ flexShrink: 0 }}
+              >
+                Use this address
+              </Button>
+            ) : null}
+          </Stack>
+        ))}
+      </Box>
     ) : null;
 
   const renderSiteFields = (site: DraftSite) => (
@@ -3139,6 +3258,7 @@ function AddAddressDialog({
               <>
                 {renderSiteFields(visibleSites[0])}
                 {renderDuplicateSwitch(visibleSites[0])}
+                {renderExistingMatches()}
               </>
             ) : null}
             {mode === "group"
@@ -3205,6 +3325,7 @@ function AddAddressDialog({
                           onClick={(event) => event.stopPropagation()}
                         >
                           {renderSiteFields(site)}
+                          {renderExistingMatches()}
                         </Box>
                       ) : null}
                     </Box>

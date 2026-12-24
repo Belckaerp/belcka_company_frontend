@@ -33,14 +33,12 @@ import { pageTabsSx } from "@/utils/theme/compactTokens";
 import BlankCard from "@/app/components/shared/BlankCard";
 import DigitalIDCard from "@/app/components/common/users-card/UserDigitalCard";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
-import HealthInfo from "../../user-profile-setting/health-info";
 import BillingInfo from "../../user-profile-setting/billing-info";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import PhoneInput from "react-phone-input-2";
 import { getPhoneError } from "@/utils/phone";
 import "react-phone-input-2/lib/material.css";
-import Notifications from "../../user-profile-setting/notifications";
 import toast from "react-hot-toast";
 import ComapnyRate from "../../user-profile-setting/company-rate";
 import Payments from "../../user-profile-setting/payments";
@@ -113,8 +111,6 @@ const TablePagination = () => {
     "Billing Info",
     "Rate",
     "Leaves",
-    "Health Info",
-    "Notification Settings",
     "Payments",
     "Contracts",
     "Login Details",
@@ -150,6 +146,8 @@ const TablePagination = () => {
         (label !== "Documents" || canViewDocuments),
     );
   // found by label: its position shifts when the Contracts tab is hidden
+  const paymentsTab = visibleTabs.indexOf("Payments");
+  const contractsTab = visibleTabs.indexOf("Contracts");
   const loginDetailsTab = visibleTabs.indexOf("Login Details");
   const documentsTab = visibleTabs.indexOf("Documents");
 
@@ -579,7 +577,7 @@ const TablePagination = () => {
           break;
         case "contracts":
           // Only once we know they may see it; otherwise stay on the first tab.
-          setValue(canManageContracts ? 7 : 0);
+          setValue(canManageContracts ? contractsTab : 0);
           break;
         default:
           setValue(0);
@@ -1117,22 +1115,6 @@ const TablePagination = () => {
                           companyId={Number(user.company_id)}
                         />
                       </Box>
-                      <Box hidden={value !== 4}>
-                        <HealthInfo
-                          userId={Number(userId)}
-                          active={value === 4}
-                          canEdit={canModifyUserDetails}
-                          readOnly={!canModifyUserDetails}
-                        />
-                      </Box>
-
-                      <Box hidden={value !== 5}>
-                        <Notifications
-                          companyId={Number(user.company_id)}
-                          active={value === 5}
-                          userId={Number(userId)}
-                        />
-                      </Box>
                     </>
                   )}
                 </fieldset>
@@ -1149,20 +1131,20 @@ const TablePagination = () => {
                   </Box>
                 ) : (
                   <>
-                    <Box hidden={value !== 6}>
+                    <Box hidden={value !== paymentsTab}>
                       <Payments
                         companyId={Number(user.company_id)}
-                        active={value === 6}
+                        active={value === paymentsTab}
                         userId={Number(userId)}
                         isShow={false}
                         disableDateFilter={true}
                         readOnly={!canModifyUserDetails}
                       />
                     </Box>
-                    <Box hidden={value !== 7 || !canManageContracts}>
+                    <Box hidden={contractsTab < 0 || value !== contractsTab}>
                       <UserContracts
                         userId={Number(userId)}
-                        active={value === 7 && canManageContracts}
+                        active={contractsTab >= 0 && value === contractsTab}
                         canEdit={canModifyUserDetails}
                       />
                     </Box>

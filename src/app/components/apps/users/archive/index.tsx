@@ -123,7 +123,8 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [dialogAction, setDialogAction] = useState<DialogAction>(null);
     const session = useSession();
-    const user = session.data?.user as User & { company_id?: string | null };
+    const user = session.data?.user as User & { company_id?: string | null; user_role_id?: number | null };
+    const isCompanyAdmin = Number(user?.user_role_id) === 1;
     const [fetchUser, setFetchUser] = useState<boolean>(false);
     const [supervisorReplacementOpen, setSupervisorReplacementOpen] = useState(false);
     const [newSupervisorId, setNewSupervisorId] = useState<number | ''>('');
@@ -211,6 +212,7 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
     };
 
     const handleOpenConfirm = (action: DialogAction) => {
+        if (action === "remove" && !isCompanyAdmin) return;
         const selectedIds = Array.from(selectedRowIds).filter(Boolean);
         setUsersToAction(selectedIds);
         setDialogAction(action);
@@ -518,15 +520,17 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
                             </Button>
 
                             {/* Remove */}
-                            <Button
-                                variant="outlined"
-                                color="error"
-                                startIcon={<IconTrash width={18} />}
-                                onClick={() => handleOpenConfirm("remove")}
-                            >
-                                Remove User{selectedRowIds.size > 1 ? "s" : ""} (
-                                {selectedRowIds.size})
-                            </Button>
+                            {isCompanyAdmin && (
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    startIcon={<IconTrash width={18} />}
+                                    onClick={() => handleOpenConfirm("remove")}
+                                >
+                                    Remove User{selectedRowIds.size > 1 ? "s" : ""} (
+                                    {selectedRowIds.size})
+                                </Button>
+                            )}
                         </Stack>
                     )}
                 </Stack>

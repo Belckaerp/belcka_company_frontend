@@ -2,6 +2,7 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import AdminGeneral from "./AdminGeneral";
 import SectionTabs from "./SectionTabs";
 import { SettingsAccessProvider } from "@/app/components/apps/surveys/settings/access";
@@ -67,6 +68,12 @@ const NhfRates = load(() => import("@/app/components/apps/surveys/settings/nhf-r
 // Health & Safety settings (Health and Safety › Settings tab): Hazards | Incident types | Threat levels
 const SafetySettings = load(() => import("@/app/components/apps/health-safety/setting/SafetySettings"));
 
+// Opened from Edit project's Shift management button with that project open (?project_id=).
+const AdminShiftManagement = () => {
+  const projectId = Number(useSearchParams()?.get("project_id")) || null;
+  return <ShiftManagement initialProjectId={projectId} />;
+};
+
 // The pages of General's left menu (keys and permissions in generalPages.ts).
 const generalPages = ({ onSaveSuccess }: PanelContext): Record<string, () => React.ReactNode> => ({
   notifications: () => <NotificationSettings />,
@@ -81,7 +88,7 @@ const generalPages = ({ onSaveSuccess }: PanelContext): Record<string, () => Rea
   "work-before-billing": () => <BookkeeperSetting onSaveSuccess={onSaveSuccess} limitedAccess={false} part="billing" />,
   "payroll-cycle": () => <Payroll onSaveSuccess={onSaveSuccess} />,
   shifts: () => <ShiftLists />,
-  "shift-management": () => <ShiftManagement initialProjectId={null} />,
+  "shift-management": () => <AdminShiftManagement />,
   "expense-categories": () => <ExpenseCategoryList />,
   "pay-rates": () => <RateSetting />,
   "working-hours": () => <BookkeeperGeneral onSaveSuccess={onSaveSuccess} part="working-hours" />,

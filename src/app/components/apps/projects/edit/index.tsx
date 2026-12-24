@@ -8,6 +8,7 @@ import {
   Autocomplete,
   TextField,
   Stack,
+  MenuItem,
 } from "@mui/material";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
@@ -121,6 +122,9 @@ interface EditProjectProps {
   ) => void;
   embedded?: boolean;
   showSettingsAccess?: boolean;
+  sections?: { id: number; name: string }[];
+  sectionId?: string;
+  onSectionChange?: (sectionId: string) => void;
 }
 
 const EditProject: React.FC<EditProjectProps> = ({
@@ -136,6 +140,9 @@ const EditProject: React.FC<EditProjectProps> = ({
   isSaving,
   embedded = false,
   showSettingsAccess = false,
+  sections,
+  sectionId = "",
+  onSectionChange,
 }) => {
   const router = useRouter();
 
@@ -704,22 +711,10 @@ const EditProject: React.FC<EditProjectProps> = ({
       return;
     }
 
-    const returnTo =
-      typeof window !== "undefined"
-        ? `${window.location.pathname}${window.location.search}`
-        : "/apps/project/list";
-
-    sessionStorage.setItem(
-      "shift_management_project",
-      JSON.stringify({
-        project_id: Number(projectId),
-        project_name: formData.name || project?.name || "",
-        return_to: returnTo,
-      }),
-    );
-
     onClose();
-    router.push("/apps/time-clock/list");
+    router.push(
+      `/system-admin/admin/general?page=shift-management&project_id=${Number(projectId)}`,
+    );
   };
 
   // The fields (the same state for the Project detail settings page and for the popup).
@@ -1084,6 +1079,29 @@ const EditProject: React.FC<EditProjectProps> = ({
                     />
                   </FieldGroup>
                 );
+                const sectionField = sections ? (
+                  <FieldGroup embedded={embedded}>
+                    <FieldLabel embedded={embedded}>Section</FieldLabel>
+                    <CustomTextField
+                      select
+                      id="section_id"
+                      value={sectionId}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        onSectionChange?.(e.target.value)
+                      }
+                      SelectProps={{ displayEmpty: true }}
+                      variant="outlined"
+                      fullWidth
+                    >
+                      <MenuItem value="">No section</MenuItem>
+                      {sections.map((section) => (
+                        <MenuItem key={section.id} value={String(section.id)}>
+                          {section.name}
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>
+                  </FieldGroup>
+                ) : null;
                 const allowWorkSwitch = (
                   <IOSSwitch
                     color="primary"
@@ -1140,6 +1158,7 @@ const EditProject: React.FC<EditProjectProps> = ({
                 return (
                   <>
                     {nameField}
+                    {sectionField}
                     <Box sx={modalPairSx}>
                       {codeField}
                       {budgetField}
