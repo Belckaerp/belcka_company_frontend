@@ -36,6 +36,7 @@ import {
   SortingState} from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
 import {
+  IconArrowLeft,
   IconDotsVertical,
   IconDownload,
   IconFilter,
@@ -47,6 +48,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import toast from "react-hot-toast";
@@ -205,6 +207,7 @@ const EllipsisCell = ({
 };
 
 const InvoiceList = () => {
+  const router = useRouter();
   const session = useSession();
   const user = session.data?.user as User & { company_id?: number | null };
   const companyId = user?.company_id ? Number(user.company_id) : null;
@@ -939,6 +942,16 @@ Team Belcka
           alignItems={{ sm: "center" }}
         >
           <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
+            <IconButton
+              size="small"
+              aria-label="Back"
+              title="Back"
+              onClick={() =>
+                window.history.length > 1 ? router.back() : router.push("/dashboard/buyer")
+              }
+            >
+              <IconArrowLeft size={18} />
+            </IconButton>
             <TextField
               size="small"
               placeholder="Search..."

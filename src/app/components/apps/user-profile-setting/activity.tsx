@@ -44,6 +44,8 @@ import {
   DEFAULT_PAGE_SIZE,
 } from "@/app/components/common/TablePaginationFooter";
 import toast from "react-hot-toast";
+import { endOfMonth, format, startOfMonth } from "date-fns";
+import DateRangePickerBox, { TOOLBAR_DATE_FIELD_SX } from "@/app/components/common/DateRangePickerBox";
 import DiffChanges from "@/app/components/common/DiffChanges";
 import {
   BILLING_FIELD_ORDER,
@@ -418,6 +420,8 @@ const UserActivity: React.FC<UserActivityProps> = ({
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
   const [totalItems, setTotalItems] = useState(0);
+  const [startDate, setStartDate] = useState<Date | null>(() => startOfMonth(new Date()));
+  const [endDate, setEndDate] = useState<Date | null>(() => endOfMonth(new Date()));
 
   const [filters, setFilters] = useState<UserFilters>(DEFAULT_USER_FILTERS);
   const [tempFilters, setTempFilters] = useState(filters);
@@ -448,6 +452,12 @@ const UserActivity: React.FC<UserActivityProps> = ({
           page: page + 1,
           limit: rowsPerPage,
           get_diffs: 1,
+          ...(startDate && endDate
+            ? {
+                start_date: format(startDate, "dd/MM/yyyy"),
+                end_date: format(endDate, "dd/MM/yyyy"),
+              }
+            : {}),
           ...(filters.type.length > 0 ? { types: filters.type.join(",") } : {}),
           ...(filters.status.length > 0
             ? { statuses: filters.status.join(",") }
@@ -477,6 +487,8 @@ const UserActivity: React.FC<UserActivityProps> = ({
     filters,
     page,
     rowsPerPage,
+    startDate,
+    endDate,
   ]);
 
   useEffect(() => {
@@ -756,12 +768,26 @@ const UserActivity: React.FC<UserActivityProps> = ({
           borderColor: "divider",
           flexShrink: 0,
           display: "flex",
-          justifyContent: "end",
+          justifyContent: "space-between",
           alignItems: "center",
           gap: 1,
           flexWrap: "wrap",
         }}
       >
+        <DateRangePickerBox
+          from={startDate}
+          to={endDate}
+          onChange={(range) => {
+            if (range.from && range.to) {
+              setStartDate(range.from);
+              setEndDate(range.to);
+              setPage(0);
+            }
+          }}
+          buttonLabelAlign="left"
+          buttonMinWidth={0}
+          buttonSx={TOOLBAR_DATE_FIELD_SX}
+        />
         <Button
           variant="contained"
           onClick={() => {

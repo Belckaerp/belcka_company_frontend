@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   Box,
@@ -26,6 +26,7 @@ import {
   TableHead,
   TableRow,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import {
@@ -75,6 +76,7 @@ import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibi
 import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
+import IOSSwitch from "@/app/components/common/IOSSwitch";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
@@ -627,6 +629,46 @@ const ProjectDashboard = () => {
   const { permissions } = usePermissions();
   const isAdmin = Number(user?.user_role_id) === 1;
   const [projectAccessOpen, setProjectAccessOpen] = useState(false);
+  const [statusLoadingIds, setStatusLoadingIds] = useState<Set<number>>(new Set());
+
+  const changeStatus = useCallback(
+    async (project: ProjectDashboardRow, checked: boolean) => {
+      setStatusLoadingIds((current) => new Set(current).add(project.id));
+      try {
+        const result = await api.post("project/change-status", {
+          id: project.id,
+          company_id: user?.company_id,
+          status: checked,
+        });
+        if (result.data?.IsSuccess) {
+          const update = (row: ProjectDashboardRow) =>
+            row.id === project.id
+              ? { ...row, status: checked ? 1 : 0, status_text: checked ? "Active" : "Closed" }
+              : row;
+          setData((current) => current.map(update));
+          setSections((current) =>
+            current.map((section) => ({ ...section, projects: section.projects.map(update) })),
+          );
+          toast.success(
+            result.data.message ||
+              (checked ? "Project marked as active!" : "Project marked as closed!"),
+          );
+        } else {
+          toast.error(result.data?.message || "Failed to change status");
+        }
+      } catch (error) {
+        console.error(error);
+        toast.error("Failed to change status");
+      } finally {
+        setStatusLoadingIds((current) => {
+          const next = new Set(current);
+          next.delete(project.id);
+          return next;
+        });
+      }
+    },
+    [user?.company_id],
+  );
 
   const handleSelectAllRows = (checked: boolean) => {
     if (checked) {
@@ -1234,6 +1276,46 @@ const ProjectDashboard = () => {
           </Typography>
         ),
       }),
+      columnHelper.accessor("status", {
+        header: () => <HeaderLabel>Status</HeaderLabel>,
+        meta: { label: "Status" },
+        cell: ({ row }) => {
+          const active = Number(row.original.status) === 1;
+          return (
+            <Tooltip
+              title={
+                isAdmin
+                  ? active
+                    ? "Running"
+                    : "Closed"
+                  : active
+                    ? "Active"
+                    : "Closed"
+              }
+            >
+              <span
+                style={{ display: "inline-flex" }}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <IOSSwitch
+                  checked={active}
+                  disabled={!isAdmin || statusLoadingIds.has(row.original.id)}
+                  sx={{
+                    "&&": {
+                      "& .MuiSwitch-track": { backgroundColor: "success.main" },
+                      "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
+                        backgroundColor: "warning.main",
+                      },
+                    },
+                  }}
+                  onChange={(event) => void changeStatus(row.original, event.target.checked)}
+                  inputProps={{ "aria-label": `${row.original.name} active` }}
+                />
+              </span>
+            </Tooltip>
+          );
+        },
+      }),
       columnHelper.accessor("working_teams", {
         header: () => <HeaderLabel>Teams</HeaderLabel>,
         meta: { label: "Teams" },
@@ -1367,7 +1449,7 @@ const ProjectDashboard = () => {
         ),
       }),
     ],
-    [currency, data, hoveredRow, selectedRowIds, user?.company_id],
+    [changeStatus, currency, data, hoveredRow, isAdmin, selectedRowIds, statusLoadingIds, user?.company_id],
   );
 
   const {

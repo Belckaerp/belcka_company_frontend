@@ -6,7 +6,7 @@ import api from '@/utils/axios';
 
 export const RELATIONSHIPS = ['Partner', 'Parent', 'Sibling', 'Child', 'Relative', 'Friend', 'Other'];
 
-const Footer = ({onCancel, onSave, busy, disabled}: {onCancel: () => void; onSave: () => void; busy: boolean; disabled?: boolean}) => (
+export const Footer = ({onCancel, onSave, busy, disabled}: {onCancel: () => void; onSave: () => void; busy: boolean; disabled?: boolean}) => (
     <Stack direction="row" justifyContent="flex-end" gap={1} sx={{mt: 1}}>
         <Button variant="outlined" onClick={onCancel} disabled={busy}>
             Cancel

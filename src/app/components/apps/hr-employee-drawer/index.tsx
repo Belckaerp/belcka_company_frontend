@@ -149,7 +149,7 @@ const HrEmployeeDrawer = ({userId, onClose, onChanged}: {userId: number | null; 
     const [savingRtw, setSavingRtw] = useState(false);
     const session = useSession();
     const companyId = Number((session.data?.user as User & {company_id?: number})?.company_id) || 0;
-    const [editing, setEditing] = useState<'personal' | 'emergency' | null>(null);
+    const [editing, setEditing] = useState<'personal' | 'emergency' | 'health' | null>(null);
     const [dialog, setDialog] = useState<'leave' | 'limit' | 'document' | 'contract' | null>(null);
     const [allLeaves, setAllLeaves] = useState(false);
     const [allDocs, setAllDocs] = useState(false);
@@ -328,7 +328,15 @@ const HrEmployeeDrawer = ({userId, onClose, onChanged}: {userId: number | null; 
                                             {editing !== 'emergency' && <LinkButton icon={d.emergency_contact ? IconPencil : IconPlus} label={d.emergency_contact ? 'Edit' : 'Add contact'} onClick={() => setEditing('emergency')} />}
                                         </Stack>
                                         {editing === 'emergency' ? (
-                                            <EmergencyForm userId={d.user_id} values={d.emergency_contact} onCancel={() => setEditing(null)} onSaved={saved} />
+                                            <EmergencyForm
+                                                userId={d.user_id}
+                                                values={d.emergency_contact}
+                                                onCancel={() => setEditing(null)}
+                                                onSaved={() => {
+                                                    saved();
+                                                    setHealthKey((k) => k + 1);
+                                                }}
+                                            />
                                         ) : d.emergency_contact ? (
                                             <Box sx={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.75}}>
                                                 <Field label="Contact name" value={d.emergency_contact.name} />
@@ -502,13 +510,16 @@ const HrEmployeeDrawer = ({userId, onClose, onChanged}: {userId: number | null; 
                             </Stack>
                         </Box>
                         <Box sx={{mt: 2}}>
-                            <Panel icon={IconHeartbeat} title="Health info">
+                            <Panel icon={IconHeartbeat} title="Health info" action={editing !== 'health' ? <LinkButton icon={IconPencil} label="Edit" onClick={() => setEditing('health')} /> : undefined}>
                                 <HealthInfo
                                     key={healthKey}
                                     userId={d.user_id}
                                     active={Boolean(userId)}
                                     canEdit
+                                    editing={editing === 'health'}
+                                    onCancel={() => setEditing(null)}
                                     onSaved={() => {
+                                        setEditing(null);
                                         setHealthKey((k) => k + 1);
                                         load();
                                     }}

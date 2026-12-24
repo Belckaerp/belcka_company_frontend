@@ -61,20 +61,33 @@ import {
 import { moreButtonSx } from "@/utils/theme/compactTokens";
 
 // buyer-dashboard-detailed activity: orders placed each day of the period ("YYYY-MM-DD")
-type ActivityDay = { date: string; purchase_orders: number; internal_orders: number };
+type ActivityDay = {
+  date: string;
+  purchase_orders: number;
+  internal_orders: number;
+};
 
 // Recent activity bars: a bar a day up to a month, else a week, else a month.
 const activityBars = (days: ActivityDay[]) => {
-  const unit = days.length <= 31 ? "day" : days.length <= 120 ? "week" : "month";
+  const unit =
+    days.length <= 31 ? "day" : days.length <= 120 ? "week" : "month";
   const bars: { label: string; count: number }[] = [];
   let key = "";
   for (const day of days) {
     const d = dayjs(day.date);
-    const start = unit === "day" ? d : unit === "week" ? d.subtract((d.day() + 6) % 7, "day") : d.startOf("month");
+    const start =
+      unit === "day"
+        ? d
+        : unit === "week"
+          ? d.subtract((d.day() + 6) % 7, "day")
+          : d.startOf("month");
     const startKey = start.format("YYYY-MM-DD");
     if (startKey !== key) {
       key = startKey;
-      bars.push({ label: start.format(unit === "month" ? "MMM YY" : "D MMM"), count: 0 });
+      bars.push({
+        label: start.format(unit === "month" ? "MMM YY" : "D MMM"),
+        count: 0,
+      });
     }
     bars[bars.length - 1].count += day.purchase_orders + day.internal_orders;
   }
@@ -464,7 +477,6 @@ const BuyerDashboard = () => {
     );
   }
 
-
   // Overview (client's design playground): number boxes, the dates, tiles and two charts.
   // Each tile opens its part of the dashboard in a pop-up, so every list and action is still here.
   const money = (value?: number) =>
@@ -484,28 +496,28 @@ const BuyerDashboard = () => {
   const tileIcon = <IconFileText size={23} stroke={1.5} />;
   const SECTION_ACTIONS: Record<string, React.ReactNode> = {
     "Purchase Orders": (
-        <Link
-          href="/apps/purchase-orders/list"
-          style={{
-            color: "#4A8BFA",
-            fontSize: "0.875rem",
-            textDecoration: "none",
-          }}
-        >
-          View all orders
-        </Link>
+      <Link
+        href="/apps/purchase-orders/list"
+        style={{
+          color: "#4A8BFA",
+          fontSize: "0.875rem",
+          textDecoration: "none",
+        }}
+      >
+        View all orders
+      </Link>
     ),
     Invoices: (
-        <Link
-          href="/apps/invoices/list"
-          style={{
-            color: "#4A8BFA",
-            fontSize: "0.875rem",
-            textDecoration: "none",
-          }}
-        >
-          View all invoices
-        </Link>
+      <Link
+        href="/apps/invoices/list"
+        style={{
+          color: "#4A8BFA",
+          fontSize: "0.875rem",
+          textDecoration: "none",
+        }}
+      >
+        View all invoices
+      </Link>
     ),
   };
   const SECTION_CONTENT: Record<string, React.ReactNode> = {
@@ -589,8 +601,7 @@ const BuyerDashboard = () => {
             </Typography>
             <Typography variant="h4" fontWeight={600}>
               {data?.currency}
-              {data?.summary?.total_orders?.value?.toLocaleString() ||
-                "0.00"}
+              {data?.summary?.total_orders?.value?.toLocaleString() || "0.00"}
             </Typography>
             <Typography variant="caption" color="textSecondary">
               This Period
@@ -806,18 +817,15 @@ const BuyerDashboard = () => {
                         fontWeight: 600,
                         fontSize: "0.75rem",
                         height: "24px",
-                        textTransform: "capitalize"
+                        textTransform: "capitalize",
                       }}
                     />
                   </TableCell>
                   <TableCell>
                     {data?.currency}
-                    {Number(row.total_incl_vat).toLocaleString(
-                      undefined,
-                      {
-                        minimumFractionDigits: 2,
-                      },
-                    )}
+                    {Number(row.total_incl_vat).toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                    })}
                   </TableCell>
                 </TableRow>
               );
@@ -909,12 +917,8 @@ const BuyerDashboard = () => {
             <TableRow>
               <TableCell>Supplier</TableCell>
               <TableCell sx={{ textAlign: "center" }}>Orders</TableCell>
-              <TableCell sx={{ textAlign: "right" }}>
-                Total Value
-              </TableCell>
-              <TableCell sx={{ textAlign: "center" }}>
-                % of Spend
-              </TableCell>
+              <TableCell sx={{ textAlign: "right" }}>Total Value</TableCell>
+              <TableCell sx={{ textAlign: "center" }}>% of Spend</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -929,9 +933,7 @@ const BuyerDashboard = () => {
                     }}
                   >
                     <Image
-                      src={
-                        row.image_url || "/images/products/product.svg"
-                      }
+                      src={row.image_url || "/images/products/product.svg"}
                       alt="Supplier"
                       width={15}
                       height={15}
@@ -1022,49 +1024,15 @@ const BuyerDashboard = () => {
         }
         right={
           <>
-            <IconButton
-              sx={moreButtonSx}
-              id="basic-button"
-              aria-controls={openMenu2 ? "basic-menu" : undefined}
-              aria-haspopup="true"
-              aria-expanded={openMenu2 ? "true" : undefined}
-              onClick={(e) => {
-                handleClick2(e);
-              }}
+            <Button
+              component={Link}
+              href="/apps/invoices/list"
+              variant="contained"
+              startIcon={<IconFileInvoice width={18} />}
+              sx={{ ml: 1, textTransform: "none" }}
             >
-              <IconDotsVertical width={18} />
-            </IconButton>
-            <Menu
-              id="basic-menu"
-              anchorEl={anchorEl2}
-              open={openMenu2}
-              onClose={handleClose2}
-              slotProps={{
-                list: {
-                  "aria-labelledby": "basic-button",
-                },
-              }}
-            >
-              <MenuItem onClick={handleClose2}>
-                <Link
-                  color="body1"
-                  href="/apps/invoices/list"
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconFileInvoice width={18} />
-                  </ListItemIcon>
-                  Invoices
-                </Link>
-              </MenuItem>
-            </Menu>
+              Invoices
+            </Button>
           </>
         }
       />
@@ -1080,10 +1048,7 @@ const BuyerDashboard = () => {
         }}
       >
         {REPORT_TYPES.map((report) => (
-          <MenuItem
-            key={report.value}
-            onClick={() => handleMenuClick(report)}
-          >
+          <MenuItem key={report.value} onClick={() => handleMenuClick(report)}>
             <Link
               href="#"
               style={{
@@ -1139,9 +1104,7 @@ const BuyerDashboard = () => {
               <CustomTextField
                 {...params}
                 placeholder={
-                  selectedItems.length > 0
-                    ? ""
-                    : `Select ${selectedReportType}`
+                  selectedItems.length > 0 ? "" : `Select ${selectedReportType}`
                 }
               />
             )}
@@ -1165,22 +1128,42 @@ const BuyerDashboard = () => {
       </Dialog>
 
       <TileGrid>
-        <LinkTile label="Create Purchase Order" icon={tileIcon} onClick={() => setProductDrawerOpen(true)} />
-        <LinkTile label="Invoices" icon={tileIcon} onClick={() => setSection("Invoices")} />
+        <LinkTile
+          label="Create Purchase Order"
+          icon={tileIcon}
+          onClick={() => setProductDrawerOpen(true)}
+        />
+        <LinkTile
+          label="Invoices"
+          icon={tileIcon}
+          onClick={() => setSection("Invoices")}
+        />
         <LinkTile label="Reports" icon={tileIcon} onClick={handleClick} />
-        <LinkTile label="Orders Summary" icon={tileIcon} onClick={() => setSection("Orders Summary")} />
+        <LinkTile
+          label="Orders Summary"
+          icon={tileIcon}
+          onClick={() => setSection("Orders Summary")}
+        />
         <LinkTile
           label="Order Status Overview"
           icon={tileIcon}
           onClick={() => setSection("Order Status Overview")}
         />
-        <LinkTile label="Purchase Orders" icon={tileIcon} onClick={() => setSection("Purchase Orders")} />
+        <LinkTile
+          label="Purchase Orders"
+          icon={tileIcon}
+          onClick={() => setSection("Purchase Orders")}
+        />
         <LinkTile
           label="Recent Internal Orders"
           icon={tileIcon}
           onClick={() => setSection("Recent Internal Orders")}
         />
-        <LinkTile label="Top Suppliers" icon={tileIcon} onClick={() => setSection("Top Suppliers")} />
+        <LinkTile
+          label="Top Suppliers"
+          icon={tileIcon}
+          onClick={() => setSection("Top Suppliers")}
+        />
       </TileGrid>
       <PurchaseProductList
         open={productDrawerOpen}
@@ -1204,15 +1187,26 @@ const BuyerDashboard = () => {
           />
         </ChartCard>
         <ChartCard title="Recent activity">
-          <BarChart name="Orders" categories={activity.map((a) => a.label)} values={activity.map((a) => a.count)} />
+          <BarChart
+            name="Orders"
+            categories={activity.map((a) => a.label)}
+            values={activity.map((a) => a.count)}
+          />
         </ChartCard>
       </ChartGrid>
 
-      <Dialog open={!!section} onClose={() => setSection(null)} fullWidth maxWidth="md">
+      <Dialog
+        open={!!section}
+        onClose={() => setSection(null)}
+        fullWidth
+        maxWidth="md"
+      >
         <DialogTitle>{section}</DialogTitle>
         <DialogContent>{section && SECTION_CONTENT[section]}</DialogContent>
         <DialogActions>
-          <Box sx={{ mr: "auto", pl: 1 }}>{section && SECTION_ACTIONS[section]}</Box>
+          <Box sx={{ mr: "auto", pl: 1 }}>
+            {section && SECTION_ACTIONS[section]}
+          </Box>
           <Button onClick={() => setSection(null)}>Close</Button>
         </DialogActions>
       </Dialog>
