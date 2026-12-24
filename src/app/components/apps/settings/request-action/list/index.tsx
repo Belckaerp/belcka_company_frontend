@@ -26,20 +26,26 @@ import {
     IconLayoutList,
     IconBriefcase,
     IconCalendarEvent,
+    IconCash,
     IconChartPie,
     IconChevronDown,
     IconChevronRight,
+    IconClockEdit,
     IconClockPlus,
     IconCoin,
     IconCreditCard,
     IconEye,
+    IconFileInvoice,
     IconInfoCircle,
     IconLink,
+    IconLock,
+    IconLockOpen,
     IconPencil,
     IconSearch,
     IconSettings,
     IconShieldCheck,
     IconTicket,
+    IconTrash,
     IconUser,
     IconUsers,
     IconUsersGroup,
@@ -57,7 +63,16 @@ import { userMatchesSearch } from '@/utils/userSearch';
 
 // Every request type an admin can give view / approve permission for.
 // `name` is what admins see; `slug` is the key the backend and mobile app use, so it never changes.
-const REQUEST_TYPES = [
+// `actionOnly` types are Time Clock actions, not requests: a user is allowed (Approver) or not, there are no viewers.
+// They are the same settings as System Administration › General › Timesheet actions.
+const REQUEST_TYPES: {
+    name: string;
+    description: string;
+    slug: string;
+    module: string;
+    icon: React.ElementType;
+    actionOnly?: boolean;
+}[] = [
     {
         name: 'Timesheet changes',
         description: 'A user adds or edits hours, pricework or adjustments on a timesheet',
@@ -65,8 +80,12 @@ const REQUEST_TYPES = [
         module: 'bookkeeper',
         icon: IconClockPlus,
     },
-    // Editing hours directly (no request), Lock, Unlock, Paid and Delete on Time Clock are managed in
-    // Time Clock → Settings → Bookkeeper Setting.
+    { name: 'Edit hours', description: 'Edit hours on a timesheet directly, without a request', slug: 'timesheet_edit_hours', module: 'bookkeeper', icon: IconClockEdit, actionOnly: true },
+    { name: 'Lock timesheets', description: 'Lock timesheets in Time Clock', slug: 'timesheet_lock', module: 'bookkeeper', icon: IconLock, actionOnly: true },
+    { name: 'Unlock timesheets', description: 'Unlock locked timesheets in Time Clock', slug: 'timesheet_unlock', module: 'bookkeeper', icon: IconLockOpen, actionOnly: true },
+    { name: 'Mark as paid', description: 'Mark timesheets as paid in Time Clock', slug: 'timesheet_paid', module: 'bookkeeper', icon: IconCash, actionOnly: true },
+    { name: 'Mark as paid by invoice', description: 'Mark timesheets as paid by invoice in Time Clock', slug: 'timesheet_paid_by_invoice', module: 'bookkeeper', icon: IconFileInvoice, actionOnly: true },
+    { name: 'Delete timesheets', description: 'Delete hours, pricework, expenses and penalties in a date range. Paid records stay', slug: 'timesheet_delete', module: 'bookkeeper', icon: IconTrash, actionOnly: true },
     {
         name: 'Leave',
         description: 'A user applies for leave or changes a leave',
@@ -129,6 +148,7 @@ const REQUEST_MODULES = [
 ];
 
 const moduleOf = (slug: string) => REQUEST_TYPES.find((type) => type.slug === slug)?.module;
+const isActionOnly = (slug?: string) => Boolean(REQUEST_TYPES.find((type) => type.slug === slug)?.actionOnly);
 
 const LIST_COLUMNS = { xs: '1fr', md: 'minmax(260px, 1.3fr) minmax(200px, 1fr) minmax(160px, 0.8fr) 48px' };
 
@@ -143,11 +163,13 @@ const withAccess = (users: { view_users: number[]; selected_users: number[] }, u
 });
 
 // None / Approver / Viewer picker of the edit modals (client's .req-role-select).
-const RoleSelect: React.FC<{ value: Access; onChange: (access: Access) => void; disabled?: boolean; label: string }> = ({
+// Time Clock actions (`actionOnly`) offer None / Allowed: Allowed is saved as Approver.
+const RoleSelect: React.FC<{ value: Access; onChange: (access: Access) => void; disabled?: boolean; label: string; actionOnly?: boolean }> = ({
     value,
     onChange,
     disabled,
     label,
+    actionOnly,
 }) => (
     <Select
         size="small"
@@ -166,8 +188,8 @@ const RoleSelect: React.FC<{ value: Access; onChange: (access: Access) => void; 
         }}
     >
         <MenuItem value="None">None</MenuItem>
-        <MenuItem value="Approver">Approver</MenuItem>
-        <MenuItem value="Viewer">Viewer</MenuItem>
+        <MenuItem value="Approver">{actionOnly ? 'Allowed' : 'Approver'}</MenuItem>
+        {!actionOnly && <MenuItem value="Viewer">Viewer</MenuItem>}
     </Select>
 );
 
@@ -562,14 +584,17 @@ const RequestActionList = () => {
 
     // Avatars (up to MAX_AVATARS, then "+N"); hover shows every name. `dim` marks users
     // that come from another request type (not saved for this one yet).
-    const renderUsers = (ids: number[], tone: 'approve' | 'view', dim = false) => {
+    const renderUsers = (ids: number[], tone: 'approve' | 'view', dim = false, actionOnly = false) => {
         const people = ids
             .map((id) => userDetailsById.get(id))
             .filter((u): u is UserData => Boolean(u));
 
         if (people.length === 0) {
             return tone === 'approve' ? (
-                <Tooltip arrow title="No approvers picked, so only admins can see and approve these requests.">
+                <Tooltip
+                    arrow
+                    title={actionOnly ? 'No users allowed, so only admins can do this.' : 'No approvers picked, so only admins can see and approve these requests.'}
+                >
                     <Stack
                         direction="row"
                         alignItems="center"
@@ -759,7 +784,7 @@ const RequestActionList = () => {
                     <Typography variant="caption" color="text.secondary" sx={{ display: { md: 'none' } }}>
                         Approvers
                     </Typography>
-                    {renderUsers(approveIds, 'approve', Boolean(inheritedFrom))}
+                    {renderUsers(approveIds, 'approve', Boolean(inheritedFrom), requestType?.actionOnly)}
                 </Box>
 
                 <Box sx={{ minWidth: 0 }}>
@@ -1226,7 +1251,9 @@ const RequestActionList = () => {
                             sx={{ flex: 1, minWidth: 200, '& .MuiInputBase-root': { height: 38 } }}
                         />
                         <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }} noWrap>
-                            {editFormData.selected_users.length} approvers · {editFormData.view_users.length - editFormData.selected_users.length} viewers
+                            {isActionOnly(editingRow?.slug)
+                                ? `${editFormData.selected_users.length} allowed`
+                                : `${editFormData.selected_users.length} approvers · ${editFormData.view_users.length - editFormData.selected_users.length} viewers`}
                         </Typography>
                     </Stack>
                     <Box sx={{ border: '1px solid #e0e3e6', borderRadius: '8px', bgcolor: '#fff', maxHeight: 360, overflowY: 'auto' }}>
@@ -1243,6 +1270,7 @@ const RequestActionList = () => {
                                         label={`Access for ${person.name}`}
                                         value={accessOf(person.id, editFormData.selected_users, editFormData.view_users)}
                                         onChange={(access) => setUserAccess(person.id, access)}
+                                        actionOnly={isActionOnly(editingRow?.slug)}
                                     />
                                 </Box>
                             ))
@@ -1328,6 +1356,7 @@ const RequestActionList = () => {
                                                         label={`Access for ${row.request_name}`}
                                                         value={userEditor.draft[row.slug] ?? 'None'}
                                                         disabled={Boolean(inheritedFrom)}
+                                                        actionOnly={type?.actionOnly}
                                                         onChange={(access) =>
                                                             setUserEditor((prev) =>
                                                                 prev ? { ...prev, draft: { ...prev.draft, [row.slug]: access } } : prev,

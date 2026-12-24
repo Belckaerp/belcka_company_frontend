@@ -180,8 +180,14 @@ type LeavesListCacheEntry = {
 
 const leavesListCache = new Map<string, LeavesListCacheEntry>();
 
-const getLeavesRangeCacheKey = (start: Date, end: Date) =>
-    `${toApiDate(start)}|${toApiDate(end)}`;
+const getLeavesRangeCacheKey = (start: Date | null, end: Date | null) =>
+    start && end ? `${toApiDate(start)}|${toApiDate(end)}` : 'all';
+
+// No range picked means "all leaves": the API is asked with all_leaves instead of dates.
+const getLeaveRangeParams = (start: Date | null, end: Date | null) =>
+    start && end
+        ? { start_date: toApiDate(start), end_date: toApiDate(end) }
+        : { all_leaves: true };
 
 const isRequestAbortError = (error: unknown) => {
     const err = error as { name?: string; code?: string };
@@ -268,39 +274,22 @@ const getMonthDays = (month: Date) => {
     return days;
 };
 
-const loadDateRangeFromStorage = () => {
+// Only column visibility is remembered; the date range always starts fresh on each visit.
+const loadColumnVisibilityFromStorage = (): VisibilityState => {
     try {
         const stored = localStorage.getItem(LEAVE_STORAGE_KEY);
-        if (!stored) return null;
-
-        const parsed = JSON.parse(stored);
-        return {
-            startDate: parsed.startDate ? new Date(parsed.startDate) : null,
-            endDate: parsed.endDate ? new Date(parsed.endDate) : null,
-            columnVisibility: parsed.columnVisibility || {},
-        };
+        return stored ? JSON.parse(stored).columnVisibility || {} : {};
     } catch (error) {
-        console.error('Error loading leave range:', error);
-        return null;
+        console.error('Error loading leave columns:', error);
+        return {};
     }
 };
 
-const saveDateRangeToStorage = (
-    startDate: Date | null,
-    endDate: Date | null,
-    columnVisibility?: VisibilityState,
-) => {
+const saveColumnVisibilityToStorage = (columnVisibility: VisibilityState) => {
     try {
-        localStorage.setItem(
-            LEAVE_STORAGE_KEY,
-            JSON.stringify({
-                startDate: startDate ? startDate.toISOString() : null,
-                endDate: endDate ? endDate.toISOString() : null,
-                columnVisibility: columnVisibility ?? loadDateRangeFromStorage()?.columnVisibility ?? {},
-            }),
-        );
+        localStorage.setItem(LEAVE_STORAGE_KEY, JSON.stringify({ columnVisibility }));
     } catch (error) {
-        console.error('Error saving leave range:', error);
+        console.error('Error saving leave columns:', error);
     }
 };
 
@@ -423,15 +412,12 @@ function LeaveActivityDrawer({
     const [history, setHistory] = useState<any[]>([]);
 
     useEffect(() => {
-        if (!open || !startDate || !endDate) return;
+        if (!open) return;
 
         const fetchActivity = async () => {
             setLoading(true);
             try {
-                const res = await api.post('user-leaves/activity', {
-                    start_date: toApiDate(startDate),
-                    end_date: toApiDate(endDate),
-                });
+                const res = await api.post('user-leaves/activity', getLeaveRangeParams(startDate, endDate));
 
                 setHistory(res.data?.data || []);
             } catch (err) {
@@ -445,7 +431,7 @@ function LeaveActivityDrawer({
         fetchActivity();
     }, [endDate, open, startDate]);
 
-    const rangeText = startDate && endDate ? `${toApiDate(startDate)} – ${toApiDate(endDate)}` : '';
+    const rangeText = startDate && endDate ? `${toApiDate(startDate)} – ${toApiDate(endDate)}` : 'All time';
     const subtitle = loading
         ? rangeText
         : [rangeText, `${history.length} record${history.length === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
@@ -701,9 +687,6 @@ const Leaves = () => {
     const session = useSession();
     const user = session.data?.user as User & { company_id?: number | null; id?: string | number | null } & { user_role_id: number; };
     const today = new Date();
-    const storedRange = typeof window !== 'undefined' ? loadDateRangeFromStorage() : null;
-    const defaultStart = startOfMonth(today);
-    const defaultEnd = endOfMonth(today);
 
     const leaveListPreferencesCookieKey = useMemo(() => {
         if (!user?.company_id) return null;
@@ -721,8 +704,8 @@ const Leaves = () => {
     const [totalRows, setTotalRows] = useState(0);
     const [pageCount, setPageCount] = useState(0);
     const [preferencesHydrated, setPreferencesHydrated] = useState(false);
-    const [startDate, setStartDate] = useState<Date | null>(storedRange?.startDate || defaultStart);
-    const [endDate, setEndDate] = useState<Date | null>(storedRange?.endDate || defaultEnd);
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
     const [calendarOpen, setCalendarOpen] = useState(false);
     const [calendarMonth, setCalendarMonth] = useState<Date>(startOfMonth(today));
     const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date>(today);
@@ -732,7 +715,7 @@ const Leaves = () => {
     const [headerMenuAnchor, setHeaderMenuAnchor] = useState<null | HTMLElement>(null);
     const [columnPopover, setColumnPopover] = useState<HTMLElement | null>(null);
     const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
-        storedRange?.columnVisibility || {},
+        () => (typeof window !== 'undefined' ? loadColumnVisibilityFromStorage() : {}),
     );
     const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
     const [hoveredRow, setHoveredRow] = useState<number | null>(null);
@@ -811,8 +794,8 @@ const Leaves = () => {
     }, [debouncedSearch, startDate, endDate, teamId, preferencesHydrated]);
 
     const fetchOverview = useCallback(async (
-        start: Date,
-        end: Date,
+        start: Date | null,
+        end: Date | null,
         search: string,
         pageIndex: number,
         pageSize: number,
@@ -827,8 +810,7 @@ const Leaves = () => {
         try {
             const overviewResponse = await api.get('user-leaves/overview', {
                 params: {
-                    start_date: toApiDate(start),
-                    end_date: toApiDate(end),
+                    ...getLeaveRangeParams(start, end),
                     ...(search ? { search } : {}),
                     ...(team ? { team_id: team } : {}),
                     page: pageIndex + 1,
@@ -859,7 +841,7 @@ const Leaves = () => {
         }
     }, []);
 
-    const fetchList = useCallback(async (start: Date, end: Date, options?: { force?: boolean }) => {
+    const fetchList = useCallback(async (start: Date | null, end: Date | null, options?: { force?: boolean }) => {
         const cacheKey = getLeavesRangeCacheKey(start, end);
 
         if (!options?.force) {
@@ -880,10 +862,7 @@ const Leaves = () => {
 
         try {
             const leavesResponse = await api.get('user-leaves/get-list', {
-                params: {
-                    start_date: toApiDate(start),
-                    end_date: toApiDate(end),
-                },
+                params: getLeaveRangeParams(start, end),
                 signal: listController.signal,
             });
 
@@ -910,14 +889,13 @@ const Leaves = () => {
     }, []);
 
     const refreshLeaves = useCallback(() => {
-        if (!startDate || !endDate) return;
         leavesListCache.delete(getLeavesRangeCacheKey(startDate, endDate));
         fetchOverview(startDate, endDate, debouncedSearch, pagination.pageIndex, pagination.pageSize, teamId);
         fetchList(startDate, endDate, { force: true });
     }, [startDate, endDate, debouncedSearch, pagination.pageIndex, pagination.pageSize, teamId, fetchOverview, fetchList]);
 
     useEffect(() => {
-        if (!preferencesHydrated || !startDate || !endDate) return;
+        if (!preferencesHydrated) return;
 
         fetchOverview(startDate, endDate, debouncedSearch, pagination.pageIndex, pagination.pageSize, teamId);
 
@@ -936,8 +914,6 @@ const Leaves = () => {
     ]);
 
     useEffect(() => {
-        if (!startDate || !endDate) return;
-
         fetchList(startDate, endDate);
 
         return () => {
@@ -946,19 +922,19 @@ const Leaves = () => {
     }, [startDate, endDate, fetchList]);
 
     useEffect(() => {
-        saveDateRangeToStorage(startDate, endDate, columnVisibility);
-    }, [startDate, endDate, columnVisibility]);
+        saveColumnVisibilityToStorage(columnVisibility);
+    }, [columnVisibility]);
 
     useEffect(() => {
         setSelectedRowIds(new Set());
     }, [summaryRows, startDate, endDate, debouncedSearch, pagination.pageIndex]);
 
     const handleDateRangeChange = (range: { from: Date | null; to: Date | null }) => {
-        if (!range.from || !range.to) return;
+        // Clear (both empty) switches back to all leaves; a half-picked range is ignored.
+        if (Boolean(range.from) !== Boolean(range.to)) return;
 
         setStartDate(range.from);
         setEndDate(range.to);
-        saveDateRangeToStorage(range.from, range.to, columnVisibility);
     };
 
     const leavesForDate = (date: Date) =>
@@ -1040,8 +1016,6 @@ const Leaves = () => {
     const tableRows = summaryRows.length ? summaryRows : fallbackSummaryRows;
 
     const openUserLeaveDetails = (userId: number, leave?: any) => {
-        if (startDate && endDate) saveDateRangeToStorage(startDate, endDate, columnVisibility);
-
         const leaveDate = parseLeaveDate(leave?.start_date ?? leave?.date ?? leave?.date_formatted);
         router.push(getUserDetailsHref(userId, {
             tab: 'leave',
@@ -1125,18 +1099,12 @@ const Leaves = () => {
                 return;
             }
 
-            if (!startDate || !endDate) {
-                setDetailDrawer({ title, leaves: [] });
-                return;
-            }
-
             setDetailDrawer({ title, leaves: [], loading: true });
 
             try {
                 const res = await api.get('user-leaves/get-list', {
                     params: {
-                        start_date: toApiDate(startDate),
-                        end_date: toApiDate(endDate),
+                        ...getLeaveRangeParams(startDate, endDate),
                         user_id: row.user_id,
                     },
                 });
@@ -1312,11 +1280,12 @@ const Leaves = () => {
         getRowId: (row) => String(row.user_id),
     });
 
-    // Calendar view: one column per day of the selected range (capped at 62 days).
+    // Calendar view: one column per day of the selected range (capped at 62 days); all leaves shows the current month.
     const calendarDates = useMemo(() => {
         const dates: Date[] = [];
-        if (!startDate || !endDate) return dates;
-        for (let d = startOfDay(startDate); d <= endDate && dates.length < 62; d = addDays(d, 1)) dates.push(d);
+        const from = startDate ?? startOfMonth(new Date());
+        const to = endDate ?? endOfMonth(new Date());
+        for (let d = startOfDay(from); d <= to && dates.length < 62; d = addDays(d, 1)) dates.push(d);
         return dates;
     }, [startDate, endDate]);
 
@@ -1351,7 +1320,7 @@ const Leaves = () => {
             <Box sx={{ px: 2, py: 1.5 }}>
                 <Stack direction={{ xs: 'column', lg: 'row' }} spacing={1} alignItems={{ lg: 'center' }} sx={{ flexWrap: { lg: 'nowrap' } }}>
                     <Stack direction={{ xs: 'column', md: 'row' }} spacing={1} alignItems={{ md: 'center' }} sx={{ flexShrink: 0 }}>
-                        <DateRangePickerBox from={startDate} to={endDate} onChange={handleDateRangeChange} />
+                        <DateRangePickerBox from={startDate} to={endDate} onChange={handleDateRangeChange} placeholder="All leaves" allowClear />
                         <TextField
                             size="small"
                             placeholder="Search employees"

@@ -44,7 +44,6 @@ interface Props {
 
 const TIME_CLOCK_DETAILS_PAGE = 'time-clock-details-page';
 const STORAGE_KEY = 'request-date-range';
-const LEAVE_STORAGE_KEY = 'leave-range';
 
 const loadDateRangeFromStorage = () => {
     try {
@@ -197,29 +196,11 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
         if (range.from && range.to) {
             setStartDate(range.from);
             setEndDate(range.to);
-            saveDateRangeToStorage(range.from, range.to);
-        }
-    };
-
-    const saveDateRangeToStorage = (startDate: Date | null, endDate: Date | null) => {
-        try {
-            const dateRange = {
-                startDate: startDate ? startDate.toDateString() : null,
-                endDate: endDate ? endDate.toDateString() : null,
-            };
-            localStorage.setItem(LEAVE_STORAGE_KEY, JSON.stringify(dateRange));
-        } catch (error) {
-            console.error('Error saving date range to localStorage:', error);
         }
     };
 
     const REQUEST_ROUTE_MAP: Record<string, (recordId?: number, startDate?: string, endDate?: string) => string> = {
-        Leave: (id, startDate, endDate) => {
-            if (startDate && endDate) {
-                saveDateRangeToStorage(new Date(startDate), new Date(endDate));
-            }
-            return getUserDetailsHref(id, { tab: 'leave' });
-        },
+        Leave: (id) => getUserDetailsHref(id, { tab: 'leave' }),
     };
 
     const formatCount = (value: any) => {
@@ -229,9 +210,6 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
     };
 
     const openUserLeaveDetails = (userId: number) => {
-        if (startDate && endDate) {
-            saveDateRangeToStorage(startDate, endDate);
-        }
         router.push(getUserDetailsHref(userId, { tab: 'leave' }));
         onClose();
     };
@@ -408,12 +386,7 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                 <Link
                                     href={getUserDetailsHref(row.user_id, { tab: 'leave' })}
                                     style={{ textDecoration: 'none', color: 'inherit', display: 'flex' }}
-                                    onClick={() => {
-                                        if (startDate && endDate) {
-                                            saveDateRangeToStorage(startDate, endDate);
-                                        }
-                                        onClose();
-                                    }}
+                                    onClick={onClose}
                                 >
                                     <Stack
                                         direction="row"
@@ -522,20 +495,7 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                         });
                                     })()}
                                     style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-                                    onClick={() => {
-                                        const formattedDate = work.start_date
-                                            ? format(parse(work.start_date, 'dd/MM/yyyy', new Date()), 'yyyy-MM-dd')
-                                            : undefined;
-
-                                        const formattedEndDate = work.end_date
-                                            ? format(parse(work.end_date, 'dd/MM/yyyy', new Date()), 'yyyy-MM-dd')
-                                            : undefined;
-
-                                        if (formattedDate && formattedEndDate) {
-                                            saveDateRangeToStorage(new Date(formattedDate), new Date(formattedEndDate));
-                                        }
-                                        onClose();
-                                    }}
+                                    onClick={onClose}
                                 >
                                     <Box
                                         sx={{

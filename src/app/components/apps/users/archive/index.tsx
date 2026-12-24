@@ -212,7 +212,7 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
     };
 
     const handleOpenConfirm = (action: DialogAction) => {
-        if (action === "remove" && !isCompanyAdmin) return;
+        if (!isCompanyAdmin) return;
         const selectedIds = Array.from(selectedRowIds).filter(Boolean);
         setUsersToAction(selectedIds);
         setDialogAction(action);
@@ -509,15 +509,17 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
                     {selectedRowIds.size > 0 && (
                         <Stack direction="row" alignItems="center" spacing={1} mb={1} mr={1}>
                             {/* Unarchive */}
-                            <Button
-                                variant="outlined"
-                                color="primary"
-                                startIcon={<IconUsersPlus width={18} />}
-                                onClick={() => handleOpenConfirm("unarchive")}
-                            >
-                                Unarchive User{selectedRowIds.size > 1 ? "s" : ""} (
-                                {selectedRowIds.size})
-                            </Button>
+                            {isCompanyAdmin && (
+                                <Button
+                                    variant="outlined"
+                                    color="primary"
+                                    startIcon={<IconUsersPlus width={18} />}
+                                    onClick={() => handleOpenConfirm("unarchive")}
+                                >
+                                    Unarchive User{selectedRowIds.size > 1 ? "s" : ""} (
+                                    {selectedRowIds.size})
+                                </Button>
+                            )}
 
                             {/* Remove */}
                             {isCompanyAdmin && (

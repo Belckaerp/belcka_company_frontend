@@ -1,32 +1,23 @@
 'use client';
 import React, {useCallback, useEffect, useState} from 'react';
-import dynamic from 'next/dynamic';
-import {Box, Button, Tab, Tabs, Typography} from '@mui/material';
+import {Box, Button, Typography} from '@mui/material';
 import {useRouter, useSearchParams} from 'next/navigation';
-import {IconAdjustments, IconArrowLeft, IconPlus} from '@tabler/icons-react';
-import {pageTabsSx} from '@/utils/theme/compactTokens';
+import {IconPlus} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import {notifyUserPermissionsChanged} from '@/lib/permissions';
-import {modalOutlinedBtnSx, modalPrimaryBtnSx} from '@/app/components/apps/surveys/shared/FormModal';
+import {modalPrimaryBtnSx} from '@/app/components/apps/surveys/shared/FormModal';
 import SetsList, {CopySetDialog} from './sets-list';
 import SetEditor from './set-editor';
 import UsersTab from './users-tab';
 import {apiMessage, SetSummary} from './lib';
 
-// Other Permissions: the older Users Permissions and User Settings screens (were System Administration tabs).
-const UsersPermissions = dynamic(() => import('@/app/components/apps/settings/user-settings'), {ssr: false});
-const UserSettingDrawer = dynamic(() => import('@/app/components/apps/users/list/user-setting-drawer'), {ssr: false});
-const noop = () => {};
-
 // Permission Access, split like the client's design (System Administration › Admin General):
-// view "sets" = the Permission Sets tab (list and editor with Web / App tabs, plus Other Permissions);
+// view "sets" = the Permission Sets tab (list and editor with Web / App tabs);
 // view "users" = which set each user has (the Users tab). Opening a set from Users goes to Permission Sets (?set=).
 const PermissionAccess = ({view = 'sets'}: {view?: 'sets' | 'users'}) => {
     const router = useRouter();
     const params = useSearchParams();
-    const [tab, setTab] = useState<'sets' | 'users' | 'other'>(view);
-    const [otherTab, setOtherTab] = useState<'users-permissions' | 'user-settings'>('users-permissions');
     const [editId, setEditId] = useState<number | null>(() => Number(params?.get('set')) || null);
     const [sets, setSets] = useState<SetSummary[]>([]);
     const [loading, setLoading] = useState(true);
@@ -53,7 +44,6 @@ const PermissionAccess = ({view = 'sets'}: {view?: 'sets' | 'users'}) => {
             router.push(`/apps/permission-access?set=${id}`);
             return;
         }
-        setTab('sets');
         setEditId(id);
     };
 
@@ -82,51 +72,17 @@ const PermissionAccess = ({view = 'sets'}: {view?: 'sets' | 'users'}) => {
                 }}
             >
                 <Typography component="h2" sx={{m: 0, fontSize: '1.25rem', lineHeight: 1.5, fontWeight: 600, letterSpacing: '-0.25px', color: '#11142d'}}>
-                    {tab === 'other' ? 'Other Permissions' : 'Permission Sets'}
+                    Permission Sets
                 </Typography>
                 <Box sx={{display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
-                    {tab === 'other' ? (
-                        <Button variant="outlined" startIcon={<IconArrowLeft size={18} />} onClick={() => setTab('sets')} sx={modalOutlinedBtnSx}>
-                            Permission Sets
-                        </Button>
-                    ) : (
-                        <>
-                            <Button
-                                variant="outlined"
-                                startIcon={<IconAdjustments size={18} />}
-                                onClick={() => {
-                                    setTab('other');
-                                    setEditId(null);
-                                }}
-                                sx={modalOutlinedBtnSx}
-                            >
-                                Other Permissions
-                            </Button>
-                            <Button variant="contained" startIcon={<IconPlus size={18} />} onClick={() => setNewOpen(true)} sx={modalPrimaryBtnSx}>
-                                New set
-                            </Button>
-                        </>
-                    )}
+                    <Button variant="contained" startIcon={<IconPlus size={18} />} onClick={() => setNewOpen(true)} sx={modalPrimaryBtnSx}>
+                        New set
+                    </Button>
                 </Box>
             </Box>
-            {/* The card grid sets its own (client's) padding; the editor and Other Permissions keep theirs. */}
-            <Box sx={{p: tab === 'sets' && !editId ? 0 : {xs: 2, md: 3}, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflowY: tab === 'users' || editId ? 'hidden' : 'auto'}}>
-                {tab === 'other' ? (
-                    <>
-                        <Tabs
-                            value={otherTab}
-                            onChange={(_, v) => setOtherTab(v)}
-                            sx={{flexShrink: 0, mb: 2, ...pageTabsSx, px: 0, borderBottom: 1, borderColor: 'divider'}}
-                        >
-                            <Tab value="users-permissions" label="Users Permissions" disableRipple />
-                            <Tab value="user-settings" label="User Settings" disableRipple />
-                        </Tabs>
-                        <Box sx={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}>
-                            {/* IP and Archive settings are pages of System Administration › General now. */}
-                            {otherTab === 'users-permissions' ? <UsersPermissions /> : <UserSettingDrawer open onClose={noop} embedded section="permissions" />}
-                        </Box>
-                    </>
-                ) : editId ? (
+            {/* The card grid sets its own (client's) padding; the editor keeps its own. */}
+            <Box sx={{p: editId ? {xs: 2, md: 3} : 0, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflowY: editId ? 'hidden' : 'auto'}}>
+                {editId ? (
                     <SetEditor
                         key={editId}
                         setId={editId}

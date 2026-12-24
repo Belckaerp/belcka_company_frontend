@@ -76,7 +76,6 @@ const AnnouncementsList = dynamic(() => import("@/app/components/apps/settings/a
 const CompanyRegistration = dynamic(() => import("@/app/components/apps/modals/register-company"), { ssr: false });
 
 const STORAGE_KEY = "feed-date-range";
-const LEAVE_STORAGE_KEY = "leave-range";
 const FEED_MESSAGE_TRANSLATION_KEYS = [
   "Requested to add leave on",
   "Requested to change timesheet hours from",
@@ -113,21 +112,6 @@ const loadDateRangeFromStorage = () => {
     console.error("Error loading date range from localStorage:", error);
   }
   return null;
-};
-
-const saveDateRangeToStorage = (
-  startDate: string | undefined,
-  endDate: string | undefined,
-) => {
-  try {
-    const dateRange = {
-      startDate: startDate ?? null,
-      endDate: endDate ?? null,
-    };
-    localStorage.setItem(LEAVE_STORAGE_KEY, JSON.stringify(dateRange));
-  } catch (error) {
-    console.error("Error saving date range to localStorage:", error);
-  }
 };
 
 // Header data shared by every mounted <Company /> (the one in the header and the
@@ -589,12 +573,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
     Comapny: (id) => getUserDetailsHref(id, { tab: "billing" }),
     Project: (id) => `/apps/projects/index?id=${id}`,
     Team: (id) => `/apps/teams/team?team_id=${id}`,
-    Leave: (userId, recordId, startDate, endDate) => {
-      if (startDate && endDate) {
-        saveDateRangeToStorage(startDate, endDate);
-      }
-      return getUserDetailsHref(userId, { tab: "leave" });
-    },
+    Leave: (userId) => getUserDetailsHref(userId, { tab: "leave" }),
     Stock: (userId, recordId) => {
       let url = `/apps/stocks/list`;
       const params: any[] = [];
