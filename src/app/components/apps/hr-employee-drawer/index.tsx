@@ -10,6 +10,7 @@ import {
     IconChevronRight,
     IconFileCertificate,
     IconFileText,
+    IconHeartbeat,
     IconHistory,
     IconMail,
     IconPencil,
@@ -24,6 +25,7 @@ import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import {AddLeaveDialog, AssignContractDialog, LeaveLimitDialog, UploadDocumentDialog} from './dialogs';
 import {EmergencyForm, PersonalForm} from './edit-forms';
+import HealthInfo from '@/app/components/apps/user-profile-setting/health-info';
 
 type Details = {
     user_id: number;
@@ -152,6 +154,7 @@ const HrEmployeeDrawer = ({userId, onClose, onChanged}: {userId: number | null; 
     const [allLeaves, setAllLeaves] = useState(false);
     const [allDocs, setAllDocs] = useState(false);
     const [allActivity, setAllActivity] = useState(false);
+    const [healthKey, setHealthKey] = useState(0);
     const docsRef = useRef<HTMLDivElement>(null);
     const leaveRef = useRef<HTMLDivElement>(null);
 
@@ -497,6 +500,20 @@ const HrEmployeeDrawer = ({userId, onClose, onChanged}: {userId: number | null; 
                                     </Box>
                                 </Panel>
                             </Stack>
+                        </Box>
+                        <Box sx={{mt: 2}}>
+                            <Panel icon={IconHeartbeat} title="Health info">
+                                <HealthInfo
+                                    key={healthKey}
+                                    userId={d.user_id}
+                                    active={Boolean(userId)}
+                                    canEdit
+                                    onSaved={() => {
+                                        setHealthKey((k) => k + 1);
+                                        load();
+                                    }}
+                                />
+                            </Panel>
                         </Box>
                     </Box>
 

@@ -24,6 +24,7 @@ interface ProjectListingProps {
   active: boolean;
   canEdit?: boolean;
   readOnly?: boolean;
+  onSaved?: () => void;
 }
 
 interface EmergencyContact {
@@ -64,6 +65,7 @@ const HealthInfoComponent: React.FC<ProjectListingProps> = ({
   active,
   canEdit,
   readOnly = false,
+  onSaved,
 }) => {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
@@ -265,6 +267,7 @@ const HealthInfoComponent: React.FC<ProjectListingProps> = ({
         );
         if (res.data.IsSuccess == true) {
           toast.success(res.data.message);
+          onSaved?.();
         }
       } else {
         const res = await api.post(
@@ -273,6 +276,7 @@ const HealthInfoComponent: React.FC<ProjectListingProps> = ({
         );
         if (res.data.IsSuccess == true) {
           toast.success(res.data.message);
+          onSaved?.();
         }
       }
     } catch (error) {
@@ -307,7 +311,7 @@ const HealthInfoComponent: React.FC<ProjectListingProps> = ({
         display="flex"
         justifyContent="center"
         alignItems="center"
-        minHeight="370px"
+        minHeight="200px"
       >
         <CircularProgress />
       </Box>
@@ -319,7 +323,7 @@ const HealthInfoComponent: React.FC<ProjectListingProps> = ({
         display="flex"
         justifyContent="center"
         alignItems="center"
-        minHeight="450px"
+        minHeight="200px"
       >
         <Typography>{t("Health Info not found!")}</Typography>
       </Box>
@@ -327,9 +331,9 @@ const HealthInfoComponent: React.FC<ProjectListingProps> = ({
   }
 
   return (
-    <Box m={2} p={2} pt={0} mt={2} ml={5}>
+    <Box p={2}>
       {canViewHealthInfo ? (
-        <Box ml={5} p={2} className="health_info_wrapper">
+        <Box className="health_info_wrapper">
           <Typography
             color="text.primary"
             fontSize="1rem"
@@ -495,11 +499,11 @@ const HealthInfoComponent: React.FC<ProjectListingProps> = ({
             onClick={handleSaveOrUpdate}
             disabled={!canEditHealthInfo}
           >
-            {hasExistingInfo ? t("Update") : t("Save")}
+            {hasExistingInfo ? t("Edit") : t("Save")}
           </Button>
         </Box>
       ) : (
-        <Box mt={4} display={"flex"} height={"450px"} justifyContent={"center"}>
+        <Box display={"flex"} py={4} justifyContent={"center"}>
           <Typography color="textSecondary" className="f-18">
             {t("You do not have permission to view this information.")}
           </Typography>
