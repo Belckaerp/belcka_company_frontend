@@ -8,13 +8,15 @@ import {
   Stack,
   Skeleton,
   MenuItem,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { Box } from "@mui/system";
 import api from "@/utils/axios";
 import { userMatchesSearch } from "@/utils/userSearch";
 import toast from "react-hot-toast";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
-import { IconSearch } from "@tabler/icons-react";
+import { IconSearch, IconUsers } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 
@@ -64,6 +66,10 @@ export default function StoreSettings({
 
   const session = useSession();
   const user = session.data?.user as User & { company_id?: number | null };
+  const theme = useTheme();
+  const isXl = useMediaQuery(theme.breakpoints.up("xl"));
+  const isMd = useMediaQuery(theme.breakpoints.up("md"));
+  const columnCount = isXl ? 3 : isMd ? 2 : 1;
 
   const fetchData = async () => {
     setFetchUser(true);
@@ -220,6 +226,17 @@ export default function StoreSettings({
 
   const isListViewEmpty = filteredTeamsData.length === 0;
 
+  const teamColumns = useMemo(() => {
+    const cols: typeof filteredTeamsData[] = Array.from({ length: columnCount }, () => []);
+    const heights = new Array(columnCount).fill(0);
+    filteredTeamsData.forEach((t) => {
+      const target = heights.indexOf(Math.min(...heights));
+      cols[target].push(t);
+      heights[target] += 1.5 + t.matchingUsers.length;
+    });
+    return cols;
+  }, [filteredTeamsData, columnCount]);
+
   const changedCount = users.filter((u) => {
     const orig = originalUsers.find((o) => o.id === u.id);
     return orig && orig.enabled !== u.enabled;
@@ -294,9 +311,9 @@ export default function StoreSettings({
       {/* Teams */}
       <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, pb: 3 }}>
         {fetchUser ? (
-          <Box sx={{ columnCount: { xs: 1, md: 2, xl: 3 }, columnGap: "16px" }}>
-            {Array.from(new Array(4)).map((_, idx) => (
-              <Skeleton key={idx} variant="rounded" height={180} sx={{ mb: 2, breakInside: "avoid" }} />
+          <Box sx={{ display: "grid", gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`, gap: 2, alignItems: "start" }}>
+            {Array.from(new Array(columnCount)).map((_, idx) => (
+              <Skeleton key={idx} variant="rounded" height={180} sx={{ borderRadius: "9px" }} />
             ))}
           </Box>
         ) : isListViewEmpty ? (
@@ -307,102 +324,106 @@ export default function StoreSettings({
             </Typography>
           </Box>
         ) : (
-          <Box sx={{ columnCount: { xs: 1, md: 2, xl: 3 }, columnGap: "16px" }}>
-            {filteredTeamsData.map((teamSection) => {
-              const onCount = teamSection.matchingUsers.filter(
-                (u) => getUserState(u.id, u.name, u.image).enabled,
-              ).length;
-              return (
-                <Box
-                  key={teamSection.team_id}
-                  sx={{
-                    breakInside: "avoid",
-                    display: "inline-block",
-                    width: "100%",
-                    mb: 2,
-                    border: 1,
-                    borderColor: "divider",
-                    borderRadius: 2,
-                    overflow: "hidden",
-                    bgcolor: "background.paper",
-                  }}
-                >
-                  {/* Team header with a switch for everyone in the team */}
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 1,
-                      px: 2,
-                      py: 1,
-                      bgcolor: "grey.50",
-                      borderBottom: 1,
-                      borderColor: "divider",
-                    }}
-                  >
-                    <Box sx={{ minWidth: 0 }}>
-                      <Typography variant="body2" sx={{ fontWeight: 500 }} noWrap>
-                        {teamSection.name}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {onCount} of {teamSection.matchingUsers.length} users on
-                      </Typography>
-                    </Box>
-                    <Stack direction="row" alignItems="center" spacing={0.5} flexShrink={0}>
-                      <Typography variant="caption" color="text.secondary">
-                        All
-                      </Typography>
-                      <IOSSwitch
-                        checked={isTeamFullySelected(teamSection)}
-                        onChange={(e) => handleTeamToggle(teamSection, e.target.checked)}
-                        disabled={saving}
-                      />
-                    </Stack>
-                  </Box>
-
-                  {/* Team members */}
-                  {teamSection.matchingUsers.map((targetUser, index) => {
-                    const uState = getUserState(targetUser.id, targetUser.name, targetUser.image);
-                    return (
+          <Box sx={{ display: "grid", gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`, gap: 2, alignItems: "start" }}>
+            {teamColumns.map((column, colIdx) => (
+              <Box key={colIdx} sx={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                {column.map((teamSection) => {
+                  const onCount = teamSection.matchingUsers.filter(
+                    (u) => getUserState(u.id, u.name, u.image).enabled,
+                  ).length;
+                  const allLocked = teamSection.matchingUsers.every((u) => isLocked(users.find((x) => x.id === u.id)));
+                  return (
+                    <Box
+                      key={teamSection.team_id}
+                      component="section"
+                      sx={{
+                        border: "1px solid #e0e3e6",
+                        borderRadius: "9px",
+                        overflow: "hidden",
+                        bgcolor: "background.paper",
+                      }}
+                    >
+                      {/* Team header with a switch for everyone in the team */}
                       <Box
-                        key={targetUser.id}
                         sx={{
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "space-between",
-                          gap: 1,
-                          px: 2,
-                          py: 0.75,
-                          borderTop: index === 0 ? 0 : 1,
-                          borderColor: "divider",
-                          "&:hover": { bgcolor: "action.hover" },
+                          gap: "10px",
+                          p: "11px 14px",
+                          bgcolor: "#fafbfb",
                         }}
                       >
-                        <Stack direction="row" alignItems="center" spacing={1.25} sx={{ minWidth: 0 }}>
-                          <Avatar src={uState.image} alt={uState.name} sx={{ width: 28, height: 28, fontSize: 12 }}>
-                            {uState.name?.charAt(0)}
-                          </Avatar>
-                          <Typography variant="body2" noWrap>
-                            {uState.name}
-                          </Typography>
-                          {uState.locked && (
-                            <Typography variant="caption" color="text.secondary" flexShrink={0}>
-                              Admin
+                        <Box sx={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                          <Box sx={{ display: "grid", placeItems: "center", width: 34, height: 34, bgcolor: "primary.light", color: "primary.main", borderRadius: "8px", flexShrink: 0 }}>
+                            <IconUsers size={18} />
+                          </Box>
+                          <Box sx={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: 0 }}>
+                            <Typography noWrap sx={{ fontWeight: 600, fontSize: "0.87rem", lineHeight: 1.5, color: "#11142d" }}>
+                              {teamSection.name}
                             </Typography>
-                          )}
-                        </Stack>
-                        <IOSSwitch
-                          checked={uState.enabled}
-                          onChange={(e) => handleToggleUser(targetUser.id, e.target.checked)}
-                          disabled={saving || uState.locked}
-                        />
+                            <Typography sx={{ fontSize: "0.73rem", lineHeight: 1.5, color: "#777e89" }}>
+                              {onCount} of {teamSection.matchingUsers.length} users on
+                            </Typography>
+                          </Box>
+                        </Box>
+                        <Box
+                          component="label"
+                          sx={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "0.73rem", color: "#777e89", whiteSpace: "nowrap", cursor: allLocked ? "default" : "pointer", mb: "0 !important", fontWeight: "400 !important", flexShrink: 0 }}
+                        >
+                          <span>All</span>
+                          <IOSSwitch
+                            checked={isTeamFullySelected(teamSection)}
+                            onChange={(e) => handleTeamToggle(teamSection, e.target.checked)}
+                            disabled={saving || allLocked}
+                            inputProps={{ "aria-label": `All users in ${teamSection.name}` }}
+                          />
+                        </Box>
                       </Box>
-                    );
-                  })}
-                </Box>
-              );
-            })}
+
+                      {/* Team members */}
+                      {teamSection.matchingUsers.map((targetUser) => {
+                        const uState = getUserState(targetUser.id, targetUser.name, targetUser.image);
+                        return (
+                          <Box
+                            key={targetUser.id}
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              gap: 1,
+                              px: "14px",
+                              py: 0.75,
+                              borderTop: "1px solid #e0e3e6",
+                              "&:hover": { bgcolor: "action.hover" },
+                            }}
+                          >
+                            <Stack direction="row" alignItems="center" spacing={1.25} sx={{ minWidth: 0 }}>
+                              <Avatar src={uState.image} alt={uState.name} sx={{ width: 28, height: 28, fontSize: 12 }}>
+                                {uState.name?.charAt(0)}
+                              </Avatar>
+                              <Typography variant="body2" noWrap>
+                                {uState.name}
+                              </Typography>
+                              {uState.locked && (
+                                <Typography variant="caption" color="text.secondary" flexShrink={0}>
+                                  Admin
+                                </Typography>
+                              )}
+                            </Stack>
+                            <IOSSwitch
+                              checked={uState.enabled}
+                              onChange={(e) => handleToggleUser(targetUser.id, e.target.checked)}
+                              disabled={saving || uState.locked}
+                            />
+                          </Box>
+                        );
+                      })}
+                    </Box>
+                  );
+                })}
+              </Box>
+            ))}
           </Box>
         )}
       </Box>
