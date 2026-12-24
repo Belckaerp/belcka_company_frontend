@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Box, ButtonBase } from "@mui/material";
+import { Box, Tab, Tabs } from "@mui/material";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import PayslipsList from "./components/payslips/index";
 import InvoicesList from "./components/invoices/index";
 import PaymentsList from "./components/payments/index";
@@ -34,51 +35,19 @@ const Payments: React.FC<PayslipListingProps> = ({companyId, active, userId, isS
 
     const content = (
             <Box>
-                <Box
-                    role="tablist"
+                <Tabs
+                    variant="scrollable"
+                    scrollButtons="auto"
+                    allowScrollButtonsMobile
+                    value={activeTab}
+                    onChange={(_, v) => setActiveTab(v)}
                     aria-label="Payment Tabs"
-                    sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "3px",
-                        px: 2,
-                        py: "9px",
-                        overflowX: "auto",
-                        scrollbarWidth: "none",
-                        borderBottom: "1px solid",
-                        borderColor: "divider",
-                    }}
+                    sx={[pageTabsSx, { borderBottom: 1, borderColor: "divider" }]}
                 >
-                    {[t("Payslips"), t("Payments"), t("Invoices")].map((label, index) => {
-                        const isActiveTab = activeTab === index;
-                        return (
-                            // ButtonBase, so the theme's bordered button look does not apply.
-                            <ButtonBase
-                                key={index}
-                                role="tab"
-                                aria-selected={isActiveTab}
-                                onClick={() => setActiveTab(index)}
-                                disableRipple
-                                sx={{
-                                    flexShrink: 0,
-                                    px: "14px",
-                                    py: 1,
-                                    borderRadius: "7px",
-                                    whiteSpace: "nowrap",
-                                    fontFamily: "inherit",
-                                    fontSize: "0.875rem",
-                                    lineHeight: 1.5,
-                                    fontWeight: isActiveTab ? 500 : 400,
-                                    color: isActiveTab ? "primary.main" : "text.secondary",
-                                    bgcolor: isActiveTab ? "primary.light" : "transparent",
-                                    "&:hover": { bgcolor: "primary.light", color: "primary.main" },
-                                }}
-                            >
-                                {label}
-                            </ButtonBase>
-                        );
-                    })}
-                </Box>
+                    {[t("Payslips"), t("Payments"), t("Invoices")].map((label) => (
+                        <Tab key={label} label={label} />
+                    ))}
+                </Tabs>
 
                 <Box>
                     {activeTab === 0 && <PayslipsList userId={userId} isShow={isShow} disableDateFilter={disableDateFilter} readOnly={readOnly} />}

@@ -95,7 +95,7 @@ const PAID_OR_LOCKED_WEEK_MESSAGE =
     "This week already has a Paid or Locked timesheet.";
 
 const isPaidOrLockedStatus = (status: any): boolean =>
-    status === 6 || status === "6" || status === 9 || status === "9";
+    ["6", "9", "16"].includes(String(status ?? ""));
 
 const AddWorklog: React.FC<AddWorklogProps> = ({
                                                    onClose,

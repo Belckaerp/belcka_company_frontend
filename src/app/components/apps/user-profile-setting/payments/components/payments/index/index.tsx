@@ -519,16 +519,16 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
           sx={{ flexShrink: 0 }}
         >
           <Button
-              variant="outlined"
-              color="primary"
-              size="small"
-              onClick={handlePopoverOpen}
-              startIcon={<IconLayoutGrid size={15} />}
-              endIcon={<IconChevronDown size={13} />}
-              aria-label="Column visibility"
-              sx={{ ml: 1, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500 }}
+            variant="outlined"
+            color="primary"
+            size="medium"
+            onClick={handlePopoverOpen}
+            startIcon={<IconLayoutGrid size={15} />}
+            endIcon={<IconChevronDown size={13} />}
+            aria-label="Column visibility"
+            sx={{ ml: 1, whiteSpace: "nowrap", textTransform: "none", fontWeight: 500 }}
           >
-              Columns
+            Columns
           </Button>
           <Popover
             open={Boolean(anchorEl2)}

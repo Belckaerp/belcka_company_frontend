@@ -1080,7 +1080,6 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                     </Popover>
                      <Button
                         variant="contained"
-                        className="filled-button"
                         startIcon={<IconPlus size={16} />}
                         onClick={(e) => {
                             e.preventDefault();

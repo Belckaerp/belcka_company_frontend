@@ -836,18 +836,6 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                             },
                         }}
                     />
-                    <Button
-                        variant="contained"
-                        className="filled-button"
-                        startIcon={<IconPlus size={16} />}
-                        onClick={(e) => {
-                            e.preventDefault();
-                            handleOpenCreateDrawer();
-                        }}
-                        sx={{ flexShrink: 0 }}
-                    >
-                        Add
-                    </Button>
                 </Stack>
 
                 <Stack
@@ -879,7 +867,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                         startIcon={<IconLayoutGrid size={15} />}
                         endIcon={<IconChevronDown size={13} />}
                         aria-label="Column visibility"
-                        sx={{ ml: 1, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500 }}
+                        sx={{ ml: 1, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500, mr: 1 }}
                     >
                         Columns
                     </Button>
@@ -1033,6 +1021,17 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                   </FormGroup>
               </Box>
                     </Popover>
+                    <Button
+                        variant="contained"
+                        startIcon={<IconPlus size={16} />}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleOpenCreateDrawer();
+                        }}
+                        sx={{ flexShrink: 0 }}
+                    >
+                        Add
+                    </Button>
                     {!readOnly && <Button
                         variant="outlined"
                         color="primary"

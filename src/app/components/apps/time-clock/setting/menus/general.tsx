@@ -3,7 +3,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
     Box,
-    Checkbox,
     Select,
     MenuItem,
     TextField,
@@ -16,10 +15,10 @@ import {
     SelectChangeEvent,
     CircularProgress,
 } from '@mui/material';
-import { IconAlertTriangle, IconCheck } from '@tabler/icons-react';
+import { IconCheck } from '@tabler/icons-react';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
 import { modalPrimaryBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
-import PolicyCard, { policyInputSx, policyLabelSx, policyNoteSx, policySelectMenuProps, policySelectSx } from '@/app/components/common/PolicyCard';
+import PolicyCard, { policyInputSx, policyLabelSx, policySelectMenuProps, policySelectSx } from '@/app/components/common/PolicyCard';
 import SearchIcon from '@mui/icons-material/Search';
 import api from '@/utils/axios';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -44,21 +43,11 @@ interface CompanyUser {
 }
 
 interface CompanySettings {
-    dailyLimit: string;
     autoClockOut: number;
-    showDiff: boolean;
     timeZone: string;
     users: string[];
-    highlightMore: boolean;
-    highlightLess: boolean;
-    moreThanMinutes: number;
-    lessThanMinutes: number;
-    roundingIncrement: number;
-    showTimesheetRound: boolean;
-    isDayLimit: boolean;
     isAutoClock: boolean;
     payRatePermission: boolean;
-    exportFormat: string;
     leave_limit: number;
 }
 
@@ -72,49 +61,20 @@ interface SettingsState extends CompanySettings {
     isSaving: boolean;
 }
 
-const ROUNDING_OPTIONS = [
-    { value: 5, label: '5 minutes' },
-    { value: 10, label: '10 minutes' },
-    { value: 15, label: '15 minutes' },
-    { value: 30, label: '30 minutes' },
-] as const;
-
-const generateTimeOptions = (): string[] => {
-    const options: string[] = [];
-    for (let hours = 2; hours <= 16; hours++) {
-        for (let minutes = 0; minutes < 60; minutes += 30) {
-            const time = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} Hours`;
-            options.push(time);
-        }
-    }
-    return options;
-};
-
 // The values on the Working hours page (compared with the saved ones to turn Save changes on).
 const WORKING_HOURS_KEYS = [
-    'isDayLimit', 'dailyLimit', 'isAutoClock', 'autoClockOut', 'showDiff', 'highlightMore', 'highlightLess',
-    'moreThanMinutes', 'lessThanMinutes', 'showTimesheetRound', 'roundingIncrement', 'exportFormat',
+    'isAutoClock', 'autoClockOut',
 ] as const;
 const LINE = '1px solid #e0e3e6';
 // Unit at the end of a number box ("Hours"): small grey.
 const unitSx = { '& .MuiTypography-root': { fontSize: '.8rem', color: '#777e89' } };
 
 const getDefaultSettings = (): Omit<SettingsState, 'isSaving'> => ({
-    dailyLimit: '12:00 Hours',
     autoClockOut: 1,
-    showDiff: false,
     timeZone: '',
     users: [],
-    highlightMore: false,
-    highlightLess: false,
-    moreThanMinutes: 0,
-    lessThanMinutes: 0,
-    roundingIncrement: 5,
-    showTimesheetRound: false,
-    isDayLimit: false,
     isAutoClock: false,
     payRatePermission: true,
-    exportFormat: 'time',
     leave_limit: 0
 });
 
@@ -193,23 +153,13 @@ const useCompanySettings = (): { settings: CompanySettings | null; loading: bool
             const response = await api.get('/setting/get-company-settings');
             if (response.data?.IsSuccess) {
                 const apiSettings: CompanySettings = {
-                    dailyLimit: response.data.dailyLimit || getDefaultSettings().dailyLimit,
                     autoClockOut: Number(response.data.autoClockOut) || getDefaultSettings().autoClockOut,
-                    showDiff: response.data.showDiff ?? getDefaultSettings().showDiff,
                     timeZone: response.data.timeZone || getDefaultSettings().timeZone,
                     users: response.data.pay_rate_users
                         ? response.data.pay_rate_users.map((user: any) => String(user.user_id))
                         : getDefaultSettings().users,
-                    highlightMore: response.data.highlightMore ?? getDefaultSettings().highlightMore,
-                    highlightLess: response.data.highlightLess ?? getDefaultSettings().highlightLess,
-                    moreThanMinutes: response.data.moreThanMinutes ?? getDefaultSettings().moreThanMinutes,
-                    lessThanMinutes: response.data.lessThanMinutes ?? getDefaultSettings().lessThanMinutes,
-                    roundingIncrement: response.data.roundingIncrement ?? getDefaultSettings().roundingIncrement,
-                    showTimesheetRound: response.data.showTimesheetRound ?? getDefaultSettings().showTimesheetRound,
-                    isDayLimit: response.data.isDayLimit ?? getDefaultSettings().isDayLimit,
                     isAutoClock: response.data.isAutoClock ?? getDefaultSettings().isAutoClock,
                     payRatePermission: response.data.pay_rate_permission || 'view',
-                    exportFormat: response.data.export_format || 'time',
                     leave_limit: response.data?.data?.leave_limit ?? 0
                 };
                 setSettings(apiSettings);
@@ -289,37 +239,17 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
                     setSavedTimeZone(fetchedSettings.timezone_id ? String(fetchedSettings.timezone_id) : '');
 
                     updateSettings({
-                        dailyLimit: fetchedSettings.daily_limit || defaults.dailyLimit,
                         autoClockOut: Number(fetchedSettings.auto_clock_out) || defaults.autoClockOut,
-                        showDiff: fetchedSettings.show_diff ?? defaults.showDiff,
                         timeZone: fetchedSettings.timezone_id ? String(fetchedSettings.timezone_id) : defaults.timeZone,
                         users: payRateUsers.map((user: any) => String(user.user_id)),
-                        highlightMore: fetchedSettings.highlight_more ?? defaults.highlightMore,
-                        highlightLess: fetchedSettings.highlight_less ?? defaults.highlightLess,
-                        moreThanMinutes: fetchedSettings.more_than_minutes ?? defaults.moreThanMinutes,
-                        lessThanMinutes: fetchedSettings.less_than_minutes ?? defaults.lessThanMinutes,
-                        roundingIncrement: fetchedSettings.rounding_increment ?? defaults.roundingIncrement,
-                        showTimesheetRound: fetchedSettings.show_timesheet_round ?? defaults.showTimesheetRound,
-                        isDayLimit: fetchedSettings.is_day_limit ?? defaults.isDayLimit,
                         isAutoClock: fetchedSettings.is_auto_clock ?? defaults.isAutoClock,
                         payRatePermission: true,
-                        exportFormat: fetchedSettings.export_format || 'time',
                         isSaving: false,
                         leave_limit: fetchedSettings.leave_limit ?? 0
                     });
                     setSavedWorkingHours({
-                        isDayLimit: fetchedSettings.is_day_limit ?? defaults.isDayLimit,
-                        dailyLimit: fetchedSettings.daily_limit || defaults.dailyLimit,
                         isAutoClock: fetchedSettings.is_auto_clock ?? defaults.isAutoClock,
                         autoClockOut: Number(fetchedSettings.auto_clock_out) || defaults.autoClockOut,
-                        showDiff: fetchedSettings.show_diff ?? defaults.showDiff,
-                        highlightMore: fetchedSettings.highlight_more ?? defaults.highlightMore,
-                        highlightLess: fetchedSettings.highlight_less ?? defaults.highlightLess,
-                        moreThanMinutes: fetchedSettings.more_than_minutes ?? defaults.moreThanMinutes,
-                        lessThanMinutes: fetchedSettings.less_than_minutes ?? defaults.lessThanMinutes,
-                        showTimesheetRound: fetchedSettings.show_timesheet_round ?? defaults.showTimesheetRound,
-                        roundingIncrement: fetchedSettings.rounding_increment ?? defaults.roundingIncrement,
-                        exportFormat: fetchedSettings.export_format || 'time',
                     });
                 } else {
                     updateSettings(getDefaultSettings());
@@ -335,7 +265,6 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
 
     const isLoading = settingsLoading || resourcesLoading;
 
-    const timeOptions = useMemo(() => generateTimeOptions(), []);
 
     const filteredTimezones = useMemo(() => {
         if (!timezoneDropdown.searchText) return allTimezones;
@@ -387,17 +316,6 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
             autoFocus: false,
         },
     }), []);
-
-    const createCheckboxHandler = useCallback((field: keyof SettingsState) =>
-        (event: React.ChangeEvent<HTMLInputElement>) => {
-            updateSettings({ [field]: event.target.checked });
-        }, [updateSettings]);
-
-    const createNumberInputHandler = useCallback((field: keyof SettingsState) =>
-        (event: React.ChangeEvent<HTMLInputElement>) => {
-            const value = parseInt(event.target.value) || 0;
-            updateSettings({ [field]: Math.max(0, value) });
-        }, [updateSettings]);
 
     const handleAutoClockOutChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         const inputValue = event.target.value;
@@ -479,21 +397,11 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
             updateSettings({ isSaving: true });
 
             const payload = {
-                isDayLimit: settings.isDayLimit,
-                dailyLimit: settings.dailyLimit,
                 isAutoClock: settings.isAutoClock,
                 autoClockOut: settings.autoClockOut,
-                showDiff: settings.showDiff,
-                highlightMore: settings.highlightMore,
-                highlightLess: settings.highlightLess,
-                moreThanMinutes: settings.moreThanMinutes,
-                lessThanMinutes: settings.lessThanMinutes,
-                showTimesheetRound: settings.showTimesheetRound,
-                roundingIncrement: settings.roundingIncrement,
                 timeZone: settings.timeZone,
                 users: settings.users,
                 pay_rate_permission: true,
-                export_format: settings.exportFormat,
                 leave_limit: settings.leave_limit
             };
 
@@ -713,24 +621,6 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
             <Box sx={{ height: part ? 'calc(100vh - var(--page-offset, 100px))' : '100%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
                     {row({
-                        title: t('Daily limit'),
-                        description: t("You'll be notified when a limit is exceeded"),
-                        toggle: 'isDayLimit',
-                        control: (
-                            <Select
-                                value={settings.dailyLimit}
-                                onChange={(e) => touch({ dailyLimit: e.target.value })}
-                                disabled={!settings.isDayLimit}
-                                sx={[policySelectSx, { width: { xs: '100%', md: CONTROL_WIDTH } }]}
-                                MenuProps={{ ...(policySelectMenuProps as any), PaperProps: { sx: { ...(policySelectMenuProps.PaperProps.sx as any), maxHeight: 300 } } }}
-                            >
-                                {timeOptions.map((option) => (
-                                    <MenuItem key={option} value={option}>{option}</MenuItem>
-                                ))}
-                            </Select>
-                        ),
-                    })}
-                    {row({
                         title: t('Auto clock out'),
                         description: t('Employees will be automatically clocked out once they exceed their daily working limit.'),
                         toggle: 'isAutoClock',
@@ -749,77 +639,6 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) 
                                     input: { endAdornment: <InputAdornment position="end" sx={unitSx}>{t('Hours')}</InputAdornment> },
                                 }}
                             />
-                        ),
-                    })}
-                    {row({
-                        title: t('Show the difference between scheduled and actual work time'),
-                        description: t('Highlight timesheets where worked hours differ from the shift.'),
-                        toggle: 'showDiff',
-                        children: settings.showDiff && (
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px', p: '10px 12px', bgcolor: '#f3f5f6', borderRadius: '9px', width: 'fit-content', maxWidth: '100%' }}>
-                                {([
-                                    ['highlightMore', 'moreThanMinutes', 'minutes more than scheduled'],
-                                    ['highlightLess', 'lessThanMinutes', 'minutes less than scheduled'],
-                                ] as const).map(([check, field, label]) => (
-                                    <Box key={check} component="label" sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '.85rem', color: '#11142d', cursor: 'pointer' }}>
-                                        <Checkbox checked={settings[check]} onChange={(e) => touch({ [check]: e.target.checked } as any)} size="small" sx={{ p: 0 }} />
-                                        {t('Highlight if employee worked')}
-                                        <TextField
-                                            value={settings[field]}
-                                            onChange={(e) => {
-                                                createNumberInputHandler(field)(e as React.ChangeEvent<HTMLInputElement>);
-                                                setJustSaved(false);
-                                            }}
-                                            disabled={!settings[check]}
-                                            sx={[policyInputSx, { width: 72, '& .MuiOutlinedInput-root': { height: 34, bgcolor: '#fff' } }]}
-                                            slotProps={{ htmlInput: { min: 0, inputMode: 'numeric', style: { textAlign: 'center' } } }}
-                                        />
-                                        {t(label)}
-                                    </Box>
-                                ))}
-                            </Box>
-                        ),
-                    })}
-                    {row({
-                        title: t('Timesheets rounding'),
-                        description: t('We recommend you consult a labor or employment attorney in your country to ensure that you comply with rounding regulations.'),
-                        toggle: 'showTimesheetRound',
-                        children: settings.showTimesheetRound && (
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'flex-start' }}>
-                                <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '.85rem', color: '#11142d' }}>
-                                    {t('Automatically round start & end times to the nearest')}
-                                    <Select
-                                        value={settings.roundingIncrement}
-                                        onChange={(e) => touch({ roundingIncrement: e.target.value as any })}
-                                        sx={[policySelectSx, { width: 140, height: 34, bgcolor: '#fff' }]}
-                                        MenuProps={policySelectMenuProps as any}
-                                    >
-                                        {ROUNDING_OPTIONS.map(({ value, label }) => (
-                                            <MenuItem key={value} value={value}>{label}</MenuItem>
-                                        ))}
-                                    </Select>
-                                    {t('increment')}
-                                </Box>
-                                <Box sx={policyNoteSx}>
-                                    <IconAlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
-                                    <span>{t('Changes will apply to all new timesheets')}</span>
-                                </Box>
-                            </Box>
-                        ),
-                    })}
-                    {row({
-                        title: t('Timesheet & payroll export format'),
-                        description: t('How hours are written in exported timesheets and payroll.'),
-                        control: (
-                            <Select
-                                value={settings.exportFormat}
-                                onChange={(e) => touch({ exportFormat: e.target.value })}
-                                sx={[policySelectSx, { width: { xs: '100%', md: CONTROL_WIDTH } }]}
-                                MenuProps={policySelectMenuProps as any}
-                            >
-                                <MenuItem value="time">{t('Time 04:30')}</MenuItem>
-                                <MenuItem value="decimal">{t('Decimal 4.5')}</MenuItem>
-                            </Select>
                         ),
                     })}
                     {!part &&

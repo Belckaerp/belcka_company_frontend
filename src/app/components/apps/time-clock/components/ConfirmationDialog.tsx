@@ -18,7 +18,7 @@ interface ConfirmationDialogProps {
     title: string;
     message: string;
     conflictCount: number;
-    actionType: 'lock' | 'unlock' | 'paid' | 'delete';
+    actionType: 'lock' | 'unlock' | 'paid' | 'paid_by_invoice' | 'delete';
 }
 
 const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({open, onClose, onConfirm, title, message, conflictCount, actionType}) => {
@@ -30,6 +30,8 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({open, onClose, o
                 return 'error';
             case 'paid':
                 return 'primary';
+            case 'paid_by_invoice':
+                return 'secondary';
             case 'delete':
                 return 'error';
             default:
@@ -45,6 +47,8 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({open, onClose, o
                 return 'Unlock';
             case 'paid':
                 return 'Mark as Paid';
+            case 'paid_by_invoice':
+                return 'Mark as Paid by Invoice';
             case 'delete':
                 return 'Delete';
             default:

@@ -94,6 +94,7 @@ const timesheetStatusText: Record<string, string> = {
     '7': 'Unlocked',
     '8': 'To be paid',
     '9': 'Paid',
+    '16': 'Paid by Invoice',
     '10': 'Hold',
     '11': 'Reject',
     '12': 'Scheduled to pay',
@@ -124,7 +125,7 @@ const shouldShowStatus = (priceworkDetails: any) => {
         '',
     );
 
-    return ['6', '7', '9'].includes(status);
+    return ['6', '7', '9', '16'].includes(status);
 };
 
 const isLockedOrPaid = (priceworkDetails: any) => {
@@ -135,7 +136,7 @@ const isLockedOrPaid = (priceworkDetails: any) => {
         '',
     );
 
-    return status === '6' || status === '9';
+    return ['6', '9', '16'].includes(status);
 };
 
 const PriceworkDetails: React.FC<PriceworkDetailsProps> = ({

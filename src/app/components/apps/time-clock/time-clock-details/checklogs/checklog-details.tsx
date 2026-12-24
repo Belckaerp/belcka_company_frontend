@@ -135,9 +135,10 @@ const checklogStatusText: Record<string, string> = {
     '6': 'Locked',
     '7': 'Unlocked',
     '9': 'Paid',
+    '16': 'Paid by Invoice',
 };
 
-const isLockedOrPaidStatus = (status?: string | number | null) => ['6', '9'].includes(String(status ?? ''));
+const isLockedOrPaidStatus = (status?: string | number | null) => ['6', '9', '16'].includes(String(status ?? ''));
 
 const canEditChecklog = (checklog?: ChecklogTask | null, data?: any) => {
     const canEdit = checklog?.can_edit ?? data?.can_edit;
@@ -161,7 +162,7 @@ const getStatusText = (checklog: ChecklogTask, data: any) => {
 const shouldShowStatus = (checklog: ChecklogTask, data: any) => {
     const status = String(checklog.status ?? data?.status ?? checklog.timesheet_status ?? data?.timesheet_status ?? '');
 
-    return ['6', '7', '9'].includes(status);
+    return ['6', '7', '9', '16'].includes(status);
 };
 
 const asAttachmentList = (value?: Attachment[] | null) =>

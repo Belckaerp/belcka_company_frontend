@@ -45,6 +45,20 @@ const STARTER_WORDING =
     'UTR {{user_utr}}.</p>' +
     '<p>[Add your contract clauses here]</p>';
 
+// Live height of an element (0 until it mounts), for stacking sticky bars under each other.
+const useElementHeight = (el: HTMLElement | null) => {
+    const [height, setHeight] = useState(0);
+    useEffect(() => {
+        if (!el) return;
+        const observer = new ResizeObserver(() => setHeight(el.offsetHeight));
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [el]);
+    return height;
+};
+
+const STICKY_GAP = 16;
+
 interface Props {
     templateId: number | null; // null = new template
 }
@@ -58,6 +72,16 @@ const TemplateEditor = ({templateId}: Props) => {
     const [groups, setGroups] = useState<(ContractGroup & { members_count: number })[]>([]);
     const [template, setTemplate] = useState<ContractTemplateDetail | null>(null);
     const [title, setTitle] = useState('');
+    // The app top bar (+ section tabs) is sticky; our header pins under it, and the
+    // editor toolbar and side panel pin under our header.
+    const [appHeader, setAppHeader] = useState<HTMLElement | null>(null);
+    const [pageHeader, setPageHeader] = useState<HTMLElement | null>(null);
+    useEffect(() => {
+        setAppHeader(document.querySelector<HTMLElement>('header.MuiAppBar-positionSticky'));
+    }, []);
+    const headerTop = useElementHeight(appHeader);
+    const toolbarTop = headerTop + useElementHeight(pageHeader);
+    const contentTop = toolbarTop + STICKY_GAP;
     const [body, setBody] = useState(templateId ? '' : STARTER_WORDING);
     const [groupIds, setGroupIds] = useState<number[]>([]);
     // The contract's own rules.
@@ -227,29 +251,43 @@ const TemplateEditor = ({templateId}: Props) => {
 
     return (
         <Stack spacing={2}>
-            {/* Header */}
-            <Stack direction={{xs: 'column', md: 'row'}} spacing={1.5} justifyContent="space-between"
-                   alignItems={{md: 'center'}}>
-                <Stack direction="row" spacing={1.5} alignItems="center">
+            {/* Header: stays pinned under the app top bar so the actions are always reachable */}
+            <Stack direction={{xs: 'column', md: 'row'}} spacing={{xs: 1, md: 1.5}} justifyContent="space-between"
+                   alignItems={{md: 'center'}}
+                   ref={setPageHeader}
+                   sx={{
+                       position: 'sticky',
+                       top: headerTop,
+                       zIndex: 10,
+                       bgcolor: 'background.default',
+                       py: 1,
+                       borderBottom: 1,
+                       borderColor: 'divider',
+                   }}>
+                <Stack direction="row" spacing={{xs: 0.5, sm: 1.5}} alignItems="center" minWidth={0}>
                     <IconButton aria-label="Back to contracts" onClick={() => router.push('/apps/contracts')}>
                         <IconArrowLeft size={20}/>
                     </IconButton>
-                    <Box>
-                        <Typography variant="body2" color="textSecondary">
+                    <Box minWidth={0}>
+                        <Typography variant="body2" color="textSecondary" display={{xs: 'none', sm: 'block'}}>
                             Contracts
                         </Typography>
                         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                            <Typography variant="h5">{title || 'New contract template'}</Typography>
+                            <Typography variant="h5" noWrap sx={{minWidth: 0, maxWidth: '100%'}}>
+                                {title || 'New contract template'}
+                            </Typography>
                             <Chip size="small" color={statusChip.color} label={statusChip.label}/>
                         </Stack>
                     </Box>
                 </Stack>
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                {/* Phones: short labels so the actions fit on one line and the pinned header stays small. */}
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap
+                       sx={{'& .MuiButton-root': {flex: {xs: 1, sm: 'none'}, whiteSpace: 'nowrap'}}}>
                     <Button variant="outlined" color="inherit" disabled={saving} onClick={() => save()}>
-                        {saving ? 'Saving...' : 'Save draft'}
+                        {saving ? 'Saving...' : <span>Save<Box component="span" display={{xs: 'none', sm: 'inline'}}> draft</Box></span>}
                     </Button>
                     <Button variant="outlined" startIcon={<IconEye size={16}/>} onClick={openPreview}>
-                        Preview as user
+                        <span>Preview<Box component="span" display={{xs: 'none', sm: 'inline'}}> as user</Box></span>
                     </Button>
                     <Button 
                         variant="contained"
@@ -302,12 +340,26 @@ const TemplateEditor = ({templateId}: Props) => {
                             onReady={(insert) => {
                                 insertField.current = insert;
                             }}
+                            stickyTop={toolbarTop}
                         />
                     </Box>
                 </Stack>
 
                 {/* Side panel */}
-                <Stack spacing={2} width={{xs: '100%', lg: 360}} flexShrink={0}>
+                <Stack
+                    spacing={2}
+                    width={{xs: '100%', lg: 360}}
+                    flexShrink={0}
+                    sx={{
+                        // Desktop: pinned beside the editor, scrolling on its own when taller than the screen.
+                        position: {lg: 'sticky'},
+                        top: {lg: contentTop},
+                        maxHeight: {lg: `calc(100vh - ${contentTop + STICKY_GAP}px)`},
+                        overflowY: {lg: 'auto'},
+                        overscrollBehavior: 'contain',
+                        pr: {lg: 0.5},
+                    }}
+                >
                     <Box sx={{...card, p: 2.5}}>
                         <Typography variant="h6" mb={1}>
                             Rules

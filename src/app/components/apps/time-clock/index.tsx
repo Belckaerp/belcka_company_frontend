@@ -44,7 +44,7 @@ import {
     IconChevronUp,
     IconChevronDown,
     IconDotsVertical,
-    IconNotes, IconExclamationCircle, IconX, IconChevronRight,
+    IconNotes, IconExclamationCircle, IconX, IconChevronRight, IconChevronLeft,
     IconRestore, IconTrash,
     IconClock,
     IconFilter,
@@ -60,9 +60,13 @@ import {
 import {flexRender} from '@/utils/flexRender';
 import {
     addDays,
+    addMonths,
+    differenceInCalendarDays,
+    differenceInCalendarMonths,
     endOfMonth,
     endOfWeek,
     format,
+    isSameDay,
     startOfMonth,
     startOfWeek,
 } from 'date-fns';
@@ -124,6 +128,14 @@ const TIME_CLOCK_PAGE = 'time-clock-page';
 const TIME_CLOCK_DETAILS_PAGE = 'time-clock-details-page';
 const TIME_CLOCK_COLUMNS_COOKIE = 'time-clock-column-visibility';
 const TIME_CLOCK_FILTERS_COOKIE_PREFIX = 'time-clock-filters';
+
+type PaidActionType = 'paid' | 'paid_by_invoice';
+
+const PAID_ACTION_LABELS: Record<PaidActionType, string> = {
+    paid: 'Paid',
+    paid_by_invoice: 'Paid by Invoice',
+};
+
 const TIME_CLOCK_AMOUNT_COLUMNS = [
     'daylog_payable_amount',
     // 'net_worklog_amount',
@@ -529,6 +541,8 @@ const TimeClock = ({queryParams}: Props) => {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [isPaidActionPending, setIsPaidActionPending] = useState(false);
+    // Which paid action is running, so the right button spins and the overlay names it.
+    const [paidActionType, setPaidActionType] = useState<PaidActionType>('paid');
     const isPaidActionPendingRef = useRef(false);
     const isPaidActionMountedRef = useRef(true);
     const [isLockActionPending, setIsLockActionPending] = useState(false);
@@ -579,12 +593,13 @@ const TimeClock = ({queryParams}: Props) => {
         lock: false,
         unlock: false,
         paid: false,
+        paid_by_invoice: false,
         delete: false,
     });
     const loadTimesheetActionAccess = useCallback(async () => {
         if (!user?.company_id) return;
         if (isCompanyAdmin) {
-            setTimesheetActionAccess({lock: true, unlock: true, paid: true, delete: true});
+            setTimesheetActionAccess({lock: true, unlock: true, paid: true, paid_by_invoice: true, delete: true});
             return;
         }
         try {
@@ -594,6 +609,7 @@ const TimeClock = ({queryParams}: Props) => {
                 lock: Boolean(my.lock),
                 unlock: Boolean(my.unlock),
                 paid: Boolean(my.paid),
+                paid_by_invoice: Boolean(my.paid_by_invoice),
                 delete: Boolean(my.delete),
             });
         } catch (error) {
@@ -947,7 +963,7 @@ const TimeClock = ({queryParams}: Props) => {
 
     const [confirmDialog, setConfirmDialog] = useState<{
         open: boolean;
-        actionType: 'lock' | 'unlock' | 'paid' | 'delete';
+        actionType: 'lock' | 'unlock' | PaidActionType | 'delete';
         conflictCount: number;
     } | null>(null);
 
@@ -1416,6 +1432,21 @@ const TimeClock = ({queryParams}: Props) => {
             setEndDate(range.to);
             saveDateRangeToStorage(range.from, range.to, columnVisibility);
         }
+    };
+
+    // Prev/next arrows: move the selected range by its own length. Whole months
+    // (1st to last day) step by months, anything else (week, 2 weeks...) by days.
+    const handleShiftDateRange = (direction: 1 | -1) => {
+        if (!startDate || !endDate) return;
+        const isWholeMonths = isSameDay(startDate, startOfMonth(startDate)) && isSameDay(endDate, endOfMonth(endDate));
+        if (isWholeMonths) {
+            const months = (differenceInCalendarMonths(endDate, startDate) + 1) * direction;
+            const from = addMonths(startDate, months);
+            handleDateRangeChange({from, to: endOfMonth(addMonths(from, months / direction - 1))});
+            return;
+        }
+        const days = (differenceInCalendarDays(endDate, startDate) + 1) * direction;
+        handleDateRangeChange({from: addDays(startDate, days), to: addDays(endDate, days)});
     };
 
     const handleFilterClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -2382,7 +2413,7 @@ const TimeClock = ({queryParams}: Props) => {
                     ? `${currency}0`
                     : numericValue > 0 ? `${currency}${Math.abs(numericValue)}` : `-${currency}${Math.abs(numericValue)}`;
 
-                const isPaid = String((info.row.original as any).status ?? '') === '9';
+                const isPaid = ['9', '16'].includes(String((info.row.original as any).status ?? ''));
                 const notes = info.row.original.adjustment_notes ?? [];
                 const tooltipContent = (
                     <Box>
@@ -2462,7 +2493,7 @@ const TimeClock = ({queryParams}: Props) => {
                             color={statusColorFromApi as any}
                             size="small"
                             sx={{
-                                width: 80,
+                                minWidth: 80,
                                 height: 28,
                                 fontWeight: 600,
                                 fontSize: '0.75rem',
@@ -2477,7 +2508,7 @@ const TimeClock = ({queryParams}: Props) => {
                         label={t(statusColorFromApi)}
                         size="small"
                         sx={{
-                            width: 80,
+                            minWidth: 80,
                             height: 28,
                             fontWeight: 600,
                             fontSize: '0.75rem',
@@ -2651,7 +2682,7 @@ const TimeClock = ({queryParams}: Props) => {
 
     const handleConfirmAction = async () => {
         if (!confirmDialog) return;
-        if (confirmDialog.actionType === 'paid' && isPaidActionPendingRef.current) return;
+        if ((confirmDialog.actionType === 'paid' || confirmDialog.actionType === 'paid_by_invoice') && isPaidActionPendingRef.current) return;
         if (confirmDialog.actionType === 'lock' && isLockActionPendingRef.current) return;
         if (confirmDialog.actionType === 'unlock' && isUnlockActionPendingRef.current) return;
 
@@ -2667,7 +2698,8 @@ const TimeClock = ({queryParams}: Props) => {
                 await toggleWeeklyTimesheetStatus(timesheetIds, 'unapprove');
                 break;
             case 'paid':
-                await proceedWithMarkAsPaid(timesheetIds);
+            case 'paid_by_invoice':
+                await proceedWithMarkAsPaid(timesheetIds, confirmDialog.actionType);
                 break;
             case 'delete':
                 await proceedWithDeleteSelectedUsers();
@@ -2727,13 +2759,13 @@ const TimeClock = ({queryParams}: Props) => {
         }
     };
 
-    const handleMarkAsPaid = async () => {
+    const handleMarkAsPaid = async (actionType: PaidActionType = 'paid') => {
         if (isPaidActionPendingRef.current || isLockActionPendingRef.current || isUnlockActionPendingRef.current) return;
 
         const timesheetIds = getSelectedTimesheetIds();
 
         if (timesheetIds.length === 0) {
-            setErrorMessage('No valid timesheets selected for marking as paid.');
+            setErrorMessage(`No valid timesheets selected for marking as ${PAID_ACTION_LABELS[actionType].toLowerCase()}.`);
             return;
         }
 
@@ -2742,11 +2774,11 @@ const TimeClock = ({queryParams}: Props) => {
         if (conflictCount > 0) {
             setConfirmDialog({
                 open: true,
-                actionType: 'paid',
+                actionType,
                 conflictCount,
             });
         } else {
-            await proceedWithMarkAsPaid(timesheetIds);
+            await proceedWithMarkAsPaid(timesheetIds, actionType);
         }
     };
 
@@ -2782,14 +2814,16 @@ const TimeClock = ({queryParams}: Props) => {
         }
     };
 
-    const proceedWithMarkAsPaid = async (timesheetIds: (number | string)[]) => {
+    const proceedWithMarkAsPaid = async (timesheetIds: (number | string)[], actionType: PaidActionType = 'paid') => {
         if (isPaidActionPendingRef.current || isLockActionPendingRef.current || isUnlockActionPendingRef.current || timesheetIds.length === 0) return;
 
         isPaidActionPendingRef.current = true;
+        setPaidActionType(actionType);
         setIsPaidActionPending(true);
         try {
             const ids = timesheetIds.join(',');
-            const response = await api.post('/timesheet/paid', {ids}, {
+            const endpoint = actionType === 'paid_by_invoice' ? '/timesheet/paid-by-invoice' : '/timesheet/paid';
+            const response = await api.post(endpoint, {ids}, {
                 timeout: 120000,
                 skipToast: true,
             } as any);
@@ -2812,7 +2846,7 @@ const TimeClock = ({queryParams}: Props) => {
                 console.error('Error refreshing time clock after paid request:', refreshError);
             }
             setErrorMessage(
-                'The paid request did not finish in this browser. The list has been refreshed — please check whether the records are already Paid before trying again.',
+                `The ${PAID_ACTION_LABELS[actionType].toLowerCase()} request did not finish in this browser. The list has been refreshed — please check whether the records are already ${PAID_ACTION_LABELS[actionType]} before trying again.`,
             );
         } finally {
             isPaidActionPendingRef.current = false;
@@ -3043,15 +3077,34 @@ const TimeClock = ({queryParams}: Props) => {
                                         '& .MuiButtonBase-root, & .MuiInputBase-root': {
                                             maxWidth: '100%',
                                         },
-                                        '& > .MuiButton-root': {height: 36},
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 0.5,
+                                        '& > .MuiButton-root': {height: 36, flex: {xs: 1, sm: '0 1 auto'}},
                                     }}
                                 >
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => handleShiftDateRange(-1)}
+                                        disabled={!startDate || !endDate}
+                                        aria-label={t('Previous')}
+                                    >
+                                        <IconChevronLeft size={20}/>
+                                    </IconButton>
                                     <DateRangePickerBox
                                         from={startDate}
                                         to={endDate}
                                         onChange={handleDateRangeChange}
                                         payrollCycle={payrollCycle}
                                     />
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => handleShiftDateRange(1)}
+                                        disabled={!startDate || !endDate}
+                                        aria-label={t('Next')}
+                                    >
+                                        <IconChevronRight size={20}/>
+                                    </IconButton>
                                 </Box>
                             )}
                             <TextField
@@ -3598,10 +3651,10 @@ const TimeClock = ({queryParams}: Props) => {
                                     variant="contained"
                                     color="primary"
                                     size="small"
-                                    onClick={handleMarkAsPaid}
+                                    onClick={() => handleMarkAsPaid('paid')}
                                     disabled={isTimesheetActionPending || !timesheetActionAccess.paid}
                                     startIcon={
-                                        isPaidActionPending
+                                        isPaidActionPending && paidActionType === 'paid'
                                             ? <CircularProgress size={15} color="inherit"/>
                                             : undefined
                                     }
@@ -3615,6 +3668,35 @@ const TimeClock = ({queryParams}: Props) => {
                                     }}
                                 >
                                     {t('Paid')}
+                                </Button>
+                                </ActionPermissionTooltip>
+
+                                <ActionPermissionTooltip
+                                    allowed={timesheetActionAccess.paid_by_invoice}
+                                    title={t("You don't have permission to mark timesheets as paid by invoice")}
+                                >
+                                <Button
+                                    variant="contained"
+                                    color="secondary"
+                                    size="small"
+                                    onClick={() => handleMarkAsPaid('paid_by_invoice')}
+                                    disabled={isTimesheetActionPending || !timesheetActionAccess.paid_by_invoice}
+                                    startIcon={
+                                        isPaidActionPending && paidActionType === 'paid_by_invoice'
+                                            ? <CircularProgress size={15} color="inherit"/>
+                                            : undefined
+                                    }
+                                    sx={{
+                                        px: 2.5,
+                                        textTransform: 'none',
+                                        fontWeight: 600,
+                                        borderRadius: '8px',
+                                        boxShadow: 'none',
+                                        whiteSpace: 'nowrap',
+                                        '&:hover': {boxShadow: 'none'}
+                                    }}
+                                >
+                                    {t('Paid by Invoice')}
                                 </Button>
                                 </ActionPermissionTooltip>
 
@@ -4306,8 +4388,8 @@ const TimeClock = ({queryParams}: Props) => {
                         setConfirmDialog(null);
                     }}
                     onConfirm={handleConfirmAction}
-                    title={confirmDialog.actionType === 'lock' ? 'Lock Timesheets' : confirmDialog.actionType === 'unlock' ? 'Unlock Timesheets' : confirmDialog.actionType === 'delete' ? 'Delete Time-clock Records' : 'Mark as Paid'}
-                    message={confirmDialog.actionType === 'lock' ? 'Are you sure you want to lock the selected timesheets?' : confirmDialog.actionType === 'unlock' ? 'Are you sure you want to unlock the selected timesheets?' : confirmDialog.actionType === 'delete' ? `Are you sure you want to delete all worklogs, leave, penalties, pricework and expenses for ${selectedRowIds.size} selected user(s) from ${format(startDate || defaultStart, 'dd MMM yyyy')} to ${format(endDate || defaultEnd, 'dd MMM yyyy')}? This action cannot be undone.` : 'Are you sure you want to mark the selected timesheets as paid?'}
+                    title={confirmDialog.actionType === 'lock' ? 'Lock Timesheets' : confirmDialog.actionType === 'unlock' ? 'Unlock Timesheets' : confirmDialog.actionType === 'delete' ? 'Delete Time-clock Records' : `Mark as ${PAID_ACTION_LABELS[confirmDialog.actionType]}`}
+                    message={confirmDialog.actionType === 'lock' ? 'Are you sure you want to lock the selected timesheets?' : confirmDialog.actionType === 'unlock' ? 'Are you sure you want to unlock the selected timesheets?' : confirmDialog.actionType === 'delete' ? `Are you sure you want to delete all worklogs, leave, penalties, pricework and expenses for ${selectedRowIds.size} selected user(s) from ${format(startDate || defaultStart, 'dd MMM yyyy')} to ${format(endDate || defaultEnd, 'dd MMM yyyy')}? This action cannot be undone.` : `Are you sure you want to mark the selected timesheets as ${PAID_ACTION_LABELS[confirmDialog.actionType].toLowerCase()}?`}
                     conflictCount={confirmDialog.conflictCount}
                     actionType={confirmDialog.actionType}
                 />
@@ -4338,7 +4420,7 @@ const TimeClock = ({queryParams}: Props) => {
                 >
                     <CircularProgress size={28} />
                     <Typography variant="body2" fontWeight={600} color="text.primary">
-                        Marking as Paid...
+                        Marking as {PAID_ACTION_LABELS[paidActionType]}...
                     </Typography>
                 </Box>
             </Backdrop>

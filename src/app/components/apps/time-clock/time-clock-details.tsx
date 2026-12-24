@@ -124,7 +124,7 @@ const DELETE_ENDPOINTS: Record<RecordType, string> = {
 const PAID_OR_LOCKED_WEEK_MESSAGE = 'This week already has a Paid or Locked timesheet.';
 
 const isPaidOrLockedStatus = (status: any): boolean => {
-    return status === 6 || status === '6' || status === 9 || status === '9';
+    return ['6', '9', '16'].includes(String(status ?? ''));
 };
 
 const isValidTimesheetId = (id: string): boolean => {
@@ -1201,7 +1201,7 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                 const dayStatusMatchesFilter =
                     (filterValue === 'lock' && (day.status === '6' || day.status === 6)) ||
                     (filterValue === 'unlock' && (day.status === '7' || day.status === 7)) ||
-                    (filterValue === 'paid' && (day.status === '9' || day.status === 9));
+                    (filterValue === 'paid' && ['9', '16'].includes(String(day.status ?? '')));
                 const hasAdjustmentTimesheet =
                     Boolean(day.adjustment_id) ||
                     Boolean(day.timesheet_ids) ||
@@ -1213,7 +1213,7 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                 } else if (filterValue === 'unlock') {
                     worklogs = worklogs.filter((log: any) => log.status === '7' || log.status === 7);
                 } else if (filterValue === 'paid') {
-                    worklogs = worklogs.filter((log: any) => log.status === '9' || log.status === 9);
+                    worklogs = worklogs.filter((log: any) => ['9', '16'].includes(String(log.status ?? '')));
                 } else if (filterValue === 'leave') {
                     worklogs = worklogs.filter((log: any) => log.type === 'leave');
                 }
@@ -1235,7 +1235,7 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         date: day.date ?? '--',
                         has_pending_worklog_request: day.has_pending_worklog_request ?? false,
                         has_pending_leave_request: day.has_pending_leave_request ?? false,
-                        is_timesheet_paid: day.status === '9' || day.status === 9,
+                        is_timesheet_paid: ['9', '16'].includes(String(day.status ?? '')),
                         timesheet_ids: day.timesheet_ids ?? '--',
                         export_timesheet_ids: day.export_timesheet_ids ?? day.timesheet_ids ?? '--',
                         shift: '--',
@@ -1284,7 +1284,7 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                     date: day.date ?? '--',
                     has_pending_worklog_request: day.has_pending_worklog_request ?? false,
                     has_pending_leave_request: day.has_pending_leave_request ?? false,
-                    is_timesheet_paid: day.status === '9' || day.status === 9,
+                    is_timesheet_paid: ['9', '16'].includes(String(day.status ?? '')),
                     timesheet_ids: day.timesheet_ids ?? null,
                     export_timesheet_ids: day.export_timesheet_ids ?? day.timesheet_ids ?? null,
                     shift: '--',
