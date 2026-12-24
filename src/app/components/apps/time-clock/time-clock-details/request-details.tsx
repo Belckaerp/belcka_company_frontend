@@ -937,7 +937,7 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
 
         const rows: [string, React.ReactNode][] = [
             ['Employee', (
-                <Stack direction="row" alignItems="center" gap={1}>
+                <Stack key="employee" direction="row" alignItems="center" gap={1}>
                     <Avatar
                         src={reviewRequest.user_thumb_image || reviewRequest.user_image || undefined}
                         sx={{ width: 24, height: 24, fontSize: '0.75rem', bgcolor: '#777e89' }}
