@@ -100,7 +100,7 @@ export type TeamList = {
   is_active?: boolean;
   trade_id?: number;
   trade_name?: string;
-  projects?: { id: number; name: string }[];
+  projects?: { id: number; name: string; working_count?: number }[];
   users: any;
 };
 
@@ -569,6 +569,41 @@ const TablePagination = () => {
         );
       },
     }),
+
+    columnHelper.accessor(
+      (row) => (row.projects ?? []).map((project) => project.name).join(", "),
+      {
+        id: "projects",
+        header: () => "Projects",
+        cell: ({ row }) => {
+          const list = row.original.projects ?? [];
+          if (!list.length) {
+            return (
+              <Typography className="f-14" color="textPrimary">
+                -
+              </Typography>
+            );
+          }
+          const more = list.length - 2;
+          return (
+            <Tooltip title={list.map((project) => project.name).join(", ")}>
+              <Typography
+                className="f-14"
+                color="textPrimary"
+                noWrap
+                sx={{ maxWidth: 260 }}
+              >
+                {list
+                  .slice(0, 2)
+                  .map((project) => project.name)
+                  .join(", ")}
+                {more > 0 ? ` +${more}` : ""}
+              </Typography>
+            </Tooltip>
+          );
+        },
+      },
+    ),
 
     columnHelper.accessor((row) => row?.max_members, {
       id: "teamMemberLimit",

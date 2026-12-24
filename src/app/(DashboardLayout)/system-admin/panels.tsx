@@ -34,6 +34,7 @@ const Forms = load(() => import("@/app/components/apps/forms"));
 const PermissionAccess = load(() => import("@/app/components/apps/permission-access"));
 const IpSettings = load(() => import("@/app/components/apps/users/list/IpSettings"));
 const ArchiveSettings = load(() => import("@/app/components/apps/users/list/ArchiveSettings"));
+const StoreSettings = load(() => import("@/app/components/apps/settings/store-settings"));
 
 // Bookkeeper settings
 const BookkeeperGeneral = load(() => import("@/app/components/apps/time-clock/setting/menus/general"));
@@ -75,10 +76,23 @@ const AdminShiftManagement = () => {
 };
 
 // The pages of General's left menu (keys and permissions in generalPages.ts).
-const generalPages = ({ onSaveSuccess }: PanelContext): Record<string, () => React.ReactNode> => ({
+const generalPages = ({ onSaveSuccess, isAdmin }: PanelContext): Record<string, () => React.ReactNode> => ({
   notifications: () => <NotificationSettings />,
   "time-zone": () => <BookkeeperGeneral onSaveSuccess={onSaveSuccess} part="timezone" />,
   roles: () => <ProjectRolesList />,
+  ...(isAdmin
+    ? {
+        "project-access": () => (
+          <StoreSettings
+            field="is_view_all_projects"
+            saveUrl="setting/change-bulk-user-project-access"
+            title="Project access"
+            description="Turn on the users who can see all projects. Admins always see all projects."
+            adminsAlwaysOn
+          />
+        ),
+      }
+    : {}),
   clients: () => <ClientList />,
   "location-radius": () => <CommercialGeneral onSaveSuccess={onSaveSuccess} />,
   forms: () => <Forms />,
@@ -93,7 +107,6 @@ const generalPages = ({ onSaveSuccess }: PanelContext): Record<string, () => Rea
   "pay-rates": () => <RateSetting />,
   "working-hours": () => <BookkeeperGeneral onSaveSuccess={onSaveSuccess} part="working-hours" />,
   "timesheet-actions": () => <BookkeeperSetting onSaveSuccess={onSaveSuccess} limitedAccess={false} part="timesheet-actions" />,
-  "hr-contact": () => <BookkeeperSetting onSaveSuccess={onSaveSuccess} limitedAccess={false} part="hr-contact" />,
   "leave-limit": () => <LeavesGeneral />,
   "leave-categories": () => <LeaveTypeList />,
   holidays: () => <HolidayList />,

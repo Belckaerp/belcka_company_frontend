@@ -35,6 +35,7 @@ import {
   IconArrowUp,
   IconChevronDown,
   IconChevronRight,
+  IconEye,
   IconGripVertical,
   IconPlus,
   IconX,
@@ -88,9 +89,11 @@ import { hasPermission } from "@/lib/permissions";
 import dynamic from "next/dynamic";
 
 import ColumnsButton from "@/app/components/common/ColumnsButton";
+import CenterDrawer, { PopupHeader } from "@/app/components/common/CenterDrawer";
 // Settings and module panels only render after a click, so load them on demand.
 const AddressWorkspace = dynamic(() => import("@/app/components/apps/addresses/list/address-workspace"), { ssr: false });
 const CasesList = dynamic(() => import("@/app/components/apps/cases/list"), { ssr: false });
+const ProjectAccessSettings = dynamic(() => import("@/app/components/apps/settings/store-settings"), { ssr: false });
 const CheckinsList = dynamic(() => import("@/app/components/apps/checkins"), { ssr: false });
 
 dayjs.extend(customParseFormat);
@@ -623,6 +626,7 @@ const ProjectDashboard = () => {
   } & { user_role_id: number };
   const { permissions } = usePermissions();
   const isAdmin = Number(user?.user_role_id) === 1;
+  const [projectAccessOpen, setProjectAccessOpen] = useState(false);
 
   const handleSelectAllRows = (checked: boolean) => {
     if (checked) {
@@ -1720,6 +1724,16 @@ const ProjectDashboard = () => {
                 </FormGroup>
               </Box>
             </Popover>
+            {isAdmin && (
+              <Button
+                variant="contained"
+                startIcon={<IconEye size={16} />}
+                onClick={() => setProjectAccessOpen(true)}
+                sx={{ ml: 1, textTransform: "none" }}
+              >
+                Project access
+              </Button>
+            )}
             <Button
               variant="contained"
               startIcon={<IconPlus width={18} />}
@@ -1734,6 +1748,29 @@ const ProjectDashboard = () => {
             </Button>
           </Box>
         </Stack>
+
+        {isAdmin && (
+          <CenterDrawer
+            anchor="right"
+            fullHeight
+            open={projectAccessOpen}
+            onClose={() => setProjectAccessOpen(false)}
+            PaperProps={{ sx: { width: 960, backgroundColor: "#fff" } }}
+          >
+            <PopupHeader
+              title="Project access"
+              subtitle="Turn on the users who can see all projects. Admins always see all projects."
+              onClose={() => setProjectAccessOpen(false)}
+            />
+            <ProjectAccessSettings
+              field="is_view_all_projects"
+              saveUrl="setting/change-bulk-user-project-access"
+              title="Project access"
+              adminsAlwaysOn
+              hideTitle
+            />
+          </CenterDrawer>
+        )}
 
         <Dialog
           open={filterOpen}
