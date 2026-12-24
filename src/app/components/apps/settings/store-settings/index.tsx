@@ -22,8 +22,18 @@ interface UserItem {
   id: number;
   name: string;
   user_image?: string | null;
-  is_show_store: boolean;
+  enabled: boolean;
+  is_admin: boolean;
 }
+
+type Props = {
+  field?: "is_show_store" | "is_view_all_projects";
+  saveUrl?: string;
+  title?: string;
+  description?: string;
+  adminsAlwaysOn?: boolean;
+  hideTitle?: boolean;
+};
 
 interface TeamItem {
   team_id: number;
@@ -36,7 +46,14 @@ interface TeamItem {
   }[];
 }
 
-export default function StoreSettings() {
+export default function StoreSettings({
+  field = "is_show_store",
+  saveUrl = "setting/change-bulk-user-store-status",
+  title = "Store access",
+  description = "Turn on the users who can see and use the Store.",
+  adminsAlwaysOn = false,
+  hideTitle = false,
+}: Props) {
   const [users, setUsers] = useState<UserItem[]>([]);
   const [originalUsers, setOriginalUsers] = useState<UserItem[]>([]);
   const [teams, setTeams] = useState<TeamItem[]>([]);
@@ -62,14 +79,13 @@ export default function StoreSettings() {
               const uid = Number(u.id);
               const name = u.name || `${u.first_name || ""} ${u.last_name || ""}`.trim() || "-";
               const image = u.image || u.user_image || null;
-              const isShowStore = Boolean(u.is_show_store);
-
               if (uid && !uniqueUsersMap.has(uid)) {
                 uniqueUsersMap.set(uid, {
                   id: uid,
                   name,
                   user_image: image,
-                  is_show_store: isShowStore,
+                  enabled: Boolean(u[field]),
+                  is_admin: Boolean(u.is_company_admin),
                 });
               }
 
@@ -128,13 +144,15 @@ export default function StoreSettings() {
     return users.some((u) => {
       const orig = originalUsers.find((o) => o.id === u.id);
       if (!orig) return false;
-      return orig.is_show_store !== u.is_show_store;
+      return orig.enabled !== u.enabled;
     });
   }, [users, originalUsers]);
 
+  const isLocked = (u?: UserItem) => adminsAlwaysOn && Boolean(u?.is_admin);
+
   const handleToggleUser = (id: number, checked: boolean) => {
     setUsers((prev) =>
-      prev.map((u) => (u.id === id ? { ...u, is_show_store: checked } : u))
+      prev.map((u) => (u.id === id ? { ...u, enabled: checked } : u))
     );
   };
 
@@ -143,7 +161,7 @@ export default function StoreSettings() {
     if (teamSection.matchingUsers.length === 0) return false;
     return teamSection.matchingUsers.every((u) => {
       const found = users.find((userObj) => userObj.id === u.id);
-      return found ? found.is_show_store : false;
+      return found ? found.enabled || isLocked(found) : false;
     });
   };
 
@@ -152,8 +170,8 @@ export default function StoreSettings() {
     const targetUserIds = teamSection.matchingUsers.map((u) => u.id);
     setUsers((prev) =>
       prev.map((u) => {
-        if (targetUserIds.includes(u.id)) {
-          return { ...u, is_show_store: checked };
+        if (targetUserIds.includes(u.id) && !isLocked(u)) {
+          return { ...u, enabled: checked };
         }
         return u;
       })
@@ -163,21 +181,26 @@ export default function StoreSettings() {
   const handleSave = async () => {
     setSaving(true);
     try {
+      const changedUsers = users.filter(
+        (u) => originalUsers.find((o) => o.id === u.id)?.enabled !== u.enabled,
+      );
       const payload = {
         company_id: user?.company_id,
-        users: users.map((u) => ({
-          id: u.id,
-          is_show_store: u.is_show_store,
-        })),
+        users: (field === "is_view_all_projects" ? changedUsers : users)
+          .filter((u) => !isLocked(u))
+          .map((u) => ({
+            id: u.id,
+            [field]: u.enabled,
+          })),
       };
 
-      const res = await api.post("setting/change-bulk-user-store-status", payload);
+      const res = await api.post(saveUrl, payload);
       if (res.data?.IsSuccess) {
         toast.success(res.data.message);
         setOriginalUsers(users.map((u) => ({ ...u })));
       }
     } catch (err: any) {
-      console.error("Failed to save store settings", err);
+      console.error(`Failed to save ${title}`, err);
     } finally {
       setSaving(false);
       await fetchData();
@@ -186,10 +209,12 @@ export default function StoreSettings() {
 
   const getUserState = (userId: number, fallbackName: string, fallbackImage?: string | null) => {
     const found = users.find((u) => u.id === userId);
+    const locked = isLocked(found);
     return {
       name: found?.name || fallbackName,
       image: found?.user_image || fallbackImage || "",
-      isShowStore: found ? found.is_show_store : false,
+      enabled: locked || Boolean(found?.enabled),
+      locked,
     };
   };
 
@@ -197,7 +222,7 @@ export default function StoreSettings() {
 
   const changedCount = users.filter((u) => {
     const orig = originalUsers.find((o) => o.id === u.id);
-    return orig && orig.is_show_store !== u.is_show_store;
+    return orig && orig.enabled !== u.enabled;
   }).length;
 
   return (
@@ -206,19 +231,21 @@ export default function StoreSettings() {
       <Box
         display="flex"
         alignItems="center"
-        justifyContent="space-between"
+        justifyContent={hideTitle ? "flex-end" : "space-between"}
         flexWrap="wrap"
         gap={2}
         px={3}
         pt={2.5}
         pb={2}
       >
-        <Box>
-          <Typography sx={{ fontSize: "0.9375rem", fontWeight: 500 }}>Store access</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Turn on the users who can see and use the Store.
-          </Typography>
-        </Box>
+        {!hideTitle && (
+          <Box>
+            <Typography sx={{ fontSize: "0.9375rem", fontWeight: 500 }}>{title}</Typography>
+            <Typography variant="body2" color="text.secondary">
+              {description}
+            </Typography>
+          </Box>
+        )}
 
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
           <TextField
@@ -283,7 +310,7 @@ export default function StoreSettings() {
           <Box sx={{ columnCount: { xs: 1, md: 2, xl: 3 }, columnGap: "16px" }}>
             {filteredTeamsData.map((teamSection) => {
               const onCount = teamSection.matchingUsers.filter(
-                (u) => getUserState(u.id, u.name, u.image).isShowStore,
+                (u) => getUserState(u.id, u.name, u.image).enabled,
               ).length;
               return (
                 <Box
@@ -359,11 +386,16 @@ export default function StoreSettings() {
                           <Typography variant="body2" noWrap>
                             {uState.name}
                           </Typography>
+                          {uState.locked && (
+                            <Typography variant="caption" color="text.secondary" flexShrink={0}>
+                              Admin
+                            </Typography>
+                          )}
                         </Stack>
                         <IOSSwitch
-                          checked={uState.isShowStore}
+                          checked={uState.enabled}
                           onChange={(e) => handleToggleUser(targetUser.id, e.target.checked)}
-                          disabled={saving}
+                          disabled={saving || uState.locked}
                         />
                       </Box>
                     );

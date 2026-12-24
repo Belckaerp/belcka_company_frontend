@@ -28,8 +28,6 @@ import {
   IconUsers,
   IconX,
 } from "@tabler/icons-react";
-import PhoneInput from "react-phone-input-2";
-import "react-phone-input-2/lib/material.css";
 import api from "@/utils/axios";
 import { SettingsPage, SettingsSection, SettingsRow, SettingsSaveButton } from "@/app/components/common/SettingsLayout";
 import PolicyCard, { PolicyToggleRow, policyHintSx, policyInputSx, policyLabelSx } from "@/app/components/common/PolicyCard";
@@ -68,8 +66,6 @@ const sameRows = (a: AccessRow[], b: AccessRow[]) =>
   JSON.stringify(a.filter(hasAnyAction)) === JSON.stringify(b.filter(hasAnyAction));
 
 interface SettingsState {
-  phone: string;
-  extension: string;
   billing_days: number;
   isSaving: boolean;
   loading: boolean;
@@ -82,7 +78,7 @@ interface BookkeeperSettingProps {
   /** Non-admins only manage timesheet access users; company settings stay admin-only. */
   limitedAccess?: boolean;
   /** Show one part only (System Administration › General pages); saving still sends all the settings. */
-  part?: "billing" | "hr-contact" | "timesheet-actions";
+  part?: "billing" | "timesheet-actions";
 }
 
 interface ApproverOption {
@@ -113,8 +109,6 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
   const companyId = (session.data?.user as { company_id?: number | string | null } | undefined)?.company_id;
 
   const [settings, setSettings] = useState<SettingsState>({
-    phone: "",
-    extension: "",
     billing_days: 0,
     isSaving: false,
     timeZone: "",
@@ -130,7 +124,7 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
   const [accessRows, setAccessRows] = useState<AccessRow[]>([]);
 
   // Company settings as saved (General pages: Save changes is on only once something differs), and the "Saved" note.
-  const [savedSettings, setSavedSettings] = useState<Pick<SettingsState, "phone" | "extension" | "billing_days" | "is_billing_days"> | null>(null);
+  const [savedSettings, setSavedSettings] = useState<Pick<SettingsState, "billing_days" | "is_billing_days"> | null>(null);
   const [justSaved, setJustSaved] = useState(false);
 
   const updateSettings = (updates: Partial<SettingsState>) => {
@@ -159,8 +153,6 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
           const data = response.data.data || {};
 
           const loaded = {
-            phone: data.hr_contact_number || "",
-            extension: data.hr_contact_extension || "",
             billing_days: Number(data.allow_day_billing_info) || 0,
             is_billing_days: !!data.is_billing_days,
           };
@@ -302,8 +294,6 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
       }
 
       const payload = {
-        phone: settings.phone,
-        extension: settings.extension,
         billing_days: String(settings.billing_days),
         timeZone: settings.timeZone,
         is_billing_days: settings.is_billing_days,
@@ -317,8 +307,6 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
 
       toast.success(response.data.message);
       setSavedSettings({
-        phone: settings.phone,
-        extension: settings.extension,
         billing_days: settings.billing_days,
         is_billing_days: settings.is_billing_days,
       });
@@ -346,9 +334,7 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
 
   const settingsChanged =
     !!savedSettings &&
-    (savedSettings.phone !== settings.phone ||
-      savedSettings.extension !== settings.extension ||
-      savedSettings.billing_days !== settings.billing_days ||
+    (savedSettings.billing_days !== settings.billing_days ||
       savedSettings.is_billing_days !== settings.is_billing_days);
 
   // System Administration › General › Work before billing details, in the client's settings card.
@@ -689,44 +675,6 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
     );
   };
 
-  // System Administration › General › HR contact, in the client's settings card (as Work before billing details).
-  if (part === "hr-contact" && !limitedAccess) {
-    return (
-      <PolicyCard
-        title={t("HR contact")}
-        description={t("Phone number employees can call about pay and timesheets.")}
-        dirty={settingsChanged}
-        saving={settings.isSaving}
-        justSaved={justSaved}
-        onSave={handleSave}
-        saveLabel={t("Save changes")}
-        savingLabel={t("Saving...")}
-        savedLabel={t("Saved")}
-      >
-        <Box sx={policyLabelSx}>
-          <Box component="span" id="hr-contact-phone">{t("HR contact number")}</Box>
-          {/* The site's phone field look comes from global.css (react-tel-input), as everywhere else */}
-          <Box sx={{ width: { xs: "100%", sm: 320 } }}>
-            <PhoneInput
-              country="gb"
-              value={`${settings.extension}${settings.phone}`}
-              onChange={(value, country: any) => {
-                const dialCode = country.dialCode;
-                updateSettings({ extension: `+${dialCode}`, phone: value.slice(dialCode.length) });
-                setJustSaved(false);
-              }}
-              disabled={settings.isSaving}
-              specialLabel=""
-              inputStyle={{ width: "100%" }}
-              enableSearch
-              inputProps={{ "aria-labelledby": "hr-contact-phone" }}
-            />
-          </Box>
-        </Box>
-      </PolicyCard>
-    );
-  }
-
   // System Administration › General › Timesheet actions: full-width list (search, Add users, table, Save changes).
   if (part === "timesheet-actions" && !limitedAccess) {
     return (
@@ -772,9 +720,8 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
       >
         {!limitedAccess && part !== "timesheet-actions" && (
           <SettingsSection
-            title={part === "billing" ? t('Work before billing details') : part === "hr-contact" ? t('HR contact') : t('Bookkeeper')}
+            title={part === "billing" ? t('Work before billing details') : t('Bookkeeper')}
           >
-            {part !== "hr-contact" && (
             <SettingsRow
               control={
                 <Checkbox
@@ -810,31 +757,6 @@ const BookkeeperSetting: React.FC<BookkeeperSettingProps> = ({
                 />
               }
             />
-            )}
-            {part !== "billing" && (
-            <SettingsRow
-              title={t('HR Contact Information')}
-              description={t('Phone number employees can call about pay and timesheets.')}
-              action={
-                <Box sx={{ width: 260 }}>
-                  <PhoneInput
-                    country="gb"
-                    value={`${settings.extension}${settings.phone}`}
-                    onChange={(value, country: any) => {
-                      const dialCode = country.dialCode;
-
-                      updateSettings({
-                        extension: `+${dialCode}`,
-                        phone: value.slice(dialCode.length),
-                      });
-                    }}
-                    inputStyle={{ width: "100%" }}
-                    enableSearch
-                  />
-                </Box>
-              }
-            />
-            )}
           </SettingsSection>
         )}
 

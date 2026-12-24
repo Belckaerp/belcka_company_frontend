@@ -39,8 +39,10 @@ import {
   CircularProgress,
   Avatar,
   Alert,
+  Autocomplete,
 } from "@mui/material";
-import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
+import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import {
   getCoreRowModel,
   createColumnHelper,
@@ -112,6 +114,8 @@ export interface TradeList {
   trade_id: number;
   name: string;
 }
+
+type TeamProject = { id: number; name: string; working_count?: number };
 
 export interface UserList {
   id: number;
@@ -204,6 +208,12 @@ const TablePagination = () => {
   const [capRequestAction, setCapRequestAction] = useState<
     "approve" | "reject" | null
   >(null);
+  const [projectsOpen, setProjectsOpen] = useState(false);
+  const [projectOptions, setProjectOptions] = useState<TeamProject[]>([]);
+  const [draftProjectIds, setDraftProjectIds] = useState<number[]>([]);
+  const [projectSearch, setProjectSearch] = useState("");
+  const [savingProjects, setSavingProjects] = useState(false);
+  const [removeWorkingOpen, setRemoveWorkingOpen] = useState(false);
 
   const handleGeoToggle = (key: string) => async (event: any) => {
     const checked = event.target.checked;
@@ -305,6 +315,7 @@ const TablePagination = () => {
             start_date: firstTeam.start_date,
             end_date: firstTeam.end_date,
             pending_cap_request: firstTeam.pending_cap_request,
+            projects: firstTeam.projects ?? [],
           }));
         }
 
@@ -834,6 +845,65 @@ const TablePagination = () => {
     onColumnVisibilityChange,
   });
 
+  const teamProjects: TeamProject[] = teamInfo?.projects ?? [];
+  const draftProjects: TeamProject[] = draftProjectIds.map(
+    (projectId) =>
+      teamProjects.find((p) => Number(p.id) === projectId) ||
+      projectOptions.find((p) => p.id === projectId) || {
+        id: projectId,
+        name: `Project ${projectId}`,
+      },
+  );
+  const removedWorkingProjects = teamProjects.filter(
+    (p) =>
+      !draftProjectIds.includes(Number(p.id)) && Number(p.working_count) > 0,
+  );
+
+  const openTeamProjects = async () => {
+    setDraftProjectIds(teamProjects.map((p) => Number(p.id)));
+    setProjectSearch("");
+    setProjectsOpen(true);
+    try {
+      const res = await api.get(`project/get?company_id=${id.company_id}`);
+      const list = Array.isArray(res.data?.info) ? res.data.info : [];
+      setProjectOptions(
+        list
+          .filter(
+            (p: any) =>
+              p.status !== false &&
+              (p.company_id == null ||
+                Number(p.company_id) === Number(id.company_id)),
+          )
+          .map((p: any) => ({ id: Number(p.id), name: p.name })),
+      );
+    } catch (error) {
+      console.error("Failed to fetch projects", error);
+    }
+  };
+
+  const saveTeamProjects = async (confirmed = false) => {
+    if (removedWorkingProjects.length && !confirmed) {
+      setRemoveWorkingOpen(true);
+      return;
+    }
+    setSavingProjects(true);
+    try {
+      const res = await api.post("team/update-team-projects", {
+        company_id: id.company_id,
+        team_id: Number(teamId),
+        project_ids: draftProjectIds.join(","),
+      });
+      toast.success(res.data.message);
+      setRemoveWorkingOpen(false);
+      setProjectsOpen(false);
+      await fetchData();
+    } catch (error) {
+      console.error("Failed to update team projects", error);
+    } finally {
+      setSavingProjects(false);
+    }
+  };
+
   const handleCopy = () => {
     const extension = teamInfo?.extension || data[0]?.extension || "";
     const supervisorPhone =
@@ -909,6 +979,71 @@ const TablePagination = () => {
               </Stack>
             </CardContent>
           </BlankCard>
+
+          <Box
+            sx={{
+              mt: 4,
+              borderRadius: 3,
+              boxShadow: "0px 2px 8px rgba(0,0,0,0.10)",
+              backgroundColor: "background.paper",
+              overflow: "hidden",
+            }}
+          >
+            <BlankCard>
+              <CardContent>
+                <Box
+                  display="flex"
+                  alignItems="center"
+                  justifyContent="space-between"
+                >
+                  <Typography variant="h6">Projects</Typography>
+                  <IconButton
+                    size="small"
+                    color="primary"
+                    aria-label="Edit projects"
+                    title="Add or remove projects"
+                    onClick={openTeamProjects}
+                  >
+                    <IconEdit size={18} />
+                  </IconButton>
+                </Box>
+                {teamProjects.length === 0 ? (
+                  <Typography variant="body2" color="text.secondary" mt={1}>
+                    Not linked to any project.
+                  </Typography>
+                ) : (
+                  <Stack mt={1} divider={<Divider flexItem />}>
+                    {teamProjects.map((project) => (
+                      <Stack
+                        key={project.id}
+                        direction="row"
+                        alignItems="center"
+                        spacing={1}
+                        py={1}
+                      >
+                        <Typography
+                          className="f-14"
+                          noWrap
+                          sx={{ flex: 1, minWidth: 0 }}
+                        >
+                          {project.name}
+                        </Typography>
+                        {Number(project.working_count) > 0 && (
+                          <Typography
+                            variant="caption"
+                            color="success.main"
+                            flexShrink={0}
+                          >
+                            {project.working_count} working
+                          </Typography>
+                        )}
+                      </Stack>
+                    ))}
+                  </Stack>
+                )}
+              </CardContent>
+            </BlankCard>
+          </Box>
 
           <Box
             sx={{
@@ -1939,6 +2074,160 @@ const TablePagination = () => {
           )}
         </Box>
       </Drawer>
+
+      <Drawer
+        anchor="right"
+        open={projectsOpen}
+        onClose={() => !savingProjects && setProjectsOpen(false)}
+        PaperProps={{
+          sx: {
+            width: 500,
+            maxWidth: "100%",
+            backgroundColor: "#fff",
+            display: "flex",
+            flexDirection: "column",
+          },
+        }}
+      >
+        <PopupHeader
+          title="Team projects"
+          subtitle={teamInfo?.team_name || data[0]?.team_name}
+          onClose={() => setProjectsOpen(false)}
+          disabled={savingProjects}
+        />
+        <Box sx={popupBodySx}>
+          <Typography variant="body2" color="text.secondary" mb={1.5}>
+            The team can work on these projects.
+          </Typography>
+          <Stack spacing={1}>
+            {draftProjects.length === 0 ? (
+              <Typography variant="body2" color="text.secondary">
+                No projects added.
+              </Typography>
+            ) : (
+              draftProjects.map((project) => (
+                <Stack
+                  key={project.id}
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  sx={{
+                    border: "1px solid #e0e3e6",
+                    borderRadius: "8px",
+                    bgcolor: "#fff",
+                    px: "12px",
+                    py: "6px",
+                    minHeight: 42,
+                  }}
+                >
+                  <Typography
+                    className="f-14"
+                    noWrap
+                    sx={{ flex: 1, minWidth: 0, fontWeight: 500 }}
+                  >
+                    {project.name}
+                  </Typography>
+                  {Number(project.working_count) > 0 && (
+                    <Typography
+                      variant="caption"
+                      color="success.main"
+                      flexShrink={0}
+                    >
+                      {project.working_count} working
+                    </Typography>
+                  )}
+                  <IconButton
+                    size="small"
+                    aria-label="Remove project"
+                    onClick={() =>
+                      setDraftProjectIds((ids) =>
+                        ids.filter((projectId) => projectId !== project.id),
+                      )
+                    }
+                  >
+                    <IconX size={16} />
+                  </IconButton>
+                </Stack>
+              ))
+            )}
+          </Stack>
+          <Autocomplete
+            size="small"
+            sx={{ mt: 1 }}
+            options={projectOptions.filter(
+              (p) => !draftProjectIds.includes(p.id),
+            )}
+            value={null}
+            inputValue={projectSearch}
+            onInputChange={(_, value, reason) =>
+              setProjectSearch(reason === "reset" ? "" : value)
+            }
+            onChange={(_, option) => {
+              if (option) setDraftProjectIds((ids) => [...ids, option.id]);
+              setProjectSearch("");
+            }}
+            getOptionLabel={(option) => option.name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            renderInput={(params) => (
+              <CustomTextField {...params} placeholder="Add project" />
+            )}
+          />
+        </Box>
+        <PopupFooter>
+          <Button
+            color="inherit"
+            variant="outlined"
+            onClick={() => setProjectsOpen(false)}
+            disabled={savingProjects}
+          >
+            Close
+          </Button>
+          <Button
+            color="primary"
+            variant="contained"
+            onClick={() => saveTeamProjects()}
+            disabled={savingProjects}
+          >
+            {savingProjects ? "Saving..." : "Save"}
+          </Button>
+        </PopupFooter>
+      </Drawer>
+
+      <Dialog
+        open={removeWorkingOpen}
+        onClose={() => !savingProjects && setRemoveWorkingOpen(false)}
+      >
+        <DialogTitle>Team members are working</DialogTitle>
+        <DialogContent>
+          <Typography color="textSecondary">
+            Members of this team are working on{" "}
+            {removedWorkingProjects
+              .map((p) => `${p.name} (${p.working_count} working)`)
+              .join(", ")}{" "}
+            now. Remove the team from{" "}
+            {removedWorkingProjects.length > 1 ? "these projects" : "this project"}{" "}
+            anyway?
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => setRemoveWorkingOpen(false)}
+            variant="outlined"
+            color="primary"
+            disabled={savingProjects}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={() => saveTeamProjects(true)}
+            variant="outlined"
+            color="error"
+            disabled={savingProjects}
+          >
+            Remove
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {teamId && (
         <EditTeam
