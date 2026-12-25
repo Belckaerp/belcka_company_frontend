@@ -63,8 +63,9 @@ import { useServerTable } from "@/hooks/useServerTable";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import CollectAddEdit from "./create-edit";
 import CollectViewDetails from "./view-details";
-import CollectConflictList, {
+import {
   CollectConflict,
+  CollectConflictList,
 } from "@/app/components/apps/conflicts/sections/collect-conflicts";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 

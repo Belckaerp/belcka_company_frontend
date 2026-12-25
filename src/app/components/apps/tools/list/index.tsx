@@ -1839,6 +1839,7 @@ const ToolsList = () => {
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();
+                    setSelectedStore(storeId ?? activeStore?.id ?? null);
                     setOpenStoreDialog(true);
                   }}
                   style={{
@@ -2037,11 +2038,19 @@ const ToolsList = () => {
           <DialogTitle>Select Store</DialogTitle>
 
           <DialogContent>
+            <Typography variant="body2" color="text.secondary" mb={2}>
+              Choose the store to add this product to.
+            </Typography>
             <Select
               fullWidth
+              size="small"
+              displayEmpty
               value={selectedStore || ""}
               onChange={(e) => setSelectedStore(Number(e.target.value))}
             >
+              <MenuItem value="" disabled>
+                Select store
+              </MenuItem>
               {stores.map((store) => (
                 <MenuItem key={store.id} value={store.id}>
                   {store.name}
