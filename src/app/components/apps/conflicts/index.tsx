@@ -285,7 +285,7 @@ export default function Conflicts({ onClose }: ConflictsProps) {
             </Stack>
 
             <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
-                <TableContainer>
+                <TableContainer sx={{ overflow: 'visible' }}>
                     <Table stickyHeader aria-label="Conflicts">
                         <TableHead>
                             <TableRow>

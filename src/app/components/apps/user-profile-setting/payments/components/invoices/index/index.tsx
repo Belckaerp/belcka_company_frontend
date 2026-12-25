@@ -1202,7 +1202,7 @@ const InvoicesList: React.FC<Props> = ({userId, isShow, disableDateFilter = fals
                     overflow: 'auto',
                 }}
             >
-                <TableContainer>
+                <TableContainer sx={{overflow: 'visible'}}>
                     <Table stickyHeader aria-label="sticky table">
                         <TableHead>
                             {table.getHeaderGroups().map((headerGroup) => (
