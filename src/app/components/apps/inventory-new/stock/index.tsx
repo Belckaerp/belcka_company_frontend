@@ -1,6 +1,6 @@
 "use client";
 import { pageTabsSx } from "@/utils/theme/compactTokens";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Box,
   Divider,
@@ -106,20 +106,25 @@ const StockList: React.FC = () => {
     ([value]) => value,
   );
 
+  // The summary cards only change with the search, filters or stock, not with the page.
+  const summaryKeyRef = useRef("");
   const fetchStock = async () => {
     if (!companyId) return;
     setLoading(true);
     try {
+      const summaryKey = [companyId, searchTerm, filters.store_id, filters.level].join("|");
       let url = `inventory-new/stock/get?company_id=${companyId}&page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}`;
       if (searchTerm) url += `&search=${encodeURIComponent(searchTerm)}`;
       if (filters.store_id) url += `&store_id=${filters.store_id}`;
       if (filters.level) url += `&level=${filters.level}`;
+      if (summaryKeyRef.current === summaryKey) url += "&summary=0";
       const res = await api.get(url);
       if (res.data) {
         setData((res.data.info ?? []).map((r: any) => ({ ...r, id: r.key })));
-        setSummary(
-          res.data.summary ?? { stock_value: 0, below_min: 0, items: 0 },
-        );
+        if (res.data.summary) {
+          setSummary(res.data.summary);
+          summaryKeyRef.current = summaryKey;
+        }
         setPageCount(res.data.data?.totalPages || 0);
         setTotalRows(res.data.data?.totalItems || 0);
       }
@@ -127,6 +132,11 @@ const StockList: React.FC = () => {
       console.error("Failed to fetch stock", err);
     }
     setLoading(false);
+  };
+
+  const reloadStock = () => {
+    summaryKeyRef.current = "";
+    fetchStock();
   };
 
   const text = (value: React.ReactNode) => (
@@ -259,13 +269,13 @@ const StockList: React.FC = () => {
           <AdjustmentsList
             companyId={companyId}
             options={options}
-            onChanged={fetchStock}
+            onChanged={reloadStock}
           />
         ) : tab === "reorder" ? (
           <ReorderPlanner
             companyId={companyId}
             options={options}
-            onCreated={fetchStock}
+            onCreated={reloadStock}
           />
         ) : (
           <>
@@ -354,7 +364,7 @@ const StockList: React.FC = () => {
           onClose={() => setAdjusting(null)}
           onSaved={() => {
             setAdjusting(null);
-            fetchStock();
+            reloadStock();
           }}
         />
         <MovementsDrawer

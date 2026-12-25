@@ -330,6 +330,8 @@ const BuyerDashboard = () => {
     try {
       const queryParams = new URLSearchParams({
         company_id: String(user?.company_id || ""),
+        page: "1",
+        limit: "5",
       });
       if (startDate && endDate) {
         const start = `${String(startDate.getDate()).padStart(2, "0")}/${String(
