@@ -117,7 +117,7 @@ const Settings = dynamic(() => import('./setting/inex'), {ssr: false});
 const BookkeeperHistory = dynamic(() => import('./history'), {ssr: false});
 const RecoverWorklogs = dynamic(() => import('./recover-worklogs'), {ssr: false});
 const PenaltyHistory = dynamic(() => import('./penalty'), {ssr: false});
-const UserRequests = dynamic(() => import('../requests/list'), {ssr: false});
+const RequestsDrawer = dynamic(() => import('../requests/page/RequestsDrawer'), {ssr: false});
 const ExpenseList = dynamic(() => import('@/app/components/apps/expenses/list'), {ssr: false});
 const PriceworkList = dynamic(() => import('@/app/components/apps/priceworks/list'), {ssr: false});
 const AddAdjustment = dynamic(() => import('./time-clock-details/adjustments/add-adjustment'), {ssr: false});
@@ -714,7 +714,21 @@ const TimeClock = ({queryParams}: Props) => {
 
     const queryParamsRef = useRef<QueryParams>(resolvedQueryParams);
     const dataRequestsRef = useRef<Map<string, Promise<Index[]>>>(new Map());
-    const conflictRequestsRef = useRef<Map<string, Promise<void>>>(new Map());
+    // Only the latest list request may set the rows (an older page / filter can answer after a newer one).
+    const latestListRequestKeyRef = useRef<string | null>(null);
+    // Filter options and conflicts load apart from the rows. `key` is what they were last asked for
+    // (company + range [+ type]); a page, search or filter change keeps the key and reuses them.
+    // `seq` makes sure only the latest request of each lands.
+    const filterOptionsLoadRef = useRef<{key: string | null; seq: number}>({key: null, seq: 0});
+    const rangeConflictsLoadRef = useRef<{key: string | null; seq: number}>({key: null, seq: 0});
+    const allConflictsLoadRef = useRef<{key: string | null; seq: number}>({key: null, seq: 0});
+    // Read at response time so an answer for a company the user has since left is dropped.
+    const companyIdRef = useRef(user?.company_id);
+    companyIdRef.current = user?.company_id;
+    const isOtherCompany = (responseCompanyId: unknown) =>
+        companyIdRef.current != null && Number(responseCompanyId) !== Number(companyIdRef.current);
+    const typeFilterRef = useRef(typeFilter);
+    typeFilterRef.current = typeFilter;
     const hasInitializedFilterResetRef = useRef(false);
     const skipNextDependencyPageResetRef = useRef(true);
     const filterPopoverOpen = Boolean(filterAnchorEl);
@@ -967,6 +981,7 @@ const TimeClock = ({queryParams}: Props) => {
         conflictCount: number;
     } | null>(null);
 
+    // Payroll rows only; the filter options and conflicts have their own loaders below.
     const fetchData = async (start: Date, end: Date): Promise<Index[]> => {
         const params: Record<string, string> = {
             start_date: format(start, 'dd/MM/yyyy'),
@@ -1003,8 +1018,6 @@ const TimeClock = ({queryParams}: Props) => {
             params.data_type = typeFilter;
         }
 
-        params.filters_for = 'time_clock_list';
-
         const currentParams = queryParamsRef.current;
 
         if (currentParams?.user_id) {
@@ -1020,6 +1033,7 @@ const TimeClock = ({queryParams}: Props) => {
         }
 
         const requestKey = JSON.stringify(params);
+        latestListRequestKeyRef.current = requestKey;
         const pendingRequest = dataRequestsRef.current.get(requestKey);
         if (pendingRequest) return pendingRequest;
 
@@ -1027,20 +1041,10 @@ const TimeClock = ({queryParams}: Props) => {
             try {
                 setFetchTimesheet(true);
                 const response: AxiosResponse<TimeClockResponse> = await api.get('/time-clock/list-web', {params});
+                if (latestListRequestKeyRef.current !== requestKey || isOtherCompany(response.data.company_id)) {
+                    return response.data.IsSuccess ? response.data.info : [];
+                }
                 if (response.data.IsSuccess) {
-                    const listFilters = response.data.filters;
-                    if (listFilters) {
-                        setFilterOptions({
-                            projects: listFilters.projects || [],
-                            teams: listFilters.teams || [],
-                            groups: listFilters.groups || [],
-                            statuses: (listFilters.statuses || []).map((status) => ({
-                                ...status,
-                                id: String(status.id),
-                            })),
-                            users: listFilters.users || [],
-                        });
-                    }
                     setData(response.data.info);
                     setCompanyId(response.data.company_id);
                     setUserHasRatePermission(response.data.user_rate_permission);
@@ -1072,48 +1076,99 @@ const TimeClock = ({queryParams}: Props) => {
         }
     };
 
-    const fetchConflictsData = async (rangeStart?: Date | null, rangeEnd?: Date | null) => {
+    // Filter dropdown options for the range and type. force=true after records change (users, teams or
+    // projects can come or go); otherwise they are reused while company, range and type stay the same.
+    const fetchFilterOptions = async (start: Date, end: Date, force: boolean = false) => {
+        const params: Record<string, string> = {
+            start_date: format(start, 'dd/MM/yyyy'),
+            end_date: format(end, 'dd/MM/yyyy'),
+        };
+        if (typeFilterRef.current !== 'all_data') {
+            params.data_type = typeFilterRef.current;
+        }
+        const companyId = companyIdRef.current;
+        const key = `${companyId}|${JSON.stringify(params)}`;
+        const load = filterOptionsLoadRef.current;
+        if (!force && load.key === key) return;
+
+        const seq = ++load.seq;
+        load.key = key;
+        try {
+            const response: AxiosResponse<TimeClockResponse> = await api.get('/time-clock/list-web-filters', {params});
+            if (seq !== load.seq) return;
+            const listFilters = response.data.filters;
+            if (!response.data.IsSuccess || !listFilters || isOtherCompany(response.data.company_id)) {
+                load.key = null;
+                return;
+            }
+            setFilterOptions({
+                projects: listFilters.projects || [],
+                teams: listFilters.teams || [],
+                groups: listFilters.groups || [],
+                statuses: (listFilters.statuses || []).map((status) => ({
+                    ...status,
+                    id: String(status.id),
+                })),
+                users: listFilters.users || [],
+            });
+        } catch (error) {
+            // Not loaded: the next list load asks again.
+            if (seq === load.seq) load.key = null;
+        }
+    };
+
+    // Conflicts of the selected range and of all periods (the toolbar count). force=true (the default,
+    // used after records change) reloads both; otherwise each reloads only when its own scope changed:
+    // the range one on a company / range change, the all-period one on a company change.
+    const fetchConflictsData = async (rangeStart?: Date | null, rangeEnd?: Date | null, force: boolean = true) => {
         const s = rangeStart || startDate;
         const e = rangeEnd || endDate;
-        const params: Record<string, string> = {};
-        params.company_id= String(user.company_id);
+        const companyId = companyIdRef.current;
+        const rangeParams: Record<string, string> = {};
         if (s && e) {
-            params.start_date = format(s, 'dd/MM/yyyy');
-            params.end_date = format(e, 'dd/MM/yyyy');
+            rangeParams.start_date = format(s, 'dd/MM/yyyy');
+            rangeParams.end_date = format(e, 'dd/MM/yyyy');
         }
-        const requestKey = JSON.stringify(params);
-        const pendingRequest = conflictRequestsRef.current.get(requestKey);
-        if (pendingRequest) return pendingRequest;
 
-        const request = (async () => {
-            const [rangeResult, allResult] = await Promise.allSettled([
-                api.get('/time-clock/conflicts', {params}),
-                api.get('/time-clock/conflicts', {params: {skipDefaultDateFilter: 'true'}}),
-            ]);
-            if (rangeResult.status === 'fulfilled') {
-                if (rangeResult.value.data.IsSuccess) {
-                    setConflictDetails(rangeResult.value.data.conflicts || []);
-                }
-            } else {
-                setConflictDetails([]);
-            }
-            if (allResult.status === 'fulfilled') {
-                if (allResult.value.data.IsSuccess) {
-                    setAllConflictDetails(allResult.value.data.conflicts || []);
-                }
-            } else {
-                setAllConflictDetails([]);
-            }
-        })();
+        const loadConflicts = async (
+            loadRef: typeof rangeConflictsLoadRef,
+            key: string,
+            params: Record<string, string>,
+            setConflicts: (conflicts: ConflictDetail[]) => void,
+        ) => {
+            const load = loadRef.current;
+            if (!force && load.key === key) return;
 
-        conflictRequestsRef.current.set(requestKey, request);
-        try {
-            await request;
-        } finally {
-            if (conflictRequestsRef.current.get(requestKey) === request) {
-                conflictRequestsRef.current.delete(requestKey);
+            const seq = ++load.seq;
+            load.key = key;
+            try {
+                const response = await api.get('/time-clock/conflicts', {params});
+                if (seq !== load.seq || companyIdRef.current !== companyId) return;
+                if (response.data.IsSuccess) {
+                    setConflicts(response.data.conflicts || []);
+                } else {
+                    load.key = null;
+                }
+            } catch (error) {
+                if (seq !== load.seq || companyIdRef.current !== companyId) return;
+                load.key = null;
+                setConflicts([]);
             }
-        }
+        };
+
+        await Promise.all([
+            loadConflicts(rangeConflictsLoadRef, `${companyId}|${JSON.stringify(rangeParams)}`, rangeParams, setConflictDetails),
+            loadConflicts(allConflictsLoadRef, String(companyId), {skipDefaultDateFilter: 'true'}, setAllConflictDetails),
+        ]);
+    };
+
+    // After records change: rows, conflicts and the filter options all reload.
+    const refreshAfterChange = async (start: Date, end: Date) => {
+        await Promise.all([
+            fetchData(start, end),
+            fetchConflictsData(start, end),
+            fetchFilterOptions(start, end, true),
+        ]);
     };
 
     const refreshTimeClockData = useCallback(async (fullRefresh: boolean = true) => {
@@ -1121,18 +1176,15 @@ const TimeClock = ({queryParams}: Props) => {
             const s = startDate || defaultStart;
             const e = endDate || defaultEnd;
             if (fullRefresh) {
-                await fetchData(s, e);
+                await refreshAfterChange(s, e);
+            } else {
+                await fetchConflictsData(s, e);
             }
-            await fetchConflictsData(s, e);
         } catch (error) {
             setErrorMessage('Failed to refresh data.');
         }
     }, [startDate, endDate]);
 
-    useEffect(() => {
-        if (!cycleReady || !startDate || !endDate) return;
-        fetchConflictsData(startDate, endDate);
-    }, [cycleReady, startDate, endDate]);
 
     const handleClearSessionFilter = () => {
         skipNextDependencyPageResetRef.current = false;
@@ -1294,12 +1346,13 @@ const TimeClock = ({queryParams}: Props) => {
         const mutated = conflictsMutatedRef.current;
         conflictsMutatedRef.current = false;
         try {
+            const s = startDate || defaultStart;
+            const e = endDate || defaultEnd;
             if (mutated) {
-                const s = startDate || defaultStart;
-                const e = endDate || defaultEnd;
-                await fetchData(s, e);
+                await refreshAfterChange(s, e);
+            } else {
+                await fetchConflictsData(s, e);
             }
-            await fetchConflictsData();
         } catch (error) {
             console.error('Error fetching time clock data after closing conflict sidebar:', error);
         }
@@ -1336,8 +1389,7 @@ const TimeClock = ({queryParams}: Props) => {
             setEndDate(to);
             saveDateRangeToStorage(from, to, columnVisibility);
 
-            await fetchData(from, to);
-            await fetchConflictsData(from, to);
+            await refreshAfterChange(from, to);
         } catch (error) {
             console.error('Error refreshing data after settings close:', error);
             setErrorMessage('Failed to refresh data after saving settings.');
@@ -1768,8 +1820,7 @@ const TimeClock = ({queryParams}: Props) => {
         const s = startDate || defaultStart;
         const e = endDate || defaultEnd;
         try {
-            await fetchData(s, e);
-            await fetchConflictsData(s, e);
+            await refreshAfterChange(s, e);
         } catch (error) {
             setErrorMessage('Failed to refresh data. Please try again.');
         } finally {
@@ -2528,7 +2579,11 @@ const TimeClock = ({queryParams}: Props) => {
 
         const start = startDate || defaultStart;
         const end = endDate || defaultEnd;
+        // Rows, filter options and conflicts load side by side. Options and conflicts are reused on a
+        // page, search or filter change and only reload when their own scope (company, range, type) changes.
         fetchData(start, end);
+        fetchFilterOptions(start, end);
+        fetchConflictsData(start, end, false);
     };
 
     const {
@@ -2806,8 +2861,7 @@ const TimeClock = ({queryParams}: Props) => {
             if (response.data.IsSuccess) {
                 setSuccessMessage(response.data.message);
                 clearSelectedRows();
-                await fetchData(from, to);
-                await fetchConflictsData(from, to);
+                await refreshAfterChange(from, to);
             }
         } catch (error: any) {
             setErrorMessage(error?.response?.data?.message || 'Failed to delete selected users\' time-clock records.');
@@ -2833,15 +2887,13 @@ const TimeClock = ({queryParams}: Props) => {
 
                 const s = startDate || defaultStart;
                 const e = endDate || defaultEnd;
-                await fetchData(s, e);
-                await fetchConflictsData(s, e);
+                await refreshAfterChange(s, e);
             }
         } catch (error) {
             const s = startDate || defaultStart;
             const e = endDate || defaultEnd;
             try {
-                await fetchData(s, e);
-                await fetchConflictsData(s, e);
+                await refreshAfterChange(s, e);
             } catch (refreshError) {
                 console.error('Error refreshing time clock after paid request:', refreshError);
             }
@@ -2892,12 +2944,10 @@ const TimeClock = ({queryParams}: Props) => {
                 setSuccessMessage(response.data.message);
                 clearSelectedRows();
 
-                await fetchData(s, e);
-                await fetchConflictsData(s, e);
+                await refreshAfterChange(s, e);
             } else if (action === 'approve') {
                 try {
-                    await fetchData(s, e);
-                    await fetchConflictsData(s, e);
+                    await refreshAfterChange(s, e);
                 } catch (refreshError) {
                     console.error('Error refreshing time clock after lock request:', refreshError);
                 }
@@ -2906,8 +2956,7 @@ const TimeClock = ({queryParams}: Props) => {
                 );
             } else if (action === 'unapprove') {
                 try {
-                    await fetchData(s, e);
-                    await fetchConflictsData(s, e);
+                    await refreshAfterChange(s, e);
                 } catch (refreshError) {
                     console.error('Error refreshing time clock after unlock request:', refreshError);
                 }
@@ -2922,8 +2971,7 @@ const TimeClock = ({queryParams}: Props) => {
                 const s = startDate || defaultStart;
                 const e = endDate || defaultEnd;
                 try {
-                    await fetchData(s, e);
-                    await fetchConflictsData(s, e);
+                    await refreshAfterChange(s, e);
                 } catch (refreshError) {
                     console.error('Error refreshing time clock after lock request:', refreshError);
                 }
@@ -2934,8 +2982,7 @@ const TimeClock = ({queryParams}: Props) => {
                 const s = startDate || defaultStart;
                 const e = endDate || defaultEnd;
                 try {
-                    await fetchData(s, e);
-                    await fetchConflictsData(s, e);
+                    await refreshAfterChange(s, e);
                 } catch (refreshError) {
                     console.error('Error refreshing time clock after unlock request:', refreshError);
                 }
@@ -4236,13 +4283,12 @@ const TimeClock = ({queryParams}: Props) => {
             
             {/* Request list */}
             {requestListMounted && (
-                <UserRequests
+                <RequestsDrawer
                     open={requestList}
-                    onRequestCountChange={(count: number) => setRequestCount(count || 0)}
                     onClose={() => setRequestList(false)}
-                    onDataRefresh={refreshTimeClockData}
-                    isAdmin={true}
-                    showRequestActions
+                    onMutated={async () => {
+                        await Promise.all([refreshTimeClockData(), fetchRequestCount()]);
+                    }}
                 />
             )}
 
@@ -4332,7 +4378,7 @@ const TimeClock = ({queryParams}: Props) => {
                         initialFrom={startDate || defaultStart}
                         initialTo={endDate || defaultEnd}
                         onDataRefresh={async () => {
-                            await fetchData(startDate || defaultStart, endDate || defaultEnd);
+                            await refreshAfterChange(startDate || defaultStart, endDate || defaultEnd);
                         }}
                     />
                 )}

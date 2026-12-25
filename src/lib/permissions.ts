@@ -54,6 +54,8 @@ export async function getUserPermissions(
             const payload = {
                 user_id: userId,
                 company_id: companyId,
+                // Only the permission list is used here; skip the slow conflicts / team counts.
+                skip_counts: true,
             };
 
             const response = await api.post("/dashboard/user-permissions", payload);

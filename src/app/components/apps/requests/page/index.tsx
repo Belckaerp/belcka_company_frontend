@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
@@ -82,6 +82,16 @@ const STATUS_TABS: { key: StatusTab; label: string }[] = [
   { key: "approved", label: "Approved" },
   { key: "rejected", label: "Rejected" },
 ];
+
+// Requests are loaded page by page; scrolling near the end of the list loads the next page.
+const PAGE_SIZE = 50;
+// Request statuses the API filters on (3 pending, 5 approved, 12 rejected).
+const STATUS_PARAM: Record<StatusTab, string | null> = {
+  all: null,
+  pending: "3",
+  approved: "5",
+  rejected: "12",
+};
 
 const defaultFilters = {
   users: "" as string | number,
@@ -362,7 +372,14 @@ function WorklogSystemInfoCard({ requestId }: { requestId: number }) {
   );
 }
 
-export default function RequestsPage() {
+type RequestsPageProps = {
+  // Shown inside a drawer (Bookkeeper's Requests button): fills the drawer instead of the viewport.
+  embedded?: boolean;
+  // After a request is approved or rejected, e.g. so Bookkeeper reloads its timesheets and badge.
+  onMutated?: () => void | Promise<void>;
+};
+
+export default function RequestsPage({ embedded = false, onMutated }: RequestsPageProps = {}) {
   const { t } = useTranslation();
   // List and detail side by side from lg; below that one panel at a time.
   const splitView = useMediaQuery((theme: Theme) => theme.breakpoints.up("md"));
@@ -374,6 +391,12 @@ export default function RequestsPage() {
 
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [pagesLoaded, setPagesLoaded] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [pendingTotal, setPendingTotal] = useState(0);
+  // Only the latest list request may set the list (tab / search changes can overlap).
+  const requestSeqRef = useRef(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusTab, setStatusTab] = useState<StatusTab>("all");
@@ -413,16 +436,27 @@ export default function RequestsPage() {
     }
   };
 
-  // Status is filtered on the client (tabs), so the counts stay right for every tab.
-  // No date range: the page lists every request of the company.
-  const fetchRequests = async (silent = false) => {
+  // The status tab, filters and search are applied by the API. No date range: the page lists
+  // every request of the company. `page` 1 replaces the list; later pages are appended.
+  // `pages` > 1 on page 1 reloads that many pages at once (after an approve / reject).
+  const fetchRequests = async ({
+    page = 1,
+    pages = 1,
+    silent = false,
+  }: { page?: number; pages?: number; silent?: boolean } = {}) => {
     // Without company_id the API lists requests of every company.
     if (!companyId) return;
+    const seq = ++requestSeqRef.current;
     try {
-      if (!silent) setLoading(true);
+      if (page > 1) setLoadingMore(true);
+      else if (!silent) setLoading(true);
       const param: any = {
         company_id: companyId,
+        page,
+        limit: PAGE_SIZE * pages,
       };
+      const status = STATUS_PARAM[statusTab];
+      if (status) param.status = status;
       const filterPayload: { users?: string; types?: string } = {};
       if (filters.users !== "") filterPayload.users = String(filters.users);
       if (filters.types !== "") filterPayload.types = String(filters.types);
@@ -430,12 +464,30 @@ export default function RequestsPage() {
       if (debouncedSearch) param.search = debouncedSearch;
 
       const res = await api.post("requests/get-all-request", param);
-      setData(res.data?.requests || []);
+      if (seq !== requestSeqRef.current) return;
+      const rows: any[] = res.data?.requests || [];
+      const loaded = page === 1 ? pages : page;
+      setData((prev) => {
+        if (page === 1) return rows;
+        const seen = new Set(prev.map((work) => work.id));
+        return [...prev, ...rows.filter((work) => !seen.has(work.id))];
+      });
+      setPagesLoaded(loaded);
+      setHasMore(loaded * PAGE_SIZE < Number(res.data?.data?.totalItems ?? 0));
+      setPendingTotal(Number(res.data?.pending ?? 0));
     } catch (err) {
       console.error("Failed to fetch requests", err);
     } finally {
-      setLoading(false);
+      if (seq === requestSeqRef.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
+  };
+
+  const loadMore = () => {
+    if (loading || loadingMore || !hasMore) return;
+    fetchRequests({ page: pagesLoaded + 1 });
   };
 
   useEffect(() => {
@@ -450,30 +502,13 @@ export default function RequestsPage() {
   useEffect(() => {
     fetchRequests();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [companyId, filters, debouncedSearch]);
+  }, [companyId, filters, debouncedSearch, statusTab]);
 
-  const counts = useMemo(() => {
-    const result: Record<StatusTab, number> = {
-      all: data.length,
-      pending: 0,
-      approved: 0,
-      rejected: 0,
-    };
-    data.forEach((work) => {
-      const key = isPendingRequest(work) ? "pending" : getStatusKey(work);
-      if (key in result && key !== "all") result[key as StatusTab] += 1;
-    });
-    return result;
-  }, [data]);
+  // The pending badge uses the API total, so it is right whichever tab and page is loaded.
+  const counts = { pending: pendingTotal };
 
-  const visibleRequests = useMemo(() => {
-    if (statusTab === "all") return data;
-    return data.filter((work) =>
-      statusTab === "pending"
-        ? isPendingRequest(work)
-        : getStatusKey(work) === statusTab,
-    );
-  }, [data, statusTab]);
+  // The list is already filtered to the open tab by the API.
+  const visibleRequests = data;
 
   // Keep a request selected: the current one while it is still listed, else the first.
   useEffect(() => {
@@ -505,7 +540,9 @@ export default function RequestsPage() {
       if (res.data?.IsSuccess) {
         toast.success(res.data.message);
         setRejectTarget(null);
-        await fetchRequests(true);
+        // Reload the pages already shown, so the list keeps its length and scroll position.
+        await fetchRequests({ pages: Math.max(1, pagesLoaded), silent: true });
+        await onMutated?.();
       }
     } catch (err: any) {
       console.error(err, "error while approving or rejecting this request!");
@@ -531,7 +568,13 @@ export default function RequestsPage() {
         overflow: "hidden",
       }}
     >
-      <Box sx={{ flex: 1, overflowY: "auto", p: 1 }}>
+      <Box
+        sx={{ flex: 1, overflowY: "auto", p: 1 }}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          if (el.scrollHeight - el.scrollTop - el.clientHeight < 200) loadMore();
+        }}
+      >
         {loading ? (
           <Box display="flex" justifyContent="center" py={8}>
             <CircularProgress size={32} />
@@ -544,7 +587,8 @@ export default function RequestsPage() {
             </Typography>
           </Box>
         ) : (
-          visibleRequests.map((work) => {
+          <>
+          {visibleRequests.map((work) => {
             const active = work.id === selectedId;
             return (
               <ButtonBase
@@ -667,7 +711,19 @@ export default function RequestsPage() {
                 </Box>
               </ButtonBase>
             );
-          })
+          })}
+          {hasMore && (
+            <Box display="flex" justifyContent="center" py={1.5}>
+              {loadingMore ? (
+                <CircularProgress size={20} />
+              ) : (
+                <Button size="small" onClick={loadMore}>
+                  {t("Load more")}
+                </Button>
+              )}
+            </Box>
+          )}
+          </>
         )}
       </Box>
     </Box>
@@ -1135,8 +1191,8 @@ export default function RequestsPage() {
         display: "flex",
         flexDirection: "column",
         gap: 2,
-        height: { md: "calc(100vh - 140px)" },
-        minHeight: { md: 560 },
+        height: embedded ? "100%" : { md: "calc(100vh - 140px)" },
+        minHeight: embedded ? 0 : { md: 560 },
       }}
     >
       {/* Toolbar: status tabs on the left, search and filters on the right; on phones they wrap. */}
