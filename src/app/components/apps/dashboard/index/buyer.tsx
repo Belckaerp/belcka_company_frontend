@@ -665,8 +665,8 @@ const BuyerDashboard = () => {
       </Box>
     ),
     "Purchase Orders": (
-      <TableContainer>
-        <Table size="small">
+      <TableContainer sx={{ maxHeight: "60vh" }}>
+        <Table stickyHeader size="small">
           <TableHead>
             <TableRow>
               <TableCell>PO Number</TableCell>
@@ -756,8 +756,8 @@ const BuyerDashboard = () => {
       </TableContainer>
     ),
     Invoices: (
-      <TableContainer>
-        <Table size="small">
+      <TableContainer sx={{ maxHeight: "60vh" }}>
+        <Table stickyHeader size="small">
           <TableHead>
             <TableRow>
               <TableCell>Invoice No.</TableCell>
@@ -837,8 +837,8 @@ const BuyerDashboard = () => {
       </TableContainer>
     ),
     "Recent Internal Orders": (
-      <TableContainer>
-        <Table size="small">
+      <TableContainer sx={{ maxHeight: "60vh" }}>
+        <Table stickyHeader size="small">
           <TableHead>
             <TableRow>
               <TableCell>Order No.</TableCell>
@@ -913,8 +913,8 @@ const BuyerDashboard = () => {
       </TableContainer>
     ),
     "Top Suppliers": (
-      <TableContainer>
-        <Table size="small">
+      <TableContainer sx={{ maxHeight: "60vh" }}>
+        <Table stickyHeader size="small">
           <TableHead>
             <TableRow>
               <TableCell>Supplier</TableCell>

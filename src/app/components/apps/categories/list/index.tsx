@@ -1157,10 +1157,14 @@ const CategoryList = () => {
           sx={{
             flex: 1,
             minHeight: 0,
-            overflow: "auto",
+            display: "flex",
+            flexDirection: "column",
           }}
         >
-          <TableContainer ref={tableContainerRef}>
+          <TableContainer
+            ref={tableContainerRef}
+            sx={{ minHeight: 0, overflow: "auto" }}
+          >
             {/* DndContext renders hidden accessibility <div>s, so it must sit outside <table>. */}
             <DndContext
               sensors={sensors}

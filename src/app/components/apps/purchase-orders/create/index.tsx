@@ -617,9 +617,9 @@ const PurchaseOrder: React.FC<Props> = ({
               </Box>
             </Box>
             <TableContainer
-              sx={{ border: 1, borderColor: "#eee", borderRadius: 2 }}
+              sx={{ border: 1, borderColor: "#eee", borderRadius: 2, maxHeight: "60vh" }}
             >
-              <Table>
+              <Table stickyHeader>
                 <TableHead>
                   {table.getHeaderGroups().map((hg) => (
                     <TableRow key={hg.id}>

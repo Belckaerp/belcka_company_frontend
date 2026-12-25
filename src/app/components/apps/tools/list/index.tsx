@@ -2182,10 +2182,14 @@ const ToolsList = () => {
           sx={{
             flex: 1,
             minHeight: 0,
-            overflow: "auto",
+            display: "flex",
+            flexDirection: "column",
           }}
         >
-          <TableContainer ref={tableContainerRef}>
+          <TableContainer
+            ref={tableContainerRef}
+            sx={{ minHeight: 0, overflow: "auto" }}
+          >
             <Table stickyHeader aria-label="sticky table">
               <TableHead>
                 {table.getHeaderGroups().map((headerGroup) => (

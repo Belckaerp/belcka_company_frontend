@@ -1601,10 +1601,13 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
                       sx={{
                         flex: 1,
                         minHeight: 0,
-                        overflow: "auto",
+                        display: "flex",
+                        flexDirection: "column",
                       }}
                     >
-                      <TableContainer>
+                      <TableContainer
+                        sx={{ minHeight: 0, overflow: "auto" }}
+                      >
                         <Table stickyHeader aria-label="sticky table">
                           <TableHead>
                             {table.getHeaderGroups().map((headerGroup) => (

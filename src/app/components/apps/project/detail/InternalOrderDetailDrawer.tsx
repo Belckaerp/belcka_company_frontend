@@ -281,6 +281,7 @@ export default function InternalOrderDetailDrawer({
                 sx={{
                   border: "1px solid #EEF2F7",
                   borderRadius: 2,
+                  maxHeight: "60vh",
                   overflow: "auto",
                 }}
               >

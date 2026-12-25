@@ -763,9 +763,9 @@ const DraftPurchaseOrder: React.FC<DraftPurchaseOrderProps> = ({
 
           {/* Products table */}
           <TableContainer
-            sx={{ border: 1, borderColor: "#eee", borderRadius: 2, mb: 2 }}
+            sx={{ border: 1, borderColor: "#eee", borderRadius: 2, mb: 2, maxHeight: "60vh" }}
           >
-            <Table>
+            <Table stickyHeader>
               <TableHead>
                 <TableRow>
                   <TableCell>ITEM</TableCell>

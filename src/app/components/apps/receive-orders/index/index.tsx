@@ -1020,7 +1020,7 @@ const ReceivePurchaseOrder = ({
         </Box>
         {/* TABLE */}
 
-        <TableContainer>
+        <TableContainer sx={{ maxHeight: "60vh" }}>
           <Table stickyHeader aria-label="sticky table">
             <TableHead>
               {table.getHeaderGroups().map((headerGroup) => (
