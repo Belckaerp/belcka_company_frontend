@@ -1486,9 +1486,11 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
                   border: "1px solid",
                   borderColor: "divider",
                   borderRadius: 2,
+                  maxHeight: "60vh",
                 }}
               >
                 <Table
+                  stickyHeader
                   size="small"
                   sx={{
                     "& td, & th": { px: 1, borderColor: "divider" },

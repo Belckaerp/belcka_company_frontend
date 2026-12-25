@@ -1080,6 +1080,10 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
           ref={tableContainerRef}
           sx={{
             position: "relative",
+            flex: 1,
+            minHeight: 0,
+            overflowX: "auto",
+            overflowY: "auto",
             "&::after": {
               content: '""',
               position: "absolute",
@@ -1093,10 +1097,6 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
               pointerEvents: "none",
               transition: "opacity 0.2s",
               zIndex: 2,
-              flex: 1,
-              minHeight: 0,
-              overflowX: "auto",
-              overflowY: "auto",
             },
           }}
         >

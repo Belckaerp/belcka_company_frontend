@@ -1074,8 +1074,11 @@ const CollectList = () => {
         </Stack>
       </Stack>
 
-      <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-        <TableContainer ref={tableContainerRef}>
+      <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+        <TableContainer
+          ref={tableContainerRef}
+          sx={{ minHeight: 0, overflow: "auto" }}
+        >
           <Table stickyHeader aria-label="sticky table">
             <TableHead>
               {table.getHeaderGroups().map((headerGroup) => (

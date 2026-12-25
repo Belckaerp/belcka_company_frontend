@@ -779,8 +779,8 @@ const OtherProductsDrawer = ({
           </Box>
           <Divider />
 
-          <Box sx={{ flex: 1, overflow: "auto" }}>
-            <TableContainer>
+          <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+            <TableContainer sx={{ minHeight: 0, overflow: "auto" }}>
               <Table stickyHeader>
                 <TableHead>
                   {table.getHeaderGroups().map((headerGroup) => (

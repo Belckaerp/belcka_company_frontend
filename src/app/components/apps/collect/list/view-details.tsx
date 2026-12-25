@@ -430,8 +430,9 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
               >
                 Items Extracted from Receipt
               </Typography>
-              <TableContainer>
+              <TableContainer sx={{ maxHeight: "60vh" }}>
                 <Table
+                  stickyHeader
                   size="small"
                   sx={{
                     "& .MuiTableCell-root": {
