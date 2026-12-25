@@ -285,115 +285,114 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                 under Conflicts so nothing is lost.
                             </Alert>
                         )}
-                        <Box sx={{maxHeight: '50vh', overflow: 'auto'}}>
-                            <RecordTable<PreviewRow & {id: string}>
-                                rows={rows.map((r) => ({...r, id: r.key}))}
-                                empty="No rows."
-                                columns={[
-                                    {
-                                        header: 'Date',
-                                        render: (r) => (r.date ? formatDate(r.date) : '-'),
+                        <RecordTable<PreviewRow & {id: string}>
+                            rows={rows.map((r) => ({...r, id: r.key}))}
+                            empty="No rows."
+                            maxHeight="50vh"
+                            columns={[
+                                {
+                                    header: 'Date',
+                                    render: (r) => (r.date ? formatDate(r.date) : '-'),
+                                },
+                                ...(isFuel
+                                    ? [
+                                          {
+                                              header: 'Card',
+                                              render: (r: PreviewRow) => (r.card ? `•••• ${r.card}` : '-'),
+                                          },
+                                          {
+                                              header: 'Litres',
+                                              render: (r: PreviewRow) =>
+                                                  r.litres ? `${r.litres.toFixed(1)} L` : '-',
+                                          },
+                                      ]
+                                    : [
+                                          {
+                                              header: 'Place / reference',
+                                              render: (r: PreviewRow) =>
+                                                  [r.place, r.reference].filter(Boolean).join(' · ') || '-',
+                                          },
+                                      ]),
+                                {
+                                    header: 'Registration in file',
+                                    render: (r) => r.registration || '-',
+                                },
+                                {
+                                    header: 'Vehicle',
+                                    render: (r) =>
+                                        r.status === 'unknown' || r.status === 'unlinked_card' ? (
+                                            <CustomTextField
+                                                select
+                                                value={r.vehicleId ?? ''}
+                                                onChange={(e: any) =>
+                                                    setRows((list) =>
+                                                        (list ?? []).map((x) =>
+                                                            x.key === r.key
+                                                                ? {
+                                                                      ...x,
+                                                                      vehicleId: e.target.value
+                                                                          ? Number(e.target.value)
+                                                                          : null,
+                                                                  }
+                                                                : x,
+                                                        ),
+                                                    )
+                                                }
+                                                sx={{minWidth: 170}}
+                                                slotProps={{
+                                                    select: {
+                                                        displayEmpty: true,
+                                                        MenuProps: SELECT_MENU_PROPS,
+                                                    },
+                                                }}
+                                            >
+                                                <MenuItem value="">Skip (add to conflicts)</MenuItem>
+                                                {vehicles.map((v) => (
+                                                    <MenuItem key={v.id} value={v.id}>
+                                                        {v.registration}
+                                                    </MenuItem>
+                                                ))}
+                                            </CustomTextField>
+                                        ) : r.vehicleId ? (
+                                            <RegPlate
+                                                registration={
+                                                    vehicles.find((v) => v.id === r.vehicleId)?.registration ?? '-'
+                                                }
+                                            />
+                                        ) : (
+                                            '-'
+                                        ),
+                                },
+                                {
+                                    header: 'Status',
+                                    render: (r) => {
+                                        const s =
+                                            r.vehicleId && (r.status === 'unknown' || r.status === 'unlinked_card')
+                                                ? STATUS.ready
+                                                : STATUS[r.status];
+                                        return (
+                                            <Box>
+                                                <Chip size="small" color={s.color} label={s.label} />
+                                                {r.reason && (
+                                                    <Typography
+                                                        variant="caption"
+                                                        color="textSecondary"
+                                                        display="block"
+                                                    >
+                                                        {r.reason}
+                                                    </Typography>
+                                                )}
+                                            </Box>
+                                        );
                                     },
-                                    ...(isFuel
-                                        ? [
-                                              {
-                                                  header: 'Card',
-                                                  render: (r: PreviewRow) => (r.card ? `•••• ${r.card}` : '-'),
-                                              },
-                                              {
-                                                  header: 'Litres',
-                                                  render: (r: PreviewRow) =>
-                                                      r.litres ? `${r.litres.toFixed(1)} L` : '-',
-                                              },
-                                          ]
-                                        : [
-                                              {
-                                                  header: 'Place / reference',
-                                                  render: (r: PreviewRow) =>
-                                                      [r.place, r.reference].filter(Boolean).join(' · ') || '-',
-                                              },
-                                          ]),
-                                    {
-                                        header: 'Registration in file',
-                                        render: (r) => r.registration || '-',
-                                    },
-                                    {
-                                        header: 'Vehicle',
-                                        render: (r) =>
-                                            r.status === 'unknown' || r.status === 'unlinked_card' ? (
-                                                <CustomTextField
-                                                    select
-                                                    value={r.vehicleId ?? ''}
-                                                    onChange={(e: any) =>
-                                                        setRows((list) =>
-                                                            (list ?? []).map((x) =>
-                                                                x.key === r.key
-                                                                    ? {
-                                                                          ...x,
-                                                                          vehicleId: e.target.value
-                                                                              ? Number(e.target.value)
-                                                                              : null,
-                                                                      }
-                                                                    : x,
-                                                            ),
-                                                        )
-                                                    }
-                                                    sx={{minWidth: 170}}
-                                                    slotProps={{
-                                                        select: {
-                                                            displayEmpty: true,
-                                                            MenuProps: SELECT_MENU_PROPS,
-                                                        },
-                                                    }}
-                                                >
-                                                    <MenuItem value="">Skip (add to conflicts)</MenuItem>
-                                                    {vehicles.map((v) => (
-                                                        <MenuItem key={v.id} value={v.id}>
-                                                            {v.registration}
-                                                        </MenuItem>
-                                                    ))}
-                                                </CustomTextField>
-                                            ) : r.vehicleId ? (
-                                                <RegPlate
-                                                    registration={
-                                                        vehicles.find((v) => v.id === r.vehicleId)?.registration ?? '-'
-                                                    }
-                                                />
-                                            ) : (
-                                                '-'
-                                            ),
-                                    },
-                                    {
-                                        header: 'Status',
-                                        render: (r) => {
-                                            const s =
-                                                r.vehicleId && (r.status === 'unknown' || r.status === 'unlinked_card')
-                                                    ? STATUS.ready
-                                                    : STATUS[r.status];
-                                            return (
-                                                <Box>
-                                                    <Chip size="small" color={s.color} label={s.label} />
-                                                    {r.reason && (
-                                                        <Typography
-                                                            variant="caption"
-                                                            color="textSecondary"
-                                                            display="block"
-                                                        >
-                                                            {r.reason}
-                                                        </Typography>
-                                                    )}
-                                                </Box>
-                                            );
-                                        },
-                                    },
-                                    {
-                                        header: 'Amount',
-                                        align: 'right',
-                                        render: (r) => (Number.isFinite(r.amount) ? money(r.amount) : '-'),
-                                    },
-                                ]}
-                            />
-                        </Box>
+                                },
+                                {
+                                    header: 'Amount',
+                                    align: 'right',
+                                    render: (r) => (Number.isFinite(r.amount) ? money(r.amount) : '-'),
+                                },
+                            ]}
+                        />
                     </Stack>
                 )}
             </DialogContent>

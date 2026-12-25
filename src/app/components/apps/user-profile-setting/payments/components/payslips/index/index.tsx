@@ -1269,7 +1269,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                     overflow: 'auto',
                 }}
             >
-                <TableContainer>
+                <TableContainer sx={{overflow: 'visible'}}>
                     <Table stickyHeader aria-label="sticky table">
                         <TableHead>
                             {table.getHeaderGroups().map((headerGroup) => (

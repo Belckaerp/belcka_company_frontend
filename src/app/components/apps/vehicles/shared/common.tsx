@@ -130,10 +130,13 @@ export function RecordTable<T extends {id: number | string}>({
     columns,
     rows,
     empty,
+    maxHeight = '60vh',
 }: {
     columns: Column<T>[];
     rows: T[];
     empty: string;
+    // the table scrolls inside this height so its header row stays in view
+    maxHeight?: string;
 }) {
     if (!rows.length) {
         return (
@@ -143,8 +146,8 @@ export function RecordTable<T extends {id: number | string}>({
         );
     }
     return (
-        <TableContainer component={Paper} variant="outlined" sx={{borderRadius: 2}}>
-            <Table size="small">
+        <TableContainer component={Paper} variant="outlined" sx={{borderRadius: 2, maxHeight}}>
+            <Table size="small" stickyHeader>
                 <TableHead>
                     <TableRow>
                         {columns.map((c) => (
