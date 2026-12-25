@@ -27,7 +27,7 @@ import {
   IconReceipt,
   IconChartPie,
   IconCertificate,
-  // IconClipboardCheck, // used by the hidden Survey menu
+  IconClipboardCheck,
   IconNotes,
   IconShieldLock,
 } from "@tabler/icons-react";
@@ -114,15 +114,14 @@ const MenuItems: NavGroup[] = [
     icon: IconChartPie,
     href: "/apps/project/list",
   },
-  // Survey menu hidden on live for now (the Surveys permission is removed there too).
-  // {
-  //   id: uniqueId(),
-  //   title: "Survey",
-  //   slug: "surveys",
-  //   icon: IconClipboardCheck,
-  //   href: "/apps/surveys/list",
-  //   matchRoutes: ["/apps/surveys", "/surveys"],
-  // },
+  {
+    id: uniqueId(),
+    title: "Survey",
+    slug: "surveys",
+    icon: IconClipboardCheck,
+    href: "/apps/surveys/list",
+    matchRoutes: ["/apps/surveys", "/surveys"],
+  },
   {
     id: uniqueId(),
     title: "Map",
