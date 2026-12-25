@@ -9,20 +9,17 @@ import {
     Typography,
     Button,
     Card,
-    CardContent,
     Alert,
     Snackbar,
     CircularProgress,
-    Chip,
     Dialog,
     DialogContent,
     DialogActions,
     TextField,
-    Tooltip,
 } from '@mui/material';
+import { ThemeProvider } from '@mui/material/styles';
 import {
     IconX,
-    IconCheck,
     IconClock,
     IconMapPin,
     IconPaperclip,
@@ -36,6 +33,7 @@ import { useSession } from 'next-auth/react';
 import { User } from 'next-auth';
 import LocationMapDrawer, { LocationPoint } from '../components/LocationMapDrawer';
 import EvidenceFilesDrawer, { EvidenceFile } from '@/app/components/common/EvidenceFilesDrawer';
+import ReviewRequestModal, { ReviewButton, ReviewStatus, ReviewStatusPill } from '@/app/components/common/ReviewRequestModal';
 
 interface WorkLocation {
     latitude: string | number | null;
@@ -116,12 +114,11 @@ interface AlertState {
     severity: 'success' | 'error' | 'info' | 'warning';
 }
 
+// Only used by "Reject all"; single requests are rejected from the review modal.
 interface RejectDialogState {
     open: boolean;
-    requestId: number | null;
     comment: string;
     loading: boolean;
-    isBulk?: boolean;
 }
 
 interface RequestTimeEdit {
@@ -134,12 +131,6 @@ const STATUS_LABELS = {
     5: 'Approved',
     12: 'Rejected',
     3: 'Pending',
-} as const;
-
-const STATUS_COLORS = {
-    5: 'success',
-    12: 'error',
-    3: 'warning',
 } as const;
 
 const PENDING_STATUS = 3;
@@ -195,56 +186,160 @@ const buildLocationPoint = (
     };
 };
 
-// Memoized components for better performance
-const RequestCard = React.memo<{
+const formatPayableHour = (val: string | number | null | undefined, isPricework: boolean = false): string => {
+    if (val === null || val === undefined) return isPricework ? '--' : '00:00';
+
+    if (isPricework) return '--';
+
+    const str = val.toString().trim();
+
+    if (/^\d{1,2}:\d{1,2}(\.\d+)?$/.test(str)) {
+        const [h, m] = str.split(':');
+        const minutes = parseFloat(m) || 0;
+        return `${h.padStart(2, '0')}:${Math.floor(minutes)
+            .toString()
+            .padStart(2, '0')}`;
+    }
+
+    const num = parseFloat(str);
+    if (!isNaN(num)) {
+        const h = Math.floor(num);
+        const m = Math.round((num - h) * 60);
+        return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+    }
+    return isPricework ? '--' : '00:00';
+};
+
+const getReviewStatus = (status: number): ReviewStatus => {
+    if (status === PENDING_STATUS) return 'pending';
+    if (status === APPROVED_STATUS) return 'approved';
+    if (status === REJECTED_STATUS) return 'rejected';
+    return 'other';
+};
+
+const getStatusLabel = (request: RequestItem) =>
+    STATUS_LABELS[request.status as keyof typeof STATUS_LABELS] || request.status_text || 'Unknown';
+
+const canShowRequestMap = (request: RequestItem) =>
+    Boolean(request.is_edit_worklog_request) &&
+    (
+        hasWorkLocation(request.old_work_locations?.start) ||
+        hasWorkLocation(request.old_work_locations?.stop) ||
+        hasWorkLocation(request.requested_work_locations?.start) ||
+        hasWorkLocation(request.requested_work_locations?.stop)
+    );
+
+// The map and evidence drawers open over the review modal, so they sit above the modal's layer.
+const drawerOverModal = (outer: any) => ({
+    ...outer,
+    zIndex: { ...outer.zIndex, drawer: outer.zIndex.modal + 1, modal: outer.zIndex.modal + 2 },
+});
+
+// Compact request row in the drawer (as in the Requests inbox); opens the review modal.
+// This API sends no type / message for worklog edits: name them as the Requests list does.
+const requestTypeName = (request: { type_name?: string; is_edit_worklog_request?: boolean }) =>
+    request.type_name || (request.is_edit_worklog_request ? 'Worklog' : 'Timesheet');
+const requestMessage = (request: { message?: string; is_edit_worklog_request?: boolean }) =>
+    request.message || (request.is_edit_worklog_request ? 'Requested to change timesheet' : '');
+
+const RequestRow = React.memo<{
     request: RequestItem;
     isProcessing: boolean;
-    onApprove: (id: number, edit?: RequestTimeEdit) => void;
-    onReject: (id: number) => void;
+    onOpen: (request: RequestItem) => void;
+    formatDate: (val: string | number | null | undefined) => string;
+}>(({ request, isProcessing, onOpen, formatDate }) => {
+    const isPending = request.status === PENDING_STATUS;
+
+    return (
+        <Card
+            variant="outlined"
+            onClick={() => onOpen(request)}
+            sx={{
+                borderRadius: 1,
+                border: '1px solid #e0e0e0',
+                cursor: 'pointer',
+                opacity: isProcessing ? 0.7 : 1,
+                transition: 'all 0.2s ease-in-out',
+                '&:hover': { borderColor: 'primary.light', bgcolor: '#fcfdfe' },
+            }}
+        >
+            <Box sx={{ px: 2, py: 1.25, display: 'flex', alignItems: 'center', gap: 2, flexWrap: { xs: 'wrap', md: 'nowrap' } }}>
+                <Stack direction="row" alignItems="center" gap={1.25} sx={{ minWidth: 0, width: { xs: '100%', md: 220 }, flexShrink: 0 }}>
+                    <Avatar
+                        src={request.user_thumb_image || request.user_image || undefined}
+                        alt={request.user_name}
+                        sx={{ width: 30, height: 30, fontSize: '0.85rem', bgcolor: '#777e89' }}
+                    >
+                        {String(request.user_name || '?').charAt(0).toUpperCase()}
+                    </Avatar>
+                    <Box sx={{ minWidth: 0 }}>
+                        <Typography noWrap sx={{ fontSize: '0.86rem', fontWeight: 500 }}>
+                            {request.user_name || '—'}
+                        </Typography>
+                        <Typography noWrap sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+                            {request.trade_name || `#REQ-${request.id}`}
+                        </Typography>
+                    </Box>
+                </Stack>
+
+                <Typography noWrap sx={{ fontSize: '0.85rem', width: 150, flexShrink: 0 }}>
+                    {requestTypeName(request)}
+                </Typography>
+
+                <Typography noWrap sx={{ fontSize: '0.85rem', width: 90, flexShrink: 0 }}>
+                    {formatDate(request.date) || '—'}
+                </Typography>
+
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography noWrap sx={{ fontSize: '0.85rem' }}>
+                        {formatPayableHour(request.old_payable_hour)} → {formatPayableHour(request.new_payable_hour)}
+                    </Typography>
+                    {request.message && (
+                        <Typography noWrap sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+                            {request.message}
+                        </Typography>
+                    )}
+                </Box>
+
+                <Box sx={{ flexShrink: 0 }}>
+                    <ReviewStatusPill status={getReviewStatus(request.status)} label={getStatusLabel(request)} />
+                </Box>
+
+                <Box sx={{ flexShrink: 0 }}>
+                    {isProcessing ? (
+                        <CircularProgress size={16} sx={{ mx: 2 }} />
+                    ) : (
+                        <ReviewButton pending={isPending} onClick={() => onOpen(request)} />
+                    )}
+                </Box>
+            </Box>
+        </Card>
+    );
+});
+
+RequestRow.displayName = 'RequestRow';
+
+// The request's own content in the review modal: the time change (editable while it can be decided),
+// and the map / evidence buttons.
+const RequestReviewContent: React.FC<{
+    request: RequestItem;
+    edit: RequestTimeEdit;
+    canEdit: boolean;
+    isProcessing: boolean;
     onAutoUpdate: (id: number, edit: RequestTimeEdit) => Promise<boolean>;
     onTimeEditChange: (id: number, edit: RequestTimeEdit) => void;
     onOpenMap: (request: RequestItem) => void;
     onOpenFiles: (request: RequestItem) => void;
     formatHour: (val: string | number | null | undefined, isPricework?: boolean) => string;
     formatDate: (val: string | number | null | undefined) => string;
-    canAction: boolean;
-}>(({ request, isProcessing, onApprove, onReject, onAutoUpdate, onTimeEditChange, onOpenMap, onOpenFiles, formatHour, formatDate, canAction }) => {
-
-    const formatPayableHour = (val: string | number | null | undefined, isPricework: boolean = false): string => {
-        if (val === null || val === undefined) return isPricework ? '--' : '00:00';
-
-        if (isPricework) return '--';
-
-        const str = val.toString().trim();
-
-        if (/^\d{1,2}:\d{1,2}(\.\d+)?$/.test(str)) {
-            const [h, m] = str.split(':');
-            const minutes = parseFloat(m) || 0;
-            return `${h.padStart(2, '0')}:${Math.floor(minutes)
-                .toString()
-                .padStart(2, '0')}`;
-        }
-
-        const num = parseFloat(str);
-        if (!isNaN(num)) {
-            const h = Math.floor(num);
-            const m = Math.round((num - h) * 60);
-            return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
-        }
-        return isPricework ? '--' : '00:00';
-    };
-
+}> = ({ request, edit, canEdit, isProcessing, onAutoUpdate, onTimeEditChange, onOpenMap, onOpenFiles, formatHour, formatDate }) => {
     const initialStartTime = useMemo(() => toTimeInputValue(request.new_data?.start_time), [request.new_data?.start_time]);
     const initialEndTime = useMemo(() => toTimeInputValue(request.new_data?.end_time), [request.new_data?.end_time]);
-    const [editedStartTime, setEditedStartTime] = useState(initialStartTime);
-    const [editedEndTime, setEditedEndTime] = useState(initialEndTime);
     const savedTimeKeyRef = useRef(`${initialStartTime}-${initialEndTime}`);
     const timeInputsRef = useRef<HTMLDivElement | null>(null);
     const blurCommitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
-        setEditedStartTime(initialStartTime);
-        setEditedEndTime(initialEndTime);
         savedTimeKeyRef.current = `${initialStartTime}-${initialEndTime}`;
     }, [initialStartTime, initialEndTime]);
 
@@ -257,7 +352,7 @@ const RequestCard = React.memo<{
     }, []);
 
     const commitTimeUpdate = useCallback(async (startTime: string, endTime: string) => {
-        if (!startTime || !endTime || request.status !== PENDING_STATUS || !canAction) return;
+        if (!startTime || !endTime || !canEdit) return;
 
         const timeKey = `${startTime}-${endTime}`;
         if (timeKey === savedTimeKeyRef.current) return;
@@ -270,23 +365,7 @@ const RequestCard = React.memo<{
         if (IsSuccess) {
             savedTimeKeyRef.current = timeKey;
         }
-    }, [canAction, onAutoUpdate, request.id, request.status]);
-
-    const handleStartTimeChange = useCallback((value: string) => {
-        setEditedStartTime(value);
-        onTimeEditChange(request.id, {
-            start_time: value,
-            end_time: editedEndTime,
-        });
-    }, [editedEndTime, onTimeEditChange, request.id]);
-
-    const handleEndTimeChange = useCallback((value: string) => {
-        setEditedEndTime(value);
-        onTimeEditChange(request.id, {
-            start_time: editedStartTime,
-            end_time: value,
-        });
-    }, [editedStartTime, onTimeEditChange, request.id]);
+    }, [canEdit, onAutoUpdate, request.id]);
 
     const handleTimeBlur = useCallback(() => {
         if (blurCommitTimerRef.current) {
@@ -299,312 +378,124 @@ const RequestCard = React.memo<{
                 return;
             }
 
-            void commitTimeUpdate(editedStartTime, editedEndTime);
+            void commitTimeUpdate(edit.start_time, edit.end_time);
         }, 0);
-    }, [commitTimeUpdate, editedEndTime, editedStartTime]);
-
-    const getStatusLabel = useCallback((status: number) => {
-        return STATUS_LABELS[status as keyof typeof STATUS_LABELS] || 'Unknown';
-    }, []);
-
-    const getStatusColor = useCallback((status: number): "default" | "primary" | "secondary" | "error" | "info" | "success" | "warning" => {
-        return STATUS_COLORS[status as keyof typeof STATUS_COLORS] || 'default';
-    }, []);
-
-    const hasLocation = (location?: WorkLocation | null) => {
-        if (!location) return false;
-        return location.latitude !== null && location.latitude !== undefined && location.longitude !== null && location.longitude !== undefined;
-    };
+    }, [commitTimeUpdate, edit.end_time, edit.start_time]);
 
     const fileCount = request.files?.length ?? 0;
+    const canShowMap = canShowRequestMap(request);
 
-    const canShowMap =
-        request.is_edit_worklog_request &&
-        (
-            hasLocation(request.old_work_locations?.start) ||
-            hasLocation(request.old_work_locations?.stop) ||
-            hasLocation(request.requested_work_locations?.start) ||
-            hasLocation(request.requested_work_locations?.stop)
-        );
+    const timeInputSx = {
+        width: 140,
+        flexShrink: 0,
+        '& .MuiInputBase-input': {
+            minWidth: 88,
+        },
+    };
 
     return (
-        <Card
-            variant="outlined"
-            sx={{
-                borderRadius: 1,
-                border: '1px solid #e0e0e0',
-                opacity: isProcessing ? 0.7 : 1,
-                transition: 'all 0.2s ease-in-out',
-            }}
-        >
-            <CardContent sx={{ p: 2 }}>
-                <Box sx={{ display: 'flex', gap: 4, alignItems: 'flex-start' }}>
-                    {/* Left side - Avatar and user info */}
-                    <Box sx={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        minWidth: 80
-                    }}>
-                        <Avatar
-                            src={request.user_thumb_image}
-                            alt={request.user_name}
-                            sx={{
-                                width: 40,
-                                height: 40,
-                                mb: 0.5,
-                                bgcolor: 'primary.main'
-                            }}
-                        >
-                            {request.user_name.charAt(0).toUpperCase()}
-                        </Avatar>
-                        <Typography
-                            variant="body2"
-                            fontWeight={600}
-                            textAlign="center"
-                            sx={{ lineHeight: 1.1 }}
-                        >
-                            {request.user_name}
+        <Box>
+            <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', p: 2, borderRadius: 1, border: '1px solid #e0e0e0', bgcolor: '#fafbfc' }}>
+                <Box sx={{ flex: 1, minWidth: 180 }}>
+                    <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>
+                        Original Work Time:
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                        {formatDate(request.date)}
+                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                        <Typography variant="h6" fontWeight={600} color="error.main">
+                            {formatHour(request.old_data?.start_time)}
                         </Typography>
-                        {request.trade_name && (
-                            <Typography variant="caption" color="text.secondary" textAlign="center">
-                                {request.trade_name}
-                            </Typography>
-                        )}
+                        <Typography variant="body2">→</Typography>
+                        <Typography variant="h6" fontWeight={600} color="error.main">
+                            {formatHour(request.old_data?.end_time)}
+                        </Typography>
                     </Box>
-
-                    <Box sx={{ flex: 1, display: 'flex', gap: 3 }}>
-                        <Box sx={{ flex: 1 }}>
-                            <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>
-                                Original Work Time:
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
-                                {formatDate(request.date)}
-                            </Typography>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                                <Typography variant="h6" fontWeight={600} color="error.main">
-                                    {formatHour(request.old_data?.start_time)}
-                                </Typography>
-                                <Typography variant="body2">→</Typography>
-                                <Typography variant="h6" fontWeight={600} color="error.main">
-                                    {formatHour(request.old_data?.end_time)}
-                                </Typography>
-                            </Box>
-
-                            <Typography variant="caption" color="error.main" sx={{ display: 'block', mt: 0.5 }}>
-                                {formatPayableHour(request.old_payable_hour)}
-                            </Typography>
-                        </Box>
-                    </Box>
-
-                    <Box sx={{ flex: 1, display: 'flex', gap: 3 }}>
-                        <Box sx={{ flex: 1 }}>
-                            <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>
-                                Requested Work Time:
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
-                                {formatDate(request.date)}
-                            </Typography>
-                            {request.status === PENDING_STATUS && canAction ? (
-                                <Box
-                                    ref={timeInputsRef}
-                                    onBlur={handleTimeBlur}
-                                    sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5, flexWrap: 'wrap' }}
-                                >
-                                    <TextField
-                                        type="time"
-                                        size="small"
-                                        value={editedStartTime}
-                                        onChange={(event) => handleStartTimeChange(event.target.value)}
-                                        inputProps={{ step: 60 }}
-                                        sx={{
-                                            width: 140,
-                                            flexShrink: 0,
-                                            '& .MuiInputBase-input': {
-                                                minWidth: 88,
-                                            },
-                                        }}
-                                    />
-                                    <Typography variant="body2">→</Typography>
-                                    <TextField
-                                        type="time"
-                                        size="small"
-                                        value={editedEndTime}
-                                        onChange={(event) => handleEndTimeChange(event.target.value)}
-                                        inputProps={{ step: 60 }}
-                                        sx={{
-                                            width: 140,
-                                            flexShrink: 0,
-                                            '& .MuiInputBase-input': {
-                                                minWidth: 88,
-                                            },
-                                        }}
-                                    />
-                                </Box>
-                            ) : (
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                                    <Typography variant="h6" fontWeight={600} color="success.main">
-                                        {formatHour(request.new_data?.start_time)}
-                                    </Typography>
-                                    <Typography variant="body2">→</Typography>
-                                    <Typography variant="h6" fontWeight={600} color="success.main">
-                                        {formatHour(request.new_data?.end_time)}
-                                    </Typography>
-                                </Box>
-                            )}
-                            <Typography variant="caption" color="success.main" sx={{ display: 'block' }}>
-                                {formatPayableHour(request.new_payable_hour)}
-                            </Typography>
-
-                            {request.note && (
-                                <Box sx={{ mt: 1 }}>
-                                    <Typography variant="caption" color="text.secondary" fontWeight={500}>
-                                        Request Note
-                                    </Typography>
-                                    <Tooltip title={request.note} placement='top'>
-                                        <Typography variant="body2" color="primary.main"
-                                            sx={{
-                                                display: "-webkit-box",
-                                                WebkitBoxOrient: "vertical",
-                                                WebkitLineClamp: 2,
-                                                overflow: "hidden",
-                                                textOverflow: "ellipsis",
-                                                lineHeight: 1.15,
-                                                wordBreak: "break-word",
-                                            }}>
-                                            {request.note}
-                                        </Typography>
-                                    </Tooltip>
-                                </Box>
-                            )}
-                        </Box>
-                    </Box>
-
-                    {/* Right side - Actions */}
-                    <Box sx={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 1,
-                        alignItems: 'flex-end',
-                        minWidth: 100,
-                        width: "30%"
-                    }}>
-                        {canShowMap && (
-                            <Tooltip title="View worklog locations">
-                                <IconButton
-                                    size="small"
-                                    onClick={() => onOpenMap(request)}
-                                    sx={{
-                                        color: 'primary.main',
-                                        border: '1px solid',
-                                        borderColor: 'primary.light',
-                                        bgcolor: 'rgba(25, 118, 210, 0.08)',
-                                        '&:hover': {
-                                            bgcolor: 'rgba(25, 118, 210, 0.16)',
-                                        },
-                                    }}
-                                >
-                                    <IconMapPin size={18} />
-                                </IconButton>
-                            </Tooltip>
-                        )}
-                        {fileCount > 0 && (
-                            <Tooltip title="View evidence">
-                                <Button
-                                    size="small"
-                                    variant="outlined"
-                                    onClick={() => onOpenFiles(request)}
-                                    startIcon={<IconPaperclip size={16} />}
-                                    sx={{ textTransform: 'none', fontWeight: 500, borderRadius: 2 }}
-                                >
-                                    Evidence ({fileCount})
-                                </Button>
-                            </Tooltip>
-                        )}
-                        {request.status === PENDING_STATUS && canAction ? (
-                            <>
-                                <Button
-                                    variant="text"
-                                    size="small"
-                                    onClick={() => onApprove(request.id, {
-                                        start_time: editedStartTime,
-                                        end_time: editedEndTime,
-                                    })}
-                                    disabled={isProcessing || !editedStartTime || !editedEndTime}
-                                    startIcon={isProcessing ? <CircularProgress size={14} /> : <IconCheck size={16} />}
-                                    sx={{
-                                        color: '#4caf50',
-                                        fontSize: '0.875rem',
-                                        fontWeight: 500,
-                                        textTransform: 'none',
-                                        '&:disabled': {
-                                            color: 'rgba(33, 150, 243, 0.5)'
-                                        }
-                                    }}
-                                >
-                                    Approve
-                                </Button>
-                                <Button
-                                    variant="text"
-                                    size="small"
-                                    onClick={() => onReject(request.id)}
-                                    disabled={isProcessing}
-                                    startIcon={isProcessing ? <CircularProgress size={14} /> : <IconX size={16} />}
-                                    sx={{
-                                        color: '#f44336',
-                                        fontSize: '0.875rem',
-                                        fontWeight: 500,
-                                        textTransform: 'none',
-                                        '&:disabled': {
-                                            color: 'rgba(244, 67, 54, 0.5)'
-                                        }
-                                    }}
-                                >
-                                    Reject
-                                </Button>
-                            </>
-                        ) : (
-                            <>
-                                <Chip
-                                    label={getStatusLabel(request.status)}
-                                    size="small"
-                                    color={getStatusColor(request.status)}
-                                    variant="outlined"
-                                    sx={{ fontSize: '0.75rem' }}
-                                />
-
-                                {request.reject_reason && (
-                                    <Box>
-                                        <Typography variant="caption" color="text.secondary" fontWeight={500}>
-                                            Reject Reason
-                                        </Typography>
-                                        <Tooltip title={request.reject_reason} placement='top'>
-                                            <Typography variant="body2" color="primary.main"
-                                                sx={{
-                                                    display: "-webkit-box",
-                                                    WebkitBoxOrient: "vertical",
-                                                    WebkitLineClamp: 2,
-                                                    overflow: "hidden",
-                                                    textOverflow: "ellipsis",
-                                                    lineHeight: 1.15,
-                                                    maxWidth: 500,
-                                                    wordBreak: "break-word",
-                                                }}>
-                                                {request.reject_reason}
-                                            </Typography>
-                                        </Tooltip>
-                                    </Box>
-                                )}
-                            </>
-                        )}
-                    </Box>
+                    <Typography variant="caption" color="error.main" sx={{ display: 'block', mt: 0.5 }}>
+                        {formatPayableHour(request.old_payable_hour)}
+                    </Typography>
                 </Box>
-            </CardContent>
-        </Card>
-    );
-});
 
-RequestCard.displayName = 'RequestCard';
+                <Box sx={{ flex: 1, minWidth: 180 }}>
+                    <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>
+                        Requested Work Time:
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                        {formatDate(request.date)}
+                    </Typography>
+                    {canEdit ? (
+                        <Box
+                            ref={timeInputsRef}
+                            onBlur={handleTimeBlur}
+                            sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5, flexWrap: 'wrap' }}
+                        >
+                            <TextField
+                                type="time"
+                                size="small"
+                                value={edit.start_time}
+                                onChange={(event) => onTimeEditChange(request.id, { start_time: event.target.value, end_time: edit.end_time })}
+                                disabled={isProcessing}
+                                inputProps={{ step: 60 }}
+                                sx={timeInputSx}
+                            />
+                            <Typography variant="body2">→</Typography>
+                            <TextField
+                                type="time"
+                                size="small"
+                                value={edit.end_time}
+                                onChange={(event) => onTimeEditChange(request.id, { start_time: edit.start_time, end_time: event.target.value })}
+                                disabled={isProcessing}
+                                inputProps={{ step: 60 }}
+                                sx={timeInputSx}
+                            />
+                        </Box>
+                    ) : (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                            <Typography variant="h6" fontWeight={600} color="success.main">
+                                {formatHour(request.new_data?.start_time)}
+                            </Typography>
+                            <Typography variant="body2">→</Typography>
+                            <Typography variant="h6" fontWeight={600} color="success.main">
+                                {formatHour(request.new_data?.end_time)}
+                            </Typography>
+                        </Box>
+                    )}
+                    <Typography variant="caption" color="success.main" sx={{ display: 'block' }}>
+                        {formatPayableHour(request.new_payable_hour)}
+                    </Typography>
+                </Box>
+            </Box>
+
+            {(canShowMap || fileCount > 0) && (
+                <Stack direction="row" gap={1} sx={{ mt: 2, flexWrap: 'wrap' }}>
+                    {canShowMap && (
+                        <Button
+                            size="small"
+                            variant="outlined"
+                            onClick={() => onOpenMap(request)}
+                            startIcon={<IconMapPin size={16} />}
+                            sx={{ textTransform: 'none', fontWeight: 500, borderRadius: 2 }}
+                        >
+                            View worklog locations
+                        </Button>
+                    )}
+                    {fileCount > 0 && (
+                        <Button
+                            size="small"
+                            variant="outlined"
+                            onClick={() => onOpenFiles(request)}
+                            startIcon={<IconPaperclip size={16} />}
+                            sx={{ textTransform: 'none', fontWeight: 500, borderRadius: 2 }}
+                        >
+                            Evidence ({fileCount})
+                        </Button>
+                    )}
+                </Stack>
+            )}
+        </Box>
+    );
+};
 
 const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_id, startDate, endDate, onClose, onMutated }) => {
     const { data: session } = useSession();
@@ -625,11 +516,11 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
     });
     const [rejectDialog, setRejectDialog] = useState<RejectDialogState>({
         open: false,
-        requestId: null,
         comment: '',
-        loading: false,
-        isBulk: false
+        loading: false
     });
+    const [reviewRequestId, setReviewRequestId] = useState<number | null>(null);
+    const [reviewBusy, setReviewBusy] = useState<'approve' | 'reject' | null>(null);
 
     // Memoized values
     const today = useMemo(() => new Date(), []);
@@ -683,23 +574,19 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
         return error?.response?.data?.message || error?.message || fallback;
     }, []);
 
-    const openRejectDialog = useCallback((requestId: number | null, isBulk: boolean = false) => {
+    const openRejectDialog = useCallback(() => {
         setRejectDialog({
             open: true,
-            requestId,
             comment: '',
-            loading: false,
-            isBulk
+            loading: false
         });
     }, []);
 
     const closeRejectDialog = useCallback(() => {
         setRejectDialog({
             open: false,
-            requestId: null,
             comment: '',
-            loading: false,
-            isBulk: false
+            loading: false
         });
     }, []);
 
@@ -764,7 +651,7 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
     }, [selectedDateRange, user_id, showAlert, getApiErrorMessage]);
 
     const handleSingleRequest = useCallback(
-        async (requestId: number, action: 'approve' | 'reject', comment?: string, edit?: RequestTimeEdit) => {
+        async (requestId: number, action: 'approve' | 'reject', comment?: string, edit?: RequestTimeEdit): Promise<boolean> => {
             try {
                 setProcessingIds(prev => new Set([...prev, requestId]));
 
@@ -796,11 +683,14 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
 
                     await fetchRequests(selectedDateRange.start, selectedDateRange.end);
                     await onMutated?.();
+                    return true;
                 } else {
                     showAlert(response.data.message || `Error ${action}ing request`, 'error');
+                    return false;
                 }
             } catch (error) {
                 showAlert(getApiErrorMessage(error, `Error ${action}ing request`), 'error');
+                return false;
             } finally {
                 setProcessingIds(prev => {
                     const newSet = new Set(prev);
@@ -868,9 +758,9 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
         return handleSingleRequest(requestId, 'approve', undefined, edit);
     }, [handleSingleRequest]);
 
-    const handleRejectRequest = useCallback((requestId: number) => {
-        openRejectDialog(requestId, false);
-    }, [openRejectDialog]);
+    const handleRejectRequest = useCallback((requestId: number, reason: string) => {
+        return handleSingleRequest(requestId, 'reject', reason);
+    }, [handleSingleRequest]);
 
     const handleUpdateRequestTime = useCallback(async (requestId: number, edit: RequestTimeEdit): Promise<boolean> => {
         try {
@@ -933,17 +823,59 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
     const handleApproveAll = useCallback(() => handleBulkAction('approve'), [handleBulkAction]);
 
     const handleRejectAll = useCallback(() => {
-        openRejectDialog(null, true);
+        openRejectDialog();
     }, [openRejectDialog]);
 
-    const confirmRejectRequest = useCallback(() => {
-        if (rejectDialog.isBulk) {
-            handleBulkAction('reject', rejectDialog.comment);
-        } else if (rejectDialog.requestId) {
-            handleSingleRequest(rejectDialog.requestId, 'reject', rejectDialog.comment);
-        }
+    const confirmRejectAll = useCallback(() => {
+        handleBulkAction('reject', rejectDialog.comment);
         closeRejectDialog();
-    }, [handleBulkAction, handleSingleRequest, rejectDialog, closeRejectDialog]);
+    }, [handleBulkAction, rejectDialog.comment, closeRejectDialog]);
+
+    const canAction = actionUsers.includes(user?.id);
+
+    // Review modal: looked up by id so it follows the list after a refresh (e.g. the time auto-update).
+    const reviewRequest = useMemo(
+        () => (reviewRequestId === null ? null : requestList.find(request => request.id === reviewRequestId) ?? null),
+        [requestList, reviewRequestId]
+    );
+
+    const handleOpenReview = useCallback((request: RequestItem) => {
+        setReviewRequestId(request.id);
+    }, []);
+
+    const handleCloseReview = useCallback(() => {
+        setReviewRequestId(null);
+    }, []);
+
+    const reviewEdit = useMemo<RequestTimeEdit>(() => {
+        if (!reviewRequest) return { start_time: '', end_time: '' };
+        return requestTimeEdits[reviewRequest.id] ?? {
+            start_time: toTimeInputValue(reviewRequest.new_data?.start_time),
+            end_time: toTimeInputValue(reviewRequest.new_data?.end_time),
+        };
+    }, [requestTimeEdits, reviewRequest]);
+
+    const handleReviewApprove = useCallback(async () => {
+        if (!reviewRequest || processingIds.has(reviewRequest.id)) return;
+        if (!reviewEdit.start_time || !reviewEdit.end_time) {
+            showAlert('Please enter the requested start and end time', 'error');
+            return;
+        }
+
+        setReviewBusy('approve');
+        const IsSuccess = await handleApproveRequest(reviewRequest.id, reviewEdit);
+        setReviewBusy(null);
+        if (IsSuccess) handleCloseReview();
+    }, [handleApproveRequest, handleCloseReview, processingIds, reviewEdit, reviewRequest, showAlert]);
+
+    const handleReviewReject = useCallback(async (reason: string) => {
+        if (!reviewRequest || processingIds.has(reviewRequest.id)) return;
+
+        setReviewBusy('reject');
+        const IsSuccess = await handleRejectRequest(reviewRequest.id, reason);
+        setReviewBusy(null);
+        if (IsSuccess) handleCloseReview();
+    }, [handleCloseReview, handleRejectRequest, processingIds, reviewRequest]);
 
     // Utility functions - memoized to prevent recreation
     const formatHour = useCallback((val: string | number | null | undefined, isPricework: boolean = false): string => {
@@ -999,6 +931,41 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
             buildLocationPoint(mapRequest.old_work_locations?.stop, 'ORIGINAL STOP', 'end', '#f44336', formatHour(mapRequest.old_data?.end_time)),
         ].filter((location): location is LocationPoint => location !== null);
     }, [formatHour, mapRequest]);
+
+    const reviewRows = useMemo<[string, React.ReactNode][]>(() => {
+        if (!reviewRequest) return [];
+
+        const rows: [string, React.ReactNode][] = [
+            ['Employee', (
+                <Stack key="employee" direction="row" alignItems="center" gap={1}>
+                    <Avatar
+                        src={reviewRequest.user_thumb_image || reviewRequest.user_image || undefined}
+                        sx={{ width: 24, height: 24, fontSize: '0.75rem', bgcolor: '#777e89' }}
+                    >
+                        {String(reviewRequest.user_name || '?').charAt(0).toUpperCase()}
+                    </Avatar>
+                    <span>
+                        {reviewRequest.user_name || '—'}
+                        {reviewRequest.trade_name ? ` · ${reviewRequest.trade_name}` : ''}
+                    </span>
+                </Stack>
+            )],
+            ['Module', 'Time Tracking'],
+            ['Type', requestTypeName(reviewRequest)],
+            ['Date', formatDate(reviewRequest.date) || '—'],
+        ];
+
+        if (reviewRequest.shift_name) rows.push(['Shift', reviewRequest.shift_name]);
+        rows.push(['Request', requestMessage(reviewRequest) || '—']);
+        rows.push(['Hours', `${formatPayableHour(reviewRequest.old_payable_hour)} → ${formatPayableHour(reviewRequest.new_payable_hour)}`]);
+        rows.push(['Status', <ReviewStatusPill key="status" status={getReviewStatus(reviewRequest.status)} label={getStatusLabel(reviewRequest)} />]);
+        if (reviewRequest.note) rows.push(['Note', reviewRequest.note]);
+        if (reviewRequest.status === APPROVED_STATUS && reviewRequest.approved_at) rows.push(['Approved', reviewRequest.approved_at]);
+        if (reviewRequest.status === REJECTED_STATUS && reviewRequest.rejected_at) rows.push(['Rejected', reviewRequest.rejected_at]);
+        if (reviewRequest.reject_reason) rows.push(['Reject reason', reviewRequest.reject_reason]);
+
+        return rows;
+    }, [formatDate, reviewRequest]);
 
     // Effects
     useEffect(() => {
@@ -1060,19 +1027,12 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
                 ) : (
                     <Stack spacing={1}>
                         {requestList.map((request) => (
-                            <RequestCard
+                            <RequestRow
                                 key={request.id}
                                 request={request}
                                 isProcessing={processingIds.has(request.id)}
-                                onApprove={handleApproveRequest}
-                                onReject={handleRejectRequest}
-                                onAutoUpdate={handleUpdateRequestTime}
-                                onTimeEditChange={handleRequestTimeEditChange}
-                                onOpenMap={handleOpenMap}
-                                onOpenFiles={handleOpenFiles}
-                                formatHour={formatHour}
+                                onOpen={handleOpenReview}
                                 formatDate={formatDate}
-                                canAction={actionUsers.includes(user?.id)}
                             />
                         ))}
                     </Stack>
@@ -1080,7 +1040,7 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
             </Box>
 
             {/* Footer Actions */}
-            {pendingRequestsCount > 0 && (actionUsers.includes(user?.id)) && (
+            {pendingRequestsCount > 0 && canAction && (
                 <Box sx={{
                     p: 2,
                     borderTop: 1,
@@ -1152,13 +1112,10 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
             >
                 <DialogContent sx={{ p: 3, pb: 2 }}>
                     <Typography variant="h6" sx={{ mb: 2 }}>
-                        {rejectDialog.isBulk ? 'Reject All Requests' : 'Reject Request'}
+                        Reject All Requests
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        {rejectDialog.isBulk
-                            ? 'Add a reason for rejecting all pending requests (optional):'
-                            : 'Add a reason for rejecting this request (optional):'
-                        }
+                        Add a reason for rejecting all pending requests (optional):
                     </Typography>
                     <TextField
                         fullWidth
@@ -1206,7 +1163,7 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
                         Cancel
                     </Button>
                     <Button
-                        onClick={confirmRejectRequest}
+                        onClick={confirmRejectAll}
                         variant="contained"
                         disabled={rejectDialog.loading}
                         startIcon={rejectDialog.loading ? <CircularProgress size={16} color="inherit" /> : null}
@@ -1233,25 +1190,54 @@ const RequestDetails: React.FC<RequestDetailsProps> = ({ open, timeClock, user_i
                 </DialogActions>
             </Dialog>
 
-            <LocationMapDrawer
-                open={Boolean(mapRequest)}
-                onClose={handleCloseMap}
-                userName={mapRequest?.user_name}
-                userImage={mapRequest?.user_thumb_image || mapRequest?.user_image}
-                initials={mapRequest?.user_name?.charAt(0).toUpperCase() || 'U'}
-                date={mapRequest ? formatDate(mapRequest.date) : undefined}
-                shiftName={mapRequest?.shift_name}
-                locations={mapLocations}
-                isWorking={false}
-            />
-            <EvidenceFilesDrawer
-                open={Boolean(filesRequest)}
-                onClose={handleCloseFiles}
-                files={filesRequest?.files ?? []}
-                userName={filesRequest?.user_name}
-                userImage={filesRequest?.user_thumb_image || filesRequest?.user_image}
-                date={filesRequest ? formatDate(filesRequest.date) : undefined}
-            />
+            <ReviewRequestModal
+                open={Boolean(reviewRequest)}
+                onClose={handleCloseReview}
+                rows={reviewRows}
+                canDecide={Boolean(reviewRequest && reviewRequest.status === PENDING_STATUS && canAction)}
+                rejectNote="optional"
+                onApprove={handleReviewApprove}
+                onReject={handleReviewReject}
+                busy={reviewBusy}
+                width={680}
+            >
+                {reviewRequest && (
+                    <RequestReviewContent
+                        request={reviewRequest}
+                        edit={reviewEdit}
+                        canEdit={reviewRequest.status === PENDING_STATUS && canAction}
+                        isProcessing={processingIds.has(reviewRequest.id)}
+                        onAutoUpdate={handleUpdateRequestTime}
+                        onTimeEditChange={handleRequestTimeEditChange}
+                        onOpenMap={handleOpenMap}
+                        onOpenFiles={handleOpenFiles}
+                        formatHour={formatHour}
+                        formatDate={formatDate}
+                    />
+                )}
+            </ReviewRequestModal>
+
+            <ThemeProvider theme={drawerOverModal}>
+                <LocationMapDrawer
+                    open={Boolean(mapRequest)}
+                    onClose={handleCloseMap}
+                    userName={mapRequest?.user_name}
+                    userImage={mapRequest?.user_thumb_image || mapRequest?.user_image}
+                    initials={mapRequest?.user_name?.charAt(0).toUpperCase() || 'U'}
+                    date={mapRequest ? formatDate(mapRequest.date) : undefined}
+                    shiftName={mapRequest?.shift_name}
+                    locations={mapLocations}
+                    isWorking={false}
+                />
+                <EvidenceFilesDrawer
+                    open={Boolean(filesRequest)}
+                    onClose={handleCloseFiles}
+                    files={filesRequest?.files ?? []}
+                    userName={filesRequest?.user_name}
+                    userImage={filesRequest?.user_thumb_image || filesRequest?.user_image}
+                    date={filesRequest ? formatDate(filesRequest.date) : undefined}
+                />
+            </ThemeProvider>
         </Box>
     );
 };

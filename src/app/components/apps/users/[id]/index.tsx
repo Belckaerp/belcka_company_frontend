@@ -29,17 +29,16 @@ import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { Avatar } from "@mui/material";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import BlankCard from "@/app/components/shared/BlankCard";
 import DigitalIDCard from "@/app/components/common/users-card/UserDigitalCard";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
-import HealthInfo from "../../user-profile-setting/health-info";
 import BillingInfo from "../../user-profile-setting/billing-info";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import PhoneInput from "react-phone-input-2";
 import { getPhoneError } from "@/utils/phone";
 import "react-phone-input-2/lib/material.css";
-import Notifications from "../../user-profile-setting/notifications";
 import toast from "react-hot-toast";
 import ComapnyRate from "../../user-profile-setting/company-rate";
 import Payments from "../../user-profile-setting/payments";
@@ -112,8 +111,6 @@ const TablePagination = () => {
     "Billing Info",
     "Rate",
     "Leaves",
-    "Health Info",
-    "Notification Settings",
     "Payments",
     "Contracts",
     "Login Details",
@@ -149,6 +146,8 @@ const TablePagination = () => {
         (label !== "Documents" || canViewDocuments),
     );
   // found by label: its position shifts when the Contracts tab is hidden
+  const paymentsTab = visibleTabs.indexOf("Payments");
+  const contractsTab = visibleTabs.indexOf("Contracts");
   const loginDetailsTab = visibleTabs.indexOf("Login Details");
   const documentsTab = visibleTabs.indexOf("Documents");
 
@@ -578,7 +577,7 @@ const TablePagination = () => {
           break;
         case "contracts":
           // Only once we know they may see it; otherwise stay on the first tab.
-          setValue(canManageContracts ? 7 : 0);
+          setValue(canManageContracts ? contractsTab : 0);
           break;
         default:
           setValue(0);
@@ -631,7 +630,7 @@ const TablePagination = () => {
             }}
           >
             <DialogTitle>
-              <Typography color="GrayText" fontWeight={700}>
+              <Typography color="text.primary" fontWeight={500} fontSize="1rem">
                 {t("Verify OTP")}
               </Typography>
               <IconButton
@@ -647,7 +646,7 @@ const TablePagination = () => {
                   backgroundColor: "transparent",
                 }}
               >
-                <IconX size={40} />
+                <IconX size={18} />
               </IconButton>
             </DialogTitle>
             <DialogContent>
@@ -685,15 +684,15 @@ const TablePagination = () => {
             </DialogActions>
           </Dialog>
 
-          <CardContent sx={{ pt: 1 }}>
+          <CardContent sx={{ px: 2, py: 1.5, "&:last-child": { pb: 1.5 } }}>
             <Box
               display="flex"
               alignItems={"center"}
               justifyContent={"space-between"}
             >
               <Box display={"flex"} alignItems={"center"}>
-                <IconButton onClick={() => router.back()} sx={{ mr: 1 }}>
-                  <IconArrowLeft />
+                <IconButton size="small" aria-label="Back" onClick={() => router.back()} sx={{ mr: 1 }}>
+                  <IconArrowLeft size={18} />
                 </IconButton>
 
                 <Badge
@@ -704,8 +703,8 @@ const TablePagination = () => {
                     "& .MuiBadge-badge": {
                       backgroundColor: data?.status_color,
                       color: data?.status_color,
-                      width: 12,
-                      height: 12,
+                      width: 10,
+                      height: 10,
                       borderRadius: "50%",
                       boxShadow: "0 0 0 2px white",
                       cursor: "pointer",
@@ -719,7 +718,7 @@ const TablePagination = () => {
                         : "/images/users/user.png"
                     }
                     alt={data?.first_name}
-                    sx={{ width: 60, height: 60, cursor: "pointer" }}
+                    sx={{ width: 48, height: 48, cursor: "pointer" }}
                     onClick={() =>
                       canModifyUserDetails && setOpenImageDialog(true)
                     }
@@ -728,11 +727,11 @@ const TablePagination = () => {
 
                 <Box display={"block"}>
                   <Typography
-                    color="textSecondary"
-                    fontWeight={600}
-                    ml={2}
+                    color="text.primary"
+                    fontWeight={500}
+                    ml={1.5}
                     mr={2}
-                    fontSize={"20px !important"}
+                    fontSize="1.125rem"
                     sx={{
                       display: "-webkit-box",
                       WebkitBoxOrient: "vertical",
@@ -746,16 +745,17 @@ const TablePagination = () => {
                     {data?.name ?? null}
                   </Typography>
                   <Typography
-                    fontSize={"16px !important"}
+                    className="f-14"
                     color="textSecondary"
-                    ml={2}
+                    ml={1.5}
+                    mt={0.25}
                   >
                     {data?.trade_name ?? null}{" "}
                     {data?.user_code ? `| ${data.user_code}` : ""}
                   </Typography>
                 </Box>
               </Box>
-              <Box display={"flex"} gap={2}>
+              <Box display={"flex"} alignItems="center" gap={1}>
                 {canModifyUserDetails &&
                   data?.is_working &&
                   user.user_role_id == 1 && (
@@ -784,31 +784,34 @@ const TablePagination = () => {
                         );
                         router.push("/apps/time-clock/list");
                       }}
+                      aria-label={t("Timesheets")}
+                      sx={{ minWidth: 32, px: 0 }}
                     >
-                      <IconCalendarTime
-                        size={30}
-                        style={{ cursor: "pointer" }}
-                      />
+                      <IconCalendarTime size={18} />
                     </Button>
                   </Tooltip>
                 )}
 
-                <Button
-                  variant="outlined"
-                  color="primary"
-                  onClick={() => {
-                    setSelectedUser(data);
-                    setOpenIdCard(true);
-                  }}
-                >
-                  <IconMedal size={30} style={{ cursor: "pointer" }} />
-                </Button>
+                <Tooltip title={t("ID card")} arrow>
+                  <Button
+                    variant="outlined"
+                    color="primary"
+                    onClick={() => {
+                      setSelectedUser(data);
+                      setOpenIdCard(true);
+                    }}
+                    aria-label={t("ID card")}
+                    sx={{ minWidth: 32, px: 0 }}
+                  >
+                    <IconMedal size={18} />
+                  </Button>
+                </Tooltip>
               </Box>
             </Box>
           </CardContent>
         </BlankCard>
 
-        <Grid container spacing={2} mt={3}>
+        <Grid container spacing={2} mt={2}>
           <Grid
             display={"block"}
             justifyContent={"center"}
@@ -819,18 +822,18 @@ const TablePagination = () => {
             }}
           >
             <BlankCard>
-              <Box sx={{ m: 3 }} className="person_info_wrapper">
+              <Box sx={{ m: 2 }} className="person_info_wrapper">
                 <Box
                   display={"flex"}
                   justifyContent={"space-between"}
                   alignItems={"baseline"}
                 >
-                  <Typography fontSize="16px !important" color="#487bb3ff">
+                  <Typography fontSize="1rem" fontWeight={500} color="text.primary">
                     {t("Personal Details")}
                   </Typography>
                 </Box>
                 <form>
-                  <Typography color="textSecondary" variant="h5" mt={1}>
+                  <Typography className="field-label" color="textSecondary" mt={1} mb={0.5}>
                     {t("First Name")}
                   </Typography>
                   <CustomTextField
@@ -847,7 +850,7 @@ const TablePagination = () => {
                     fullWidth
                   />
 
-                  <Typography color="textSecondary" variant="h5" mt={2}>
+                  <Typography className="field-label" color="textSecondary" mt={1.5} mb={0.5}>
                     {t("Last Name")}
                   </Typography>
                   <CustomTextField
@@ -864,7 +867,7 @@ const TablePagination = () => {
                     fullWidth
                   />
 
-                  <Typography color="textSecondary" variant="h5" mt={2} mb={1}>
+                  <Typography className="field-label" color="textSecondary" mt={1.5} mb={0.5}>
                     {t("Mobile phone")}
                   </Typography>
                   <PhoneInput
@@ -881,7 +884,7 @@ const TablePagination = () => {
                     disabled={!canModifyUserDetails || !!billingDetails}
                   />
 
-                  <Typography color="textSecondary" variant="h5" mt={2}>
+                  <Typography className="field-label" color="textSecondary" mt={1.5} mb={0.5}>
                     {t("Email")}
                   </Typography>
                   <CustomTextField
@@ -897,7 +900,7 @@ const TablePagination = () => {
                     disabled={!canModifyUserDetails || !!billingDetails}
                   />
 
-                  <Typography color="textSecondary" variant="h5" mt={2}>
+                  <Typography className="field-label" color="textSecondary" mt={1.5} mb={0.5}>
                     {t("Date of Birth")}
                   </Typography>
                   <TextField
@@ -917,7 +920,7 @@ const TablePagination = () => {
                     }}
                   />
 
-                  <Typography color="textSecondary" variant="h5" mt={2}>
+                  <Typography className="field-label" color="textSecondary" mt={1.5} mb={0.5}>
                     {t("Company Code")}
                   </Typography>
                   <CustomTextField
@@ -934,7 +937,7 @@ const TablePagination = () => {
                     fullWidth
                   />
 
-                  <Typography color="textSecondary" variant="h5" mt={2}>
+                  <Typography className="field-label" color="textSecondary" mt={1.5} mb={0.5}>
                     {t("Account Id")}
                   </Typography>
                   <CustomTextField
@@ -953,7 +956,7 @@ const TablePagination = () => {
                     fullWidth
                   />
 
-                  <Typography color="textSecondary" variant="h5" mt={2}>
+                  <Typography className="field-label" color="textSecondary" mt={1.5} mb={0.5}>
                     {t("Register On")}
                   </Typography>
                   <CustomTextField
@@ -965,7 +968,7 @@ const TablePagination = () => {
                     disabled
                   />
 
-                  <Typography color="textSecondary" variant="h5" mt={2}>
+                  <Typography className="field-label" color="textSecondary" mt={1.5} mb={0.5}>
                     {t("Expired At")}
                   </Typography>
                   <CustomTextField
@@ -1012,35 +1015,18 @@ const TablePagination = () => {
           >
             <BlankCard>
               <Box>
+                {/* Same tabs as Payments (Payslips / Payments / Invoices). */}
                 <Tabs
                   variant="scrollable"
                   scrollButtons="auto"
                   allowScrollButtonsMobile
-                  className="user-tabs"
                   value={value}
                   onChange={handleTabChange}
-                  aria-label="Sidebar Tabs"
-                  sx={{
-                    borderRadius: "12px",
-                    minHeight: "40px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                  }}
+                  aria-label="User Tabs"
+                  sx={[pageTabsSx, { px: 1, borderBottom: 1, borderColor: "divider" }]}
                 >
-                  {visibleTabs.map((label, index) => (
-                    <Tab
-                      key={label}
-                      label={t(label)}
-                      sx={{
-                        textTransform: "none",
-                        borderRadius: "10px",
-                        px: 3,
-                        py: 0.5,
-                        fontSize: "14px",
-                        fontWeight: value === index ? "600" : "400",
-                        transition: "all 0.3s ease",
-                      }}
-                    />
+                  {visibleTabs.map((label) => (
+                    <Tab key={label} label={t(label)} />
                   ))}
                 </Tabs>
               </Box>
@@ -1129,22 +1115,6 @@ const TablePagination = () => {
                           companyId={Number(user.company_id)}
                         />
                       </Box>
-                      <Box hidden={value !== 4}>
-                        <HealthInfo
-                          userId={Number(userId)}
-                          active={value === 4}
-                          canEdit={canModifyUserDetails}
-                          readOnly={!canModifyUserDetails}
-                        />
-                      </Box>
-
-                      <Box hidden={value !== 5}>
-                        <Notifications
-                          companyId={Number(user.company_id)}
-                          active={value === 5}
-                          userId={Number(userId)}
-                        />
-                      </Box>
                     </>
                   )}
                 </fieldset>
@@ -1161,20 +1131,20 @@ const TablePagination = () => {
                   </Box>
                 ) : (
                   <>
-                    <Box hidden={value !== 6}>
+                    <Box hidden={value !== paymentsTab}>
                       <Payments
                         companyId={Number(user.company_id)}
-                        active={value === 6}
+                        active={value === paymentsTab}
                         userId={Number(userId)}
                         isShow={false}
                         disableDateFilter={true}
                         readOnly={!canModifyUserDetails}
                       />
                     </Box>
-                    <Box hidden={value !== 7 || !canManageContracts}>
+                    <Box hidden={contractsTab < 0 || value !== contractsTab}>
                       <UserContracts
                         userId={Number(userId)}
-                        active={value === 7 && canManageContracts}
+                        active={contractsTab >= 0 && value === contractsTab}
                         canEdit={canModifyUserDetails}
                       />
                     </Box>
@@ -1227,8 +1197,8 @@ const TablePagination = () => {
             p={2}
           >
             <Typography>Change Profile Picture</Typography>
-            <IconButton onClick={() => setOpenImageDialog(false)}>
-              <IconX />
+            <IconButton size="small" onClick={() => setOpenImageDialog(false)}>
+              <IconX size={18} />
             </IconButton>
           </Box>
           <DialogContent>

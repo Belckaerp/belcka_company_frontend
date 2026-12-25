@@ -591,7 +591,7 @@ const DescriptionEditorBox = ({
                     size="small"
                     defaultValue="11pt"
                     onChange={(event) => setTextStyle({fontSize: String(event.target.value)})}
-                    sx={{width: 105, height: 32, fontSize: 14}}
+                    sx={{width: 105, height: 32, fontSize: "0.875rem"}}
                 >
                     {['10pt', '11pt', '12pt', '14pt', '18pt', '24pt'].map((size) => (
                         <MenuItem key={size} value={size}>{size}</MenuItem>
@@ -731,7 +731,7 @@ const DescriptionEditorBox = ({
                     '& .ProseMirror': {
                         minHeight: 300,
                         outline: 'none',
-                        fontSize: 14,
+                        fontSize: "0.875rem",
                         lineHeight: 1.5,
                     },
                     '& .ProseMirror p': {my: 0.75},
@@ -939,7 +939,7 @@ const DescriptionEditorBox = ({
             <Dialog open={tablePropertiesOpen} onClose={() => setTablePropertiesOpen(false)} fullWidth maxWidth="sm">
                 <DialogTitle>
                     <Stack direction="row" alignItems="center" justifyContent="space-between">
-                        <Typography fontSize={20}>Table Properties</Typography>
+                        <Typography fontSize="1rem" fontWeight={500}>Table Properties</Typography>
                         <IconButton size="small" onClick={() => setTablePropertiesOpen(false)}>
                             <IconX size={18}/>
                         </IconButton>

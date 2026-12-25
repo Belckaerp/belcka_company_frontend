@@ -149,10 +149,10 @@ const AllocateAddressesDrawer: React.FC<AllocateAddressesDrawerProps> = ({
         sx={{ height: "100%", display: "flex", flexDirection: "column" }}
       >
         <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-          <IconButton onClick={onClose}>
-            <IconArrowLeft />
+          <IconButton size="small" onClick={onClose}>
+            <IconArrowLeft size={18} />
           </IconButton>
-          <Typography variant="h6" color="inherit" fontWeight={700}>
+          <Typography variant="h6" color="inherit" fontWeight={600}>
             Allocate Cases
           </Typography>
         </Box>
@@ -180,9 +180,9 @@ const AllocateAddressesDrawer: React.FC<AllocateAddressesDrawerProps> = ({
           <Table stickyHeader>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: "bold" }}>Case Id</TableCell>
-                <TableCell sx={{ fontWeight: "bold" }}>Address</TableCell>
-                <TableCell sx={{ fontWeight: "bold" }}>Ref</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Case Id</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Address</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Ref</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -242,14 +242,8 @@ const AllocateAddressesDrawer: React.FC<AllocateAddressesDrawerProps> = ({
           </Button>
           <Button
             color="inherit"
+            variant="outlined"
             onClick={onClose}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
           >
             Cancel
           </Button>

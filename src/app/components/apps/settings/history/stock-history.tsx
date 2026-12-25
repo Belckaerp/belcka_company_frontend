@@ -1,5 +1,10 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
+import {
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import {
   TableContainer,
   Table,
@@ -16,7 +21,6 @@ import {
   Stack,
   TextField,
   InputAdornment,
-  MenuItem,
   Popover,
   FormGroup,
   FormControlLabel,
@@ -26,6 +30,7 @@ import {
   DialogContent,
   DialogActions,
   Drawer,
+  Tooltip,
 } from "@mui/material";
 import {
   getCoreRowModel,
@@ -33,8 +38,9 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   createColumnHelper,
-  SortingState} from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+  SortingState,
+} from "@tanstack/react-table";
+import { flexRender } from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import {
@@ -56,9 +62,10 @@ import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
 import Image from "next/image";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import { IconEye } from "@tabler/icons-react";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 
 const STORAGE_KEY = "stock-history-date-range";
@@ -97,9 +104,6 @@ interface Props {
 
 const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
   const [data, setData] = useState<any[]>([]);
-  const [users, setUsers] = useState<any[]>([]);
-  const [projects, setProjects] = useState<any[]>([]);
-  const [addresses, setAddresses] = useState<any[]>([]);
   const [fetchHistory, setFetchHistory] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
@@ -246,29 +250,6 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
     setFetchHistory(false);
   };
 
-  const fetchUsers = async () => {
-    try {
-      const res = await api.get("user/get-user-lists");
-      if (res.data) {
-        setUsers(res.data.info);
-      }
-    } catch (err) {
-      console.error("Failed to fetch location", err);
-    }
-  };
-
-  const fetchExpenseResources = async () => {
-    try {
-      const res = await api.get("/expense/get-resources");
-      if (res.data) {
-        setProjects(res.data.projects || []);
-        setAddresses(res.data.addresses || []);
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
   const handleDateRangeChange = (range: {
     from: Date | null;
     to: Date | null;
@@ -280,13 +261,6 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
       saveDateRangeToStorage(range.from, range.to);
     }
   };
-  useEffect(() => {
-    if (openDrawer && user?.company_id) {
-      fetchUsers();
-      fetchExpenseResources();
-    }
-  }, [openDrawer, user?.company_id]);
-
   const exportStockHistory = async () => {
     try {
       const selectedIds = Array.from(selectedRowIds);
@@ -328,6 +302,35 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
     }
   };
 
+  // Filter options only from the loaded stock history rows.
+  const stockFiltersActive = [filters.user, filters.project, filters.address].some(
+    (v) => !!v && v !== "All",
+  );
+  const users = useVisibleFilterOptions(
+    useMemo(
+      () =>
+        uniqueOptionsFromRows(
+          data.map((r) => ({
+            user_id: r?.user?.id,
+            user_name: r?.user?.name,
+            trade_name: r?.user?.trade_name ?? r?.trade_name,
+          })),
+          "user_id",
+          "user_name",
+          { trade_name: "trade_name" },
+        ),
+      [data],
+    ),
+    stockFiltersActive,
+  );
+  const projects = useVisibleFilterOptions(
+    useMemo(() => uniqueOptionsFromRows(data, "project_id", "project_name"), [data]),
+    stockFiltersActive,
+  );
+  const addresses = useVisibleFilterOptions(
+    useMemo(() => uniqueOptionsFromRows(data, "address_id", "address_name"), [data]),
+    stockFiltersActive,
+  );
   const uniqueSupervisors = useMemo(
     () => [...new Set(users.map((item) => item.name).filter(Boolean))],
     [users],
@@ -470,9 +473,25 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
       header: () => "Name",
       cell: (info) => {
         return (
-          <Typography className="f-14" color="textPrimary">
-            {info.getValue() ?? "-"}
-          </Typography>
+          <Tooltip title={info.getValue() ?? ""}>
+            <Typography
+              className="f-14"
+              color="textPrimary"
+              sx={{
+                display: "-webkit-box",
+                WebkitBoxOrient: "vertical",
+                WebkitLineClamp: 1,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                lineHeight: 1.25,
+                maxWidth: 300,
+                width: 200,
+                wordBreak: "break-word",
+              }}
+            >
+              {info.getValue() ?? "-"}
+            </Typography>
+          </Tooltip>
         );
       },
     }),
@@ -506,9 +525,25 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
       header: () => "Address",
       cell: (info) => {
         return (
-          <Typography className="f-14" color="textPrimary">
-            {info.getValue() ?? "-"}
-          </Typography>
+          <Tooltip title={info.getValue() ?? ""}>
+            <Typography
+              className="f-14"
+              color="textPrimary"
+              sx={{
+                display: "-webkit-box",
+                WebkitBoxOrient: "vertical",
+                WebkitLineClamp: 1,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                lineHeight: 1.25,
+                maxWidth: 300,
+                width: 200,
+                wordBreak: "break-word",
+              }}
+            >
+              {info.getValue() ?? "-"}
+            </Typography>
+          </Tooltip>
         );
       },
     }),
@@ -674,29 +709,27 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
         pb={0}
       >
         <Box display={"flex"} alignItems={"center"}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose}>
+            <ArrowBackIcon size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" fontWeight={500}>
             Stock History
           </Typography>
         </Box>
-        <IconButton onClick={onClose}>
-          <IconX />
+        <IconButton size="small" onClick={onClose}>
+          <IconX size={18} />
         </IconButton>
       </Box>
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
       >
         {/* Render the search and table */}
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -728,9 +761,17 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
             <Button
               variant="contained"
               onClick={() => setOpen(true)}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
+            </Button>
+            <Button
+              variant="contained"
+              onClick={exportStockHistory}
+              sx={{ minWidth: 32, px: 0, mr: 1 }}
+              startIcon={<IconFileExport size={16} />}
+            >
+              Export
             </Button>
           </Grid>
           <Dialog
@@ -746,7 +787,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
               <IconButton
                 aria-label="close"
                 onClick={() => setOpen(false)}
-                size="large"
+                size="small"
                 sx={{
                   position: "absolute",
                   right: 12,
@@ -754,84 +795,77 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                   color: (theme) => theme.palette.grey[900],
                   backgroundColor: "transparent",
                   zIndex: 10,
-                  width: 50,
-                  height: 50,
                 }}
               >
-                <IconX size={40} style={{ width: 40, height: 40 }} />
+                <IconX size={18} />
               </IconButton>
             </DialogTitle>
 
             <DialogContent>
               <Stack spacing={2} mt={1}>
                 {uniqueSupervisors.length > 0 ? (
-                  <TextField
-                    select
+                  <FilterSelect
                     label="User"
-                    value={tempFilters.user}
-                    onChange={(e) =>
+                    value={tempFilters.user === "All" ? "" : tempFilters.user}
+                    emptyValue="All"
+                    options={uniqueSupervisors.map((supervisor) => ({
+                      value: supervisor,
+                      label: supervisor,
+                      searchText:
+                        (users.find((u) => u.name === supervisor)
+                          ?.trade_name as string) || undefined,
+                    }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        user: e.target.value,
+                        user: v,
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {uniqueSupervisors.map((supervisor, i) => (
-                      <MenuItem key={i} value={supervisor}>
-                        {supervisor}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 ) : (
                   <></>
                 )}
 
                 {projects.length > 0 ? (
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Projects"
-                    value={tempFilters.project}
-                    onChange={(e) =>
+                    value={
+                      tempFilters.project === "All" ? "" : tempFilters.project
+                    }
+                    emptyValue="All"
+                    options={projects.map((supervisor) => ({
+                      value: supervisor.name,
+                      label: supervisor.name,
+                    }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        project: e.target.value,
+                        project: v,
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {projects.map((supervisor, i) => (
-                      <MenuItem key={i} value={supervisor.name}>
-                        {supervisor.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 ) : (
                   <></>
                 )}
 
                 {addresses.length > 0 ? (
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Location"
-                    value={tempFilters.address}
-                    onChange={(e) =>
+                    value={
+                      tempFilters.address === "All" ? "" : tempFilters.address
+                    }
+                    emptyValue="All"
+                    options={addresses.map((supervisor) => ({
+                      value: supervisor.name,
+                      label: supervisor.name,
+                    }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        address: e.target.value,
+                        address: v,
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {addresses.map((supervisor, i) => (
-                      <MenuItem key={i} value={supervisor.name}>
-                        {supervisor.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 ) : (
                   <></>
                 )}
@@ -870,21 +904,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
-            <Button
-              variant="contained"
-              onClick={exportStockHistory}
-              sx={{ minWidth: "40px", px: 1, mr: 1 }}
-            >
-              <IconFileExport size={18} />
-              Export
-            </Button>
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -980,7 +1000,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                               fontWeight: 600,
@@ -1019,7 +1039,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "0.875rem",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                               },
@@ -1094,8 +1114,8 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -1117,7 +1137,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1188,7 +1208,7 @@ const StockHistoryList: React.FC<Props> = ({ openDrawer, onClose }) => {
                     onMouseLeave={() => setHoveredRow(null)}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),

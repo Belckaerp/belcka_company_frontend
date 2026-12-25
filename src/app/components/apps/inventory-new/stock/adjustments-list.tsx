@@ -11,6 +11,11 @@ import InventoryTable from "../shared/InventoryTable";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import ConfirmDialog from "../shared/ConfirmDialog";
 import FilterButton from "../shared/FilterButton";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import { InventoryOptions, qty } from "../shared/useInventoryOptions";
 import { dateText, StatusText } from "../shared/orderUtils";
 
@@ -44,7 +49,6 @@ const text = (value: React.ReactNode) => (
 // Missing / damaged / found reports. Stock only changes once an admin approves a report.
 const AdjustmentsList: React.FC<AdjustmentsListProps> = ({
   companyId,
-  options,
   onChanged,
 }) => {
   const [rows, setRows] = useState<any[]>([]);
@@ -53,6 +57,23 @@ const AdjustmentsList: React.FC<AdjustmentsListProps> = ({
   const [filters, setFilters] = useState({ status: "", store_id: "" });
   const [rejecting, setRejecting] = useState<any | null>(null);
   const [rejectReason, setRejectReason] = useState("");
+
+  // Filter options only offer statuses/stores present in the loaded reports.
+  const adjustmentFiltersActive = Boolean(filters.status || filters.store_id);
+  const statusFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      Object.entries(STATUS),
+      rows,
+      ([value]) => value,
+      (r: any) => r.status,
+    ),
+    adjustmentFiltersActive,
+    ([value]) => value,
+  );
+  const storeFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(rows, "store_id", "store_name"),
+    adjustmentFiltersActive,
+  );
 
   const load = async () => {
     if (!companyId) return;
@@ -205,7 +226,7 @@ const AdjustmentsList: React.FC<AdjustmentsListProps> = ({
             {
               key: "status",
               label: "Status",
-              options: Object.entries(STATUS).map(([value, s]) => ({
+              options: statusFilterOptions.map(([value, s]) => ({
                 value,
                 label: s.label,
               })),
@@ -213,7 +234,7 @@ const AdjustmentsList: React.FC<AdjustmentsListProps> = ({
             {
               key: "store_id",
               label: "Store",
-              options: options.stores.map((s) => ({
+              options: storeFilterOptions.map((s) => ({
                 value: s.id,
                 label: s.name,
               })),

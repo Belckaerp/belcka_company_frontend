@@ -14,6 +14,7 @@ import { IconTrash } from "@tabler/icons-react";
 import { useDropzone } from "react-dropzone";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 type ProductImage = { id: number; url: string; isMain: boolean };
 
@@ -38,6 +39,23 @@ const ProductImageManagerDialog: React.FC<ProductImageManagerDialogProps> = ({
   const [newMainImage, setNewMainImage] = useState<File | null>(null);
   const [mainImageId, setMainImageId] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (newMainImage && newImages.includes(newMainImage)) return;
+    if (uploadedImages.some((img) => img.isMain)) {
+      if (newMainImage) setNewMainImage(null);
+      return;
+    }
+    const first = uploadedImages[0];
+    if (first) {
+      setUploadedImages((prev) => prev.map((img) => ({ ...img, isMain: img.id === first.id })));
+      setMainImageId(first.id);
+      setNewMainImage(null);
+      return;
+    }
+    setNewMainImage(newImages[0] ?? null);
+    setMainImageId(null);
+  }, [uploadedImages, newImages, newMainImage]);
 
   useEffect(() => {
     if (!open || !product) return;
@@ -303,8 +321,10 @@ const ProductImageManagerDialog: React.FC<ProductImageManagerDialogProps> = ({
           ))}
         </Grid>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancel</Button>
+      <DialogActions disableSpacing sx={modalFooterSx}>
+        <Button variant="outlined" onClick={onClose}>
+          Close
+        </Button>
         <Button
           variant="contained"
           onClick={handleSaveImages}

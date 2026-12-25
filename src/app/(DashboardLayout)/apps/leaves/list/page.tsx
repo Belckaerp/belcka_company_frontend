@@ -7,7 +7,7 @@ import Leaves from "@/app/components/apps/leaves";
 const LeavesListing = () => {
   return (
     <PageContainer title="Leaves" description="This is Leaves List">
-      <PermissionGuard permission="Bookkeeper">
+      <PermissionGuard permissions={["Leaves", "leaves", "Bookkeeper"]} requireAll={false}>
         <BlankCard>
           <Leaves />
         </BlankCard>

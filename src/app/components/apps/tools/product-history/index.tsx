@@ -1,16 +1,14 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
-  IconButton,
   Typography,
   CircularProgress,
-  Tooltip,
   Button,
 } from "@mui/material";
-import { IconX, IconArrowLeft } from "@tabler/icons-react";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
+import ActivityCard from "@/app/components/common/ActivityCard";
 
 interface ProductHistoryProps {
   open: boolean;
@@ -80,115 +78,66 @@ const ProductHistory: React.FC<ProductHistoryProps> = ({
         sx: {
           width: 500,
           maxWidth: "100%",
+          backgroundColor: "#fff",
         },
       }}
     >
-      <Box p={2}>
-        <IconButton
-          onClick={onClose}
-          sx={{
-            position: "absolute",
-            right: 10,
-            top: 10,
-          }}
-        >
-          <IconX />
-        </IconButton>
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+        <PopupHeader title="Tools Activities" onClose={onClose} />
 
-        <Box display="flex" alignItems="center">
-          <IconButton onClick={onClose}>
-            <IconArrowLeft />
-          </IconButton>
+        <Box sx={popupBodySx}>
+          {loading && history.length === 0 && (
+            <Box display="flex" justifyContent="center" mt={4}>
+              <CircularProgress />
+            </Box>
+          )}
 
-          <Typography variant="h6" fontWeight={700}>
-            Tools Activities
-          </Typography>
-        </Box>
+          {/* Data */}
+          {!loading && history.length > 0 && (
+            <Box sx={{ mt: 1 }}>
+              {history.map((addr, index) => {
+                let color = "#0066ff";
 
-        {loading && history.length === 0 && (
-          <Box display="flex" justifyContent="center" mt={4}>
-            <CircularProgress />
-          </Box>
-        )}
+                if (
+                  addr.module === "product_trades" ||
+                  addr.request_type === 129
+                ) {
+                  color = "#FF7F00";
+                }
 
-        {/* Data */}
-        {!loading && history.length > 0 && (
-          <Box
-            sx={{
-              mt: 1,
-              maxHeight: "80vh",
-              overflow: "auto",
-            }}
-          >
-            {history.map((addr, index) => {
-              let color = "#0066ff";
+                return (
+                  <ActivityCard
+                    key={addr.id ?? index}
+                    color={color}
+                    label={addr.type_name || "Activity"}
+                    userName={addr.user_name || "System"}
+                    message={addr.message}
+                    date={addr.date || "-"}
+                  />
+                );
+              })}
 
-              if (
-                addr.module === "product_trades" ||
-                addr.request_type === 129
-              ) {
-                color = "#FF7F00";
-              }
-
-              return (
-                <Box
-                  key={addr.id ?? index}
-                  mt={2}
-                  p={2}
-                  sx={{
-                    borderRadius: "25px",
-                    boxShadow: "0px 4px 4px #0002",
-                    bgcolor: "#fff",
-                    position: "relative",
-                  }}
-                >
-                  <Box
-                    position="absolute"
-                    top="-10px"
-                    left="15px"
-                    bgcolor={color}
-                    px={1.5}
-                    borderRadius="10px"
+              {/* See More */}
+              {hasMore && (
+                <Box display="flex" justifyContent="center" my={2}>
+                  <Button
+                    variant="outlined"
+                    disabled={loading}
+                    onClick={handleSeeMore}
                   >
-                    <Typography color="#fff" fontSize={12}>
-                      {addr.type_name || "Activity"}
-                    </Typography>
-                  </Box>
-
-                  <Typography fontSize={14} mt={1}>
-                    <b>{addr.user_name || "System"}:</b>{" "}
-                    <Tooltip title={addr.message}>
-                      <span>{addr.message}</span>
-                    </Tooltip>
-                  </Typography>
-
-                  <Typography textAlign="end" fontSize={12} color="gray">
-                    {addr.date || "-"}
-                  </Typography>
+                    {loading ? <CircularProgress size={18} /> : "See More"}
+                  </Button>
                 </Box>
-              );
-            })}
+              )}
+            </Box>
+          )}
 
-            {/* See More */}
-            {hasMore && (
-              <Box display="flex" justifyContent="center" my={2}>
-                <Button
-                  variant="outlined"
-                  disabled={loading}
-                  onClick={handleSeeMore}
-                >
-                  {loading ? <CircularProgress size={18} /> : "See More"}
-                </Button>
-              </Box>
-            )}
-          </Box>
-        )}
-
-        {!loading && history.length === 0 && (
-          <Typography mt={3} textAlign={"center"}>
-            No activities are found for this product!
-          </Typography>
-        )}
+          {!loading && history.length === 0 && (
+            <Typography mt={3} textAlign="center" className="f-14" color="text.secondary">
+              No activity found for this product.
+            </Typography>
+          )}
+        </Box>
       </Box>
     </Drawer>
   );

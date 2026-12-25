@@ -1,5 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo, useCallback } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
+import { useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 import {
   TableContainer,
   Table,
@@ -32,7 +34,6 @@ import {
 import { createColumnHelper } from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
 import {
-  IconEye,
   IconFilter,
   IconNotes,
   IconSearch,
@@ -60,6 +61,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 
 export interface TradeList {
@@ -299,9 +301,20 @@ const TablePagination = () => {
     }
   };
 
-  const uniqueTrades = useMemo(
-    () => [...new Set(trade.map((item) => item.name).filter(Boolean))],
-    [trade],
+  // Trade filter options only from the loaded tasks (the name is mapped to the
+  // company trade id when the filter is applied).
+  const uniqueTrades = useVisibleFilterOptions(
+    useMemo(
+      () =>
+        [
+          ...new Set(
+            data.map((item) => String(item.trade_name ?? "").trim()).filter(Boolean),
+          ),
+        ].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })),
+      [data],
+    ),
+    !!filters.team && filters.team !== "All",
+    (name) => name,
   );
 
   const filteredData = data;
@@ -600,7 +613,7 @@ const TablePagination = () => {
           <Button
             variant="contained"
             onClick={() => setOpen(true)}
-            sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+            sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
           >
             <IconFilter width={18} />
           </Button>
@@ -617,7 +630,7 @@ const TablePagination = () => {
               <IconButton
                 aria-label="close"
                 onClick={() => setOpen(false)}
-                size="large"
+                size="small"
                 sx={{
                   position: "absolute",
                   right: 12,
@@ -625,31 +638,25 @@ const TablePagination = () => {
                   color: (theme) => theme.palette.grey[900],
                   backgroundColor: "transparent",
                   zIndex: 10,
-                  width: 50,
-                  height: 50,
                 }}
               >
-                <IconX size={40} style={{ width: 40, height: 40 }} />
+                <IconX size={18} />
               </IconButton>
             </DialogTitle>
             <DialogContent>
               <Stack spacing={2} mt={1}>
-                <TextField
-                  select
+                <FilterSelect
                   label="Trade"
-                  value={tempFilters.team}
-                  onChange={(e) =>
-                    setTempFilters({ ...tempFilters, team: e.target.value })
+                  value={tempFilters.team === "All" ? "" : tempFilters.team}
+                  options={uniqueTrades.map((trade) => ({
+                    value: trade,
+                    label: trade,
+                  }))}
+                  emptyValue="All"
+                  onChange={(v) =>
+                    setTempFilters({ ...tempFilters, team: v })
                   }
-                  fullWidth
-                >
-                  <MenuItem value="All">All</MenuItem>
-                  {uniqueTrades.map((trade, i) => (
-                    <MenuItem key={i} value={trade}>
-                      {trade}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                />
               </Stack>
             </DialogContent>
 
@@ -701,13 +708,7 @@ const TablePagination = () => {
               Archive
             </Button>
           )}
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ ml: 1 }}
-            color="primary"
-          >
-            <IconEye />
-          </IconButton>
+          <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
           <Popover
             open={Boolean(anchorEl2)}
             anchorEl={anchorEl2}
@@ -803,7 +804,7 @@ const TablePagination = () => {
                             backgroundColor: "#f8fafc",
                           },
                           "& .MuiFormControlLabel-label": {
-                            fontSize: "14px",
+                            fontSize: "0.875rem",
                             lineHeight: 1.35,
                             whiteSpace: "nowrap",
                             fontWeight: 600,
@@ -842,7 +843,7 @@ const TablePagination = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                             },
@@ -1034,8 +1035,8 @@ const TablePagination = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -1067,7 +1068,7 @@ const TablePagination = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1135,7 +1136,7 @@ const TablePagination = () => {
                       <TableCell
                         key={cell.id}
                         sx={{
-                          padding: "10px",
+                          padding: "8px 10px",
                           ...(cell.column.id === "actions" && {
                             position: "sticky",
                             right: 0,

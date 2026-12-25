@@ -3,7 +3,15 @@ import {Vehicle} from './types';
 
 export type Priority = 'critical' | 'high' | 'normal';
 export type ActionCategory =
-    'defect' | 'accident' | 'due' | 'permit' | 'expense' | 'onboarding' | 'licence' | 'conflict' | 'fuel';
+    | 'defect'
+    | 'accident'
+    | 'due'
+    | 'permit'
+    | 'expense'
+    | 'onboarding'
+    | 'licence'
+    | 'conflict'
+    | 'fuel';
 
 export const PRIORITY: Record<Priority, {label: string; color: 'error' | 'warning' | 'default'; order: number}> = {
     critical: {label: 'Critical', color: 'error', order: 0},

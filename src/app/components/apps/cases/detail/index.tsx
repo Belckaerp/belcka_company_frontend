@@ -6,8 +6,6 @@ import {
   Button,
   CircularProgress,
   Dialog,
-  Divider,
-  Drawer,
   Grid,
   IconButton,
   Paper,
@@ -17,11 +15,11 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
   TextField,
   Typography,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import toast from "react-hot-toast";
 import {
   IconArrowLeft,
@@ -46,6 +44,10 @@ import {
   useJsApiLoader,
 } from "@react-google-maps/api";
 import api from "@/utils/axios";
+import {
+  PaginationFooter,
+  DEFAULT_PAGE_SIZE,
+} from "@/app/components/common/TablePaginationFooter";
 import { GOOGLE_MAPS_SHARED_LOADER_OPTIONS } from "@/utils/googleMaps";
 import {
   EmptyState,
@@ -209,7 +211,7 @@ const AdminProgressField = ({
 
   if (!canEdit) {
     return (
-      <Typography fontSize={14} fontWeight={600} color={statusColor(statusInt)}>
+      <Typography fontSize="0.875rem" fontWeight={600} color={statusColor(statusInt)}>
         {display}
       </Typography>
     );
@@ -255,8 +257,8 @@ const AdminProgressField = ({
 
   return (
     <Typography
-      fontSize={14}
-      fontWeight={700}
+      fontSize="0.875rem"
+      fontWeight={600}
       color={statusColor(statusInt)}
       sx={{ cursor: "pointer", width: "fit-content" }}
       onClick={() => setIsEditing(true)}
@@ -278,7 +280,7 @@ const DetailField = ({
     <Typography fontSize={12} color="text.secondary" fontWeight={600}>
       {label}
     </Typography>
-    <Typography fontSize={14} fontWeight={500} sx={{ wordBreak: "break-word" }}>
+    <Typography fontSize="0.875rem" fontWeight={500} sx={{ wordBreak: "break-word" }}>
       {value}
     </Typography>
   </Stack>
@@ -442,13 +444,13 @@ const CaseDetail: React.FC<Props> = ({
   const [activityLoading, setActivityLoading] = useState(false);
   const [activityDrawerOpen, setActivityDrawerOpen] = useState(false);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [rowsPerPage, setRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
   const [totalItems, setTotalItems] = useState(0);
   const [checkins, setCheckins] = useState<CaseCheckinItem[]>([]);
   const [checkinsLoading, setCheckinsLoading] = useState(false);
   const [checkinsDrawerOpen, setCheckinsDrawerOpen] = useState(false);
   const [checkinPage, setCheckinPage] = useState(0);
-  const [checkinRowsPerPage, setCheckinRowsPerPage] = useState(50);
+  const [checkinRowsPerPage, setCheckinRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
   const [checkinTotal, setCheckinTotal] = useState(0);
   const [imageDrawerOpen, setImageDrawerOpen] = useState(false);
   const [drawerImages, setDrawerImages] = useState<CheckinAttachment[]>([]);
@@ -696,7 +698,7 @@ const CaseDetail: React.FC<Props> = ({
           <IconArrowLeft size={20} />
         </IconButton>
         <Box minWidth={0} flex={1}>
-          <Typography fontWeight={700} fontSize={18} noWrap>
+          <Typography fontWeight={600} fontSize={18} noWrap>
             {detail?.name || "Case details"}
           </Typography>
           <Typography fontSize={13} color="text.secondary">
@@ -708,7 +710,7 @@ const CaseDetail: React.FC<Props> = ({
             variant="outlined"
             startIcon={<IconHistory size={18} />}
             onClick={openActivityDrawer}
-            sx={{ whiteSpace: "nowrap", minHeight: 36, flexShrink: 0 }}
+            sx={{ whiteSpace: "nowrap", flexShrink: 0 }}
           >
             Activity
           </Button>
@@ -766,7 +768,7 @@ const CaseDetail: React.FC<Props> = ({
           >
             <Box minWidth={0}>
               <Typography
-                fontWeight={700}
+                fontWeight={600}
                 fontSize={13}
                 letterSpacing={0.4}
                 mb={2}
@@ -902,7 +904,7 @@ const CaseDetail: React.FC<Props> = ({
                   label="Status"
                   value={
                     <Typography
-                      fontSize={14}
+                      fontSize="0.875rem"
                       fontWeight={600}
                       color={statusColor(detail.status_int)}
                     >
@@ -939,8 +941,8 @@ const CaseDetail: React.FC<Props> = ({
                   label="Check ins"
                   value={
                     <Typography
-                      fontSize={14}
-                      fontWeight={700}
+                      fontSize="0.875rem"
+                      fontWeight={600}
                       color="#007AFF"
                       sx={{ cursor: "pointer", width: "fit-content" }}
                       onClick={openCheckinsDrawer}
@@ -965,7 +967,7 @@ const CaseDetail: React.FC<Props> = ({
                 }}
               >
                 <Typography
-                  fontWeight={700}
+                  fontWeight={600}
                   fontSize={13}
                   letterSpacing={0.4}
                   mb={2}
@@ -999,54 +1001,23 @@ const CaseDetail: React.FC<Props> = ({
             width: { xs: "100%", sm: 720, md: 1080 },
             display: "flex",
             flexDirection: "column",
-            boxShadow: "none",
+            backgroundColor: "#fff",
           },
         }}
       >
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-          px={2}
-          py={1.5}
-        >
-          <Box display="flex" alignItems="center" gap={1} minWidth={0}>
-            <IconButton
-              onClick={() => {
-                setCheckinsDrawerOpen(false);
-                closeCheckinImages();
-              }}
-              aria-label="Back"
-            >
-              <IconArrowLeft size={20} />
-            </IconButton>
-            <Box minWidth={0}>
-              <Typography variant="h6" fontWeight={700} noWrap>
-                Check ins
-              </Typography>
-              <Typography fontSize={13} color="text.secondary" noWrap>
-                {detail?.name || detail?.case_id || `Case #${detail?.id}`}
-              </Typography>
-            </Box>
-          </Box>
-          <IconButton
-            onClick={() => {
-              setCheckinsDrawerOpen(false);
-              closeCheckinImages();
-            }}
-            aria-label="Close"
-          >
-            <IconX size={20} />
-          </IconButton>
-        </Box>
-        <Divider />
+        <PopupHeader
+          title="Check ins"
+          subtitle={detail?.name || detail?.case_id || `Case #${detail?.id}`}
+          onClose={() => {
+            setCheckinsDrawerOpen(false);
+            closeCheckinImages();
+          }}
+        />
         <Box
           sx={{
-            flex: 1,
-            minHeight: 0,
+            ...popupBodySx,
             display: "flex",
             flexDirection: "column",
-            p: 2,
           }}
         >
           {checkinsLoading && checkins.length === 0 ? (
@@ -1109,7 +1080,7 @@ const CaseDetail: React.FC<Props> = ({
                         <TableCell>{formatDuration(item.duration)}</TableCell>
                         <TableCell>
                           <Typography
-                            fontSize={14}
+                            fontSize="0.875rem"
                             sx={{
                               width: "fit-content",
                               cursor: beforeCount > 0 ? "pointer" : "default",
@@ -1130,7 +1101,7 @@ const CaseDetail: React.FC<Props> = ({
                         </TableCell>
                         <TableCell>
                           <Typography
-                            fontSize={14}
+                            fontSize="0.875rem"
                             sx={{
                               width: "fit-content",
                               cursor: afterCount > 0 ? "pointer" : "default",
@@ -1155,17 +1126,16 @@ const CaseDetail: React.FC<Props> = ({
                   </TableBody>
                 </Table>
               </TableContainer>
-              <TablePagination
-                component="div"
-                count={checkinTotal}
+              <PaginationFooter
                 page={checkinPage}
-                onPageChange={(_, next) => setCheckinPage(next)}
-                rowsPerPage={checkinRowsPerPage}
-                onRowsPerPageChange={(event) => {
-                  setCheckinRowsPerPage(parseInt(event.target.value, 10));
+                pageSize={checkinRowsPerPage}
+                totalRows={checkinTotal}
+                visibleRows={checkins.length}
+                onPageChange={setCheckinPage}
+                onPageSizeChange={(n) => {
+                  setCheckinRowsPerPage(n);
                   setCheckinPage(0);
                 }}
-                rowsPerPageOptions={[50, 100, 250, 500]}
                 sx={{
                   flexShrink: 0,
                   borderTop: "1px solid",
@@ -1189,36 +1159,12 @@ const CaseDetail: React.FC<Props> = ({
             width: { xs: "100%", sm: 450 },
             display: "flex",
             flexDirection: "column",
+            backgroundColor: "#fff",
           },
         }}
       >
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-          px={2}
-          py={1.5}
-        >
-          <Box display="flex" alignItems="center" gap={1}>
-            <IconButton
-              onClick={() => setImageDrawerOpen(false)}
-              aria-label="Back"
-            >
-              <IconArrowLeft size={20} />
-            </IconButton>
-            <Typography variant="h6" fontWeight={600}>
-              Images
-            </Typography>
-          </Box>
-          <IconButton
-            onClick={() => setImageDrawerOpen(false)}
-            aria-label="Close"
-          >
-            <IconX size={20} />
-          </IconButton>
-        </Box>
-        <Divider />
-        <Box sx={{ flex: 1, overflowY: "auto", p: 2 }}>
+        <PopupHeader title="Images" onClose={() => setImageDrawerOpen(false)} />
+        <Box sx={popupBodySx}>
           <Grid container spacing={2}>
             {drawerImages.map((item, index) => (
               <Grid size={{ xs: 6 }} key={item.id ?? index}>
@@ -1279,7 +1225,7 @@ const CaseDetail: React.FC<Props> = ({
           },
         }}
       >
-        <IconButton
+        <IconButton size="small"
           onClick={() => setOpenPreview(false)}
           sx={{
             position: "fixed",
@@ -1290,7 +1236,7 @@ const CaseDetail: React.FC<Props> = ({
             "&:hover": { backgroundColor: "#eee", color: "#1e4db7" },
           }}
         >
-          <IconX />
+          <IconX size={18} />
         </IconButton>
         <Box
           sx={{
@@ -1425,48 +1371,20 @@ const CaseDetail: React.FC<Props> = ({
             width: { xs: "100%", sm: 720, md: 860 },
             display: "flex",
             flexDirection: "column",
-            boxShadow: "none",
+            backgroundColor: "#fff",
           },
         }}
       >
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-          px={2}
-          py={1.5}
-        >
-          <Box display="flex" alignItems="center" gap={1} minWidth={0}>
-            <IconButton
-              onClick={() => setActivityDrawerOpen(false)}
-              aria-label="Back"
-            >
-              <IconArrowLeft size={20} />
-            </IconButton>
-            <Box minWidth={0}>
-              <Typography variant="h6" fontWeight={700} noWrap>
-                Activity
-              </Typography>
-              <Typography fontSize={13} color="text.secondary" noWrap>
-                {detail?.name || detail?.case_id || `Case #${detail?.id}`}
-              </Typography>
-            </Box>
-          </Box>
-          <IconButton
-            onClick={() => setActivityDrawerOpen(false)}
-            aria-label="Close"
-          >
-            <IconX size={20} />
-          </IconButton>
-        </Box>
-        <Divider />
+        <PopupHeader
+          title="Activity"
+          subtitle={detail?.name || detail?.case_id || `Case #${detail?.id}`}
+          onClose={() => setActivityDrawerOpen(false)}
+        />
         <Box
           sx={{
-            flex: 1,
-            minHeight: 0,
+            ...popupBodySx,
             display: "flex",
             flexDirection: "column",
-            p: 2,
           }}
         >
           {activityLoading && activity.length === 0 ? (
@@ -1522,7 +1440,7 @@ const CaseDetail: React.FC<Props> = ({
                           >
                             <Typography
                               variant="caption"
-                              fontWeight={700}
+                              fontWeight={600}
                               fontSize="12px !important"
                               color="#fff"
                             >
@@ -1536,17 +1454,16 @@ const CaseDetail: React.FC<Props> = ({
                   </TableBody>
                 </Table>
               </TableContainer>
-              <TablePagination
-                component="div"
-                count={totalItems}
+              <PaginationFooter
                 page={page}
-                onPageChange={(_, next) => setPage(next)}
-                rowsPerPage={rowsPerPage}
-                onRowsPerPageChange={(event) => {
-                  setRowsPerPage(parseInt(event.target.value, 10));
+                pageSize={rowsPerPage}
+                totalRows={totalItems}
+                visibleRows={activity.length}
+                onPageChange={setPage}
+                onPageSizeChange={(n) => {
+                  setRowsPerPage(n);
                   setPage(0);
                 }}
-                rowsPerPageOptions={[50, 100, 250, 500]}
                 sx={{
                   flexShrink: 0,
                   borderTop: "1px solid",

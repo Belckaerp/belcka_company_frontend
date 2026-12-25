@@ -1,5 +1,4 @@
 import {
-  Drawer,
   Box,
   Typography,
   Button,
@@ -8,14 +7,16 @@ import {
   MenuItem,
   Paper,
   Divider,
+  Dialog,
 } from "@mui/material";
 
-import { IconArrowLeft } from "@tabler/icons-react";
+import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
 import { User } from "next-auth";
 import { useSession } from "next-auth/react";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 export default function ManagePriceDrawer({ open, onClose, product }: any) {
   const [users, setUsers] = useState<any[]>([]);
@@ -111,7 +112,7 @@ export default function ManagePriceDrawer({ open, onClose, product }: any) {
         alignItems="center"
         mb={1.5}
       >
-        <Typography fontWeight={700} fontSize={16}>
+        <Typography fontWeight={600} fontSize={16}>
           {type.charAt(0).toUpperCase() + type.slice(1)}
         </Typography>
 
@@ -251,19 +252,19 @@ export default function ManagePriceDrawer({ open, onClose, product }: any) {
   };
 
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={onClose}
-      sx={{
-        width: 500,
-        "& .MuiDrawer-paper": {
+      maxWidth={false}
+      PaperProps={{
+        sx: {
           width: 500,
-          backgroundColor: "#f9f9f9",
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
         },
       }}
     >
-      <Box display="flex" flexDirection="column" height="100%">
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
         <Box
           display="flex"
           alignItems="center"
@@ -274,13 +275,21 @@ export default function ManagePriceDrawer({ open, onClose, product }: any) {
             backgroundColor: "#ffffff",
           }}
         >
-          <IconButton onClick={onClose}>
-            <IconArrowLeft />
+          <IconButton size="small" onClick={onClose}>
+            <IconArrowLeft size={18} />
           </IconButton>
 
           <Typography variant="h6" fontWeight={600}>
             Manage Product Price
           </Typography>
+          <IconButton
+            size="small"
+            aria-label="Close"
+            onClick={onClose}
+            sx={{ ml: "auto" }}
+          >
+            <IconX size={18} />
+          </IconButton>
         </Box>
 
         <Box
@@ -296,42 +305,14 @@ export default function ManagePriceDrawer({ open, onClose, product }: any) {
         </Box>
       </Box>
 
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "start",
-          gap: 2,
-          mt: "auto",
-          p: 2,
-          pl: 4,
-        }}
-      >
-        <Button
-          color="primary"
-          variant="contained"
-          size="large"
-          type="submit"
-          onClick={handleSave}
-          sx={{ borderRadius: 3 }}
-          className="drawer_buttons"
-        >
-          Save
-        </Button>
-
-        <Button
-          color="inherit"
-          onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
-        >
+      <Box sx={modalFooterSx}>
+        <Button variant="outlined" onClick={onClose}>
           Close
         </Button>
+        <Button variant="contained" type="submit" onClick={handleSave}>
+          Save
+        </Button>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 }

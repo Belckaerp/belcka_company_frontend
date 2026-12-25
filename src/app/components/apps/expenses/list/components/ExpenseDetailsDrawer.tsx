@@ -7,7 +7,6 @@ import {
     Button,
     CircularProgress,
     Divider,
-    Drawer,
     FormControl,
     IconButton,
     InputAdornment,
@@ -18,6 +17,7 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
+import Drawer, {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import {
     IconCheck,
     IconCalendar,
@@ -145,7 +145,7 @@ const ActivityLogItem = ({item}: { item: ExpenseActivityLog }) => {
                 item.expense_user_thumb_image || item.expense_user_image,
             )}
             <Box minWidth={0} flex={1}>
-                <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                     {item.action || item.title || 'Expense updated'}
                 </Typography>
                 <Typography sx={{fontSize: 12, color: 'text.secondary'}}>
@@ -399,22 +399,11 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
         >
             {!expense ? null : (
                 <>
-                    <Box
-                        sx={{
-                            px: 2.5,
-                            py: 2,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            borderBottom: '1px solid',
-                            borderColor: 'divider',
-                        }}
-                    >
-                        <Typography sx={{fontSize: 18, fontWeight: 700}}>
-                            Expense Details
-                        </Typography>
-                        <Stack direction="row" spacing={1}>
-                            {canEdit && (
+                    <PopupHeader
+                        title="Expense Details"
+                        onClose={handleClose}
+                        actions={
+                            canEdit ? (
                                 <IconButton
                                     size="small"
                                     onClick={() => {
@@ -428,19 +417,16 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                 >
                                     <IconPencil size={20}/>
                                 </IconButton>
-                            )}
-                            <IconButton size="small" onClick={handleClose} aria-label={editing ? 'Cancel editing' : 'Close'}>
-                                <IconX size={20}/>
-                            </IconButton>
-                        </Stack>
-                    </Box>
+                            ) : undefined
+                        }
+                    />
 
                     {loading ? (
                         <Box sx={{flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
                             <CircularProgress size={26}/>
                         </Box>
                     ) : (
-                        <Box sx={{flex: 1, overflow: 'auto', px: 2.5, py: 2.5}}>
+                        <Box sx={popupBodySx}>
                             <Stack direction="row" alignItems="center" justifyContent="space-between" mb={2}>
                                 {editingHeroAmount && !editing ? (
                                     <Stack direction="row" alignItems="center" spacing={1}>
@@ -450,7 +436,6 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                             <TextField
                                                 value={heroAmountValue}
                                                 autoFocus
-                                                size="small"
                                                 variant="standard"
                                                 inputMode="decimal"
                                                 onChange={(e) => {
@@ -480,15 +465,15 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                 InputProps={{
                                                     startAdornment: (
                                                         <InputAdornment position="start">
-                                                            <Typography sx={{fontSize: 28, fontWeight: 700}}>
+                                                            <Typography sx={{fontSize: 28, fontWeight: 600}}>
                                                                 {currency}
                                                             </Typography>
                                                         </InputAdornment>
                                                     ),
                                                     sx: {
                                                         fontSize: 28,
-                                                        fontWeight: 700,
-                                                        '& input': {fontSize: 28, fontWeight: 700, py: 0},
+                                                        fontWeight: 600,
+                                                        '& input': {fontSize: 28, fontWeight: 600, py: 0},
                                                     },
                                                 }}
                                             />
@@ -498,7 +483,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                     <Typography
                                         sx={{
                                             fontSize: 28,
-                                            fontWeight: 700,
+                                            fontWeight: 600,
                                             lineHeight: 1.2,
                                             px: 0.75,
                                             py: 0.25,
@@ -537,7 +522,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                             36,
                                         )}
                                         <Box>
-                                            <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                                 {detail?.user_name || expense.submittedBy.name}
                                             </Typography>
                                             <Typography sx={{fontSize: 12, color: 'text.secondary'}}>
@@ -559,7 +544,6 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                     }
                                                 }}
                                                 fullWidth
-                                                size="small"
                                                 placeholder="0.00"
                                                 inputProps={{
                                                     inputMode: 'decimal',
@@ -695,7 +679,6 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                     value={form.receipt_date}
                                                     onClick={(event) => setReceiptDateAnchorEl(event.currentTarget)}
                                                     fullWidth
-                                                    size="small"
                                                     placeholder="dd/mm/yyyy"
                                                     InputProps={{
                                                         readOnly: true,
@@ -745,7 +728,6 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                 fullWidth
                                                 multiline
                                                 minRows={3}
-                                                size="small"
                                                 placeholder="Notes about the expense..."
                                                 sx={{
                                                     padding: 0,
@@ -765,7 +747,6 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                         }))
                                                     }
                                                     fullWidth
-                                                    size="small"
                                                     inputProps={{
                                                         inputMode: 'decimal',
                                                         style: {textAlign: 'left'},
@@ -797,35 +778,35 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                         <Box>
                                             <Typography
                                                 sx={{fontSize: 12, color: 'text.secondary'}}>Project</Typography>
-                                            <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                                 {detail?.project_name || expense.project}
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <Typography
                                                 sx={{fontSize: 12, color: 'text.secondary'}}>Address</Typography>
-                                            <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                                 {detail?.address_name || expense.address}
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <Typography
                                                 sx={{fontSize: 12, color: 'text.secondary'}}>Category</Typography>
-                                            <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                                 {capitalizeExpenseValue(detail?.category_name || expense.category)}
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <Typography sx={{fontSize: 12, color: 'text.secondary'}}>Receipt
                                                 Date</Typography>
-                                            <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                                 {detail?.receipt_date || expense.receiptDate || '-'}
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <Typography
                                                 sx={{fontSize: 12, color: 'text.secondary'}}>Description</Typography>
-                                            <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                            <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                                 {detail?.note || expense.description}
                                             </Typography>
                                         </Box>
@@ -846,7 +827,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                         p: 0,
                                                         cursor: 'pointer',
                                                         color: 'primary.main',
-                                                        fontSize: 14,
+                                                        fontSize: "0.875rem",
                                                         fontWeight: 500,
                                                         fontFamily: 'inherit',
                                                         '&:hover': {textDecoration: 'underline'},
@@ -856,7 +837,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                                     <IconExternalLink size={14}/>
                                                 </Box>
                                             ) : (
-                                                <Typography sx={{fontSize: 14, color: 'text.secondary'}}>
+                                                <Typography sx={{fontSize: "0.875rem", color: 'text.secondary'}}>
                                                     No receipt
                                                 </Typography>
                                             )}
@@ -867,14 +848,14 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
 
                             <Divider sx={{my: 2.5}}/>
 
-                            <Typography sx={{fontSize: 15, fontWeight: 700, mb: 2}}>
+                            <Typography sx={{fontSize: 15, fontWeight: 600, mb: 2}}>
                                 Activity Log
                             </Typography>
                             <Stack spacing={2.25}>
                                 {activityLogs.length > 0 ? (
                                     activityLogs.map((item) => <ActivityLogItem key={item.id} item={item}/>)
                                 ) : (
-                                    <Typography sx={{fontSize: 14, color: 'text.secondary'}}>
+                                    <Typography sx={{fontSize: "0.875rem", color: 'text.secondary'}}>
                                         No activity found
                                     </Typography>
                                 )}
@@ -883,41 +864,28 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                     )}
 
                     {(showApproveButton || showRejectButton) && (
-                        <Box
-                            sx={{
-                                px: 2.5,
-                                py: 2,
-                                borderTop: '1px solid',
-                                borderColor: 'divider',
-                                display: 'flex',
-                                gap: 1.5,
-                            }}
-                        >
-                            {showApproveButton && (
-                                <Button
-                                    fullWidth
-                                    startIcon={<IconCheck size={15}/>}
-                                    variant="outlined"
-                                    color="success"
-                                    size="small"
-                                    onClick={() => onApprove?.(expense.id)}
-                                >
-                                    Approve
-                                </Button>
-                            )}
+                        <PopupFooter>
                             {showRejectButton && (
                                 <Button
-                                    fullWidth
                                     startIcon={<IconX size={15}/>}
                                     variant="outlined"
                                     color="error"
-                                    size="small"
                                     onClick={() => onReject?.(expense.id)}
                                 >
                                     Reject
                                 </Button>
                             )}
-                        </Box>
+                            {showApproveButton && (
+                                <Button
+                                    startIcon={<IconCheck size={15}/>}
+                                    variant="contained"
+                                    color="success"
+                                    onClick={() => onApprove?.(expense.id)}
+                                >
+                                    Approve
+                                </Button>
+                            )}
+                        </PopupFooter>
                     )}
                 </>
             )}

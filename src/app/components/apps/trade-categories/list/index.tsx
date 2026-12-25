@@ -30,7 +30,7 @@ import {
   Checkbox,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import { IconNotes, IconSearch, IconTrash } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
@@ -62,6 +62,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const TradeCategoryList = () => {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -350,16 +351,14 @@ const TradeCategoryList = () => {
   return (
     <Box
       sx={{
-        height: "calc(100vh - 100px)",
+        height: "calc(100vh - var(--page-offset, 100px))",
         display: "flex",
         flexDirection: "column",
       }}
     >
       {/* Render the search and table */}
       <Stack
-        mr={2}
-        ml={2}
-        mb={2}
+        className="list-toolbar"
         justifyContent="space-between"
         direction={{ xs: "column", sm: "row" }}
         spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -404,13 +403,7 @@ const TradeCategoryList = () => {
               Remove
             </Button>
           )}
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ ml: 1 }}
-            color="primary"
-          >
-            <IconEye />
-          </IconButton>
+          <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
           <Popover
             open={Boolean(anchorEl2)}
             anchorEl={anchorEl2}
@@ -506,7 +499,7 @@ const TradeCategoryList = () => {
                             backgroundColor: "#f8fafc",
                           },
                           "& .MuiFormControlLabel-label": {
-                            fontSize: "14px",
+                            fontSize: "0.875rem",
                             lineHeight: 1.35,
                             whiteSpace: "nowrap",
                             fontWeight: 600,
@@ -545,7 +538,7 @@ const TradeCategoryList = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                             },
@@ -612,6 +605,16 @@ const TradeCategoryList = () => {
               </Button>
             </DialogActions>
           </Dialog>
+          <Button
+            variant="contained"
+            startIcon={<IconPlus size={18} />}
+            onClick={(e) => {
+              handleOpenCreateDrawer();
+            }}
+            sx={{ flexShrink: 0, whiteSpace: "nowrap", ml: 1, mr: 1 }}
+          >
+            Add Category
+          </Button>
           <IconButton
             sx={{ margin: "0px" }}
             id="basic-button"
@@ -633,29 +636,6 @@ const TradeCategoryList = () => {
               },
             }}
           >
-            <MenuItem onClick={handleClose}>
-              <Link
-                color="body1"
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleOpenCreateDrawer();
-                }}
-                style={{
-                  width: "100%",
-                  color: "#11142D",
-                  textTransform: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyItems: "center",
-                }}
-              >
-                <ListItemIcon>
-                  <IconPlus width={18} />
-                </ListItemIcon>
-                Add Category
-              </Link>
-            </MenuItem>
             <MenuItem
               onClick={(e) => {
                 e.preventDefault();
@@ -724,8 +704,8 @@ const TradeCategoryList = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -747,7 +727,7 @@ const TradeCategoryList = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -812,7 +792,7 @@ const TradeCategoryList = () => {
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),

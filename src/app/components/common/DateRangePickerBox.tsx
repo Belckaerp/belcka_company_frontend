@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from "react";
-import { Box, Button, Popover, Stack, Divider } from "@mui/material";
+import { Box, Button, Popover, Stack, Divider, SxProps, Theme } from "@mui/material";
 import { DayPicker, DateRange } from "react-day-picker";
 import {
     format,
@@ -32,6 +32,19 @@ type Props = {
     allowClear?: boolean;
     /** date-fns format of each date on the button, e.g. "dd MMM" to leave out the year. */
     labelFormat?: string;
+    /** Extra styles for the field button, applied after the defaults. */
+    buttonSx?: SxProps<Theme>;
+};
+
+// Date range field in list toolbars (client's design): calendar icon, then a bold grey label.
+// "&&&" so it wins over the theme's outlined-button border and padding. Pass as buttonSx.
+export const TOOLBAR_DATE_FIELD_SX = {
+    '&&&': {height: 36, minHeight: 36, px: '11px', borderColor: '#cbd0d5', borderRadius: '9px'},
+    '&&&:hover': {backgroundColor: 'transparent', borderColor: '#a0a8ce', color: '#465061'},
+    fontWeight: 600,
+    color: '#465061',
+    '& .MuiButton-startIcon': {ml: 0, mr: '18px'},
+    '& .MuiButton-startIcon svg': {fontSize: 17, color: '#777e89'},
 };
 
 const generatePayrollRanges = (cycle: PayrollCycle, count = 10): { from: Date; to: Date }[] => {
@@ -80,6 +93,7 @@ const DateRangePickerBox: React.FC<Props> = ({
     placeholder = 'Select Date Range',
     allowClear = false,
     labelFormat = "dd MMM yyyy",
+    buttonSx,
 }) => {
     const { t } = useTranslation();
     const today = new Date();
@@ -146,6 +160,8 @@ const DateRangePickerBox: React.FC<Props> = ({
                 onClick={handleOpen}
                 variant="outlined"
                 disableRipple
+                // Looks like an input field, so the theme's button look skips it.
+                className="date-field-button"
                 sx={{
                     minWidth: buttonMinWidth,
                     justifyContent: buttonLabelAlign === 'left' ? "flex-start" : "space-between",
@@ -162,6 +178,7 @@ const DateRangePickerBox: React.FC<Props> = ({
                         ml: 0,
                         mr: 1,
                     } } : {}),
+                    ...(buttonSx as object),
                 }}
                 startIcon={<CalendarMonth sx={{ color: "#777" }} />}
             >

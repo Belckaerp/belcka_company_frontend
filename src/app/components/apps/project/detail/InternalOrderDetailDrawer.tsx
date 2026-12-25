@@ -59,12 +59,12 @@ const Meta = ({ label, value }: { label: string; value?: React.ReactNode }) => (
     <Typography
       fontSize={11}
       color="text.secondary"
-      fontWeight={700}
+      fontWeight={600}
       textTransform="uppercase"
     >
       {label}
     </Typography>
-    <Typography fontSize={14} fontWeight={600} sx={{ wordBreak: "break-word" }}>
+    <Typography fontSize="0.875rem" fontWeight={600} sx={{ wordBreak: "break-word" }}>
       {value || "-"}
     </Typography>
   </Box>
@@ -81,7 +81,7 @@ const Person = ({
     <Avatar src={image || undefined} sx={{ width: 28, height: 28 }}>
       {(name || "?").charAt(0)}
     </Avatar>
-    <Typography fontSize={14} fontWeight={600} noWrap>
+    <Typography fontSize="0.875rem" fontWeight={600} noWrap>
       {name || "-"}
     </Typography>
   </Stack>
@@ -107,6 +107,7 @@ export default function InternalOrderDetailDrawer({
       anchor="bottom"
       open={open}
       onClose={onClose}
+      sx={{ zIndex: (theme) => theme.zIndex.modal }}
       PaperProps={{
         sx: {
           height: { xs: "95vh" },
@@ -130,7 +131,7 @@ export default function InternalOrderDetailDrawer({
               <IconButton onClick={onClose} aria-label="Close order">
                 <IconArrowLeft size={20} />
               </IconButton>
-              <Typography fontWeight={800} fontSize={{ xs: 16, sm: 18 }} noWrap>
+              <Typography fontWeight={600} fontSize={{ xs: 16, sm: 18 }} noWrap>
                 {order?.order_id || "Order"}
               </Typography>
               <Chip
@@ -182,7 +183,7 @@ export default function InternalOrderDetailDrawer({
                   <Typography
                     fontSize={11}
                     color="text.secondary"
-                    fontWeight={700}
+                    fontWeight={600}
                     textTransform="uppercase"
                   >
                     User
@@ -193,7 +194,7 @@ export default function InternalOrderDetailDrawer({
                   <Typography
                     fontSize={11}
                     color="text.secondary"
-                    fontWeight={700}
+                    fontWeight={600}
                     textTransform="uppercase"
                   >
                     Order by
@@ -212,7 +213,7 @@ export default function InternalOrderDetailDrawer({
                     <Typography
                       fontSize={11}
                       color="text.secondary"
-                      fontWeight={700}
+                      fontWeight={600}
                       textTransform="uppercase"
                       mb={1}
                     >
@@ -324,11 +325,11 @@ export default function InternalOrderDetailDrawer({
                               <Avatar
                                 variant="rounded"
                                 src={item.product_image || undefined}
-                                sx={{ width: 36, height: 36, bgcolor: "#f3f4f6" }}
+                                sx={{ width: 32, height: 32, bgcolor: "#f3f4f6" }}
                               />
                               <Typography
                                 fontSize={13}
-                                fontWeight={700}
+                                fontWeight={600}
                                 sx={{ wordBreak: "break-word", whiteSpace: "normal" }}
                               >
                                 {item.product_name || "-"}

@@ -7,13 +7,13 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
-    Drawer,
     IconButton,
     TableCell,
     TextField,
     Typography,
     Backdrop
 } from '@mui/material';
+import Drawer from '@/app/components/common/CenterDrawer';
 import {
     useReactTable,
     getCoreRowModel,
@@ -34,6 +34,7 @@ import {useEditingState} from './hooks/useEditingState';
 import {useNewRecords} from './hooks/useNewRecords';
 import TimeClockHeader from './components/TimeClockHeader';
 import TimeClockStats from './components/TimeClockStats';
+import TimeClockSummary from './components/TimeClockSummary';
 import TimeClockTable from './components/TimeClockTable';
 import ActionBar from './components/ActionBar';
 import {AdjustmentActivity, DailyBreakdown, TimeClockDetailsProps, RecordType} from '@/app/components/apps/time-clock/types/timeClock';
@@ -123,7 +124,7 @@ const DELETE_ENDPOINTS: Record<RecordType, string> = {
 const PAID_OR_LOCKED_WEEK_MESSAGE = 'This week already has a Paid or Locked timesheet.';
 
 const isPaidOrLockedStatus = (status: any): boolean => {
-    return status === 6 || status === '6' || status === 9 || status === '9';
+    return ['6', '9', '16'].includes(String(status ?? ''));
 };
 
 const isValidTimesheetId = (id: string): boolean => {
@@ -1200,7 +1201,7 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                 const dayStatusMatchesFilter =
                     (filterValue === 'lock' && (day.status === '6' || day.status === 6)) ||
                     (filterValue === 'unlock' && (day.status === '7' || day.status === 7)) ||
-                    (filterValue === 'paid' && (day.status === '9' || day.status === 9));
+                    (filterValue === 'paid' && ['9', '16'].includes(String(day.status ?? '')));
                 const hasAdjustmentTimesheet =
                     Boolean(day.adjustment_id) ||
                     Boolean(day.timesheet_ids) ||
@@ -1212,7 +1213,7 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                 } else if (filterValue === 'unlock') {
                     worklogs = worklogs.filter((log: any) => log.status === '7' || log.status === 7);
                 } else if (filterValue === 'paid') {
-                    worklogs = worklogs.filter((log: any) => log.status === '9' || log.status === 9);
+                    worklogs = worklogs.filter((log: any) => ['9', '16'].includes(String(log.status ?? '')));
                 } else if (filterValue === 'leave') {
                     worklogs = worklogs.filter((log: any) => log.type === 'leave');
                 }
@@ -1234,7 +1235,7 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         date: day.date ?? '--',
                         has_pending_worklog_request: day.has_pending_worklog_request ?? false,
                         has_pending_leave_request: day.has_pending_leave_request ?? false,
-                        is_timesheet_paid: day.status === '9' || day.status === 9,
+                        is_timesheet_paid: ['9', '16'].includes(String(day.status ?? '')),
                         timesheet_ids: day.timesheet_ids ?? '--',
                         export_timesheet_ids: day.export_timesheet_ids ?? day.timesheet_ids ?? '--',
                         shift: '--',
@@ -1252,6 +1253,7 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         dailyTotal: formatHour(day.daily_total),
                         // netWorklogAmount: `${currency}${day.daily_net_worklog_amount}`,
                         netPayableAmount: `${currency}${day.daily_net_payable_amount}`,
+                        dailyNetPayableAmount: Number(day.daily_net_payable_amount) || 0,
                         daily_adjustment_amount: day.daily_adjustment_amount ?? 0,
                         payableAmount: `${currency}${day.daily_payable_amount}`,
                         adjustment_id: day.adjustment_id ?? null,
@@ -1282,7 +1284,7 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                     date: day.date ?? '--',
                     has_pending_worklog_request: day.has_pending_worklog_request ?? false,
                     has_pending_leave_request: day.has_pending_leave_request ?? false,
-                    is_timesheet_paid: day.status === '9' || day.status === 9,
+                    is_timesheet_paid: ['9', '16'].includes(String(day.status ?? '')),
                     timesheet_ids: day.timesheet_ids ?? null,
                     export_timesheet_ids: day.export_timesheet_ids ?? day.timesheet_ids ?? null,
                     shift: '--',
@@ -2235,6 +2237,10 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                 amountColumns={Array.from(TIME_CLOCK_DETAILS_AMOUNT_COLUMNS)}
             />
 
+            {userHasRatePermission && (
+                <TimeClockSummary dailyData={dailyData} currency={currency} />
+            )}
+
             <TimeClockTable
                 key={user_id}
                 table={table}
@@ -2403,8 +2409,6 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         overflow: 'hidden',
                         width: {xs: '100%', sm: '504px'},
                         maxWidth: '100%',
-                        borderTopLeftRadius: {xs: 0, sm: 18},
-                        borderBottomLeftRadius: {xs: 0, sm: 18},
                     },
                 }}
             >
@@ -2429,8 +2433,6 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         overflow: 'hidden',
                         width: {xs: '100%', sm: '504px'},
                         maxWidth: '100%',
-                        borderTopLeftRadius: {xs: 0, sm: 18},
-                        borderBottomLeftRadius: {xs: 0, sm: 18},
                     },
                 }}
             >
@@ -2456,11 +2458,8 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         overflow: 'hidden',
                         width: {xs: '100%', sm: '500px'},
                         maxWidth: '100%',
-                        height: '100%',
                         display: 'flex',
                         flexDirection: 'column',
-                        borderTopLeftRadius: {xs: 0, sm: 18},
-                        borderBottomLeftRadius: {xs: 0, sm: 18},
                     },
                 }}
             >
@@ -2482,8 +2481,6 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         overflow: 'hidden',
                         width: {xs: '100%', sm: '500px'},
                         maxWidth: '100%',
-                        borderTopLeftRadius: {xs: 0, sm: 18},
-                        borderBottomLeftRadius: {xs: 0, sm: 18},
                     },
                 }}
             >
@@ -2505,8 +2502,6 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         overflow: 'hidden',
                         width: {xs: '100%', sm: '500px'},
                         maxWidth: '100%',
-                        borderTopLeftRadius: {xs: 0, sm: 18},
-                        borderBottomLeftRadius: {xs: 0, sm: 18},
                     },
                 }}
             >
@@ -2530,8 +2525,6 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         overflow: 'hidden',
                         width: {xs: '100%', sm: '500px'},
                         maxWidth: '100%',
-                        borderTopLeftRadius: {xs: 0, sm: 18},
-                        borderBottomLeftRadius: {xs: 0, sm: 18},
                     },
                 }}
             >
@@ -2553,8 +2546,6 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         overflow: 'hidden',
                         width: {xs: '100%', sm: '504px'},
                         maxWidth: '100%',
-                        borderTopLeftRadius: {xs: 0, sm: 18},
-                        borderBottomLeftRadius: {xs: 0, sm: 18},
                     },
                 }}
             >
@@ -2577,8 +2568,6 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         overflow: 'hidden',
                         width: {xs: '100%', sm: '504px'},
                         maxWidth: '100%',
-                        borderTopLeftRadius: {xs: 0, sm: 18},
-                        borderBottomLeftRadius: {xs: 0, sm: 18},
                     },
                 }}
             >
@@ -2602,8 +2591,6 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         overflow: 'hidden',
                         width: {xs: '100%', sm: '504px'},
                         maxWidth: '100%',
-                        borderTopLeftRadius: {xs: 0, sm: 18},
-                        borderBottomLeftRadius: {xs: 0, sm: 18},
                     },
                 }}
             >
@@ -2627,8 +2614,6 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         overflow: 'hidden',
                         width: {xs: '100%', sm: '504px'},
                         maxWidth: '100%',
-                        borderTopLeftRadius: {xs: 0, sm: 18},
-                        borderBottomLeftRadius: {xs: 0, sm: 18},
                     },
                 }}
             >
@@ -2652,8 +2637,6 @@ const TimeClockDetails: React.FC<ExtendedTimeClockDetailsProps> = ({
                         overflow: 'hidden',
                         width: {xs: '100%', sm: '504px'},
                         maxWidth: '100%',
-                        borderTopLeftRadius: {xs: 0, sm: 18},
-                        borderBottomLeftRadius: {xs: 0, sm: 18},
                     },
                 }}
             >

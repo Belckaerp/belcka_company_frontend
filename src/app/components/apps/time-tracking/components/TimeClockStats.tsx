@@ -13,13 +13,13 @@ import {
 import {
     IconChevronDown,
     IconChevronUp,
-    IconEye,
     IconLayoutSidebarLeftExpand,
     IconLayoutSidebarRightExpand,
 } from '@tabler/icons-react';
 import {TimeClockDetailResponse} from '../types/timeClock';
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 interface TimeClockStatsProps {
     startDate: Date | null;
     endDate: Date | null;
@@ -143,7 +143,7 @@ const TimeClockStats: React.FC<TimeClockStatsProps> = ({
                             <Typography
                                 sx={{
                                     fontSize: { xs: '0.95rem', sm: '1.1rem' },
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     color: '#8b939c',
                                     lineHeight: 1.2,
                                 }}
@@ -176,9 +176,7 @@ const TimeClockStats: React.FC<TimeClockStatsProps> = ({
                     </IconButton>
 
                     <Box sx={{ position: 'relative' }}>
-                        <IconButton onClick={handlePopoverOpen} color='primary'>
-                            <IconEye />
-                        </IconButton>
+                        <ColumnsButton onClick={handlePopoverOpen} />
 
                         <Popover
                             open={Boolean(anchorEl)}
@@ -268,7 +266,7 @@ const TimeClockStats: React.FC<TimeClockStatsProps> = ({
                                                         backgroundColor: '#f8fafc',
                                                     },
                                                     '& .MuiFormControlLabel-label': {
-                                                        fontSize: '14px',
+                                                        fontSize: "0.875rem",
                                                         lineHeight: 1.35,
                                                         whiteSpace: 'nowrap',
                                                     },

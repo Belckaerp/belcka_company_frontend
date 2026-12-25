@@ -59,7 +59,7 @@ const PaypilotSettings = () => {
     const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS((x) => (x ? {...x, [k]: v} : x));
 
     return (
-        <PageShell title="PayPilot settings" actions={<Button variant="contained" onClick={save} disabled={busy || !s}>Save</Button>}>
+        <PageShell title="Settings" actions={<Button variant="contained" onClick={save} disabled={busy || !s}>Save changes</Button>}>
             {s && (
                 <Stack gap={3} sx={{maxWidth: 640}}>
                     <Box>

@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
@@ -18,6 +17,7 @@ import {
   InputAdornment,
   LinearProgress,
   CircularProgress,
+  Dialog,
 } from "@mui/material";
 import { Grid } from "@mui/system";
 import {
@@ -29,12 +29,13 @@ import {
   IconTrash,
   IconX,
 } from "@tabler/icons-react";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { useDropzone } from "react-dropzone";
 import api from "@/utils/axios";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 export interface CollectFormData {
   id: number;
@@ -1009,24 +1010,22 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
             : "Save";
 
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={onClose}
+      maxWidth={false}
+      disableEscapeKeyDown={isSaving}
       PaperProps={{
         sx: {
-          width: { xs: "100%", sm: 520, md: 640 },
-          borderRadius: 0,
-          boxShadow: "none",
+          width: 640,
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
         },
-      }}
-      ModalProps={{
-        disableEscapeKeyDown: isSaving,
       }}
     >
       <form
         onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", height: "100%" }}
+        style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}
       >
         {/* Header */}
         <Box
@@ -1039,11 +1038,11 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
           borderColor="divider"
         >
           <Box display="flex" alignItems="center" gap={0.5}>
-            <IconButton onClick={onClose} disabled={isSaving}>
-              <ArrowBackIcon />
+            <IconButton size="small" onClick={onClose} disabled={isSaving}>
+              <ArrowBackIcon size={18} />
             </IconButton>
             <Box>
-              <Typography variant="h6" fontWeight={700} lineHeight={1.2}>
+              <Typography variant="h6" fontWeight={500} lineHeight={1.2}>
                 {isEdit ? "Edit Collect" : "Add Collect"}
               </Typography>
               <Typography variant="caption" color="textSecondary">
@@ -1051,8 +1050,8 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
               </Typography>
             </Box>
           </Box>
-          <IconButton onClick={onClose} disabled={isSaving}>
-            <IconX />
+          <IconButton size="small" onClick={onClose} disabled={isSaving}>
+            <IconX size={18} />
           </IconButton>
         </Box>
         {(fetching || scanning) && <LinearProgress sx={{ height: 2 }} />}
@@ -1588,7 +1587,7 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
                         </Typography>
                       </TableCell>
                       <TableCell align="right" sx={{ borderBottom: 0 }}>
-                        <Typography variant="body2" fontWeight={700}>
+                        <Typography variant="body2" fontWeight={600}>
                           {money(itemsTotal)}
                         </Typography>
                       </TableCell>
@@ -1604,50 +1603,36 @@ const CollectAddEdit: React.FC<CollectAddEditProps> = ({
         {/* Footer */}
         <Box
           sx={{
-            display: "flex",
-            alignItems: "center",
+            ...modalFooterSx,
             justifyContent: "space-between",
-            gap: 2,
-            px: { xs: 2, sm: 2.5 },
-            py: 1.5,
-            borderTop: "1px solid",
-            borderColor: "divider",
-            bgcolor: "background.paper",
+            pl: { xs: 2, sm: 3 },
           }}
         >
           <Box>
             <Typography variant="caption" color="textSecondary" display="block">
               Total incl. VAT
             </Typography>
-            <Typography variant="h6" fontWeight={700} lineHeight={1.2}>
+            <Typography variant="h6" fontWeight={500} lineHeight={1.2}>
               {toAmount(formData.inc_tax) != null
                 ? money(formData.inc_tax)
                 : "£0.00"}
             </Typography>
           </Box>
-          <Box display="flex" gap={1.5}>
-            <Button
-              color="inherit"
-              variant="outlined"
-              onClick={onClose}
-              disabled={isSaving}
-              sx={{ borderRadius: 2, minWidth: 100, borderColor: "divider" }}
-            >
-              Cancel
+          <Box display="flex" gap="6px">
+            <Button variant="outlined" onClick={onClose} disabled={isSaving}>
+              Close
             </Button>
             <Button
-              color="primary"
               variant="contained"
               type="submit"
               disabled={isSaving || fetching || scanning}
-              sx={{ borderRadius: 2, minWidth: 120 }}
             >
               {submitLabel}
             </Button>
           </Box>
         </Box>
       </form>
-    </Drawer>
+    </Dialog>
   );
 };
 

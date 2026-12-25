@@ -2,13 +2,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     Avatar, Box, Divider, IconButton, Stack, Table, TableBody,
-    TableCell, TableContainer, TableHead, TableRow, TextField, Typography,
-    Drawer, InputAdornment, Snackbar, Button, Autocomplete, Tooltip,
+    TableCell, TableContainer, TableHead, TableRow, TextField, Typography, InputAdornment, Snackbar, Button, Autocomplete, Tooltip,
     Dialog, DialogTitle, DialogContent, DialogActions, Chip, LinearProgress,
 } from '@mui/material';
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import {
     IconSearch, IconX, IconPlus,
-    IconSettings, IconPencil, IconTrash,
+    IconPencil, IconTrash,
     IconPhoto, IconVideo, IconMusic, IconFileText, IconFile,
     IconCloudUpload, IconPaperclip, IconDownload, IconExternalLink,
 } from '@tabler/icons-react';
@@ -19,7 +19,6 @@ import CustomSelect from '@/app/components/forms/theme-elements/CustomSelect';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
-import Settings from '../setting/settings';
 import { useServerTable } from '@/hooks/useServerTable';
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
 import { useTranslation } from 'react-i18next';
@@ -481,7 +480,6 @@ const NearMissReporting = ({ companyId }: Props) => {
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [deletingId, setDeletingId]   = useState<number | null>(null);
     const [deleteLoading, setDeleteLoading] = useState(false);
-    const [settingOpen, setSettingOpen] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const { successMessage, errorMessage, showSuccess, showError, clear: clearMessages } = useSnackbar();
@@ -710,7 +708,7 @@ const NearMissReporting = ({ companyId }: Props) => {
                 const r = row.original as NearMissRow;
                 return (
                     <Stack direction="row" alignItems="center" spacing={2}>
-                        <Avatar src={r.user_thumb_image || ''} sx={{ width: 36, height: 36 }} />
+                        <Avatar src={r.user_thumb_image || ''} sx={{ width: 32, height: 32 }} />
                         <Typography className="f-14" noWrap>{r.added_by}</Typography>
                     </Stack>
                 );
@@ -776,7 +774,7 @@ const NearMissReporting = ({ companyId }: Props) => {
                                 </IconButton>
                             </Tooltip>
                         ) : (
-                            <Typography color="text.secondary">-</Typography>
+                            <Typography className="f-14" color="text.secondary">-</Typography>
                         )}
                     </Box>
                 );
@@ -860,12 +858,6 @@ const NearMissReporting = ({ companyId }: Props) => {
                         InputProps={{ endAdornment: <InputAdornment position="end"><IconSearch size={16} /></InputAdornment> }}
                     />
                 </Box>
-                <Tooltip title={t('Settings')}>
-                    <IconButton onClick={() => setSettingOpen(true)} color="primary" size="small">
-                        <IconSettings size={20} />
-                    </IconButton>
-                </Tooltip>
-                <Settings settingOpen={settingOpen} companyId={companyId} onClose={() => { setSettingOpen(false); fetchData(); }} />
                 <Button size="small" variant="contained" color="primary"
                         startIcon={<IconPlus size={16} />} onClick={openCreateDrawer}
                         sx={{ textTransform: 'none', fontWeight: 600 }}>
@@ -960,23 +952,17 @@ const NearMissReporting = ({ companyId }: Props) => {
             />
 
             {/* ── Create / Edit Drawer ── */}
-            <Drawer anchor="right" open={drawerOpen} onClose={resetAndClose} PaperProps={{ sx: { width: 520, borderTopLeftRadius: 18, borderBottomLeftRadius: 18 } }}>
-                <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                    <Box sx={{
-                        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                        px: 3, py: 2, borderBottom: '1px solid', borderColor: 'divider',
-                    }}>
-                        <Typography fontWeight={700} fontSize="1.05rem">
-                            {isEditing ? 'Edit Near Miss Report' : 'Add Near Miss Report'}
-                        </Typography>
-                        <IconButton size="small" onClick={resetAndClose} disabled={submitting}>
-                            <IconX size={18} />
-                        </IconButton>
-                    </Box>
+            <Drawer anchor="right" open={drawerOpen} onClose={resetAndClose} PaperProps={{ sx: { width: 520, bgcolor: '#fff' } }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+                    <PopupHeader
+                        title={isEditing ? 'Edit Near Miss Report' : 'Add Near Miss Report'}
+                        onClose={resetAndClose}
+                        disabled={submitting}
+                    />
 
                     {submitting && <LinearProgress sx={{ height: 2 }} />}
 
-                    <Box flex={1} overflow="auto" px={3} py={3}>
+                    <Box sx={popupBodySx}>
                         <Stack spacing={3}>
                             <Box>
                                 <Typography variant="subtitle2" mb={0.75} fontWeight={600}>
@@ -1026,7 +1012,7 @@ const NearMissReporting = ({ companyId }: Props) => {
                                                 <Typography 
                                                     variant="caption"
                                                     color="text.secondary"
-                                                    fontWeight={700} 
+                                                    fontWeight={600} 
                                                     sx={{ textTransform: 'uppercase', letterSpacing: 0.5, px: 0.5 }}
                                                 >
                                                     Saved Files ({existingCount})
@@ -1041,7 +1027,7 @@ const NearMissReporting = ({ companyId }: Props) => {
                                                 <Typography
                                                     variant="caption"
                                                     color="text.secondary"
-                                                    fontWeight={700}
+                                                    fontWeight={600}
                                                     sx={{ textTransform: 'uppercase', letterSpacing: 0.5, px: 0.5, mt: existingCount > 0 ? 1 : 0 }}
                                                 >
                                                     New Files ({newCount})
@@ -1062,22 +1048,14 @@ const NearMissReporting = ({ companyId }: Props) => {
                         </Stack>
                     </Box>
 
-                    <Box px={3} py={2} borderTop="1px solid" sx={{ borderColor: 'divider' }}>
-                        <Stack direction="row" gap={1.5}>
-                            <Button 
-                                variant="contained"
-                                color="primary"
-                                onClick={handleSubmit}
-                                disabled={submitting} 
-                                sx={{ flex: 1, textTransform: 'none', fontWeight: 600 }}
-                            >
-                                {submitting ? (isEditing ? 'Updating…' : 'Submitting…') : (isEditing ? 'Update Report' : 'Submit Report')}
-                            </Button>
-                            <Button variant="outlined" onClick={resetAndClose} disabled={submitting} sx={{ textTransform: 'none', fontWeight: 600, px: 3 }}>
-                                Cancel
-                            </Button>
-                        </Stack>
-                    </Box>
+                    <PopupFooter>
+                        <Button color="inherit" variant="outlined" onClick={resetAndClose} disabled={submitting}>
+                            Cancel
+                        </Button>
+                        <Button variant="contained" color="primary" onClick={handleSubmit} disabled={submitting}>
+                            {submitting ? (isEditing ? 'Updating…' : 'Submitting…') : (isEditing ? 'Update Report' : 'Submit Report')}
+                        </Button>
+                    </PopupFooter>
                 </Box>
             </Drawer>
 
@@ -1086,27 +1064,16 @@ const NearMissReporting = ({ companyId }: Props) => {
                 anchor="right"
                 open={attachmentDrawerOpen}
                 onClose={() => setAttachmentDrawerOpen(false)}
-                PaperProps={{ sx: { width: { xs: '100%', sm: 560 }, borderTopLeftRadius: 18, borderBottomLeftRadius: 18 } }}
+                PaperProps={{ sx: { width: { xs: '100%', sm: 560 }, bgcolor: '#fff' } }}
             >
-                <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                    {/* Header */}
-                    <Box sx={{
-                        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                        px: 3, py: 2.5, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.paper',
-                    }}>
-                        <Stack direction="row" alignItems="center" spacing={1.5}>
-                            <IconPaperclip size={24} />
-                            <Typography fontWeight={700} fontSize="1.15rem">
-                                Attachments ({selectedAttachments.length})
-                            </Typography>
-                        </Stack>
-                        <IconButton size="small" onClick={() => setAttachmentDrawerOpen(false)}>
-                            <IconX size={22} />
-                        </IconButton>
-                    </Box>
+                <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+                    <PopupHeader
+                        start={<IconPaperclip size={24} />}
+                        title={`Attachments (${selectedAttachments.length})`}
+                        onClose={() => setAttachmentDrawerOpen(false)}
+                    />
 
-                    {/* Attachment list */}
-                    <Box flex={1} overflow="auto" p={3} sx={{ bgcolor: '#f8fafc' }}>
+                    <Box sx={popupBodySx}>
                         {selectedAttachments.length === 0 ? (
                             <Box sx={{ textAlign: 'center', py: 10 }}>
                                 <Typography color="text.secondary" variant="h6">No attachments available</Typography>
@@ -1120,24 +1087,17 @@ const NearMissReporting = ({ companyId }: Props) => {
                         )}
                     </Box>
 
-                    {/* Footer */}
-                    <Box sx={{ p: 3, borderTop: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
-                        <Button
-                            fullWidth 
-                            variant="outlined"
-                            size="large"
-                            onClick={() => setAttachmentDrawerOpen(false)}
-                            sx={{ textTransform: 'none', fontWeight: 600 }}
-                        >
+                    <PopupFooter>
+                        <Button color="inherit" variant="outlined" onClick={() => setAttachmentDrawerOpen(false)}>
                             Close
                         </Button>
-                    </Box>
+                    </PopupFooter>
                 </Box>
             </Drawer>
 
             {/* ── Delete Dialog ── */}
             <Dialog open={deleteDialogOpen} onClose={() => !deleteLoading && setDeleteDialogOpen(false)} PaperProps={{ sx: { borderRadius: '14px' } }}>
-                <DialogTitle sx={{ fontWeight: 700 }}>Delete Near Miss Report?</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 600 }}>Delete Near Miss Report?</DialogTitle>
                 <DialogContent>
                     <Typography color="text.secondary">
                         Are you sure you want to delete this near miss report? This action cannot be undone.

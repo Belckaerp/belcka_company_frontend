@@ -55,10 +55,11 @@ import api from '@/utils/axios';
 import AssignDriverDialog from '../shared/assign-dialog';
 import {DriverName, DueCell, NoCompany, RegPlate, SELECT_MENU_PROPS} from '../shared';
 import {downloadVehicleList} from '../lib/csv';
+import {assignDriver} from '../lib/requests';
 import {
     applyRules,
     applyTypes,
-    DriverOption,
+    DriverChoice,
     dueItems,
     FLEET_TYPES,
     FleetSummary,
@@ -74,12 +75,13 @@ import {
 } from '../lib/types';
 import {useDrivers} from '../hooks/useDrivers';
 import {useVehicleEditor} from '../hooks/useVehicleEditor';
-import FleetNav, {FLEET_PAGE_SX} from '../shared/fleet-nav';
+import FleetNav, {FLEET_FILL, FLEET_PAGE_SX} from '../shared/fleet-nav';
 import {CARD_TONE, StatCard} from '../shared/common';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import DateInput from '../shared/date-input';
 import dayjs from 'dayjs';
 import {vehicleDetailUrl} from '../lib/detail-link';
+import {presentOptions} from '@/utils/uniqueFilterOptions';
 
 type QuickFilter = 'all' | 'active' | 'due';
 type View = 'current' | 'archived';
@@ -244,7 +246,7 @@ const VehicleList: React.FC = () => {
     const [filters, setFilters] = useState(noFilters);
     const [quick, setQuick] = useState<QuickFilter>('all');
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     // Period for the miles and costs columns
     const [period, setPeriod] = useState<Period>('30');
     const [custom, setCustom] = useState({
@@ -350,12 +352,11 @@ const VehicleList: React.FC = () => {
                 .toLowerCase()
                 .includes(term);
         });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [vehicles, searchTerm, filters, quick, isArchiveView]);
 
-    const handleAssign = async (vehicle: Vehicle, driver: DriverOption | null) => {
+    const handleAssign = async (vehicle: Vehicle, driver: DriverChoice | null) => {
         try {
-            await api.post('vehicles/update', {id: vehicle.id, driver_id: driver?.id ?? null});
+            await assignDriver(vehicle.id, driver);
         } catch {
             return;
         }
@@ -706,7 +707,7 @@ const VehicleList: React.FC = () => {
                 </Grid>
             )}
 
-            <Box sx={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}>
+            <Box className={FLEET_FILL} sx={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}>
                 <Stack mx={2} my={1.5} justifyContent="space-between" direction={{xs: 'column', sm: 'row'}} spacing={2}>
                     <Grid display="flex" gap={1} alignItems="center" flexWrap="wrap">
                         <TextField
@@ -732,7 +733,10 @@ const VehicleList: React.FC = () => {
                                 {
                                     key: 'type',
                                     label: 'Type',
-                                    options: FLEET_TYPES.map((t) => ({value: String(t.id), label: t.name})),
+                                    // only the types / statuses of the tab's vehicles (filtered on the client)
+                                    options: presentOptions(FLEET_TYPES, vehicles, (t) => t.id, (v) => v.type_id).map(
+                                        (t) => ({value: String(t.id), label: t.name}),
+                                    ),
                                 },
                                 ...(isArchiveView
                                     ? []
@@ -740,7 +744,12 @@ const VehicleList: React.FC = () => {
                                           {
                                               key: 'status',
                                               label: 'Status',
-                                              options: VEHICLE_STATUSES.filter((s) => s.value !== 'archived').map(
+                                              options: presentOptions(
+                                                  VEHICLE_STATUSES.filter((s) => s.value !== 'archived'),
+                                                  vehicles,
+                                                  (s) => s.value,
+                                                  (v) => v.status,
+                                              ).map(
                                                   (s) => ({
                                                       value: s.value,
                                                       label: s.label,
@@ -802,6 +811,9 @@ const VehicleList: React.FC = () => {
                                 variant="outlined"
                             />
                         )}
+                         <Button variant="contained" startIcon={<IconDownload size={18} />} onClick={exportCsv}>
+                            Export Excel
+                        </Button>
                     </Grid>
 
                     <Stack direction="row" alignItems="center" spacing={1}>
@@ -824,25 +836,18 @@ const VehicleList: React.FC = () => {
                                 Archived ({counts.archived})
                             </ToggleButton>
                         </ToggleButtonGroup>
-                        <Button variant="outlined" startIcon={<IconDownload size={18} />} onClick={exportCsv}>
-                            Export Excel
-                        </Button>
+                        <ColumnVisibilityButton table={table} />
+
                         {!isArchiveView && (
                             <Button variant="contained" startIcon={<IconPlus size={18} />} onClick={openCreate}>
                                 Add vehicle
                             </Button>
                         )}
-                        <ColumnVisibilityButton table={table} />
                     </Stack>
                 </Stack>
                 <Divider />
 
-                <InventoryTable
-                    table={table}
-                    loading={loading}
-                    rowCount={rows.length}
-                    onRowClick={openVehicle}
-                />
+                <InventoryTable table={table} loading={loading} rowCount={rows.length} onRowClick={openVehicle} />
                 <Divider />
                 <TablePaginationFooter table={table} totalRows={rows.length} />
             </Box>
@@ -863,9 +868,11 @@ const VehicleList: React.FC = () => {
                 message={
                     toArchive
                         ? `Archive ${toArchive.registration}? Use this when the vehicle is sold or no longer used. ${
-                              toArchive.driver_name
+                              toArchive.driver_id && toArchive.driver_name
                                   ? `${toArchive.driver_name} will no longer see it in their app. `
-                                  : ''
+                                  : toArchive.driver_name
+                                    ? `${toArchive.driver_name} will be removed as its driver. `
+                                    : ''
                           }Its history stays, and you can restore it from the Archived tab.`
                         : ''
                 }

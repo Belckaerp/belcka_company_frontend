@@ -28,6 +28,7 @@ import TablePaginationFooter from '@/app/components/common/TablePaginationFooter
 import api from '@/utils/axios';
 import InventoryTable from '../../inventory-new/shared/InventoryTable';
 import FilterButton from '../../inventory-new/shared/FilterButton';
+import {presentOptions} from '@/utils/uniqueFilterOptions';
 import FleetNav, {FLEET_PAGE_SX} from '../shared/fleet-nav';
 import {DriverName, NoCompany, RegPlate} from '../shared';
 import {Activity, ACTIVITY_AREA, ActivityArea} from '../lib/types';
@@ -73,7 +74,7 @@ const ActivityPage: React.FC = () => {
     const [search, setSearch] = useState('');
     const [filters, setFilters] = useState({area: '', by: '', vehicle: ''});
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
 
     const rows = useMemo(() => {
         const term = search.trim().toLowerCase();
@@ -83,10 +84,7 @@ const ActivityPage: React.FC = () => {
                 if (filters.by && a.by !== filters.by) return false;
                 if (filters.vehicle && String(a.vehicle_id) !== filters.vehicle) return false;
                 if (!term) return true;
-                return [a.action, a.detail, a.by, a.registration ?? '']
-                    .join(' ')
-                    .toLowerCase()
-                    .includes(term);
+                return [a.action, a.detail, a.by, a.registration ?? ''].join(' ').toLowerCase().includes(term);
             })
             .sort((a, b) => b.at.localeCompare(a.at) || b.id - a.id);
     }, [activities, filters, search]);
@@ -175,7 +173,7 @@ const ActivityPage: React.FC = () => {
             <FleetNav />
 
             <Box px={2} pt={2}>
-                <Typography variant="h5" fontWeight={700}>
+                <Typography variant="h5" fontWeight={600}>
                     Activity
                 </Typography>
                 <Typography variant="body2" color="textSecondary">
@@ -208,7 +206,13 @@ const ActivityPage: React.FC = () => {
                             {
                                 key: 'area',
                                 label: 'Area',
-                                options: (Object.keys(ACTIVITY_AREA) as ActivityArea[]).map((k) => ({
+                                // only the areas in the log
+                                options: presentOptions(
+                                    Object.keys(ACTIVITY_AREA) as ActivityArea[],
+                                    activities,
+                                    (k) => k,
+                                    (a) => a.area,
+                                ).map((k) => ({
                                     value: k,
                                     label: ACTIVITY_AREA[k],
                                 })),

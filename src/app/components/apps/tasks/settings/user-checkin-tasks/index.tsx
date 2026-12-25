@@ -11,7 +11,6 @@ import {
     DialogContent,
     DialogTitle,
     Divider,
-    Drawer,
     FormControlLabel,
     FormGroup,
     IconButton,
@@ -29,10 +28,9 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
+import Drawer, {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import {
-    IconArrowLeft,
     IconDeviceMobile,
-    IconEye,
     IconHelpCircle,
     IconHistory,
     IconLock,
@@ -60,6 +58,7 @@ import {getUserDetailsHref} from '@/utils/userDetailsRoute';
 import {useServerTable} from '@/hooks/useServerTable';
 import {readListingTableState, writeListingTableState} from '@/utils/listingTableStateStorage';
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type Permission = {
     id: number;
     name: string;
@@ -724,7 +723,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                 <Avatar
                                     src={item?.user_image || item?.user_thumb_image || '/images/users/user.png'}
                                     alt={item?.name}
-                                    sx={{width: 36, height: 36}}
+                                    sx={{width: 32, height: 32}}
                                 />
                             </Badge>
                             <Box>
@@ -733,7 +732,10 @@ const TaskUserCheckinSettings: React.FC = () => {
                                     color="textPrimary"
                                     sx={{
                                         '&:hover': {color: '#173f98'},
-                                        width: 190,
+                                        maxWidth: 190,
+                                        whiteSpace: 'nowrap',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
                                     }}
                                 >
                                     {item.name ?? '-'}
@@ -750,7 +752,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                         }}
                                         color="textSecondary"
                                         variant="subtitle1"
-                                        width={190}
+                                        maxWidth={190}
                                     >
                                         {item.trade_name ? t(item.trade_name) : '-'}
                                     </Typography>
@@ -829,7 +831,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                     <Typography variant="body2" sx={{fontWeight: 500, color: 'inherit'}}>
                                         {label}
                                     </Typography>
-                                    <Typography variant="body2" sx={{fontWeight: 700, color: 'inherit', minWidth: 12, textAlign: 'center'}}>
+                                    <Typography variant="body2" sx={{fontWeight: 600, color: 'inherit', minWidth: 12, textAlign: 'center'}}>
                                         {count}
                                     </Typography>
                                 </Stack>
@@ -1061,9 +1063,7 @@ const TaskUserCheckinSettings: React.FC = () => {
             }}
         >
             <Stack
-                mr={2}
-                ml={2}
-                mb={2}
+                className="list-toolbar"
                 justifyContent="space-between"
                 direction={{xs: 'column', sm: 'row'}}
                 spacing={{xs: 1, sm: 2, md: 4}}
@@ -1102,11 +1102,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                     >
                         {t('History')}
                     </Button>
-                    <Tooltip title={t('Show / hide columns')} arrow>
-                        <IconButton color="primary" onClick={(event) => setColumnsAnchorEl(event.currentTarget)}>
-                            <IconEye/>
-                        </IconButton>
-                    </Tooltip>
+                        <ColumnsButton onClick={(event) => setColumnsAnchorEl(event.currentTarget)} />
                     <Popover
                         open={Boolean(columnsAnchorEl)}
                         anchorEl={columnsAnchorEl}
@@ -1162,7 +1158,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                         py: 0.375,
                                         borderBottom: '1px solid #eef2f7',
                                         mb: 0.25,
-                                        '& .MuiFormControlLabel-label': {fontSize: '14px', fontWeight: 600},
+                                        '& .MuiFormControlLabel-label': {fontSize: "0.875rem", fontWeight: 600},
                                     }}
                                 />
                                 {toggleableColumns.map((column) => (
@@ -1183,7 +1179,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                                             py: 0.375,
                                             borderRadius: 1.5,
                                             '&:hover': {backgroundColor: '#f8fafc'},
-                                            '& .MuiFormControlLabel-label': {fontSize: '14px', lineHeight: 1.35},
+                                            '& .MuiFormControlLabel-label': {fontSize: "0.875rem", lineHeight: 1.35},
                                         }}
                                     />
                                 ))}
@@ -1226,8 +1222,8 @@ const TaskUserCheckinSettings: React.FC = () => {
                                                 rowSpan={spansRows ? 2 : 1}
                                                 align={header.column.id === 'name' ? 'left' : 'center'}
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     width: isGroupHeader ? undefined : header.column.id === 'name' ? 340 : 150,
                                                     borderRight: header.column.id === 'name' ? '1px solid #e5e7eb' : 'none',
                                                     ...(isGroupHeader && {borderBottom: '1px solid #e5e7eb'}),
@@ -1321,211 +1317,169 @@ const TaskUserCheckinSettings: React.FC = () => {
                     flexShrink: 0,
                     '& .MuiDrawer-paper': {
                         width: 450,
-                        padding: 2,
-                        backgroundColor: '#f9f9f9',
+                        backgroundColor: '#fff',
                         display: 'flex',
                         flexDirection: 'column',
                     },
                 }}
             >
                 <Box display="flex" flexDirection="column" height="100%" sx={{overflow: 'hidden'}}>
-                    <Box display="flex" alignContent="center" alignItems="center" flexWrap="wrap" sx={{mb: 2, flexShrink: 0}}>
-                        <IconButton onClick={() => setPermissionsDrawerOpen(false)} sx={{p: 0, mr: 1}}>
-                            <IconArrowLeft size={24}/>
-                        </IconButton>
-                        <Typography variant="h5" fontWeight={700}>
-                            {t('Manage Permissions')} - {selectedUserPermissions?.name}
-                        </Typography>
-                        <IconButton
-                            aria-label="close"
-                            onClick={() => setPermissionsDrawerOpen(false)}
-                            size="small"
-                            sx={{
-                                position: 'absolute',
-                                right: 8,
-                                top: 8,
-                                color: (theme) => theme.palette.grey[900],
-                                backgroundColor: 'transparent',
-                                zIndex: 10,
-                                width: 50,
-                                height: 50,
-                            }}
-                        >
-                            <IconX size={18}/>
-                        </IconButton>
-                    </Box>
+                    <PopupHeader
+                        title={<>{t('Manage Permissions')} - {selectedUserPermissions?.name}</>}
+                        onClose={() => setPermissionsDrawerOpen(false)}
+                    />
 
-                    {!canEditPermissions() && (
-                        <Box
-                            sx={{
-                                mb: 2,
-                                p: 1.5,
-                                backgroundColor: '#fff3cd',
-                                border: '1px solid #ffc107',
-                                borderRadius: '4px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 1,
-                            }}
-                        >
-                            <IconLock size={18} style={{color: '#ff6b6b'}}/>
-                            <Typography variant="caption" color="textSecondary">
-                                {t('View only - You cannot edit permissions')}
-                            </Typography>
-                        </Box>
-                    )}
-
-                    <Box sx={{mb: 2, flexShrink: 0}}>
-                        <TextField
-                            size="small"
-                            placeholder={t('Search permissions...')}
-                            value={permissionSearch}
-                            onChange={(event) => setPermissionSearch(event.target.value)}
-                            InputProps={{
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <IconSearch size={16}/>
-                                    </InputAdornment>
-                                ),
-                            }}
-                            fullWidth
-                        />
-                    </Box>
-
-                    <Box
-                        sx={{
-                            flex: 1,
-                            minHeight: 0,
-                            overflowY: 'auto',
-                            overflowX: 'hidden',
-                            width: '100%',
-                            pr: 1.5,
-                            '&::-webkit-scrollbar': {width: '8px'},
-                            '&::-webkit-scrollbar-track': {background: 'transparent'},
-                            '&::-webkit-scrollbar-thumb': {
-                                background: '#ccc',
-                                borderRadius: '4px',
-                                '&:hover': {background: '#999'},
-                            },
-                        }}
-                    >
-                        <table style={{width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed'}}>
-                            <colgroup>
-                                <col style={{width: 'auto'}}/>
-                                <col style={{width: '120px'}}/>
-                                <col style={{width: '120px'}}/>
-                            </colgroup>
-                            <thead>
-                            <tr style={{position: 'sticky', top: 0, backgroundColor: '#f9f9f9', zIndex: 1}}>
-                                <th style={{padding: '6px 8px', textAlign: 'left'}}/>
-                                <th style={{padding: '6px 8px', textAlign: 'center'}}>
-                                    <Typography variant="subtitle2" fontWeight={600}>{t('Web')}</Typography>
-                                </th>
-                                <th style={{padding: '6px 8px', textAlign: 'center'}}>
-                                    <Typography variant="subtitle2" fontWeight={600}>{t('App')}</Typography>
-                                </th>
-                            </tr>
-                            <tr
-                                onMouseEnter={(event) => {
-                                    event.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.04)';
-                                }}
-                                onMouseLeave={(event) => {
-                                    event.currentTarget.style.backgroundColor = '#f9f9f9';
+                    <Box sx={{...popupBodySx, overflowY: 'hidden', display: 'flex', flexDirection: 'column'}}>
+                        {!canEditPermissions() && (
+                            <Box
+                                sx={{
+                                    mb: 2,
+                                    p: 1.5,
+                                    backgroundColor: '#fff3cd',
+                                    border: '1px solid #ffc107',
+                                    borderRadius: '4px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 1,
                                 }}
                             >
-                                <td style={{padding: '8px 8px'}}>
-                                    <Typography fontWeight={500}>{t('Select All')}</Typography>
-                                </td>
-                                <td style={{padding: '8px 8px', textAlign: 'center'}}>
-                                    <IOSSwitch
-                                        checked={allWebSelected}
-                                        onChange={() => handleSelectAll('web')}
-                                        disabled={loading || !canEditPermissions()}
-                                    />
-                                </td>
-                                <td style={{padding: '8px 8px', textAlign: 'center'}}>
-                                    <IOSSwitch
-                                        checked={allAppSelected}
-                                        onChange={() => handleSelectAll('app')}
-                                        disabled={loading || !canEditPermissions()}
-                                    />
-                                </td>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {filteredPermissions.map((permission) => (
+                                <IconLock size={18} style={{color: '#ff6b6b'}}/>
+                                <Typography variant="caption" color="textSecondary">
+                                    {t('View only - You cannot edit permissions')}
+                                </Typography>
+                            </Box>
+                        )}
+
+                        <Box sx={{mb: 2, flexShrink: 0}}>
+                            <TextField
+                                size="small"
+                                placeholder={t('Search permissions...')}
+                                value={permissionSearch}
+                                onChange={(event) => setPermissionSearch(event.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <IconSearch size={16}/>
+                                        </InputAdornment>
+                                    ),
+                                }}
+                                fullWidth
+                            />
+                        </Box>
+
+                        <Box
+                            sx={{
+                                flex: 1,
+                                minHeight: 0,
+                                overflowY: 'auto',
+                                overflowX: 'hidden',
+                                width: '100%',
+                                pr: 1.5,
+                                '&::-webkit-scrollbar': {width: '8px'},
+                                '&::-webkit-scrollbar-track': {background: 'transparent'},
+                                '&::-webkit-scrollbar-thumb': {
+                                    background: '#ccc',
+                                    borderRadius: '4px',
+                                    '&:hover': {background: '#999'},
+                                },
+                            }}
+                        >
+                            <table style={{width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed'}}>
+                                <colgroup>
+                                    <col style={{width: 'auto'}}/>
+                                    <col style={{width: '120px'}}/>
+                                    <col style={{width: '120px'}}/>
+                                </colgroup>
+                                <thead>
+                                <tr style={{position: 'sticky', top: 0, backgroundColor: '#fff', zIndex: 1}}>
+                                    <th style={{padding: '6px 8px', textAlign: 'left'}}/>
+                                    <th style={{padding: '6px 8px', textAlign: 'center'}}>
+                                        <Typography variant="subtitle2" fontWeight={600}>{t('Web')}</Typography>
+                                    </th>
+                                    <th style={{padding: '6px 8px', textAlign: 'center'}}>
+                                        <Typography variant="subtitle2" fontWeight={600}>{t('App')}</Typography>
+                                    </th>
+                                </tr>
                                 <tr
-                                    key={permission.id}
                                     onMouseEnter={(event) => {
                                         event.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.04)';
                                     }}
                                     onMouseLeave={(event) => {
-                                        event.currentTarget.style.backgroundColor = 'transparent';
+                                        event.currentTarget.style.backgroundColor = '#fff';
                                     }}
                                 >
                                     <td style={{padding: '8px 8px'}}>
-                                        <Typography>{t(permission.name)}</Typography>
+                                        <Typography fontWeight={500}>{t('Select All')}</Typography>
                                     </td>
                                     <td style={{padding: '8px 8px', textAlign: 'center'}}>
-                                        {permission.is_web !== false && (
-                                            <IOSSwitch
-                                                checked={tempPermissions.web.has(permission.id)}
-                                                onChange={() => handlePermissionToggle(permission.id, 'web')}
-                                                disabled={loading || !canEditPermissions()}
-                                            />
-                                        )}
+                                        <IOSSwitch
+                                            checked={allWebSelected}
+                                            onChange={() => handleSelectAll('web')}
+                                            disabled={loading || !canEditPermissions()}
+                                        />
                                     </td>
                                     <td style={{padding: '8px 8px', textAlign: 'center'}}>
-                                        {permission.is_app !== false && (
-                                            <IOSSwitch
-                                                checked={tempPermissions.app.has(permission.id)}
-                                                onChange={() => handlePermissionToggle(permission.id, 'app')}
-                                                disabled={loading || !canEditPermissions()}
-                                            />
-                                        )}
+                                        <IOSSwitch
+                                            checked={allAppSelected}
+                                            onChange={() => handleSelectAll('app')}
+                                            disabled={loading || !canEditPermissions()}
+                                        />
                                     </td>
                                 </tr>
-                            ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                {filteredPermissions.map((permission) => (
+                                    <tr
+                                        key={permission.id}
+                                        onMouseEnter={(event) => {
+                                            event.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.04)';
+                                        }}
+                                        onMouseLeave={(event) => {
+                                            event.currentTarget.style.backgroundColor = 'transparent';
+                                        }}
+                                    >
+                                        <td style={{padding: '8px 8px'}}>
+                                            <Typography>{t(permission.name)}</Typography>
+                                        </td>
+                                        <td style={{padding: '8px 8px', textAlign: 'center'}}>
+                                            {permission.is_web !== false && (
+                                                <IOSSwitch
+                                                    checked={tempPermissions.web.has(permission.id)}
+                                                    onChange={() => handlePermissionToggle(permission.id, 'web')}
+                                                    disabled={loading || !canEditPermissions()}
+                                                />
+                                            )}
+                                        </td>
+                                        <td style={{padding: '8px 8px', textAlign: 'center'}}>
+                                            {permission.is_app !== false && (
+                                                <IOSSwitch
+                                                    checked={tempPermissions.app.has(permission.id)}
+                                                    onChange={() => handlePermissionToggle(permission.id, 'app')}
+                                                    disabled={loading || !canEditPermissions()}
+                                                />
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        </Box>
                     </Box>
 
                     {canEditPermissions() && (
-                        <Box mb={1} display="flex" justifyContent="flex-start" gap={2} sx={{flexShrink: 0, paddingTop: 2}}>
-                            <Box
-                                component="button"
+                        <PopupFooter>
+                            <Button color="inherit" variant="outlined" onClick={() => setPermissionsDrawerOpen(false)}>
+                                {t('Cancel')}
+                            </Button>
+                            <Button
+                                color="primary"
+                                variant="contained"
                                 onClick={handleSavePermissions}
                                 className="drawer_buttons"
-                                sx={{
-                                    border: 0,
-                                    bgcolor: 'primary.main',
-                                    color: '#fff',
-                                    borderRadius: 3,
-                                    px: 3,
-                                    py: 1.25,
-                                    cursor: 'pointer',
-                                    fontWeight: 600,
-                                }}
                             >
                                 {t('Save')}
-                            </Box>
-                            <Box
-                                component="button"
-                                onClick={() => setPermissionsDrawerOpen(false)}
-                                sx={{
-                                    border: 0,
-                                    bgcolor: 'transparent',
-                                    color: 'GrayText',
-                                    borderRadius: 3,
-                                    px: 3,
-                                    py: 1.25,
-                                    cursor: 'pointer',
-                                    fontWeight: 600,
-                                }}
-                            >
-                                {t('Cancel')}
-                            </Box>
-                        </Box>
+                            </Button>
+                        </PopupFooter>
                     )}
                 </Box>
             </Drawer>
@@ -1533,13 +1487,13 @@ const TaskUserCheckinSettings: React.FC = () => {
             <Dialog open={Boolean(bulkGeofence)} onClose={() => !bulkSaving && setBulkGeofence(null)}>
                 <DialogTitle>
                     {t('Confirmation')}
-                    <IconButton
+                    <IconButton size="small"
                         aria-label="close"
                         onClick={() => setBulkGeofence(null)}
                         disabled={bulkSaving}
                         sx={{position: 'absolute', right: 8, top: 8, color: (theme) => theme.palette.grey[500]}}
                     >
-                        <IconX/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -1571,14 +1525,14 @@ const TaskUserCheckinSettings: React.FC = () => {
 
             <Dialog fullWidth open={otpModalOpen} onClose={() => closeOtpModal(null)}>
                 <DialogTitle>
-                    <Typography color="GrayText" fontWeight={700}>
+                    <Typography color="text.primary" fontWeight={500} fontSize="1rem">
                         {t('Verify OTP')}
                     </Typography>
                     <IconButton
                         onClick={() => closeOtpModal(null)}
                         sx={{position: 'absolute', right: 12, top: 8, backgroundColor: 'transparent'}}
                     >
-                        <IconX size={40}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -1603,12 +1557,12 @@ const TaskUserCheckinSettings: React.FC = () => {
             <Dialog open={Boolean(removeAdminUser)} onClose={() => setRemoveAdminUser(null)}>
                 <DialogTitle>
                     Confirmation
-                    <IconButton
+                    <IconButton size="small"
                         aria-label="close"
                         onClick={() => setRemoveAdminUser(null)}
                         sx={{position: 'absolute', right: 8, top: 8, color: (theme) => theme.palette.grey[500]}}
                     >
-                        <IconX/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -1634,12 +1588,12 @@ const TaskUserCheckinSettings: React.FC = () => {
             <Dialog open={Boolean(userToArchive) && !supervisorReplacementOpen} onClose={() => setUserToArchive(null)}>
                 <DialogTitle>
                     Confirm Deletion
-                    <IconButton
+                    <IconButton size="small"
                         aria-label="close"
                         onClick={() => setUserToArchive(null)}
                         sx={{position: 'absolute', right: 8, top: 8, color: (theme) => theme.palette.grey[500]}}
                     >
-                        <IconX/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -1671,7 +1625,7 @@ const TaskUserCheckinSettings: React.FC = () => {
             >
                 <DialogTitle sx={{m: 0, position: 'relative', overflow: 'visible'}}>
                     Assign New Supervisor
-                    <IconButton
+                    <IconButton size="small"
                         aria-label="close"
                         onClick={() => {
                             setSupervisorReplacementOpen(false);
@@ -1680,7 +1634,7 @@ const TaskUserCheckinSettings: React.FC = () => {
                         }}
                         sx={{position: 'absolute', right: 8, top: 8, color: (theme) => theme.palette.grey[500]}}
                     >
-                        <IconX/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

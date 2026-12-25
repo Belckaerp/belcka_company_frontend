@@ -17,7 +17,7 @@ import {
     CircularProgress,
     Tooltip,
 } from '@mui/material';
-import { IconX, IconUpload, IconFile, IconTrash, IconCalendar } from '@tabler/icons-react';
+import { IconUpload, IconFile, IconTrash, IconCalendar } from '@tabler/icons-react';
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import api from '@/utils/axios';
@@ -26,6 +26,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import { AxiosResponse } from 'axios';
 import toast from 'react-hot-toast';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
+import { PopupFooter, PopupHeader } from '@/app/components/common/CenterDrawer';
 
 interface Project { id: number; name: string; }
 interface Address { id: number; name: string; project_id: number; show_in_lists?: boolean; }
@@ -291,36 +292,17 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
         <Box
             sx={{
                 bgcolor: 'white',
-                borderRadius: '12px',
                 width: '100%',
-                maxWidth: '560px',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
                 display: 'flex',
                 flexDirection: 'column',
                 height: '100%',
             }}
         >
             {/* Header */}
-            <Box
-                display="flex"
-                alignItems="center"
-                justifyContent="space-between"
-                px={3}
-                py={2}
-                borderBottom="1px solid #f0f0f0"
-            >
-                <Box display="flex" alignItems="center" gap={1.5}>
-                    <IconButton onClick={onClose} size="small">
-                        <IconX size={20} />
-                    </IconButton>
-                    <Typography variant="h6" fontWeight={600} fontSize="18px">
-                        Add Expense
-                    </Typography>
-                </Box>
-            </Box>
+            <PopupHeader title="Add Expense" onClose={onClose} />
 
             {/* Form */}
-            <Box component="form" onSubmit={handleSubmit} sx={{ flex: 1, overflowY: 'auto' }}>
+            <Box component="form" onSubmit={handleSubmit} sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
                 {error && (
                     <Box px={3} pt={2}>
                         <Alert severity="error" onClose={() => setError(null)}>
@@ -468,7 +450,6 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
                                 value={selectedAddress}
                                 onChange={(e) => setSelectedAddress(e.target.value)}
                                 displayEmpty
-                                size="small"
                                 sx={{
                                     '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
                                     '&:hover .MuiOutlinedInput-notchedOutline': {
@@ -673,7 +654,6 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
                         </Typography>
                         <TextField
                             fullWidth
-                            size="small"
                             value={amount}
                             onChange={(e) => {
                                 const val = e.target.value;
@@ -704,7 +684,6 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
                         </Typography>
                         <TextField
                             fullWidth
-                            size="small"
                             value={formatDate(date)}
                             onClick={handleDateClick}
                             placeholder="dd/mm/yyyy"
@@ -911,16 +890,13 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
             </Box>
 
             {/* Footer */}
-            <Box
-                display="flex"
-                gap={2}
-                px={3}
-                py={2.5}
-                borderTop="1px solid #f0f0f0"
-                bgcolor="#fafafa"
-            >
+            <PopupFooter>
+                <Button color="inherit" variant="outlined" onClick={onClose} disabled={loading}>
+                    Cancel
+                </Button>
                 <Button
                     variant="contained"
+                    color="primary"
                     onClick={handleSubmit}
                     disabled={
                         loading ||
@@ -931,28 +907,10 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
                         !date ||
                         (isVehicleCategory && !carRegisterNumber.trim())
                     }
-                    sx={{
-                        textTransform: "none",
-                        fontWeight: 500,
-                        bgcolor: "#1e4db7",
-                        color: "white",
-                        boxShadow: "none",
-                        px: 3,
-                        '&:hover': { bgcolor: '#173a8c' },
-                        '&:disabled': { bgcolor: '#e0e0e0' },
-                    }}
                 >
                     {loading ? <CircularProgress size={24} /> : "Add Expense"}
                 </Button>
-                <Button
-                    variant="outlined"
-                    color="error"
-                    onClick={onClose}
-                    disabled={loading}
-                >
-                    Cancel
-                </Button>
-            </Box>
+            </PopupFooter>
         </Box>
     );
 };

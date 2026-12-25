@@ -6,17 +6,15 @@ import {
     Button,
     Chip,
     Divider,
-    Drawer,
     Stack,
-    Tooltip,
     Typography,
 } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import React, { useCallback, useState } from 'react';
 import {
     IconAlertTriangle,
     IconCalendarEvent,
     IconChevronRight,
-    IconX,
 } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import { useSession } from 'next-auth/react';
@@ -25,6 +23,7 @@ import { User } from 'next-auth';
 import api from '@/utils/axios';
 import UserProfileLink from '@/app/components/common/UserProfileLink';
 import RejectReasonDialog from '@/app/components/common/RejectReasonDialog';
+import { userMatchesSearch } from '@/utils/userSearch';
 
 // Types 
 export interface ConflictItem {
@@ -63,7 +62,7 @@ const LabelPill = React.memo(({ label, color, bg, border }: {
 }) => (
     <Box sx={{
         display: 'inline-flex', alignItems: 'center', px: 1.25, py: 0.25,
-        borderRadius: '20px', fontSize: '0.68rem', fontWeight: 700,
+        borderRadius: '20px', fontSize: '0.68rem', fontWeight: 500,
         color, bgcolor: bg, border: `1px solid ${border}`, whiteSpace: 'nowrap',
     }}>
         {label}
@@ -76,7 +75,7 @@ const UserAvatar = React.memo(({ name, image, size = 36 }: {
 }) => (
     <Avatar src={image || ''} alt={name} sx={{
         width: size, height: size,
-        fontSize: `${size * 0.022}rem`, fontWeight: 700,
+        fontSize: `${size * 0.022}rem`, fontWeight: 500,
         bgcolor: '#EEF2FF', color: '#4F46E5',
         border: '2px solid #EEF2FF', flexShrink: 0,
     }}>
@@ -89,41 +88,17 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge, userI
     title: string; subtitle?: string; image?: string;
     onClose: () => void; badge?: React.ReactNode; userId?: number;
 }) => (
-    <Box sx={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        px: 2.5, py: 2, borderBottom: '1px solid #E5E7EB', bgcolor: '#FAFAFA', flexShrink: 0,
-    }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
+    <PopupHeader
+        start={
             <UserProfileLink userId={userId}>
                 <UserAvatar name={title} image={image} />
             </UserProfileLink>
-            <Box>
-                <UserProfileLink userId={userId}>
-                    <Typography sx={{
-                        fontSize: '0.92rem',
-                        fontWeight: 700,
-                        color: '#111827',
-                        '&:hover': userId ? { color: '#173f98' } : undefined,
-                    }}>
-                        {title}
-                    </Typography>
-                </UserProfileLink>
-                {subtitle && <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }}>{subtitle}</Typography>}
-            </Box>
-        </Stack>
-        <Stack direction="row" alignItems="center" spacing={1}>
-            {badge}
-            <Tooltip title="Close">
-                <Box component="span" onClick={onClose} sx={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    width: 28, height: 28, bgcolor: '#F3F4F6', borderRadius: '8px',
-                    cursor: 'pointer', '&:hover': { bgcolor: '#E5E7EB' },
-                }}>
-                    <IconX size={15} />
-                </Box>
-            </Tooltip>
-        </Stack>
-    </Box>
+        }
+        title={<UserProfileLink userId={userId}>{title}</UserProfileLink>}
+        subtitle={subtitle}
+        actions={badge}
+        onClose={onClose}
+    />
 ));
 DrawerHeader.displayName = 'DrawerHeader';
 
@@ -136,7 +111,7 @@ const BillingDiff = React.memo(({ item }: { item: ConflictItem }) => (
                 mb: 1.25, p: 1.25, borderRadius: '8px', bgcolor: '#FFF7ED', border: '1px solid #FED7AA',
             }}>
                 <IconAlertTriangle size={13} color="#F97316" style={{ marginTop: 1, flexShrink: 0 }} />
-                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#9A3412' }}>{item.message}</Typography>
+                <Typography sx={{ fontSize: '0.75rem', fontWeight: 500, color: '#9A3412' }}>{item.message}</Typography>
             </Box>
         )}
         {Object.keys({ ...item.old_data, ...item.new_data }).map((key) => {
@@ -147,7 +122,7 @@ const BillingDiff = React.memo(({ item }: { item: ConflictItem }) => (
                 <Box key={key} sx={{ mb: 0.75, borderRadius: '8px', border: '1px solid #E5E7EB', overflow: 'hidden' }}>
                     <Box sx={{ px: 1.25, py: 0.4, bgcolor: '#F9FAFB', borderBottom: '1px solid #E5E7EB' }}>
                         <Typography sx={{
-                            fontSize: '0.65rem', fontWeight: 700, color: '#374151',
+                            fontSize: '0.65rem', fontWeight: 500, color: '#374151',
                             textTransform: 'uppercase', letterSpacing: '0.05em',
                         }}>
                             {formatFieldLabel(key)}
@@ -155,13 +130,13 @@ const BillingDiff = React.memo(({ item }: { item: ConflictItem }) => (
                     </Box>
                     <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
                         <Box sx={{ px: 1.25, py: 0.6, borderRight: '1px solid #E5E7EB', bgcolor: '#FEF2F2' }}>
-                            <Typography sx={{ fontSize: '0.6rem', color: '#9CA3AF', fontWeight: 700, mb: 0.25 }}>BEFORE</Typography>
+                            <Typography sx={{ fontSize: '0.6rem', color: '#9CA3AF', fontWeight: 500, mb: 0.25 }}>BEFORE</Typography>
                             <Typography sx={{ fontSize: '0.75rem', color: '#374151', wordBreak: 'break-word' }}>
                                 {String(oldVal ?? '—')}
                             </Typography>
                         </Box>
                         <Box sx={{ px: 1.25, py: 0.6, bgcolor: '#F0FDF4' }}>
-                            <Typography sx={{ fontSize: '0.6rem', color: '#9CA3AF', fontWeight: 700, mb: 0.25 }}>AFTER</Typography>
+                            <Typography sx={{ fontSize: '0.6rem', color: '#9CA3AF', fontWeight: 500, mb: 0.25 }}>AFTER</Typography>
                             <Typography sx={{ fontSize: '0.75rem', color: '#374151', wordBreak: 'break-word' }}>
                                 {String(newVal ?? '—')}
                             </Typography>
@@ -191,7 +166,7 @@ export const BillingConflictRow = React.memo(({ conflict, onClick }: {
                 <UserProfileLink userId={conflict.user_id}>
                     <Typography sx={{
                         fontSize: '0.85rem',
-                        fontWeight: 700,
+                        fontWeight: 500,
                         color: '#111827',
                         '&:hover': { color: '#173f98' },
                     }}>
@@ -243,14 +218,14 @@ const BillingDetailPanel = React.memo(({
                         <Button
                             variant="contained" size="small" disabled={isLoading}
                             onClick={() => onApprove(item.user_id, item.worklog_id)}
-                            sx={{ flex: 1, textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
+                            sx={{ flex: 1, textTransform: 'none', fontWeight: 500, borderRadius: '8px' }}
                         >
                             Keep Changes
                         </Button>
                         <Button
                             variant="outlined" size="small" color="error" disabled={isLoading}
                             onClick={() => onReject(item.user_id, item.worklog_id)}
-                            sx={{ flex: 1, textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
+                            sx={{ flex: 1, textTransform: 'none', fontWeight: 500, borderRadius: '8px' }}
                         >
                             Discard
                         </Button>
@@ -259,7 +234,7 @@ const BillingDetailPanel = React.memo(({
                     <Button
                         variant="outlined" size="small" color="error"
                         onClick={() => onReject(item.user_id, null)}
-                        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
+                        sx={{ textTransform: 'none', fontWeight: 500, borderRadius: '8px' }}
                     >
                         Discard
                     </Button>
@@ -269,7 +244,7 @@ const BillingDetailPanel = React.memo(({
     };
 
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: '#fff' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, bgcolor: '#fff' }}>
             <DrawerHeader
                 title={conflict.user_name}
                 image={conflict.user_thumb_image}
@@ -282,7 +257,7 @@ const BillingDetailPanel = React.memo(({
                         label="Billing"
                         size="small"
                         sx={{
-                            height: 22, fontSize: '0.68rem', fontWeight: 700,
+                            height: 22, fontSize: '0.68rem', fontWeight: 500,
                             bgcolor: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE',
                             '& .MuiChip-icon': { color: '#3B82F6', ml: 0.75 },
                             '& .MuiChip-label': { px: 0.75 },
@@ -290,9 +265,9 @@ const BillingDetailPanel = React.memo(({
                     />
                 }
             />
-            <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
+            <Box sx={popupBodySx}>
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.25,
                 }}>
                     Billing Info Changes
@@ -301,7 +276,7 @@ const BillingDetailPanel = React.memo(({
 
                 <Divider sx={{ my: 2 }} />
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1,
                 }}>
                     Resolution
@@ -330,7 +305,7 @@ export default function BillingConflicts({ data, searchTerm = '', onResolved }: 
 
     const filtered = searchTerm
         ? data.filter((c) =>
-            c.user_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            userMatchesSearch(c, searchTerm) ||
             c.formatted_date?.toLowerCase().includes(searchTerm.toLowerCase())
         )
         : data;
@@ -406,7 +381,7 @@ export default function BillingConflicts({ data, searchTerm = '', onResolved }: 
                 anchor="right"
                 open={!!openConflict}
                 onClose={() => setOpenConflict(null)}
-                PaperProps={{ sx: { width: 480, borderTopLeftRadius: 18, borderBottomLeftRadius: 18, overflow: 'hidden' } }}
+                PaperProps={{ sx: { width: 480, overflow: 'hidden', bgcolor: '#fff' } }}
             >
                 {openConflict && (
                     <BillingDetailPanel

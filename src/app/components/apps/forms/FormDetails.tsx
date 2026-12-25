@@ -300,7 +300,7 @@ const FormDetails = ({ formId }: { formId: string }) => {
     }
 
     return (
-        <Box sx={{ height: { xs: 'auto', md: 'calc(100vh - 100px)' }, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <Box sx={{ height: { xs: 'auto', md: 'calc(100vh - var(--page-offset, 100px))' }, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <FormDetailsHeader
                 form={form}
                 onBack={() => router.push('/apps/forms')}

@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
   Button,
   InputLabel,
   Avatar,
+  Dialog,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon, IconX } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import { useDropzone } from "react-dropzone";
@@ -16,6 +16,7 @@ import toast from "react-hot-toast";
 import "react-phone-input-2/lib/material.css";
 import PhoneInput from "react-phone-input-2";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface SupplierFormData {
   id: number;
@@ -158,23 +159,34 @@ const EditSupplier: React.FC<EditSupplierProps> = ({
     }
   }, [open == true]);
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={onClose}
-      sx={{
-        width: 480,
-        "& .MuiDrawer-paper": { width: 480, backgroundColor: "#f9f9f9" },
+      maxWidth={false}
+      PaperProps={{
+        sx: {
+          width: 480,
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
+        },
       }}
     >
-      <Box display="flex" flexDirection="column" height="100%">
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
         <Box display="flex" alignItems="center" p={1} pb={0}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose}>
+            <ArrowBackIcon size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" fontWeight={500}>
             Edit Supplier
           </Typography>
+          <IconButton
+            size="small"
+            aria-label="Close"
+            onClick={onClose}
+            sx={{ ml: "auto" }}
+          >
+            <IconX size={18} />
+          </IconButton>
         </Box>
 
         <Box
@@ -490,43 +502,21 @@ const EditSupplier: React.FC<EditSupplierProps> = ({
             </Box>
           </form>
         </Box>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "start",
-            gap: 2,
-            p: 2,
-            mt: "auto",
-          }}
-        >
+        <Box sx={modalFooterSx}>
+          <Button variant="outlined" onClick={onClose}>
+            Close
+          </Button>
           <Button
-            color="primary"
             variant="contained"
-            size="large"
             type="submit"
             onClick={EditSupplier}
             disabled={isSaving}
-            sx={{ borderRadius: 3 }}
-            className="drawer_buttons"
           >
             {isSaving ? "Saving..." : "Save"}
           </Button>
-          <Button
-            color="inherit"
-            onClick={onClose}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
-          >
-            Close
-          </Button>
         </Box>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

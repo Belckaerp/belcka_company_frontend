@@ -206,7 +206,6 @@ const PurchaseOrderDrawer: React.FC<PurchaseOrderDrawerProps> = ({
               value={supplierId}
               onChange={(e: any) => changeHeader(setSupplierId, e.target.value)}
               fullWidth
-              size="small"
               slotProps={{ select: { displayEmpty: true } }}
             >
               <MenuItem value="" disabled>
@@ -227,7 +226,6 @@ const PurchaseOrderDrawer: React.FC<PurchaseOrderDrawerProps> = ({
               value={storeId}
               onChange={(e: any) => changeHeader(setStoreId, e.target.value)}
               fullWidth
-              size="small"
               slotProps={{ select: { displayEmpty: true } }}
             >
               <MenuItem value="" disabled>
@@ -252,7 +250,6 @@ const PurchaseOrderDrawer: React.FC<PurchaseOrderDrawerProps> = ({
           value={projectId}
           onChange={(e: any) => setProjectId(e.target.value)}
           fullWidth
-          size="small"
           slotProps={{ select: { displayEmpty: true } }}
         >
           <MenuItem value="">No project</MenuItem>
@@ -289,7 +286,7 @@ const PurchaseOrderDrawer: React.FC<PurchaseOrderDrawerProps> = ({
 
       <Divider />
 
-      <Typography variant="subtitle2" fontWeight={700}>
+      <Typography variant="subtitle2" fontWeight={600}>
         Items
       </Typography>
       {supplierId && storeId ? (
@@ -423,8 +420,8 @@ const PurchaseOrderDrawer: React.FC<PurchaseOrderDrawerProps> = ({
 
       {lines.length > 0 && (
         <Stack direction="row" justifyContent="space-between" px={0.5}>
-          <Typography fontWeight={700}>Total</Typography>
-          <Typography fontWeight={700}>{money(total)}</Typography>
+          <Typography fontWeight={600}>Total</Typography>
+          <Typography fontWeight={600}>{money(total)}</Typography>
         </Stack>
       )}
     </FormDrawer>

@@ -2,7 +2,6 @@
 
 import React, {useEffect, useState} from 'react';
 import {
-    Drawer,
     Box,
     Grid,
     IconButton,
@@ -13,7 +12,7 @@ import {
     DialogContent,
     DialogActions,
 } from '@mui/material';
-import IconArrowLeft from '@mui/icons-material/ArrowBack';
+import Drawer, {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import api from '@/utils/axios';
 import {useSession} from 'next-auth/react';
 import {User} from 'next-auth';
@@ -122,26 +121,18 @@ const ArchiveHoliday: React.FC<ArchiveHolidayProps> = ({open, onClose, onWorkUpd
                 flexShrink: 0,
                 '& .MuiDrawer-paper': {
                     width: 420,
-                    padding: 2,
-                    backgroundColor: '#f9f9f9',
+                    backgroundColor: '#fff',
                     display: 'flex',
                     flexDirection: 'column',
                 },
             }}
         >
-            <Box sx={{flex: 1, overflowY: 'auto', paddingRight: 1}}>
+            {/* Header */}
+            <PopupHeader title="Archived Holidays" onClose={onClose} />
+
+            <Box sx={popupBodySx}>
                 <Grid container>
                     <Grid size={{xs: 12, lg: 12}}>
-                        {/* Header */}
-                        <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                            <IconButton onClick={onClose}>
-                                <IconArrowLeft/>
-                            </IconButton>
-                            <Typography variant="h6" fontWeight={700}>
-                                Archived Holidays
-                            </Typography>
-                        </Box>
-
                         {/* Empty state */}
                         {!loading && data.length === 0 && (
                             <Typography color="textSecondary" textAlign="center" mt={4}>
@@ -217,17 +208,11 @@ const ArchiveHoliday: React.FC<ArchiveHolidayProps> = ({open, onClose, onWorkUpd
             </Box>
 
             {/* Footer close button */}
-            <Box mt={2}>
-                <Button
-                    color="inherit"
-                    onClick={onClose}
-                    variant="contained"
-                    size="large"
-                    sx={{backgroundColor: 'transparent', borderRadius: 3, color: 'GrayText'}}
-                >
+            <PopupFooter>
+                <Button color="inherit" variant="outlined" onClick={onClose}>
                     Close
                 </Button>
-            </Box>
+            </PopupFooter>
 
             {/* Confirm dialog */}
             <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>

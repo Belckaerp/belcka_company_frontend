@@ -1,5 +1,11 @@
 "use client";
 import React, { useEffect, useState, useMemo, useRef } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
+import {
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
+import { userMatchesSearch } from "@/utils/userSearch";
 import {
   TableContainer,
   Table,
@@ -29,13 +35,14 @@ import {
   FormGroup,
   FormControlLabel,
   Checkbox,
-  Drawer,
   Badge,
-  Tooltip,
   CircularProgress,
   Avatar,
   Alert,
+  Autocomplete,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
+import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import {
   getCoreRowModel,
   createColumnHelper,
@@ -43,14 +50,13 @@ import {
 import {flexRender} from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
 import {
+  IconArrowLeft,
   IconDotsVertical,
-  IconEye,
   IconFilter,
   IconRotate,
   IconSearch,
   IconTrash,
   IconUserPlus,
-  IconArrowLeft,
   IconEdit,
   IconCheck,
 } from "@tabler/icons-react";
@@ -75,7 +81,9 @@ import Link from "next/link";
 import { getUserDetailsHref } from "@/utils/userDetailsRoute";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import EditTeam from "../edit";
+import ActivityCard from "@/app/components/common/ActivityCard";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 
 export interface TeamList {
@@ -107,6 +115,8 @@ export interface TradeList {
   name: string;
 }
 
+type TeamProject = { id: number; name: string; working_count?: number };
+
 export interface UserList {
   id: number;
   name: string;
@@ -114,8 +124,6 @@ export interface UserList {
 
 const TablePagination = () => {
   const [data, setData] = useState<TeamList[]>([]);
-  const [trade, setTrade] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
   const [fetchTeam, setFetchTeam] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
@@ -129,7 +137,6 @@ const TablePagination = () => {
   };
   const [editDrawer, setEditDrawer] = useState(false);
   const rerender = React.useReducer(() => ({}), {})[1];
-  const [users, setUsers] = useState<UserList[]>([]);
   const [user, setUser] = useState<UserList[]>([]);
   const [teamInfo, setTeamInfo] = useState<any>(null);
   const [totalUsersListCount, setTotalUsersListCount] = useState<
@@ -201,6 +208,12 @@ const TablePagination = () => {
   const [capRequestAction, setCapRequestAction] = useState<
     "approve" | "reject" | null
   >(null);
+  const [projectsOpen, setProjectsOpen] = useState(false);
+  const [projectOptions, setProjectOptions] = useState<TeamProject[]>([]);
+  const [draftProjectIds, setDraftProjectIds] = useState<number[]>([]);
+  const [projectSearch, setProjectSearch] = useState("");
+  const [savingProjects, setSavingProjects] = useState(false);
+  const [removeWorkingOpen, setRemoveWorkingOpen] = useState(false);
 
   const handleGeoToggle = (key: string) => async (event: any) => {
     const checked = event.target.checked;
@@ -268,22 +281,6 @@ const TablePagination = () => {
     }
   };
 
-  // fetch compnay trades
-  const fetchTrades = async () => {
-    try {
-      const res = await api.get(
-        `get-company-resources?flag=tradeList&company_id=${id.company_id}`,
-      );
-      if (res.data) setTrade(res.data.info);
-    } catch (err) {
-      console.error("Failed to fetch trades", err);
-    }
-  };
-
-  useEffect(() => {
-    fetchTrades();
-  }, [api]);
-
   // fetch team member's
   const fetchData = async (restorePage?: number) => {
     setFetchTeam(true);
@@ -318,6 +315,7 @@ const TablePagination = () => {
             start_date: firstTeam.start_date,
             end_date: firstTeam.end_date,
             pending_cap_request: firstTeam.pending_cap_request,
+            projects: firstTeam.projects ?? [],
           }));
         }
 
@@ -342,10 +340,9 @@ const TablePagination = () => {
             .filter(Boolean);
 
           const users = searchWords.length
-            ? team.users.filter((user: any) => {
-                const name = String(user.name ?? "").toLowerCase();
-                return searchWords.every((word) => name.includes(word));
-              })
+            ? team.users.filter((user: any) =>
+                userMatchesSearch(user, searchTerm),
+              )
             : team.users;
 
           return users.map((user: any) => ({
@@ -436,6 +433,7 @@ const TablePagination = () => {
     setFetchTeam(false);
   };
 
+  // Users for the "Add User To Team" dialog.
   const fetchUniqueUsers = async () => {
     try {
       const res = await api.get(`team/user-list?company_id=${id.company_id}`);
@@ -444,7 +442,6 @@ const TablePagination = () => {
       }
     } catch (err) {
       console.error("Failed to fetch users", err);
-    } finally {
     }
   };
 
@@ -462,23 +459,6 @@ const TablePagination = () => {
       router.push("/apps/teams/list");
     }
   }, [teamId]);
-
-  // fetch user list
-  useEffect(() => {
-    const fetchUsers = async () => {
-      setLoading(true);
-      try {
-        const res = await api.get(`user/get-user-lists`);
-        if (res.data) {
-          setUsers(res.data.info);
-        }
-      } catch (err) {
-        console.error("Failed to fetch trades", err);
-      }
-      setLoading(false);
-    };
-    fetchUsers();
-  }, []);
 
   const handleClose = () => {
     setModelOpen(false);
@@ -579,25 +559,22 @@ const TablePagination = () => {
     setAnchorEl(null);
   };
 
-  const uniqueUsers = useMemo(() => {
-    const map = new Map();
-    users.forEach((item) => {
-      if (item.name && item.id) {
-        map.set(item.id, item.name);
-      }
-    });
-    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [users]);
-
-  const uniqueTrades = useMemo(() => {
-    const map = new Map();
-    trade.forEach((item) => {
-      if (item.name && item.id) {
-        map.set(item.id, item.name);
-      }
-    });
-    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [trade]);
+  // Member / Trade filter options only from the loaded team members.
+  const memberFiltersActive =
+    (!!filters.team && filters.team !== "All") ||
+    (!!filters.trade && filters.trade !== "All");
+  const uniqueUsers = useVisibleFilterOptions(
+    useMemo(
+      () =>
+        uniqueOptionsFromRows(data, "id", "name", { trade_name: "trade_name" }),
+      [data],
+    ),
+    memberFiltersActive,
+  );
+  const uniqueTrades = useVisibleFilterOptions(
+    useMemo(() => uniqueOptionsFromRows(data, "trade_id", "trade_name"), [data]),
+    memberFiltersActive,
+  );
   //Add team to company
   const joinCompany = async () => {
     try {
@@ -742,7 +719,7 @@ const TablePagination = () => {
                   <Avatar
                     src={item?.image ? item.image : "/images/users/user.png"}
                     alt={item?.name}
-                    sx={{ width: 36, height: 36, cursor: "pointer" }}
+                    sx={{ width: 32, height: 32, cursor: "pointer" }}
                   />
                 </Badge>
                 <Box display={"block"}>
@@ -752,7 +729,10 @@ const TablePagination = () => {
                     sx={{
                       cursor: "pointer",
                       "&:hover": { color: "#173f98" },
-                      width: 190,
+                      maxWidth: 190,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
                     }}
                   >
                     {item.name ?? "-"}
@@ -828,7 +808,7 @@ const TablePagination = () => {
               variant="caption"
               color="error"
               display="block"
-              fontSize={14}
+              fontSize="0.875rem"
               mt={0.5}
             >
               {lastWorkedLabel ? lastWorkedLabel : "-"}
@@ -864,6 +844,65 @@ const TablePagination = () => {
     state: { columnVisibility },
     onColumnVisibilityChange,
   });
+
+  const teamProjects: TeamProject[] = teamInfo?.projects ?? [];
+  const draftProjects: TeamProject[] = draftProjectIds.map(
+    (projectId) =>
+      teamProjects.find((p) => Number(p.id) === projectId) ||
+      projectOptions.find((p) => p.id === projectId) || {
+        id: projectId,
+        name: `Project ${projectId}`,
+      },
+  );
+  const removedWorkingProjects = teamProjects.filter(
+    (p) =>
+      !draftProjectIds.includes(Number(p.id)) && Number(p.working_count) > 0,
+  );
+
+  const openTeamProjects = async () => {
+    setDraftProjectIds(teamProjects.map((p) => Number(p.id)));
+    setProjectSearch("");
+    setProjectsOpen(true);
+    try {
+      const res = await api.get(`project/get?company_id=${id.company_id}`);
+      const list = Array.isArray(res.data?.info) ? res.data.info : [];
+      setProjectOptions(
+        list
+          .filter(
+            (p: any) =>
+              p.status !== false &&
+              (p.company_id == null ||
+                Number(p.company_id) === Number(id.company_id)),
+          )
+          .map((p: any) => ({ id: Number(p.id), name: p.name })),
+      );
+    } catch (error) {
+      console.error("Failed to fetch projects", error);
+    }
+  };
+
+  const saveTeamProjects = async (confirmed = false) => {
+    if (removedWorkingProjects.length && !confirmed) {
+      setRemoveWorkingOpen(true);
+      return;
+    }
+    setSavingProjects(true);
+    try {
+      const res = await api.post("team/update-team-projects", {
+        company_id: id.company_id,
+        team_id: Number(teamId),
+        project_ids: draftProjectIds.join(","),
+      });
+      toast.success(res.data.message);
+      setRemoveWorkingOpen(false);
+      setProjectsOpen(false);
+      await fetchData();
+    } catch (error) {
+      console.error("Failed to update team projects", error);
+    } finally {
+      setSavingProjects(false);
+    }
+  };
 
   const handleCopy = () => {
     const extension = teamInfo?.extension || data[0]?.extension || "";
@@ -957,6 +996,71 @@ const TablePagination = () => {
                   alignItems="center"
                   justifyContent="space-between"
                 >
+                  <Typography variant="h6">Projects</Typography>
+                  <IconButton
+                    size="small"
+                    color="primary"
+                    aria-label="Edit projects"
+                    title="Add or remove projects"
+                    onClick={openTeamProjects}
+                  >
+                    <IconEdit size={18} />
+                  </IconButton>
+                </Box>
+                {teamProjects.length === 0 ? (
+                  <Typography variant="body2" color="text.secondary" mt={1}>
+                    Not linked to any project.
+                  </Typography>
+                ) : (
+                  <Stack mt={1} divider={<Divider flexItem />}>
+                    {teamProjects.map((project) => (
+                      <Stack
+                        key={project.id}
+                        direction="row"
+                        alignItems="center"
+                        spacing={1}
+                        py={1}
+                      >
+                        <Typography
+                          className="f-14"
+                          noWrap
+                          sx={{ flex: 1, minWidth: 0 }}
+                        >
+                          {project.name}
+                        </Typography>
+                        {Number(project.working_count) > 0 && (
+                          <Typography
+                            variant="caption"
+                            color="success.main"
+                            flexShrink={0}
+                          >
+                            {project.working_count} working
+                          </Typography>
+                        )}
+                      </Stack>
+                    ))}
+                  </Stack>
+                )}
+              </CardContent>
+            </BlankCard>
+          </Box>
+
+          <Box
+            sx={{
+              mt: 4,
+              borderRadius: 3,
+              boxShadow: "0px 2px 8px rgba(0,0,0,0.10)",
+              backgroundColor: "background.paper",
+              overflow: "hidden",
+            }}
+          >
+            <BlankCard>
+              <CardContent>
+                <Box
+                  display="flex"
+                  alignItems="center"
+                  justifyContent="space-between"
+                >
                   <Typography variant="h6">Check-In</Typography>
                   <IOSSwitch
                     checked={!!enabled}
@@ -1018,6 +1122,13 @@ const TablePagination = () => {
         >
           <BlankCard>
             <Grid display="flex" gap={1} mt={2} ml={2} alignItems={"center"}>
+              <IconButton
+                aria-label="Back to all teams"
+                title="All teams"
+                onClick={() => router.push("/apps/teams/list")}
+              >
+                <IconArrowLeft size={20} />
+              </IconButton>
               <Typography variant="h3">
                 {teamInfo?.team_name || data[0]?.team_name}
               </Typography>
@@ -1048,7 +1159,7 @@ const TablePagination = () => {
                   alignItems={{ xs: "stretch", md: "center" }}
                 >
                   <Box>
-                    <Typography fontWeight={700} sx={{ mb: 0.75 }}>
+                    <Typography fontWeight={600} sx={{ mb: 0.75 }}>
                       Cap increase request pending
                     </Typography>
                     <Stack
@@ -1056,7 +1167,7 @@ const TablePagination = () => {
                       flexWrap="wrap"
                       columnGap={2}
                       rowGap={0.5}
-                      sx={{ fontSize: 14, color: "text.secondary" }}
+                      sx={{ fontSize: "0.875rem", color: "text.secondary" }}
                     >
                       {pendingCapRequest?.requested_by_name && (
                         <Box>
@@ -1082,7 +1193,7 @@ const TablePagination = () => {
                           sx={{
                             height: 22,
                             fontSize: 12,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             bgcolor: "#E8F5E9",
                             color: "#2E7D32",
                           }}
@@ -1154,9 +1265,7 @@ const TablePagination = () => {
             )}
 
             <Stack
-              mr={2}
-              ml={2}
-              mb={2}
+              className="list-toolbar"
               justifyContent="space-between"
               direction={{ xs: "column", sm: "row" }}
               spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -1183,7 +1292,7 @@ const TablePagination = () => {
                 <Button
                   variant="contained"
                   onClick={() => setOpen(true)}
-                  sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+                  sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
                 >
                   <IconFilter width={18} />
                 </Button>
@@ -1201,7 +1310,7 @@ const TablePagination = () => {
                     <IconButton
                       aria-label="close"
                       onClick={() => setOpen(false)}
-                      size="large"
+                      size="small"
                       sx={{
                         position: "absolute",
                         right: 12,
@@ -1209,54 +1318,40 @@ const TablePagination = () => {
                         color: (theme) => theme.palette.grey[900],
                         backgroundColor: "transparent",
                         zIndex: 10,
-                        width: 50,
-                        height: 50,
                       }}
                     >
-                      <IconX size={40} style={{ width: 40, height: 40 }} />
+                      <IconX size={18} />
                     </IconButton>
                   </DialogTitle>
                   <DialogContent>
                     <Stack spacing={2} mt={1}>
-                      <TextField
-                        select
+                      <FilterSelect
                         label="Team member"
-                        value={tempFilters.team}
-                        onChange={(e) =>
+                        value={tempFilters.team === "All" ? "" : tempFilters.team}
+                        options={uniqueUsers.map((member) => ({
+                          value: member.id,
+                          label: member.name,
+                          searchText: (member.trade_name as string) || undefined,
+                        }))}
+                        onChange={(v) =>
                           setTempFilters({
                             ...tempFilters,
-                            team: e.target.value,
+                            team: v,
                           })
                         }
-                        fullWidth
-                      >
-                        <MenuItem value="All">All</MenuItem>
-                        {uniqueUsers.map((member) => (
-                          <MenuItem key={member.id} value={member.id}>
-                            {member.name}
-                          </MenuItem>
-                        ))}
-                      </TextField>
+                      />
 
-                      <TextField
-                        select
+                      <FilterSelect
                         label="Trade"
-                        value={tempFilters.trade}
-                        onChange={(e) =>
+                        value={tempFilters.trade === "All" ? "" : tempFilters.trade}
+                        options={uniqueTrades.map((tradeItem) => ({ value: tradeItem.id, label: tradeItem.name }))}
+                        onChange={(v) =>
                           setTempFilters({
                             ...tempFilters,
-                            trade: e.target.value,
+                            trade: v,
                           })
                         }
-                        fullWidth
-                      >
-                        <MenuItem value="All">All</MenuItem>
-                        {uniqueTrades.map((tradeItem) => (
-                          <MenuItem key={tradeItem.id} value={tradeItem.id}>
-                            {tradeItem.name}
-                          </MenuItem>
-                        ))}
-                      </TextField>
+                      />
                     </Stack>
                   </DialogContent>
 
@@ -1333,22 +1428,13 @@ const TablePagination = () => {
                   </MenuItem>
                 </Menu>
 
-                <IconButton
-                  onClick={handlePopoverOpen}
-                  sx={{ ml: 1 }}
-                  color="primary"
-                >
-                  <IconEye />
-                </IconButton>
+                <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
                 <Button
                   color="primary"
                   variant="outlined"
-                  size="small"
                   onClick={handleOpenTeamHistory}
                   sx={{
                     whiteSpace: "nowrap",
-                    textTransform: "none",
-                    fontWeight: 600,
                   }}
                 >
                   Activity
@@ -1448,7 +1534,7 @@ const TablePagination = () => {
                                   backgroundColor: "#f8fafc",
                                 },
                                 "& .MuiFormControlLabel-label": {
-                                  fontSize: "14px",
+                                  fontSize: "0.875rem",
                                   lineHeight: 1.35,
                                   whiteSpace: "nowrap",
                                   fontWeight: 600,
@@ -1487,7 +1573,7 @@ const TablePagination = () => {
                                     backgroundColor: "#f8fafc",
                                   },
                                   "& .MuiFormControlLabel-label": {
-                                    fontSize: "14px",
+                                    fontSize: "0.875rem",
                                     lineHeight: 1.35,
                                     whiteSpace: "nowrap",
                                   },
@@ -1795,8 +1881,8 @@ const TablePagination = () => {
                               key={header.id}
                               align="center"
                               sx={{
-                                paddingTop: "10px",
-                                paddingBottom: "10px",
+                                paddingTop: "8px",
+                                paddingBottom: "8px",
                                 width:
                                   header.column.id === "actions"
                                     ? 120
@@ -1818,7 +1904,7 @@ const TablePagination = () => {
                                   "&:hover .hoverIcon": { opacity: 1 },
                                 }}
                               >
-                                <Typography variant="subtitle2">
+                                <Typography variant="subtitle2" component="div">
                                   {flexRender(
                                     header.column.columnDef.header,
                                     header.getContext(),
@@ -1884,7 +1970,7 @@ const TablePagination = () => {
                       table.getRowModel().rows.map((row) => (
                         <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                           {row.getVisibleCells().map((cell) => (
-                            <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                            <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                               {flexRender(
                                 cell.column.columnDef.cell,
                                 cell.getContext(),
@@ -1923,153 +2009,225 @@ const TablePagination = () => {
           sx: {
             width: 500,
             maxWidth: "100%",
-            "& .MuiDrawer-paper": {
-              width: 500,
-              padding: 2,
-              backgroundColor: "#f9f9f9",
-              display: "flex",
-              flexDirection: "column",
-            },
+            backgroundColor: "#fff",
+            display: "flex",
+            flexDirection: "column",
           },
         }}
       >
-        <Box sx={{ p: 2 }}>
-          <IconButton
-            aria-label="close"
-            onClick={handleCloseTeamHistory}
-            size="small"
-            sx={{
-              position: "absolute",
-              right: 0,
-              top: 8,
-              color: (theme) => theme.palette.grey[900],
-              backgroundColor: "transparent",
-              zIndex: 10,
-              width: 50,
-              height: 50,
-            }}
-          >
-            <IconX size={18} />
-          </IconButton>
+        <PopupHeader
+          title={
+            data[0]?.team_name
+              ? `${data[0]?.team_name} Activity`
+              : "Team Activity"
+          }
+          onClose={handleCloseTeamHistory}
+        />
 
-          <Grid container spacing={2} display="block">
-            <Box
-              display={"flex"}
-              alignContent={"center"}
-              alignItems={"center"}
-              flexWrap={"wrap"}
-            >
-              <IconButton onClick={handleCloseTeamHistory}>
-                <IconArrowLeft />
-              </IconButton>
-              <Typography variant="h6" fontWeight={700}>
-                {data[0]?.team_name
-                  ? `${data[0]?.team_name} Activity`
-                  : "Team Activity"}
-              </Typography>
-            </Box>
-
-            {history.length > 0 ? (
-              <Box sx={{ flex: 1, overflowY: "auto" }}>
-                <Box
-                  sx={{
-                    maxHeight: history.length > 3 ? "auto" : "auto",
-                    overflow: history.length > 3 ? "auto" : "visible",
-                    pr: 0,
-                  }}
-                >
-                  {history.map((item: any, index: number) => {
-                    return (
-                      <Box
-                        key={item.id ?? index}
-                        mb={index === history.length - 1 ? 0 : 2}
-                        pl={2}
-                        pr={2}
-                        mt={2}
-                        position="relative"
-                        display="flex"
-                        alignItems="center"
-                        sx={{
-                          width: "100%",
-                          lineHeight: "10px",
-                          height: "70px",
-                          borderRadius: "25px",
-                          boxShadow: "rgb(33 33 33 / 12%) 0px 4px 4px 0px",
-                          border: "1px solid rgb(240 240 240)",
-                        }}
-                      >
-                        <Box
-                          position="absolute"
-                          top="-15px"
-                          left="15px"
-                          bgcolor="#FF7F00"
-                          px={1.5}
-                          borderRadius="10px"
-                          zIndex={1}
-                        >
-                          <Typography
-                            variant="caption"
-                            fontWeight={700}
-                            fontSize={"12px !important"}
-                            color="#fff"
-                          >
-                            {item.type_name || "Activity"}
-                          </Typography>
-                        </Box>
-                        <Box display="initial" width="100%" textAlign="start">
-                          <Typography
-                            fontSize="14px"
-                            className="multi-ellipsis"
-                          >
-                            <b>{item.user_name}:</b>{" "}
-                            <Tooltip placement="top" title={item.message} arrow>
-                              <span>{item.message}</span>
-                            </Tooltip>
-                          </Typography>
-                          <p
-                            style={{
-                              fontSize: "12px",
-                              textAlign: "end",
-                              color: "GrayText",
-                              margin: "3px",
-                            }}
-                            color="textSecondary"
-                          >
-                            {item.date}
-                          </p>
-                        </Box>
-                      </Box>
-                    );
-                  })}
-                </Box>
-
-                {history.length < historyTotal && (
-                  <Box display="flex" justifyContent="center" my={2}>
-                    <Button
-                      variant="outlined"
-                      startIcon={
-                        historyLoading ? (
-                          <CircularProgress size={16} color="inherit" />
-                        ) : null
-                      }
-                      onClick={() => fetchTeamHistory(historyPage + 1)}
-                      disabled={historyLoading}
-                    >
-                      See More
-                    </Button>
-                  </Box>
-                )}
+        <Box sx={popupBodySx}>
+          {history.length > 0 ? (
+            <Box sx={{ flex: 1, overflowY: "auto" }}>
+              <Box
+                sx={{
+                  maxHeight: history.length > 3 ? "auto" : "auto",
+                  overflow: history.length > 3 ? "auto" : "visible",
+                  pr: 0,
+                }}
+              >
+                {history.map((item: any, index: number) => {
+                  return (
+                    <ActivityCard
+                      key={item.id ?? index}
+                      color="#FF7F00"
+                      label={item.type_name || "Activity"}
+                      userName={item.user_name}
+                      message={item.message}
+                      date={item.date}
+                    />
+                  );
+                })}
               </Box>
-            ) : (
-              <>
-                <Typography mt={2} ml={2} variant="h5">
-                  No activities are found for team!!
-                </Typography>
-              </>
-            )}
-          </Grid>
+
+              {history.length < historyTotal && (
+                <Box display="flex" justifyContent="center" my={2}>
+                  <Button
+                    variant="outlined"
+                    startIcon={
+                      historyLoading ? (
+                        <CircularProgress size={16} color="inherit" />
+                      ) : null
+                    }
+                    onClick={() => fetchTeamHistory(historyPage + 1)}
+                    disabled={historyLoading}
+                  >
+                    See More
+                  </Button>
+                </Box>
+              )}
+            </Box>
+          ) : (
+            <>
+              <Typography className="f-14" color="text.secondary">
+                No activity found for team.
+              </Typography>
+            </>
+          )}
         </Box>
       </Drawer>
+
+      <Drawer
+        anchor="right"
+        open={projectsOpen}
+        onClose={() => !savingProjects && setProjectsOpen(false)}
+        PaperProps={{
+          sx: {
+            width: 500,
+            maxWidth: "100%",
+            backgroundColor: "#fff",
+            display: "flex",
+            flexDirection: "column",
+          },
+        }}
+      >
+        <PopupHeader
+          title="Team projects"
+          subtitle={teamInfo?.team_name || data[0]?.team_name}
+          onClose={() => setProjectsOpen(false)}
+          disabled={savingProjects}
+        />
+        <Box sx={popupBodySx}>
+          <Typography variant="body2" color="text.secondary" mb={1.5}>
+            The team can work on these projects.
+          </Typography>
+          <Stack spacing={1}>
+            {draftProjects.length === 0 ? (
+              <Typography variant="body2" color="text.secondary">
+                No projects added.
+              </Typography>
+            ) : (
+              draftProjects.map((project) => (
+                <Stack
+                  key={project.id}
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  sx={{
+                    border: "1px solid #e0e3e6",
+                    borderRadius: "8px",
+                    bgcolor: "#fff",
+                    px: "12px",
+                    py: "6px",
+                    minHeight: 42,
+                  }}
+                >
+                  <Typography
+                    className="f-14"
+                    noWrap
+                    sx={{ flex: 1, minWidth: 0, fontWeight: 500 }}
+                  >
+                    {project.name}
+                  </Typography>
+                  {Number(project.working_count) > 0 && (
+                    <Typography
+                      variant="caption"
+                      color="success.main"
+                      flexShrink={0}
+                    >
+                      {project.working_count} working
+                    </Typography>
+                  )}
+                  <IconButton
+                    size="small"
+                    aria-label="Remove project"
+                    onClick={() =>
+                      setDraftProjectIds((ids) =>
+                        ids.filter((projectId) => projectId !== project.id),
+                      )
+                    }
+                  >
+                    <IconX size={16} />
+                  </IconButton>
+                </Stack>
+              ))
+            )}
+          </Stack>
+          <Autocomplete
+            size="small"
+            sx={{ mt: 1 }}
+            options={projectOptions.filter(
+              (p) => !draftProjectIds.includes(p.id),
+            )}
+            value={null}
+            inputValue={projectSearch}
+            onInputChange={(_, value, reason) =>
+              setProjectSearch(reason === "reset" ? "" : value)
+            }
+            onChange={(_, option) => {
+              if (option) setDraftProjectIds((ids) => [...ids, option.id]);
+              setProjectSearch("");
+            }}
+            getOptionLabel={(option) => option.name}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            renderInput={(params) => (
+              <CustomTextField {...params} placeholder="Add project" />
+            )}
+          />
+        </Box>
+        <PopupFooter>
+          <Button
+            color="inherit"
+            variant="outlined"
+            onClick={() => setProjectsOpen(false)}
+            disabled={savingProjects}
+          >
+            Close
+          </Button>
+          <Button
+            color="primary"
+            variant="contained"
+            onClick={() => saveTeamProjects()}
+            disabled={savingProjects}
+          >
+            {savingProjects ? "Saving..." : "Save"}
+          </Button>
+        </PopupFooter>
+      </Drawer>
+
+      <Dialog
+        open={removeWorkingOpen}
+        onClose={() => !savingProjects && setRemoveWorkingOpen(false)}
+      >
+        <DialogTitle>Team members are working</DialogTitle>
+        <DialogContent>
+          <Typography color="textSecondary">
+            Members of this team are working on{" "}
+            {removedWorkingProjects
+              .map((p) => `${p.name} (${p.working_count} working)`)
+              .join(", ")}{" "}
+            now. Remove the team from{" "}
+            {removedWorkingProjects.length > 1 ? "these projects" : "this project"}{" "}
+            anyway?
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => setRemoveWorkingOpen(false)}
+            variant="outlined"
+            color="primary"
+            disabled={savingProjects}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={() => saveTeamProjects(true)}
+            variant="outlined"
+            color="error"
+            disabled={savingProjects}
+          >
+            Remove
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {teamId && (
         <EditTeam

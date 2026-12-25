@@ -21,20 +21,13 @@ import api from "@/utils/axios";
 import { uomOptions } from "@/app/components/apps/surveys/shared/units";
 import { SearchSelect } from "@/app/components/apps/surveys/shared/SearchSelect";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
-import FormDrawer from "@/app/components/apps/inventory-new/shared/FormDrawer";
-import FormField from "@/app/components/apps/inventory-new/shared/FormField";
+import FormModal, { ModalField, ModalField as FormField, modalOutlinedBtnSx, modalSubtitleSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import { modalToggleSx } from "@/app/components/apps/surveys/shared/modalParts";
+import { pillSx } from "@/app/components/apps/surveys/shared/listStyle";
 import { NhfSheet, apiMessage, money, uomLabel } from "../nhf-rates/types";
 import { defaultUnit, useUnits } from "@/app/components/apps/surveys/shared/units";
 import { NhfHit, TemplateDetail, TplElement, TplNode, TplSkipped, pathOf } from "./types";
-import Chip from "@/app/components/apps/surveys/shared/SurveyChip";
 import { Highlight, matchGroup, queryWords } from "@/app/components/apps/surveys/shared/Highlight";
-
-// Two-option switch: the chosen option is filled in the primary colour, the other stays plain.
-const toggleSx = {
-  "& .MuiToggleButton-root": { gap: 0.75, textTransform: "none", fontWeight: 500, color: "text.secondary", borderColor: "divider", py: 0.9 },
-  "& .MuiToggleButton-root.Mui-selected": { bgcolor: "primary.main", color: "#fff", fontWeight: 600, borderColor: "primary.main" },
-  "& .MuiToggleButton-root.Mui-selected:hover": { bgcolor: "primary.dark" },
-} as const;
 
 // ---------- one name: new template, rename template, add / rename a room or group ----------
 export const NameDrawer: React.FC<{
@@ -66,11 +59,11 @@ export const NameDrawer: React.FC<{
     if (m) setErr(m);
   };
   return (
-    <FormDrawer open={open} title={title} onClose={onClose} onSubmit={submit} isSaving={busy} submitLabel={submitLabel}>
-      <FormField label={`${label} *`} hint={err ? undefined : hint}>
+    // client's centred modal, like Add unit
+    <FormModal open={open} title={title} onClose={onClose} onSubmit={submit} isSaving={busy} submitLabel={submitLabel}>
+      <ModalField label={`${label} *`} hint={err ? undefined : hint}>
         <CustomTextField
           fullWidth
-          size="small"
           autoFocus
           value={name}
           placeholder={placeholder}
@@ -81,8 +74,8 @@ export const NameDrawer: React.FC<{
           error={!!err}
           helperText={err || undefined}
         />
-      </FormField>
-    </FormDrawer>
+      </ModalField>
+    </FormModal>
   );
 };
 
@@ -291,7 +284,6 @@ export const ElementDrawer: React.FC<{
     <FormField label={label} hint={err[k] ? undefined : opts.hint}>
       <CustomTextField
         fullWidth
-        size="small"
         value={f[k]}
         placeholder={opts.ph}
         multiline={opts.multiline}
@@ -304,9 +296,10 @@ export const ElementDrawer: React.FC<{
   );
 
   return (
-    <FormDrawer
+    // client's centred modal (was a right-hand drawer)
+    <FormModal
       open={open}
-      width={560}
+      width={640}
       title={element ? "Edit element" : `Add element · ${room?.name ?? ""}`}
       onClose={onClose}
       onSubmit={submit}
@@ -314,13 +307,13 @@ export const ElementDrawer: React.FC<{
       submitLabel={element ? "Save" : "Add element"}
     >
       {!element && template.skipped.length > 0 && (
-        <Box sx={{ border: 1, borderColor: "warning.light", bgcolor: "#fffaf0", borderRadius: 2, overflow: "hidden" }}>
+        <Box sx={{ border: "1px solid #f3d79b", bgcolor: "#fffaf0", borderRadius: "9px", overflow: "hidden" }}>
           <Stack direction="row" alignItems="center" gap={1} sx={{ px: 1.5, py: 1 }}>
-            <Typography fontWeight={600}>Skipped at import</Typography>
+            <Typography sx={{ fontSize: "0.875rem", fontWeight: 600, color: "#11142d" }}>Skipped at import</Typography>
             <Typography variant="caption" color="textSecondary">
               {template.skipped.filter((s) => s.room_name === room?.name).length} in {room?.name}
             </Typography>
-            <Button size="small" sx={{ ml: "auto" }} onClick={() => setSkAll((x) => !x)}>
+            <Button size="small" sx={{ ...modalTextBtnSx, color: "primary.main", ml: "auto", "&&&": { minHeight: 28, px: "10px", py: "3px" } }} onClick={() => setSkAll((x) => !x)}>
               {skAll ? "This area only" : `Show all (${template.skipped.length})`}
             </Button>
           </Stack>
@@ -328,23 +321,23 @@ export const ElementDrawer: React.FC<{
             Rows skipped when the template was imported (their code was not in NHF rates). Use one to fill the form, or remove it.
           </Typography>
           {skipped.map((s) => (
-            <Stack key={s.id} direction="row" alignItems="center" gap={1} sx={{ px: 1.5, py: 1, borderTop: 1, borderColor: "divider", bgcolor: skId === s.id ? "primary.light" : "background.paper" }}>
+            <Stack key={s.id} direction="row" alignItems="center" gap={1} sx={{ px: 1.5, py: 1, borderTop: "1px solid #e0e3e6", bgcolor: skId === s.id ? "primary.light" : "#fff" }}>
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography className="f-14" fontWeight={600} noWrap>{s.name}</Typography>
+                <Typography noWrap sx={{ fontSize: "0.875rem", fontWeight: 500, color: "#11142d" }}>{s.name}</Typography>
                 <Typography variant="caption" color="textSecondary">
                   {s.code ? `${s.code} · ` : ""}{[s.room_name, s.path].filter(Boolean).join(" › ")} · {s.in_nhf ? "now in NHF" : "not in NHF"}
                 </Typography>
               </Box>
-              <Button size="small" variant={skId === s.id ? "contained" : "outlined"} startIcon={skId === s.id ? <IconCheck size={14} /> : undefined} onClick={() => applySkipped(s)}>
+              <Button size="small" variant={skId === s.id ? "contained" : "outlined"} startIcon={skId === s.id ? <IconCheck size={14} /> : undefined} onClick={() => applySkipped(s)} sx={{ ...modalOutlinedBtnSx, ...(skId === s.id ? { color: "#fff", borderColor: "primary.main" } : {}), "&&&": { minHeight: 28, px: "10px", py: "3px" } }}>
                 {skId === s.id ? "Selected" : "Use"}
               </Button>
               <Tooltip title="Remove from this list">
-                <IconButton size="small" onClick={() => dismissSkipped(s)}><IconX size={16} /></IconButton>
+                <IconButton size="small" onClick={() => dismissSkipped(s)} sx={{ color: "#777e89", "&:hover": { bgcolor: "primary.light", color: "primary.main" } }}><IconX size={16} /></IconButton>
               </Tooltip>
             </Stack>
           ))}
           {!skipped.length && (
-            <Typography variant="body2" color="textSecondary" sx={{ px: 1.5, py: 1, borderTop: 1, borderColor: "divider" }}>Nothing skipped in {room?.name}.</Typography>
+            <Typography sx={{ ...modalSubtitleSx, px: 1.5, py: 1, borderTop: "1px solid #e0e3e6", bgcolor: "#fff" }}>Nothing skipped in {room?.name}.</Typography>
           )}
         </Box>
       )}
@@ -356,26 +349,26 @@ export const ElementDrawer: React.FC<{
       )}
 
       <Box>
-        <ToggleButtonGroup exclusive size="small" value={mode} onChange={(_, v) => v && changeMode(v)} fullWidth sx={toggleSx}>
+        <ToggleButtonGroup exclusive size="small" value={mode} onChange={(_, v) => v && changeMode(v)} fullWidth sx={modalToggleSx}>
           <ToggleButton value="nhf"><IconListSearch size={17} />Pick NHF code</ToggleButton>
           <ToggleButton value="custom"><IconPencil size={17} />Custom</ToggleButton>
         </ToggleButtonGroup>
-        <Typography variant="caption" color="textSecondary" display="block" sx={{ mt: 0.75 }}>
+        <Typography sx={{ ...modalSubtitleSx, fontSize: "0.78rem", mt: "6px" }}>
           {mode === "nhf" ? "Choose a code from NHF rates: the name, UOM and rate come from it." : "For a work that has no NHF code yet: type its name and, if you know it, the code and rate."}
         </Typography>
       </Box>
 
       {mode === "nhf" &&
         (picked ? (
-          <Box sx={{ border: 1, borderColor: "primary.main", borderRadius: 2, p: 1.5, display: "flex", gap: 1.5, alignItems: "center" }}>
-            <Chip label={picked.code} color="primary" variant="outlined" />
+          <Box sx={{ border: "1px solid", borderColor: "primary.main", bgcolor: "#fff", borderRadius: "9px", p: "12px", display: "flex", gap: "12px", alignItems: "center" }}>
+            <Box component="span" sx={pillSx("blue")}>{picked.code}</Box>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography className="f-14" fontWeight={600}>{picked.short_name || "-"}</Typography>
+              <Typography sx={{ fontSize: "0.875rem", fontWeight: 500, color: "#11142d" }}>{picked.short_name || "-"}</Typography>
               <Typography variant="caption" color="textSecondary">
                 {uomLabel(picked.uom)} · {money(picked.rate)} · {picked.sheet_name}
               </Typography>
             </Box>
-            <Button size="small" onClick={() => setPicked(null)}>Change</Button>
+            <Button size="small" onClick={() => setPicked(null)} sx={{ ...modalTextBtnSx, color: "primary.main", "&&&": { minHeight: 30, px: "10px", py: "4px" } }}>Change</Button>
           </Box>
         ) : (
           <>
@@ -387,7 +380,6 @@ export const ElementDrawer: React.FC<{
             <FormField label="Search NHF codes *">
               <CustomTextField
                 fullWidth
-                size="small"
                 autoFocus
                 placeholder="Code, words or both, e.g. 4600, door closer, 4328 carpet"
                 value={q}
@@ -398,21 +390,21 @@ export const ElementDrawer: React.FC<{
               />
             </FormField>
             {hits && (
-              <Box sx={{ border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden" }}>
+              <Box sx={{ border: "1px solid #e0e3e6", bgcolor: "#fff", borderRadius: "9px", overflow: "hidden", mt: "-8px" }}>
                 {hits.map((h, i) => (
                   <React.Fragment key={h.code}>
                   {queryWords(q).length > 1 && (i === 0 || hits[i - 1].match !== h.match) && (
-                    <Typography variant="caption" fontWeight={700} color="textSecondary" display="block" sx={{ px: 1.5, py: 0.5, bgcolor: "#f4f6f8", borderBottom: 1, borderColor: "divider" }}>
+                    <Typography variant="caption" fontWeight={600} color="textSecondary" display="block" sx={{ px: 1.5, py: 0.5, bgcolor: "#f8f9fa", borderBottom: "1px solid #e0e3e6" }}>
                       {matchGroup(h)}
                     </Typography>
                   )}
-                  <Stack direction="row" alignItems="center" gap={1.5} onClick={() => pick(h)} sx={{ px: 1.5, py: 1, cursor: "pointer", borderBottom: 1, borderColor: "divider", "&:last-child": { borderBottom: 0 }, "&:hover": { bgcolor: "#f8fafc" } }}>
-                    <Typography className="f-14" fontWeight={600} sx={{ minWidth: 70 }}><Highlight text={h.code} words={queryWords(q)} /></Typography>
+                  <Stack direction="row" alignItems="center" gap={1.5} onClick={() => pick(h)} sx={{ px: 1.5, py: 1, cursor: "pointer", borderBottom: "1px solid #e0e3e6", "&:last-child": { borderBottom: 0 }, "&:hover": { bgcolor: "primary.light" } }}>
+                    <Typography sx={{ minWidth: 70, fontSize: "0.875rem", fontWeight: 600, color: "#11142d" }}><Highlight text={h.code} words={queryWords(q)} /></Typography>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography className="f-14" noWrap><Highlight text={h.short_name || "-"} words={queryWords(q)} /></Typography>
+                      <Typography noWrap sx={{ fontSize: "0.875rem", color: "#11142d" }}><Highlight text={h.short_name || "-"} words={queryWords(q)} /></Typography>
                       <Typography variant="caption" color="textSecondary">{h.element_1 || "–"} · {uomLabel(h.uom)}{sheets.length > 1 ? ` · ${h.sheet_name}` : ""}</Typography>
                     </Box>
-                    <Typography className="f-14" fontWeight={600}>{money(h.rate)}</Typography>
+                    <Typography sx={{ fontSize: "0.875rem", fontWeight: 600, color: "#11142d" }}>{money(h.rate)}</Typography>
                   </Stack>
                   </React.Fragment>
                 ))}
@@ -429,7 +421,7 @@ export const ElementDrawer: React.FC<{
           {field("name", "Works name *", { ph: "e.g. renew letterplate", hint: "Short name the surveyor sees" })}
           {mode === "custom" && field("description", "Description", { ph: "Optional", multiline: true })}
           {mode === "custom" && (
-            <Grid container spacing={2}>
+            <Grid container spacing="17px">
               <Grid size={{ xs: 12, sm: 6 }}>{field("code", f.addTo ? "Code *" : "Code", { ph: f.addTo ? "e.g. DCK120" : "Optional" })}</Grid>
               <Grid size={{ xs: 12, sm: 6 }}>{field("rate", f.addTo ? "Base rate (£) *" : "Rate (£)", { ph: "0.00", hint: f.addTo ? "No uplift: it is added per project" : "Optional" })}</Grid>
             </Grid>
@@ -444,7 +436,7 @@ export const ElementDrawer: React.FC<{
           )}
           <FormField label="UOM" hint={mode === "nhf" ? "From the NHF code" : undefined}>
             {mode === "nhf" ? (
-              <CustomTextField fullWidth size="small" value={uomLabel(picked?.uom ?? f.uom)} slotProps={{ input: { readOnly: true } }} sx={{ "& .MuiInputBase-root": { bgcolor: "#f4f6f8" } }} />
+              <CustomTextField fullWidth value={uomLabel(picked?.uom ?? f.uom)} slotProps={{ input: { readOnly: true } }} sx={{ "&& .MuiInputBase-root": { bgcolor: "#eef0f2" } }} />
             ) : (
               <SearchSelect clearable={false} options={uomOptions(units.codes, f.uom)} value={f.uom} onChange={(v) => v && set("uom", v)} />
             )}
@@ -452,7 +444,7 @@ export const ElementDrawer: React.FC<{
           {field("comment", "Comment", { ph: "e.g. 3 keys for each", multiline: true })}
         </>
       )}
-    </FormDrawer>
+    </FormModal>
   );
 };
 
@@ -501,16 +493,16 @@ export const AddToNhfDrawer: React.FC<{
     setBusy(false);
   };
   return (
-    <FormDrawer open={open} title="Add code to NHF rates" onClose={onClose} onSubmit={submit} isSaving={busy} submitLabel="Add to NHF">
+    <FormModal open={open} title="Add code to NHF rates" onClose={onClose} onSubmit={submit} isSaving={busy} submitLabel="Add to NHF">
       {!sheets.length ? (
         <Alert severity="error">There is no NHF sheet yet. Upload one in NHF rates first.</Alert>
       ) : (
         <>
-          <Typography className="f-14" color="textSecondary">
+          <Typography sx={{ ...modalSubtitleSx, fontSize: "0.875rem" }}>
             Element <b>{element?.name}</b> uses code <b>{element?.code}</b>, which is not in any NHF sheet, so it has no price.
           </Typography>
           <FormField label="Code">
-            <CustomTextField fullWidth size="small" value={element?.code ?? ""} disabled />
+            <CustomTextField fullWidth value={element?.code ?? ""} disabled />
           </FormField>
           <FormField label="Add to sheet">
             <SearchSelect
@@ -521,9 +513,9 @@ export const AddToNhfDrawer: React.FC<{
             />
           </FormField>
           <FormField label="Description *">
-            <CustomTextField fullWidth size="small" value={name} onChange={(e: any) => setName(e.target.value)} error={!!err.name} helperText={err.name || undefined} />
+            <CustomTextField fullWidth value={name} onChange={(e: any) => setName(e.target.value)} error={!!err.name} helperText={err.name || undefined} />
           </FormField>
-          <Grid container spacing={2}>
+          <Grid container spacing="17px">
             <Grid size={{ xs: 6 }}>
               <FormField label="UOM">
                 <SearchSelect clearable={false} options={uomOptions(units.codes, uom)} value={uom} onChange={(v) => v && setUom(v)} />
@@ -531,13 +523,13 @@ export const AddToNhfDrawer: React.FC<{
             </Grid>
             <Grid size={{ xs: 6 }}>
               <FormField label="Base rate (£) *" hint={err.rate ? undefined : "No uplift: it is added per project"}>
-                <CustomTextField fullWidth size="small" value={rate} placeholder="0.00" onChange={(e: any) => setRate(e.target.value)} error={!!err.rate} helperText={err.rate || undefined} />
+                <CustomTextField fullWidth value={rate} placeholder="0.00" onChange={(e: any) => setRate(e.target.value)} error={!!err.rate} helperText={err.rate || undefined} />
               </FormField>
             </Grid>
           </Grid>
-          <Typography variant="caption" color="textSecondary">Every template and survey that uses {element?.code} gets this price.</Typography>
+          <Typography sx={modalSubtitleSx}>Every template and survey that uses {element?.code} gets this price.</Typography>
         </>
       )}
-    </FormDrawer>
+    </FormModal>
   );
 };

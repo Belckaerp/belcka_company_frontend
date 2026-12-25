@@ -593,7 +593,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                                             variant="body2"
                                             sx={{
                                                 fontSize: "0.8rem",
-                                                fontWeight: 600,
+                                                fontWeight: 500,
                                                 color: "#333",
                                                 mr: 1,
                                                 textTransform: "capitalize",
@@ -739,7 +739,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                 >
                     <Typography
                         variant="subtitle1"
-                        sx={{ mb: 1.5, fontSize: "0.95rem", fontWeight: 700 }}
+                        sx={{ mb: 1.5, fontSize: "0.95rem", fontWeight: 500 }}
                     >
                         {conflict.formatted_date} • Cut Preview
                     </Typography>
@@ -751,7 +751,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                             mb: 1,
                             color: "#666",
                             fontSize: "0.78rem",
-                            fontWeight: 600,
+                            fontWeight: 500,
                         }}
                     >
                         <Box>Shift</Box>
@@ -822,7 +822,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                 >
                     <Typography
                         variant="subtitle1"
-                        sx={{ mb: 1.5, fontSize: "0.95rem", fontWeight: 700 }}
+                        sx={{ mb: 1.5, fontSize: "0.95rem", fontWeight: 500 }}
                     >
                         {conflict.formatted_date} • Delete Preview
                     </Typography>
@@ -834,7 +834,7 @@ const CutDeleteCase: React.FC<CutDeleteConflictsProps> = ({
                             mb: 1,
                             color: "#666",
                             fontSize: "0.78rem",
-                            fontWeight: 600,
+                            fontWeight: 500,
                         }}
                     >
                         <Box>Type</Box>

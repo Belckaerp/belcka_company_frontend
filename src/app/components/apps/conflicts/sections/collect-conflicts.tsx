@@ -4,23 +4,22 @@ import {
   Box,
   Button,
   CircularProgress,
-  Drawer,
   Stack,
-  Tooltip,
   Typography,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import React, { useCallback, useState } from "react";
 import {
   IconChevronRight,
   IconEdit,
   IconReceipt,
-  IconX,
 } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
 import CollectAddEdit from "@/app/components/apps/collect/list/create-edit";
+import { ConflictTableRow } from "../conflict-row";
 
 export interface CollectConflict {
   conflict_type: string;
@@ -81,7 +80,7 @@ const DetailRow = ({
     <Typography sx={{ fontSize: "0.78rem", color: "#6B7280" }}>
       {label}
     </Typography>
-    <Typography sx={{ fontSize: "0.78rem", fontWeight: 600, color: "#111827" }}>
+    <Typography sx={{ fontSize: "0.78rem", fontWeight: 500, color: "#111827" }}>
       {value || "-"}
     </Typography>
   </Stack>
@@ -128,7 +127,7 @@ export const CollectConflictRow = React.memo(
       </Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography
-          sx={{ fontSize: "0.85rem", fontWeight: 700, color: "#111827" }}
+          sx={{ fontSize: "0.85rem", fontWeight: 500, color: "#111827" }}
           noWrap
         >
           {item.invoice_number || `Collect #${item.id}`}
@@ -140,7 +139,7 @@ export const CollectConflictRow = React.memo(
         </Typography>
       </Box>
       <Typography
-        sx={{ fontSize: "0.8rem", fontWeight: 700, color: "#111827", mr: 0.5 }}
+        sx={{ fontSize: "0.8rem", fontWeight: 500, color: "#111827", mr: 0.5 }}
       >
         {item.formatted_inc_tax ?? "0"}
       </Typography>
@@ -159,55 +158,27 @@ const StickyActionBar = ({
   onEdit: () => void;
   onResolve: () => void;
 }) => (
-  <Box
-    sx={{
-      flexShrink: 0,
-      px: 2.5,
-      py: 1.75,
-      borderTop: "1px solid #E5E7EB",
-      bgcolor: "#fff",
-      zIndex: 2,
-      boxShadow: "0 -4px 16px rgba(17, 24, 39, 0.06)",
-    }}
-  >
-    <Stack direction="row" spacing={1.25} flexWrap="nowrap">
-      <Button
-        variant="outlined"
-        disabled={isSaving}
-        onClick={onEdit}
-        startIcon={<IconEdit size={16} />}
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          whiteSpace: "nowrap",
-          textTransform: "none",
-          fontWeight: 600,
-          borderRadius: "8px",
-        }}
-      >
-        Edit
-      </Button>
-      <Button
-        variant="contained"
-        color="error"
-        disabled={isSaving}
-        onClick={onResolve}
-        startIcon={
-          isSaving ? <CircularProgress size={14} color="inherit" /> : null
-        }
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          whiteSpace: "nowrap",
-          textTransform: "none",
-          fontWeight: 600,
-          borderRadius: "8px",
-        }}
-      >
-        Resolve
-      </Button>
-    </Stack>
-  </Box>
+  <PopupFooter>
+    <Button
+      variant="outlined"
+      disabled={isSaving}
+      onClick={onEdit}
+      startIcon={<IconEdit size={16} />}
+    >
+      Edit
+    </Button>
+    <Button
+      variant="contained"
+      color="error"
+      disabled={isSaving}
+      onClick={onResolve}
+      startIcon={
+        isSaving ? <CircularProgress size={14} color="inherit" /> : null
+      }
+    >
+      Resolve
+    </Button>
+  </PopupFooter>
 );
 
 const CollectDetailPanel = ({
@@ -235,54 +206,17 @@ const CollectDetailPanel = ({
         bgcolor: "#fff",
       }}
     >
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          px: 2.5,
-          py: 2,
-          borderBottom: "1px solid #E5E7EB",
-          bgcolor: "#FAFAFA",
-          flexShrink: 0,
-        }}
-      >
-        <Box>
-          <Typography
-            sx={{ fontSize: "0.92rem", fontWeight: 700, color: "#111827" }}
-          >
-            {conflict.invoice_number || `Collect #${conflict.id}`}
-          </Typography>
-          <Typography sx={{ fontSize: "0.7rem", color: "#6B7280" }}>
-            Collect amount conflict
-          </Typography>
-        </Box>
-        <Tooltip title="Close">
-          <Box
-            component="span"
-            onClick={onClose}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 28,
-              height: 28,
-              bgcolor: "#F3F4F6",
-              borderRadius: "8px",
-              cursor: "pointer",
-              "&:hover": { bgcolor: "#E5E7EB" },
-            }}
-          >
-            <IconX size={15} />
-          </Box>
-        </Tooltip>
-      </Box>
+      <PopupHeader
+        title={conflict.invoice_number || `Collect #${conflict.id}`}
+        subtitle="Collect amount conflict"
+        onClose={onClose}
+      />
 
-      <Box sx={{ flex: 1, overflowY: "auto", p: 2.5 }}>
+      <Box sx={popupBodySx}>
         <Typography
           sx={{
             fontSize: "0.7rem",
-            fontWeight: 700,
+            fontWeight: 500,
             color: "#6B7280",
             textTransform: "uppercase",
             letterSpacing: "0.06em",
@@ -397,11 +331,15 @@ const CollectConflicts = ({ data, onResolved }: CollectConflictListProps) => {
   return (
     <>
       {data.map((item) => (
-        <CollectConflictRow
+        <ConflictTableRow
           key={item.id}
-          item={item}
-          onClick={() => setOpenConflict(item)}
-          onEdit={handleEdit}
+          type="Collect"
+          title={item.invoice_number || `Collect #${item.id}`}
+          subtitle={[item.project_name, item.created_by_name, item.formatted_inc_tax ?? "0"]
+            .filter(Boolean)
+            .join(" · ")}
+          date={item.created_at}
+          onOpen={() => setOpenConflict(item)}
         />
       ))}
 
@@ -412,9 +350,8 @@ const CollectConflicts = ({ data, onResolved }: CollectConflictListProps) => {
         PaperProps={{
           sx: {
             width: { xs: "100%", sm: 480 },
-            borderTopLeftRadius: 18,
-            borderBottomLeftRadius: 18,
             overflow: "hidden",
+            bgcolor: "#fff",
           },
         }}
       >

@@ -10,7 +10,7 @@ import {
   IconButton,
   Typography,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { IconX } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
@@ -507,15 +507,15 @@ const CreateInvoice = ({
         justifyContent="space-between"
       >
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={handleClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={handleClose}>
+            <ArrowBackIcon size={18} />
           </IconButton>
           <Typography variant="h6" fontWeight={600}>
             {isEdit ? "Edit Invoice" : "Create Invoice"}
           </Typography>
         </Box>
-        <IconButton onClick={handleClose}>
-          <IconX />
+        <IconButton size="small" onClick={handleClose}>
+          <IconX size={18} />
         </IconButton>
       </Box>
 
@@ -1157,15 +1157,9 @@ const CreateInvoice = ({
           <Button
             color="inherit"
             onClick={handleClose}
-            variant="contained"
-            size="large"
+            variant="outlined"
             disabled={saving}
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-              minWidth: 100,
-            }}
+            sx={{ minWidth: 88 }}
           >
             Close
           </Button>

@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
-  IconButton,
   Typography,
   Button,
   InputLabel,
   Avatar,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import Drawer, {
+  PopupFooter,
+  PopupHeader,
+  popupBodySx,
+} from "@/app/components/common/CenterDrawer";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import { useDropzone } from "react-dropzone";
@@ -183,27 +185,16 @@ const SupplierForm: React.FC<SupplierFormProps> = ({
       onClose={onClose}
       sx={{
         width: 480,
-        "& .MuiDrawer-paper": { width: 480, backgroundColor: "#f9f9f9" },
+        "& .MuiDrawer-paper": { width: 480, backgroundColor: "#fff" },
       }}
     >
-      <Box display="flex" flexDirection="column" height="100%">
-        <Box display="flex" alignItems="center" p={1} pb={0}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
-          </IconButton>
-          <Typography variant="h6" fontWeight={700}>
-            {supplierId ? "Edit Supplier" : "Add Supplier"}
-          </Typography>
-        </Box>
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+        <PopupHeader
+          title={supplierId ? "Edit Supplier" : "Add Supplier"}
+          onClose={onClose}
+        />
 
-        <Box
-          sx={{
-            flex: 1,
-            overflowY: "auto",
-            paddingRight: 1,
-            px: 2,
-          }}
-        >
+        <Box sx={popupBodySx}>
           <form
             className="address-form"
             onKeyDown={(e) => {
@@ -509,41 +500,21 @@ const SupplierForm: React.FC<SupplierFormProps> = ({
             </Box>
           </form>
         </Box>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "start",
-            gap: 2,
-            p: 2,
-            mt: "auto",
-          }}
-        >
+        <PopupFooter>
+          <Button color="inherit" variant="outlined" onClick={onClose}>
+            Close
+          </Button>
           <Button
             color="primary"
             variant="contained"
-            size="large"
             type="submit"
             onClick={onSubmit}
             disabled={isSaving}
-            sx={{ borderRadius: 3 }}
             className="drawer_buttons"
           >
             {isSaving ? "Saving..." : "Save"}
           </Button>
-          <Button
-            color="inherit"
-            onClick={onClose}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
-          >
-            Close
-          </Button>
-        </Box>
+        </PopupFooter>
       </Box>
     </Drawer>
   );

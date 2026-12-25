@@ -1,4 +1,5 @@
 'use client';
+import {pageTabsSx} from '@/utils/theme/compactTokens';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
     Box,
@@ -37,6 +38,7 @@ import CustomTextField from '@/app/components/forms/theme-elements/CustomTextFie
 import InventoryTable from '../../inventory-new/shared/InventoryTable';
 import ConfirmDialog from '../../inventory-new/shared/ConfirmDialog';
 import FilterButton from '../../inventory-new/shared/FilterButton';
+import {presentOptions} from '@/utils/uniqueFilterOptions';
 import FleetNav, {FLEET_PAGE_SX} from '../shared/fleet-nav';
 import ImportDialog, {PreviewRow} from '../shared/import-dialog';
 import {downloadExcel, normaliseReg, parseAmount, parseDate, pick} from '../lib/csv';
@@ -87,7 +89,7 @@ const RoadCostsPage: React.FC = () => {
     const [search, setSearch] = useState('');
     const [filters, setFilters] = useState({type: '', vehicle: '', source: ''});
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     const [importOpen, setImportOpen] = useState(false);
     const [toUndo, setToUndo] = useState<ImportBatch | null>(null);
     const [conflictView, setConflictView] = useState<'open' | 'all'>('open');
@@ -168,10 +170,7 @@ const RoadCostsPage: React.FC = () => {
             if (filters.vehicle && String(e.vehicle_id) !== filters.vehicle) return false;
             if (filters.source && (e.import_id ? e.supplier : 'Added by hand') !== filters.source) return false;
             if (!term) return true;
-            return [e.registration ?? '', e.supplier, e.note, e.invoice_no]
-                .join(' ')
-                .toLowerCase()
-                .includes(term);
+            return [e.registration ?? '', e.supplier, e.note, e.invoice_no].join(' ').toLowerCase().includes(term);
         });
     }, [charges, filters, search]);
 
@@ -256,7 +255,7 @@ const RoadCostsPage: React.FC = () => {
         columnHelper.accessor('cost', {
             header: 'Amount',
             cell: ({row}) => (
-                <Typography className="f-14" fontWeight={700} sx={{pl: 1, fontVariantNumeric: 'tabular-nums'}}>
+                <Typography className="f-14" fontWeight={600} sx={{pl: 1, fontVariantNumeric: 'tabular-nums'}}>
                     {money(row.original.cost)}
                 </Typography>
             ),
@@ -414,7 +413,7 @@ const RoadCostsPage: React.FC = () => {
                 spacing={1}
             >
                 <Box>
-                    <Typography variant="h5" fontWeight={700}>
+                    <Typography variant="h5" fontWeight={600}>
                         Road costs
                     </Typography>
                     <Typography variant="body2" color="textSecondary">
@@ -430,7 +429,7 @@ const RoadCostsPage: React.FC = () => {
                 </Button>
             </Stack>
 
-            <Tabs value={section} onChange={(_, v: Section) => changeSection(v)} sx={{px: 2, mt: 1}}>
+            <Tabs value={section} onChange={(_, v: Section) => changeSection(v)} sx={[pageTabsSx, {mt: 1}]}>
                 <Tab value="charges" label={`Charges (${charges.length})`} />
                 <Tab value="imports" label={`Imports (${chargeImports.length})`} />
                 <Tab
@@ -505,7 +504,11 @@ const RoadCostsPage: React.FC = () => {
                                     {
                                         key: 'type',
                                         label: 'Type',
-                                        options: ROAD_TYPES.map((k) => ({value: k, label: EVENT_TYPES[k].label})),
+                                        // only the types of the loaded charges
+                                        options: presentOptions(ROAD_TYPES, charges, (k) => k, (e) => e.type).map((k) => ({
+                                            value: k,
+                                            label: EVENT_TYPES[k].label,
+                                        })),
                                     },
                                     {
                                         key: 'vehicle',
@@ -518,7 +521,7 @@ const RoadCostsPage: React.FC = () => {
                             />
                         </Stack>
                         <Button
-                            variant="outlined"
+                            variant="contained"
                             startIcon={<IconDownload size={18} />}
                             disabled={!rows.length}
                             onClick={exportCsv}
@@ -636,7 +639,11 @@ const RoadCostsPage: React.FC = () => {
                             Rows from fuel and charge imports that could not be placed on a vehicle, and weeks over the
                             fuel limit.
                         </Typography>
-                        <Tabs value={conflictView} onChange={(_, v) => setConflictView(v)} sx={{minHeight: 0}}>
+                        <Tabs
+                            value={conflictView}
+                            onChange={(_, v) => setConflictView(v)}
+                            sx={[pageTabsSx, {px: 0, minHeight: 0}]}
+                        >
                             <Tab value="open" label={`Open (${openConflicts.length})`} sx={{minHeight: 0, py: 1}} />
                             <Tab value="all" label="All" sx={{minHeight: 0, py: 1}} />
                         </Tabs>
@@ -662,12 +669,7 @@ const RoadCostsPage: React.FC = () => {
                             {header: 'Source', render: (c) => c.source},
                             {
                                 header: 'Vehicle',
-                                render: (c) =>
-                                    c.vehicle_id ? (
-                                        <RegPlate registration={c.registration ?? '-'} />
-                                    ) : (
-                                        '-'
-                                    ),
+                                render: (c) => (c.vehicle_id ? <RegPlate registration={c.registration ?? '-'} /> : '-'),
                             },
                             {header: 'Amount', render: (c) => money(c.amount)},
                             {

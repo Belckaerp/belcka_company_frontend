@@ -10,10 +10,8 @@ import {
     DialogContent,
     IconButton,
     Divider,
-    Drawer,
     Avatar,
     Tooltip,
-    MenuItem,
     TableContainer,
     Table,
     TableHead,
@@ -30,6 +28,7 @@ import {
     DialogActions,
     Chip,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
     getCoreRowModel,
     getFilteredRowModel,
@@ -48,11 +47,7 @@ import {
     IconChevronLeft,
     IconChevronRight,
     IconEdit,
-    IconEye,
-    IconHistory,
-    IconNotes,
     IconSearch,
-    IconSettings,
     IconX,
 } from '@tabler/icons-react';
 import { useSession } from "next-auth/react";
@@ -61,6 +56,7 @@ import CustomCheckbox from "../../forms/theme-elements/CustomCheckbox";
 import {
     addDays,
     addMonths,
+    differenceInCalendarDays,
     endOfMonth,
     endOfWeek,
     format,
@@ -74,53 +70,19 @@ import {
     startOfWeek,
     subMonths,
 } from "date-fns";
-import CustomSelect from "../../forms/theme-elements/CustomSelect";
+import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Image from "next/image";
-import DateRangePickerBox from "../../common/DateRangePickerBox";
 import AddLeave from "../time-clock/time-clock-details/leaves/add-leave";
-import LeaveSetting from "./leave-settings/leave-setting";
-import { useSearchParams } from "next/navigation";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
+import { userMatchesSearch } from "@/utils/userSearch";
 interface UserLeaveProps {
     active: boolean;
     name: string | null;
     userId: any;
     companyId: number;
 }
-
-const STORAGE_KEY = "leave-range";
-
-const loadDateRangeFromStorage = () => {
-    try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored) {
-            const parsed = JSON.parse(stored);
-            return {
-                startDate: parsed.startDate ? new Date(parsed.startDate) : null,
-                endDate: parsed.endDate ? new Date(parsed.endDate) : null,
-            };
-        }
-    } catch (error) {
-        console.error("Error loading date range from localStorage:", error);
-    }
-    return null;
-};
-
-const saveDateRangeToStorage = (
-    startDate: Date | null,
-    endDate: Date | null
-) => {
-    try {
-        const dateRange = {
-            startDate: startDate ? startDate.toDateString() : null,
-            endDate: endDate ? endDate.toDateString() : null,
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(dateRange));
-    } catch (error) {
-        console.error("Error saving date range to localStorage:", error);
-    }
-};
 
 const LEAVE_TYPE_COLOR: Record<string, string> = {
     paid: "#4CBC6D",
@@ -177,6 +139,30 @@ const getLeaveColor = (leave: any) => {
     return LEAVE_TYPE_COLOR[getLeaveType(leave)] || leave?.color || "#4CBC6D";
 };
 
+// Due relative to today: upcoming → "In N days", running → "Today", finished → "Past".
+const getLeaveDue = (leave: any) => {
+    const leaveStart = parseLeaveDate(leave?.start_date || leave?.leave_date);
+    if (!leaveStart) return { label: "-", sortValue: Number.MAX_SAFE_INTEGER };
+
+    const leaveEnd = parseLeaveDate(leave?.end_date) || leaveStart;
+    const today = startOfDay(new Date());
+    const daysToStart = differenceInCalendarDays(leaveStart, today);
+
+    if (differenceInCalendarDays(leaveEnd, today) < 0) {
+        return { label: "Past", sortValue: 100000 - differenceInCalendarDays(leaveEnd, today) };
+    }
+    if (daysToStart <= 0) return { label: "Today", sortValue: 0 };
+
+    return { label: `In ${daysToStart} day${daysToStart > 1 ? "s" : ""}`, sortValue: daysToStart };
+};
+
+const getLeaveStatus = (leave: any) => {
+    const status = Number(leave?.status ?? leave?.request_status);
+    if (status === 5) return { label: "Approved", color: "success" as const };
+    if (status === 12) return { label: "Rejected", color: "error" as const };
+    return { label: "Requested", color: "warning" as const };
+};
+
 const getMonthDays = (month: Date) => {
     const monthStart = startOfMonth(month);
     const monthEnd = endOfMonth(month);
@@ -197,8 +183,6 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                   userId,
                                                   companyId,
                                               }) => {
-    const searchParams = useSearchParams();
-
     const [data, setData] = useState<any[]>([]);
     const [totalLeaves, setTotalLeaves] = useState<number>(0);
     
@@ -219,79 +203,15 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
     const [note, setNote] = useState("");
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [loading, setLoading] = useState(false);
-    const [open, setOpen] = useState(false);
-    const [history, setHistory] = useState<any[]>([]);
     const [addLeaveSidebar, setAddLeaveSidebar] = useState<boolean>(false);
     const [editLeaveRequest, setEditLeaveRequest] = useState<any | undefined>();
 
-    const today = new Date();
-    const defaultStart = new Date(today.getFullYear(), 0, 1);
-    const defaultEnd = new Date(today.getFullYear(), 11, 31);
-
-    const [settingOpen, setSettingOpen] = useState(false);
-    const handleSettingOpen = () => setSettingOpen(true);
-    const handleSettingClose = async () => setSettingOpen(false);
     const [calendarOpen, setCalendarOpen] = useState(false);
     const [calendarMonth, setCalendarMonth] = useState<Date>(startOfMonth(new Date()));
     const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date>(new Date());
     const [calendarLeaves, setCalendarLeaves] = useState<any[]>([]);
     const [calendarLoading, setCalendarLoading] = useState(false);
     
-    const getInitialDates = () => {
-        const urlStart = searchParams?.get("leave_start");
-        const urlEnd = searchParams?.get("leave_end");
-
-        if (urlStart && urlEnd) {
-            const parsedStart = new Date(urlStart);
-            const parsedEnd = new Date(urlEnd);
-            // Validate dates are real
-            if (!isNaN(parsedStart.getTime()) && !isNaN(parsedEnd.getTime())) {
-                return { startDate: parsedStart, endDate: parsedEnd };
-            }
-        }
-
-        const stored = loadDateRangeFromStorage();
-        if (stored && stored.startDate && stored.endDate) {
-            return { startDate: stored.startDate, endDate: stored.endDate };
-        }
-
-        return { startDate: defaultStart, endDate: defaultEnd };
-    };
-
-    const initialDates = getInitialDates();
-    const [startDate, setStartDate] = useState<Date | null>(initialDates.startDate);
-    const [endDate, setEndDate] = useState<Date | null>(initialDates.endDate);
-
-    // update the date range state immediately
-    useEffect(() => {
-        const urlStart = searchParams?.get("leave_start");
-        const urlEnd = searchParams?.get("leave_end");
-
-        if (urlStart && urlEnd) {
-            const parsedStart = new Date(urlStart);
-            const parsedEnd = new Date(urlEnd);
-            if (!isNaN(parsedStart.getTime()) && !isNaN(parsedEnd.getTime())) {
-                setStartDate(parsedStart);
-                setEndDate(parsedEnd);
-            }
-        }
-    }, [searchParams]);
-
-    const handleDateRangeChange = (range: { from: Date | null; to: Date | null }) => {
-        if (range.from && range.to) {
-            setStartDate(range.from);
-            setEndDate(range.to);
-            saveDateRangeToStorage(range.from, range.to);
-        }
-    };
-
-    const handleOpen = () => {
-        setOpen(true);
-        if (startDate && endDate) fetchLeaveHistory(startDate, endDate);
-    };
-
-    const handleClose = () => setOpen(false);
-
     const handleEdit = (request: any) => {
         const updatedRequest = { ...request, user_leave_id: request.id };
         delete updatedRequest.id;
@@ -302,38 +222,16 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
     const closeAddLeaveSidebar = () => {
         setAddLeaveSidebar(false);
         setEditLeaveRequest(undefined);
-        if (startDate && endDate) fetchLeaves(startDate, endDate);
+        fetchLeaves();
     };
 
-    const fetchLeaveHistory = async (start: Date, end: Date) => {
-        try {
-            const startDateStr = format(start, "dd/MM/yyyy");
-            const endDateStr = format(end, "dd/MM/yyyy");
-            const res = await api.get(`requests/get-history?company_id=${user.company_id}&start_date=${startDateStr}&end_date=${endDateStr}&user_id=${userId}&type=110`);
-            if (res.data?.IsSuccess){
-                setHistory(res.data.info || []);   
-            }
-        } catch (err) {
-            console.error("Failed to fetch history:", err);
-        }
-    };
-
-    useEffect(() => {
-        if (active) {
-            if (startDate && endDate) fetchLeaveHistory(startDate, endDate);
-        }
-    }, []);
-
-    const fetchLeaves = async (start: Date, end: Date): Promise<void> => {
+    const fetchLeaves = async (): Promise<void> => {
         setFetchLeave(true);
         try {
-            const startDateStr = format(start, "dd/MM/yyyy");
-            const endDateStr = format(end, "dd/MM/yyyy");
             const payload = {
                 company_id: user.company_id,
-                start_date: startDateStr,
-                end_date: endDateStr,
                 user_id: userId,
+                all_leaves: true,
             };
             const res = await api.post(`user-leaves/get-list`, payload);
             if (res.data) {
@@ -369,10 +267,10 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
     };
 
     const openLeaveCalendar = () => {
-        const baseDate = startDate || new Date();
-        const month = startOfMonth(baseDate);
+        const today = new Date();
+        const month = startOfMonth(today);
         setCalendarMonth(month);
-        setSelectedCalendarDate(baseDate);
+        setSelectedCalendarDate(today);
         setCalendarOpen(true);
         fetchCalendarLeaves(month);
     };
@@ -399,7 +297,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
 
       useEffect(() => {
         if (!userId || !active ) return;
-       if (startDate && endDate) fetchLeaves(startDate, endDate);
+        fetchLeaves();
       }, [userId, active]);
 
     const handleSubmitAction = async () => {
@@ -414,23 +312,18 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
             );
             toast.success(res.data.message);
             setOpenActionModal(false);
-            if (startDate && endDate) fetchLeaves(startDate, endDate);
+            fetchLeaves();
         } catch (error) {
         } finally {
             setLoading(false);
         }
     };
 
-    const TYPE_COLOR: Record<string, string> = {
-        unpaid: "#FF7F00",
-        paid: "#4CBC6D",
-    };
-
     const filteredData = useMemo(() => {
         return data.filter((item) => {
             const search = searchTerm.toLowerCase();
             const matchesSearch =
-                item.user_name?.toLowerCase().includes(search) ||
+                userMatchesSearch(item, searchTerm) ||
                 item.total_payable_amount?.toLowerCase().includes(search);
             return matchesSearch;
         });
@@ -577,13 +470,13 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                         <Avatar
                             src={user.user_image ? user.user_image : ""}
                             alt={user.name}
-                            sx={{ width: 36, height: 36 }}
+                            sx={{ width: 32, height: 32 }}
                         />
                         <Box>
                             <Typography
                                 className="f-14"
                                 color="textPrimary"
-                                sx={{ width: 190 }}
+                                sx={{ maxWidth: 190, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
                             >
                                 {user.user_name ?? "-"}
                             </Typography>
@@ -604,6 +497,34 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                             {item.leave_name}
                         </Typography>
                     </Stack>
+                );
+            },
+        }),
+
+        columnHelper.accessor((row) => getLeaveDue(row).sortValue, {
+            id: "due",
+            header: () => "Due",
+            enableSorting: true,
+            cell: ({ row }) => (
+                <Typography className="f-14" sx={{ whiteSpace: "nowrap" }}>
+                    {getLeaveDue(row.original).label}
+                </Typography>
+            ),
+        }),
+
+        columnHelper.accessor((row) => getLeaveStatus(row).label, {
+            id: "status",
+            header: () => "Status",
+            enableSorting: true,
+            cell: ({ row }) => {
+                const status = getLeaveStatus(row.original);
+                return (
+                    <Chip
+                        label={status.label}
+                        color={status.color}
+                        size="small"
+                        variant="outlined"
+                    />
                 );
             },
         }),
@@ -665,30 +586,13 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                 </Tooltip>
                             </>
                         ) : (
-                            <Box display={"flex"} gap={1} alignItems={"center"}>
-                                {!isDeleteRequest && (
-                                    <Tooltip title="Edit">
-                                        <IconButton onClick={() => handleEdit(item)} color="primary">
-                                            <IconEdit size={16} />
-                                        </IconButton>
-                                    </Tooltip>
-                                )}
-
-                                {item.status_text && (
-                                    <Chip
-                                        label={item.status_text}
-                                        color={
-                                            item.status == 5
-                                                ? "success"
-                                                : item.status == 12
-                                                    ? "error"
-                                                    : "warning"
-                                        }
-                                        size="small"
-                                        variant="outlined"
-                                    />
-                                )}
-                            </Box>
+                            !isDeleteRequest && (
+                                <Tooltip title="Edit">
+                                    <IconButton onClick={() => handleEdit(item)} color="primary">
+                                        <IconEdit size={16} />
+                                    </IconButton>
+                                </Tooltip>
+                            )
                         )}
                     </Stack>
                 );
@@ -757,16 +661,6 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                 spacing={1.5}
                                 alignItems="center"
                             >
-                                <Grid size={{ xs: 12, sm: 'auto' }}>
-                                    <Box className="date_range_picker">
-                                        <DateRangePickerBox
-                                            from={startDate}
-                                            to={endDate}
-                                            onChange={handleDateRangeChange}
-                                        />
-                                    </Box>
-                                </Grid>
-
                                 <Grid size={{ xs: 12, sm: 'grow' }}>
                                     <TextField
                                         size="small"
@@ -795,36 +689,18 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                             >
                                 <Grid size="auto">
                                     <Typography
+                                        className="f-14"
                                         sx={{
-                                            color: "#047bff",
-                                            bgcolor: "action.hover",
-                                            borderRadius: 2,
-                                            px: 2,
-                                            py: 0.9,
+                                            color: "primary.main",
+                                            bgcolor: "primary.light",
+                                            borderRadius: "8px",
+                                            px: 1.5,
+                                            py: 0.75,
                                             whiteSpace: "nowrap",
-                                            fontSize: "0.95rem",
                                         }}
                                     >
                                         Leaves Taken ({totalLeaves})
                                     </Typography>
-                                </Grid>
-
-                                <Grid size="auto">
-                                    <Button
-                                        color="inherit"
-                                        startIcon={<IconHistory />}
-                                        variant="contained"
-                                        sx={{
-                                            backgroundColor: "transparent",
-                                            borderRadius: 3,
-                                            color: "#047bff",
-                                            textTransform: "none",
-                                            px: 2,
-                                        }}
-                                        onClick={handleOpen}
-                                    >
-                                        Leave History
-                                    </Button>
                                 </Grid>
 
                                 <Grid size="auto">
@@ -838,9 +714,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                 </Grid>
 
                                 <Grid size="auto">
-                                    <IconButton onClick={handlePopoverOpen} color="primary">
-                                        <IconEye />
-                                    </IconButton>
+                                    <ColumnsButton onClick={handlePopoverOpen} />
                                 
                                     <Popover
                                         open={Boolean(anchorEl2)}
@@ -929,10 +803,10 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                               backgroundColor: '#f8fafc',
                                           },
                                           '& .MuiFormControlLabel-label': {
-                                              fontSize: '14px',
+                                              fontSize: "0.875rem",
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
-                                              fontWeight: 600,
+                                              fontWeight: 500,
                                           },
                                       }}
                                       onClick={(e) => e.stopPropagation()}
@@ -968,7 +842,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                   backgroundColor: '#f8fafc',
                                               },
                                               '& .MuiFormControlLabel-label': {
-                                                  fontSize: '14px',
+                                                  fontSize: "0.875rem",
                                                   lineHeight: 1.35,
                                                   whiteSpace: 'nowrap',
                                               },
@@ -994,17 +868,6 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
             </Popover>
                                 </Grid>
 
-                                <Grid size="auto">
-                                    <IconButton
-                                        onClick={handleSettingOpen}
-                                        color="primary"
-                                        size="small"
-                                    >
-                                        <IconSettings size={20} />
-                                    </IconButton>
-    
-                                    <LeaveSetting open={settingOpen} onClose={handleSettingClose} />
-                                </Grid>
                             </Grid>
                         </Grid>
                     </Grid>
@@ -1027,8 +890,8 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                     <TableCell
                                                         key={header.id}
                                                         sx={{
-                                                            paddingTop: "10px",
-                                                            paddingBottom: "10px",
+                                                            paddingTop: "8px",
+                                                            paddingBottom: "8px",
                                                             width:
                                                                 header.column.id == "select" ? 30 : "auto",
                                                         
@@ -1053,7 +916,7 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                                                 "&:hover .hoverIcon": { opacity: 1 },
                                                             }}
                                                         >
-                                                            <Typography variant="subtitle2">
+                                                            <Typography variant="subtitle2" component="div">
                                                                 {flexRender(
                                                                     header.column.columnDef.header,
                                                                     header.getContext()
@@ -1163,82 +1026,10 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
 
                     <Divider />
 
-                    {/* Pagination */}
-                    <Stack
-                        gap={1}
-                        pr={3}
-                        pt={1}
-                        pl={3}
-                        pb={1}
-                        alignItems="center"
-                        direction={{ xs: "column", sm: "row" }}
-                        justifyContent="space-between"
-                    >
-                        <Box display="flex" alignItems="center" gap={1}>
-                            <Typography color="textSecondary" className="f-14">
-                                {table.getPrePaginationRowModel().rows.length} Rows
-                            </Typography>
-                        </Box>
-                        <Box
-                            sx={{ display: { xs: "block", sm: "flex" } }}
-                            alignItems="center"
-                        >
-                            <Stack direction="row" alignItems="center">
-                                <Typography color="textSecondary" className="f-14">
-                                    Page
-                                </Typography>
-                                <Typography
-                                    color="textSecondary"
-                                    className="f-14"
-                                    fontWeight={600}
-                                    ml={1}
-                                >
-                                    {table.getState().pagination.pageIndex + 1} of{" "}
-                                    {table.getPageCount()}
-                                </Typography>
-                                <Typography color="textSecondary" ml={"3px"} className="f-14">
-                                    {" "}
-                                    | Entries :{" "}
-                                </Typography>
-                            </Stack>
-                            <Stack
-                                ml={"5px"}
-                                direction="row"
-                                alignItems="center"
-                                color="textSecondary"
-                            >
-                                <CustomSelect
-                                    className="custom-select"
-                                    value={table.getState().pagination.pageSize}
-                                    onChange={(e: { target: { value: any } }) => {
-                                        table.setPageSize(Number(e.target.value));
-                                    }}
-                                >
-                                    {[50, 100, 250, 500].map((pageSize) => (
-                                        <MenuItem key={pageSize} value={pageSize}>
-                                            {pageSize}
-                                        </MenuItem>
-                                    ))}
-                                </CustomSelect>
-                                <IconButton
-                                    size="small"
-                                    sx={{ width: "30px" }}
-                                    onClick={() => table.previousPage()}
-                                    disabled={!table.getCanPreviousPage()}
-                                >
-                                    <IconChevronLeft />
-                                </IconButton>
-                                <IconButton
-                                    size="small"
-                                    sx={{ width: "30px" }}
-                                    onClick={() => table.nextPage()}
-                                    disabled={!table.getCanNextPage()}
-                                >
-                                    <IconChevronRight />
-                                </IconButton>
-                            </Stack>
-                        </Box>
-                    </Stack>
+                    <TablePaginationFooter
+                        table={table}
+                        totalRows={table.getPrePaginationRowModel().rows.length}
+                    />
 
                     {/* Approve / Reject dialog */}
                     <Dialog
@@ -1310,402 +1101,200 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                         sx={{
                             "& .MuiDrawer-paper": {
                                 width: { xs: "100%", sm: 760 },
-                                p: { xs: 2, sm: 3 },
-                                backgroundColor: "#f8fafc",
+                                backgroundColor: "#fff",
                             },
                         }}
                     >
-                        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                            <Box>
-                                <Typography variant="h5" fontWeight={700}>
-                                    {name ? `${name}'s Leave Calendar` : "Leave Calendar"}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    Approved and pending leave requests
-                                </Typography>
-                            </Box>
-                            <IconButton onClick={closeLeaveCalendar}>
-                                <IconX />
-                            </IconButton>
-                        </Box>
+                        <PopupHeader
+                            title={name ? `${name}'s Leave Calendar` : "Leave Calendar"}
+                            subtitle="Approved and pending leave requests"
+                            onClose={closeLeaveCalendar}
+                        />
 
-                        <Stack direction="row" spacing={3} alignItems="center" mb={2}>
-                            <Stack direction="row" spacing={1} alignItems="center">
-                                <Box sx={{ width: 12, height: 12, borderRadius: "50%", bgcolor: LEAVE_TYPE_COLOR.paid }} />
-                                <Typography color="text.secondary">Paid</Typography>
-                            </Stack>
-                            <Stack direction="row" spacing={1} alignItems="center">
-                                <Box sx={{ width: 12, height: 12, borderRadius: "50%", bgcolor: LEAVE_TYPE_COLOR.unpaid }} />
-                                <Typography color="text.secondary">Unpaid</Typography>
-                            </Stack>
-                            <Stack direction="row" spacing={1} alignItems="center">
-                                <Box sx={{ width: 12, height: 12, borderRadius: "50%", bgcolor: LEAVE_STATUS_COLOR.pending }} />
-                                <Typography color="text.secondary">Pending</Typography>
-                            </Stack>
-                        </Stack>
-
-                        <Box
-                            sx={{
-                                bgcolor: "#fff",
-                                border: "1px solid #e5e7eb",
-                                borderRadius: 3,
-                                overflow: "hidden",
-                                boxShadow: "0 1px 3px rgba(15, 23, 42, 0.08)",
-                            }}
-                        >
-                            <Box
-                                display="flex"
-                                alignItems="center"
-                                justifyContent="space-between"
-                                sx={{ px: 2, py: 1.5, borderBottom: "1px solid #e5e7eb" }}
-                            >
-                                <IconButton onClick={() => changeCalendarMonth(subMonths(calendarMonth, 1))}>
-                                    <IconChevronLeft />
-                                </IconButton>
-                                <Typography variant="h5" fontWeight={700}>
-                                    {format(calendarMonth, "MMMM yyyy")}
-                                </Typography>
-                                <IconButton onClick={() => changeCalendarMonth(addMonths(calendarMonth, 1))}>
-                                    <IconChevronRight />
-                                </IconButton>
-                            </Box>
-
-                            <Grid container columns={7}>
-                                {["SUN", "MON", "TUE", "WED", "THUR", "FRI", "SAT"].map((day) => (
-                                    <Grid key={day} size={1}>
-                                        <Typography
-                                            sx={{
-                                                p: 1.25,
-                                                fontSize: 13,
-                                                fontWeight: 700,
-                                                color: day === "SUN" || day === "SAT" ? "#ff4d4f" : "text.primary",
-                                                borderBottom: "1px solid #e5e7eb",
-                                            }}
-                                        >
-                                            {day}
-                                        </Typography>
-                                    </Grid>
-                                ))}
-
-                                {calendarDays.map((day) => {
-                                    const dayLeaves = leavesForDate(day);
-                                    const selected = isSameDay(day, selectedCalendarDate);
-
-                                    return (
-                                        <Grid key={day.toISOString()} size={1}>
-                                            <Box
-                                                onClick={() => setSelectedCalendarDate(day)}
-                                                sx={{
-                                                    minHeight: { xs: 76, sm: 96 },
-                                                    p: 1,
-                                                    borderRight: "1px solid #e5e7eb",
-                                                    borderBottom: "1px solid #e5e7eb",
-                                                    cursor: "pointer",
-                                                    bgcolor: selected ? "#e8f1ff" : "#fff",
-                                                    opacity: isSameMonth(day, calendarMonth) ? 1 : 0.48,
-                                                    "&:hover": { bgcolor: selected ? "#e8f1ff" : "#f8fafc" },
-                                                }}
-                                            >
-                                                <Typography
-                                                    sx={{
-                                                        fontSize: 16,
-                                                        fontWeight: selected ? 700 : 500,
-                                                        color:
-                                                            day.getDay() === 0 || day.getDay() === 6
-                                                                ? "#ff4d4f"
-                                                                : "text.primary",
-                                                    }}
-                                                >
-                                                    {format(day, "d")}
-                                                </Typography>
-
-                                                <Stack spacing={0.5} mt={1}>
-                                                    {dayLeaves.slice(0, 2).map((leave) => (
-                                                        <Box
-                                                            key={`${leave.id}-${day.toISOString()}`}
-                                                            sx={{
-                                                                height: 7,
-                                                                borderRadius: 4,
-                                                                bgcolor: getLeaveColor(leave),
-                                                            }}
-                                                        />
-                                                    ))}
-                                                    {dayLeaves.length > 2 && (
-                                                        <Typography variant="caption" color="text.secondary">
-                                                            +{dayLeaves.length - 2} more
-                                                        </Typography>
-                                                    )}
-                                                </Stack>
-                                            </Box>
-                                        </Grid>
-                                    );
-                                })}
-                            </Grid>
-                        </Box>
-
-                        <Box mt={3}>
-                            <Typography variant="h6" fontWeight={700} mb={1}>
-                                {format(selectedCalendarDate, "dd/MMM/yyyy")}
-                                {selectedDateLeaves.length ? ` (${selectedDateLeaves.length} Leave${selectedDateLeaves.length > 1 ? "s" : ""})` : ""}
-                            </Typography>
-
-                            {calendarLoading ? (
-                                <Box display="flex" justifyContent="center" py={4}>
-                                    <CircularProgress size={28} />
-                                </Box>
-                            ) : selectedDateLeaves.length ? (
-                                <Stack spacing={1.5}>
-                                    {selectedDateLeaves.map((leave) => (
-                                        <Box
-                                            key={leave.id}
-                                            sx={{
-                                                bgcolor: "#fff",
-                                                border: "1px solid #e5e7eb",
-                                                borderRadius: 3,
-                                                p: 2,
-                                            }}
-                                        >
-                                            <Box display="flex" justifyContent="space-between" gap={2}>
-                                                <Box>
-                                                    <Typography variant="h6" fontWeight={700}>
-                                                        {leave.leave_name || "Leave"}
-                                                    </Typography>
-                                                    <Typography color="text.secondary">
-                                                        Date: {leave.leave_date || leave.start_date}
-                                                        {leave.end_date && leave.end_date !== leave.start_date ? ` - ${leave.end_date}` : ""}
-                                                    </Typography>
-                                                    {(leave.start_time || leave.end_time) && (
-                                                        <Typography color="text.secondary">
-                                                            Time: {leave.start_time || "-"} - {leave.end_time || "-"}
-                                                        </Typography>
-                                                    )}
-                                                    <Typography color="text.secondary">
-                                                        Duration: {leave.duration || "All Day"}
-                                                    </Typography>
-                                                </Box>
-                                                <Chip
-                                                    label={getLeaveType(leave) || leave.status_text || "Approved"}
-                                                    sx={{
-                                                        alignSelf: "flex-start",
-                                                        bgcolor: getLeaveColor(leave),
-                                                        color: "#fff",
-                                                        textTransform: "capitalize",
-                                                        fontWeight: 600,
-                                                    }}
-                                                />
-                                            </Box>
-                                        </Box>
-                                    ))}
+                        <Box sx={popupBodySx}>
+                            <Stack direction="row" spacing={3} alignItems="center" mb={2}>
+                                <Stack direction="row" spacing={1} alignItems="center">
+                                    <Box sx={{ width: 12, height: 12, borderRadius: "50%", bgcolor: LEAVE_TYPE_COLOR.paid }} />
+                                    <Typography color="text.secondary">Paid</Typography>
                                 </Stack>
-                            ) : (
-                                <Box
-                                    sx={{
-                                        bgcolor: "#fff",
-                                        border: "1px dashed #cbd5e1",
-                                        borderRadius: 3,
-                                        p: 3,
-                                        textAlign: "center",
-                                    }}
-                                >
-                                    <Typography color="text.secondary">No leave on this date.</Typography>
-                                </Box>
-                            )}
-                        </Box>
-                    </Drawer>
+                                <Stack direction="row" spacing={1} alignItems="center">
+                                    <Box sx={{ width: 12, height: 12, borderRadius: "50%", bgcolor: LEAVE_TYPE_COLOR.unpaid }} />
+                                    <Typography color="text.secondary">Unpaid</Typography>
+                                </Stack>
+                                <Stack direction="row" spacing={1} alignItems="center">
+                                    <Box sx={{ width: 12, height: 12, borderRadius: "50%", bgcolor: LEAVE_STATUS_COLOR.pending }} />
+                                    <Typography color="text.secondary">Pending</Typography>
+                                </Stack>
+                            </Stack>
 
-                    {/* Leave history drawer */}
-                    <Drawer
-                        anchor="right"
-                        open={open}
-                        onClose={handleClose}
-                        sx={{
-                            width: 500,
-                            flexShrink: 0,
-                            "& .MuiDrawer-paper": {
-                                width: 500,
-                                padding: 2,
-                                backgroundColor: "#f9f9f9",
-                                display: "flex",
-                                flexDirection: "column",
-                            },
-                        }}
-                    >
-                        <Box textAlign={"center"} color="textSecondary" mb={2}>
-                            <Typography color="textSecondary">
-                                {name ? `${name}'s Leave history` : ""}
-                            </Typography>
-
-                            <IconButton
-                                aria-label="close"
-                                onClick={handleClose}
-                                size="large"
+                            <Box
                                 sx={{
-                                    position: "absolute",
-                                    right: 12,
-                                    top: 6,
-                                    color: (theme) => theme.palette.grey[900],
-                                    backgroundColor: "transparent",
-                                    zIndex: 10,
-                                    width: 45,
-                                    height: 45,
+                                    bgcolor: "#fff",
+                                    border: "1px solid #e5e7eb",
+                                    borderRadius: 3,
+                                    overflow: "hidden",
+                                    boxShadow: "0 1px 3px rgba(15, 23, 42, 0.08)",
                                 }}
                             >
-                                <IconX size={40} style={{ width: 40, height: 40 }} />
-                            </IconButton>
-                        </Box>
-                        <DialogContent dividers sx={{ padding: 0 }}>
-                            {loading ? (
                                 <Box
                                     display="flex"
-                                    justifyContent="center"
                                     alignItems="center"
-                                    p={4}
+                                    justifyContent="space-between"
+                                    sx={{ px: 2, py: 1.5, borderBottom: "1px solid #e5e7eb" }}
                                 >
-                                    <CircularProgress />
+                                    <IconButton onClick={() => changeCalendarMonth(subMonths(calendarMonth, 1))}>
+                                        <IconChevronLeft />
+                                    </IconButton>
+                                    <Typography variant="h5" fontWeight={500}>
+                                        {format(calendarMonth, "MMMM yyyy")}
+                                    </Typography>
+                                    <IconButton onClick={() => changeCalendarMonth(addMonths(calendarMonth, 1))}>
+                                        <IconChevronRight />
+                                    </IconButton>
                                 </Box>
-                            ) : history.length > 0 ? (
-                                <Box
-                                    sx={{
-                                        position: "relative",
-                                        mt: 2,
-                                        "&::before": {
-                                            content: '""',
-                                            position: "absolute",
-                                            left: "2px",
-                                            top: 0,
-                                            bottom: 0,
-                                            width: "2px",
-                                        },
-                                    }}
-                                >
-                                    {history?.map((item: any, index: number) => (
-                                        <Box
-                                            key={index}
-                                            sx={{
-                                                position: "relative",
-                                                mb: 2,
-                                                bgcolor: "white",
-                                                transition: "0.2s",
-                                                cursor: "pointer",
-                                            }}
-                                        >
-                                            {item.message && (
-                                                <>
-                                                    <Box
-                                                        // mb={1}
-                                                        ml={2}
-                                                        sx={{ top: -8, position: "absolute" }}
-                                                        flexWrap="wrap"
-                                                    >
-                                                        <Typography
-                                                            variant="body2"
-                                                            sx={{
-                                                                px: 1.2,
-                                                                py: 0.2,
-                                                                borderRadius: "12px",
-                                                                bgcolor:
-                                                                    TYPE_COLOR[item.leave_type] || "#757575",
-                                                                color: "#fff",
-                                                                fontSize: "0.75rem",
-                                                                fontWeight: 500,
-                                                                textTransform: "capitalize",
-                                                            }}
-                                                        >
-                                                            {item.leave_type}
-                                                        </Typography>
-                                                    </Box>
 
-                                                    <Box
+                                <Grid container columns={7}>
+                                    {["SUN", "MON", "TUE", "WED", "THUR", "FRI", "SAT"].map((day) => (
+                                        <Grid key={day} size={1}>
+                                            <Typography
+                                                sx={{
+                                                    p: 1.25,
+                                                    fontSize: 13,
+                                                    fontWeight: 500,
+                                                    color: day === "SUN" || day === "SAT" ? "#ff4d4f" : "text.primary",
+                                                    borderBottom: "1px solid #e5e7eb",
+                                                }}
+                                            >
+                                                {day}
+                                            </Typography>
+                                        </Grid>
+                                    ))}
+
+                                    {calendarDays.map((day) => {
+                                        const dayLeaves = leavesForDate(day);
+                                        const selected = isSameDay(day, selectedCalendarDate);
+
+                                        return (
+                                            <Grid key={day.toISOString()} size={1}>
+                                                <Box
+                                                    onClick={() => setSelectedCalendarDate(day)}
+                                                    sx={{
+                                                        minHeight: { xs: 76, sm: 96 },
+                                                        p: 1,
+                                                        borderRight: "1px solid #e5e7eb",
+                                                        borderBottom: "1px solid #e5e7eb",
+                                                        cursor: "pointer",
+                                                        bgcolor: selected ? "#e8f1ff" : "#fff",
+                                                        opacity: isSameMonth(day, calendarMonth) ? 1 : 0.48,
+                                                        "&:hover": { bgcolor: selected ? "#e8f1ff" : "#f8fafc" },
+                                                    }}
+                                                >
+                                                    <Typography
                                                         sx={{
-                                                            border: 1,
-                                                            p: { xs: 1, sm: 2 },
-                                                            borderColor: "#c5c3c3ff",
-                                                            borderRadius: 2,
-                                                            boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
-                                                            maxWidth: "100%",
+                                                            fontSize: "0.875rem",
+                                                            fontWeight: selected ? 600 : 500,
+                                                            color:
+                                                                day.getDay() === 0 || day.getDay() === 6
+                                                                    ? "#ff4d4f"
+                                                                    : "text.primary",
                                                         }}
                                                     >
-                                                        <Box
-                                                            sx={{
-                                                                display: "block",
-                                                                gap: 0.5,
-                                                                alignItems: "baseline",
-                                                            }}
-                                                        >
+                                                        {format(day, "d")}
+                                                    </Typography>
+
+                                                    <Stack spacing={0.5} mt={1}>
+                                                        {dayLeaves.slice(0, 2).map((leave) => (
                                                             <Box
-                                                                display={"flex"}
-                                                                justifyContent={"space-between"}
-                                                            >
-                                                                <Typography
-                                                                    variant="body2"
-                                                                    fontWeight={600}
-                                                                    fontSize={16}
-                                                                    color="text.primary"
-                                                                >
-                                                                    {item.user_name}:
-                                                                </Typography>
-                                                                {item.note && (
-                                                                    <Tooltip title={item.note}>
-                                                                        <IconNotes
-                                                                            style={{ color: "red" }}
-                                                                            size={16}
-                                                                        />
-                                                                    </Tooltip>
-                                                                )}
-                                                                {item.comment && (
-                                                                    <Tooltip title={item.comment}>
-                                                                        <IconNotes
-                                                                            style={{ color: "green" }}
-                                                                            size={16}
-                                                                        />
-                                                                    </Tooltip>
-                                                                )}
-                                                            </Box>
-
-                                                            <Typography
-                                                                variant="body2"
-                                                                color="text.secondary"
-                                                                fontSize={16}
+                                                                key={`${leave.id}-${day.toISOString()}`}
                                                                 sx={{
-                                                                    display: "-webkit-box",
-                                                                    WebkitBoxOrient: "vertical",
-                                                                    WebkitLineClamp: 3,
-                                                                    overflow: "hidden",
-                                                                    textOverflow: "ellipsis",
-                                                                    lineHeight: 1.25,
-                                                                    wordBreak: "break-word",
+                                                                    height: 7,
+                                                                    borderRadius: 4,
+                                                                    bgcolor: getLeaveColor(leave),
                                                                 }}
-                                                            >
-                                                                {item.message}
-                                                            </Typography>
-                                                        </Box>
-
-                                                        {item.user_name && (
-                                                            <Typography
-                                                                variant="caption"
-                                                                color="text.secondary"
-                                                                sx={{
-                                                                    display: "flex",
-                                                                    justifyContent: "flex-end",
-                                                                }}
-                                                            >
-                                                                {item.date}
+                                                            />
+                                                        ))}
+                                                        {dayLeaves.length > 2 && (
+                                                            <Typography variant="caption" color="text.secondary">
+                                                                +{dayLeaves.length - 2} more
                                                             </Typography>
                                                         )}
+                                                    </Stack>
+                                                </Box>
+                                            </Grid>
+                                        );
+                                    })}
+                                </Grid>
+                            </Box>
+
+                            <Box mt={3}>
+                                <Typography variant="h6" fontWeight={500} mb={1}>
+                                    {format(selectedCalendarDate, "dd/MMM/yyyy")}
+                                    {selectedDateLeaves.length ? ` (${selectedDateLeaves.length} Leave${selectedDateLeaves.length > 1 ? "s" : ""})` : ""}
+                                </Typography>
+
+                                {calendarLoading ? (
+                                    <Box display="flex" justifyContent="center" py={4}>
+                                        <CircularProgress size={28} />
+                                    </Box>
+                                ) : selectedDateLeaves.length ? (
+                                    <Stack spacing={1.5}>
+                                        {selectedDateLeaves.map((leave) => (
+                                            <Box
+                                                key={leave.id}
+                                                sx={{
+                                                    bgcolor: "#fff",
+                                                    border: "1px solid #e5e7eb",
+                                                    borderRadius: 3,
+                                                    p: 2,
+                                                }}
+                                            >
+                                                <Box display="flex" justifyContent="space-between" gap={2}>
+                                                    <Box>
+                                                        <Typography variant="h6" fontWeight={500}>
+                                                            {leave.leave_name || "Leave"}
+                                                        </Typography>
+                                                        <Typography color="text.secondary">
+                                                            Date: {leave.leave_date || leave.start_date}
+                                                            {leave.end_date && leave.end_date !== leave.start_date ? ` - ${leave.end_date}` : ""}
+                                                        </Typography>
+                                                        {(leave.start_time || leave.end_time) && (
+                                                            <Typography color="text.secondary">
+                                                                Time: {leave.start_time || "-"} - {leave.end_time || "-"}
+                                                            </Typography>
+                                                        )}
+                                                        <Typography color="text.secondary">
+                                                            Duration: {leave.duration || "All Day"}
+                                                        </Typography>
                                                     </Box>
-                                                </>
-                                            )}
-                                        </Box>
-                                    ))}
-                                </Box>
-                            ) : (
-                                <Box sx={{ height: "150px !important" }}>
-                                    <Typography align="center" color="textSecondary">
-                                        No leave history found.
-                                    </Typography>
-                                </Box>
-                            )}
-                        </DialogContent>
+                                                    <Chip
+                                                        label={getLeaveType(leave) || leave.status_text || "Approved"}
+                                                        sx={{
+                                                            alignSelf: "flex-start",
+                                                            bgcolor: getLeaveColor(leave),
+                                                            color: "#fff",
+                                                            textTransform: "capitalize",
+                                                            fontWeight: 500,
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </Box>
+                                        ))}
+                                    </Stack>
+                                ) : (
+                                    <Box
+                                        sx={{
+                                            bgcolor: "#fff",
+                                            border: "1px dashed #cbd5e1",
+                                            borderRadius: 3,
+                                            p: 3,
+                                            textAlign: "center",
+                                        }}
+                                    >
+                                        <Typography color="text.secondary">No leave on this date.</Typography>
+                                    </Box>
+                                )}
+                            </Box>
+                        </Box>
                     </Drawer>
 
                     {/* Add / Edit leave drawer */}
@@ -1719,8 +1308,6 @@ const UserLeaves: React.FC<UserLeaveProps> = ({
                                 boxShadow: "none",
                                 overflow: "hidden",
                                 width: "504px",
-                                borderTopLeftRadius: 18,
-                                borderBottomLeftRadius: 18,
                             },
                         }}
                     >

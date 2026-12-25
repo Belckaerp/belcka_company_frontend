@@ -434,7 +434,7 @@ export default function DynamicGantt({
           justifyItems={"center"}
           alignItems={"center"}
         >
-          <Typography fontWeight={700} ml={2}>
+          <Typography fontWeight={600} ml={2}>
             {formatDate(startDate)} - {formatDate(endDate)}
           </Typography>
           <DateRangePickerBox
@@ -519,7 +519,7 @@ export default function DynamicGantt({
                   }}
                   onClick={() => handleSort("name")}
                 >
-                  <Typography fontWeight={700}>
+                  <Typography fontWeight={600}>
                     Name{" "}
                     {sortField === "name"
                       ? sortOrder === "asc"
@@ -538,7 +538,7 @@ export default function DynamicGantt({
                   }}
                   onClick={() => handleSort("start")}
                 >
-                  <Typography fontWeight={700}>
+                  <Typography fontWeight={600}>
                     Start Date{" "}
                     {sortField === "start"
                       ? sortOrder === "asc"
@@ -557,7 +557,7 @@ export default function DynamicGantt({
                   }}
                   onClick={() => handleSort("end")}
                 >
-                  <Typography fontWeight={700}>
+                  <Typography fontWeight={600}>
                     End Date{" "}
                     {sortField === "end"
                       ? sortOrder === "asc"
@@ -617,7 +617,7 @@ export default function DynamicGantt({
                           border: 1,
                           borderColor: "#dfdfdfff",
                           textAlign: "center",
-                          fontSize: 14,
+                          fontSize: "0.875rem",
                           fontWeight: 600,
                           py: 0.5,
                           bgcolor: "#f5f5f5",

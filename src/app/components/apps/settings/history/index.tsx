@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   TableContainer,
   Table,
@@ -16,7 +17,6 @@ import {
   Stack,
   TextField,
   InputAdornment,
-  MenuItem,
   Popover,
   FormGroup,
   FormControlLabel,
@@ -77,9 +77,14 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 const HistoryList = () => {
   const [data, setData] = useState<any[]>([]);
-  const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [fetchHistory, setFetchHistory] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -204,24 +209,6 @@ const HistoryList = () => {
     { value: "139", label: "Permission" },
   ];
 
-  const fetchUsers = async () => {
-    try {
-      if (!startDate || !endDate) return;
-      const res = await api.get("history/get-filters", {
-        params: {
-          start_date: dayjs(startDate).format("DD/MM/YYYY"),
-          end_date: dayjs(endDate).format("DD/MM/YYYY"),
-        },
-      });
-      const usersFilter = (res.data?.info || []).find(
-        (item: { key?: string }) => item.key === "users",
-      );
-      setUsers(usersFilter?.data || []);
-    } catch (err) {
-      console.error("Failed to fetch location", err);
-    }
-  };
-
   const handleDateRangeChange = (range: {
     from: Date | null;
     to: Date | null;
@@ -233,19 +220,33 @@ const HistoryList = () => {
       saveDateRangeToStorage(range.from, range.to);
     }
   };
-  useEffect(() => {
-    if (user?.company_id && startDate && endDate) {
-      fetchUsers();
-    }
-  }, [user?.company_id, startDate, endDate]);
-
-  const uniqueUsers = useMemo(
-    () =>
-      users.filter(
-        (item, index, self) =>
-          index === self.findIndex((t) => t.id === item.id),
-      ),
-    [users],
+  // Filter options only from the loaded history rows.
+  const historyFiltersActive =
+    (!!filters.type && filters.type !== "All") ||
+    (!!filters.user && filters.user !== "All");
+  const uniqueUsers = useVisibleFilterOptions(
+    useMemo(
+      () =>
+        uniqueOptionsFromRows(data, "user_id", "user_name", {
+          trade_name: "trade_name",
+        }),
+      [data],
+    ),
+    historyFiltersActive,
+  );
+  const historyTypeOptions = useVisibleFilterOptions(
+    useMemo(
+      () =>
+        presentOptions(
+          HISTORY_TYPES.filter((type) => type.value !== "All"),
+          data,
+          (o) => o.value,
+          (r) => r.request_type,
+        ),
+      [data],
+    ),
+    historyFiltersActive,
+    (o) => o.value,
   );
 
   const filteredData = useMemo(() => {
@@ -337,7 +338,7 @@ const HistoryList = () => {
             <Avatar
               src={user.user_image ? user.user_image : ""}
               alt={user.user_name}
-              sx={{ width: 36, height: 36 }}
+              sx={{ width: 32, height: 32 }}
             />
             <Box>
               <Typography
@@ -442,16 +443,14 @@ const HistoryList = () => {
   return (
     <Box
       sx={{
-        height: "calc(100vh - 100px)",
+        height: "calc(100vh - var(--page-offset, 100px))",
         display: "flex",
         flexDirection: "column",
       }}
     >
       {/* Render the search and table */}
       <Stack
-        mr={2}
-        ml={2}
-        mb={2}
+        className="list-toolbar"
         justifyContent="space-between"
         direction={{ xs: "column", sm: "row" }}
         spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -483,7 +482,7 @@ const HistoryList = () => {
           <Button
             variant="contained"
             onClick={() => setOpen(true)}
-            sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+            sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
           >
             <IconFilter width={18} />
           </Button>
@@ -499,7 +498,7 @@ const HistoryList = () => {
             <IconButton
               aria-label="close"
               onClick={() => setOpen(false)}
-              size="large"
+              size="small"
               sx={{
                 position: "absolute",
                 right: 12,
@@ -507,51 +506,41 @@ const HistoryList = () => {
                 color: (theme) => theme.palette.grey[900],
                 backgroundColor: "transparent",
                 zIndex: 10,
-                width: 50,
-                height: 50,
               }}
             >
-              <IconX size={40} style={{ width: 40, height: 40 }} />
+              <IconX size={18} />
             </IconButton>
           </DialogTitle>
 
           <DialogContent>
             <Stack spacing={2} mt={1}>
-              <TextField
-                select
+              <FilterSelect
                 label="History Type"
-                value={tempFilters.type}
-                onChange={(e) =>
-                  setTempFilters({ ...tempFilters, type: e.target.value })
+                value={tempFilters.type === "All" ? "" : tempFilters.type}
+                emptyValue="All"
+                options={historyTypeOptions}
+                onChange={(v) =>
+                  setTempFilters({ ...tempFilters, type: v })
                 }
-              >
-                {HISTORY_TYPES.map((type) => (
-                  <MenuItem key={type.value} value={type.value}>
-                    {type.label}
-                  </MenuItem>
-                ))}
-              </TextField>
+              />
 
               {uniqueUsers.length > 0 ? (
-                <TextField
-                  select
+                <FilterSelect
                   label="User"
-                  value={tempFilters.user}
-                  onChange={(e) =>
+                  value={tempFilters.user === "All" ? "" : tempFilters.user}
+                  emptyValue="All"
+                  options={uniqueUsers.map((u) => ({
+                    value: u.id,
+                    label: u.name,
+                    searchText: (u.trade_name as string) || undefined,
+                  }))}
+                  onChange={(v) =>
                     setTempFilters({
                       ...tempFilters,
-                      user: e.target.value,
+                      user: v,
                     })
                   }
-                  fullWidth
-                >
-                  <MenuItem value="All">All</MenuItem>
-                  {uniqueUsers.map((u, i) => (
-                    <MenuItem key={i} value={u.id}>
-                      {u.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                />
               ) : (
                 <></>
               )}
@@ -585,13 +574,7 @@ const HistoryList = () => {
           justifyContent="end"
           direction={{ xs: "column", sm: "row" }}
         >
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ ml: 1 }}
-            color="primary"
-          >
-            <IconEye />
-          </IconButton>
+          <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
           <Popover
             open={Boolean(anchorEl2)}
             anchorEl={anchorEl2}
@@ -687,7 +670,7 @@ const HistoryList = () => {
                             backgroundColor: "#f8fafc",
                           },
                           "& .MuiFormControlLabel-label": {
-                            fontSize: "14px",
+                            fontSize: "0.875rem",
                             lineHeight: 1.35,
                             whiteSpace: "nowrap",
                             fontWeight: 600,
@@ -726,7 +709,7 @@ const HistoryList = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                             },
@@ -778,8 +761,8 @@ const HistoryList = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -801,7 +784,7 @@ const HistoryList = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -872,7 +855,7 @@ const HistoryList = () => {
                     onMouseLeave={() => setHoveredRow(null)}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),

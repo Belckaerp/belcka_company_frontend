@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
@@ -15,8 +14,8 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
-  IconX,
   IconCalendar,
   IconMapPin,
   IconBuilding,
@@ -25,7 +24,6 @@ import {
   IconEye,
   IconFileText,
   IconCheck,
-  IconArrowLeft,
   IconEdit,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
@@ -161,32 +159,17 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
       PaperProps={{
         sx: {
           width: { xs: "100%", sm: 500, md: 550 },
-          borderRadius: 0,
-          boxShadow: "none",
+          backgroundColor: "#fff",
         },
       }}
     >
-      <Box p={3} pt={2} height="100%" display="flex" flexDirection="column">
+      <Box height="100%" minHeight={0} display="flex" flexDirection="column">
         {/* Header */}
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-        >
-          <Box
-            display="flex"
-            alignItems="center"
-            justifyContent="space-between"
-          >
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
-            </IconButton>
-            <Typography variant="h6" fontWeight={700}>
-              Collect Details
-            </Typography>
-          </Box>
-          <Box display="flex" alignItems="center" gap={1}>
-            {onEdit && collectId && (
+        <PopupHeader
+          title="Collect Details"
+          onClose={onClose}
+          actions={
+            onEdit && collectId && (
               <Button
                 variant="contained"
                 size="small"
@@ -195,23 +178,20 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
                   onEdit(collectId);
                   onClose();
                 }}
-                sx={{ borderRadius: 2, textTransform: "none", fontWeight: 600 }}
+                sx={{ borderRadius: 2 }}
               >
                 Edit
               </Button>
-            )}
-            <IconButton onClick={onClose}>
-              <IconX />
-            </IconButton>
-          </Box>
-        </Box>
+            )
+          }
+        />
 
         {loading ? (
-          <Box flex={1} overflow="auto">
+          <Box sx={popupBodySx}>
             <SkeletonLoader columns={[{ name: "" }]} rowCount={5} />
           </Box>
         ) : data ? (
-          <Box flex={1} overflow="auto" sx={{ pr: 1, mt: 1 }}>
+          <Box sx={popupBodySx}>
             <Box mb={3}>
               <Typography
                 variant="body2"
@@ -510,12 +490,12 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
                     ))}
                     <TableRow>
                       <TableCell colSpan={3}>
-                        <Typography variant="subtitle2" fontWeight={700} mt={1}>
+                        <Typography variant="subtitle2" fontWeight={600} mt={1}>
                           Total
                         </Typography>
                       </TableCell>
                       <TableCell align="right">
-                        <Typography variant="subtitle2" fontWeight={700} mt={1}>
+                        <Typography variant="subtitle2" fontWeight={600} mt={1}>
                           £{totalAmount.toFixed(2)}
                         </Typography>
                       </TableCell>
@@ -525,9 +505,9 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
               </TableContainer>
               {attachments.length > 0 && (
                 <Button
-                  startIcon={<IconFileText size={18} />}
+                  startIcon={<IconFileText size={16} />}
                   onClick={() => openReceipt(attachments[0].url)}
-                  sx={{ mt: 2, textTransform: "none", fontWeight: 600 }}
+                  sx={{ mt: 2 }}
                   color="primary"
                 >
                   {attachments.length > 1
@@ -583,25 +563,17 @@ const CollectViewDetails: React.FC<CollectViewDetailsProps> = ({
 
         {/* Footer */}
         {data && data.status === "New" && (
-          <Box pt={2} mt="auto" borderTop="1px solid" borderColor="divider">
+          <PopupFooter>
             <Button
               variant="contained"
               color="primary"
-              fullWidth
-              size="large"
-              startIcon={<IconCheck size={20} />}
+              startIcon={<IconCheck size={16} />}
               onClick={handleReview}
               disabled={reviewing}
-              sx={{
-                borderRadius: 2,
-                textTransform: "none",
-                py: 1.5,
-                fontSize: 16,
-              }}
             >
               {reviewing ? "Reviewing..." : "Mark as Reviewed"}
             </Button>
-          </Box>
+          </PopupFooter>
         )}
       </Box>
     </Drawer>

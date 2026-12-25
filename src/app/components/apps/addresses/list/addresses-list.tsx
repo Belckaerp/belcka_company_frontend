@@ -1,4 +1,5 @@
 "use client";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import React, {
   useEffect,
   useState,
@@ -20,7 +21,6 @@ import {
   IconButton,
   Stack,
   MenuItem,
-  Drawer,
   Tab,
   Tabs,
   ListItemIcon,
@@ -39,6 +39,7 @@ import {
   DialogContent,
   DialogActions,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import { createColumnHelper } from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
@@ -89,6 +90,7 @@ import {
   useJsApiLoader,
 } from "@react-google-maps/api";
 import { IconNotes } from "@tabler/icons-react";
+import { pillTabsSx } from "@/utils/theme/compactTokens";
 dayjs.extend(customParseFormat);
 
 interface AddressesListProps {
@@ -257,7 +259,7 @@ const ClickToEditProgress: React.FC<ClickToEditProgressProps> = ({
         />
       ) : (
         <Typography
-          fontWeight={700}
+          fontWeight={600}
           color={color}
           sx={{ px: 1.5, cursor: "pointer" }}
           onMouseEnter={() => setIsHovering(true)}
@@ -595,6 +597,28 @@ const AddressesList = ({
   const formatDate = (date: string | undefined) => {
     return dayjs(date ?? "").isValid() ? dayjs(date).format("DD/MM/YYYY") : "-";
   };
+
+  // Filter options only offer values present in the loaded addresses
+  // (filtering is client-side over `data`, so `data` stays the full list).
+  const statusFilterOptions = useMemo(() => {
+    const present = new Set(data.map((item) => item.status_text));
+    return status
+      .filter((statusItem) => present.has(statusItem))
+      .map((statusItem) => ({ value: statusItem, label: statusItem }));
+  }, [data]);
+  const projectFilterOptions = useMemo(() => {
+    const names = new Set<string>();
+    data.forEach((item) => {
+      String(item?.project_names || item?.project_name || "")
+        .split(",")
+        .map((name) => name.trim())
+        .filter(Boolean)
+        .forEach((name) => names.add(name));
+    });
+    return [...names]
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
+      .map((name) => ({ value: name, label: name }));
+  }, [data]);
 
   const currentFilteredData = useMemo(() => {
     let filtered = data.filter((item) => {
@@ -1235,7 +1259,7 @@ const AddressesList = ({
           <Typography
             className="f-14"
             color={"#007AFF"}
-            fontWeight={700}
+            fontWeight={600}
             sx={{ px: 1.5 }}
           >
             {info.getValue() ?? "-"}
@@ -1410,8 +1434,8 @@ const AddressesList = ({
           alignItems={"center"}
         >
           <Box display={"flex"} gap={1} alignItems={"center"}>
-            <IconButton onClick={() => onClose()}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={() => onClose()}>
+              <IconArrowLeft size={18} />
             </IconButton>
             <Typography variant="h6" fontWeight={600}>
               Cases
@@ -1469,7 +1493,7 @@ const AddressesList = ({
             <Button
               variant="contained"
               onClick={() => setOpen(true)}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -1488,8 +1512,8 @@ const AddressesList = ({
             <IconButton onClick={handleClick} size="small">
               <IconDotsVertical width={18} />
             </IconButton>
-            <IconButton onClick={() => onClose()}>
-              <IconX />
+            <IconButton size="small" onClick={() => onClose()}>
+              <IconX size={18} />
             </IconButton>
           </Box>
         </Stack>
@@ -1630,8 +1654,8 @@ const AddressesList = ({
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -1662,7 +1686,7 @@ const AddressesList = ({
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1784,91 +1808,19 @@ const AddressesList = ({
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: { xs: "100%", sm: 500 },
-            padding: 2,
             backgroundColor: "#fff",
             boxSizing: "border-box",
           },
         }}
       >
-        <Box>
+        <Box sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
           {Array.isArray(sidebarData?.info) && sidebarData.info.length > 0 ? (
             <>
               {/* Header */}
-              <Box
-                display="flex"
-                alignItems="center"
-                justifyContent="space-between"
-                mb={2}
-              >
-                <Box display="flex" alignItems="center">
-                  <IconButton onClick={() => setSidebarData(null)}>
-                    <IconArrowLeft />
-                  </IconButton>
-                  <Typography variant="h6" fontWeight={700}>
-                    {sidebarData.addressName}
-                  </Typography>
-                  <Menu
-                    id="basic-menu"
-                    anchorEl={anchorEl1}
-                    open={openMenu1}
-                    onClose={handleClose1}
-                    slotProps={{
-                      list: {
-                        "aria-labelledby": "basic-button",
-                      },
-                    }}
-                  >
-                    {/* <MenuItem onClick={handleClose}>
-                      <Link
-                        color="body1"
-                        href="#"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleOpenCreateDrawer();
-                        }}
-                        style={{
-                          width: "100%",
-                          color: "#11142D",
-                          textTransform: "none",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyItems: "center",
-                        }}
-                      >
-                        <ListItemIcon>
-                          <IconPlus width={18} />
-                        </ListItemIcon>
-                        Add Task
-                      </Link>
-                    </MenuItem> */}
-                    {user.user_role_id == 1 && (
-                      <MenuItem onClick={handleClose}>
-                        <Link
-                          color="body1"
-                          href="#"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setProgressDrawerOpen(true);
-                          }}
-                          style={{
-                            width: "100%",
-                            color: "#11142D",
-                            textTransform: "none",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyItems: "center",
-                          }}
-                        >
-                          <ListItemIcon>
-                            <IconProgress width={18} />
-                          </ListItemIcon>
-                          Change Progress
-                        </Link>
-                      </MenuItem>
-                    )}
-                  </Menu>
-                </Box>
-                <Box display="flex">
+              <PopupHeader
+                title={sidebarData.addressName}
+                onClose={() => setSidebarData(null)}
+                actions={
                   <IconButton
                     sx={{ margin: "0px" }}
                     id="basic-button"
@@ -1879,8 +1831,68 @@ const AddressesList = ({
                   >
                     <IconDotsVertical width={18} />
                   </IconButton>
-                </Box>
-              </Box>
+                }
+              />
+              <Menu
+                id="basic-menu"
+                anchorEl={anchorEl1}
+                open={openMenu1}
+                onClose={handleClose1}
+                slotProps={{
+                  list: {
+                    "aria-labelledby": "basic-button",
+                  },
+                }}
+              >
+                {/* <MenuItem onClick={handleClose}>
+                  <Link
+                    color="body1"
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleOpenCreateDrawer();
+                    }}
+                    style={{
+                      width: "100%",
+                      color: "#11142D",
+                      textTransform: "none",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyItems: "center",
+                    }}
+                  >
+                    <ListItemIcon>
+                      <IconPlus width={18} />
+                    </ListItemIcon>
+                    Add Task
+                  </Link>
+                </MenuItem> */}
+                {user.user_role_id == 1 && (
+                  <MenuItem onClick={handleClose}>
+                    <Link
+                      color="body1"
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setProgressDrawerOpen(true);
+                      }}
+                      style={{
+                        width: "100%",
+                        color: "#11142D",
+                        textTransform: "none",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyItems: "center",
+                      }}
+                    >
+                      <ListItemIcon>
+                        <IconProgress width={18} />
+                      </ListItemIcon>
+                      Change Progress
+                    </Link>
+                  </MenuItem>
+                )}
+              </Menu>
               {/* Add task */}
               <CreateProjectTask
                 open={drawerOpen}
@@ -1893,78 +1905,56 @@ const AddressesList = ({
                 address_id={sidebarData.addressId}
                 projectId={projectId}
               />
-              {/* Tabs */}
-              <Tabs
-                className="address-sidebar-tabs"
-                value={value}
-                onChange={handleTabChange}
-                aria-label="Sidebar Tabs"
-                variant="fullWidth"
-                TabIndicatorProps={{ style: { display: "none" } }}
-                sx={{
-                  backgroundColor: "#E0E0E0",
-                  borderRadius: "12px",
-                  minHeight: "40px",
-                  padding: "4px",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  mb: 2,
-                }}
-              >
-                {["Works", "Documents", "Trades"].map((label, index) => (
-                  <Tab
-                    key={label}
-                    label={label}
-                    sx={{
-                      textTransform: "none",
-                      borderRadius: "10px",
-                      minHeight: "32px",
-                      minWidth: "auto",
-                      px: 3,
-                      py: 0.5,
-                      fontSize: "14px",
-                      fontWeight: value === index ? "600" : "400",
-                      color: value === index ? "#000 !important" : "#888",
-                      backgroundColor: value === index ? "#fff" : "transparent",
-                      boxShadow:
-                        value === index
-                          ? "0px 2px 4px rgba(0,0,0,0.1)"
-                          : "none",
-                      transition: "all 0.3s ease",
-                    }}
-                  />
-                ))}
-              </Tabs>
+              <Box sx={popupBodySx}>
+                {/* Tabs */}
+                <Tabs
+                  className="address-sidebar-tabs"
+                  value={value}
+                  onChange={handleTabChange}
+                  aria-label="Sidebar Tabs"
+                  TabIndicatorProps={{ style: { display: "none" } }}
+                  sx={[pillTabsSx, { mb: 2 }]}
+                >
+                  {["Works", "Documents", "Trades"].map((label, index) => (
+                    <Tab
+                      key={label}
+                      label={label}
+                    />
+                  ))}
+                </Tabs>
 
-              {value === 0 && (
-                <WorksTab
-                  companyId={sidebarData.companyId}
-                  addressId={sidebarData.addressId}
-                  currency={sidebarData.currency}
-                  checkinStartDate={checkinStartDate}
-                  checkinEndDate={checkinEndDate}
-                />
-              )}
-              {value === 1 && (
-                <DocumentsTab
-                  companyId={sidebarData.companyId}
-                  addressId={sidebarData.addressId}
-                  projectId={sidebarData.projectId}
-                  addressName={sidebarData.addressName}
-                />
-              )}
-              {value === 2 && (
-                <TradesTab
-                  companyId={sidebarData.companyId}
-                  addressId={sidebarData.addressId}
-                  projectId={sidebarData.projectId}
-                />
-              )}
+                {value === 0 && (
+                  <WorksTab
+                    companyId={sidebarData.companyId}
+                    addressId={sidebarData.addressId}
+                    currency={sidebarData.currency}
+                    checkinStartDate={checkinStartDate}
+                    checkinEndDate={checkinEndDate}
+                  />
+                )}
+                {value === 1 && (
+                  <DocumentsTab
+                    companyId={sidebarData.companyId}
+                    addressId={sidebarData.addressId}
+                    projectId={sidebarData.projectId}
+                    addressName={sidebarData.addressName}
+                  />
+                )}
+                {value === 2 && (
+                  <TradesTab
+                    companyId={sidebarData.companyId}
+                    addressId={sidebarData.addressId}
+                    projectId={sidebarData.projectId}
+                  />
+                )}
+              </Box>
             </>
           ) : (
-            <Typography variant="body1" color="text.secondary" mt={2}>
-              No work logs available.
-            </Typography>
+            <Box sx={popupBodySx}>
+              <Typography variant="body1" color="text.secondary">
+                No work logs available.
+              </Typography>
+            </Box>
           )}
         </Box>
       </Drawer>
@@ -1981,7 +1971,7 @@ const AddressesList = ({
           <IconButton
             aria-label="close"
             onClick={() => setOpen(false)}
-            size="large"
+            size="small"
             sx={{
               position: "absolute",
               right: 12,
@@ -1989,49 +1979,27 @@ const AddressesList = ({
               color: (theme) => theme.palette.grey[900],
               backgroundColor: "transparent",
               zIndex: 10,
-              width: 50,
-              height: 50,
             }}
           >
-            <IconX size={40} style={{ width: 40, height: 40 }} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>
           <Stack spacing={2} mt={1}>
-            <TextField
-              select
+            <FilterSelect
               label="Status"
-              value={tempFilters.status}
-              onChange={(e) =>
-                setTempFilters({ ...tempFilters, status: e.target.value })
-              }
-              fullWidth
-            >
-              <MenuItem value="All">All</MenuItem>
-              {status.map((statusItem, i) => (
-                <MenuItem key={i} value={statusItem}>
-                  {statusItem}
-                </MenuItem>
-              ))}
-            </TextField>
+              value={tempFilters.status === "All" ? "" : tempFilters.status}
+              options={statusFilterOptions}
+              onChange={(v) => setTempFilters({ ...tempFilters, status: v })}
+            />
 
             {projects && (
-              <TextField
-                select
+              <FilterSelect
                 label="Project"
-                value={tempFilters.project}
-                onChange={(e) =>
-                  setTempFilters({ ...tempFilters, project: e.target.value })
-                }
-                fullWidth
-              >
-                <MenuItem value="All">All</MenuItem>
-                {projects?.map((p, i) => (
-                  <MenuItem key={i} value={p.name}>
-                    {p.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+                value={tempFilters.project === "All" ? "" : tempFilters.project}
+                options={projectFilterOptions}
+                onChange={(v) => setTempFilters({ ...tempFilters, project: v })}
+              />
             )}
           </Stack>
         </DialogContent>
@@ -2075,97 +2043,70 @@ const AddressesList = ({
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 350,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
           },
         }}
       >
-        <Box display="flex" flexDirection="column" height="100%">
-          <Box height={"100%"}>
-            <form onSubmit={handleSubmit} className="address-form">
-              <Grid container>
-                <Grid size={{ lg: 12, xs: 12 }}>
-                  <Box
-                    display={"flex"}
-                    alignContent={"center"}
-                    alignItems={"center"}
-                    flexWrap={"wrap"}
-                  >
-                    <IconButton onClick={() => setProgressDrawerOpen(false)}>
-                      <IconArrowLeft />
-                    </IconButton>
-                    <Typography variant="h6" color="inherit" fontWeight={700}>
-                      Change Progress
-                    </Typography>
-                  </Box>
-                </Grid>
-                <Grid size={{ lg: 12, xs: 12 }} mt={2}>
-                  <Typography variant="h6" color="inherit" ml={1}>
-                    Progress
-                  </Typography>
-                  <Box display={"flex"} gap={2}>
-                    <input
-                      type="range"
-                      min={0}
-                      max={200}
-                      value={radius}
-                      onChange={(e) => setRadius(Number(e.target.value))}
-                      style={{
-                        width: "100%",
-                        height: "10px",
-                        appearance: "none",
-                        background: `linear-gradient(
-                                      to right,
-                                      ${getProgressColor(radius ?? 0)} ${radius ?? 0}%,
-                                      #eee ${radius ?? 0}%
-                                      )`,
-                        borderRadius: "5px",
-                        outline: "none",
-                        cursor: "pointer",
-                        marginBottom: 2,
-                        marginLeft: 1,
-                      }}
-                    />
-                    <Typography>{radius}%</Typography>
-                  </Box>
-                </Grid>
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          className="address-form"
+          sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}
+        >
+          <PopupHeader title="Change Progress" onClose={() => setProgressDrawerOpen(false)} />
+          <Box sx={popupBodySx}>
+            <Grid container>
+              <Grid size={{ lg: 12, xs: 12 }}>
+                <Typography variant="h6" color="inherit" ml={1}>
+                  Progress
+                </Typography>
+                <Box display={"flex"} gap={2}>
+                  <input
+                    type="range"
+                    min={0}
+                    max={200}
+                    value={radius}
+                    onChange={(e) => setRadius(Number(e.target.value))}
+                    style={{
+                      width: "100%",
+                      height: "10px",
+                      appearance: "none",
+                      background: `linear-gradient(
+                                    to right,
+                                    ${getProgressColor(radius ?? 0)} ${radius ?? 0}%,
+                                    #eee ${radius ?? 0}%
+                                    )`,
+                      borderRadius: "5px",
+                      outline: "none",
+                      cursor: "pointer",
+                      marginBottom: 2,
+                      marginLeft: 1,
+                    }}
+                  />
+                  <Typography>{radius}%</Typography>
+                </Box>
               </Grid>
-
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "start",
-                  gap: 2,
-                  mt: 3,
-                }}
-              >
-                <Button
-                  color="primary"
-                  variant="contained"
-                  size="large"
-                  type="submit"
-                  disabled={progress}
-                  sx={{ borderRadius: 3 }}
-                  className="drawer_buttons"
-                >
-                  {progress ? "Saving..." : "Save"}
-                </Button>
-                <Button
-                  color="inherit"
-                  onClick={() => setProgressDrawerOpen(false)}
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    backgroundColor: "transparent",
-                    borderRadius: 3,
-                    color: "GrayText",
-                  }}
-                >
-                  Close
-                </Button>
-              </Box>
-            </form>
+            </Grid>
           </Box>
+
+          <PopupFooter>
+            <Button
+              color="inherit"
+              variant="outlined"
+              onClick={() => setProgressDrawerOpen(false)}
+            >
+              Close
+            </Button>
+            <Button
+              color="primary"
+              variant="contained"
+              type="submit"
+              disabled={progress}
+              className="drawer_buttons"
+            >
+              {progress ? "Saving..." : "Save"}
+            </Button>
+          </PopupFooter>
         </Box>
       </Drawer>
 
@@ -2179,34 +2120,256 @@ const AddressesList = ({
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 500,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
           },
         }}
       >
-        <Box display="flex" flexDirection="column" height="100%">
-          <Box height={"100%"}>
-            <form onSubmit={handleAddressEdit} className="address-form">
-              <Grid container>
-                <Grid size={{ xs: 12 }}>
-                  <Box
-                    display={"flex"}
-                    alignContent={"center"}
-                    alignItems={"center"}
-                    flexWrap={"wrap"}
+        <Box
+          component="form"
+          onSubmit={handleAddressEdit}
+          className="address-form"
+          sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}
+        >
+          <PopupHeader
+            title={isViewOnly ? "Case Detail" : "Edit Case"}
+            onClose={() => handleAddressClose()}
+          />
+          <Box sx={popupBodySx}>
+            <Grid container>
+              <Grid size={{ xs: 12 }}>
+                <Box mb={2}>
+                  <Autocomplete
+                    fullWidth
+                    disabled
+                    options={projects || []}
+                    value={
+                      (projects || []).find(
+                        (p: any) => p.id === formData.project_id,
+                      ) || null
+                    }
+                    onChange={(e, newVal: any) =>
+                      setFormData((prev: any) => ({
+                        ...prev,
+                        project_id: newVal ? newVal.id : null,
+                      }))
+                    }
+                    getOptionLabel={(option: any) => option.name}
+                    isOptionEqualToValue={(option: any, value: any) =>
+                      option.id === value.id
+                    }
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Select Project"
+                        placeholder="Project"
+                      />
+                    )}
+                  />
+                </Box>
+                <Box mt={2} mb={2}>
+                  <CustomTextField
+                    fullWidth
+                    label="Reference"
+                    disabled={isViewOnly}
+                    value={formData.ref || ""}
+                    onChange={(e: any) =>
+                      setFormData((prev: any) => ({
+                        ...prev,
+                        ref: e.target.value,
+                      }))
+                    }
+                  />
+                </Box>
+                <Box
+                  display={"flex"}
+                  justifyContent={"space-between"}
+                  gap={3}
+                >
+                  <TextField
+                    label="Address"
+                    id="name"
+                    name="name"
+                    placeholder="Search for address.."
+                    value={formData.name}
+                    disabled
+                    onChange={handleInputChange}
+                    variant="outlined"
+                    fullWidth
+                  />
+                  {/* <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={handleSearchClick}
                   >
-                    <IconButton onClick={() => handleAddressClose()}>
-                      <IconArrowLeft />
-                    </IconButton>
-                    <Typography variant="h6" color="inherit" fontWeight={700}>
-                      {isViewOnly ? "Case Detail" : "Edit Case"}
-                    </Typography>
-                  </Box>
+                    Search
+                  </Button> */}
+                </Box>
 
-                  <Box mb={2}>
+                {typedAddress && predictions.length > 0 && (
+                  <List
+                    sx={{
+                      border: "1px solid #ccc",
+                      maxHeight: 200,
+                      overflow: "auto",
+                      mt: 1,
+                    }}
+                  >
+                    {predictions.map((item, index) => (
+                      <ListItem key={index} disablePadding>
+                        <ListItemButton
+                          onClick={() =>
+                            item.source === "google"
+                              ? selectGooglePrediction(item)
+                              : selectPostcoderPrediction(item)
+                          }
+                        >
+                          {item.source === "google"
+                            ? item.description
+                            : item.summaryline}
+                        </ListItemButton>
+                      </ListItem>
+                    ))}
+                  </List>
+                )}
+
+                {selectedLocation && (
+                  <Box
+                    sx={{ marginTop: 3 }}
+                    width={"98%"}
+                    className="slider_wrapper"
+                  >
+                    {/* <Typography variant="h6">
+                      Area size [{formData?.radius} Meter]
+                    </Typography>
+                    <CustomRangeSlider
+                      value={formData?.radius || 0}
+                      onChange={handleRadiusChange}
+                      min={0}
+                      max={100}
+                      step={1}
+                      sx={{ height: "1px" }}
+                    /> */}
+
+                    <GoogleMap
+                      zoom={17}
+                      center={selectedLocation}
+                      onLoad={(map) => {
+                        mapRef.current = map;
+                      }}
+                      mapContainerStyle={{
+                        width: "100%",
+                        height: "400px",
+                        marginTop: "20px",
+                      }}
+                      options={{
+                        draggable: false,
+                        scrollwheel: false,
+                        disableDoubleClickZoom: true,
+                        zoomControl: false,
+                        streetViewControl: false,
+                        mapTypeControl: false,
+                        fullscreenControl: false,
+                        keyboardShortcuts: false,
+                      }}
+                    >
+                      <Marker position={selectedLocation} />
+
+                      <Circle
+                        center={selectedLocation}
+                        radius={formData.radius}
+                        onLoad={(circle) => {
+                          circleRef.current = circle;
+                          if (mapRef.current) {
+                            const bounds = circle.getBounds();
+                            if (bounds) {
+                              mapRef.current.fitBounds(bounds);
+                            }
+                          }
+                        }}
+                        options={{
+                          draggable: false,
+                          editable: false,
+                          clickable: false,
+                          fillColor: formData.color ?? "#FF0000",
+                          fillOpacity: 0.3,
+                          strokeColor: formData.color ?? "#FF0000",
+                          strokeOpacity: 1,
+                          strokeWeight: 1,
+                        }}
+                      />
+                    </GoogleMap>
+                    {/* <Box mt={2}>
+                      <Typography>Zone Color</Typography>
+                      <input
+                        type="color"
+                        disabled
+                        value={formData.color || "#000000"}
+                        onChange={(e) =>
+                          setFormData({ ...formData, color: e.target.value })
+                        }
+                        style={{
+                          width: "100%",
+                          height: "40px",
+                          border: "none",
+                        }}
+                      />
+                    </Box> */}
+                  </Box>
+                )}
+              </Grid>
+            </Grid>
+          </Box>
+
+          {!isViewOnly && (
+            <PopupFooter>
+              <Button
+                color="inherit"
+                variant="outlined"
+                onClick={() => handleAddressClose()}
+              >
+                Close
+              </Button>
+              <Button
+                color="primary"
+                variant="contained"
+                type="submit"
+                className="drawer_buttons"
+                disabled={isSaving}
+              >
+                {isSaving ? "Saving..." : "Save"}
+              </Button>
+            </PopupFooter>
+          )}
+        </Box>
+      </Drawer>
+
+      <Drawer
+        anchor="right"
+        open={addCaseDrawerOpen}
+        onClose={() => setAddCaseDrawerOpen(false)}
+        sx={{
+          width: 500,
+          flexShrink: 0,
+          "& .MuiDrawer-paper": {
+            width: 500,
+            backgroundColor: "#fff",
+          },
+        }}
+      >
+        <Box
+          component="form"
+          onSubmit={handleAddCaseSubmit}
+          className="address-form"
+          sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}
+        >
+          <PopupHeader title="Add Case" onClose={() => setAddCaseDrawerOpen(false)} />
+          <Box sx={popupBodySx}>
+            <Grid container>
+              <Grid size={{ xs: 12 }}>
+                {parentAddressId && (
+                  <Box mb={2} mt={2}>
                     <Autocomplete
                       fullWidth
-                      disabled
                       options={projects || []}
                       value={
                         (projects || []).find(
@@ -2232,24 +2395,149 @@ const AddressesList = ({
                       )}
                     />
                   </Box>
-                  <Box mt={2} mb={2}>
-                    <CustomTextField
+                )}
+                <Box mt={2} mb={2}>
+                  <CustomTextField
+                    fullWidth
+                    label="Reference"
+                    value={formData.ref || ""}
+                    onChange={(e: any) =>
+                      setFormData((prev: any) => ({
+                        ...prev,
+                        ref: e.target.value,
+                      }))
+                    }
+                  />
+                </Box>
+                {!parentAddressId && (
+                  <Box mb={2} mt={2}>
+                    <Autocomplete
                       fullWidth
-                      label="Reference"
-                      disabled={isViewOnly}
-                      value={formData.ref || ""}
-                      onChange={(e: any) =>
+                      options={
+                        parentAddresses.filter((item) => !item.is_conflict) ||
+                        []
+                      }
+                      value={
+                        parentAddresses
+                          ?.filter((item) => !item.is_conflict)
+                          .find(
+                            (p: any) => p.id === formData.parent_address_id,
+                          ) || null
+                      }
+                      onChange={async (e, newVal: any) => {
+                        if (!newVal) {
+                          setFormData((prev: any) => ({
+                            ...prev,
+                            parent_address_id: null,
+                            name: "",
+                            lat: null,
+                            lng: null,
+                          }));
+                          setSelectedLocation(null);
+                          return;
+                        }
+
+                        let newLat: any = undefined;
+                        let newLng: any = undefined;
+                        const currentProject = projects?.find(
+                          (p: any) => p.id === Number(projectId),
+                        );
+                        let newRadius = currentProject?.radius ?? 200;
+                        let newColor: string | undefined = undefined;
+                        let newName = "";
+
+                        const existingCases = data.filter(
+                          (c: any) => c.parent_address_id === newVal.id,
+                        );
+
+                        if (existingCases && existingCases.length > 0) {
+                          const firstCase = existingCases[0];
+                          newName =
+                            firstCase.parent_addresses_name ||
+                            newVal.name ||
+                            "";
+                          newLat = firstCase.lat || firstCase.latitude;
+                          newLng = firstCase.lng || firstCase.longitude;
+                          newRadius = firstCase.radius || 200;
+                          newColor = firstCase.color;
+                        } else {
+                          if (newVal.lat && newVal.lng) {
+                            newLat = newVal.lat;
+                            newLng = newVal.lng;
+                            newName = newVal.name || "";
+                          } else {
+                            const query =
+                              `${newVal.name ?? ""} ${newVal.pin_code ?? ""}`.trim();
+                            newName = newVal.name || "";
+                            if (query && window.google) {
+                              try {
+                                const geocoder =
+                                  new window.google.maps.Geocoder();
+                                const results = await new Promise<any>(
+                                  (resolve, reject) => {
+                                    geocoder.geocode(
+                                      { address: query },
+                                      (res, status) => {
+                                        if (status === "OK") resolve(res);
+                                        else reject(status);
+                                      },
+                                    );
+                                  },
+                                );
+                                if (results?.[0]?.geometry?.location) {
+                                  newLat = results[0].geometry.location.lat();
+                                  newLng = results[0].geometry.location.lng();
+                                }
+                              } catch (err) {
+                                console.error("Geocoding failed", err);
+                              }
+                            }
+                          }
+                        }
+
                         setFormData((prev: any) => ({
                           ...prev,
-                          ref: e.target.value,
-                        }))
+                          parent_address_id: newVal.id,
+                          name: newName,
+                          radius: newRadius,
+                          lat: newLat !== undefined ? newLat : null,
+                          lng: newLng !== undefined ? newLng : null,
+                          ...(newColor ? { color: newColor } : {}),
+                        }));
+
+                        if (
+                          newLat !== undefined &&
+                          newLng !== undefined &&
+                          newLat !== null &&
+                          newLng !== null
+                        ) {
+                          setSelectedLocation({
+                            lat: parseFloat(String(newLat)),
+                            lng: parseFloat(String(newLng)),
+                          });
+                        } else {
+                          setSelectedLocation(null);
+                        }
+                      }}
+                      getOptionLabel={(option: any) => option.name || ""}
+                      isOptionEqualToValue={(option: any, value: any) =>
+                        option.id === value?.id
                       }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Select Address"
+                          placeholder="Address"
+                        />
+                      )}
                     />
                   </Box>
+                )}
+                {parentAddressId && (
                   <Box
                     display={"flex"}
                     justifyContent={"space-between"}
-                    gap={3}
+                    gap={1}
                   >
                     <TextField
                       label="Address"
@@ -2257,10 +2545,10 @@ const AddressesList = ({
                       name="name"
                       placeholder="Search for address.."
                       value={formData.name}
-                      disabled
                       onChange={handleInputChange}
                       variant="outlined"
                       fullWidth
+                      disabled
                     />
                     {/* <Button
                       variant="contained"
@@ -2270,526 +2558,130 @@ const AddressesList = ({
                       Search
                     </Button> */}
                   </Box>
+                )}
 
-                  {typedAddress && predictions.length > 0 && (
-                    <List
-                      sx={{
-                        border: "1px solid #ccc",
-                        maxHeight: 200,
-                        overflow: "auto",
-                        mt: 1,
+                {typedAddress && predictions.length > 0 && (
+                  <List
+                    sx={{
+                      border: "1px solid #ccc",
+                      maxHeight: 200,
+                      overflow: "auto",
+                      mt: 1,
+                    }}
+                  >
+                    {predictions.map((item, index) => (
+                      <ListItem key={index} disablePadding>
+                        <ListItemButton
+                          onClick={() =>
+                            item.source === "google"
+                              ? selectGooglePrediction(item)
+                              : selectPostcoderPrediction(item)
+                          }
+                        >
+                          {item.source === "google"
+                            ? item.description
+                            : item.summaryline}
+                        </ListItemButton>
+                      </ListItem>
+                    ))}
+                  </List>
+                )}
+
+                {selectedLocation && (
+                  <Box
+                    sx={{ marginTop: 3 }}
+                    width={"98%"}
+                    className="slider_wrapper"
+                  >
+                    {/* <Typography variant="h6">
+                      Area size [{formData?.radius} Meter]
+                    </Typography>
+                    <CustomRangeSlider
+                      value={formData?.radius || 0}
+                      onChange={handleRadiusChange}
+                      min={0}
+                      max={100}
+                      step={1}
+                      sx={{ height: "1px" }}
+                    /> */}
+
+                    <GoogleMap
+                      zoom={17}
+                      center={selectedLocation}
+                      onLoad={(map) => {
+                        mapRef.current = map;
+                      }}
+                      mapContainerStyle={{
+                        width: "100%",
+                        height: "400px",
+                        marginTop: "20px",
                       }}
                     >
-                      {predictions.map((item, index) => (
-                        <ListItem key={index} disablePadding>
-                          <ListItemButton
-                            onClick={() =>
-                              item.source === "google"
-                                ? selectGooglePrediction(item)
-                                : selectPostcoderPrediction(item)
-                            }
-                          >
-                            {item.source === "google"
-                              ? item.description
-                              : item.summaryline}
-                          </ListItemButton>
-                        </ListItem>
-                      ))}
-                    </List>
-                  )}
+                      <Marker position={selectedLocation} />
 
-                  {selectedLocation && (
-                    <Box
-                      sx={{ marginTop: 3 }}
-                      width={"98%"}
-                      className="slider_wrapper"
-                    >
-                      {/* <Typography variant="h6">
-                        Area size [{formData?.radius} Meter]
-                      </Typography>
-                      <CustomRangeSlider
-                        value={formData?.radius || 0}
-                        onChange={handleRadiusChange}
-                        min={0}
-                        max={100}
-                        step={1}
-                        sx={{ height: "1px" }}
-                      /> */}
-
-                      <GoogleMap
-                        zoom={17}
+                      <Circle
                         center={selectedLocation}
-                        onLoad={(map) => {
-                          mapRef.current = map;
-                        }}
-                        mapContainerStyle={{
-                          width: "100%",
-                          height: "400px",
-                          marginTop: "20px",
+                        radius={formData.radius}
+                        onLoad={(circle) => {
+                          circleRef.current = circle;
+                          if (mapRef.current) {
+                            const bounds = circle.getBounds();
+                            if (bounds) {
+                              mapRef.current.fitBounds(bounds);
+                            }
+                          }
                         }}
                         options={{
                           draggable: false,
-                          scrollwheel: false,
-                          disableDoubleClickZoom: true,
-                          zoomControl: false,
-                          streetViewControl: false,
-                          mapTypeControl: false,
-                          fullscreenControl: false,
-                          keyboardShortcuts: false,
+                          editable: false,
+                          clickable: false,
+                          fillColor: formData.color ?? "#FF0000",
+                          fillOpacity: 0.3,
+                          strokeColor: formData.color ?? "#FF0000",
+                          strokeOpacity: 1,
+                          strokeWeight: 1,
                         }}
-                      >
-                        <Marker position={selectedLocation} />
-
-                        <Circle
-                          center={selectedLocation}
-                          radius={formData.radius}
-                          onLoad={(circle) => {
-                            circleRef.current = circle;
-                            if (mapRef.current) {
-                              const bounds = circle.getBounds();
-                              if (bounds) {
-                                mapRef.current.fitBounds(bounds);
-                              }
-                            }
-                          }}
-                          options={{
-                            draggable: false,
-                            editable: false,
-                            clickable: false,
-                            fillColor: formData.color ?? "#FF0000",
-                            fillOpacity: 0.3,
-                            strokeColor: formData.color ?? "#FF0000",
-                            strokeOpacity: 1,
-                            strokeWeight: 1,
-                          }}
-                        />
-                      </GoogleMap>
-                      {/* <Box mt={2}>
-                        <Typography>Zone Color</Typography>
-                        <input
-                          type="color"
-                          disabled
-                          value={formData.color || "#000000"}
-                          onChange={(e) =>
-                            setFormData({ ...formData, color: e.target.value })
-                          }
-                          style={{
-                            width: "100%",
-                            height: "40px",
-                            border: "none",
-                          }}
-                        />
-                      </Box> */}
-                    </Box>
-                  )}
-                </Grid>
-              </Grid>
-
-              {!isViewOnly && (
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "start",
-                    gap: 2,
-                    marginTop: 3,
-                  }}
-                >
-                  <Button
-                    color="primary"
-                    variant="contained"
-                    size="large"
-                    type="submit"
-                    sx={{ borderRadius: 3 }}
-                    className="drawer_buttons"
-                    disabled={isSaving}
-                  >
-                    {isSaving ? "Saving..." : "Save"}
-                  </Button>
-                  <Button
-                    color="inherit"
-                    onClick={() => handleAddressClose()}
-                    variant="contained"
-                    size="large"
-                    sx={{
-                      backgroundColor: "transparent",
-                      borderRadius: 3,
-                      color: "GrayText",
-                    }}
-                  >
-                    Close
-                  </Button>
-                </Box>
-              )}
-            </form>
-          </Box>
-        </Box>
-      </Drawer>
-
-      <Drawer
-        anchor="right"
-        open={addCaseDrawerOpen}
-        onClose={() => setAddCaseDrawerOpen(false)}
-        sx={{
-          width: 500,
-          flexShrink: 0,
-          "& .MuiDrawer-paper": {
-            width: 500,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
-          },
-        }}
-      >
-        <Box display="flex" flexDirection="column" height="100%">
-          <Box height={"100%"}>
-            <form onSubmit={handleAddCaseSubmit} className="address-form">
-              <Grid container>
-                <Grid size={{ xs: 12 }}>
-                  <Box
-                    display={"flex"}
-                    alignContent={"center"}
-                    alignItems={"center"}
-                    flexWrap={"wrap"}
-                  >
-                    <IconButton onClick={() => setAddCaseDrawerOpen(false)}>
-                      <IconArrowLeft />
-                    </IconButton>
-                    <Typography variant="h6" color="inherit" fontWeight={700}>
-                      Add Case
-                    </Typography>
-                  </Box>
-
-                  {parentAddressId && (
-                    <Box mb={2} mt={2}>
-                      <Autocomplete
-                        fullWidth
-                        options={projects || []}
-                        value={
-                          (projects || []).find(
-                            (p: any) => p.id === formData.project_id,
-                          ) || null
-                        }
-                        onChange={(e, newVal: any) =>
-                          setFormData((prev: any) => ({
-                            ...prev,
-                            project_id: newVal ? newVal.id : null,
-                          }))
-                        }
-                        getOptionLabel={(option: any) => option.name}
-                        isOptionEqualToValue={(option: any, value: any) =>
-                          option.id === value.id
-                        }
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Select Project"
-                            placeholder="Project"
-                          />
-                        )}
                       />
-                    </Box>
-                  )}
-                  <Box mt={2} mb={2}>
-                    <CustomTextField
-                      fullWidth
-                      label="Reference"
-                      value={formData.ref || ""}
-                      onChange={(e: any) =>
-                        setFormData((prev: any) => ({
-                          ...prev,
-                          ref: e.target.value,
-                        }))
-                      }
-                    />
-                  </Box>
-                  {!parentAddressId && (
-                    <Box mb={2} mt={2}>
-                      <Autocomplete
-                        fullWidth
-                        options={
-                          parentAddresses.filter((item) => !item.is_conflict) ||
-                          []
+                    </GoogleMap>
+                    {/* <Box mt={2}>
+                      <Typography>Zone Color</Typography>
+                      <input
+                        type="color"
+                        value={formData.color || "#000000"}
+                        onChange={(e) =>
+                          setFormData({ ...formData, color: e.target.value })
                         }
-                        value={
-                          parentAddresses
-                            ?.filter((item) => !item.is_conflict)
-                            .find(
-                              (p: any) => p.id === formData.parent_address_id,
-                            ) || null
-                        }
-                        onChange={async (e, newVal: any) => {
-                          if (!newVal) {
-                            setFormData((prev: any) => ({
-                              ...prev,
-                              parent_address_id: null,
-                              name: "",
-                              lat: null,
-                              lng: null,
-                            }));
-                            setSelectedLocation(null);
-                            return;
-                          }
-
-                          let newLat: any = undefined;
-                          let newLng: any = undefined;
-                          const currentProject = projects?.find(
-                            (p: any) => p.id === Number(projectId),
-                          );
-                          let newRadius = currentProject?.radius ?? 200;
-                          let newColor: string | undefined = undefined;
-                          let newName = "";
-
-                          const existingCases = data.filter(
-                            (c: any) => c.parent_address_id === newVal.id,
-                          );
-
-                          if (existingCases && existingCases.length > 0) {
-                            const firstCase = existingCases[0];
-                            newName =
-                              firstCase.parent_addresses_name ||
-                              newVal.name ||
-                              "";
-                            newLat = firstCase.lat || firstCase.latitude;
-                            newLng = firstCase.lng || firstCase.longitude;
-                            newRadius = firstCase.radius || 200;
-                            newColor = firstCase.color;
-                          } else {
-                            if (newVal.lat && newVal.lng) {
-                              newLat = newVal.lat;
-                              newLng = newVal.lng;
-                              newName = newVal.name || "";
-                            } else {
-                              const query =
-                                `${newVal.name ?? ""} ${newVal.pin_code ?? ""}`.trim();
-                              newName = newVal.name || "";
-                              if (query && window.google) {
-                                try {
-                                  const geocoder =
-                                    new window.google.maps.Geocoder();
-                                  const results = await new Promise<any>(
-                                    (resolve, reject) => {
-                                      geocoder.geocode(
-                                        { address: query },
-                                        (res, status) => {
-                                          if (status === "OK") resolve(res);
-                                          else reject(status);
-                                        },
-                                      );
-                                    },
-                                  );
-                                  if (results?.[0]?.geometry?.location) {
-                                    newLat = results[0].geometry.location.lat();
-                                    newLng = results[0].geometry.location.lng();
-                                  }
-                                } catch (err) {
-                                  console.error("Geocoding failed", err);
-                                }
-                              }
-                            }
-                          }
-
-                          setFormData((prev: any) => ({
-                            ...prev,
-                            parent_address_id: newVal.id,
-                            name: newName,
-                            radius: newRadius,
-                            lat: newLat !== undefined ? newLat : null,
-                            lng: newLng !== undefined ? newLng : null,
-                            ...(newColor ? { color: newColor } : {}),
-                          }));
-
-                          if (
-                            newLat !== undefined &&
-                            newLng !== undefined &&
-                            newLat !== null &&
-                            newLng !== null
-                          ) {
-                            setSelectedLocation({
-                              lat: parseFloat(String(newLat)),
-                              lng: parseFloat(String(newLng)),
-                            });
-                          } else {
-                            setSelectedLocation(null);
-                          }
-                        }}
-                        getOptionLabel={(option: any) => option.name || ""}
-                        isOptionEqualToValue={(option: any, value: any) =>
-                          option.id === value?.id
-                        }
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Select Address"
-                            placeholder="Address"
-                          />
-                        )}
-                      />
-                    </Box>
-                  )}
-                  {parentAddressId && (
-                    <Box
-                      display={"flex"}
-                      justifyContent={"space-between"}
-                      gap={1}
-                    >
-                      <TextField
-                        label="Address"
-                        id="name"
-                        name="name"
-                        placeholder="Search for address.."
-                        value={formData.name}
-                        onChange={handleInputChange}
-                        variant="outlined"
-                        fullWidth
-                        disabled
-                      />
-                      {/* <Button
-                        variant="contained"
-                        color="primary"
-                        onClick={handleSearchClick}
-                      >
-                        Search
-                      </Button> */}
-                    </Box>
-                  )}
-
-                  {typedAddress && predictions.length > 0 && (
-                    <List
-                      sx={{
-                        border: "1px solid #ccc",
-                        maxHeight: 200,
-                        overflow: "auto",
-                        mt: 1,
-                      }}
-                    >
-                      {predictions.map((item, index) => (
-                        <ListItem key={index} disablePadding>
-                          <ListItemButton
-                            onClick={() =>
-                              item.source === "google"
-                                ? selectGooglePrediction(item)
-                                : selectPostcoderPrediction(item)
-                            }
-                          >
-                            {item.source === "google"
-                              ? item.description
-                              : item.summaryline}
-                          </ListItemButton>
-                        </ListItem>
-                      ))}
-                    </List>
-                  )}
-
-                  {selectedLocation && (
-                    <Box
-                      sx={{ marginTop: 3 }}
-                      width={"98%"}
-                      className="slider_wrapper"
-                    >
-                      {/* <Typography variant="h6">
-                        Area size [{formData?.radius} Meter]
-                      </Typography>
-                      <CustomRangeSlider
-                        value={formData?.radius || 0}
-                        onChange={handleRadiusChange}
-                        min={0}
-                        max={100}
-                        step={1}
-                        sx={{ height: "1px" }}
-                      /> */}
-
-                      <GoogleMap
-                        zoom={17}
-                        center={selectedLocation}
-                        onLoad={(map) => {
-                          mapRef.current = map;
-                        }}
-                        mapContainerStyle={{
+                        style={{
                           width: "100%",
-                          height: "400px",
-                          marginTop: "20px",
+                          height: "40px",
+                          border: "none",
                         }}
-                      >
-                        <Marker position={selectedLocation} />
-
-                        <Circle
-                          center={selectedLocation}
-                          radius={formData.radius}
-                          onLoad={(circle) => {
-                            circleRef.current = circle;
-                            if (mapRef.current) {
-                              const bounds = circle.getBounds();
-                              if (bounds) {
-                                mapRef.current.fitBounds(bounds);
-                              }
-                            }
-                          }}
-                          options={{
-                            draggable: false,
-                            editable: false,
-                            clickable: false,
-                            fillColor: formData.color ?? "#FF0000",
-                            fillOpacity: 0.3,
-                            strokeColor: formData.color ?? "#FF0000",
-                            strokeOpacity: 1,
-                            strokeWeight: 1,
-                          }}
-                        />
-                      </GoogleMap>
-                      {/* <Box mt={2}>
-                        <Typography>Zone Color</Typography>
-                        <input
-                          type="color"
-                          value={formData.color || "#000000"}
-                          onChange={(e) =>
-                            setFormData({ ...formData, color: e.target.value })
-                          }
-                          style={{
-                            width: "100%",
-                            height: "40px",
-                            border: "none",
-                          }}
-                        />
-                      </Box> */}
-                    </Box>
-                  )}
-                </Grid>
+                      />
+                    </Box> */}
+                  </Box>
+                )}
               </Grid>
-
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "start",
-                  gap: 2,
-                  marginTop: 3,
-                }}
-              >
-                <Button
-                  color="primary"
-                  variant="contained"
-                  size="large"
-                  type="submit"
-                  sx={{ borderRadius: 3 }}
-                  className="drawer_buttons"
-                  disabled={isSaving}
-                >
-                  {isSaving ? "Saving..." : "Save"}
-                </Button>
-                <Button
-                  color="inherit"
-                  onClick={() => setAddCaseDrawerOpen(false)}
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    backgroundColor: "transparent",
-                    borderRadius: 3,
-                    color: "GrayText",
-                  }}
-                >
-                  Close
-                </Button>
-              </Box>
-            </form>
+            </Grid>
           </Box>
+
+          <PopupFooter>
+            <Button
+              color="inherit"
+              variant="outlined"
+              onClick={() => setAddCaseDrawerOpen(false)}
+            >
+              Close
+            </Button>
+            <Button
+              color="primary"
+              variant="contained"
+              type="submit"
+              className="drawer_buttons"
+              disabled={isSaving}
+            >
+              {isSaving ? "Saving..." : "Save"}
+            </Button>
+          </PopupFooter>
         </Box>
       </Drawer>
 

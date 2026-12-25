@@ -1,4 +1,5 @@
 'use client';
+import {pageTabsSx} from '@/utils/theme/compactTokens';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
     Alert,
@@ -26,7 +27,7 @@ import {
     getPaginationRowModel,
     getSortedRowModel,
 } from '@tanstack/react-table';
-import {IconArrowBackUp, IconEdit, IconFileImport, IconPlus, IconSearch} from '@tabler/icons-react';
+import {IconArrowBackUp, IconEdit, IconEye, IconFileImport, IconPlus, IconSearch, IconTrash} from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 import {useRouter} from 'next/navigation';
@@ -60,8 +61,15 @@ import {
 } from '../lib/types';
 import {importRows} from '../lib/requests';
 import {useDrivers} from '../hooks/useDrivers';
+import {ConsumptionDetailsDialog, ConsumptionReport, ConsumptionUploadDialog} from './consumption-report';
 
 type Section = 'cards' | 'reports';
+
+// Imported reports list: transaction files (fills, can be undone) and consumption reports (per-card totals)
+type ReportRow = ImportBatch & {
+    kind: 'transactions' | 'consumption';
+    consumption?: ConsumptionReport;
+};
 
 interface CardRow extends FuelCard {
     litres30: number;
@@ -72,7 +80,10 @@ interface CardRow extends FuelCard {
 const FuelCardsPage: React.FC = () => {
     const router = useRouter();
     const session = useSession();
-    const user = session.data?.user as User & {company_id?: number | null; name?: string | null};
+    const user = session.data?.user as User & {
+        company_id?: number | null;
+        name?: string | null;
+    };
     const companyId = user?.company_id;
     const {drivers: employees, load: loadEmployees} = useDrivers();
 
@@ -87,11 +98,15 @@ const FuelCardsPage: React.FC = () => {
     const [allEvents, setAllEvents] = useState<VehicleEvent[]>([]);
     const [driverLogs, setDriverLogs] = useState<DriverLog[]>([]);
     const [navRefresh, setNavRefresh] = useState(0);
+    const [consumptionReports, setConsumptionReports] = useState<ConsumptionReport[]>([]);
+    const [summaryFile, setSummaryFile] = useState<File | null>(null);
+    const [viewing, setViewing] = useState<ConsumptionReport | null>(null);
+    const [toDelete, setToDelete] = useState<ConsumptionReport | null>(null);
 
     const [section, setSection] = useState<Section>('cards');
     const [search, setSearch] = useState('');
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     const [editing, setEditing] = useState<(Omit<FuelCard, 'id'> & {id?: number}) | null>(null);
     const [importOpen, setImportOpen] = useState(false);
     const [toUndo, setToUndo] = useState<ImportBatch | null>(null);
@@ -109,7 +124,9 @@ const FuelCardsPage: React.FC = () => {
 
     const loadRecentFuel = useCallback(async () => {
         try {
-            const res = await api.get('vehicles/events/get', {params: {type: 'fuel', from: monthAgo}});
+            const res = await api.get('vehicles/events/get', {
+                params: {type: 'fuel', from: monthAgo},
+            });
             setRecentFuel(res.data?.info ?? []);
         } catch {
             // the API's message is already shown
@@ -118,8 +135,21 @@ const FuelCardsPage: React.FC = () => {
 
     const loadImports = useCallback(async () => {
         try {
-            const res = await api.get('vehicles/imports/get', {params: {type: 'fuel'}});
+            const res = await api.get('vehicles/imports/get', {
+                params: {type: 'fuel'},
+            });
             setFuelImports(res.data?.info?.imports ?? []);
+        } catch {
+            // the API's message is already shown
+        }
+    }, []);
+
+    const loadConsumption = useCallback(async () => {
+        try {
+            const res = await api.get('vehicles/fuel-consumption/get', {
+                params: {reports_only: 1},
+            });
+            setConsumptionReports(res.data?.info?.reports ?? []);
         } catch {
             // the API's message is already shown
         }
@@ -153,10 +183,15 @@ const FuelCardsPage: React.FC = () => {
             .get('vehicles/settings/get')
             .then((res) => setConnections(res.data?.info?.connections ?? []))
             .catch(() => undefined);
-        Promise.all([loadVehicles, loadConnections, loadCards(), loadRecentFuel(), loadImports()]).finally(() =>
-            setLoading(false),
-        );
-    }, [companyId, loadCards, loadRecentFuel, loadImports]);
+        Promise.all([
+            loadVehicles,
+            loadConnections,
+            loadCards(),
+            loadRecentFuel(),
+            loadImports(),
+            loadConsumption(),
+        ]).finally(() => setLoading(false));
+    }, [companyId, loadCards, loadRecentFuel, loadImports, loadConsumption]);
 
     useEffect(() => {
         if (importOpen) loadImportChecks();
@@ -178,17 +213,13 @@ const FuelCardsPage: React.FC = () => {
     const cardRows: CardRow[] = useMemo(
         () =>
             cards.map((c) => {
-                const fills = recentFuel.filter(
-                    (e) => e.type === 'fuel' && e.card === c.number && e.date >= monthAgo,
-                );
+                const fills = recentFuel.filter((e) => e.type === 'fuel' && e.card === c.number && e.date >= monthAgo);
                 return {
                     ...c,
                     litres30: fills.reduce((s, e) => s + (e.litres ?? 0), 0),
                     cost30: fills.reduce((s, e) => s + (e.cost ?? 0), 0),
                     vehicles: c.driver_id
-                        ? vehicles
-                              .filter((v) => v.driver_id === c.driver_id)
-                              .map((v) => v.registration)
+                        ? vehicles.filter((v) => v.driver_id === c.driver_id).map((v) => v.registration)
                         : [],
                 };
             }),
@@ -209,9 +240,25 @@ const FuelCardsPage: React.FC = () => {
 
     const unlinked = cards.filter((c) => !c.driver_id && !c.blocked).length;
     const expiring = cards.filter((c) => ['Expires soon', 'Expired'].includes(cardState(c).label)).length;
-    const reports = fuelImports
-        .filter((i) => i.id.startsWith('fuel'))
-        .sort((a, b) => b.imported_at.localeCompare(a.imported_at) || b.id.localeCompare(a.id));
+    const reports: ReportRow[] = [
+        ...fuelImports.filter((i) => i.id.startsWith('fuel')).map((i) => ({...i, kind: 'transactions' as const})),
+        ...consumptionReports.map((c) => ({
+            id: `consumption-${c.id}`,
+            connection_id: '',
+            source: c.source,
+            file_name: c.file_name,
+            period_from: c.period_from ?? '',
+            period_to: c.period_to ?? '',
+            rows: c.rows,
+            litres: c.litres,
+            total: c.total,
+            imported_by: c.imported_by,
+            imported_by_image: c.imported_by_image,
+            imported_at: c.imported_at,
+            kind: 'consumption' as const,
+            consumption: c,
+        })),
+    ].sort((a, b) => b.imported_at.localeCompare(a.imported_at) || b.id.localeCompare(a.id));
     const sources = connections.filter((c) => c.connected && c.target === 'fuel');
 
     const columnHelper = createColumnHelper<CardRow>();
@@ -220,7 +267,7 @@ const FuelCardsPage: React.FC = () => {
             header: 'Card',
             cell: ({row}) => (
                 <Box sx={{pl: 1}}>
-                    <Typography className="f-14" fontWeight={700} sx={{fontVariantNumeric: 'tabular-nums'}}>
+                    <Typography className="f-14" fontWeight={600} sx={{fontVariantNumeric: 'tabular-nums'}}>
                         •••• {row.original.number}
                     </Typography>
                     <Typography variant="caption" color="textSecondary">
@@ -315,9 +362,14 @@ const FuelCardsPage: React.FC = () => {
         autoResetPageIndex: true,
     });
 
-    const vehicleOn = (driverId: number, date: string) =>
-        driverLogs.find((l) => l.driver_id === driverId && l.from <= date && (l.to ?? '9999') >= date)
-            ?.vehicle_id ?? null;
+    // the vehicles the person drove that day (a driver can have more than one)
+    const vehiclesOn = (driverId: number, date: string) => [
+        ...new Set(
+            driverLogs
+                .filter((l) => l.driver_id === driverId && l.from <= date && (l.to ?? '9999') >= date)
+                .map((l) => l.vehicle_id),
+        ),
+    ];
 
     const sampleCsv = (_source: Connection) => {
         const d = (n: number) => dayjs().subtract(n, 'day').format('DD/MM/YYYY');
@@ -373,7 +425,12 @@ const FuelCardsPage: React.FC = () => {
             place: pick(r, ['site', 'station', 'location']),
         };
         if (!date || !Number.isFinite(amount) || !(litres > 0))
-            return {...base, vehicleId: null, status: 'invalid' as const, reason: 'Date, litres or amount missing'};
+            return {
+                ...base,
+                vehicleId: null,
+                status: 'invalid' as const,
+                reason: 'Date, litres or amount missing',
+            };
         const duplicate = allEvents.some(
             (e) => e.type === 'fuel' && e.card === card && e.date === date && Math.abs((e.litres ?? 0) - litres) < 0.01,
         );
@@ -382,19 +439,46 @@ const FuelCardsPage: React.FC = () => {
             ? vehicles.find((v) => normaliseReg(v.registration) === normaliseReg(registration))
             : undefined;
         const c = cards.find((x) => x.number === card);
-        if (!c) return {...base, vehicleId: null, status: 'unlinked_card' as const, reason: 'Card not in your list'};
+        if (!c)
+            return {
+                ...base,
+                vehicleId: null,
+                status: 'unlinked_card' as const,
+                reason: 'Card not in your list',
+            };
         if (c.driver_id) {
-            const vid = vehicleOn(c.driver_id, date);
-            if (vid) return {...base, vehicleId: vid, status: 'ready' as const};
+            const own = vehiclesOn(c.driver_id, date);
+            if (own.length === 1) return {...base, vehicleId: own[0], status: 'ready' as const};
+            // more than one vehicle that day: the registration tells which
+            if (own.length > 1 && byReg && own.includes(byReg.id))
+                return {
+                    ...base,
+                    vehicleId: byReg.id,
+                    status: 'ready' as const,
+                    reason: 'Matched by registration',
+                };
             return {
                 ...base,
                 vehicleId: byReg?.id ?? null,
                 status: 'unknown' as const,
-                reason: `${c.driver_name} had no vehicle that day`,
+                reason: own.length
+                    ? `${c.driver_name} drove more than one vehicle that day`
+                    : `${c.driver_name} had no vehicle that day`,
             };
         }
-        if (byReg) return {...base, vehicleId: byReg.id, status: 'ready' as const, reason: 'Matched by registration'};
-        return {...base, vehicleId: null, status: 'unlinked_card' as const, reason: 'Card not linked to a person'};
+        if (byReg)
+            return {
+                ...base,
+                vehicleId: byReg.id,
+                status: 'ready' as const,
+                reason: 'Matched by registration',
+            };
+        return {
+            ...base,
+            vehicleId: null,
+            status: 'unlinked_card' as const,
+            reason: 'Card not linked to a person',
+        };
     };
 
     const applyFuel = async (source: Connection, fileName: string, ready: PreviewRow[], skipped: PreviewRow[]) => {
@@ -445,7 +529,7 @@ const FuelCardsPage: React.FC = () => {
                 spacing={1}
             >
                 <Box>
-                    <Typography variant="h5" fontWeight={700}>
+                    <Typography variant="h5" fontWeight={600}>
                         Fuel cards
                     </Typography>
                     <Typography variant="body2" color="textSecondary">
@@ -454,7 +538,7 @@ const FuelCardsPage: React.FC = () => {
                 </Box>
                 <Stack direction="row" spacing={1}>
                     <Button
-                        variant="outlined"
+                        variant="contained"
                         startIcon={<IconFileImport size={18} />}
                         onClick={() => setImportOpen(true)}
                     >
@@ -480,7 +564,7 @@ const FuelCardsPage: React.FC = () => {
                 </Stack>
             </Stack>
 
-            <Tabs value={section} onChange={(_, v: Section) => setSection(v)} sx={{px: 2, mt: 1}}>
+            <Tabs value={section} onChange={(_, v: Section) => setSection(v)} sx={[pageTabsSx, {mt: 1}]}>
                 <Tab value="cards" label={`Cards (${cards.length})`} />
                 <Tab value="reports" label={`Imported reports (${reports.length})`} />
             </Tabs>
@@ -544,7 +628,7 @@ const FuelCardsPage: React.FC = () => {
 
             {section === 'reports' && (
                 <Box p={2}>
-                    <RecordTable<ImportBatch>
+                    <RecordTable<ReportRow>
                         rows={reports}
                         empty="No fuel reports imported yet."
                         columns={[
@@ -564,9 +648,17 @@ const FuelCardsPage: React.FC = () => {
                                         <Typography variant="body2" fontWeight={600}>
                                             {i.file_name}
                                         </Typography>
-                                        <Typography variant="caption" color="textSecondary">
-                                            {i.source}
-                                        </Typography>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <Typography variant="caption" color="textSecondary">
+                                                {i.source}
+                                            </Typography>
+                                            <Chip
+                                                size="small"
+                                                variant="outlined"
+                                                color={i.kind === 'consumption' ? 'info' : 'default'}
+                                                label={i.kind === 'consumption' ? 'Consumption totals' : 'Transactions'}
+                                            />
+                                        </Stack>
                                     </Box>
                                 ),
                             },
@@ -575,14 +667,42 @@ const FuelCardsPage: React.FC = () => {
                                 render: (i) =>
                                     i.period_from ? `${formatDate(i.period_from)} – ${formatDate(i.period_to)}` : '-',
                             },
-                            {header: 'Fills', render: (i) => i.rows},
+                            {
+                                header: 'Rows',
+                                render: (i) =>
+                                    `${i.rows} ${i.kind === 'consumption' ? (i.rows === 1 ? 'card' : 'cards') : i.rows === 1 ? 'fill' : 'fills'}`,
+                            },
                             {header: 'Litres', render: (i) => `${i.litres.toFixed(1)} L`},
-                            {header: 'Total', align: 'right', render: (i) => <b>{money(i.total)}</b>},
+                            {
+                                header: 'Total',
+                                align: 'right',
+                                render: (i) => <b>{money(i.total)}</b>,
+                            },
                             {
                                 header: '',
                                 align: 'right',
                                 render: (i) =>
-                                    i.undone_at ? (
+                                    i.consumption ? (
+                                        <Stack direction="row" spacing={1} justifyContent="flex-end">
+                                            <Button
+                                                size="small"
+                                                variant="outlined"
+                                                startIcon={<IconEye size={16} />}
+                                                onClick={() => setViewing(i.consumption!)}
+                                            >
+                                                View
+                                            </Button>
+                                            <Button
+                                                size="small"
+                                                variant="outlined"
+                                                color="error"
+                                                startIcon={<IconTrash size={16} />}
+                                                onClick={() => setToDelete(i.consumption!)}
+                                            >
+                                                Delete
+                                            </Button>
+                                        </Stack>
+                                    ) : i.undone_at ? (
                                         <Tooltip title={`Undone by ${i.undone_by} on ${formatDate(i.undone_at)}`}>
                                             <Chip size="small" label="Undone" />
                                         </Tooltip>
@@ -618,7 +738,11 @@ const FuelCardsPage: React.FC = () => {
                             expires: c.expires,
                             blocked: c.blocked,
                         };
-                        if (c.id) await api.post('vehicles/fuel-cards/update', {id: c.id, ...body});
+                        if (c.id)
+                            await api.post('vehicles/fuel-cards/update', {
+                                id: c.id,
+                                ...body,
+                            });
                         else await api.post('vehicles/fuel-cards/create', body);
                     } catch {
                         return;
@@ -632,7 +756,7 @@ const FuelCardsPage: React.FC = () => {
             <ImportDialog
                 open={importOpen}
                 title="Import fuel report"
-                columnsHint="Use the supplier's Fuel Consumption Report (CSV): card number, date, litres and amount on each row. Odometer, site and registration are used when present. Only the last 6 digits of each card are kept."
+                columnsHint="Transactions CSV: card number, date, litres and amount on each row (odometer, site and registration are used when present); each row becomes a fill. Fuel Consumption Report (.xlsx): one row of totals per card for a period, saved as a report. Only the last 6 digits of each card are kept."
                 sources={sources}
                 vehicles={vehicles}
                 sampleCsv={sampleCsv}
@@ -640,6 +764,54 @@ const FuelCardsPage: React.FC = () => {
                 onApply={applyFuel}
                 onClose={() => setImportOpen(false)}
                 onGoToConnections={() => router.push('/apps/vehicles/settings#connections')}
+                onSummaryFile={(file) => {
+                    setImportOpen(false);
+                    setSummaryFile(file);
+                }}
+            />
+
+            <ConsumptionUploadDialog
+                file={summaryFile}
+                onClose={() => setSummaryFile(null)}
+                onDone={async (id) => {
+                    setSummaryFile(null);
+                    setSection('reports');
+                    const res = await api
+                        .get('vehicles/fuel-consumption/get', {
+                            params: {reports_only: 1},
+                        })
+                        .catch(() => null);
+                    const list: ConsumptionReport[] = res?.data?.info?.reports ?? [];
+                    setConsumptionReports(list);
+                    setViewing(list.find((r) => r.id === id) ?? null);
+                }}
+            />
+
+            <ConsumptionDetailsDialog report={viewing} onClose={() => setViewing(null)} />
+
+            <ConfirmDialog
+                open={!!toDelete}
+                title="Delete report"
+                message={
+                    toDelete
+                        ? `Delete the fuel consumption report for ${toDelete.period_from ? `${formatDate(toDelete.period_from)} – ${formatDate(toDelete.period_to)}` : ''} (${toDelete.file_name})?`
+                        : ''
+                }
+                confirmLabel="Delete report"
+                onClose={() => setToDelete(null)}
+                onConfirm={async () => {
+                    if (!toDelete) return;
+                    try {
+                        await api.post('vehicles/fuel-consumption/delete', {
+                            import_id: toDelete.id,
+                        });
+                    } catch {
+                        return;
+                    }
+                    loadConsumption();
+                    toast.success('Report deleted.');
+                    setToDelete(null);
+                }}
             />
 
             <ConfirmDialog
@@ -787,7 +959,6 @@ const CardDrawer: React.FC<{
                 <CustomTextField
                     select
                     slotProps={{select: {MenuProps: SELECT_MENU_PROPS}}}
-                    size="small"
                     fullWidth
                     value={form.group}
                     onChange={(e: any) => set('group', e.target.value)}

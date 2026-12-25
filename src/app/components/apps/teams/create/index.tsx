@@ -6,18 +6,17 @@ import {
     Box,
     Grid,
     Autocomplete,
-    Drawer,
-    IconButton,
     TextField,
     InputAdornment,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import toast from "react-hot-toast";
 import { TeamList, UserList } from "../list";
 import api from "@/utils/axios";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
-import { IconArrowLeft, IconUsers } from "@tabler/icons-react";
+import { IconUsers } from "@tabler/icons-react";
 
 interface Props {
     open: boolean;
@@ -192,30 +191,21 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
                 flexShrink: 0,
                 "& .MuiDrawer-paper": {
                     width: 400,
-                    padding: 2,
-                    backgroundColor: "#f9f9f9",
+                    backgroundColor: "#fff",
                     display: "flex",
                     flexDirection: "column",
                 },
             }}
         >
-            <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
+            <PopupHeader title="Add Team" onClose={onClose} />
+
+            <Box sx={popupBodySx}>
                 <Box className="task-form">
                     <Grid container>
                         <Grid size={{ xs: 12, lg: 12 }}>
 
-                            {/* ── Header ── */}
-                            <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                                <IconButton onClick={onClose}>
-                                    <IconArrowLeft />
-                                </IconButton>
-                                <Typography variant="h6" color="inherit" fontWeight={700}>
-                                    Add Team
-                                </Typography>
-                            </Box>
-
                             {/* ── Name ── */}
-                            <Typography variant="body2" mt={3}>Name</Typography>
+                            <Typography variant="body2">Name</Typography>
                             <CustomTextField
                                 id="name"
                                 name="name"
@@ -251,9 +241,9 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
                                             "& .MuiAutocomplete-inputRoot": {
                                                 flexWrap: "wrap",
                                                 alignItems: "flex-start",
-                                                minHeight: 40,
-                                                paddingTop: "10px",
-                                                paddingBottom: "10px",
+                                                minHeight: 36,
+                                                paddingTop: "4px",
+                                                paddingBottom: "4px",
                                                 paddingRight: "30px",
                                             },
                                             "& .MuiAutocomplete-tag": { margin: "4px", maxWidth: "100%" },
@@ -297,9 +287,9 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
                                             "& .MuiAutocomplete-inputRoot": {
                                                 flexWrap: "wrap",
                                                 alignItems: "flex-start",
-                                                minHeight: 40,
-                                                paddingTop: "10px",
-                                                paddingBottom: "10px",
+                                                minHeight: 36,
+                                                paddingTop: "4px",
+                                                paddingBottom: "4px",
                                                 paddingRight: "30px",
                                             },
                                             "& .MuiAutocomplete-tag": { margin: "4px", maxWidth: "100%" },
@@ -322,7 +312,6 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
                                 type="number"
                                 placeholder="Enter max members limit..."
                                 fullWidth
-                                size="small"
                                 value={formData.max_members}
                                 onChange={(e) => {
                                     const val = e.target.value;
@@ -421,32 +410,24 @@ const CreateTeam: React.FC<Props> = ({ open, onClose, onWorkUpdated }) => {
             </Box>
 
             {/* ── Footer ── */}
-            <Box sx={{ display: "flex", justifyContent: "start", gap: 2, marginTop: 3 }}>
+            <PopupFooter>
+                <Button
+                    color="inherit"
+                    variant="outlined"
+                    onClick={onClose}
+                >
+                    Close
+                </Button>
                 <Button
                     color="primary"
                     variant="contained"
-                    size="large"
                     onClick={handleSubmit}
-                    sx={{ borderRadius: 3 }}
                     className="drawer_buttons"
                     disabled={isSaving}
                 >
                     {isSaving ? "Saving..." : "Save"}
                 </Button>
-                <Button
-                    color="inherit"
-                    onClick={onClose}
-                    variant="contained"
-                    size="large"
-                    sx={{
-                        backgroundColor: "transparent",
-                        borderRadius: 3,
-                        color: "GrayText",
-                    }}
-                >
-                    Close
-                </Button>
-            </Box>
+            </PopupFooter>
         </Drawer>
     );
 };

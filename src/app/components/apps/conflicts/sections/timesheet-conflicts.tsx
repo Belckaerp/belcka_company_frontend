@@ -6,17 +6,13 @@ import {
     Button,
     Chip,
     Divider,
-    Drawer,
     Stack,
-    Tooltip,
     Typography,
 } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import React, { useCallback, useState } from 'react';
 import {
     IconAlertTriangle,
-    IconCalendarEvent,
-    IconChevronRight,
-    IconX,
 } from '@tabler/icons-react';
 import { DateTime } from 'luxon';
 import api from '@/utils/axios';
@@ -26,6 +22,8 @@ import SplitDeleteCase from '../resolution/split-delete-conflicts';
 import DeleteOnlyCase from '../resolution/delete-conflicts';
 import LeaveWorklogCase from '../resolution/leave-worklog-conflicts';
 import UserProfileLink from '@/app/components/common/UserProfileLink';
+import { ConflictProfileName, ConflictTableRow } from '../conflict-row';
+import { userMatchesSearch } from '@/utils/userSearch';
 
 export interface Conflict {
     user_thumb_image: string;
@@ -164,25 +162,12 @@ const SHIFT_TYPE_CFG: Record<ShiftConflictType, { label: string; color: string; 
 };
 
 // Shared Atoms
-const LabelPill = React.memo(({ label, color, bg, border }: {
-    label: string; color: string; bg: string; border: string;
-}) => (
-    <Box sx={{
-        display: 'inline-flex', alignItems: 'center', px: 1.25, py: 0.25,
-        borderRadius: '20px', fontSize: '0.68rem', fontWeight: 700,
-        color, bgcolor: bg, border: `1px solid ${border}`, whiteSpace: 'nowrap',
-    }}>
-        {label}
-    </Box>
-));
-LabelPill.displayName = 'LabelPill';
-
 const UserAvatar = React.memo(({ name, image, size = 36 }: {
     name: string; image?: string; size?: number;
 }) => (
     <Avatar src={image || ''} alt={name} sx={{
         width: size, height: size,
-        fontSize: `${size * 0.022}rem`, fontWeight: 700,
+        fontSize: `${size * 0.022}rem`, fontWeight: 500,
         bgcolor: '#EEF2FF', color: '#4F46E5',
         border: '2px solid #EEF2FF', flexShrink: 0,
     }}>
@@ -190,48 +175,6 @@ const UserAvatar = React.memo(({ name, image, size = 36 }: {
     </Avatar>
 ));
 UserAvatar.displayName = 'UserAvatar';
-
-const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge, userId }: {
-    title: string; subtitle?: string; image?: string;
-    onClose: () => void; badge?: React.ReactNode; userId?: number;
-}) => (
-    <Box sx={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        px: 2.5, py: 2, borderBottom: '1px solid #E5E7EB', bgcolor: '#FAFAFA', flexShrink: 0,
-    }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
-            <UserProfileLink userId={userId}>
-                <UserAvatar name={title} image={image} />
-            </UserProfileLink>
-            <Box>
-                <UserProfileLink userId={userId}>
-                    <Typography sx={{
-                        fontSize: '0.92rem',
-                        fontWeight: 700,
-                        color: '#111827',
-                        '&:hover': userId ? { color: '#173f98' } : undefined,
-                    }}>
-                        {title}
-                    </Typography>
-                </UserProfileLink>
-                {subtitle && <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }}>{subtitle}</Typography>}
-            </Box>
-        </Stack>
-        <Stack direction="row" alignItems="center" spacing={1}>
-            {badge}
-            <Tooltip title="Close">
-                <Box component="span" onClick={onClose} sx={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    width: 28, height: 28, bgcolor: '#F3F4F6', borderRadius: '8px',
-                    cursor: 'pointer', '&:hover': { bgcolor: '#E5E7EB' },
-                }}>
-                    <IconX size={15} />
-                </Box>
-            </Tooltip>
-        </Stack>
-    </Box>
-));
-DrawerHeader.displayName = 'DrawerHeader';
 
 // ShiftBar
 const ShiftBar = React.memo(({ item }: { item: ConflictItem }) => {
@@ -247,11 +190,11 @@ const ShiftBar = React.memo(({ item }: { item: ConflictItem }) => {
             <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.3, px: 0.5 }}>
                 <Stack direction="row" alignItems="center" spacing={0.5}>
                     <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: isLeave ? '#EF4444' : '#3B82F6' }} />
-                    <Typography sx={{ fontSize: '0.68rem', fontWeight: 600, color: '#6B7280', fontFamily: 'monospace' }}>
+                    <Typography sx={{ fontSize: '0.68rem', fontWeight: 500, color: '#6B7280', fontFamily: 'monospace' }}>
                         {item.start}
                     </Typography>
                 </Stack>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 600, color: '#6B7280', fontFamily: 'monospace' }}>
+                <Typography sx={{ fontSize: '0.68rem', fontWeight: 500, color: '#6B7280', fontFamily: 'monospace' }}>
                     {item.end}
                 </Typography>
             </Stack>
@@ -262,12 +205,12 @@ const ShiftBar = React.memo(({ item }: { item: ConflictItem }) => {
                 px: 1.25, py: 0.5,
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             }}>
-                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: isLeave ? '#991B1B' : '#1E40AF' }}>
+                <Typography sx={{ fontSize: '0.75rem', fontWeight: 500, color: isLeave ? '#991B1B' : '#1E40AF' }}>
                     {label}
                 </Typography>
                 {isLeave && (
                     <Chip label="Leave" size="small" sx={{
-                        height: 16, fontSize: '0.6rem', fontWeight: 700,
+                        height: 16, fontSize: '0.6rem', fontWeight: 500,
                         bgcolor: '#FEE2E2', color: '#B91C1C', border: '1px solid #FECACA',
                         '& .MuiChip-label': { px: 0.75 },
                     }} />
@@ -284,45 +227,16 @@ export const TimesheetConflictRow = React.memo(({ conflict, onClick }: {
 }) => {
     const type = getShiftConflictType(conflict.items);
     const cfg = SHIFT_TYPE_CFG[type];
+    const times = sortConflictItems(conflict.items).map((item) => `${item.start}–${item.end}`);
 
     return (
-        <Box onClick={onClick} sx={{
-            display: 'flex', alignItems: 'center', gap: 2, px: 2, py: 1.5,
-            borderBottom: '1px solid #F3F4F6', cursor: 'pointer', transition: 'background 0.15s',
-            '&:hover': { bgcolor: '#F9FAFB' },
-        }}>
-            <UserProfileLink userId={conflict.user_id}>
-                <UserAvatar name={conflict.user_name} image={conflict.user_thumb_image} />
-            </UserProfileLink>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.3 }}>
-                    <UserProfileLink userId={conflict.user_id}>
-                        <Typography sx={{
-                            fontSize: '0.85rem',
-                            fontWeight: 700,
-                            color: '#111827',
-                            '&:hover': { color: '#173f98' },
-                        }}>
-                            {conflict.user_name}
-                        </Typography>
-                    </UserProfileLink>
-                    <LabelPill label={cfg.label} color={cfg.color} bg={cfg.bg} border={cfg.border} />
-                </Stack>
-                <Stack direction="row" alignItems="center" spacing={0.5} flexWrap="wrap">
-                    <IconCalendarEvent size={11} color="#9CA3AF" />
-                    <Typography sx={{ fontSize: '0.72rem', color: '#6B7280' }}>{conflict.formatted_date}</Typography>
-                    {sortConflictItems(conflict.items).map((item, i) => (
-                        <React.Fragment key={i}>
-                            <Typography sx={{ fontSize: '0.72rem', color: '#D1D5DB' }}>·</Typography>
-                            <Typography sx={{ fontSize: '0.72rem', color: '#6B7280', fontFamily: 'monospace' }}>
-                                {item.start}–{item.end}
-                            </Typography>
-                        </React.Fragment>
-                    ))}
-                </Stack>
-            </Box>
-            <IconChevronRight size={16} color="#D1D5DB" style={{ flexShrink: 0 }} />
-        </Box>
+        <ConflictTableRow
+            type="Timesheet"
+            title={<ConflictProfileName userId={conflict.user_id} name={conflict.user_name} />}
+            subtitle={[cfg.label, conflict.formatted_date, ...times].join(' · ')}
+            date={conflict.date}
+            onOpen={onClick}
+        />
     );
 });
 TimesheetConflictRow.displayName = 'TimesheetConflictRow';
@@ -348,31 +262,36 @@ const TimesheetDetailPanel = React.memo(({ conflict, startDate, endDate, onClose
         return <Box mt={2}><DeleteOnlyCase {...commonProps} /></Box>;
     };
 
+    const conflictBadge = (
+        <Chip
+            icon={<IconAlertTriangle size={10} />}
+            label="Conflict"
+            size="small"
+            sx={{
+                height: 22, fontSize: '0.68rem', fontWeight: 500,
+                bgcolor: '#FEF3C7', color: '#92400E', border: '1px solid #FDE68A',
+                '& .MuiChip-icon': { color: '#D97706', ml: 0.75 },
+                '& .MuiChip-label': { px: 0.75 },
+            }}
+        />
+    );
+
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: '#fff' }}>
-            <DrawerHeader
-                title={conflict.user_name}
-                image={conflict.user_thumb_image}
-                subtitle={conflict.formatted_date}
-                userId={conflict.user_id}
-                onClose={onClose}
-                badge={
-                    <Chip
-                        icon={<IconAlertTriangle size={10} />}
-                        label="Conflict"
-                        size="small"
-                        sx={{
-                            height: 22, fontSize: '0.68rem', fontWeight: 700,
-                            bgcolor: '#FEF3C7', color: '#92400E', border: '1px solid #FDE68A',
-                            '& .MuiChip-icon': { color: '#D97706', ml: 0.75 },
-                            '& .MuiChip-label': { px: 0.75 },
-                        }}
-                    />
+        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, bgcolor: '#fff' }}>
+            <PopupHeader
+                start={
+                    <UserProfileLink userId={conflict.user_id}>
+                        <UserAvatar name={conflict.user_name} image={conflict.user_thumb_image} />
+                    </UserProfileLink>
                 }
+                title={<UserProfileLink userId={conflict.user_id}>{conflict.user_name}</UserProfileLink>}
+                subtitle={conflict.formatted_date}
+                actions={conflictBadge}
+                onClose={onClose}
             />
-            <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
+            <Box sx={popupBodySx}>
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.25,
                 }}>
                     {isPriceworkTimesheet ? 'Daywork-Pricework Conflict' : 'Overlapping Shifts'}
@@ -389,7 +308,7 @@ const TimesheetDetailPanel = React.memo(({ conflict, startDate, endDate, onClose
                             }}>
                                 <IconAlertTriangle size={10} color="#D97706" />
                                 <Typography sx={{
-                                    fontSize: '0.62rem', fontWeight: 700, color: '#92400E',
+                                    fontSize: '0.62rem', fontWeight: 500, color: '#92400E',
                                     textTransform: 'uppercase', letterSpacing: '0.05em',
                                 }}>
                                     {isPriceworkTimesheet ? 'Conflict' : 'Overlap'}
@@ -403,7 +322,7 @@ const TimesheetDetailPanel = React.memo(({ conflict, startDate, endDate, onClose
 
                 <Divider sx={{ my: 2 }} />
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1,
                 }}>
                     Resolution
@@ -435,7 +354,7 @@ export default function TimesheetConflicts({
 
     const filtered = searchTerm
         ? data.filter((c) =>
-            c.user_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            userMatchesSearch(c, searchTerm) ||
             c.formatted_date?.toLowerCase().includes(searchTerm.toLowerCase())
         )
         : data;
@@ -459,7 +378,7 @@ export default function TimesheetConflicts({
                 anchor="right"
                 open={!!openConflict}
                 onClose={() => setOpenConflict(null)}
-                PaperProps={{ sx: { width: 480, borderTopLeftRadius: 18, borderBottomLeftRadius: 18, overflow: 'hidden' } }}
+                PaperProps={{ sx: { width: 480, overflow: 'hidden', bgcolor: '#fff' } }}
             >
                 {openConflict && (
                     <TimesheetDetailPanel

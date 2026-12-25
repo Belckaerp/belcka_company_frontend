@@ -1,18 +1,8 @@
 import React, { useEffect, useState } from "react";
-import {
-    Drawer,
-    Box,
-    Grid,
-    IconButton,
-    Typography,
-    Button,
-    Autocomplete, TextField, InputAdornment,
-} from '@mui/material';
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
-import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
+import { Box, MenuItem, TextField, InputAdornment } from '@mui/material';
 import api from "@/utils/axios";
-import IOSSwitch from "@/app/components/common/IOSSwitch";
 import {IconUsers} from '@tabler/icons-react';
+import TradeFormModal, { TradeField } from "../trade-form-modal";
 
 interface FormData {
   id: number;
@@ -94,92 +84,63 @@ const EditTrade: React.FC<EditTradeProps> = ({
   }, [open]);
 
   return (
-    <Drawer
-      anchor="right"
+    <TradeFormModal
       open={open}
+      title="Edit trade"
       onClose={onClose}
-      sx={{
-        width: 350,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
-          width: 350,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
-        },
-      }}
+      onSubmit={EditTrade}
+      isSaving={isSaving}
+      canSave={!!formData.name?.trim() && !!formData.trade_category_id}
     >
-      <Box display="flex" flexDirection="column" height="100%">
-        <Box height={"100%"}>
-          <form onSubmit={EditTrade} className="address-form">
-            <Grid container>
-              <Grid size={{ lg: 12, xs: 12 }}>
-                <Box
-                  display={"flex"}
-                  alignContent={"center"}
-                  alignItems={"center"}
-                  flexWrap={"wrap"}
-                >
-                  <IconButton onClick={onClose}>
-                    <IconArrowLeft />
-                  </IconButton>
-                  <Typography variant="h6" color="inherit" fontWeight={700}>
-                    Edit Trade
-                  </Typography>
-                </Box>
-
-                <Typography variant="body2" mt={2}>
-                  Name
-                </Typography>
-                <CustomTextField
-                  id="name"
-                  name="name"
-                  className="custom_input"
-                  placeholder="Enter address name.."
-                  value={formData.name}
-                  onChange={handleChange}
-                  variant="outlined"
-                  inputProps={{ maxLength: 50 }}
-                  fullWidth
-                />
-
-                <Typography variant="body2" mt={2}>
-                  Select Trade
-                </Typography>
-                <Autocomplete
-                  fullWidth
-                  id="trade_id"
-                  options={trade}
-                  value={
-                    trade.find(
-                      (trade) => trade.id === formData.trade_category_id
-                    ) ?? null
-                  }
-                  onChange={(event, newValue) => {
-                    setFormData({
-                      ...formData,
-                      trade_category_id: newValue ? newValue.id : null,
-                    });
-                  }}
-                  getOptionLabel={(option) => option.name}
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  renderInput={(params) => (
-                    <CustomTextField {...params} placeholder="Trades" />
-                  )}
-                />
-                <Typography variant="body2" mt={2}>
-                  Status
-                </Typography>
-                <IOSSwitch
-                  checked={formData.status}
-                  onChange={(e, value) =>
-                    setFormData({
-                      ...formData,
-                      status: value,
-                    })
-                  }
-                />
+      <TradeField id="trade-name" label="Trade name">
+        <TextField
+          id="trade-name"
+          name="name"
+          placeholder="e.g. Carpenter"
+          value={formData.name}
+          onChange={handleChange}
+          inputProps={{ maxLength: 50 }}
+          fullWidth
+        />
+      </TradeField>
+      <TradeField id="trade-category" label="Category">
+        <TextField
+          id="trade-category"
+          select
+          fullWidth
+          value={trade.some((c) => c.id === formData.trade_category_id) ? formData.trade_category_id : ""}
+          onChange={(e) => setFormData({ ...formData, trade_category_id: Number(e.target.value) })}
+          slotProps={{
+            select: {
+              displayEmpty: true,
+              renderValue: (value) =>
+                value === "" ? (
+                  <Box component="span" sx={{ color: "#757575" }}>Select category</Box>
+                ) : (
+                  trade.find((c) => c.id === value)?.name
+                ),
+            },
+          }}
+        >
+          {trade.map((category) => (
+            <MenuItem key={category.id} value={category.id}>
+              {category.name}
+            </MenuItem>
+          ))}
+        </TextField>
+      </TradeField>
+      <TradeField id="trade-status" label="Status">
+        <TextField
+          id="trade-status"
+          select
+          fullWidth
+          value={formData.status ? "active" : "inactive"}
+          onChange={(e) => setFormData({ ...formData, status: e.target.value === "active" })}
+        >
+          <MenuItem value="active">Active</MenuItem>
+          <MenuItem value="inactive">Inactive</MenuItem>
+        </TextField>
+      </TradeField>
 
                   {/*<Typography variant="h5" mt={3}>*/}
                   {/*    Max Members*/}
@@ -207,46 +168,7 @@ const EditTrade: React.FC<EditTradeProps> = ({
                   {/*        ),*/}
                   {/*    }}*/}
                   {/*/>*/}
-              </Grid>
-            </Grid>
-
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "start",
-                gap: 2,
-                mt: 3,
-              }}
-            >
-              <Button
-                color="primary"
-                variant="contained"
-                size="large"
-                type="submit"
-                disabled={isSaving}
-                sx={{ borderRadius: 3 }}
-                className="drawer_buttons"
-              >
-                {isSaving ? "Saving..." : "Save"}
-              </Button>
-              <Button
-                color="inherit"
-                onClick={onClose}
-                variant="contained"
-                size="large"
-                sx={{
-                  backgroundColor: "transparent",
-                  borderRadius: 3,
-                  color: "GrayText",
-                }}
-              >
-                Close
-              </Button>
-            </Box>
-          </form>
-        </Box>
-      </Box>
-    </Drawer>
+    </TradeFormModal>
   );
 };
 

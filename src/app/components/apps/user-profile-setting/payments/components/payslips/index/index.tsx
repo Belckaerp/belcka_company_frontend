@@ -38,6 +38,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import {
     IconChevronLeft,
     IconChevronRight,
+    IconDownload,
     IconSearch,
     IconTrash,
     IconX,
@@ -47,7 +48,7 @@ import CustomSelect from '@/app/components/forms/theme-elements/CustomSelect';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import Link from 'next/link';
-import { IconDotsVertical } from '@tabler/icons-react';
+import { IconChevronDown, IconDotsVertical, IconLayoutGrid } from '@tabler/icons-react';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import { IconPlus } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
@@ -56,8 +57,7 @@ import { User } from 'next-auth';
 import { IconEdit } from '@tabler/icons-react';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import Image from 'next/image';
-import { IconEye } from '@tabler/icons-react';
-import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
+import DateRangePickerBox, {TOOLBAR_DATE_FIELD_SX} from '@/app/components/common/DateRangePickerBox';
 import { format } from 'date-fns';
 import CreatePayslip from '../create';
 import EditPayslip from '../edit';
@@ -679,7 +679,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                             alignItems: 'center',
                                             justifyContent: 'center',
                                             fontSize: '10px',
-                                            fontWeight: 'bold',
+                                            fontWeight: 500,
                                             bottom: -5,
                                             right: -5,
                                             border: '2px solid white',
@@ -733,14 +733,17 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         <Avatar
                             src={user.user_image ? user.user_image : ''}
                             alt={user.name}
-                            sx={{ width: 36, height: 36 }}
+                            sx={{ width: 32, height: 32 }}
                         />
                         <Box>
                             <Typography
                                 className="f-14"
                                 color="textPrimary"
                                 sx={{
-                                    width: 190,
+                                    maxWidth: 190,
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
                                 }}
                             >
                                 {user.user_name ?? '-'}
@@ -779,7 +782,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         className="f-14"
                     >
                         {item.date ? item.date : '-'}
-                        <Typography color="textSecondary">{item.name}</Typography>
+                        <Typography className="f-14" color="textSecondary">{item.name}</Typography>
                     </Stack>
                 );
             },
@@ -850,14 +853,14 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
         >
             {/* Render the search and table */}
             <Stack
-                mx={2}
-                mb={2}
+                px="17px"
+                py="10px"
                 direction={{ xs: 'column', md: 'row' }}
                 alignItems={{ xs: 'stretch', md: 'center' }}
             >
                 <Stack
                     direction={{ xs: 'column', sm: 'row' }}
-                    spacing={1.5}
+                    spacing={1}
                     alignItems={{ xs: 'stretch', sm: 'center' }}
                     sx={{ flex: 1, minWidth: 0 }}
                 >
@@ -867,7 +870,8 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                             to={endDate}
                             onChange={handleDateRangeChange}
                             buttonLabelAlign="left"
-                            buttonMinWidth={210}
+                            buttonMinWidth={0}
+                            buttonSx={TOOLBAR_DATE_FIELD_SX}
                         />
                     </Box>
 
@@ -879,28 +883,17 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         placeholder="Search..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        sx={{ width: { xs: '100%', sm: 220 } }}
+                        sx={{width: {xs: '100%', sm: 225}, '& .MuiOutlinedInput-root': {borderRadius: '9px'}, '& .MuiOutlinedInput-notchedOutline': {borderColor: '#e0e3e6'}}}
                         slotProps={{
                             input: {
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconSearch size={'16'} />
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <IconSearch size={17} color="#777e89"/>
                                     </InputAdornment>
                                 ),
                             },
                         }}
                     />
-                    <Button
-                        variant="contained"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            handleOpenCreateDrawer();
-                        }}
-                        sx={{ mt: { xs: 1, sm: 0 } }}
-                    >
-                        <IconPlus width={18} />
-                        Add
-                    </Button>
                 </Stack>
                 <Stack
                     direction="row"
@@ -923,13 +916,18 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                             Remove
                         </Button>
                     )}
-                    <IconButton
-                        onClick={handlePopoverOpen}
-                        sx={{ ml: 1 }}
+                    <Button
+                        variant="outlined"
                         color="primary"
+                        size="medium"
+                        onClick={handlePopoverOpen}
+                        startIcon={<IconLayoutGrid size={15} />}
+                        endIcon={<IconChevronDown size={13} />}
+                        aria-label="Column visibility"
+                        sx={{ ml: 1, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500,mr:1 }}
                     >
-                        <IconEye />
-                    </IconButton>
+                        Columns
+                    </Button>
                     <Popover
                         open={Boolean(anchorEl2)}
                         anchorEl={anchorEl2}
@@ -1017,10 +1015,10 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                               backgroundColor: '#f8fafc',
                                           },
                                           '& .MuiFormControlLabel-label': {
-                                              fontSize: '14px',
+                                              fontSize: "0.875rem",
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
-                                              fontWeight: 600,
+                                              fontWeight: 500,
                                           },
                                       }}
                                       onClick={(e) => e.stopPropagation()}
@@ -1056,7 +1054,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                                   backgroundColor: '#f8fafc',
                                               },
                                               '& .MuiFormControlLabel-label': {
-                                                  fontSize: '14px',
+                                                  fontSize: "0.875rem",
                                                   lineHeight: 1.35,
                                                   whiteSpace: 'nowrap',
                                               },
@@ -1079,10 +1077,24 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                       })()}
                   </FormGroup>
               </Box>
-            </Popover>
-
-                    {!readOnly && <IconButton
-                        sx={{ margin: '0px' }}
+                    </Popover>
+                     <Button
+                        variant="contained"
+                        startIcon={<IconPlus size={16} />}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleOpenCreateDrawer();
+                        }}
+                        sx={{ flexShrink: 0 }}
+                    >
+                        Add
+                    </Button>
+                    {!readOnly && <Button
+                        variant="outlined"
+                        color="primary"
+                        size="small"
+                        aria-label="More"
+                        sx={{ ml: 1, minWidth: 35, width: 35, height: 35, p: 0 }}
                         id="basic-button"
                         aria-controls={openMenu ? 'basic-menu' : undefined}
                         aria-haspopup="true"
@@ -1090,7 +1102,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         onClick={handleClick}
                     >
                         <IconDotsVertical width={18} />
-                    </IconButton>}
+                    </Button>}
                     <Menu
                         id="basic-menu"
                         anchorEl={anchorEl}
@@ -1103,19 +1115,27 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         }}
                     >
                         <MenuItem onClick={handleClose}>
-                            <Typography
-                                onClick={handleZip}
-                                style={{
-                                    width: '100%',
-                                    color: '#11142D',
-                                    textTransform: 'none',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyItems: 'center',
+                            <Link
+                                color="body1"
+                                href="#"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    handleZip()
                                 }}
-                            >
+                                style={{
+                                    width: "100%",
+                                    color: "#11142D",
+                                    textTransform: "none",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyItems: "center",
+                                }}
+                                >
+                                <ListItemIcon>
+                                    <IconDownload width={18} />
+                                </ListItemIcon>
                                 Zip
-                            </Typography>
+                            </Link>
                         </MenuItem>
                     </Menu>
 
@@ -1176,7 +1196,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                     },
                 }}
             >
-                <IconButton
+                <IconButton size="small"
                     onClick={() => setOpenPreview(false)}
                     color="primary"
                     sx={{
@@ -1191,7 +1211,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                         },
                     }}
                 >
-                    <IconX />
+                    <IconX size={18} />
                 </IconButton>
 
                 <Box
@@ -1263,8 +1283,8 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                             <TableCell
                                                 key={header.id}
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     width:
                                                         header.column.id === 'actions' ||
                                                             header.column.id === 'price' ||
@@ -1292,7 +1312,7 @@ const PayslipsList: React.FC<Props> = ({ userId, isShow, disableDateFilter, read
                                                         '&:hover .hoverIcon': { opacity: 1 },
                                                     }}
                                                 >
-                                                    <Typography variant="subtitle2">
+                                                    <Typography variant="subtitle2" component="div">
                                                         {flexRender(
                                                             header.column.columnDef.header,
                                                             header.getContext(),

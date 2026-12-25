@@ -1,16 +1,13 @@
 import React, { useEffect, useState, useMemo } from "react";
 import {
-  Drawer,
   Box,
-  Grid,
-  IconButton,
   Typography,
   Button,
   Autocomplete,
   TextField,
   Avatar,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { ModalField, ModalShell, modalPrimaryBtnSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
 import { useSession } from "next-auth/react";
@@ -199,291 +196,161 @@ const CreateProject: React.FC<CreateProjectProps> = ({
     return memoGeofenceOptions.filter((item) => ids.includes(String(item.id)));
   }, [formData.workzone_ids, memoGeofenceOptions]);
 
+  // System Administration › Project › Add project, in the client's centred modal: the same fields and save as the old
+  // drawer (name, code, budget, description, site address, teams, assigned users, geofences).
   return (
-    <Drawer
-      anchor="right"
+    <ModalShell
       open={open}
+      title="Add project"
       onClose={onClose}
-      sx={{
-        width: 500,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
-          width: 500,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
-        },
-      }}
+      busy={isSaving}
+      width={640}
+      onSubmit={handleSubmit}
+      footer={
+        <>
+          <Button onClick={onClose} sx={modalTextBtnSx}>
+            Close
+          </Button>
+          <Button type="submit" variant="contained" disabled={isSaving} sx={modalPrimaryBtnSx}>
+            {isSaving ? "Saving..." : "Save"}
+          </Button>
+        </>
+      }
     >
-      <Box display="flex" flexDirection="column" height="100%">
-        <Box height="100%">
-          <form onSubmit={handleSubmit} className="address-form">
-            <Grid container>
-              <Grid size={{ xs: 12 }}>
-                <Box display="flex" alignItems="center">
-                  <IconButton onClick={onClose}>
-                    <IconArrowLeft />
-                  </IconButton>
+      <ModalField label="Name">
+        <CustomTextField
+          id="name"
+          name="name"
+          autoFocus
+          placeholder="Enter project name..."
+          value={formData.name}
+          onChange={handleChange}
+          inputProps={{ maxLength: 50 }}
+          fullWidth
+        />
+      </ModalField>
 
-                  <Typography variant="h6" fontWeight={700}>
-                    Add Project
-                  </Typography>
-                </Box>
-
-                {/* NAME */}
-                <Typography variant="h5" mt={2}>
-                  Name
-                </Typography>
-                <CustomTextField
-                  id="name"
-                  name="name"
-                  placeholder="Enter project name..."
-                  value={formData.name}
-                  onChange={handleChange}
-                  inputProps={{ maxLength: 50 }}
-                  fullWidth
-                />
-
-                {/* SHIFTS */}
-                {/*<Typography variant="h5" mt={2}>*/}
-                {/*  Select Shifts*/}
-                {/*</Typography>*/}
-                {/*<Autocomplete*/}
-                {/*  multiple*/}
-                {/*  options={memoShiftOptions}*/}
-                {/*  value={memoSelectedShifts}*/}
-                {/*  onChange={(e, newValue) => {*/}
-                {/*    const ids = newValue.map((i) => i.id).filter(Boolean);*/}
-                {/*    setFormData({*/}
-                {/*      ...formData,*/}
-                {/*      shift_ids: ids.join(","),*/}
-                {/*    });*/}
-                {/*  }}*/}
-                {/*  getOptionLabel={(option) => option.name}*/}
-                {/*  renderOption={(props, option) => (*/}
-                {/*    <li {...props} key={option.id}>*/}
-                {/*      {option.name}*/}
-                {/*    </li>*/}
-                {/*  )}*/}
-                {/*  isOptionEqualToValue={(option, value) =>*/}
-                {/*    option.id === value.id*/}
-                {/*  }*/}
-                {/*  renderInput={(params) => (*/}
-                {/*    <CustomTextField {...params} placeholder="Select Shifts" />*/}
-                {/*  )}*/}
-                {/*/>*/}
-
-                {/* TEAMS */}
-                <Typography variant="h5" mt={2}>
-                  Select Teams
-                </Typography>
-                <Autocomplete
-                  multiple
-                  options={memoTeamOptions}
-                  value={memoSelectedTeams}
-                  onChange={(e, newValue) => {
-                    const ids = newValue.map((i) => i.id).filter(Boolean);
-                    setFormData({
-                      ...formData,
-                      team_ids: ids.join(","),
-                    });
-                  }}
-                  getOptionLabel={(option) => option.name}
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  renderOption={(props, option) => (
-                    <li {...props} key={option.id}>
-                      {option.name}
-                    </li>
-                  )}
-                  renderInput={(params) => (
-                    <CustomTextField {...params} placeholder="Select Teams" />
-                  )}
-                />
-
-                {/* ASSIGNED USERS */}
-                <Typography variant="h5" mt={2}>
-                  Assigned Users
-                </Typography>
-                <Autocomplete
-                  multiple
-                  options={memoUserOptions}
-                  value={memoSelectedUsers}
-                  onChange={(e, newValue) => {
-                    const ids = newValue.map((i) => i.id).filter(Boolean);
-                    setFormData({
-                      ...formData,
-                      user_ids: ids.join(","),
-                    });
-                  }}
-                  getOptionLabel={(option) => option.name}
-                  getOptionKey={(option) => option.id}
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  renderOption={(props, option) => {
-                    const { key, ...optionProps } = props as typeof props & {
-                      key?: React.Key;
-                    };
-                    return (
-                      <Box
-                        component="li"
-                        key={option.id ?? key}
-                        {...optionProps}
-                        sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
-                      >
-                        <Avatar
-                          src={
-                            option.user_thumb_image ||
-                            option.user_image ||
-                            "/images/users/user.png"
-                          }
-                          alt={option.name}
-                          sx={{ width: 28, height: 28, fontSize: "12px" }}
-                        >
-                          {option.name?.[0]?.toUpperCase()}
-                        </Avatar>
-                        <Typography component="span" variant="body2">
-                          {option.name}
-                        </Typography>
-                      </Box>
-                    );
-                  }}
-                  renderInput={(params) => (
-                    <CustomTextField
-                      {...params}
-                      placeholder="Select Assigned Users"
-                    />
-                  )}
-                />
-
-                {/* GEOFENCE */}
-                <Typography variant="h5" mt={2}>
-                  Add Geofence
-                </Typography>
-                <Autocomplete
-                  multiple
-                  options={memoGeofenceOptions}
-                  value={memoSelectedGeofence}
-                  onChange={(e, newValue) => {
-                    const ids = newValue.map((i) => i.id).filter(Boolean);
-                    setFormData({
-                      ...formData,
-                      workzone_ids: ids.join(","),
-                    });
-                  }}
-                  getOptionLabel={(option) => option.name}
-                  renderOption={(props, option) => (
-                    <li {...props} key={option.id}>
-                      {option.name}
-                    </li>
-                  )}
-                  isOptionEqualToValue={(option, value) =>
-                    option.id === value.id
-                  }
-                  renderInput={(params) => (
-                    <CustomTextField
-                      {...params}
-                      placeholder="Select Geofences"
-                    />
-                  )}
-                />
-
-                {/* ADDRESS */}
-                <Typography variant="h5" mt={2}>
-                  Site Address
-                </Typography>
-                <CustomTextField
-                  id="address"
-                  name="address"
-                  placeholder="Enter address..."
-                  value={formData.address}
-                  onChange={handleChange}
-                  fullWidth
-                />
-
-                {/* BUDGET */}
-                <Typography variant="h5" mt={2}>
-                  Budget
-                </Typography>
-                <CustomTextField
-                  id="budget"
-                  name="budget"
-                  placeholder="Enter Budget..."
-                  value={formData.budget}
-                  onChange={handleChange}
-                  inputProps={{ inputMode: "numeric", pattern: "[0-9]*" }}
-                  fullWidth
-                />
-
-                {/* CODE */}
-                <Typography variant="h5" mt={2}>
-                  Project Code
-                </Typography>
-                <CustomTextField
-                  id="code"
-                  name="code"
-                  placeholder="Project Code..."
-                  value={formData.code}
-                  onChange={handleChange}
-                  fullWidth
-                />
-
-                {/* DESCRIPTION */}
-                <Typography variant="h5" mt={2}>
-                  Description
-                </Typography>
-                <TextField
-                  id="description"
-                  name="description"
-                  multiline
-                  placeholder="Enter Description.."
-                  value={formData.description}
-                  onChange={handleChange}
-                  fullWidth
-                />
-              </Grid>
-            </Grid>
-
-            {/* ACTION BUTTONS */}
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "start",
-                gap: 2,
-                marginTop: 3,
-              }}
-            >
-              <Button
-                color="primary"
-                variant="contained"
-                size="large"
-                type="submit"
-                disabled={isSaving}
-                sx={{ borderRadius: 3 }}
-                className="drawer_buttons"
-              >
-                {isSaving ? "Saving..." : "Save"}
-              </Button>
-
-              <Button
-                color="inherit"
-                onClick={onClose}
-                variant="contained"
-                size="large"
-                sx={{
-                  backgroundColor: "transparent",
-                  borderRadius: 3,
-                  color: "GrayText",
-                }}
-              >
-                Close
-              </Button>
-            </Box>
-          </form>
-        </Box>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: "17px" }}>
+        <ModalField label="Project code">
+          <CustomTextField
+            id="code"
+            name="code"
+            placeholder="Project code..."
+            value={formData.code}
+            onChange={handleChange}
+            fullWidth
+          />
+        </ModalField>
+        <ModalField label="Budget">
+          <CustomTextField
+            id="budget"
+            name="budget"
+            placeholder="Enter budget..."
+            value={formData.budget}
+            onChange={handleChange}
+            inputProps={{ inputMode: "numeric", pattern: "[0-9]*" }}
+            fullWidth
+          />
+        </ModalField>
       </Box>
-    </Drawer>
+
+      <ModalField label="Description">
+        <TextField
+          id="description"
+          name="description"
+          multiline
+          minRows={2}
+          placeholder="Enter description..."
+          value={formData.description}
+          onChange={handleChange}
+          fullWidth
+        />
+      </ModalField>
+
+      <ModalField label="Site address">
+        <CustomTextField
+          id="address"
+          name="address"
+          placeholder="Enter address..."
+          value={formData.address}
+          onChange={handleChange}
+          fullWidth
+        />
+      </ModalField>
+
+      <ModalField label="Teams">
+        <Autocomplete
+          multiple
+          options={memoTeamOptions}
+          value={memoSelectedTeams}
+          onChange={(e, newValue) => {
+            const ids = newValue.map((i) => i.id).filter(Boolean);
+            setFormData({ ...formData, team_ids: ids.join(",") });
+          }}
+          getOptionLabel={(option) => option.name}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          renderOption={(props, option) => (
+            <li {...props} key={option.id}>
+              {option.name}
+            </li>
+          )}
+          renderInput={(params) => <CustomTextField {...params} placeholder={memoSelectedTeams.length ? "" : "Select teams"} />}
+        />
+      </ModalField>
+
+      <ModalField label="Assigned users">
+        <Autocomplete
+          multiple
+          options={memoUserOptions}
+          value={memoSelectedUsers}
+          onChange={(e, newValue) => {
+            const ids = newValue.map((i) => i.id).filter(Boolean);
+            setFormData({ ...formData, user_ids: ids.join(",") });
+          }}
+          getOptionLabel={(option) => option.name}
+          getOptionKey={(option) => option.id}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          renderOption={(props, option) => {
+            const { key, ...optionProps } = props as typeof props & { key?: React.Key };
+            return (
+              <Box component="li" key={option.id ?? key} {...optionProps} sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                <Avatar
+                  src={option.user_thumb_image || option.user_image || "/images/users/user.png"}
+                  alt={option.name}
+                  sx={{ width: 28, height: 28, fontSize: "12px" }}
+                >
+                  {option.name?.[0]?.toUpperCase()}
+                </Avatar>
+                <Typography component="span" variant="body2">
+                  {option.name}
+                </Typography>
+              </Box>
+            );
+          }}
+          renderInput={(params) => <CustomTextField {...params} placeholder={memoSelectedUsers.length ? "" : "Select assigned users"} />}
+        />
+      </ModalField>
+
+      <ModalField label="Geofences">
+        <Autocomplete
+          multiple
+          options={memoGeofenceOptions}
+          value={memoSelectedGeofence}
+          onChange={(e, newValue) => {
+            const ids = newValue.map((i) => i.id).filter(Boolean);
+            setFormData({ ...formData, workzone_ids: ids.join(",") });
+          }}
+          getOptionLabel={(option) => option.name}
+          renderOption={(props, option) => (
+            <li {...props} key={option.id}>
+              {option.name}
+            </li>
+          )}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          renderInput={(params) => <CustomTextField {...params} placeholder={memoSelectedGeofence.length ? "" : "Select geofences"} />}
+        />
+      </ModalField>
+    </ModalShell>
   );
 };
 

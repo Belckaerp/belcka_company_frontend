@@ -1,7 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   Grid,
   IconButton,
@@ -12,7 +11,7 @@ import {
   DialogContent,
   DialogActions,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
 import { IconArrowBackUp, IconTrash } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -111,34 +110,19 @@ const ArchiveAddress: React.FC<ArchiveAddressProps> = ({
         flexShrink: 0,
         "& .MuiDrawer-paper": {
           width: 400,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "#fff",
           display: "flex",
           flexDirection: "column",
         },
       }}
     >
-      <Box
-        sx={{
-          flex: 1,
-          overflowY: "auto",
-          paddingRight: 1,
-        }}
-      >
+      <PopupHeader title="Archived Cases List" onClose={onClose} />
+      <Box sx={popupBodySx}>
         <Box className="task-form">
           <Grid container>
             <Grid size={{ xs: 12, lg: 12 }}>
-              <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-                <IconButton onClick={onClose}>
-                  <IconArrowLeft />
-                </IconButton>
-                <Typography variant="h6" color="inherit" fontWeight={700}>
-                  Archived Cases List
-                </Typography>
-              </Box>
-
               {data.length === 0 && (
-                <Box mt={2} p={2} textAlign="center">
+                <Box p={2} textAlign="center">
                   <Typography variant="body1" color="textSecondary">
                     No records found for cases..
                   </Typography>
@@ -217,21 +201,15 @@ const ArchiveAddress: React.FC<ArchiveAddressProps> = ({
         </Box>
       </Box>
 
-      <Box mt={2}>
+      <PopupFooter>
         <Button
           color="inherit"
+          variant="outlined"
           onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
         >
           Close
         </Button>
-      </Box>
+      </PopupFooter>
 
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
         <DialogTitle>

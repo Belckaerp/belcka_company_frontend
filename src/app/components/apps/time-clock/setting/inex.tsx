@@ -165,7 +165,7 @@ const Inex: React.FC<SettingsProps> = ({
                                     alignItems: "center",
                                     gap: 1,
                                     "&:hover": { bgcolor: "#f6f7f7" },
-                                    fontSize: 14,
+                                    fontSize: "0.875rem",
                                     color: activeMenuItem === item.label ? '#203040' : '#7D92A9',
                                 }}
                                 onClick={() => handleMenuItemClick(item.label)}

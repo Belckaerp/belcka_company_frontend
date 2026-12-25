@@ -1,18 +1,22 @@
 'use client';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Box, Button, Chip, Divider, Grid, Link, Paper, Stack, Typography} from '@mui/material';
 import {IconCarCrash, IconEdit, IconGauge, IconMapPin, IconUserPlus} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
+import api from '@/utils/axios';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import FormDrawer from '../../inventory-new/shared/FormDrawer';
 import FormField from '../../inventory-new/shared/FormField';
 import {DriverName} from '../shared';
 import {
+    DriverLicence,
     DUE_CHIP,
     dueItems,
     formatDate,
     formatMiles,
     fuelLabel,
+    LICENCE_STATE,
+    licenceState,
     money,
     typeLabel,
     Vehicle,
@@ -20,6 +24,16 @@ import {
 } from '../lib/types';
 import {RecordTable, Section, StatTile, toneAt} from '../shared/common';
 import ParkingDialog from './parking-dialog';
+
+const LICENCE_PHOTO_SX = {
+    width: '100%',
+    height: 110,
+    objectFit: 'cover',
+    borderRadius: 1.5,
+    border: 1,
+    borderColor: 'divider',
+    display: 'block',
+} as const;
 
 type DetailsForm = Pick<Vehicle, 'vin' | 'first_registered' | 'v5c_reference' | 'registered_keeper' | 'engine'>;
 
@@ -60,6 +74,23 @@ const Overview: React.FC<OverviewProps> = ({
     const [detailsOpen, setDetailsOpen] = useState(false);
     const [details, setDetails] = useState<DetailsForm>({});
     const [vinError, setVinError] = useState('');
+    // the current driver's licence (vehicles/drivers/get lists the company's licences)
+    const [licence, setLicence] = useState<DriverLicence | null>(null);
+
+    useEffect(() => {
+        setLicence(null);
+        if (!vehicle.driver_id) return;
+        let live = true;
+        api.get('vehicles/drivers/get', {params: {vehicle_id: vehicle.id}})
+            .then((res) => {
+                const all: DriverLicence[] = res.data?.info?.licences ?? [];
+                if (live) setLicence(all.find((l) => l.driver_id === vehicle.driver_id) ?? null);
+            })
+            .catch(() => {});
+        return () => {
+            live = false;
+        };
+    }, [vehicle.id, vehicle.driver_id]);
 
     const due = dueItems(vehicle);
     const parking = vehicle.parking;
@@ -207,13 +238,75 @@ const Overview: React.FC<OverviewProps> = ({
                 />
             </Section>
 
+            {vehicle.driver_id && (
+                <Section title="Current driver">
+                    <Paper variant="outlined" sx={{borderRadius: 2, px: 2, py: 1, maxWidth: 640}}>
+                        <Row
+                            label="Driver"
+                            value={<DriverName name={vehicle.driver_name ?? ''} image={vehicle.driver_image} />}
+                        />
+                        <Row
+                            label="Licence"
+                            value={
+                                <Chip
+                                    size="small"
+                                    color={LICENCE_STATE[licenceState(licence)].color}
+                                    label={LICENCE_STATE[licenceState(licence)].label}
+                                />
+                            }
+                        />
+                        {licence && (
+                            <>
+                                <Row label="Categories" value={licence.categories} />
+                                <Row label="Valid until" value={formatDate(licence.valid_until)} />
+                                <Row label="Reference" value={licence.reference} />
+                                {(licence.front_photo || licence.back_photo) && (
+                                    <Stack direction="row" spacing={1.5} py={1}>
+                                        {(
+                                            [
+                                                ['Front side', licence.front_photo],
+                                                ['Back side', licence.back_photo],
+                                            ] as const
+                                        ).map(([label, url]) => (
+                                            <Box key={label} flex={1}>
+                                                <Typography variant="caption" color="textSecondary">
+                                                    {label}
+                                                </Typography>
+                                                {url ? (
+                                                    <Box
+                                                        component="a"
+                                                        href={url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        sx={{display: 'block'}}
+                                                    >
+                                                        <Box
+                                                            component="img"
+                                                            src={url}
+                                                            alt={`Licence ${label.toLowerCase()}`}
+                                                            sx={LICENCE_PHOTO_SX}
+                                                        />
+                                                    </Box>
+                                                ) : (
+                                                    <Typography variant="body2">-</Typography>
+                                                )}
+                                            </Box>
+                                        ))}
+                                    </Stack>
+                                )}
+                            </>
+                        )}
+                    </Paper>
+                </Section>
+            )}
+
             {!readOnly && (
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                     <Button variant="outlined" startIcon={<IconEdit size={16} />} onClick={onEdit}>
                         Edit vehicle
                     </Button>
                     <Button variant="outlined" startIcon={<IconUserPlus size={16} />} onClick={onAssign}>
-                        {vehicle.driver_id ? 'Change driver' : 'Assign driver'}
+                        {vehicle.driver_id || vehicle.driver_name ? 'Change driver' : 'Assign driver'}
                     </Button>
                     <Button variant="outlined" startIcon={<IconGauge size={16} />} onClick={onUpdateMileage}>
                         Update mileage

@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import {
-  Drawer,
   Box,
   Typography,
   IconButton,
@@ -11,11 +10,13 @@ import {
   MenuItem,
   InputAdornment,
   Avatar,
+  Dialog,
 } from "@mui/material";
 import { IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import SearchIcon from "@mui/icons-material/Search";
 import { debounce } from "lodash";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface OtherProductFormProps {
   open: boolean;
@@ -88,7 +89,18 @@ const OtherProductForm = ({
   );
 
   return (
-    <Drawer anchor="right" open={open} onClose={onClose}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth={false}
+      PaperProps={{
+        sx: {
+          width: 600,
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
+        },
+      }}
+    >
       <Box
         sx={{
           bgcolor: "white",
@@ -97,6 +109,7 @@ const OtherProductForm = ({
           display: "flex",
           flexDirection: "column",
           height: "100%",
+          minHeight: 0,
         }}
       >
         {/* Header */}
@@ -112,7 +125,7 @@ const OtherProductForm = ({
             <IconButton onClick={onClose} size="small">
               <IconX size={20} />
             </IconButton>
-            <Typography variant="h6" fontWeight={600}>
+            <Typography fontSize="1rem" fontWeight={500} color="text.primary">
               {mode === "create" ? "Add Product" : "Edit Product"}
             </Typography>
           </Box>
@@ -144,7 +157,7 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 User
               </Typography>
               <FormControl fullWidth size="small">
@@ -246,12 +259,11 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Product Name
               </Typography>
               <TextField
                 fullWidth
-                size="small"
                 value={formData.product_name || ""}
                 inputProps={{ maxLength: 50, style: { textAlign: "left" } }}
                 onChange={(e) =>
@@ -274,12 +286,11 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Cost
               </Typography>
               <TextField
                 fullWidth
-                size="small"
                 value={formData.cost || ""}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -310,12 +321,11 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Qty
               </Typography>
               <TextField
                 fullWidth
-                size="small"
                 type="number"
                 value={formData.qty || ""}
                 onChange={(e) => {
@@ -347,12 +357,11 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Unit of Qty
               </Typography>
               <TextField
                 fullWidth
-                size="small"
                 placeholder="e.g. kg, pcs"
                 value={formData.unit_of_qty || ""}
                 onChange={(e) =>
@@ -376,12 +385,11 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Supplier Name
               </Typography>
               <TextField
                 fullWidth
-                size="small"
                 value={formData.supplier_name || ""}
                 onChange={(e) =>
                   setFormData({ ...formData, supplier_name: e.target.value })
@@ -404,12 +412,11 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Supplier Code
               </Typography>
               <TextField
                 fullWidth
-                size="small"
                 placeholder="Optional"
                 value={formData.supplier_code || ""}
                 onChange={(e) =>
@@ -433,7 +440,7 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Project
               </Typography>
               <FormControl fullWidth size="small">
@@ -521,7 +528,7 @@ const OtherProductForm = ({
               alignItems="center"
               gap={2}
             >
-              <Typography variant="body2" fontWeight={600} color="#1a1a1a">
+              <Typography variant="body2" fontWeight={500} color="text.primary">
                 Address
               </Typography>
               <FormControl fullWidth>
@@ -531,7 +538,6 @@ const OtherProductForm = ({
                     setFormData({ ...formData, address_id: e.target.value })
                   }
                   displayEmpty
-                  size="small"
                   sx={{
                     "& .MuiOutlinedInput-notchedOutline": {
                       borderColor: "#e0e0e0",
@@ -645,28 +651,17 @@ const OtherProductForm = ({
             </Box>
           </Box>
           {/* Static Footer */}
-          <Box
-            px={3}
-            py={2}
-            borderTop="1px solid #f0f0f0"
-            display="flex"
-            justifyContent="flex-start"
-            bgcolor="white"
-          >
-            <Button
-              variant="contained"
-              color="primary"
-              className="drawer_buttons"
-              type="submit"
-              disabled={isSaving}
-              sx={{ borderRadius: 3 }}
-            >
+          <Box sx={modalFooterSx}>
+            <Button variant="outlined" onClick={onClose}>
+              Close
+            </Button>
+            <Button variant="contained" type="submit" disabled={isSaving}>
               {isSaving ? "Saving..." : mode === "create" ? "Submit" : "Update"}
             </Button>
           </Box>
         </Box>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

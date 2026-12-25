@@ -43,7 +43,6 @@ import {
   IconSearch,
   IconTrash,
   IconX,
-  IconSettings,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
@@ -69,7 +68,6 @@ import SetList from "../sets/list";
 import ManagePriceDrawer from "../manage-price";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import HireOrderHistory from "../hire-history";
-import Settings from "../settings";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 import ExcelImportModal from "@/app/components/common/ExcelImportModal";
 import ListConfirmDialog from "@/app/components/common/ListConfirmDialog";
@@ -79,7 +77,13 @@ import ImagePreviewDialog from "./image-preview-dialog";
 import AssignCategoryDialog from "./assign-category-dialog";
 import AssignProjectDialog from "./assign-project-dialog";
 import ImportConflictDialog from "./import-conflict-dialog";
-import ProductFiltersDialog from "./filters-dialog";
+import ProductFiltersDialog, {
+  PRODUCT_STATUS_OPTIONS,
+} from "./filters-dialog";
+import {
+  presentOptions,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 
 dayjs.extend(customParseFormat);
 interface TableRow {
@@ -89,10 +93,11 @@ interface TableRow {
   [key: string]: any;
 }
 import { useServerTable } from "@/hooks/useServerTable";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import { appendTableSortQuery } from "@/utils/tableSort";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const PRODUCT_TABLE_SORT_MAP: Record<string, string> = {
   Id: "uuid",
   name: "short_name",
@@ -277,7 +282,6 @@ const ProductList = () => {
   const [openPreview, setOpenPreview] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [currency, setCurrency] = useState("");
-  const [settingOpen, setSettingOpen] = useState(false);
   const [formData, setFormData] = useState<ProductFormData>({
     id: 0,
     company_id: user?.company_id,
@@ -1221,7 +1225,7 @@ const ProductList = () => {
                   textOverflow: "ellipsis",
                   lineHeight: 1.25,
                   maxWidth: 300,
-                  width: 250,
+                  width: 200,
                   wordBreak: "break-word",
                   "&:hover": { color: "#1976d2" },
                 }}
@@ -1457,7 +1461,7 @@ const ProductList = () => {
     //     );
     //   },
     // }),
-    
+
     columnHelper.accessor("qr_code_url", {
       id: "QR",
       header: () => (
@@ -1570,6 +1574,7 @@ const ProductList = () => {
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   wordBreak: "break-word",
+                  width: 200,
                   px: 1,
                   py: 0.5,
                   borderRadius: 1,
@@ -2275,7 +2280,7 @@ const ProductList = () => {
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 
@@ -2320,6 +2325,62 @@ const ProductList = () => {
     (Array.isArray(filters.projects) && filters.projects.length > 0) ||
     Boolean(filters.status && filters.status !== "All");
 
+  // Filter options only offer values present in the loaded products.
+  const splitList = (value: unknown) =>
+    String(value ?? "")
+      .split(",")
+      .map((v) => v.trim())
+      .filter(Boolean);
+  const supplierFilterOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const names = new Set<string>();
+      data.forEach((row) => {
+        if (row?.supplier_name) names.add(String(row.supplier_name));
+      });
+      return [...names]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
+        .map((name) => ({ id: name, name }));
+    }, [data]),
+    hasActiveFilters,
+  );
+  const categoryFilterOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const ids = new Set<string>();
+      const names = new Set<string>();
+      data.forEach((row) => {
+        splitList(row?.category_ids).forEach((id) => ids.add(id));
+        splitList(row?.product_categories).forEach((name) => names.add(name));
+      });
+      return categories.filter(
+        (c) => ids.has(String(c.id)) || names.has(String(c.name)),
+      );
+    }, [data, categories]),
+    hasActiveFilters,
+  );
+  const projectFilterOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const ids = new Set<string>();
+      const names = new Set<string>();
+      data.forEach((row) => {
+        splitList(row?.project_ids).forEach((id) => ids.add(id));
+        splitList(row?.project_names).forEach((name) => names.add(name));
+      });
+      return projects.filter(
+        (p) => ids.has(String(p.id)) || names.has(String(p.name)),
+      );
+    }, [data, projects]),
+    hasActiveFilters,
+  );
+  const statusFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      PRODUCT_STATUS_OPTIONS,
+      data,
+      (o) => o.value,
+      (r: any) => r.stock_status_id,
+    ),
+    hasActiveFilters,
+  );
+
   const handleClearAppliedFilters = (event?: React.MouseEvent) => {
     event?.stopPropagation();
     skipNextDependencyPageResetRef.current = false;
@@ -2339,7 +2400,7 @@ const ProductList = () => {
     <PermissionGuard permission="Products">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
@@ -2408,9 +2469,7 @@ const ProductList = () => {
 
         {/* Render the search and table */}
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -2443,7 +2502,7 @@ const ProductList = () => {
                 setTempFilters(normalizeProductFilters(filters));
                 setOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -2454,10 +2513,8 @@ const ProductList = () => {
                 onClick={handleClearAppliedFilters}
                 sx={{
                   mt: { xs: 1, sm: 0 },
-                  minHeight: 34,
-                  height: 34,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
                 aria-label="Clear filters"
               >
@@ -2468,13 +2525,14 @@ const ProductList = () => {
               variant="contained"
               onClick={exportProducts}
               sx={{ mt: { xs: 1, sm: 0 } }}
+              startIcon={<IconFileExport size={16} />}
             >
-              <IconFileExport width={18} /> Export
+              Export
             </Button>
             {canView && (
               <Button
                 variant="contained"
-                startIcon={<IconFileImport width={18} />}
+                startIcon={<IconFileImport size={16} />}
                 onClick={() => setOpenModel(true)}
               >
                 Import
@@ -2506,26 +2564,21 @@ const ProductList = () => {
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
-            <Button
-              color="primary"
-              variant="outlined"
-              size="small"
-              onClick={() => setOpenDrawer(true)}
-              sx={{
-                whiteSpace: "nowrap",
-                textTransform: "none",
-                fontWeight: 600,
-              }}
-            >
-              Activity
-            </Button>
-
+            <Tooltip title="Hire History">
+              <IconButton
+                color="primary"
+                onClick={() => setHireHistoryDrawer(true)}
+                sx={{ ml: 1 ,mr:1}}
+              >
+                <IconHistory width={18} />
+              </IconButton>
+            </Tooltip>
             {selectedRowIds.size > 0 && (
               <Button
                 variant="outlined"
                 color="error"
                 startIcon={<IconTrash width={18} />}
-                sx={{ marginRight: "5px", marginLeft: 1 }}
+                sx={{ marginRight: "5px" }}
                 onClick={() => {
                   const selectedIds = Array.from(selectedRowIds);
                   setUsersToDelete(selectedIds);
@@ -2535,32 +2588,34 @@ const ProductList = () => {
                 Archive
               </Button>
             )}
-            <Tooltip title="Hire History">
-              <IconButton
-                color="primary"
-                onClick={() => setHireHistoryDrawer(true)}
-                sx={{ ml: 1 }}
-              >
-                <IconHistory width={18} />
-              </IconButton>
-            </Tooltip>
-            <IconButton
-              onClick={(event) => setAnchorEl2(event.currentTarget)}
-              sx={{ ml: 1 }}
+            <Button
               color="primary"
+              variant="outlined"
+              onClick={() => setOpenDrawer(true)}
+              sx={{
+                whiteSpace: "nowrap",
+                mr: 1,
+              }}
             >
-              <IconEye />
-            </IconButton>
-            {user.user_role_id === 1 && (
-              <Tooltip title="Settings">
-                <IconButton
-                  color="primary"
-                  onClick={() => setSettingOpen(true)}
-                  sx={{ ml: 1 }}
-                >
-                  <IconSettings width={18} />
-                </IconButton>
-              </Tooltip>
+              Activity
+            </Button>
+            <ColumnsButton onClick={(event) => setAnchorEl2(event.currentTarget)} sx={{ mr: 1 }} />
+            {canView && (
+              <Button
+                variant="contained"
+                startIcon={<IconPlus size={18} />}
+                onClick={() => {
+                  if (canEdit) handleOpenCreateDrawer();
+                  else toast.error("You do not have permission to do this.");
+                }}
+                sx={{
+                  mt: { xs: 1, sm: 0 },
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Add Product
+              </Button>
             )}
             <ColumnVisibilityPopover
               open={Boolean(anchorEl2)}
@@ -2648,29 +2703,6 @@ const ProductList = () => {
                 },
               }}
             >
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleOpenCreateDrawer();
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Product
-                </Link>
-              </MenuItem>
               <MenuItem onClick={handleClose}>
                 <Link
                   color="body1"
@@ -2780,9 +2812,10 @@ const ProductList = () => {
               onClose={() => setOpen(false)}
               tempFilters={tempFilters}
               setTempFilters={setTempFilters}
-              suppliers={suppliers}
-              categories={categories}
-              projects={projects}
+              suppliers={supplierFilterOptions}
+              categories={categoryFilterOptions}
+              projects={projectFilterOptions}
+              statusOptions={statusFilterOptions}
               normalizeFilterValue={normalizeProductFilterValue}
               normalizeProjects={normalizeProductProjects}
               onClear={() => {
@@ -2894,8 +2927,8 @@ const ProductList = () => {
                           <TableCell
                             key={header.id}
                             sx={{
-                              paddingTop: "10px",
-                              paddingBottom: "10px",
+                              paddingTop: "8px",
+                              paddingBottom: "8px",
                               width:
                                 header.column.id === "actions" ||
                                 header.column.id === "price" ||
@@ -2933,7 +2966,7 @@ const ProductList = () => {
                                 "&:hover .hoverIcon": { opacity: 1 },
                               }}
                             >
-                              <Typography variant="subtitle2">
+                              <Typography variant="subtitle2" component="div">
                                 {flexRender(
                                   header.column.columnDef.header,
                                   header.getContext(),
@@ -3055,10 +3088,6 @@ const ProductList = () => {
             />
           </>
         )}
-        <Settings
-          settingOpen={settingOpen}
-          onClose={() => setSettingOpen(false)}
-        />
       </Box>
     </PermissionGuard>
   );

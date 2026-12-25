@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Avatar, Box, Button, ButtonBase, Dialog, Drawer, IconButton, Tooltip, Typography } from '@mui/material';
+import { Avatar, Box, Button, ButtonBase, Dialog, IconButton, Tooltip, Typography } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import { IconFileTypePdf, IconPaperclip, IconPlayerPlayFilled, IconX } from '@tabler/icons-react';
 import AttachmentLightbox from '@/app/components/common/AttachmentLightbox';
 
@@ -138,7 +139,7 @@ const EvidenceGrid: React.FC<{
                                     px: 0.5,
                                     borderRadius: 0.75,
                                     fontSize: 9,
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     lineHeight: '14px',
                                     color: '#fff',
                                     bgcolor: 'rgba(15,23,42,0.7)',
@@ -156,7 +157,7 @@ const EvidenceGrid: React.FC<{
                     aria-label={expanded ? 'Show fewer files' : `Show ${hiddenCount} more files`}
                     sx={{ ...TILE_SX, bgcolor: '#F4F5F7', flexDirection: 'column', color: 'text.secondary' }}
                 >
-                    <Typography fontWeight={700} fontSize={16} color="text.primary">
+                    <Typography fontWeight={600} fontSize={16} color="text.primary">
                         {expanded ? 'Less' : `+${hiddenCount}`}
                     </Typography>
                     {!expanded && <Typography fontSize={10}>more</Typography>}
@@ -246,7 +247,7 @@ export const EvidenceFileList: React.FC<{
                         >
                             <FileThumb file={item.file} kind={item.kind} />
                             <Box minWidth={0} flex={1}>
-                                <Typography fontSize={14} fontWeight={500} noWrap title={item.name}>
+                                <Typography fontSize="0.875rem" fontWeight={500} noWrap title={item.name}>
                                     {item.name}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
@@ -313,49 +314,36 @@ export const EvidenceButton: React.FC<{ count: number; onClick: () => void }> = 
     );
 };
 
-const EvidenceFilesDrawer: React.FC<EvidenceFilesDrawerProps> = ({ open, onClose, files, userName, userImage, date }) => (
-    <Drawer
-        anchor="right"
-        open={open}
-        onClose={onClose}
-        sx={{
-            '& .MuiDrawer-paper': {
-                width: { xs: '100%', sm: 440 },
-                display: 'flex',
-                flexDirection: 'column',
-                backgroundColor: '#fff',
-            },
-        }}
-    >
-        {/* Header */}
-        <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', flexShrink: 0 }}>
-            <Box display="flex" alignItems="center" justifyContent="space-between" gap={1}>
-                <Box display="flex" alignItems="center" gap={1.5} minWidth={0}>
-                    <Avatar src={userImage || undefined} sx={{ width: 40, height: 40 }}>
-                        {userName?.charAt(0).toUpperCase() || 'U'}
-                    </Avatar>
-                    <Box minWidth={0}>
-                        <Typography fontWeight={600} noWrap>
-                            {userName || 'Evidence'}
-                        </Typography>
-                        {date && (
-                            <Typography variant="caption" color="text.secondary">
-                                {date}
-                            </Typography>
-                        )}
-                    </Box>
-                </Box>
-                <IconButton onClick={onClose} size="small" aria-label="Close">
-                    <IconX size={20} />
-                </IconButton>
-            </Box>
-        </Box>
+const EvidenceFilesDrawer: React.FC<EvidenceFilesDrawerProps> = ({ open, onClose, files, userName, userImage, date }) => {
+    const avatar = (
+        <Avatar src={userImage || undefined} sx={{ width: 32, height: 32 }}>
+            {userName?.charAt(0).toUpperCase() || 'U'}
+        </Avatar>
+    );
 
-        {/* Evidence list (remounted on open so viewers start closed) */}
-        <Box sx={{ flex: 1, overflowY: 'auto', px: 2.5, py: 2 }}>
-            {open && <EvidenceFileList files={files} />}
-        </Box>
-    </Drawer>
-);
+    return (
+        <Drawer
+            anchor="right"
+            open={open}
+            onClose={onClose}
+            sx={{
+                '& .MuiDrawer-paper': {
+                    width: { xs: '100%', sm: 440 },
+                    display: 'flex',
+                    flexDirection: 'column',
+                    backgroundColor: '#fff',
+                },
+            }}
+        >
+            {/* Header */}
+            <PopupHeader title={userName || 'Evidence'} subtitle={date} onClose={onClose} start={avatar} />
+
+            {/* Evidence list (remounted on open so viewers start closed) */}
+            <Box sx={popupBodySx}>
+                {open && <EvidenceFileList files={files} />}
+            </Box>
+        </Drawer>
+    );
+};
 
 export default EvidenceFilesDrawer;

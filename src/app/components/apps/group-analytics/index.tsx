@@ -1,6 +1,7 @@
 'use client';
 
 import React, {Fragment, useEffect, useMemo, useState} from 'react';
+import FilterSelect from '@/app/components/common/FilterSelect';
 import {
     Autocomplete,
     Badge,
@@ -11,11 +12,7 @@ import {
     DialogTitle,
     Avatar,
     Box,
-    Card,
-    CardContent,
     Chip,
-    Drawer,
-    Grid,
     IconButton,
     InputAdornment,
     Menu,
@@ -31,6 +28,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
+import Drawer, {PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import {
     IconChevronDown,
     IconChevronRight,
@@ -46,6 +44,8 @@ import {User} from 'next-auth';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
+import {userMatchesSearch} from '@/utils/userSearch';
+import {uniqueOptionsFromRows, useVisibleFilterOptions} from '@/utils/uniqueFilterOptions';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
 
@@ -68,6 +68,7 @@ interface ProjectSpend extends Amounts {
 interface UserSpend extends Amounts {
     user_id: number;
     user_name: string;
+    trade_name?: string | null;
     user_image: string | null;
     projects: ProjectSpend[];
 }
@@ -136,6 +137,7 @@ type StatusFilter = 'all' | 'paid' | 'locked';
 interface UserOption {
     id: number;
     name: string;
+    trade_name?: string | null;
 }
 
 const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
@@ -151,7 +153,6 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
     // No dates = all time.
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
-    const [groupOptions, setGroupOptions] = useState<GroupOption[]>([]);
     const [selectedGroups, setSelectedGroups] = useState<GroupOption[]>([]);
     const [data, setData] = useState<AnalyticsData | null>(null);
     const [loading, setLoading] = useState(true);
@@ -262,17 +263,8 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
 
     useEffect(() => {
         if (!user?.company_id) return;
-        api
-            .get(`user-groups/list?company_id=${user.company_id}`)
-            .then((res) => {
-                const groups = (res.data?.info ?? []).map((g: any) => ({id: g.id, name: g.name}));
-                setGroupOptions(groups);
-            })
-            .catch((err) => console.error('Failed to fetch groups', err));
-    }, [user?.company_id]);
-
-    useEffect(() => {
-        if (!user?.company_id) return;
+        // A newer date range / filter replaces this request; its late answer is ignored.
+        let cancelled = false;
         const fetchAnalytics = async () => {
             setLoading(true);
             try {
@@ -284,14 +276,33 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
                 }
                 params.set('statuses', status === 'all' ? 'paid,locked' : status);
                 const res = await api.get(`user-groups/analytics?${params.toString()}`);
+                if (cancelled) return;
                 if (res.data?.info) setData(res.data.info);
             } catch (err) {
+                if (cancelled) return;
                 console.error('Failed to fetch group analytics', err);
             }
             setLoading(false);
         };
         fetchAnalytics();
+        return () => {
+            cancelled = true;
+        };
     }, [user?.company_id, startDate, endDate, selectedGroups, status]);
+
+    // Groups that have amounts in the loaded period; while a group/status filter narrows the data,
+    // the groups seen before it stay so the choice can be changed.
+    const groupOptions = useVisibleFilterOptions<GroupOption>(
+        useMemo(
+            () =>
+                uniqueOptionsFromRows(data?.groups ?? [], 'group_id', 'group_name').map((g) => ({
+                    id: Number(g.id),
+                    name: g.name,
+                })),
+            [data],
+        ),
+        selectedGroups.length > 0 || status !== 'all',
+    );
 
     // Projects that have paid amounts in the loaded period.
     const projectOptions = useMemo(() => {
@@ -308,7 +319,9 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
     const userOptions = useMemo(() => {
         const map = new Map<number, UserOption>();
         for (const group of data?.groups ?? []) {
-            for (const u of group.users) map.set(u.user_id, {id: u.user_id, name: u.user_name});
+            for (const u of group.users) {
+                map.set(u.user_id, {id: u.user_id, name: u.user_name, trade_name: u.trade_name ?? null});
+            }
         }
         return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
     }, [data]);
@@ -337,7 +350,7 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
         for (const group of data.groups) {
             const users: UserSpend[] = [];
             for (const u of group.users) {
-                if (query && !(u.user_name ?? '').toLowerCase().includes(query)) continue;
+                if (query && !userMatchesSearch(u, query)) continue;
                 if (userIds.size && !userIds.has(u.user_id)) continue;
                 // Search / user filter only: keep the user's full totals, which include adjustments and paid leave
                 // (those have no project, so they are not in the project rows).
@@ -397,16 +410,14 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
     const drawerUserOptions = useMemo(() => {
         const group = data?.groups.find((g) => g.group_id === usersGroupId);
         return (group?.users ?? [])
-            .map((u) => ({id: u.user_id, name: u.user_name}))
+            .map((u) => ({id: u.user_id, name: u.user_name, trade_name: u.trade_name ?? null}))
             .sort((a, b) => a.name.localeCompare(b.name));
     }, [data, usersGroupId]);
     const drawerFilterCount =
         (status !== 'all' ? 1 : 0) + (selectedProjects.length ? 1 : 0) + (selectedUsers.length ? 1 : 0);
 
-    const userQuery = userSearch.trim().toLowerCase();
-    const filteredUsers = (usersGroup?.users ?? []).filter((u) =>
-        (u.user_name ?? '').toLowerCase().includes(userQuery)
-    );
+    // Name or trade name.
+    const filteredUsers = (usersGroup?.users ?? []).filter((u) => userMatchesSearch(u, userSearch));
 
     const openUsers = (group: GroupSpend) => {
         setExpandedUsers(new Set());
@@ -466,67 +477,119 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
         ]
         : [];
 
+    // Toolbar "clear" resets every filter (the dialog's Clear keeps the group filter when opened from the drawer).
+    const clearAllFilters = () => {
+        setStatus('all');
+        setSelectedProjects([]);
+        setSelectedGroups([]);
+        setSelectedUsers([]);
+    };
+
+    const amountCellSx = {whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums'} as const;
+
     return (
-        <Box>
+        <Box
+            sx={{
+                height: embedded ? '100%' : 'calc(100vh - var(--page-offset, 100px))',
+                display: 'flex',
+                flexDirection: 'column',
+            }}
+        >
+            {/* Toolbar: same order and sizes as the Pricework / Expense / Activity lists */}
             <Stack
-                direction={{xs: 'column', md: 'row'}}
-                spacing={2}
-                alignItems={{xs: 'stretch', md: 'center'}}
+                direction={{xs: 'column', sm: 'row'}}
+                alignItems={{sm: 'center'}}
                 justifyContent="space-between"
-                mb={2}
+                gap={1}
+                mx={2}
+                my={1}
             >
-                <Box>
-                    {!embedded && (
-                        <Typography variant="h5" fontWeight={700}>
-                            Group Report
-                        </Typography>
+                <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+                    <DateRangePickerBox
+                        from={startDate}
+                        to={endDate}
+                        placeholder="All time"
+                        onChange={({from, to}) => {
+                            setStartDate(from);
+                            setEndDate(to);
+                        }}
+                    />
+                    {(startDate || endDate) && (
+                        <Tooltip title="Show all time" arrow>
+                            <IconButton
+                                size="small"
+                                aria-label="Show all time"
+                                onClick={() => {
+                                    setStartDate(null);
+                                    setEndDate(null);
+                                }}
+                            >
+                                <IconX size={16}/>
+                            </IconButton>
+                        </Tooltip>
                     )}
-                    <Typography variant="body2" color="textSecondary">
-                        Locked and paid amounts per group and project. Paid uses the group the user was in
-                        when marked as paid; locked uses the user&apos;s current group.
-                    </Typography>
-                </Box>
-                <Stack direction={{xs: 'column', sm: 'row'}} spacing={2} alignItems="center">
                     <CustomTextField
                         size="small"
                         placeholder="Search user..."
                         value={search}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
                         InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
+                            endAdornment: (
+                                <InputAdornment position="end">
                                     <IconSearch size={16}/>
                                 </InputAdornment>
                             ),
                         }}
-                        sx={{width: 200}}
+                        sx={{width: {xs: '100%', sm: 220}}}
                     />
                     <Tooltip title="Filters" arrow>
-                        <Badge color="error" badgeContent={activeFilterCount} invisible={!activeFilterCount}>
-                            <Button
-                                color="primary"
-                                variant="contained"
-                                size="small"
-                                onClick={() => openFilters('main')}
-                                aria-label="Open filters"
-                                sx={{minWidth: 40, height: 38, px: 1.5}}
-                            >
-                                <IconFilter size={18}/>
-                            </Button>
-                        </Badge>
+                        <Button
+                            color="primary"
+                            variant="contained"
+                            size="small"
+                            onClick={() => openFilters('main')}
+                            aria-label="Open filters"
+                            sx={{minWidth: 32, px: 0}}
+                        >
+                            <IconFilter size={18}/>
+                        </Button>
                     </Tooltip>
-                    <Button
-                        variant="outlined"
+                    {activeFilterCount > 0 && (
+                        <Tooltip title="Clear filters" arrow>
+                            <Button
+                                color="error"
+                                variant="outlined"
+                                size="small"
+                                onClick={clearAllFilters}
+                                aria-label="Clear filters"
+                                sx={{minWidth: 32, px: 0}}
+                            >
+                                <IconX size={18}/>
+                            </Button>
+                        </Tooltip>
+                    )}
+                     <Button
+                        variant="contained"
                         color="primary"
-                        size="small"
-                        startIcon={<IconDownload size={16}/>}
-                        endIcon={<IconChevronDown size={16}/>}
+                        size="medium"
+                        startIcon={<IconDownload size={18}/>}
+                        endIcon={<IconChevronDown size={18}/>}
                         onClick={(e) => setExportAnchor(e.currentTarget)}
                         disabled={loading || exporting || !view?.groups.length}
-                        sx={{height: 38, textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap'}}
                     >
                         {exporting ? 'Exporting...' : 'Export'}
                     </Button>
+                </Stack>
+
+                <Stack direction="row" alignItems="center" gap={1}>
+                    <Tooltip
+                        arrow
+                        title="Locked and paid amounts per group and project. Paid uses the group the user was in when marked as paid; locked uses the user's current group."
+                    >
+                        <IconButton size="small" aria-label="About this report" sx={{color: 'text.secondary'}}>
+                            <IconInfoCircle size={18}/>
+                        </IconButton>
+                    </Tooltip>
                     <Menu
                         anchorEl={exportAnchor}
                         open={Boolean(exportAnchor)}
@@ -537,215 +600,262 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
                         <MenuItem onClick={() => handleExport('excel')}>Export (Excel)</MenuItem>
                         <MenuItem onClick={() => handleExport('pdf')}>Export (PDF)</MenuItem>
                     </Menu>
-                    <Stack direction="row" alignItems="center" spacing={0.5}>
-                        <DateRangePickerBox
-                            from={startDate}
-                            to={endDate}
-                            placeholder="All time"
-                            onChange={({from, to}) => {
-                                setStartDate(from);
-                                setEndDate(to);
-                            }}
-                        />
-                        {(startDate || endDate) && (
-                            <Tooltip title="Show all time" arrow>
-                                <IconButton
-                                    size="small"
-                                    onClick={() => {
-                                        setStartDate(null);
-                                        setEndDate(null);
-                                    }}
-                                >
-                                    <IconX size={16}/>
-                                </IconButton>
-                            </Tooltip>
-                        )}
-                    </Stack>
                 </Stack>
             </Stack>
 
-            {loading ? (
-                <Stack spacing={2}>
-                    <Skeleton variant="rounded" height={88}/>
-                    <Skeleton variant="rounded" height={240}/>
-                </Stack>
-            ) : (
-                <>
-                    <Grid container spacing={2} mb={3}>
-                        {cards.map((card) => (
-                            <Grid key={card.label} size={{xs: 6, sm: 4, md: 2}}>
-                                <Card variant="outlined" sx={{height: '100%'}}>
-                                    <CardContent sx={{p: 2, '&:last-child': {pb: 2}}}>
-                                        <Stack direction="row" alignItems="center" spacing={0.5}>
-                                            <Typography variant="body2" color="textSecondary">
-                                                {card.label}
-                                            </Typography>
-                                            {card.hint && (
-                                                <Tooltip title={card.hint} arrow>
-                                                    <Box component="span" display="flex">
-                                                        <IconInfoCircle size={14}/>
+            {/* Totals for the period and filters */}
+            <Box
+                mx={2}
+                mb={1.5}
+                display="grid"
+                gridTemplateColumns={{xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', lg: 'repeat(6, 1fr)'}}
+                gap={1.5}
+            >
+                {(loading ? Array.from({length: 6}, () => null) : cards).map((card, index) => (
+                    <Box
+                        key={card?.label ?? index}
+                        sx={{
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            borderRadius: '8px',
+                            px: 1.75,
+                            py: 1.25,
+                            bgcolor: 'background.paper',
+                            minWidth: 0,
+                        }}
+                    >
+                        {card ? (
+                            <>
+                                <Stack direction="row" alignItems="center" spacing={0.5}>
+                                    <Typography fontSize={12} color="text.secondary" noWrap>
+                                        {card.label}
+                                    </Typography>
+                                    {card.hint && (
+                                        <Tooltip title={card.hint} arrow>
+                                            <Box component="span" display="flex" color="text.secondary">
+                                                <IconInfoCircle size={13}/>
+                                            </Box>
+                                        </Tooltip>
+                                    )}
+                                </Stack>
+                                <Typography fontSize="1.0625rem" fontWeight={500} mt={0.25} noWrap sx={amountCellSx}>
+                                    {money(card.value)}
+                                </Typography>
+                            </>
+                        ) : (
+                            <>
+                                <Skeleton width="60%" height={16}/>
+                                <Skeleton width="80%" height={26}/>
+                            </>
+                        )}
+                    </Box>
+                ))}
+            </Box>
+
+            {/* Groups → projects → users. Amounts are right-aligned so they line up. */}
+            <TableContainer sx={{flex: 1, minHeight: 0, overflow: 'auto', borderTop: '1px solid', borderColor: 'divider'}}>
+                <Table
+                    stickyHeader
+                    className="keep-column-widths"
+                    aria-label="group report table"
+                    sx={{tableLayout: 'fixed', minWidth: 1300}}
+                >
+                    <TableHead>
+                        <TableRow sx={{'& th': {bgcolor: 'background.paper', whiteSpace: 'nowrap', py: '8px'}}}>
+                            <TableCell sx={{width: 44}}/>
+                            <TableCell>Group / Project</TableCell>
+                            <TableCell sx={{width: 120}}>Project code</TableCell>
+                            <TableCell align="right" sx={{width: 80}}>Users</TableCell>
+                            {amountColumns.map((col) => (
+                                <TableCell key={col.key} align="right" sx={{width: 124}}>
+                                    {col.label}
+                                </TableCell>
+                            ))}
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {loading ? (
+                            Array.from({length: 6}, (_, row) => (
+                                <TableRow key={row}>
+                                    <TableCell/>
+                                    {Array.from({length: amountColumns.length + 3}, (_, cell) => (
+                                        <TableCell key={cell}>
+                                            <Skeleton height={20}/>
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))
+                        ) : !view?.groups.length ? (
+                            <TableRow>
+                                <TableCell colSpan={amountColumns.length + 4} sx={{borderBottom: 0}}>
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            py: 6,
+                                            gap: 1,
+                                        }}
+                                    >
+                                        <Image src="/images/no-data.png" alt="No data" width={160} height={160}/>
+                                        <Typography className="f-14" color="text.secondary">
+                                            {data?.groups.length
+                                                ? 'No results match the filters'
+                                                : 'No locked or paid amounts in this period'}
+                                        </Typography>
+                                    </Box>
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            view.groups.map((group) => {
+                                const isOpen = expanded.has(group.group_id);
+                                return (
+                                    <Fragment key={group.group_id ?? 'none'}>
+                                        <TableRow
+                                            hover
+                                            onClick={() => toggleGroup(group.group_id)}
+                                            sx={{cursor: 'pointer', '& td': {fontWeight: 500}}}
+                                        >
+                                            <TableCell sx={{pr: 0}}>
+                                                <IconButton size="small" aria-label={isOpen ? 'Collapse' : 'Expand'}>
+                                                    {isOpen ? <IconChevronDown size={16}/> :
+                                                        <IconChevronRight size={16}/>}
+                                                </IconButton>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Stack direction="row" alignItems="center" spacing={1} minWidth={0}>
+                                                    <Typography className="f-14" fontWeight={500} noWrap>
+                                                        {group.group_name}
+                                                    </Typography>
+                                                    <Chip
+                                                        size="small"
+                                                        variant="outlined"
+                                                        label={`${group.projects.length} project${group.projects.length === 1 ? '' : 's'}`}
+                                                        sx={{fontWeight: 400, flexShrink: 0}}
+                                                    />
+                                                </Stack>
+                                            </TableCell>
+                                            <TableCell/>
+                                            <TableCell align="right">
+                                                <Tooltip title="View users" arrow>
+                                                    <Box
+                                                        component="span"
+                                                        role="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            openUsers(group);
+                                                        }}
+                                                        sx={{
+                                                            color: 'primary.main',
+                                                            cursor: 'pointer',
+                                                            '&:hover': {textDecoration: 'underline'},
+                                                        }}
+                                                    >
+                                                        {group.users_count}
                                                     </Box>
                                                 </Tooltip>
-                                            )}
-                                        </Stack>
-                                        <Typography variant="h5" fontWeight={700} mt={0.5}>
-                                            {money(card.value)}
-                                        </Typography>
-                                    </CardContent>
-                                </Card>
-                            </Grid>
-                        ))}
-                    </Grid>
-
-                    {!view?.groups.length ? (
-                        <Box textAlign="center" py={6}>
-                            <Image src="/images/no-data.png" alt="No data" width={120} height={120}/>
-                            <Typography variant="body1" color="textSecondary" mt={1}>
-                                {data?.groups.length
-                                    ? 'No results match the filters'
-                                    : 'No locked or paid amounts in this period'}
-                            </Typography>
-                        </Box>
-                    ) : (
-                        <TableContainer sx={{overflowX: 'auto'}}>
-                            <Table size="small">
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell sx={{width: 40}}/>
-                                        <TableCell>Group / Project</TableCell>
-                                        <TableCell sx={{whiteSpace: 'nowrap'}}>Project code</TableCell>
-                                        <TableCell align="right">Users</TableCell>
-                                        {amountColumns.map((col) => (
-                                            <TableCell key={col.key} align="right" sx={{whiteSpace: 'nowrap'}}>
-                                                {col.label}
                                             </TableCell>
-                                        ))}
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {view.groups.map((group) => {
-                                        const isOpen = expanded.has(group.group_id);
-                                        return (
-                                            <Fragment key={group.group_id ?? 'none'}>
-                                                <TableRow
-                                                    hover
-                                                    onClick={() => toggleGroup(group.group_id)}
-                                                    sx={{cursor: 'pointer', '& td': {fontWeight: 600}}}
-                                                >
-                                                    <TableCell>
-                                                        <IconButton size="small">
-                                                            {isOpen ? <IconChevronDown size={16}/> :
-                                                                <IconChevronRight size={16}/>}
-                                                        </IconButton>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {group.group_name}{' '}
-                                                        <Chip
-                                                            size="small"
-                                                            label={`${group.projects.length} project${group.projects.length === 1 ? '' : 's'}`}
-                                                            sx={{ml: 1, fontWeight: 400}}
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell/>
-                                                    <TableCell align="right">
-                                                        <Tooltip title="View users" arrow>
-                                                            <Box
-                                                                component="span"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    openUsers(group);
-                                                                }}
-                                                                sx={{
-                                                                    color: 'primary.main',
-                                                                    textDecoration: 'underline',
-                                                                    cursor: 'pointer',
-                                                                }}
-                                                            >
-                                                                {group.users_count}
-                                                            </Box>
-                                                        </Tooltip>
-                                                    </TableCell>
-                                                    {amountColumns.map((col) => (
-                                                        <TableCell key={col.key} align="right"
-                                                                   sx={{whiteSpace: 'nowrap'}}>
-                                                            {cellMoney(group[col.key])}
-                                                        </TableCell>
-                                                    ))}
-                                                </TableRow>
-                                                {isOpen &&
-                                                    group.projects.map((project) => {
-                                                        const key = projectKey(group.group_id, project.project_id);
-                                                        const isProjectOpen = expandedProjects.has(key);
-                                                        const workers = projectUsers(group, project.project_id);
-                                                        return (
-                                                            <Fragment key={key}>
-                                                                <TableRow
-                                                                    hover
-                                                                    onClick={() => toggleProject(key)}
-                                                                    sx={{cursor: 'pointer'}}
+                                            {amountColumns.map((col) => (
+                                                <TableCell key={col.key} align="right" sx={amountCellSx}>
+                                                    {cellMoney(group[col.key])}
+                                                </TableCell>
+                                            ))}
+                                        </TableRow>
+                                        {isOpen &&
+                                            group.projects.map((project) => {
+                                                const key = projectKey(group.group_id, project.project_id);
+                                                const isProjectOpen = expandedProjects.has(key);
+                                                const workers = projectUsers(group, project.project_id);
+                                                return (
+                                                    <Fragment key={key}>
+                                                        <TableRow
+                                                            hover
+                                                            onClick={() => toggleProject(key)}
+                                                            sx={{cursor: 'pointer', bgcolor: 'grey.50'}}
+                                                        >
+                                                            <TableCell/>
+                                                            <TableCell sx={{pl: 3}}>
+                                                                <Stack direction="row" alignItems="center" spacing={0.75} minWidth={0}>
+                                                                    <Box component="span" display="flex" color="text.secondary">
+                                                                        {isProjectOpen ? <IconChevronDown size={14}/> :
+                                                                            <IconChevronRight size={14}/>}
+                                                                    </Box>
+                                                                    <Tooltip title={project.project_name} arrow placement="top-start">
+                                                                        <Typography className="f-14" noWrap>
+                                                                            {project.project_name}
+                                                                        </Typography>
+                                                                    </Tooltip>
+                                                                </Stack>
+                                                            </TableCell>
+                                                            <TableCell sx={{color: 'text.secondary'}}>
+                                                                <Typography className="f-14" noWrap>
+                                                                    {project.project_code || '-'}
+                                                                </Typography>
+                                                            </TableCell>
+                                                            <TableCell align="right" sx={{color: 'text.secondary'}}>
+                                                                {workers.length}
+                                                            </TableCell>
+                                                            {amountColumns.map((col) => (
+                                                                <TableCell
+                                                                    key={col.key}
+                                                                    align="right"
+                                                                    sx={{...amountCellSx, color: 'text.secondary'}}
                                                                 >
+                                                                    {cellMoney(project[col.key])}
+                                                                </TableCell>
+                                                            ))}
+                                                        </TableRow>
+                                                        {isProjectOpen &&
+                                                            workers.map((u) => (
+                                                                <TableRow key={`${key}-${u.user_id}`} sx={{bgcolor: 'grey.50'}}>
                                                                     <TableCell/>
-                                                                    <TableCell sx={{pl: 4, color: 'text.secondary'}}>
-                                                                        <Stack direction="row" alignItems="center" spacing={0.5}>
-                                                                            {isProjectOpen ? <IconChevronDown size={14}/> :
-                                                                                <IconChevronRight size={14}/>}
-                                                                            <span>{project.project_name}</span>
+                                                                    <TableCell sx={{pl: 6.5}}>
+                                                                        <Stack direction="row" alignItems="center" spacing={1} minWidth={0}>
+                                                                            <Avatar
+                                                                                src={u.user_image || undefined}
+                                                                                alt={u.user_name}
+                                                                                sx={{width: 24, height: 24, fontSize: 11}}
+                                                                            >
+                                                                                {(u.user_name ?? '').charAt(0).toUpperCase()}
+                                                                            </Avatar>
+                                                                            <Typography className="f-14" noWrap>
+                                                                                {u.user_name}
+                                                                            </Typography>
                                                                         </Stack>
                                                                     </TableCell>
-                                                                    <TableCell sx={{color: 'text.secondary'}}>
-                                                                        {project.project_code || '-'}
-                                                                    </TableCell>
-                                                                    <TableCell align="right" sx={{color: 'text.secondary'}}>
-                                                                        {workers.length}
-                                                                    </TableCell>
+                                                                    <TableCell/>
+                                                                    <TableCell/>
                                                                     {amountColumns.map((col) => (
                                                                         <TableCell
                                                                             key={col.key}
                                                                             align="right"
-                                                                            sx={{whiteSpace: 'nowrap', color: 'text.secondary'}}
+                                                                            sx={{...amountCellSx, color: 'text.secondary', fontSize: '0.8125rem'}}
                                                                         >
-                                                                            {cellMoney(project[col.key])}
+                                                                            {cellMoney(u[col.key])}
                                                                         </TableCell>
                                                                     ))}
                                                                 </TableRow>
-                                                                {isProjectOpen &&
-                                                                    workers.map((u) => (
-                                                                        <TableRow key={`${key}-${u.user_id}`}>
-                                                                            <TableCell/>
-                                                                            <TableCell sx={{pl: 8}}>
-                                                                                <Stack direction="row" alignItems="center" spacing={1}>
-                                                                                    <Avatar
-                                                                                        src={u.user_image ?? ''}
-                                                                                        alt={u.user_name}
-                                                                                        sx={{width: 24, height: 24}}
-                                                                                    />
-                                                                                    <Typography variant="body2">{u.user_name}</Typography>
-                                                                                </Stack>
-                                                                            </TableCell>
-                                                                            <TableCell/>
-                                                                            <TableCell/>
-                                                                            {amountColumns.map((col) => (
-                                                                                <TableCell
-                                                                                    key={col.key}
-                                                                                    align="right"
-                                                                                    sx={{whiteSpace: 'nowrap', color: 'text.secondary', fontSize: 12}}
-                                                                                >
-                                                                                    {cellMoney(u[col.key])}
-                                                                                </TableCell>
-                                                                            ))}
-                                                                        </TableRow>
-                                                                    ))}
-                                                            </Fragment>
-                                                        );
-                                                    })}
-                                            </Fragment>
-                                        );
-                                    })}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
-                    )}
-                </>
+                                                            ))}
+                                                    </Fragment>
+                                                );
+                                            })}
+                                    </Fragment>
+                                );
+                            })
+                        )}
+                    </TableBody>
+                </Table>
+            </TableContainer>
+
+            {/* Footer, in the place of the other lists' row count */}
+            {!loading && !!view?.groups.length && (
+                <Box px={3} py={1.5} borderTop="1px solid" borderColor="divider">
+                    <Typography className="f-14" color="text.secondary">
+                        {view.groups.length} group{view.groups.length === 1 ? '' : 's'} ·{' '}
+                        {view.groups.reduce((sum, g) => sum + g.users_count, 0)} users
+                    </Typography>
+                </Box>
             )}
 
             <Dialog
@@ -766,9 +876,10 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
                     <IconButton
                         aria-label="Close"
                         onClick={() => setFilterOpen(false)}
-                        sx={{position: 'absolute', right: 12, top: 8}}
+                        size="small"
+                        sx={{position: 'absolute', right: 16, top: 14}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18}/>
                     </IconButton>
                 </DialogTitle>
                 <DialogContent sx={{overflowX: 'hidden'}}>
@@ -797,31 +908,13 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
                                 Status
                             </Typography>
                             {/* "all" shows as an "All" placeholder, like the other two fields. */}
-                            <CustomTextField
-                                select
-                                fullWidth
+                            <FilterSelect
+                                label=""
                                 value={draftStatus === 'all' ? '' : draftStatus}
-                                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                                    setDraftStatus((e.target.value || 'all') as StatusFilter)
-                                }
-                                SelectProps={{
-                                    displayEmpty: true,
-                                    renderValue: (value: unknown) =>
-                                        value ? (
-                                            STATUS_OPTIONS.find((o) => o.value === value)?.label
-                                        ) : (
-                                            <Box component="span" sx={{color: 'text.disabled'}}>
-                                                All
-                                            </Box>
-                                        ),
-                                }}
-                            >
-                                {STATUS_OPTIONS.map((option) => (
-                                    <MenuItem key={option.value} value={option.value}>
-                                        {option.label}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
+                                emptyValue="all"
+                                options={STATUS_OPTIONS}
+                                onChange={(v) => setDraftStatus(v as StatusFilter)}
+                            />
                         </Box>
                         {filterScope === 'main' && (
                             <Box>
@@ -883,55 +976,50 @@ export default function GroupAnalytics({embedded = false}: { embedded?: boolean 
             >
                 {usersGroup && (
                     <Box sx={{height: '100%', display: 'flex', flexDirection: 'column'}}>
-                        <Stack
-                            direction="row"
-                            alignItems="center"
-                            justifyContent="space-between"
-                            sx={{px: 2, py: 1.5, borderBottom: '1px solid', borderColor: 'divider'}}
-                        >
-                            <Box>
-                                <Typography fontWeight={700}>{usersGroup.group_name}</Typography>
-                                <Typography variant="body2" color="textSecondary">
+                        <PopupHeader
+                            title={usersGroup.group_name}
+                            subtitle={
+                                <>
                                     {usersGroup.users_count} user{usersGroup.users_count === 1 ? '' : 's'} ·{' '}
                                     {money(usersGroup.gross_amount)} gross
-                                </Typography>
-                            </Box>
-                            <Stack direction="row" alignItems="center" spacing={1}>
-                                <CustomTextField
-                                    size="small"
-                                    placeholder="Search user..."
-                                    value={userSearch}
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUserSearch(e.target.value)}
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <IconSearch size={16}/>
-                                            </InputAdornment>
-                                        ),
-                                    }}
-                                    sx={{width: 220}}
-                                />
-                                <Tooltip title="Filters" arrow>
-                                    <Badge color="error" badgeContent={drawerFilterCount}
-                                           invisible={!drawerFilterCount}>
-                                        <Button
-                                            color="primary"
-                                            variant="contained"
-                                            size="small"
-                                            onClick={() => openFilters('drawer')}
-                                            aria-label="Open filters"
-                                            sx={{minWidth: 40, height: 38, px: 1.5}}
-                                        >
-                                            <IconFilter size={18}/>
-                                        </Button>
-                                    </Badge>
-                                </Tooltip>
-                                <IconButton size="small" onClick={() => setUsersGroupId(undefined)}>
-                                    <IconX size={18}/>
-                                </IconButton>
-                            </Stack>
-                        </Stack>
-                        <TableContainer sx={{flex: 1, overflow: 'auto'}}>
+                                </>
+                            }
+                            onClose={() => setUsersGroupId(undefined)}
+                            actions={
+                                <Stack direction="row" alignItems="center" spacing={1}>
+                                    <CustomTextField
+                                        size="small"
+                                        placeholder="Search user..."
+                                        value={userSearch}
+                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUserSearch(e.target.value)}
+                                        InputProps={{
+                                            startAdornment: (
+                                                <InputAdornment position="start">
+                                                    <IconSearch size={16}/>
+                                                </InputAdornment>
+                                            ),
+                                        }}
+                                        sx={{width: 220}}
+                                    />
+                                    <Tooltip title="Filters" arrow>
+                                        <Badge color="error" badgeContent={drawerFilterCount}
+                                               invisible={!drawerFilterCount}>
+                                            <Button
+                                                color="primary"
+                                                variant="contained"
+                                                size="small"
+                                                onClick={() => openFilters('drawer')}
+                                                aria-label="Open filters"
+                                                sx={{minWidth: 32, px: 0}}
+                                            >
+                                                <IconFilter size={18}/>
+                                            </Button>
+                                        </Badge>
+                                    </Tooltip>
+                                </Stack>
+                            }
+                        />
+                        <TableContainer sx={{...popupBodySx, py: 0, pb: '20px'}}>
                             <Table size="small" stickyHeader>
                                 <TableHead>
                                     <TableRow>

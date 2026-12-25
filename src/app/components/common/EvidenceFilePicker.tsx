@@ -99,7 +99,7 @@ const EvidenceFilePicker: React.FC<Props> = ({ files, onChange, disabled = false
                 }}
             >
                 <IconUpload size={18} />
-                <Typography fontSize={14} fontWeight={500}>
+                <Typography fontSize="0.875rem" fontWeight={500}>
                     {isFull ? 'Maximum files added' : 'Add files'}
                 </Typography>
             </ButtonBase>

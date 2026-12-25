@@ -58,14 +58,27 @@ const Profile = () => {
         }}
         onClick={handleClick2}
       >
-        <Avatar
-          src={user?.user_image || "/default-avatar.png"}
-          alt={contact.first_name || "User"}
-          sx={{
-            width: 30,
-            height: 30,
-          }}
-        />
+        {/* Photo, or the first letter, in the same bordered circle as the top bar icons. */}
+        <Box
+          className="header-icons"
+          sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+        >
+          <Avatar
+            src={user?.user_image || undefined}
+            alt={contact.first_name || "User"}
+            sx={{
+              width: 22,
+              height: 22,
+              bgcolor: "transparent",
+              color: "#2a3547",
+              fontSize: 21,
+              fontWeight: 500,
+              lineHeight: 1,
+            }}
+          >
+            {(contact.first_name || user?.name || "").trim().charAt(0).toUpperCase() || undefined}
+          </Avatar>
+        </Box>
         <Box
           sx={{
             display: {
@@ -79,15 +92,15 @@ const Profile = () => {
             color="textprimary"
             variant="h5"
             fontWeight="400"
-            sx={{ ml: 1 }}
+            sx={{ ml: 1, fontSize: 12 }}
           >
             {t("Hi")},
           </Typography>
           <Typography
             variant="h5"
-            fontWeight="700"
-            className="f-14"
+            fontWeight={400}
             sx={{
+              fontSize: 12,
               display: "-webkit-box",
               WebkitBoxOrient: "vertical",
               WebkitLineClamp: 3,
@@ -101,7 +114,7 @@ const Profile = () => {
           >
             {contact.name}
           </Typography>
-          <IconChevronDown width="20" height="20" />
+          <IconChevronDown width="15" height="15" style={{ marginLeft: 2 }} />
         </Box>
       </Button>
       {/* ------------------------------------------- */}

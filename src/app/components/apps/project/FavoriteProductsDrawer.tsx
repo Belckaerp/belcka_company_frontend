@@ -2,120 +2,155 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Avatar,
   Box,
   Button,
-  Chip,
   CircularProgress,
-  Drawer,
-  FormControlLabel,
-  IconButton,
-  InputAdornment,
+  Divider,
   Stack,
-  TextField,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   Typography,
 } from "@mui/material";
-import { IconSearch, IconX } from "@tabler/icons-react";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
-import Image from "next/image";
-import { Grid } from "@mui/system";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
+import {
+  DEFAULT_PAGE_SIZE,
+  PaginationFooter,
+} from "@/app/components/common/TablePaginationFooter";
 
-const PRODUCT_LIMIT = 50;
-
-type FavoriteProductsDrawerProps = {
-  open: boolean;
+type FavoriteProductsProps = {
   projectId: number | null;
   companyId?: number | null;
-  onClose: () => void;
 };
 
-const FavoriteProductsDrawer = ({
-  open,
-  projectId,
-  companyId,
-  onClose,
-}: FavoriteProductsDrawerProps) => {
-  const [searchProduct, setSearchProduct] = useState("");
-  const [selectedProducts, setSelectedProducts] = useState<number[]>([]);
-  const [products, setProducts] = useState<any[]>([]);
-  const [isFetchingFavorites, setIsFetchingFavorites] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [productPage, setProductPage] = useState(1);
+const centredSx = { mx: "auto", "& span": { ml: 0 } };
+const headings = ["Product", "Code", "Supplier code", "Supplier"];
 
-  const handleClose = () => {
-    setSearchProduct("");
-    setProductPage(1);
-    onClose();
+const FavoriteProducts = ({ projectId, companyId }: FavoriteProductsProps) => {
+  const [search, setSearch] = useState("");
+  const [products, setProducts] = useState<any[]>([]);
+  const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [loadingFavorites, setLoadingFavorites] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+
+  useEffect(() => {
+    if (!companyId) return;
+    let cancelled = false;
+    setLoadingProducts(true);
+    api
+      .get(`get-inventory-resources?company_id=${companyId}&is_web=true`)
+      .then((res) => {
+        if (!cancelled) setProducts(res.data?.products || []);
+      })
+      .catch((err) => console.error("Failed to fetch inventory resource", err))
+      .finally(() => {
+        if (!cancelled) setLoadingProducts(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [companyId]);
+
+  useEffect(() => {
+    if (!projectId) return;
+    let cancelled = false;
+    setLoadingFavorites(true);
+    api
+      .get(`project/get-favorite?company_id=${companyId}&project_id=${projectId}`)
+      .then((response) => {
+        if (cancelled || !response.data?.IsSuccess) return;
+        const ids: number[] =
+          response.data?.info?.[0]?.products?.map(
+            (item: any) => item.product_id,
+          ) || [];
+        setSavedIds(ids);
+        setSelectedIds(ids);
+      })
+      .catch((error) =>
+        console.error("Failed to fetch favorite products:", error),
+      )
+      .finally(() => {
+        if (!cancelled) setLoadingFavorites(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId, companyId]);
+
+  useEffect(() => {
+    setPage(0);
+  }, [search]);
+
+  const savedSet = useMemo(() => new Set(savedIds), [savedIds]);
+  const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+  const dirty =
+    selectedIds.length !== savedIds.length ||
+    selectedIds.some((id) => !savedSet.has(id));
+  const loading = loadingProducts || loadingFavorites;
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return products
+      .filter(
+        (item) =>
+          !query ||
+          [
+            item.short_name,
+            item.name,
+            item.uuid,
+            item.supplier_code,
+            item.supplier_name,
+          ].some((value) => String(value ?? "").toLowerCase().includes(query)),
+      )
+      .sort(
+        (a, b) => Number(savedSet.has(b.id)) - Number(savedSet.has(a.id)),
+      );
+  }, [products, search, savedSet]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const pageRows = filtered.slice(page * pageSize, (page + 1) * pageSize);
+  const selectedInView = filtered.filter((item) =>
+    selectedSet.has(item.id),
+  ).length;
+  const allSelected =
+    filtered.length > 0 && selectedInView === filtered.length;
+
+  const toggle = (id: number) =>
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+
+  const toggleAll = (checked: boolean) => {
+    const viewIds = filtered.map((item) => item.id);
+    setSelectedIds((prev) =>
+      checked
+        ? Array.from(new Set([...prev, ...viewIds]))
+        : prev.filter((id) => !viewIds.includes(id)),
+    );
   };
 
-  useEffect(() => {
-    if (!open || !companyId) return;
-    let cancelled = false;
-
-    const loadProducts = async () => {
-      try {
-        const res = await api.get(
-          `get-inventory-resources?company_id=${companyId}&is_web=true`,
-        );
-        if (!cancelled && res.data) {
-          setProducts(res.data.products || []);
-        }
-      } catch (err) {
-        console.error("Failed to fetch inventory resource", err);
-      }
-    };
-
-    loadProducts();
-    return () => {
-      cancelled = true;
-    };
-  }, [open, companyId]);
-
-  useEffect(() => {
-    if (!open || !projectId) return;
-    let cancelled = false;
-
-    const loadFavorites = async () => {
-      setIsFetchingFavorites(true);
-      setSelectedProducts([]);
-      try {
-        const response = await api.get(
-          `project/get-favorite?company_id=${companyId}&project_id=${projectId}`,
-        );
-        if (cancelled) return;
-        if (response.data?.IsSuccess) {
-          const savedIds =
-            response.data?.info?.[0]?.products?.map(
-              (item: any) => item.product_id,
-            ) || [];
-          setSelectedProducts(savedIds);
-        }
-      } catch (error) {
-        console.error("Failed to fetch favorite products:", error);
-      } finally {
-        if (!cancelled) setIsFetchingFavorites(false);
-      }
-    };
-
-    loadFavorites();
-    return () => {
-      cancelled = true;
-    };
-  }, [open, projectId, companyId]);
-
-  const handleSaveProducts = async () => {
-    if (!projectId || isFetchingFavorites) return;
+  const handleSave = async () => {
+    if (!projectId || loadingFavorites) return;
+    setIsSaving(true);
     try {
-      setIsSaving(true);
       const response = await api.post("project/favorite-products", {
         id: projectId,
-        product_ids: selectedProducts.join(","),
+        product_ids: selectedIds.join(","),
       });
       if (response.data.IsSuccess) {
         toast.success(response.data.message || "Favorites saved.");
-        handleClose();
+        setSavedIds(selectedIds);
       } else {
         toast.error(response.data.message || "Failed to save favorites.");
       }
@@ -127,278 +162,162 @@ const FavoriteProductsDrawer = ({
     }
   };
 
-  const handleProductToggle = (id: number) => {
-    setSelectedProducts((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-  };
-
-  const filteredData = useMemo(() => {
-    const search = searchProduct.toLowerCase();
-    const result = products.filter((item) => {
-      if (!search) return true;
-      return (
-        item.short_name?.toLowerCase().includes(search) ||
-        item.supplier_code?.toLowerCase().includes(search) ||
-        item.supplier_name?.toLowerCase().includes(search) ||
-        item.uuid?.toLowerCase().includes(search) ||
-        item.name?.toLowerCase().includes(search)
-      );
-    });
-
-    result.sort((a, b) => {
-      const aSelected = selectedProducts.includes(a.id);
-      const bSelected = selectedProducts.includes(b.id);
-      if (aSelected && !bSelected) return -1;
-      if (!aSelected && bSelected) return 1;
-      return 0;
-    });
-
-    return result;
-  }, [products, searchProduct, selectedProducts]);
-
-  const paginatedProduct = filteredData.slice(0, productPage * PRODUCT_LIMIT);
-
   return (
-    <Drawer
-      anchor="right"
-      open={open}
-      onClose={handleClose}
-      PaperProps={{
-        sx: {
-          width: 550,
-          maxWidth: "100%",
-          "& .MuiDrawer-paper": {
-            width: 550,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
-            display: "flex",
-            flexDirection: "column",
-          },
-        },
+    <Box
+      sx={{
+        height: "100%",
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        bgcolor: "background.paper",
       }}
     >
-      <Box
-        display="flex"
-        alignContent="center"
+      <Stack
+        className="list-toolbar"
+        direction="row"
         alignItems="center"
+        spacing={1}
         flexWrap="wrap"
-        p={2}
-        pb={0}
+        useFlexGap
+        sx={{ borderBottom: 1, borderColor: "divider", flexShrink: 0 }}
       >
-        <Box display="flex" alignContent="center" alignItems="center">
-          <IconButton onClick={handleClose}>
-            <IconArrowLeft />
-          </IconButton>
-          <Typography variant="h6" fontWeight={700}>
-            Favorite products{" "}
-            {selectedProducts.length > 0 ? `(${selectedProducts.length})` : ""}
-          </Typography>
-        </Box>
-        <IconButton
-          aria-label="close"
-          onClick={handleClose}
-          size="small"
-          sx={{
-            position: "absolute",
-            right: 0,
-            top: 8,
-            color: (theme) => theme.palette.grey[900],
-            backgroundColor: "transparent",
-            zIndex: 10,
-            width: 50,
-            height: 50,
-          }}
-        >
-          <IconX size={18} />
-        </IconButton>
-      </Box>
-
-      <Grid display="flex" alignItems="center" mr={1}>
-        <TextField
-          id="favorite-product-search"
-          type="text"
-          size="small"
-          variant="outlined"
+        <SearchField
+          iconStart
+          value={search}
+          onChange={setSearch}
           placeholder="Search..."
-          value={searchProduct}
-          fullWidth
-          sx={{ width: "90%", ml: 2 }}
-          onChange={(e) => setSearchProduct(e.target.value)}
-          slotProps={{
-            input: {
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconSearch size="16" />
-                </InputAdornment>
-              ),
-            },
-          }}
         />
-        {products.length > 0 && (
-          <FormControlLabel
-            control={
-              <CustomCheckbox
-                checked={
-                  filteredData.length > 0 &&
-                  filteredData.every((product) =>
-                    selectedProducts.includes(product.id),
-                  )
-                }
-                onChange={(e) => {
-                  const isChecked = e.target.checked;
-                  if (isChecked) {
-                    setSelectedProducts((prev) => {
-                      const next = [...prev];
-                      filteredData.forEach((product) => {
-                        if (!next.includes(product.id)) next.push(product.id);
-                      });
-                      return next;
-                    });
-                  } else {
-                    const visibleIds = filteredData.map((product) => product.id);
-                    setSelectedProducts((prev) =>
-                      prev.filter((id) => !visibleIds.includes(id)),
-                    );
-                  }
-                }}
-              />
-            }
-            label="Select All"
-            sx={{ width: "30%", m: 0 }}
-          />
-        )}
-      </Grid>
-
-      <Box sx={{ flex: 1, overflowY: "auto", p: 2 }}>
-        <Grid container spacing={2} display="block" mt={1}>
-          {isFetchingFavorites ? (
-            <Box
-              display="flex"
-              justifyContent="center"
-              alignItems="center"
-              my={5}
-            >
-              <CircularProgress />
-            </Box>
-          ) : filteredData.length > 0 ? (
-            <Box>
-              {paginatedProduct.map((product) => (
-                <Box
-                  key={product.id}
-                  mt={1}
-                  p={1}
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="space-between"
-                  sx={{
-                    border: "1px solid #e7e3e3ff",
-                    borderRadius: "10px",
-                    background: "#fff",
-                  }}
-                >
-                  <Box display="flex" alignItems="center" gap={1}>
-                    <CustomCheckbox
-                      checked={selectedProducts.includes(product.id)}
-                      onChange={() => handleProductToggle(product.id)}
-                    />
-                    <Box
-                      sx={{
-                        border: "1px dashed #d1d5db",
-                        borderRadius: 2,
-                        p: 1,
-                        textAlign: "center",
-                      }}
-                    >
-                      <Image
-                        src={product.image_url || "/images/products/product.svg"}
-                        alt="product"
-                        width={50}
-                        height={50}
-                        style={{ objectFit: "contain" }}
-                      />
-                    </Box>
-                    <Stack mt={2} spacing={1}>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          minWidth: "150px",
-                          width: "100%",
-                          maxWidth: "500px",
-                          display: "-webkit-box",
-                          WebkitBoxOrient: "vertical",
-                          WebkitLineClamp: 3,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          lineHeight: 1.25,
-                          wordBreak: "break-word",
-                        }}
-                      >
-                        {product.short_name ?? product.name}{" "}
-                        {product.uuid && (
-                          <Chip label={product.uuid} size="small" sx={{ ml: 1 }} />
-                        )}
-                        <br />
-                        Supplier Code: {product.supplier_code}
-                      </Typography>
-                    </Stack>
-                  </Box>
-                </Box>
-              ))}
-              {paginatedProduct.length < filteredData.length && (
-                <Box display="flex" justifyContent="center" my={2}>
-                  <Button
-                    variant="outlined"
-                    onClick={() => setProductPage((prev) => prev + 1)}
-                  >
-                    See More
-                  </Button>
-                </Box>
-              )}
-            </Box>
-          ) : (
-            <Typography mt={2} textAlign="center">
-              No products found
-            </Typography>
-          )}
-        </Grid>
-      </Box>
-
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "start",
-          gap: 2,
-          m: 2,
-          pl: 2,
-        }}
-      >
-        <Button
-          color="primary"
-          onClick={handleSaveProducts}
-          variant="contained"
-          size="large"
-          disabled={isSaving || isFetchingFavorites || !projectId}
-          sx={{ borderRadius: 3 }}
-        >
-          {isSaving ? "Saving..." : "Save"}
-        </Button>
+        <Typography variant="body2" color="text.secondary" sx={{ ml: 1 }}>
+          {selectedIds.length} selected
+        </Typography>
+        <Box sx={{ flex: 1 }} />
         <Button
           color="inherit"
-          onClick={handleClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
+          variant="outlined"
+          disabled={!dirty || isSaving}
+          onClick={() => setSelectedIds(savedIds)}
         >
           Cancel
         </Button>
-      </Box>
-    </Drawer>
+        <Button
+          variant="contained"
+          disabled={!dirty || isSaving || loadingFavorites || !projectId}
+          onClick={handleSave}
+        >
+          {isSaving ? "Saving..." : "Save"}
+        </Button>
+      </Stack>
+
+      <TableContainer sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+        <Table stickyHeader aria-label="favorite products">
+          <TableHead>
+            <TableRow>
+              <TableCell sx={{ width: 50, px: 0 }}>
+                <Stack direction="row" alignItems="center">
+                  <CustomCheckbox
+                    className="header-checkbox"
+                    checked={allSelected}
+                    indeterminate={selectedInView > 0 && !allSelected}
+                    disabled={loading || filtered.length === 0}
+                    sx={centredSx}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      toggleAll(e.target.checked)
+                    }
+                  />
+                </Stack>
+              </TableCell>
+              {headings.map((heading) => (
+                <TableCell key={heading}>{heading}</TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={headings.length + 1} sx={{ border: 0 }}>
+                  <Stack alignItems="center" py={6}>
+                    <CircularProgress size={28} />
+                  </Stack>
+                </TableCell>
+              </TableRow>
+            ) : pageRows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={headings.length + 1} sx={{ border: 0 }}>
+                  <Typography
+                    color="text.secondary"
+                    align="center"
+                    sx={{ py: 6 }}
+                  >
+                    No products found
+                  </Typography>
+                </TableCell>
+              </TableRow>
+            ) : (
+              pageRows.map((product) => {
+                const name = product.short_name ?? product.name ?? "";
+                return (
+                  <TableRow
+                    key={product.id}
+                    hover
+                    onClick={() => toggle(product.id)}
+                    sx={{ cursor: "pointer" }}
+                  >
+                    <TableCell sx={{ width: 50, px: 0 }}>
+                      <Stack direction="row" alignItems="center">
+                        <CustomCheckbox
+                          checked={selectedSet.has(product.id)}
+                          sx={centredSx}
+                          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                          onChange={() => toggle(product.id)}
+                        />
+                      </Stack>
+                    </TableCell>
+                    <TableCell sx={{ maxWidth: 420 }}>
+                      <Stack direction="row" alignItems="center">
+                        <Avatar
+                          variant="rounded"
+                          src={
+                            product.image_url || "/images/products/product.svg"
+                          }
+                          alt={name}
+                          sx={{
+                            width: 36,
+                            height: 36,
+                            bgcolor: "grey.100",
+                            "& img": { objectFit: "contain" },
+                          }}
+                        />
+                        <Typography variant="body2" noWrap>
+                          {name}
+                        </Typography>
+                      </Stack>
+                    </TableCell>
+                    <TableCell>{product.uuid || "—"}</TableCell>
+                    <TableCell>{product.supplier_code || "—"}</TableCell>
+                    <TableCell>{product.supplier_name || "—"}</TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      <Divider />
+      <PaginationFooter
+        page={page}
+        pageSize={pageSize}
+        totalRows={filtered.length}
+        visibleRows={pageRows.length}
+        pageCount={pageCount}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setPage(0);
+        }}
+      />
+    </Box>
   );
 };
 
-export default FavoriteProductsDrawer;
+export default FavoriteProducts;

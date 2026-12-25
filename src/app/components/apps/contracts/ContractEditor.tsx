@@ -41,6 +41,8 @@ interface Props {
     onReady?: (insert: (key: string) => void) => void;
     /** Known values shown in place of their {{key}} tokens (the stored HTML keeps the token). */
     fieldValues?: Record<string, string>;
+    /** Pin the toolbar this far from the top of the window while the page scrolls. */
+    stickyTop?: number;
 }
 
 const fieldValuesKey = new PluginKey<DecorationSet>('contractFieldValues');
@@ -86,7 +88,7 @@ const FieldValues = (values: React.MutableRefObject<Record<string, string>>) =>
         },
     });
 
-const ContractEditor = ({value, onChange, fields, onReady, fieldValues}: Props) => {
+const ContractEditor = ({value, onChange, fields, onReady, fieldValues, stickyTop}: Props) => {
     const [fieldMenu, setFieldMenu] = useState<HTMLElement | null>(null);
     const [formFieldOpen, setFormFieldOpen] = useState(false);
     const valuesRef = useRef<Record<string, string>>(fieldValues ?? {});
@@ -142,9 +144,22 @@ const ContractEditor = ({value, onChange, fields, onReady, fieldValues}: Props) 
             <Stack
                 direction="row"
                 alignItems="center"
-                flexWrap="wrap"
                 gap={0.5}
-                sx={{px: 1.5, py: 1, borderBottom: 1, borderColor: 'divider'}}
+                sx={{
+                    // Phones: one swipeable row instead of 2-3 wrapped rows, so a pinned toolbar stays slim.
+                    flexWrap: {xs: 'nowrap', md: 'wrap'},
+                    overflowX: {xs: 'auto', md: 'visible'},
+                    scrollbarWidth: 'none',
+                    '&::-webkit-scrollbar': {display: 'none'},
+                    '& > *': {flexShrink: 0},
+                    '& .MuiButton-root': {whiteSpace: 'nowrap'},
+                    px: 1.5,
+                    py: 1,
+                    borderBottom: 1,
+                    borderColor: 'divider',
+                    bgcolor: 'background.paper',
+                    ...(stickyTop !== undefined && {position: 'sticky', top: stickyTop, zIndex: 2}),
+                }}
             >
                 {tool('Heading', <IconH2
                     size={18}/>, () => editor?.chain().focus().toggleHeading({level: 2}).run(), editor?.isActive('heading', {level: 2}))}

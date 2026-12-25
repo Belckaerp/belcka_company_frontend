@@ -36,6 +36,7 @@ import toast from "react-hot-toast";
 import {
   IconArrowLeft,
   IconBell,
+  IconBuildingSkyscraper,
   IconFilter,
   IconPlus,
   IconSpeakerphone,
@@ -48,6 +49,7 @@ import { format, parse } from "date-fns";
 import { AxiosResponse } from "axios";
 import dynamic from "next/dynamic";
 import { useTranslation } from "react-i18next";
+import { presentOptions, useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 
 // These panels only appear after a header click, so load them on demand instead of with every page.
 // Feed type filter: label -> feeds.request_type values sent to get-feeds.
@@ -74,7 +76,6 @@ const AnnouncementsList = dynamic(() => import("@/app/components/apps/settings/a
 const CompanyRegistration = dynamic(() => import("@/app/components/apps/modals/register-company"), { ssr: false });
 
 const STORAGE_KEY = "feed-date-range";
-const LEAVE_STORAGE_KEY = "leave-range";
 const FEED_MESSAGE_TRANSLATION_KEYS = [
   "Requested to add leave on",
   "Requested to change timesheet hours from",
@@ -111,21 +112,6 @@ const loadDateRangeFromStorage = () => {
     console.error("Error loading date range from localStorage:", error);
   }
   return null;
-};
-
-const saveDateRangeToStorage = (
-  startDate: string | undefined,
-  endDate: string | undefined,
-) => {
-  try {
-    const dateRange = {
-      startDate: startDate ?? null,
-      endDate: endDate ?? null,
-    };
-    localStorage.setItem(LEAVE_STORAGE_KEY, JSON.stringify(dateRange));
-  } catch (error) {
-    console.error("Error saving date range to localStorage:", error);
-  }
 };
 
 // Header data shared by every mounted <Company /> (the one in the header and the
@@ -207,6 +193,22 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
   const [unreedFeed, setUnreedFeed] = useState<Set<number>>(new Set());
   const [count, setCount] = useSharedHeaderState(sharedOwner, "count");
   const [filterRequest, setFilterRequest] = useState<string>("all");
+  // The type filter only offers the feed types present in the loaded feeds; while one is
+  // chosen the types seen before stay, so it can be changed.
+  const feedTypeOptions = useVisibleFilterOptions(
+    presentOptions(
+      FEED_TYPE_OPTIONS,
+      feed.flatMap((item: any) =>
+        FEED_TYPE_OPTIONS.filter((option) =>
+          option.types.split(",").includes(String(item?.request_type)),
+        ).map((option) => ({ value: option.value })),
+      ),
+      (option) => option.value,
+      (row) => row.value,
+    ),
+    filterRequest !== "all",
+    (option) => option.value,
+  );
   const [announcemntCount, setAnnouncemntCount] = useSharedHeaderState(sharedOwner, "announcemntCount");
   const [openannouncementDrawer, setOpenAnnouncementDrawer] = useState(false);
   const [companyDrawerMounted, setCompanyDrawerMounted] = useState(false);
@@ -571,12 +573,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
     Comapny: (id) => getUserDetailsHref(id, { tab: "billing" }),
     Project: (id) => `/apps/projects/index?id=${id}`,
     Team: (id) => `/apps/teams/team?team_id=${id}`,
-    Leave: (userId, recordId, startDate, endDate) => {
-      if (startDate && endDate) {
-        saveDateRangeToStorage(startDate, endDate);
-      }
-      return getUserDetailsHref(userId, { tab: "leave" });
-    },
+    Leave: (userId) => getUserDetailsHref(userId, { tab: "leave" }),
     Stock: (userId, recordId) => {
       let url = `/apps/stocks/list`;
       const params: any[] = [];
@@ -639,22 +636,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
   ]);
 
   return (
-    <Box display={"flex"} alignItems={"center"} gap={1}>
-      {user?.id && (
-        <Tooltip title={user.company_name || "Select Company"}>
-          <Avatar
-            src={user?.company_image ? `${user?.company_image}` : ""}
-            alt={user?.company_name || ""}
-            sx={{
-              width: 30,
-              height: 30,
-              margin: "0 auto",
-              cursor: "pointer",
-            }}
-            onClick={handleAvatarClick}
-          />
-        </Tooltip>
-      )}
+    <Box display={"flex"} alignItems={"center"} gap="2px">
 
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>
         <Button
@@ -704,6 +686,35 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
           className="header-icons"
         />
       </Badge>
+      {user?.id && (
+        <Tooltip title={user.company_name || "Select Company"}>
+          {/* Company logo, or its first letter, in the same bordered circle as the icons. */}
+          <Box
+            className="header-icons"
+            onClick={handleAvatarClick}
+            sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+          >
+            {/* The letter is also the Avatar's fallback, so a logo that fails to load still shows it. */}
+            <Avatar
+              src={user?.company_image || undefined}
+              alt={user?.company_name || ""}
+              sx={{
+                width: 22,
+                height: 22,
+                bgcolor: "transparent",
+                color: "#2a3547",
+                fontSize: 21,
+                fontWeight: 500,
+                lineHeight: 1,
+              }}
+            >
+              {(user?.company_name || "").trim().charAt(0).toUpperCase() || (
+                <IconBuildingSkyscraper size={20} />
+              )}
+            </Avatar>
+          </Box>
+        </Tooltip>
+      )}
       <Drawer
         anchor="bottom"
         open={openDrawer}
@@ -752,7 +763,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
                       <IconArrowLeft />
                     </IconButton>
 
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant="h6" fontWeight={600}>
                       {t("Feeds")} ({feedCountLabel})
                     </Typography>
 
@@ -764,7 +775,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
                       sx={{ minWidth: 200, ml: 3 }}
                     >
                       <MenuItem value="all">{t("All")}</MenuItem>
-                      {FEED_TYPE_OPTIONS.map((option) => (
+                      {feedTypeOptions.map((option) => (
                         <MenuItem key={option.value} value={option.value}>
                           {t(option.label)}
                         </MenuItem>
@@ -777,7 +788,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
                       sx={{
                         mt: { xs: 1, sm: 0 },
                         ml: 1,
-                        minWidth: "40px",
+                        minWidth: 32,
                         px: 1,
                       }}
                     >
@@ -798,7 +809,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
                       <IconButton
                         aria-label="close"
                         onClick={() => setOpen(false)}
-                        size="large"
+                        size="small"
                         sx={{
                           position: "absolute",
                           right: 12,
@@ -806,11 +817,9 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
                           color: (theme) => theme.palette.grey[900],
                           backgroundColor: "transparent",
                           zIndex: 10,
-                          width: 50,
-                          height: 50,
                         }}
                       >
-                        <IconX size={40} style={{ width: 40, height: 40 }} />
+                        <IconX size={18} />
                       </IconButton>
                     </DialogTitle>
 
@@ -1177,7 +1186,7 @@ const Company = ({ isPanelCopy = false }: CompanyProps) => {
                       <IconArrowLeft />
                     </IconButton>
 
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant="h6" fontWeight={600}>
                       {t("Announcement")}
                     </Typography>
                   </Box>

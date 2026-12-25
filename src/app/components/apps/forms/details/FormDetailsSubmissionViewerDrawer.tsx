@@ -1,10 +1,15 @@
 import React from 'react';
 import { Box, Button, CircularProgress, Drawer, IconButton, Stack, Typography } from '@mui/material';
-import { IconChevronLeft, IconChevronRight, IconDownload } from '@tabler/icons-react';
+import { IconChevronLeft, IconChevronRight, IconDownload, IconX } from '@tabler/icons-react';
 import dayjs from 'dayjs';
+import { modalOutlinedBtnSx, modalTextBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
+import { actionSx } from '@/app/components/apps/surveys/shared/listStyle';
 import FormUserIdentity from '../common/FormUserIdentity';
 import ReadonlySubmissionPreview from './FormDetailsSubmissionPreview';
 import { DetailsForm, SubmissionListItem, UserRow } from './formDetailsTypes';
+
+// Previous / next submission: 35px white buttons with the outlined border (client's look).
+const navSx = { ...actionSx, width: 35, height: 35, bgcolor: '#fff', border: '1px solid #a0a8ce', borderRadius: '9px', '&.Mui-disabled': { opacity: 0.45, bgcolor: '#fff' } };
 
 type FormDetailsSubmissionViewerDrawerProps = {
     form: DetailsForm;
@@ -46,10 +51,7 @@ const FormDetailsSubmissionViewerDrawer = ({
             ModalProps={{
                 keepMounted: true,
                 BackdropProps: {
-                    sx: {
-                        bgcolor: 'rgba(31, 41, 55, 0.38)',
-                        backdropFilter: 'blur(8px)',
-                    },
+                    sx: { bgcolor: 'rgba(0,0,0,.5)' },
                 },
             }}
             sx={{
@@ -74,21 +76,9 @@ const FormDetailsSubmissionViewerDrawer = ({
                     }}
                 >
                     <Button
-                        variant="contained"
-                        color="inherit"
                         onClick={onClose}
-                        sx={{
-                            minWidth: 64,
-                            borderRadius: 999,
-                            bgcolor: 'rgba(31, 41, 55, 0.58)',
-                            color: '#fff',
-                            boxShadow: 'none',
-                            textTransform: 'none',
-                            '&:hover': {
-                                bgcolor: 'rgba(31, 41, 55, 0.72)',
-                                boxShadow: 'none',
-                            },
-                        }}
+                        startIcon={<IconX size={16} />}
+                        sx={[modalTextBtnSx, { bgcolor: '#fff', '&:hover': { bgcolor: 'primary.light' } }]}
                     >
                         Close
                     </Button>
@@ -98,9 +88,9 @@ const FormDetailsSubmissionViewerDrawer = ({
                     sx={{
                         flex: 1,
                         minHeight: 0,
-                        bgcolor: '#F3F4F6',
-                        borderTopLeftRadius: 3,
-                        borderTopRightRadius: 3,
+                        bgcolor: '#f8f8f8',
+                        borderTopLeftRadius: '9px',
+                        borderTopRightRadius: '9px',
                         overflow: 'hidden',
                         display: 'flex',
                         flexDirection: 'column',
@@ -108,15 +98,15 @@ const FormDetailsSubmissionViewerDrawer = ({
                 >
                     <Stack
                         direction={{ xs: 'column', md: 'row' }}
-                        spacing={1.5}
+                        gap="12px"
                         alignItems={{ xs: 'stretch', md: 'center' }}
                         justifyContent="space-between"
                         sx={{
-                            px: { xs: 2, md: 2.5 },
-                            py: 2,
+                            px: '17px',
+                            py: '10px',
+                            minHeight: 66,
                             bgcolor: '#fff',
-                            borderBottom: '1px solid',
-                            borderColor: 'divider',
+                            borderBottom: '1px solid #e0e3e6',
                             flexShrink: 0,
                         }}
                     >
@@ -130,7 +120,7 @@ const FormDetailsSubmissionViewerDrawer = ({
                                     }}
                                 />
                                 
-                                <Typography variant="caption" color="text.secondary" noWrap>
+                                <Typography noWrap sx={{ fontSize: '0.75rem', color: '#777e89', mt: '2px' }}>
                                     {submittedAt}{submissionIdLabel}
                                 </Typography>
                             </Box>
@@ -142,7 +132,7 @@ const FormDetailsSubmissionViewerDrawer = ({
                                 startIcon={isDownloading ? <CircularProgress size={17} thickness={5} /> : <IconDownload size={17} />}
                                 disabled={!submissionViewerItem || Boolean(pdfGeneratingEntryId)}
                                 onClick={() => onDownloadSubmissionPdf(submissionViewerItem)}
-                                sx={{ borderRadius: 999, textTransform: 'none', whiteSpace: 'nowrap', bgcolor: '#fff' }}
+                                sx={[modalOutlinedBtnSx, { whiteSpace: 'nowrap', bgcolor: '#fff' }]}
                             >
                                 {isDownloading ? 'Downloading...' : 'Download'}
                             </Button>
@@ -159,7 +149,7 @@ const FormDetailsSubmissionViewerDrawer = ({
                                 left: { xs: 6, md: 14 },
                                 top: 12,
                                 zIndex: 2,
-                                color: 'text.secondary',
+                                ...navSx,
                             }}
                         >
                             <IconChevronLeft size={20} />
@@ -174,7 +164,7 @@ const FormDetailsSubmissionViewerDrawer = ({
                                 right: { xs: 6, md: 14 },
                                 top: 12,
                                 zIndex: 2,
-                                color: 'text.secondary',
+                                ...navSx,
                             }}
                         >
                             <IconChevronRight size={20} />

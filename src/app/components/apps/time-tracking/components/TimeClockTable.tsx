@@ -290,6 +290,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                 <Table
                     size="small"
                     stickyHeader
+                    className="keep-column-widths"
                     sx={{
                         tableLayout: 'fixed',
                         width: 'max-content',

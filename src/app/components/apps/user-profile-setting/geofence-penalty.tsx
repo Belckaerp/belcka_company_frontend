@@ -183,7 +183,7 @@ const GeofencePenalty: React.FC<GeofencePenaltyProps> = ({companyId, active, use
             >
                 <Typography
                     sx={{
-                        fontSize: "14px",
+                        fontSize: "0.875rem",
                         color: "#5a6a7a",
                         fontWeight: 400,
                     }}
@@ -203,7 +203,7 @@ const GeofencePenalty: React.FC<GeofencePenaltyProps> = ({companyId, active, use
             >
                 <Typography
                     sx={{
-                        fontSize: "14px",
+                        fontSize: "0.875rem",
                         color: "#5a6a7a",
                         fontWeight: 400,
                     }}
@@ -247,8 +247,8 @@ const GeofencePenalty: React.FC<GeofencePenaltyProps> = ({companyId, active, use
                                 >
                                     <Typography
                                         sx={{
-                                            fontSize: "14px",
-                                            fontWeight: 600,
+                                            fontSize: "0.875rem",
+                                            fontWeight: 500,
                                             color: "#2c3e50",
                                         }}
                                     >
@@ -300,8 +300,8 @@ const GeofencePenalty: React.FC<GeofencePenaltyProps> = ({companyId, active, use
                                 >
                                     <Typography
                                         sx={{
-                                            fontSize: "14px",
-                                            fontWeight: 600,
+                                            fontSize: "0.875rem",
+                                            fontWeight: 500,
                                             color: item.key !== "geofence_main_setting" && !isGeofenceMainEnabled ? "#aab4be" : "#2c3e50", 
                                         }}
                                     >

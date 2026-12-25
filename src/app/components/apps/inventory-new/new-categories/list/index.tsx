@@ -30,7 +30,7 @@ import {
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import { IconEye, IconSearch, IconTrash, IconX } from "@tabler/icons-react";
+import { IconSearch, IconTrash, IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -72,6 +72,7 @@ import TablePaginationFooter from "@/app/components/common/TablePaginationFooter
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 
 interface CategoryFormData {
@@ -809,16 +810,14 @@ const CategoryList = () => {
     <PermissionGuard permission="New Categories">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
       >
         {/* Render the search and table */}
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -863,13 +862,7 @@ const CategoryList = () => {
                 Remove
               </Button>
             )}
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
             <ColumnVisibilityPopover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -980,7 +973,7 @@ const CategoryList = () => {
             },
           }}
         >
-          <IconButton
+          <IconButton size="small"
             onClick={() => setOpenPreview(false)}
             color="primary"
             sx={{
@@ -995,7 +988,7 @@ const CategoryList = () => {
               },
             }}
           >
-            <IconX />
+            <IconX size={18} />
           </IconButton>
 
           <Box
@@ -1212,8 +1205,8 @@ const CategoryList = () => {
                           key={header.id}
                           align="center"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width: header.column.id === "select" ? 30 : "auto",
 
                             ...(header.column.id === "actions" && {
@@ -1240,7 +1233,7 @@ const CategoryList = () => {
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -1317,7 +1310,7 @@ const CategoryList = () => {
                             <TableCell
                               key={cell.id}
                               sx={{
-                                padding: "10px",
+                                padding: "8px 10px",
                                 ...(cell.column.id === "actions" && {
                                   position: "sticky",
                                   right: 0,

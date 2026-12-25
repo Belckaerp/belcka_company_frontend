@@ -33,7 +33,7 @@ export default function PrivacyPolicy() {
                 variant="h1"
                 mb={3}
                 lineHeight={1.4}
-                fontWeight={700}
+                fontWeight={600}
                 sx={{
                   fontSize: {
                     xs: "34px",
@@ -90,14 +90,14 @@ export default function PrivacyPolicy() {
               sm: 8,
             }}
           >
-            <Typography variant="h2" mb={2} lineHeight={1.4} fontWeight={700}>
+            <Typography variant="h2" mb={2} lineHeight={1.4} fontWeight={600}>
               1. Information We Collect
             </Typography>
             <Typography lineHeight={1.0} mb={1}>
               We may collect the following types of information:
             </Typography>
             <Box ml={2}>
-              <Typography lineHeight={1.5} fontWeight={700}>
+              <Typography lineHeight={1.5} fontWeight={600}>
                 a. Personal Information
               </Typography>
               <Typography mb={1}>
@@ -106,7 +106,7 @@ export default function PrivacyPolicy() {
                 <li>Login credentials</li>
               </Typography>
 
-              <Typography lineHeight={1.5} fontWeight={700}>
+              <Typography lineHeight={1.5} fontWeight={600}>
                 b. Work and Usage Data
               </Typography>
               <Typography mb={1}>
@@ -116,7 +116,7 @@ export default function PrivacyPolicy() {
                 <li>Leave and attendance records</li>
               </Typography>
 
-              <Typography lineHeight={1.5} fontWeight={700}>
+              <Typography lineHeight={1.5} fontWeight={600}>
                 c. Financial & Bookkeeping Data
               </Typography>
               <Typography mb={1}>
@@ -125,7 +125,7 @@ export default function PrivacyPolicy() {
                 <li>Billing contacts and tax-related details</li>
               </Typography>
 
-              <Typography lineHeight={1.5} fontWeight={700}>
+              <Typography lineHeight={1.5} fontWeight={600}>
                 d. Device & Technical Information
               </Typography>
               <Typography mb={1}>
@@ -134,7 +134,7 @@ export default function PrivacyPolicy() {
                 <li>Usage analytics and crash reports</li>
               </Typography>
             </Box>
-            <Typography variant="h2" mb={2} lineHeight={1.4} fontWeight={700}>
+            <Typography variant="h2" mb={2} lineHeight={1.4} fontWeight={600}>
               2. How We Use Your Information
             </Typography>
             <Typography lineHeight={1.0} mb={1}>
@@ -154,7 +154,7 @@ export default function PrivacyPolicy() {
               mt={1}
               mb={2}
               lineHeight={1.4}
-              fontWeight={700}
+              fontWeight={600}
             >
               3. Data Sharing & Disclosure
             </Typography>
@@ -184,7 +184,7 @@ export default function PrivacyPolicy() {
               mt={1}
               mb={2}
               lineHeight={1.4}
-              fontWeight={700}
+              fontWeight={600}
             >
               4. Data Security
             </Typography>
@@ -202,7 +202,7 @@ export default function PrivacyPolicy() {
               mt={1}
               mb={2}
               lineHeight={1.4}
-              fontWeight={700}
+              fontWeight={600}
             >
               5. Data Retention
             </Typography>
@@ -222,7 +222,7 @@ export default function PrivacyPolicy() {
               mt={1}
               mb={2}
               lineHeight={1.4}
-              fontWeight={700}
+              fontWeight={600}
             >
               6. Your Rights
             </Typography>
@@ -244,7 +244,7 @@ export default function PrivacyPolicy() {
               mt={1}
               mb={2}
               lineHeight={1.4}
-              fontWeight={700}
+              fontWeight={600}
             >
               7. Third-Party Integrations
             </Typography>
@@ -258,7 +258,7 @@ export default function PrivacyPolicy() {
               mt={1}
               mb={2}
               lineHeight={1.4}
-              fontWeight={700}
+              fontWeight={600}
             >
               8. Children&#39;s Privacy
             </Typography>
@@ -271,7 +271,7 @@ export default function PrivacyPolicy() {
               mt={1}
               mb={2}
               lineHeight={1.4}
-              fontWeight={700}
+              fontWeight={600}
             >
               9. Changes to This Privacy Policy
             </Typography>
@@ -285,7 +285,7 @@ export default function PrivacyPolicy() {
               mt={1}
               mb={2}
               lineHeight={1.4}
-              fontWeight={700}
+              fontWeight={600}
             >
               10. Contact Us
             </Typography>
@@ -295,8 +295,8 @@ export default function PrivacyPolicy() {
             </Typography>
             <Typography>
               <b>Belcka</b>  
-              <Typography style={{ display: "flex", alignItems:"center"}}> Email: <a href="#" style={{ display: "flex", alignItems:"center"}}> [support@belcka.com]</a></Typography> 
-              <Typography style={{ display: "flex", alignItems:"center"}}>Website: <a href="#" style={{ display: "flex", alignItems:"center"}}> [www.belcka.com]</a></Typography>
+              <Typography style={{ display: "flex", alignItems:"center"}} component="span"> Email: <a href="#" style={{ display: "flex", alignItems:"center"}}> [support@belcka.com]</a></Typography> 
+              <Typography style={{ display: "flex", alignItems:"center"}} component="span">Website: <a href="#" style={{ display: "flex", alignItems:"center"}}> [www.belcka.com]</a></Typography>
             </Typography>
           </Grid>
         </Grid>

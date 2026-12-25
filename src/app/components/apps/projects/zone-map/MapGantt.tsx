@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { FilterMultiSelect } from "@/app/components/common/FilterSelect";
 import {
   Avatar,
   Box,
@@ -11,10 +12,8 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
-  Drawer,
   IconButton,
   InputAdornment,
-  MenuItem,
   Paper,
   Slide,
   Stack,
@@ -30,6 +29,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import Drawer, { PopupHeader } from "@/app/components/common/CenterDrawer";
 import {
   Circle,
   GoogleMap,
@@ -54,21 +54,31 @@ import {
   IconEyeOff,
   IconFilter,
   IconBulb,
+  IconCalendar,
+  IconPlus,
 } from "@tabler/icons-react";
 import { AxiosResponse } from "axios";
 import { User } from "next-auth";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
-import { tableFilterOptions } from "@/utils/uniqueFilterOptions";
+import {
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import {
   GOOGLE_MAPS_SHARED_LOADER_OPTIONS,
   MAP_ZOOM_BUTTONS,
 } from "@/utils/googleMaps";
 
 import AddZone from "./AddZone";
+import SkeletonLoader from "@/app/components/SkeletonLoader";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import EditZone from "./EditZone";
-import CustomSelect from "@/app/components/forms/theme-elements/CustomSelect";
+import {
+  PaginationFooter,
+  DEFAULT_PAGE_SIZE,
+} from "@/app/components/common/TablePaginationFooter";
 
 interface DateTimePickerProps {
   value: Date;
@@ -232,16 +242,18 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
           style: {
             cursor: "pointer",
             caretColor: "transparent",
-            width: 150,
-            fontSize: 14,
+            width: 120,
           },
         }}
+        InputProps={{
+          startAdornment: (
+            <InputAdornment position="start">
+              <IconCalendar size={16} />
+            </InputAdornment>
+          ),
+        }}
         sx={{
-          "& .MuiOutlinedInput-root": {
-            cursor: "pointer",
-            "&:hover fieldset": { borderColor: "#007bff" },
-            "&.Mui-focused fieldset": { borderColor: "#007bff" },
-          },
+          "& .MuiOutlinedInput-root": { cursor: "pointer" },
         }}
       />
 
@@ -270,7 +282,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
               <IconButton size="small" onClick={prevMonth} sx={{ p: 0.5 }}>
                 <IconChevronLeft size={18} />
               </IconButton>
-              <Typography fontWeight={700} fontSize={14} color="#222">
+              <Typography fontWeight={600} fontSize="0.875rem" color="#222">
                 {MONTHS[viewMonth]}&nbsp;&nbsp;{viewYear}
               </Typography>
               <IconButton size="small" onClick={nextMonth} sx={{ p: 0.5 }}>
@@ -285,7 +297,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
                   align="center"
                   sx={{
                     fontSize: 11,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     color: "#999",
                     py: 0.25,
                   }}
@@ -314,18 +326,19 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
                       borderRadius: "50%",
                       cursor: "pointer",
                       fontSize: 13,
-                      fontWeight: selected ? 700 : today ? 600 : 400,
+                      fontWeight: selected ? 600 : today ? 600 : 400,
                       color: selected
                         ? "#fff"
                         : faded
                           ? "#ccc"
                           : today
-                            ? "#1976d2"
-                            : "#333",
-                      backgroundColor: selected ? "#1976d2" : "transparent",
-                      border: today && !selected ? "1px solid #1976d2" : "none",
+                            ? "primary.main"
+                            : "text.primary",
+                      backgroundColor: selected ? "primary.main" : "transparent",
+                      border: today && !selected ? "1px solid" : "none",
+                      borderColor: "primary.main",
                       "&:hover": {
-                        backgroundColor: selected ? "#1565c0" : "#f0f4ff",
+                        backgroundColor: selected ? "primary.dark" : "primary.light",
                       },
                       transition: "background 0.12s",
                     }}
@@ -379,7 +392,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
               sx={{ width: 110 }}
             />
             <Typography
-              sx={{ fontSize: 26, fontWeight: 700, color: "#666", mx: 0.5 }}
+              sx={{ fontSize: 26, fontWeight: 600, color: "#666", mx: 0.5 }}
             >
               :
             </Typography>
@@ -426,8 +439,8 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
               }}
               sx={{
                 textTransform: "none",
-                fontWeight: 700,
-                fontSize: 14,
+                fontWeight: 600,
+                fontSize: "0.875rem",
                 borderRadius: 1.5,
                 minWidth: 72,
               }}
@@ -438,14 +451,7 @@ function DateTimePicker({ value, onChange }: DateTimePickerProps) {
               fullWidth
               variant="contained"
               onClick={handleApply}
-              sx={{
-                backgroundColor: "#1976d2",
-                textTransform: "none",
-                fontWeight: 700,
-                fontSize: 14,
-                borderRadius: 1.5,
-                "&:hover": { backgroundColor: "#1565c0" },
-              }}
+              sx={{ borderRadius: 1.5 }}
             >
               Search
             </Button>
@@ -724,11 +730,12 @@ export default function MapGantt({
       if (!el) return;
       // Fit inside the nearest scrolling container (e.g. the project tab
       // panel), or the window when there is none. 24px leaves room for the
-      // root's bottom padding.
-      let bottom = window.innerHeight;
+      // root's bottom padding. On the window, also keep the layout's 20px
+      // bottom margin so the card ends where every other screen's card does.
+      let bottom = window.innerHeight - 20;
       for (let p = el.parentElement; p; p = p.parentElement) {
         if (/(auto|scroll)/.test(getComputedStyle(p).overflowY)) {
-          bottom = Math.min(bottom, p.getBoundingClientRect().bottom);
+          bottom = Math.min(window.innerHeight, p.getBoundingClientRect().bottom);
           break;
         }
       }
@@ -747,16 +754,6 @@ export default function MapGantt({
   );
 
   const [filterDialogOpen, setFilterDialogOpen] = useState<any | null>(null);
-  const [resources, setResources] = useState<{
-    teams: any[];
-    trades: any[];
-    projects: any[];
-  }>({
-    teams: [],
-    trades: [],
-    projects: [],
-  });
-
   const [filters, setFilters] = useState({
     teams: [] as number[],
     trades: [] as number[],
@@ -786,11 +783,13 @@ export default function MapGantt({
   };
 
   const [geofences, setGeofences] = useState<any[]>([]);
+  const [zonesLoading, setZonesLoading] = useState(true);
+  const zonesRequest = useRef(0);
   const [selected, setSelected] = useState<any | null>(null);
   const [addresses, setAddresses] = useState<any[]>([]);
   // Add/Edit Zone need every active company project. resources.projects only
-  // holds projects with users on the map today (get-resources filter), so it
-  // can't be used for the zone forms.
+  // holds projects of the users loaded on the map, so it can't be used for the
+  // zone forms.
   const [zoneProjects, setZoneProjects] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState(0);
@@ -816,6 +815,21 @@ export default function MapGantt({
   const [usersSearch, setUsersSearch] = useState("");
   const [userLocations, setUserLocations] = useState<any[]>([]);
   const [userLocationsLoading, setUserLocationsLoading] = useState(false);
+  // Trade/Team/Project filters only offer values of the users loaded on the map.
+  const resources = {
+    trades: useVisibleFilterOptions(
+      uniqueOptionsFromRows(userLocations, "trade_id", "trade_name"),
+      activeFilterCount > 0,
+    ),
+    teams: useVisibleFilterOptions(
+      uniqueOptionsFromRows(userLocations, "team_id", "team_name"),
+      activeFilterCount > 0,
+    ),
+    projects: useVisibleFilterOptions(
+      uniqueOptionsFromRows(userLocations, "project_id", "project_name"),
+      activeFilterCount > 0,
+    ),
+  };
   const [totalUsers, setTotalUsers] = useState(0);
   const [usersOnMapVisible] = useState(true);
   const [focusedUserId, setFocusedUserId] = useState<number | string | null>(
@@ -827,43 +841,20 @@ export default function MapGantt({
 
   // ── Zones list pagination ──
   const [zonePage, setZonePage] = useState(0);
-  const [zonePageSize, setZonePageSize] = useState(50);
+  const [zonePageSize, setZonePageSize] = useState(DEFAULT_PAGE_SIZE);
 
   const { isLoaded } = useJsApiLoader({
     ...GOOGLE_MAPS_SHARED_LOADER_OPTIONS,
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
   });
 
-  const fetchResources = async () => {
-    try {
-      const day = `${String(filterDateTime.getDate()).padStart(2, "0")}/${String(filterDateTime.getMonth() + 1).padStart(2, "0")}/${filterDateTime.getFullYear()}`;
-      const { data } = await api.get("work-zone/get-resources", {
-        params: {
-          company_id: user.company_id,
-          // start_date: day,
-          // end_date: day,
-        },
-      });
-
-      const mapped = Object.fromEntries(
-        (data.info || []).map((i: any) => [i.key, i.data]),
-      );
-
-      setResources({
-        teams: mapped.teams ?? [],
-        trades: mapped.trades ?? [],
-        projects: mapped.projects ?? [],
-      });
-    } catch (err) {
-      console.error("Resources fetch error:", err);
-    }
-  };
-
   const fetchProjectDetail = async (
     pid: number | null,
     activeFilters?: typeof filters,
   ) => {
     const currentFilters = activeFilters || filters;
+    const request = ++zonesRequest.current;
+    setZonesLoading(true);
     try {
       const params: any = { company_id: user.company_id };
       let pIds = "";
@@ -885,6 +876,7 @@ export default function MapGantt({
       if (activeTab === 0) {
         params.is_project = true;
         const res = await api.get("work-zone/get", { params });
+        if (request !== zonesRequest.current) return;
         setGeofences(uniqueZonesWithProjectCount(res.data.info ?? []));
       } else {
         // has_cases makes the API restrict parents to those with cases in project_id
@@ -896,6 +888,7 @@ export default function MapGantt({
             limit: 10000,
           },
         });
+        if (request !== zonesRequest.current) return;
         const responseData =
           res.data.info?.data || res.data.info || res.data.data || [];
         // const filteredData = responseData.filter(
@@ -942,6 +935,8 @@ export default function MapGantt({
       }
     } catch (err) {
       console.error("Geofence fetch error:", err);
+    } finally {
+      if (request === zonesRequest.current) setZonesLoading(false);
     }
   };
 
@@ -1001,26 +996,6 @@ export default function MapGantt({
         setUserLocations(data);
         setTotalUsers(Number(res.data.total_users ?? 0));
 
-        if (projectId) {
-          setResources((prev) => ({
-            teams: tableFilterOptions(
-              undefined,
-              data,
-              "team_id",
-              "team_name",
-              prev.teams,
-            ),
-            trades: tableFilterOptions(
-              undefined,
-              data,
-              "trade_id",
-              "trade_name",
-              prev.trades,
-            ),
-            projects: prev.projects,
-          }));
-        }
-
         const teams = groupByTeam(data);
         const initial: Record<string, boolean> = {};
         Object.keys(teams).forEach((t) => {
@@ -1068,6 +1043,8 @@ export default function MapGantt({
     setActiveTab(v);
     setSelected(null);
     setActiveZoneId(null);
+    setGeofences([]);
+    setZonesLoading(true);
   };
 
   const handleCloseUsers = () => {
@@ -1087,12 +1064,9 @@ export default function MapGantt({
     if (addZoneOpen || selected?.mode === "edit") loadZoneProjects();
   }, [addZoneOpen, selected?.mode, user?.company_id]);
 
-  // get-resources only sends company_id (its date params are disabled), so
-  // changing the date doesn't need a refetch.
   useEffect(() => {
     if (open) {
       setActiveProjectId(projectId);
-      fetchResources();
     }
   }, [open, projectId]);
 
@@ -1157,11 +1131,6 @@ export default function MapGantt({
       setScrollToZoneId(null);
     }
   }, [scrollToZoneId, paginatedZones]);
-
-  const totalZonePages = Math.max(
-    1,
-    Math.ceil(filterData.length / zonePageSize),
-  );
 
   const visibleZones = useMemo(
     () => filterData.filter((z) => !hiddenZoneIds.has(z.id)),
@@ -1263,23 +1232,13 @@ export default function MapGantt({
           gap={1}
           alignItems="center"
           flexWrap="wrap"
+          minWidth={0}
         >
           <Tabs
             value={activeTab}
             onChange={handleTabChange}
-            sx={{
-              minHeight: 36,
-              "& .MuiTabs-indicator": { backgroundColor: "#007bff", height: 2 },
-              "& .MuiTab-root": {
-                minHeight: 36,
-                textTransform: "none",
-                fontSize: 14,
-                fontWeight: 400,
-                color: "#555",
-                padding: "0 8px",
-              },
-              "& .Mui-selected": { color: "#007bff", fontWeight: 600 },
-            }}
+            // Same tabs as Payments (Payslips / Payments / Invoices).
+            sx={[pageTabsSx, { px: 0, mr: 1 }]}
           >
             <Tab label="Project" />
             <Tab label="Case" />
@@ -1297,7 +1256,6 @@ export default function MapGantt({
                 </InputAdornment>
               ),
             }}
-            sx={{ width: { xs: "100%", sm: "50%", md: "30%", lg: "25%" } }}
           />
 
           <DateTimePicker value={filterDateTime} onChange={setFilterDateTime} />
@@ -1306,11 +1264,11 @@ export default function MapGantt({
             variant="contained"
             onClick={() => {
               setFilterDialogOpen(true);
-              fetchResources();
             }}
-            sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+            aria-label="Open filters"
+            sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
           >
-            <IconFilter width={18} />
+            <IconFilter size={18} />
           </Button>
           {activeFilterCount > 0 && (
             <Button
@@ -1318,9 +1276,9 @@ export default function MapGantt({
               variant="outlined"
               onClick={handleClearAppliedFilters}
               aria-label="Clear filters"
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ minWidth: 32, px: 0 }}
             >
-              <IconX width={18} />
+              <IconX size={18} />
             </Button>
           )}
         </Box>
@@ -1334,38 +1292,12 @@ export default function MapGantt({
           width={{ xs: "100%", sm: "auto" }}
           mt={{ xs: 0.5, sm: 0 }}
         >
-          {!hideAddZone && !(projectId == null && activeTab === 1) && (
-            <Button
-              variant="contained"
-              color="primary"
-              size="small"
-              onClick={() => setAddZoneOpen(true)}
-              sx={{
-                textTransform: "none",
-                fontWeight: 600,
-                height: 36,
-                px: 2,
-                whiteSpace: "nowrap",
-              }}
-            >
-              Add Zone
-            </Button>
-          )}
 
           <Button
             variant="outlined"
-            size="small"
+            color="primary"
             onClick={handleOpenUsers}
             startIcon={<IconUsers size={16} />}
-            sx={{
-              borderColor: "#1976d2",
-              color: "#1976d2",
-              textTransform: "none",
-              fontWeight: 600,
-              height: 36,
-              px: 2,
-              whiteSpace: "nowrap",
-            }}
           >
             {projectScopeOnly
               ? `${workingUserCount} Users`
@@ -1373,9 +1305,19 @@ export default function MapGantt({
           </Button>
 
           {!hideClose && onClose && (
-            <IconButton onClick={onClose}>
-              <IconX />
+            <IconButton size="small" onClick={onClose}>
+              <IconX size={18} />
             </IconButton>
+          )}
+            {!hideAddZone && !(projectId == null && activeTab === 1) && (
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => setAddZoneOpen(true)}
+              startIcon={<IconPlus size={16} />}
+            >
+              Add Zone
+            </Button>
           )}
         </Box>
       </Box>
@@ -1403,7 +1345,7 @@ export default function MapGantt({
             justifyContent="space-between"
             alignItems="center"
           >
-            <Typography fontWeight={700} fontSize={16}>
+            <Typography fontWeight={500} fontSize="1rem">
               Filters
             </Typography>
             <IconButton size="small" onClick={() => setFilterDialogOpen(false)}>
@@ -1413,112 +1355,34 @@ export default function MapGantt({
         </DialogTitle>
 
         <DialogContent>
-          <Stack spacing={3} mt={1}>
-            <TextField
-              select
+          <Stack spacing={2} pt={1}>
+            <FilterMultiSelect
               label="Trade"
               value={tempFilters.trades}
-              onChange={(e) =>
-                setTempFilters({
-                  ...tempFilters,
-                  trades:
-                    typeof e.target.value === "string"
-                      ? e.target.value.split(",").map(Number).filter(Boolean)
-                      : (e.target.value as number[]),
-                })
-              }
-              SelectProps={{
-                multiple: true,
-                renderValue: (selected) =>
-                  (selected as number[])
-                    .map(
-                      (id) =>
-                        resources.trades.find((t: any) => t.id === id)?.name ??
-                        id,
-                    )
-                    .join(", "),
-              }}
-              fullWidth
-            >
-              {resources.trades.map((t: any) => (
-                <MenuItem key={t.id} value={t.id}>
-                  {t.name}
-                </MenuItem>
-              ))}
-            </TextField>
+              options={resources.trades.map((x: any) => ({ value: x.id, label: x.name }))}
+              onChange={(ids) => setTempFilters({ ...tempFilters, trades: ids.map(Number) })}
+            />
 
-            <TextField
-              select
+            <FilterMultiSelect
               label="Team"
               value={tempFilters.teams}
-              onChange={(e) =>
-                setTempFilters({
-                  ...tempFilters,
-                  teams:
-                    typeof e.target.value === "string"
-                      ? e.target.value.split(",").map(Number).filter(Boolean)
-                      : (e.target.value as number[]),
-                })
-              }
-              SelectProps={{
-                multiple: true,
-                renderValue: (selected) =>
-                  (selected as number[])
-                    .map(
-                      (id) =>
-                        resources.teams.find((t: any) => t.id === id)?.name ??
-                        id,
-                    )
-                    .join(", "),
-              }}
-              fullWidth
-            >
-              {resources.teams.map((t: any) => (
-                <MenuItem key={t.id} value={t.id}>
-                  {t.name}
-                </MenuItem>
-              ))}
-            </TextField>
+              options={resources.teams.map((x: any) => ({ value: x.id, label: x.name }))}
+              onChange={(ids) => setTempFilters({ ...tempFilters, teams: ids.map(Number) })}
+            />
 
             {!projectScopeOnly && (
-              <TextField
-                select
+              <FilterMultiSelect
                 label="Project"
                 value={tempFilters.projects}
-                onChange={(e) =>
-                  setTempFilters({
-                    ...tempFilters,
-                    projects:
-                      typeof e.target.value === "string"
-                        ? e.target.value.split(",").map(Number).filter(Boolean)
-                        : (e.target.value as number[]),
-                  })
-                }
-                SelectProps={{
-                  multiple: true,
-                  renderValue: (selected) =>
-                    (selected as number[])
-                      .map(
-                        (id) =>
-                          resources.projects.find((p: any) => p.id === id)
-                            ?.name ?? id,
-                      )
-                      .join(", "),
-                }}
-                fullWidth
-              >
-                {resources.projects.map((p: any) => (
-                  <MenuItem key={p.id} value={p.id}>
-                    {p.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+                options={resources.projects.map((x: any) => ({ value: x.id, label: x.name }))}
+                onChange={(ids) => setTempFilters({ ...tempFilters, projects: ids.map(Number) })}
+              />
             )}
           </Stack>
         </DialogContent>
 
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={handleClearAppliedFilters} color="inherit">
+          <Button onClick={handleClearAppliedFilters} color="inherit" variant="outlined">
             Clear All
           </Button>
 
@@ -1609,7 +1473,7 @@ export default function MapGantt({
                   height: 36,
                   py: 0.5,
                   fontSize: 11,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   lineHeight: 1.2,
                   color: "#64748b",
                   textTransform: "uppercase",
@@ -1674,7 +1538,9 @@ export default function MapGantt({
                 </TableRow>
               </TableHead>
               <TableBody>
-                {filterData.length === 0 ? (
+                {zonesLoading ? (
+                  <SkeletonLoader columns={[{ name: "name" }]} rowCount={8} />
+                ) : filterData.length === 0 ? (
                   <TableRow>
                     <TableCell align="center" sx={{ py: 4 }}>
                       No zones found.
@@ -1769,7 +1635,7 @@ export default function MapGantt({
                                       alignItems: "center",
                                       justifyContent: "center",
                                       fontSize: 11.5,
-                                      fontWeight: 700,
+                                      fontWeight: 600,
                                       color: projectCount
                                         ? "#1d4ed8"
                                         : "#94a3b8",
@@ -1902,82 +1768,20 @@ export default function MapGantt({
             </Table>
           </TableContainer>
 
-          {filterData.length > 0 && (
+          {!zonesLoading && filterData.length > 0 && (
             <>
               <Divider />
-              <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-                px={1.5}
-                py={0.75}
-                flexShrink={0}
-                flexWrap="wrap"
-                gap={0.5}
-              >
-                <Typography color="textSecondary" fontSize={12.5}>
-                  {filterData.length} Zones
-                </Typography>
-
-                <Box
-                  display="flex"
-                  alignItems="center"
-                  gap={0.5}
-                  flexWrap="nowrap"
-                >
-                  <Typography
-                    color="textSecondary"
-                    fontSize={12.5}
-                    sx={{ whiteSpace: "nowrap", mr: 0.5 }}
-                  >
-                    Page {zonePage + 1} of {totalZonePages}
-                  </Typography>
-                  <CustomSelect
-                    size="small"
-                    sx={{
-                      height: 28,
-                      minWidth: 62,
-                      fontSize: 12.5,
-                      borderRadius: "6px",
-                      "& .MuiSelect-select": {
-                        py: 0.25,
-                        pl: 1,
-                        pr: "24px !important",
-                      },
-                      "& .MuiSvgIcon-root": { fontSize: 18, right: 4 },
-                    }}
-                    value={zonePageSize}
-                    onChange={(e: { target: { value: any } }) => {
-                      setZonePageSize(Number(e.target.value));
-                      setZonePage(0);
-                    }}
-                  >
-                    {[10, 25, 50, 100, 200].map((size) => (
-                      <MenuItem key={size} value={size}>
-                        {size}
-                      </MenuItem>
-                    ))}
-                  </CustomSelect>
-                  <IconButton
-                    size="small"
-                    sx={{ width: 28, height: 28 }}
-                    onClick={() => setZonePage((p) => p - 1)}
-                    disabled={zonePage === 0}
-                  >
-                    <IconChevronLeft size={18} />
-                  </IconButton>
-                  <IconButton
-                    size="small"
-                    sx={{ width: 28, height: 28 }}
-                    onClick={() => setZonePage((p) => p + 1)}
-                    disabled={
-                      (zonePage + 1) * zonePageSize >= filterData.length
-                    }
-                  >
-                    <IconChevronRight size={18} />
-                  </IconButton>
-                </Box>
-              </Stack>
+              <PaginationFooter
+                page={zonePage}
+                pageSize={zonePageSize}
+                totalRows={filterData.length}
+                onPageChange={setZonePage}
+                onPageSizeChange={(n) => {
+                  setZonePageSize(n);
+                  setZonePage(0);
+                }}
+                sx={{ flexShrink: 0 }}
+              />
             </>
           )}
         </Box>
@@ -2028,19 +1832,16 @@ export default function MapGantt({
         </Box>
       </Box>
 
-      <Drawer
-        anchor="bottom"
+      <Dialog
         open={selected?.mode === "edit"}
         onClose={() => setSelected(null)}
-        sx={{
-          "& .MuiDrawer-paper": {
-            height: "95vh",
-            width: "100%",
-            maxWidth: "100vw",
-            display: "flex",
-            flexDirection: "column",
+        fullWidth
+        maxWidth="lg"
+        PaperProps={{
+          sx: {
+            height: "calc(100% - 64px)",
+            borderRadius: 3,
             overflow: "hidden",
-            backgroundColor: "#fff",
           },
         }}
       >
@@ -2057,21 +1858,14 @@ export default function MapGantt({
             projects={zoneProjects}
           />
         )}
-      </Drawer>
+      </Dialog>
 
-      <Drawer
-        anchor="bottom"
+      <Dialog
         open={addZoneOpen}
         onClose={() => setAddZoneOpen(false)}
-        sx={{
-          "& .MuiDrawer-paper": {
-            height: "95vh",
-            width: { xs: "100%" },
-            display: "flex",
-            flexDirection: "column",
-            backgroundColor: "#fff",
-          },
-        }}
+        fullWidth
+        maxWidth="lg"
+        PaperProps={{ sx: { borderRadius: 3 } }}
       >
         <AddZone
           projectId={activeProjectId}
@@ -2085,7 +1879,7 @@ export default function MapGantt({
           }}
           onCancel={() => setAddZoneOpen(false)}
         />
-      </Drawer>
+      </Dialog>
 
       {/* ── Staff on Site Drawer ── */}
       <Drawer
@@ -2101,33 +1895,24 @@ export default function MapGantt({
           },
         }}
       >
-        <Box
-          display="flex"
-          justifyContent="space-between"
-          alignItems="center"
-          px={2.5}
-          py={1.75}
-          sx={{ borderBottom: "1px solid #f0f0f0" }}
-        >
-          <Typography
-            fontWeight={700}
-            fontSize={13}
-            letterSpacing={1}
-            sx={{ textTransform: "uppercase", color: "#444" }}
-          >
-            Staff on Site
-          </Typography>
-          <IconButton size="small" onClick={handleCloseUsers}>
-            <IconX size={18} />
-          </IconButton>
-        </Box>
+        <PopupHeader
+          onClose={handleCloseUsers}
+          title={
+            <>
+              Staff on site
+              <Box component="span" color="text.secondary" fontWeight={400} ml={0.75}>
+                ({Object.values(groupedUsers).reduce((sum, list) => sum + list.length, 0)})
+              </Box>
+            </>
+          }
+        />
 
         <Box
           display="flex"
           gap={1}
-          px={2}
-          py={1.5}
-          sx={{ borderBottom: "1px solid #f0f0f0" }}
+          px="24px"
+          py={1.25}
+          sx={{ borderBottom: "1px solid", borderColor: "divider" }}
         >
           <TextField
             fullWidth
@@ -2135,32 +1920,32 @@ export default function MapGantt({
             placeholder="Search..."
             value={usersSearch}
             onChange={(e) => setUsersSearch(e.target.value)}
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                borderRadius: 2,
-                backgroundColor: "#fafafa",
-                fontSize: 14,
-              },
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconSearch size={16} />
+                </InputAdornment>
+              ),
             }}
           />
         </Box>
 
-        <Box sx={{ flex: 1, overflowY: "auto", px: 1.5, py: 1.5 }}>
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: "24px", py: 1.5 }}>
           {userLocationsLoading ? (
             <Typography
+              className="f-14"
               color="textSecondary"
               textAlign="center"
               py={4}
-              fontSize={14}
             >
               Loading staff...
             </Typography>
           ) : Object.keys(groupedUsers).length === 0 ? (
             <Typography
+              className="f-14"
               color="textSecondary"
               textAlign="center"
               py={4}
-              fontSize={14}
             >
               No staff found.
             </Typography>
@@ -2172,42 +1957,38 @@ export default function MapGantt({
                   key={teamName}
                   sx={{
                     mb: 1.5,
-                    border: "1px solid #e8e8e8",
-                    borderRadius: 2,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    borderRadius: "8px",
                     overflow: "hidden",
-                    backgroundColor: "#fff",
-                    boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
+                    backgroundColor: "background.paper",
                   }}
                 >
                   <Box
                     display="flex"
                     alignItems="center"
                     justifyContent="space-between"
-                    px={2}
-                    py={1.25}
+                    px={1.75}
+                    py={1}
                     onClick={() => toggleTeam(teamName)}
                     sx={{
                       cursor: "pointer",
                       userSelect: "none",
-                      "&:hover": { backgroundColor: "#fafafa" },
+                      "&:hover": { backgroundColor: "action.hover" },
                     }}
                   >
-                    <Typography
-                      variant="body2"
-                      fontWeight={600}
-                      color="#1a1a1a"
-                      fontSize={14}
-                    >
+                    <Typography className="f-14" fontWeight={500} color="text.primary" noWrap>
                       {teamName}
+                      <Box component="span" color="text.secondary" fontWeight={400} ml={0.75}>
+                        ({members.length})
+                      </Box>
                     </Typography>
-                    {isExpanded ? (
-                      <IconChevronDown size={17} color="#888" />
-                    ) : (
-                      <IconChevronUp size={17} color="#888" />
-                    )}
+                    <Box component="span" display="flex" color="text.secondary">
+                      {isExpanded ? <IconChevronDown size={16} /> : <IconChevronUp size={16} />}
+                    </Box>
                   </Box>
                   <Collapse in={isExpanded}>
-                    <Box sx={{ borderTop: "1px solid #f2f2f2" }}>
+                    <Box sx={{ borderTop: "1px solid", borderColor: "divider" }}>
                       {members.map((member: any, idx: number) => (
                         <StaffMemberRow
                           key={member.id}
@@ -2274,18 +2055,20 @@ const StaffMemberRow = ({
   const initials =
     `${member.first_name?.[0] ?? ""}${member.last_name?.[0] ?? ""}`.toUpperCase();
   const statusLabel = isWorking ? "Working" : "Not Working";
-  const statusColor = isWorking ? "#00c292" : "#fc4b6c";
+  const statusColor = isWorking ? "success.main" : "error.main";
 
+  // Same sizes as the app's lists: 32px picture, 0.875rem name, smaller grey second line.
   return (
     <Box
       display="flex"
       alignItems="center"
       gap={1.5}
-      px={2}
-      py={1.1}
+      px={1.75}
+      py={1}
       sx={{
-        borderBottom: isLast ? "none" : "1px solid #f5f5f5",
-        "&:hover": { backgroundColor: "#fafafa" },
+        borderBottom: isLast ? "none" : "1px solid",
+        borderColor: "divider",
+        "&:hover": { backgroundColor: "action.hover" },
         transition: "background 0.1s",
       }}
     >
@@ -2293,11 +2076,11 @@ const StaffMemberRow = ({
         <Avatar
           src={member.user_thumb_image || member.user_image || undefined}
           sx={{
-            width: 40,
-            height: 40,
-            fontSize: 13,
-            fontWeight: 700,
-            backgroundColor: isWorking ? "#1976d2" : "#bdbdbd",
+            width: 32,
+            height: 32,
+            fontSize: 12,
+            fontWeight: 500,
+            bgcolor: isWorking ? "primary.main" : "grey.400",
           }}
         >
           {!(member.user_thumb_image || member.user_image) && initials}
@@ -2305,61 +2088,52 @@ const StaffMemberRow = ({
         <Box
           sx={{
             position: "absolute",
-            bottom: 1,
-            right: 1,
-            width: 10,
-            height: 10,
+            bottom: 0,
+            right: 0,
+            width: 9,
+            height: 9,
             borderRadius: "50%",
-            backgroundColor: isWorking ? "#4caf50" : "#fc4b6c",
+            bgcolor: isWorking ? "success.main" : "error.main",
             border: "2px solid white",
           }}
         />
       </Box>
 
       <Box flex={1} minWidth={0}>
-        <Typography
-          variant="body2"
-          fontWeight={600}
-          noWrap
-          sx={{ fontSize: 14, color: "#1a1a1a" }}
-        >
+        <Typography className="f-14" fontWeight={500} color="text.primary" noWrap>
           {member.user_name ||
             `${member.first_name ?? ""} ${member.last_name ?? ""}`.trim()}
         </Typography>
-        <Typography
-          variant="caption"
-          color="textSecondary"
-          sx={{ fontSize: 12 }}
-        >
+        <Typography fontSize="0.75rem" color="text.secondary" noWrap>
           {formatDateTime(member.last_seen)}
         </Typography>
       </Box>
 
       <Typography
-        variant="caption"
-        fontWeight={600}
-        sx={{
-          color: statusColor,
-          whiteSpace: "nowrap",
-          flexShrink: 0,
-          fontSize: 13,
-        }}
+        fontSize="0.75rem"
+        fontWeight={500}
+        sx={{ color: statusColor, whiteSpace: "nowrap", flexShrink: 0 }}
       >
         {statusLabel}
       </Typography>
 
-      <IconButton
-        size="small"
-        onClick={hasLocation ? onPinClick : undefined}
-        sx={{
-          color: "#555",
-          flexShrink: 0,
-          p: 0.5,
-          "&:hover": { color: "#1976d2" },
-        }}
-      >
-        <IconMapPin size={17} />
-      </IconButton>
+      <Tooltip title={hasLocation ? "Show on map" : "No location"} arrow>
+        <span>
+          <IconButton
+            size="small"
+            aria-label="Show on map"
+            disabled={!hasLocation}
+            onClick={onPinClick}
+            sx={{
+              color: "text.secondary",
+              flexShrink: 0,
+              "&:hover": { color: "primary.main" },
+            }}
+          >
+            <IconMapPin size={16} />
+          </IconButton>
+        </span>
+      </Tooltip>
     </Box>
   );
 };
@@ -2421,7 +2195,7 @@ const UserMarker = ({
                 borderTop: "7px solid white",
               }}
             />
-            <Typography variant="body2" fontWeight={700} sx={{ mb: 0.25 }}>
+            <Typography variant="body2" fontWeight={600} sx={{ mb: 0.25 }}>
               {user.user_name ||
                 `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()}
             </Typography>
@@ -2546,7 +2320,7 @@ const UserMarker = ({
               <Typography
                 sx={{
                   color: "white",
-                  fontWeight: 700,
+                  fontWeight: 600,
                   fontSize: 13,
                   lineHeight: 1,
                   userSelect: "none",
@@ -2638,7 +2412,7 @@ const UserClusterMarker = ({
               justifyContent: "center",
               cursor: "pointer",
               color: "white",
-              fontWeight: 700,
+              fontWeight: 600,
               fontSize: 15,
               userSelect: "none",
               "&:hover": { transform: "scale(1.08)" },
@@ -2751,7 +2525,7 @@ const ZonePin = ({
           title={
             <Box sx={{ py: 0.25 }}>
               <Typography
-                sx={{ fontSize: 12.5, fontWeight: 700, lineHeight: 1.3 }}
+                sx={{ fontSize: 12.5, fontWeight: 600, lineHeight: 1.3 }}
               >
                 {zone.name}
               </Typography>
@@ -2888,7 +2662,7 @@ const ZoneClusterMarker = ({
                 }}
                 sx={{ cursor: "pointer" }}
               >
-                <Typography sx={{ fontSize: 12, fontWeight: 700, mb: 0.25 }}>
+                <Typography sx={{ fontSize: 12, fontWeight: 600, mb: 0.25 }}>
                   {members.length} cases here
                 </Typography>
                 {names.slice(0, 5).map((n, i) => (
@@ -2913,7 +2687,7 @@ const ZoneClusterMarker = ({
                     borderRadius: 1,
                     backgroundColor: "rgba(255,255,255,0.16)",
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     textAlign: "center",
                     "&:hover": { backgroundColor: "rgba(255,255,255,0.28)" },
                   }}
@@ -2965,7 +2739,7 @@ const ZoneClusterMarker = ({
                 color: open ? "#fff" : PIN_RED_DARK,
                 border: `1.5px solid ${open ? "#2563eb" : PIN_RED}`,
                 fontSize: 11,
-                fontWeight: 800,
+                fontWeight: 600,
                 lineHeight: "17px",
                 textAlign: "center",
                 boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
@@ -3044,7 +2818,7 @@ const ZoneClusterList = ({
         >
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
-              sx={{ fontSize: 13, fontWeight: 700, color: PIN_RED_DARK }}
+              sx={{ fontSize: 13, fontWeight: 600, color: PIN_RED_DARK }}
             >
               {members.length} cases at this location
             </Typography>
@@ -3120,7 +2894,7 @@ const ZoneClusterList = ({
                 <Typography
                   sx={{
                     fontSize: 12.5,
-                    fontWeight: isActive ? 700 : 500,
+                    fontWeight: isActive ? 600 : 500,
                     color: isActive ? "#1d4ed8" : "text.primary",
                     whiteSpace: "nowrap",
                     overflow: "hidden",

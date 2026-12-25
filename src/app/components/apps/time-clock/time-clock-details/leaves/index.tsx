@@ -44,7 +44,6 @@ interface Props {
 
 const TIME_CLOCK_DETAILS_PAGE = 'time-clock-details-page';
 const STORAGE_KEY = 'request-date-range';
-const LEAVE_STORAGE_KEY = 'leave-range';
 
 const loadDateRangeFromStorage = () => {
     try {
@@ -197,29 +196,11 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
         if (range.from && range.to) {
             setStartDate(range.from);
             setEndDate(range.to);
-            saveDateRangeToStorage(range.from, range.to);
-        }
-    };
-
-    const saveDateRangeToStorage = (startDate: Date | null, endDate: Date | null) => {
-        try {
-            const dateRange = {
-                startDate: startDate ? startDate.toDateString() : null,
-                endDate: endDate ? endDate.toDateString() : null,
-            };
-            localStorage.setItem(LEAVE_STORAGE_KEY, JSON.stringify(dateRange));
-        } catch (error) {
-            console.error('Error saving date range to localStorage:', error);
         }
     };
 
     const REQUEST_ROUTE_MAP: Record<string, (recordId?: number, startDate?: string, endDate?: string) => string> = {
-        Leave: (id, startDate, endDate) => {
-            if (startDate && endDate) {
-                saveDateRangeToStorage(new Date(startDate), new Date(endDate));
-            }
-            return getUserDetailsHref(id, { tab: 'leave' });
-        },
+        Leave: (id) => getUserDetailsHref(id, { tab: 'leave' }),
     };
 
     const formatCount = (value: any) => {
@@ -229,9 +210,6 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
     };
 
     const openUserLeaveDetails = (userId: number) => {
-        if (startDate && endDate) {
-            saveDateRangeToStorage(startDate, endDate);
-        }
         router.push(getUserDetailsHref(userId, { tab: 'leave' }));
         onClose();
     };
@@ -300,16 +278,16 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                 mb={1}
             >
                 <Stack direction="row" alignItems="center" spacing={1}>
-                    <IconButton onClick={onClose}>
-                        <IconArrowLeft/>
+                    <IconButton size="small" onClick={onClose}>
+                        <IconArrowLeft size={18} />
                     </IconButton>
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant="h6" fontWeight={500}>
                         Leaves
                     </Typography>
                 </Stack>
                 <Stack direction="row" alignItems="center" spacing={1}>
-                    <IconButton onClick={onClose}>
-                        <IconX/>
+                    <IconButton size="small" onClick={onClose}>
+                        <IconX size={18} />
                     </IconButton>
                 </Stack>
             </Box>
@@ -377,19 +355,19 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                             }}
                         >
                             <Box sx={{px: 2, py: 1.25}}>
-                                <Typography variant="subtitle2" fontWeight={800}>
+                                <Typography variant="subtitle2" fontWeight={600}>
                                     Name
                                 </Typography>
                             </Box>
                             {leaveTypes.map((leaveType) => (
                                 <Box key={leaveType.id} sx={{px: 2, py: 1.25, textAlign: 'center'}}>
-                                    <Typography variant="subtitle2" fontWeight={800} noWrap>
+                                    <Typography variant="subtitle2" fontWeight={600} noWrap>
                                         {leaveType.name}
                                     </Typography>
                                 </Box>
                             ))}
                             <Box sx={{px: 2, py: 1.25, textAlign: 'center'}}>
-                                <Typography variant="subtitle2" fontWeight={800}>
+                                <Typography variant="subtitle2" fontWeight={600}>
                                     Absence
                                 </Typography>
                             </Box>
@@ -408,12 +386,7 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                 <Link
                                     href={getUserDetailsHref(row.user_id, { tab: 'leave' })}
                                     style={{ textDecoration: 'none', color: 'inherit', display: 'flex' }}
-                                    onClick={() => {
-                                        if (startDate && endDate) {
-                                            saveDateRangeToStorage(startDate, endDate);
-                                        }
-                                        onClose();
-                                    }}
+                                    onClick={onClose}
                                 >
                                     <Stack
                                         direction="row"
@@ -424,10 +397,10 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                         <Avatar
                                             src={row.user_thumb_image || row.user_image || '/images/users/user.png'}
                                             alt={row.user_name || 'User'}
-                                            sx={{width: 36, height: 36, flexShrink: 0}}
+                                            sx={{width: 32, height: 32, flexShrink: 0}}
                                         />
                                         <Box sx={{minWidth: 0}}>
-                                            <Typography fontWeight={800} noWrap>
+                                            <Typography fontWeight={600} noWrap>
                                                 {row.user_name || 'User'}
                                             </Typography>
                                             <Typography variant="caption" color="text.secondary" noWrap display="block">
@@ -458,7 +431,7 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
                                                 color: count > 0 ? '#0b63ce' : '#64748b',
-                                                fontWeight: 800,
+                                                fontWeight: 600,
                                                 cursor: count > 0 ? 'pointer' : 'default',
                                             }}
                                         >
@@ -480,7 +453,7 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         color: Number(row.total_absence_days) > 0 ? '#0b63ce' : '#64748b',
-                                        fontWeight: 900,
+                                        fontWeight: 600,
                                         cursor: Number(row.total_absence_days) > 0 ? 'pointer' : 'default',
                                     }}
                                 >
@@ -522,20 +495,7 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                         });
                                     })()}
                                     style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-                                    onClick={() => {
-                                        const formattedDate = work.start_date
-                                            ? format(parse(work.start_date, 'dd/MM/yyyy', new Date()), 'yyyy-MM-dd')
-                                            : undefined;
-
-                                        const formattedEndDate = work.end_date
-                                            ? format(parse(work.end_date, 'dd/MM/yyyy', new Date()), 'yyyy-MM-dd')
-                                            : undefined;
-
-                                        if (formattedDate && formattedEndDate) {
-                                            saveDateRangeToStorage(new Date(formattedDate), new Date(formattedEndDate));
-                                        }
-                                        onClose();
-                                    }}
+                                    onClick={onClose}
                                 >
                                     <Box
                                         sx={{
@@ -598,7 +558,7 @@ export default function LeaveLists({open, onClose, queryParams}: Props) {
                                             <Avatar
                                                 src={work.user_image}
                                                 alt={work.user_name}
-                                                sx={{width: 36, height: 36}}
+                                                sx={{width: 32, height: 32}}
                                             />
                                             
                                             <Box display={'flex'} justifyContent={'space-between'} width={'100%'}>

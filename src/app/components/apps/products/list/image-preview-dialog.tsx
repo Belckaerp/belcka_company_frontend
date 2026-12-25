@@ -25,7 +25,7 @@ const ImagePreviewDialog: React.FC<ImagePreviewDialogProps> = ({
       },
     }}
   >
-    <IconButton
+    <IconButton size="small"
       onClick={onClose}
       color="primary"
       sx={{
@@ -40,7 +40,7 @@ const ImagePreviewDialog: React.FC<ImagePreviewDialogProps> = ({
         },
       }}
     >
-      <IconX />
+      <IconX size={18} />
     </IconButton>
     <Box
       sx={{

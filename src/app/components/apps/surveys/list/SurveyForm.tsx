@@ -28,7 +28,6 @@ import {
   IconCheck,
   IconChevronLeft,
   IconChevronRight,
-  IconClipboardCheck,
   IconDoor,
   IconPlus,
   IconRefresh,
@@ -47,7 +46,9 @@ import { PdDetails, PdFileCard } from "./PropertyDetail";
 import { NO_SURVEYORS_TEXT, PdAiStatus, PdSection, PdUpload, STATUS_META, SurveyDetail, SurveyOptions } from "./types";
 import Chip from "@/app/components/apps/surveys/shared/SurveyChip";
 import { WARN_TEXT } from "@/app/components/apps/surveys/shared/colors";
-import ConfirmDialog from "@/app/components/apps/inventory-new/shared/ConfirmDialog";
+import { ConfirmModal as ConfirmDialog } from "@/app/components/apps/surveys/shared/FormModal";
+import { modalBackdropSx, modalCloseIconSx, modalFieldsSx, modalPaperSx, modalPrimaryBtnSx, modalTextBtnSx, modalTitleSx } from "../shared/FormModal";
+import { STATUS_TONE, pillSx, subLineSx } from "../shared/listStyle";
 
 type Form = {
   title: string;
@@ -104,10 +105,10 @@ const issues = (f: Form) => {
   return e;
 };
 
-// Field label: small and bold, red star for required (as in the demo).
+// Field label: the client's modal label (.875rem, regular, 5px above the field); a red star for required.
 const Label: React.FC<{ children: React.ReactNode; req?: boolean; action?: React.ReactNode }> = ({ children, req, action }) => (
-  <Stack direction="row" alignItems="center" justifyContent="space-between" mb={0.75} minHeight={20}>
-    <Typography fontSize={13} fontWeight={600} color="text.primary">
+  <Stack direction="row" alignItems="center" justifyContent="space-between" mb="5px" minHeight={20}>
+    <Typography sx={{ fontSize: "0.875rem", fontWeight: 400, lineHeight: 1.5, color: "#11142d" }}>
       {children}
       {req && (
         <Box component="span" color="error.main">
@@ -129,35 +130,34 @@ const Section: React.FC<{
   optional?: boolean;
   children: React.ReactNode;
 }> = ({ id, n, done, title, hint, optional, children }) => (
-  <Box id={id} sx={{ p: { xs: 2, sm: 2.5 }, border: "1px solid", borderColor: "grey.200", borderRadius: 2, backgroundColor: "background.paper", scrollMarginTop: 12 }}>
-    <Stack direction="row" spacing={1.5} alignItems="flex-start" mb={2.5}>
+  // a card as in the client's design: 1px line, 12px corners, 15px inside
+  <Box id={id} sx={{ p: { xs: "14px", sm: "15px 18px 18px" }, border: "1px solid #e0e3e6", borderRadius: "12px", backgroundColor: "#fff", scrollMarginTop: 12 }}>
+    <Stack direction="row" spacing="10px" alignItems="flex-start" mb="17px">
       <Box
         sx={{
-          width: 28,
-          height: 28,
+          width: 26,
+          height: 26,
           borderRadius: "50%",
           flexShrink: 0,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          fontSize: 13,
-          fontWeight: 700,
-          color: done ? "#fff" : "primary.main",
-          backgroundColor: done ? "success.main" : "primary.light",
+          fontSize: "0.8125rem",
+          fontWeight: 500,
+          color: done ? "#267854" : "primary.main",
+          backgroundColor: done ? "#e1f5ec" : "primary.light",
         }}
       >
         {done ? <IconCheck size={15} /> : n}
       </Box>
       <Box>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Typography fontSize={15} fontWeight={700} lineHeight={1.4}>
+          <Typography sx={{ fontSize: "1rem", fontWeight: 500, lineHeight: 1.5, color: "#11142d" }}>
             {title}
           </Typography>
-          {optional && <Chip size="small" label="Optional" sx={{ height: 20, fontSize: 11 }} />}
+          {optional && <Box component="span" sx={{ ...pillSx("grey"), py: "1px", px: "6px", fontSize: "0.75rem" }}>Optional</Box>}
         </Stack>
-        <Typography fontSize={13} color="textSecondary">
-          {hint}
-        </Typography>
+        <Typography sx={subLineSx}>{hint}</Typography>
       </Box>
     </Stack>
     {children}
@@ -502,7 +502,6 @@ const SurveyForm: React.FC<{
           <Grid size={{ xs: 12, sm: 6 }}>
             <Label req>Project</Label>
             <Autocomplete
-              size="small"
               options={options?.projects ?? []}
               value={project}
               onChange={(_, p) => pickProject(p?.id ?? null)}
@@ -535,7 +534,6 @@ const SurveyForm: React.FC<{
               Address
             </Label>
             <Autocomplete
-              size="small"
               options={addresses}
               value={addresses.find((a) => a.id === form.address_id) ?? null}
               onChange={(_, a) => set("address_id", a?.id ?? null)}
@@ -591,7 +589,6 @@ const SurveyForm: React.FC<{
           <Grid size={12}>
             <Label req>Template</Label>
             <Autocomplete
-              size="small"
               options={options?.templates ?? []}
               value={template}
               onChange={(_, t) => set("template_id", t?.id ?? null)}
@@ -635,7 +632,6 @@ const SurveyForm: React.FC<{
           <Grid size={{ xs: 12, sm: 6 }}>
             <Label>Surveyor</Label>
             <Autocomplete
-              size="small"
               options={options?.surveyors ?? []}
               value={surveyor}
               onChange={(_, u) => set("surveyor_id", u?.id ?? null)}
@@ -790,18 +786,20 @@ const SurveyForm: React.FC<{
       alternativeLabel
       activeStep={steps.findIndex((x) => x.current)}
       sx={{
-        mt: 2,
-        "& .MuiStepButton-root": { py: 0.5, my: 0, borderRadius: 1.5 },
-        "& .MuiStepIcon-root": { color: "grey.200", width: 26, height: 26 },
-        "& .MuiStepIcon-root .MuiStepIcon-text": { fill: theme.palette.text.secondary, fontWeight: 700 },
+        // client's look: 24px numbers, labels as its sub-tabs (.85rem, grey; the open one blue 500 and underlined)
+        pt: "4px",
+        "& .MuiStepButton-root": { py: "4px", my: 0, borderRadius: "7px", "&:hover": { bgcolor: "#f3f5f6" } },
+        "& .MuiStepIcon-root": { color: "#eef0f2", width: 24, height: 24 },
+        "& .MuiStepIcon-root .MuiStepIcon-text": { fill: "#5a6169", fontWeight: 500 },
         "& .MuiStepIcon-root.Mui-active": { color: "primary.main" },
         "& .MuiStepIcon-root.Mui-active .MuiStepIcon-text": { fill: "#fff" },
-        "& .MuiStepIcon-root.Mui-completed": { color: "success.main" },
-        "& .MuiStepConnector-root": { top: 17, left: "calc(-50% + 22px)", right: "calc(50% + 22px)" },
-        "& .MuiStepLabel-label": { fontSize: 13, fontWeight: 600, color: "text.secondary", mt: "6px !important" },
-        "& .MuiStepLabel-label.Mui-completed": { color: "text.primary" },
-        "& .step-current .MuiStepLabel-label": { color: "primary.main" },
-        "& .step-current .MuiStepLabel-label::after": { content: '""', display: "block", height: 3, borderRadius: 2, bgcolor: "primary.main", mt: 0.75, mx: "auto", width: "70%" },
+        "& .MuiStepIcon-root.Mui-completed": { color: "#267854" },
+        "& .MuiStepConnector-root": { top: 16, left: "calc(-50% + 20px)", right: "calc(50% + 20px)" },
+        "& .MuiStepConnector-line": { borderColor: "#e0e3e6" },
+        "& .MuiStepLabel-label": { fontSize: "0.85rem", fontWeight: 400, lineHeight: 1.5, letterSpacing: "normal", color: "#777e89", mt: "6px !important" },
+        "& .MuiStepLabel-label.Mui-completed": { color: "#11142d" },
+        "& .step-current .MuiStepLabel-label": { fontWeight: 500, color: "primary.main" },
+        "& .step-current .MuiStepLabel-label::after": { content: '""', display: "block", height: 2, bgcolor: "primary.main", mt: "6px", mx: "auto", width: "70%" },
       }}
     >
       {steps.map((x) => (
@@ -809,7 +807,7 @@ const SurveyForm: React.FC<{
           <StepButton onClick={x.onClick} disabled={!x.onClick} disableRipple>
             {x.label}
             {x.optional && (
-              <Box component="span" sx={{ fontSize: 11, fontWeight: 500, color: "text.secondary" }}>
+              <Box component="span" sx={{ fontSize: "0.75rem", fontWeight: 400, color: "#777e89" }}>
                 {" "}
                 (optional)
               </Box>
@@ -827,39 +825,39 @@ const SurveyForm: React.FC<{
       fullScreen={mobile}
       fullWidth
       maxWidth="md"
-      slotProps={{ paper: { sx: { height: mobile ? "100%" : "92vh", backgroundColor: "#f9f9f9", borderRadius: mobile ? 0 : 3 } } }}
+      slotProps={{
+        backdrop: { sx: modalBackdropSx },
+        paper: { sx: { ...modalPaperSx, height: mobile ? "100%" : "92vh", m: mobile ? 0 : "15px", maxHeight: mobile ? "100%" : "calc(100vh - 30px)", borderRadius: mobile ? 0 : "9px" } },
+      }}
     >
-      {/* header: icon, title and the step bar */}
-      <Box sx={{ px: { xs: 2, sm: 3 }, pt: 2, pb: 1, backgroundColor: "background.paper", borderBottom: "1px solid", borderColor: "grey.200" }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
+      {/* header as the client's modal: title on the left, round ✕ on the right (66px); the step bar under it */}
+      <Box sx={{ borderBottom: "1px solid #e0e3e6", flexShrink: 0 }}>
+        <Stack direction="row" alignItems="center" spacing={1} sx={{ minHeight: 66, py: "10px", pl: step === "pd" ? "14px" : "24px", pr: "18px" }}>
           {step === "pd" && (
-            <IconButton size="small" onClick={() => setStep("form")} aria-label="Back to the form">
+            <IconButton onClick={() => setStep("form")} aria-label="Back to the form" sx={modalCloseIconSx}>
               <IconChevronLeft size={20} />
             </IconButton>
           )}
-          <Box sx={{ width: 44, height: 44, borderRadius: 2, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "primary.main", backgroundColor: "primary.light" }}>
-            <IconClipboardCheck size={24} />
-          </Box>
           <Box flex={1} minWidth={0}>
-            <Typography fontSize={19} fontWeight={700} noWrap>
-              {isEdit ? `Edit Survey · ${form.reference}` : "Create Survey"}
+            <Typography component="h2" noWrap sx={modalTitleSx}>
+              {isEdit ? `Edit survey · ${form.reference}` : "Create survey"}
             </Typography>
-            <Typography variant="body2" color="textSecondary" noWrap>
+            <Typography noWrap sx={subLineSx}>
               {step === "pd" ? "Check the details AI read from the PDF" : isEdit ? "Change the survey details" : "Build a survey in just a few steps"}
             </Typography>
           </Box>
-          <IconButton onClick={requestClose} aria-label="Close">
+          <IconButton onClick={requestClose} aria-label="Close" sx={modalCloseIconSx}>
             <IconX size={20} />
           </IconButton>
         </Stack>
-        {stepBar}
+        <Box sx={{ px: { xs: "10px", sm: "24px" }, pb: "8px" }}>{stepBar}</Box>
       </Box>
 
       <DialogContent
         ref={(el: HTMLDivElement | null) => {
           scrollRef.current = el;
           setScrollEl(el);
-        }} sx={{ px: { xs: 2, sm: 3 }, py: 2.5 }}>
+        }} sx={{ px: { xs: "14px", sm: "24px" }, py: "20px", ...modalFieldsSx }}>
         {loading ? (
           <Box sx={{ py: 8, textAlign: "center" }}>
             <CircularProgress size={28} />
@@ -877,41 +875,37 @@ const SurveyForm: React.FC<{
         </Alert>
       )}
 
-      {/* footer: what it saves as + actions */}
+      {/* footer as the client's modal: Close (text) and the blue action at the bottom right; what it saves as on the left */}
       <Stack
         direction={{ xs: "column-reverse", sm: "row" }}
-        gap={1.5}
+        gap="6px"
         alignItems={{ sm: "center" }}
         justifyContent="space-between"
-        sx={{ px: { xs: 2, sm: 3 }, py: 1.5, borderTop: "1px solid", borderColor: "grey.200", backgroundColor: "background.paper" }}
+        sx={{ p: "8px", pl: { sm: "24px" }, borderTop: "1px solid #e0e3e6", flexShrink: 0 }}
       >
-        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-          <Typography variant="body2" color="textSecondary">
-            Saves as
-          </Typography>
-          <Chip size="small" color={STATUS_META[nextStatus].color} label={STATUS_META[nextStatus].label} />
-          <Typography variant="body2" color="textSecondary">
-            {surveyor ? `assigned to ${surveyor.name}` : "no surveyor yet"}
-          </Typography>
+        <Stack direction="row" spacing="6px" alignItems="center" flexWrap="wrap" useFlexGap sx={{ px: { xs: "8px", sm: 0 } }}>
+          <Typography sx={subLineSx}>Saves as</Typography>
+          <Box component="span" sx={pillSx(STATUS_TONE[nextStatus])}>{STATUS_META[nextStatus].label}</Box>
+          <Typography sx={subLineSx}>{surveyor ? `assigned to ${surveyor.name}` : "no surveyor yet"}</Typography>
         </Stack>
-        <Stack direction="row" spacing={1.5} justifyContent="flex-end">
+        <Stack direction="row" spacing="6px" justifyContent="flex-end">
           {step === "pd" ? (
-            <Button variant="outlined" color="inherit" startIcon={<IconChevronLeft size={16} />} onClick={() => setStep("form")}>
+            <Button startIcon={<IconChevronLeft size={16} />} onClick={() => setStep("form")} sx={modalTextBtnSx}>
               Back
             </Button>
           ) : (
-            <Button variant="outlined" color="inherit" onClick={requestClose}>
-              Cancel
+            <Button onClick={requestClose} sx={modalTextBtnSx}>
+              Close
             </Button>
           )}
           {/* a saved PDF: save straight away; its details can still be looked at */}
           {step === "form" && pd?.kind === "saved" && !pdBusy && (
-            <Button color="inherit" onClick={next} disabled={loading}>
+            <Button onClick={next} disabled={loading} sx={modalTextBtnSx}>
               Check property detail
             </Button>
           )}
           {step === "form" && pd?.kind === "upload" && !pdBusy ? (
-            <Button variant="contained" endIcon={<IconChevronRight size={16} />} disabled={loading || !editable} onClick={next}>
+            <Button variant="contained" endIcon={<IconChevronRight size={16} />} disabled={loading || !editable} onClick={next} sx={modalPrimaryBtnSx}>
               Next: check property detail
             </Button>
           ) : (
@@ -920,6 +914,7 @@ const SurveyForm: React.FC<{
               disabled={saving || loading || !!pdBusy || !editable}
               onClick={save}
               startIcon={saving ? <CircularProgress size={16} color="inherit" /> : undefined}
+              sx={modalPrimaryBtnSx}
             >
               {isEdit ? "Save changes" : "Create survey"}
             </Button>

@@ -31,6 +31,7 @@ export const getFormUserInitials = (user?: FormUserIdentityValue | null) => (
         .map((part) => part.charAt(0).toUpperCase()).join('') || 'U'
 );
 
+// A person in the client's look (.demo-person): 30px photo, the name, the trade on a grey second line.
 const FormUserIdentity = ({user}: { user?: FormUserIdentityValue | null; }) =>
 {
     const name = getFormUserName(user);
@@ -38,31 +39,25 @@ const FormUserIdentity = ({user}: { user?: FormUserIdentityValue | null; }) =>
     const image = getFormUserImage(user);
 
     return (
-        <Stack direction="row" alignItems="center" sx={{minWidth: 0}}>
+        <Stack direction="row" alignItems="center" gap="12px" sx={{minWidth: 0}}>
             <Avatar
                 src={image}
                 alt={name}
-                sx={{ width: 36, height: 36, cursor: 'pointer' }}
+                sx={{ width: 30, height: 30, m: '0 !important', flexShrink: 0 }}
             />
 
-            <Box  ml={2}>
+            <Box sx={{ minWidth: 0, ml: '0 !important' }}>
                 <Typography
-                    className="f-14"
-                    color="textPrimary"
-                    sx={{
-                        cursor: 'pointer',
-                        '&:hover': { color: '#173f98' },
-                        width: 190,
-                    }}
+                    noWrap
+                    title={name}
+                    sx={{ fontSize: '0.875rem', fontWeight: 500, lineHeight: 1.45, color: '#11142d', maxWidth: 190 }}
                 >
                     {name}
                 </Typography>
-                
+
                 <Typography
-                    color="textSecondary"
-                    variant="subtitle1"
-                    width={190}
                     noWrap
+                    sx={{ fontSize: '0.78rem', lineHeight: 1.5, color: '#777e89', maxWidth: 190 }}
                 >
                     {tradeName}
                 </Typography>

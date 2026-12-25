@@ -279,7 +279,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             sx={{
                                 width: 150,
                                 '& .MuiOutlinedInput-root': {
-                                    height: 40,
+                                    height: 32,
                                     fontSize: '0.875rem',
                                 },
                                 '& .MuiSelect-select': {
@@ -355,16 +355,10 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                         <>
                             <Button
                                 size="small"
-                                variant="outlined"
+                                variant="contained"
                                 color="primary"
                                 sx={{
                                     px: 2,
-                                    '&:hover': {
-                                        backgroundColor: 'transparent',
-                                        borderColor: 'inherit',
-                                        boxShadow: 'none',
-                                        color: '#1e4db7',
-                                    },
                                 }}
                                 onClick={handleExportClick}
                                 endIcon={open ? <IconChevronUp size={20} /> : <IconChevronDown size={20} />}
@@ -405,7 +399,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                                     backgroundColor: '#e53935',
                                     color: 'white',
                                     fontSize: '12px',
-                                    fontWeight: 'bold',
+                                    fontWeight: 600,
                                     width: 20,
                                     height: 20,
                                     display: 'flex',
@@ -416,7 +410,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             >
                                 {totalConflicts}
                             </Box>
-                            <Typography sx={{ fontWeight: 600, color: '#e53935', fontSize: '14px' }}>
+                            <Typography sx={{ fontWeight: 600, color: '#e53935', fontSize: "0.875rem" }}>
                                 {t('Conflicts')}
                             </Typography>
                         </Button>
@@ -457,12 +451,12 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                         },
                     }}
                 >
-                    <IconButton
+                    <IconButton size="small"
                         aria-label={t('Close dialog')}
                         onClick={handleDialogClose}
                         sx={{ position: 'absolute', right: 8, top: 8, color: '#999' }}
                     >
-                        <IconX />
+                        <IconX size={18} />
                     </IconButton>
 
                     <DialogContent sx={{ textAlign: 'center', padding: '30px' }}>
@@ -489,7 +483,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             {t('unresolvedIssues.count', {count: totalConflicts + pendingRequestCount})}
                         </Typography>
 
-                        <DialogContentText sx={{ color: '#666', fontSize: '14px', lineHeight: '1.5' }}>
+                        <DialogContentText sx={{ color: '#666', fontSize: "0.875rem", lineHeight: '1.5' }}>
                             {t('Resolve conflicts and pending requests before exporting, or choose to ignore and proceed with exporting.')}
                         </DialogContentText>
                     </DialogContent>
@@ -501,7 +495,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             sx={{
                                 color: '#666',
                                 textTransform: 'none',
-                                fontSize: '14px',
+                                fontSize: "0.875rem",
                                 fontWeight: 500,
                                 padding: '8px 24px',
                                 '&:hover': { backgroundColor: '#E7ECF7', color: '#666' },
@@ -515,7 +509,7 @@ const TimeClockHeader: React.FC<TimeClockHeaderProps> = ({
                             sx={{
                                 backgroundColor: '#0091ea',
                                 textTransform: 'none',
-                                fontSize: '14px',
+                                fontSize: "0.875rem",
                                 fontWeight: 500,
                                 padding: '8px 24px',
                                 borderRadius: '6px',

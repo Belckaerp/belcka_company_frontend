@@ -10,18 +10,18 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  InputAdornment,
-  MenuItem,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
 import { IconFilter, IconX } from "@tabler/icons-react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 
 export interface FilterOption {
   value: string | number;
   label: string;
   image?: string | null; // used when the field has avatar
+  searchText?: string; // extra text the dropdown search matches (e.g. a user's trade)
 }
 
 export interface FilterField {
@@ -74,7 +74,7 @@ const FilterButton: React.FC<FilterButtonProps> = ({
           setTempFilters(value);
           setOpen(true);
         }}
-        sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+        sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
       >
         <IconFilter width={18} />
       </Button>
@@ -85,10 +85,8 @@ const FilterButton: React.FC<FilterButtonProps> = ({
           onClick={() => onApply(cleared)}
           sx={{
             mt: { xs: 1, sm: 0 },
-            minHeight: 34,
-            height: 34,
-            minWidth: 64,
-            px: 1.5,
+            minWidth: 32,
+            px: 0,
           }}
           aria-label="Clear filters"
         >
@@ -107,7 +105,7 @@ const FilterButton: React.FC<FilterButtonProps> = ({
           <IconButton
             aria-label="close"
             onClick={() => setOpen(false)}
-            size="large"
+            size="small"
             sx={{
               position: "absolute",
               right: 12,
@@ -115,11 +113,9 @@ const FilterButton: React.FC<FilterButtonProps> = ({
               color: (theme) => theme.palette.grey[900],
               backgroundColor: "transparent",
               zIndex: 10,
-              width: 50,
-              height: 50,
             }}
           >
-            <IconX size={40} style={{ width: 40, height: 40 }} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>
@@ -141,7 +137,7 @@ const FilterButton: React.FC<FilterButtonProps> = ({
                       <Box component="li" key={key} {...rest}>
                         <Stack direction="row" alignItems="center" spacing={1.5} minWidth={0}>
                           {field.avatar && (
-                            <Avatar src={o.image || "/images/users/user.png"} alt={o.label} sx={{ width: 36, height: 36 }} />
+                            <Avatar src={o.image || "/images/users/user.png"} alt={o.label} sx={{ width: 32, height: 32 }} />
                           )}
                           <Typography component="span" className="f-14" noWrap>
                             {o.label}
@@ -183,50 +179,18 @@ const FilterButton: React.FC<FilterButtonProps> = ({
                   }}
                 />
               ) : (
-              <TextField
+              <FilterSelect
                 key={field.key}
-                select
                 label={field.label}
+                placeholder={placeholderOf(field)}
                 value={tempFilters[field.key] || ""}
-                onChange={(e) =>
-                  setTempFilters({ ...tempFilters, [field.key]: String(e.target.value) })
-                }
-                fullWidth
-                slotProps={{
-                  inputLabel: { shrink: true },
-                  select: {
-                    displayEmpty: true,
-                    MenuProps: SELECT_MENU_PROPS,
-                    renderValue: (v) =>
-                      v ? (
-                        field.options.find((o) => String(o.value) === v)?.label ?? String(v)
-                      ) : (
-                        <Typography component="span" color="text.secondary" sx={{ opacity: 0.8 }}>
-                          {placeholderOf(field)}
-                        </Typography>
-                      ),
-                  },
-                  input: {
-                    endAdornment: tempFilters[field.key] ? (
-                      <InputAdornment position="end" sx={{ mr: 2.5 }}>
-                        <IconButton
-                          size="small"
-                          aria-label={`Clear ${field.label}`}
-                          onClick={() => setTempFilters({ ...tempFilters, [field.key]: "" })}
-                        >
-                          <IconX size={16} />
-                        </IconButton>
-                      </InputAdornment>
-                    ) : undefined,
-                  },
-                }}
-              >
-                {field.options.map((option) => (
-                  <MenuItem key={option.value} value={String(option.value)}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </TextField>
+                options={field.options.map((o) => ({
+                  value: String(o.value),
+                  label: o.label,
+                  searchText: o.searchText,
+                }))}
+                onChange={(v) => setTempFilters({ ...tempFilters, [field.key]: String(v) })}
+              />
               ),
             )}
           </Stack>

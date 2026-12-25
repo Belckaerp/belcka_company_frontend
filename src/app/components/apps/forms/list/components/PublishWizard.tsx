@@ -29,7 +29,6 @@ import {
     IconBell,
     IconCalendar,
     IconChevronDown,
-    IconHandStop,
     IconMicrophone,
     IconScan,
     IconX,
@@ -39,7 +38,20 @@ import CustomTextField from '@/app/components/forms/theme-elements/CustomTextFie
 import {PublishUsersOption, PublishTeamsOption, PublishSettings, PublishWizardState} from '../../types';
 import FormUserIdentity from '../../common/FormUserIdentity';
 import {initialsFor, normalizeTeamOptions, normalizeUserOptions, toggleOption} from '../../common/formBuilderUtils';
+import {
+    ModalShell,
+    modalBackdropSx,
+    modalCloseIconSx,
+    modalDangerBtnSx,
+    modalOutlinedBtnSx,
+    modalPaperSx,
+    modalPrimaryBtnSx,
+    modalTextBtnSx,
+    modalTextSx,
+    modalTitleSx,
+} from '@/app/components/apps/surveys/shared/FormModal';
 import {useSession} from 'next-auth/react';
+import {userMatchesSearch} from '@/utils/userSearch';
 
 const DEFAULT_SETTINGS: PublishSettings = {
     publishMode: 'now',
@@ -150,7 +162,8 @@ const SelectableUsersListDialog = ({open, title, searchPlaceholder, users, selec
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
         if (!q) return safeOptions;
-        return safeOptions.filter((option) => option.name.toLowerCase().includes(q));
+        // name or trade name
+        return safeOptions.filter((option) => userMatchesSearch(option, q, option.name));
     }, [safeOptions, search]);
 
     const allSelected = selectableOptions.length > 0 && selectableOptions.every((option) =>
@@ -169,8 +182,8 @@ const SelectableUsersListDialog = ({open, title, searchPlaceholder, users, selec
     };
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
-            <DialogTitle>{title}</DialogTitle>
+        <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth slotProps={{backdrop: {sx: modalBackdropSx}}} PaperProps={{sx: modalPaperSx}}>
+            <DialogTitle sx={{...modalTitleSx, minHeight: 66, display: 'flex', alignItems: 'center', px: '24px', py: '10px'}}>{title}</DialogTitle>
             <DialogContent>
                 <CustomTextField
                     value={search}
@@ -190,7 +203,7 @@ const SelectableUsersListDialog = ({open, title, searchPlaceholder, users, selec
                             disabled={selectableOptions.length === 0}
                             onChange={toggleAll}
                         />
-                        <Typography fontSize={14}>Select all</Typography>
+                        <Typography fontSize="0.875rem">Select all</Typography>
                     </Stack>
                     {filtered.map((option) => {
                         const checked = safeSelected.some((item) => item.id === option.id);
@@ -206,7 +219,7 @@ const SelectableUsersListDialog = ({open, title, searchPlaceholder, users, selec
                                 sx={{
                                     borderRadius: 1,
                                     opacity: disabled ? 0.55 : 1,
-                                    '&:hover': {bgcolor: disabled ? 'transparent' : 'action.hover'},
+                                    '&:hover': {bgcolor: disabled ? 'transparent' : '#f5f7fc'},
                                 }}
                             >
                                 <Checkbox
@@ -234,7 +247,7 @@ const SelectableUsersListDialog = ({open, title, searchPlaceholder, users, selec
                 </Stack>
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose}>Done</Button>
+                <Button variant="contained" onClick={onClose} sx={modalPrimaryBtnSx}>Done</Button>
             </DialogActions>
         </Dialog>
     );
@@ -267,8 +280,8 @@ const SelectableTeamsListDialog = ({open, title, searchPlaceholder, teams, selec
     const allSelected = safeOptions.length > 0 && safeSelected.length === safeOptions.length;
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
-            <DialogTitle>{title}</DialogTitle>
+        <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth slotProps={{backdrop: {sx: modalBackdropSx}}} PaperProps={{sx: modalPaperSx}}>
+            <DialogTitle sx={{...modalTitleSx, minHeight: 66, display: 'flex', alignItems: 'center', px: '24px', py: '10px'}}>{title}</DialogTitle>
             <DialogContent>
                 <CustomTextField
                     value={search}
@@ -287,7 +300,7 @@ const SelectableTeamsListDialog = ({open, title, searchPlaceholder, teams, selec
                             indeterminate={safeSelected.length > 0 && !allSelected}
                             onChange={() => onChange(allSelected ? [] : safeOptions)}
                         />
-                        <Typography fontSize={14}>Select all</Typography>
+                        <Typography fontSize="0.875rem">Select all</Typography>
                     </Stack>
                     {filtered.map((option) => {
                         const checked = safeSelected.some((item) => item.id === option.id);
@@ -299,14 +312,14 @@ const SelectableTeamsListDialog = ({open, title, searchPlaceholder, teams, selec
                                 spacing={1}
                                 px={0.5}
                                 py={0.75}
-                                sx={{borderRadius: 1, '&:hover': {bgcolor: 'action.hover'}}}
+                                sx={{borderRadius: '7px', '&:hover': {bgcolor: '#f5f7fc'}}}
                             >
                                 <Checkbox
                                     size="small"
                                     checked={checked}
                                     onChange={() => onChange(toggleOption(safeSelected, option))}
                                 />
-                                <Typography fontSize={14}>{option.name}</Typography>
+                                <Typography fontSize="0.875rem">{option.name}</Typography>
                             </Stack>
                         );
                     })}
@@ -318,7 +331,7 @@ const SelectableTeamsListDialog = ({open, title, searchPlaceholder, teams, selec
                 </Stack>
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose}>Done</Button>
+                <Button variant="contained" onClick={onClose} sx={modalPrimaryBtnSx}>Done</Button>
             </DialogActions>
         </Dialog>
     );
@@ -452,7 +465,7 @@ const PublishWizard = ({
                             </Avatar>
                         }
                         onDelete={() => onRemove(item.id)}
-                        sx={{ bgcolor: '#eaf5ff' }}
+                        sx={{ bgcolor: 'primary.light', color: '#11142d', borderRadius: '7px', fontWeight: 500, '& .MuiChip-deleteIcon': { color: '#777e89', '&:hover': { color: '#b74653' } } }}
                     />
                 ))}
             </Stack>
@@ -462,17 +475,17 @@ const PublishWizard = ({
     const renderAssignees = () => (
         <Box sx={{width: '100%', maxWidth: 630}}>
             <Stack textAlign="center" spacing={1} mb={4}>
-                <Typography fontWeight={700} fontSize={20}>Select assignees</Typography>
+                <Typography fontWeight={600} fontSize={20}>Select assignees</Typography>
                 <Typography color="text.secondary">You can select teams, specific users, or both</Typography>
             </Stack>
             
             <Paper elevation={0}
-                   sx={{border: '1px solid', borderColor: 'divider', borderRadius: 3, overflow: 'hidden'}}>
+                   sx={{border: '1px solid #e0e3e6', borderRadius: '9px', bgcolor: '#fff', overflow: 'hidden'}}>
                 <Stack spacing={2.5} p={3}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center">
-                        <Typography fontWeight={700}>Smart Teams</Typography>
+                        <Typography fontWeight={600}>Smart Teams</Typography>
                         <Button variant="outlined" endIcon={<IconChevronDown size={16}/>}
-                                onClick={() => setTeamDialogOpen(true)}>
+                                onClick={() => setTeamDialogOpen(true)} sx={modalOutlinedBtnSx}>
                             Select Teams
                         </Button>
                     </Stack>
@@ -494,14 +507,14 @@ const PublishWizard = ({
                                 value="dynamic" control={<Radio size="small"/>}
                                 label={<>
                                     <strong>Dynamic</strong>
-                                    <Typography component="span" color="text.secondary">Current and future team members</Typography>
+                                    <Typography component="span" color="text.secondary" sx={{ml: '6px'}}>Current and future team members</Typography>
                                 </>}
                             />
                             <FormControlLabel
                                 value="fixed" control={<Radio size="small"/>}
                                 label={<>
                                     <strong>Fixed</strong>
-                                    <Typography component="span" color="text.secondary">Only current team members</Typography>
+                                    <Typography component="span" color="text.secondary" sx={{ml: '6px'}}>Only current team members</Typography>
                                 </>}
                             />
                         </RadioGroup>
@@ -512,11 +525,12 @@ const PublishWizard = ({
                 
                 <Stack spacing={2.5} p={3}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center">
-                        <Typography fontWeight={700}>Specific Users</Typography>
+                        <Typography fontWeight={600}>Specific Users</Typography>
                         <Button
                             variant="outlined" 
                             endIcon={<IconChevronDown size={16}/>}
                             onClick={() => setUserDialogOpen(true)}
+                            sx={modalOutlinedBtnSx}
                         >
                             Select Users
                         </Button>
@@ -529,11 +543,11 @@ const PublishWizard = ({
                 </Stack>
             </Paper>
             
-            <Paper elevation={0} sx={{mt: 2, p: 3, borderRadius: 3, bgcolor: '#f5f6f7'}}>
+            <Paper elevation={0} sx={{mt: 2, p: '18px 20px', borderRadius: '9px', bgcolor: '#f3f5f6'}}>
                 <Stack direction="row" spacing={2} alignItems="center">
-                    <Typography fontSize={26} fontWeight={800}>{totalAssignees}</Typography>
+                    <Typography fontSize={26} fontWeight={600}>{totalAssignees}</Typography>
                     <Box>
-                        <Typography fontWeight={700}>Total assignees</Typography>
+                        <Typography fontWeight={600}>Total assignees</Typography>
                         {state.groupAssignmentMode === 'dynamic' && state.selectedTeams.length > 0 && (
                             <Typography color="text.secondary" fontSize={13}>The current number may change when Dynamic
                                 is selected</Typography>
@@ -765,45 +779,45 @@ const PublishWizard = ({
                 width: 112,
                 height: 112,
                 borderRadius: '50%',
-                bgcolor: '#e8f4ff',
+                bgcolor: '#e7ecf7',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'
             }}>
-                <IconArrowForwardUp size={52} color="#1294f6"/>
+                <IconArrowForwardUp size={52} color="#1e4db7"/>
             </Box>
-            <Typography fontWeight={800} fontSize={20}>Your form is ready to go!</Typography>
+            <Typography fontWeight={600} fontSize={20}>Your form is ready to go!</Typography>
             <Typography color="text.secondary">This form will be assigned to</Typography>
             <Stack direction="row" spacing={1} alignItems="stretch">
                 <Stack spacing={1}>
-                    <Paper elevation={0} sx={{px: 2, py: 1.5, bgcolor: '#f5f6f7', borderRadius: 2, textAlign: 'left'}}>
-                        <Typography fontWeight={700}>{state.selectedTeams.length} Smart teams</Typography>
+                    <Paper elevation={0} sx={{px: 2, py: 1.5, bgcolor: '#f3f5f6', borderRadius: '9px', textAlign: 'left'}}>
+                        <Typography fontWeight={600}>{state.selectedTeams.length} Smart teams</Typography>
                         <Typography color="text.secondary" fontSize={12}>
                             {state.groupAssignmentMode === 'dynamic' ? 'Dynamic' : 'Fixed'} team assignment
                         </Typography>
                     </Paper>
-                    <Paper elevation={0} sx={{px: 2, py: 1.5, bgcolor: '#f5f6f7', borderRadius: 2, textAlign: 'left'}}>
-                        <Typography fontWeight={700}>{state.selectedUsers.length} Specific users</Typography>
+                    <Paper elevation={0} sx={{px: 2, py: 1.5, bgcolor: '#f3f5f6', borderRadius: '9px', textAlign: 'left'}}>
+                        <Typography fontWeight={600}>{state.selectedUsers.length} Specific users</Typography>
                     </Paper>
                 </Stack>
                 
                 <Paper elevation={0} sx={{
                     px: 4,
                     py: 2,
-                    bgcolor: '#f5f6f7',
-                    borderRadius: 2,
+                    bgcolor: '#f3f5f6',
+                    borderRadius: '9px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'center'
                 }}>
-                    <Typography fontSize={34} fontWeight={800}>{totalAssignees}</Typography>
+                    <Typography fontSize={34} fontWeight={600}>{totalAssignees}</Typography>
                     <Typography>Current assignees</Typography>
                 </Paper>
             </Stack>
             
             {state.settings.notifyUsers && (
-                <Paper elevation={0} sx={{p: 2, bgcolor: '#f5f6f7', borderRadius: 2, width: '100%', textAlign: 'left'}}>
-                    <Typography fontWeight={700}>Notification</Typography>
+                <Paper elevation={0} sx={{p: 2, bgcolor: '#f3f5f6', borderRadius: '9px', width: '100%', textAlign: 'left'}}>
+                    <Typography fontWeight={600}>Notification</Typography>
                     <Typography>{state.settings.notificationMessage}</Typography>
                 </Paper>
             )}
@@ -824,8 +838,8 @@ const PublishWizard = ({
                     right: 0,
                     top: {xs: 0, sm: '40px'},
                     height: {xs: '100dvh', sm: 'calc(100dvh - 40px)'},
-                    borderTopLeftRadius: {sm: 16},
-                    borderTopRightRadius: {sm: 16},
+                    borderTopLeftRadius: {sm: '9px'},
+                    borderTopRightRadius: {sm: '9px'},
                     overflow: 'hidden',
                     display: 'flex',
                     flexDirection: 'column',
@@ -835,23 +849,28 @@ const PublishWizard = ({
                 },
             }}
         >
-            <Box sx={{height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper'}}>
+            <Box sx={{height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#fafbfb'}}>
+                {/* .modal-heading: 66px, the step's title, round ✕ */}
                 <Box sx={{
-                    py: 1.75,
-                    borderBottom: '1px solid',
-                    borderColor: 'divider',
-                    textAlign: 'center',
-                    position: 'relative'
+                    minHeight: 66,
+                    pl: '24px',
+                    pr: '18px',
+                    borderBottom: '1px solid #e0e3e6',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexShrink: 0,
                 }}>
-                    <Typography
-                        fontWeight={600}>{step === 1 ? 'Publish By' : step === 2 ? 'Settings' : 'Summary'}</Typography>
+                    <Typography component="h2" sx={modalTitleSx}>
+                        {step === 1 ? 'Publish By' : step === 2 ? 'Settings' : 'Summary'}
+                    </Typography>
                     <IconButton
+                        aria-label="Close"
                         onClick={requestClose}
                         disabled={saving}
-                        size="small"
-                        sx={{position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)'}}
+                        sx={modalCloseIconSx}
                     >
-                        <IconX size={18}/>
+                        <IconX size={20}/>
                     </IconButton>
                 </Box>
                 
@@ -870,27 +889,26 @@ const PublishWizard = ({
                 </Box>
                 
                 <Box sx={{
-                    borderTop: '1px solid',
-                    borderColor: 'divider',
-                    px: 2,
-                    py: 1.5,
+                    borderTop: '1px solid #e0e3e6',
+                    px: '16px',
+                    py: '10px',
                     display: 'grid',
                     gridTemplateColumns: {xs: '72px 1fr 92px', sm: '120px 1fr 120px'},
                     alignItems: 'center'
                 }}>
                     {step > 1 ? (
-                        <Button variant="outlined" color="inherit" onClick={() => setStep((cur) => cur - 1)}>
+                        <Button onClick={() => setStep((cur) => cur - 1)} sx={[modalTextBtnSx, {justifySelf: 'start'}]}>
                             Back
                         </Button>
                     ) : <Box/>}
                     <StepIndicator step={step}/>
                     {step < 3 ? (
                         <Button variant="contained" onClick={() => setStep((cur) => cur + 1)} disabled={!canContinue}
-                                sx={{justifySelf: 'end'}}>
+                                sx={[modalPrimaryBtnSx, {justifySelf: 'end', minWidth: 90, '&.Mui-disabled': {bgcolor: 'primary.main', color: '#fff', opacity: 0.4}}]}>
                             Next
                         </Button>
                     ) : (
-                        <Button variant="contained" onClick={onConfirm} disabled={saving} sx={{justifySelf: 'end'}}>
+                        <Button variant="contained" onClick={onConfirm} disabled={saving} sx={[modalPrimaryBtnSx, {justifySelf: 'end', minWidth: 90}]}>
                             {saving ? 'Saving…' : 'Confirm'}
                         </Button>
                     )}
@@ -921,77 +939,27 @@ const PublishWizard = ({
                 })}
             />
 
-            <Dialog
+            <ModalShell
                 open={closeConfirmOpen}
-                onClose={() => !saving && setCloseConfirmOpen(false)}
-                maxWidth="xs"
-                fullWidth
-                PaperProps={{
-                    sx: {
-                        borderRadius: 2,
-                        p: {xs: 2, sm: 3},
-                    },
-                }}
+                title="Are you sure?"
+                onClose={() => setCloseConfirmOpen(false)}
+                busy={saving}
+                width={450}
+                footer={
+                    <>
+                        <Button variant="outlined" onClick={discardPublishSettings} disabled={saving} sx={modalDangerBtnSx}>
+                            Discard
+                        </Button>
+                        <Button variant="contained" onClick={() => setCloseConfirmOpen(false)} disabled={saving} sx={modalPrimaryBtnSx}>
+                            Continue editing
+                        </Button>
+                    </>
+                }
             >
-                <IconButton
-                    aria-label="close"
-                    onClick={() => setCloseConfirmOpen(false)}
-                    disabled={saving}
-                    sx={{
-                        position: 'absolute',
-                        right: 12,
-                        top: 12,
-                        color: 'text.secondary',
-                    }}
-                >
-                    <IconX size={18}/>
-                </IconButton>
-                
-                <DialogContent sx={{textAlign: 'center', px: {xs: 1, sm: 2}, pt: 2.5, pb: 0}}>
-                    <Box
-                        sx={{
-                            width: 72,
-                            height: 72,
-                            borderRadius: '50%',
-                            bgcolor: '#fff1e5',
-                            color: '#ff8a1f',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            mx: 'auto',
-                            mb: 2.5,
-                        }}
-                    >
-                        <IconHandStop size={36}/>
-                    </Box>
-                    <Typography fontWeight={800} fontSize={20} mb={1.25}>
-                        Are you sure?
-                    </Typography>
-                    <Typography color="text.secondary" fontWeight={500} sx={{maxWidth: 360, mx: 'auto'}}>
-                        Publish settings are not saved yet. You can discard them or continue editing.
-                    </Typography>
-                </DialogContent>
-                
-                <DialogActions sx={{justifyContent: 'center', gap: 1, px: 0, pt: 3, pb: 0}}>
-                    <Button
-                        variant="outlined"
-                        color="error"
-                        onClick={discardPublishSettings}
-                        disabled={saving}
-                        sx={{borderRadius: 999, px: 2}}
-                    >
-                        Discard
-                    </Button>
-                    <Button
-                        variant="contained"
-                        onClick={() => setCloseConfirmOpen(false)}
-                        disabled={saving}
-                        sx={{borderRadius: 999, px: 2.5, bgcolor: '#1294f6', '&:hover': {bgcolor: '#0B84DC'}}}
-                    >
-                        Continue editing
-                    </Button>
-                </DialogActions>
-            </Dialog>
+                <Typography sx={modalTextSx}>
+                    Publish settings are not saved yet. You can discard them or continue editing.
+                </Typography>
+            </ModalShell>
         </Dialog>
     );
 };

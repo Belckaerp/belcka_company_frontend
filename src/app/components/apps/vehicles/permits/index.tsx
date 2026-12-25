@@ -46,6 +46,7 @@ import {selectColumn} from '../../inventory-new/shared/selectColumn';
 import FleetNav, {FLEET_PAGE_SX} from '../shared/fleet-nav';
 import {CARD_TONE, StatCard} from '../shared/common';
 import {DriverName, NoCompany, RegPlate} from '../shared';
+import InlineText from '../shared/inline-text';
 import {downloadExcel} from '../lib/csv';
 import {PERMIT_ORDER, PermitDrawer, PermitRejectDialog} from '../shared/permit-forms';
 import {
@@ -61,6 +62,7 @@ import {
 } from '../lib/types';
 import {NewPermit} from '../lib/requests';
 import {vehicleDetailUrl} from '../lib/detail-link';
+import {presentOptions} from '@/utils/uniqueFilterOptions';
 
 type Focus = 'all' | 'active' | 'attention';
 
@@ -125,13 +127,21 @@ const PermitsPage: React.FC = () => {
         refresh();
     };
 
+    // edited in the Reference column; only this row changes
+    const saveReference = async (id: number, reference: string) => {
+        const res = await api.post('vehicles/permits/update', {id, reference});
+        const saved: ParkingPermit | undefined = res.data?.info;
+        setPermits((prev) => prev.map((p) => (p.id === id ? {...p, reference: saved?.reference ?? reference} : p)));
+        toast.success('Reference saved.');
+    };
+
     // make / model by vehicle (the rows are current vehicles only)
 
     const [focus, setFocus] = useState<Focus>('all');
     const [search, setSearch] = useState('');
     const [filters, setFilters] = useState({state: '', vehicle: '', zone: '', type: ''});
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     const [selected, setSelected] = useState<Set<number>>(new Set());
     const [adding, setAdding] = useState(false);
     const [toReject, setToReject] = useState<ParkingPermit | null>(null);
@@ -265,9 +275,11 @@ const PermitsPage: React.FC = () => {
         columnHelper.accessor('reference', {
             header: 'Reference',
             cell: ({row}) => (
-                <Typography className="f-14" sx={{pl: 1}}>
-                    {row.original.reference || '-'}
-                </Typography>
+                <InlineText
+                    value={row.original.reference}
+                    maxLength={50}
+                    onSave={(next) => saveReference(row.original.id, next)}
+                />
             ),
         }),
         columnHelper.accessor('valid_from', {
@@ -394,15 +406,23 @@ const PermitsPage: React.FC = () => {
     const zoneOptions = [...new Map(all.map((p) => [p.zone.trim().toLowerCase(), p.zone.trim()])).entries()]
         .map(([value, label]) => ({value, label}))
         .sort((a, b) => a.label.localeCompare(b.label));
-    // the types on Add vehicle, "No type" first
-    const typeOptions = [
-        {value: 'none', label: 'No type'},
-        ...FLEET_TYPES.map((t) => ({value: String(t.id), label: t.name})),
-    ];
-    const stateOptions = (Object.keys(PERMIT_STATE) as PermitState[]).map((s) => ({
-        value: s,
-        label: PERMIT_STATE[s].label,
-    }));
+    // the types of the permits' vehicles, "No type" first (only those present)
+    const typeOptions = presentOptions(
+        [{value: 'none', label: 'No type'}, ...FLEET_TYPES.map((t) => ({value: String(t.id), label: t.name}))],
+        all,
+        (o) => o.value,
+        (p) => {
+            const type = typeByVehicle.get(p.vehicle_id);
+            return type === undefined ? undefined : type === '' ? 'none' : type;
+        },
+    );
+    // the states the permits are in
+    const stateOptions = presentOptions(
+        (Object.keys(PERMIT_STATE) as PermitState[]).map((s) => ({value: s, label: PERMIT_STATE[s].label})),
+        all,
+        (o) => o.value,
+        (p) => permitState(p),
+    );
 
     const cards: {
         key: Focus;
@@ -445,7 +465,7 @@ const PermitsPage: React.FC = () => {
             <FleetNav refresh={navRefresh} />
 
             <Box px={2} pt={2}>
-                <Typography variant="h5" fontWeight={700}>
+                <Typography variant="h5" fontWeight={600}>
                     Parking permits
                 </Typography>
                 <Typography variant="body2" color="textSecondary">
@@ -509,7 +529,7 @@ const PermitsPage: React.FC = () => {
                     />
                 </Stack>
                 <Stack direction="row" spacing={1}>
-                    <Button variant="outlined" startIcon={<IconDownload size={18} />} onClick={exportCsv}>
+                    <Button variant="contained" startIcon={<IconDownload size={18} />} onClick={exportCsv}>
                         {selected.size ? `Export ${selected.size} selected` : 'Export Excel'}
                     </Button>
                     <Button
@@ -539,11 +559,7 @@ const PermitsPage: React.FC = () => {
             <ConfirmDialog
                 open={!!toRemove}
                 title="Remove permit"
-                message={
-                    toRemove
-                        ? `Remove ${toRemove.zone} from ${toRemove.registration ?? 'this vehicle'}?`
-                        : ''
-                }
+                message={toRemove ? `Remove ${toRemove.zone} from ${toRemove.registration ?? 'this vehicle'}?` : ''}
                 onClose={() => setToRemove(null)}
                 onConfirm={async () => {
                     if (!toRemove) return;

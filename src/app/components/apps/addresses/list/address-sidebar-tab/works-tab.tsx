@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Box,
   Button,
@@ -15,9 +21,9 @@ import {
   DialogActions,
   Autocomplete,
   Badge,
-  Drawer,
   Skeleton,
 } from "@mui/material";
+import Drawer from "@/app/components/common/CenterDrawer";
 import { Stack } from "@mui/system";
 import {
   IconChevronRight,
@@ -28,11 +34,13 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
+import {
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import toast from "react-hot-toast";
 import WorkDetailPage from "@/app/components/works";
 import Image from "next/image";
-import { useSession } from "next-auth/react";
-import { User } from "next-auth";
 import { format } from "date-fns";
 import ChecklogDetailPage from "../../../time-clock/time-clock-details/checklogs/checklog-details";
 import AddPricework from "../../../time-clock/time-clock-details/pricework/add-pricework";
@@ -62,7 +70,6 @@ export const WorksTab = ({
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedIds, setSelectedIds] = useState<number>(0);
   const [open, setOpen] = useState<boolean>(false);
-  const [filterOptions, setFilterOptions] = useState<any[]>([]);
   const [filters, setFilters] = useState<FilterState>({ type: "" });
   const [tempFilters, setTempFilters] = useState<FilterState>(filters);
   const [openSidebar, setOpenSidebar] = useState(false);
@@ -76,28 +83,7 @@ export const WorksTab = ({
   const [selectedPricework, setSelectedPricework] = useState<any>(null);
   const [selectedWorkId, setSelectedWorkId] = useState(null);
   const [fetchWork, setFetchWork] = useState(false);
-  const [trade, setTrade] = useState<any[]>([]);
   const requestSequenceRef = useRef(0);
-  const session = useSession();
-
-  const user = session.data?.user as User & {
-    company_id?: string | number | null;
-  };
-
-  useEffect(() => {
-    const fetchTrades = async () => {
-      try {
-        const res = await api.get(
-          `get-company-resources?flag=tradeList&company_id=${user.company_id}`,
-        );
-        if (res.data) setTrade(res.data.info);
-      } catch (err) {
-        console.error("Failed to fetch trades", err);
-      }
-    };
-    fetchTrades();
-  }, [user?.company_id]);
-
   const fetchWorkTabData = useCallback(async () => {
     const requestId = ++requestSequenceRef.current;
     const trimmedSearch = searchWork.trim();
@@ -175,25 +161,14 @@ export const WorksTab = ({
     checkinEndDate,
   ]);
 
-  useEffect(() => {
-    if (!trade || trade.length === 0) {
-      setFilterOptions([]);
-      return;
-    }
-
-    const uniqueTradesMap = new Map<number, any>();
-
-    trade.forEach((item: any) => {
-      if (item.id && !uniqueTradesMap.has(item.id)) {
-        uniqueTradesMap.set(item.id, {
-          id: item.id,
-          name: item.name,
-        });
-      }
-    });
-
-    setFilterOptions(Array.from(uniqueTradesMap.values()));
-  }, [trade]);
+  // Trade filter only offers the trades present in the loaded works.
+  const filterOptions = useVisibleFilterOptions(
+    useMemo(
+      () => uniqueOptionsFromRows(tabData, "trade_id", "trade_name"),
+      [tabData],
+    ),
+    Boolean(filters.type),
+  );
 
   const formatHour = (val: string | number | null | undefined): string => {
     if (val === null || val === undefined) return "-";
@@ -401,7 +376,7 @@ export const WorksTab = ({
             setTempFilters(filters);
             setOpen(true);
           }}
-          sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+          sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
         >
           <IconFilter width={18} />
         </Button>
@@ -418,7 +393,7 @@ export const WorksTab = ({
           <IconButton
             aria-label="close"
             onClick={() => setOpen(false)}
-            size="large"
+            size="small"
             sx={{
               position: "absolute",
               right: 12,
@@ -426,11 +401,9 @@ export const WorksTab = ({
               color: (theme) => theme.palette.grey[900],
               backgroundColor: "transparent",
               zIndex: 10,
-              width: 50,
-              height: 50,
             }}
           >
-            <IconX size={40} style={{ width: 40, height: 40 }} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
 
@@ -540,7 +513,7 @@ export const WorksTab = ({
                   >
                     Pricework
                   </Box>
-                  <Typography fontWeight="bold">{work.work_type}</Typography>
+                  <Typography fontWeight={600}>{work.work_type}</Typography>
                   <Typography variant="body2" color="text.secondary" mt={0.5}>
                     {work.user_name} · {work.team_name}
                   </Typography>
@@ -551,7 +524,7 @@ export const WorksTab = ({
                   </Typography>
                 </Box>
                 <Typography
-                  fontWeight="bold"
+                  fontWeight={600}
                   fontSize="1.1rem"
                   sx={{ whiteSpace: "nowrap" }}
                 >
@@ -719,12 +692,12 @@ export const WorksTab = ({
                 >
                   <Box sx={{ flexGrow: 1 }}>
                     <Typography
-                      fontWeight="bold"
+                      fontWeight={600}
                       sx={{ fontSize: { xs: "1rem", sm: "1.125rem" } }}
                     >
                       {work.name}
                     </Typography>
-                    <Typography fontWeight="bold" color="textSecondary">
+                    <Typography fontWeight={600} color="textSecondary">
                       {work.user_name}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
@@ -752,14 +725,14 @@ export const WorksTab = ({
                   )}
 
                   <Stack>
-                    <Typography fontWeight="bold" fontSize="1.25rem">
+                    <Typography fontWeight={600} fontSize="1.25rem">
                       {work.pricework_amount
                         ? formatCurrencyAmount(work, work.pricework_amount)
                         : null}
                     </Typography>
                     {parseFloat(work.total_work_hours) > 0 && (
                       <Stack direction="row" spacing={1} alignItems="center">
-                        <Typography fontWeight="bold" fontSize="1.25rem">
+                        <Typography fontWeight={600} fontSize="1.25rem">
                           {formatHour(work.total_work_hours)} H
                         </Typography>
                         <IconButton>
@@ -832,12 +805,8 @@ export const WorksTab = ({
         onClose={closePriceworkDetailsSidebar}
         PaperProps={{
           sx: {
-            borderRadius: 0,
-            boxShadow: "none",
-            overflow: "hidden",
             width: "504px",
-            borderTopLeftRadius: 18,
-            borderBottomLeftRadius: 18,
+            backgroundColor: "#fff",
           },
         }}
       >
@@ -854,12 +823,8 @@ export const WorksTab = ({
         onClose={closeAddPriceworkSidebar}
         PaperProps={{
           sx: {
-            borderRadius: 0,
-            boxShadow: "none",
-            overflow: "hidden",
             width: "504px",
-            borderTopLeftRadius: 18,
-            borderBottomLeftRadius: 18,
+            backgroundColor: "#fff",
           },
         }}
       >

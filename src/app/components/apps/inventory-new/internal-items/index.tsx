@@ -48,6 +48,11 @@ import LinkedSupplierItemsTable from "../shared/LinkedSupplierItemsTable";
 import LinkSupplierItemsDialog from "../shared/LinkSupplierItemsDialog";
 import ColumnVisibilityButton from "../shared/ColumnVisibilityButton";
 import FilterButton from "../shared/FilterButton";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import { keepVisibleSelection, selectColumn } from "../shared/selectColumn";
 import { money, useInventoryOptions } from "../shared/useInventoryOptions";
 import SupplierItemDrawer, {
@@ -59,6 +64,11 @@ import InternalItemDrawer, {
   InternalItemForm,
 } from "./form";
 import InternalItemDetails from "./view-details";
+
+const INTERNAL_ITEM_STATUS_OPTIONS = [
+  { value: "1", label: "Active" },
+  { value: "0", label: "Inactive" },
+];
 
 const InternalItemList: React.FC = () => {
   const session = useSession();
@@ -91,6 +101,22 @@ const InternalItemList: React.FC = () => {
   const [editingNameId, setEditingNameId] = useState<number | null>(null);
   const [nameInput, setNameInput] = useState("");
   const [savingNameId, setSavingNameId] = useState<number | null>(null);
+
+  // Filter options only offer statuses/categories present in the loaded items.
+  const itemFiltersActive = Boolean(filters.status || filters.category_id);
+  const statusFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      INTERNAL_ITEM_STATUS_OPTIONS,
+      data,
+      (o) => o.value,
+      (r: any) => (r.status ? "1" : "0"),
+    ),
+    itemFiltersActive,
+  );
+  const categoryFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "category_id", "category_name"),
+    itemFiltersActive,
+  );
 
   const saveName = async (item: any) => {
     const next = nameInput.trim();
@@ -631,15 +657,13 @@ const InternalItemList: React.FC = () => {
     <PermissionGuard permission="Internal Products">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
       >
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -678,15 +702,12 @@ const InternalItemList: React.FC = () => {
                 {
                   key: "status",
                   label: "Status",
-                  options: [
-                    { value: "1", label: "Active" },
-                    { value: "0", label: "Inactive" },
-                  ],
+                  options: statusFilterOptions,
                 },
                 {
                   key: "category_id",
                   label: "Category",
-                  options: options.categories.map((c) => ({
+                  options: categoryFilterOptions.map((c) => ({
                     value: c.id,
                     label: c.name,
                   })),
@@ -700,10 +721,8 @@ const InternalItemList: React.FC = () => {
                 onClick={clearFocus}
                 sx={{
                   mt: { xs: 1, sm: 0 },
-                  minHeight: 34,
-                  height: 34,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
                 aria-label="Show all items"
               >
@@ -721,12 +740,12 @@ const InternalItemList: React.FC = () => {
                 )
               }
               sx={{ mt: { xs: 1, sm: 0 } }}
-            >
-              <IconFileExport width={18} /> Export
+              startIcon={<IconFileExport size={16} />}
+            >Export
             </Button>
             <Button
               variant="contained"
-              startIcon={<IconFileImport width={18} />}
+              startIcon={<IconFileImport size={16} />}
               onClick={() => setImportOpen(true)}
             >
               Import

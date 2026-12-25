@@ -40,12 +40,12 @@ import {
   IconClock,
   IconEdit,
   IconNotes,
-  IconPlaylistAdd,
   IconSearch,
   IconTrash,
   IconX,
   IconInfoCircle,
   IconFileImport,
+  IconPlaylistAdd,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
@@ -64,6 +64,7 @@ import { IconEye } from "@tabler/icons-react";
 import AddEditTool from "../add-edit";
 import AssignUserTool from "../assign-user";
 import ProductAddEdit from "../../products/create";
+import StoreModal from "../../modals/store-model";
 import HireHistory from "../history";
 import { AxiosResponse } from "axios";
 import ArchiveTools from "../archive";
@@ -79,6 +80,8 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 dayjs.extend(customParseFormat);
 interface TableRow {
   id: number;
@@ -141,7 +144,7 @@ const ToolsList = () => {
       enabled: !!user?.id,
     });
 
-  const storedStore = Cookies.get(`tools_store_${user.id}_${user.company_id}`);
+  const storedStore = Cookies.get(`user_store_${user.id}_${user.company_id}`);
   const activeStore = storedStore ? JSON.parse(storedStore) : null;
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const openMenu = Boolean(anchorEl);
@@ -174,6 +177,7 @@ const ToolsList = () => {
   const [viewDrawerOpen, setViewDrawerOpen] = useState(false);
   const [trades, setTrades] = useState<any[]>([]);
   const [stores, setStores] = useState<any[]>([]);
+  const [storesLoaded, setStoresLoaded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [openStoreDialog, setOpenStoreDialog] = useState(false);
   const [selectedStore, setSelectedStore] = useState<number | null>(null);
@@ -314,18 +318,17 @@ const ToolsList = () => {
     setOpenTradeModal(false);
   };
 
+  const saveSelectedStore = (store: { id: number; name: string }) => {
+    const value = JSON.stringify({ id: store.id, name: store.name });
+    Cookies.set(`user_store_${user.id}_${user.company_id}`, value, { expires: 365 });
+    Cookies.set(`tools_store_${user.id}_${user.company_id}`, value, { expires: 365 });
+  };
+
   const handleStoreChange = (storeId: number) => {
     const selectedStore = stores.find((s) => s.id === storeId);
     if (!selectedStore || !user?.id) return;
 
-    Cookies.set(
-      `tools_store_${user.id}_${user.company_id}`,
-      JSON.stringify({
-        id: selectedStore.id,
-        name: selectedStore.name,
-      }),
-      { expires: 365 },
-    );
+    saveSelectedStore(selectedStore);
 
     // activeStore is read from the cookie on render, so the table reloads for the new store.
     // Fetching here would still use the previous store.
@@ -336,6 +339,11 @@ const ToolsList = () => {
 
   useEffect(() => {
     if (!user?.id) return;
+
+    if (stores.length === 1 && activeStore?.id !== stores[0].id) {
+      handleStoreChange(stores[0].id);
+      return;
+    }
 
     if (storedStore) {
       const store = JSON.parse(storedStore);
@@ -642,6 +650,8 @@ const ToolsList = () => {
       }
     } catch (err) {
       console.error("Failed to fetch inventory resources", err);
+    } finally {
+      setStoresLoaded(true);
     }
   };
 
@@ -1141,48 +1151,14 @@ const ToolsList = () => {
 
   return (
     <PermissionGuard permission="Tools">
-      <Dialog open={!activeStore?.id} disableEscapeKeyDown>
-        <DialogTitle>Select Store</DialogTitle>
-        <DialogContent sx={{ minWidth: 300 }}>
-          <Typography variant="body2" mb={2}>
-            Please select a store to view its tools.
-          </Typography>
-          <Select
-            fullWidth
-            size="small"
-            displayEmpty
-            value={""}
-            onChange={(e) => {
-              const storeId = Number(e.target.value);
-              const store = stores.find((s) => s.id === storeId);
-              if (store) {
-                Cookies.set(
-                  `tools_store_${user.id}_${user.company_id}`,
-                  JSON.stringify({
-                    id: store.id,
-                    name: store.name,
-                  }),
-                  { expires: 365 },
-                );
-                setStoreId(store.id);
-                window.location.reload();
-              }
-            }}
-          >
-            <MenuItem value="" disabled>
-              Select Store
-            </MenuItem>
-            {stores.map((store) => (
-              <MenuItem key={store.id} value={store.id}>
-                {store.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </DialogContent>
-      </Dialog>
+      <StoreModal
+        open={stores.length > 1 && !activeStore?.id}
+        stores={stores}
+        onConfirm={(store) => handleStoreChange(store.id)}
+      />
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
@@ -1210,9 +1186,9 @@ const ToolsList = () => {
               sx={{ width: 400 }}
             />
           </DialogContent>
-          <DialogActions>
-            <Button onClick={() => handleTradeClose()} color="error">
-              Cancel
+          <DialogActions disableSpacing sx={modalFooterSx}>
+            <Button onClick={() => handleTradeClose()} variant="outlined">
+              Close
             </Button>
             <Button
               onClick={() => {
@@ -1262,15 +1238,15 @@ const ToolsList = () => {
               sx={{ width: 400 }}
             />
           </DialogContent>
-          <DialogActions>
+          <DialogActions disableSpacing sx={modalFooterSx}>
             <Button
               onClick={() => {
                 setOpenCategoryModal(false);
                 setDraftCategories([]);
               }}
-              color="error"
+              variant="outlined"
             >
-              Cancel
+              Close
             </Button>
             <Button
               onClick={() => {
@@ -1339,14 +1315,15 @@ const ToolsList = () => {
               </Box>
             )}
           </DialogContent>
-          <DialogActions>
+          <DialogActions disableSpacing sx={modalFooterSx}>
             <Button
               onClick={() => {
                 setOpenImageManager(false);
                 setNewMainImage(null);
               }}
+              variant="outlined"
             >
-              Cancel
+              Close
             </Button>
             <Button
               variant="contained"
@@ -1369,7 +1346,7 @@ const ToolsList = () => {
             },
           }}
         >
-          <IconButton
+          <IconButton size="small"
             onClick={() => setOpenPreview(false)}
             color="primary"
             sx={{
@@ -1384,7 +1361,7 @@ const ToolsList = () => {
               },
             }}
           >
-            <IconX />
+            <IconX size={18} />
           </IconButton>
 
           <Box
@@ -1411,9 +1388,7 @@ const ToolsList = () => {
         </Dialog>
         {/* Render the search and table */}
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -1439,7 +1414,7 @@ const ToolsList = () => {
             />
             <Button
               variant="contained"
-              startIcon={<IconFileImport width={18} />}
+              startIcon={<IconFileImport size={16} />}
               onClick={handleModelOpen}
             >
               Import
@@ -1451,7 +1426,9 @@ const ToolsList = () => {
                 sx={{ cursor: "pointer" }}
                 onClick={handleStoreOpen}
               >
-                {stores.find((s) => s.id === storeId)?.name || "Select Store"}
+                {stores.find((s) => s.id === (storeId ?? activeStore?.id))?.name ||
+                  (stores.length === 1 ? stores[0].name : "") ||
+                  (storesLoaded ? "Select Store" : activeStore?.name || "")}
               </Typography>
 
               <Menu
@@ -1490,7 +1467,7 @@ const ToolsList = () => {
               }}
             >
               <DialogTitle sx={{ p: 0 }}>
-                <Typography color="GrayText" fontWeight={700}>
+                <Typography color="text.primary" fontWeight={500} fontSize="1rem">
                   Upload Your File
                 </Typography>
                 <IconButton
@@ -1502,7 +1479,7 @@ const ToolsList = () => {
                     backgroundColor: "transparent",
                   }}
                 >
-                  <IconX size={40} />
+                  <IconX size={18} />
                 </IconButton>
               </DialogTitle>
 
@@ -1623,13 +1600,7 @@ const ToolsList = () => {
               </Button>
             )}
 
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ mr: 1, ml:1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -1725,7 +1696,7 @@ const ToolsList = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                               fontWeight: 600,
@@ -1764,7 +1735,7 @@ const ToolsList = () => {
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "0.875rem",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                               },
@@ -1790,6 +1761,14 @@ const ToolsList = () => {
                 </FormGroup>
               </Box>
             </Popover>
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={18} />}
+              onClick={() => setDrawerOpen(true)}
+              sx={{ mt: { xs: 1, sm: 0 }, flexShrink: 0, whiteSpace: "nowrap" }}
+            >
+              Add Tool
+            </Button>
             <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
               <DialogTitle>Confirm Archive</DialogTitle>
               <DialogContent>
@@ -1860,29 +1839,7 @@ const ToolsList = () => {
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();
-                    setDrawerOpen(true);
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add New
-                </Link>
-              </MenuItem>
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
+                    setSelectedStore(storeId ?? activeStore?.id ?? null);
                     setOpenStoreDialog(true);
                   }}
                   style={{
@@ -2081,11 +2038,19 @@ const ToolsList = () => {
           <DialogTitle>Select Store</DialogTitle>
 
           <DialogContent>
+            <Typography variant="body2" color="text.secondary" mb={2}>
+              Choose the store to add this product to.
+            </Typography>
             <Select
               fullWidth
+              size="small"
+              displayEmpty
               value={selectedStore || ""}
               onChange={(e) => setSelectedStore(Number(e.target.value))}
             >
+              <MenuItem value="" disabled>
+                Select store
+              </MenuItem>
               {stores.map((store) => (
                 <MenuItem key={store.id} value={store.id}>
                   {store.name}
@@ -2234,8 +2199,8 @@ const ToolsList = () => {
                         <TableCell
                           key={header.id}
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width:
                               header.column.id === "actions" ? 100 : "auto",
 
@@ -2263,7 +2228,7 @@ const ToolsList = () => {
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),

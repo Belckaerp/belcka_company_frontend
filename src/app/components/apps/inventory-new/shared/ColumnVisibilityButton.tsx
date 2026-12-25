@@ -4,11 +4,10 @@ import {
   Box,
   FormControlLabel,
   FormGroup,
-  IconButton,
   Popover,
   TextField,
 } from "@mui/material";
-import { IconEye } from "@tabler/icons-react";
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 
 const labelSx = {
@@ -21,7 +20,7 @@ const labelSx = {
   textTransform: "none",
   "&:hover": { backgroundColor: "#f8fafc" },
   "& .MuiFormControlLabel-label": {
-    fontSize: "14px",
+    fontSize: "0.875rem",
     lineHeight: 1.35,
     whiteSpace: "nowrap",
   },
@@ -37,8 +36,8 @@ const columnLabel = (col: any) =>
         .replace(/^./, (str: string) => str.toUpperCase())
         .trim());
 
-// Eye button + popover to show / hide columns, same as the other inventory lists.
-const ColumnVisibilityButton: React.FC<{ table: any }> = ({ table }) => {
+// Outlined "Columns ▾" button + popover to show / hide columns.
+const ColumnVisibilityButton: React.FC<{ table: any; label?: string; sx?: any }> = ({ table, label, sx }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [search, setSearch] = useState("");
 
@@ -55,13 +54,9 @@ const ColumnVisibilityButton: React.FC<{ table: any }> = ({ table }) => {
 
   return (
     <>
-      <IconButton
-        onClick={(e) => setAnchorEl(e.currentTarget)}
-        sx={{ ml: 1 }}
-        color="primary"
-      >
-        <IconEye />
-      </IconButton>
+      <ColumnsButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={sx}>
+        {label}
+      </ColumnsButton>
       <Popover
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}

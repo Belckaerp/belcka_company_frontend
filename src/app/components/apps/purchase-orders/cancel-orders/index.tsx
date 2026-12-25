@@ -4,13 +4,11 @@ import React, { useEffect, useState } from "react";
 import {
   Box,
   Button,
-  Divider,
-  Drawer,
   IconButton,
   Typography,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { IconDownload, IconX } from "@tabler/icons-react";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
+import { IconDownload } from "@tabler/icons-react";
 import api from "@/utils/axios";
 
 interface Props {
@@ -72,44 +70,22 @@ const CancelOrder: React.FC<Props> = ({ open, onClose, companyId, id }) => {
         width: 450,
         "& .MuiDrawer-paper": {
           width: 450,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "#fff",
           display: "flex",
           flexDirection: "column",
         },
       }}
     >
-      <Box
-        display={"flex"}
-        alignItems={"center"}
-        justifyContent={"space-between"}
-      >
-        <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
-          </IconButton>
-          <Typography variant="h6" fontWeight={600}>
-            Cancel Order
-          </Typography>
-          {product?.order_id}
-        </Box>
-        <IconButton onClick={onClose}>
-          <IconX />
-        </IconButton>
-      </Box>
-      <Divider sx={{ p: 1 }} />
-      <Box
-        sx={{
-          flex: 1,
-          overflowY: "auto",
-          paddingRight: 1,
-          px: 4,
-        }}
-      >
+      <PopupHeader
+        title="Cancel Order"
+        subtitle={product?.order_id}
+        onClose={onClose}
+      />
+      <Box sx={popupBodySx}>
         <Typography
           color="textSecondary"
           variant="body1"
-          fontWeight={600}
+          fontWeight={500}
           className="f-14"
           sx={{
             display: "-webkit-box",
@@ -144,7 +120,7 @@ const CancelOrder: React.FC<Props> = ({ open, onClose, companyId, id }) => {
                 <Typography
                   color="textSecondary"
                   variant="body1"
-                  fontWeight={600}
+                  fontWeight={500}
                   className="f-14"
                 >
                   {group.date}
@@ -189,29 +165,15 @@ const CancelOrder: React.FC<Props> = ({ open, onClose, companyId, id }) => {
           </Box>
         ))}
       </Box>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "start",
-          gap: 2,
-          p: 2,
-          mt: "auto",
-        }}
-      >
+      <PopupFooter>
         <Button
           color="inherit"
           onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
+          variant="outlined"
         >
           Close
         </Button>
-      </Box>
+      </PopupFooter>
     </Drawer>
   );
 };

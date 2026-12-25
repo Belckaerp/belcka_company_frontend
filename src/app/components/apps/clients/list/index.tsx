@@ -1,67 +1,47 @@
 "use client";
-import React, { useState, useMemo, useCallback } from "react";
-import {
-  TableContainer,
-  Table,
-  TableRow,
-  TableCell,
-  TableBody,
-  TableHead,
-  Typography,
-  Box,
-  Grid,
-  Button,
-  Divider,
-  IconButton,
-  Stack,
-  TextField,
-  InputAdornment,
-  MenuItem,
-  Tooltip,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogActions,
-  Menu,
-  ListItemIcon,
-  Chip,
-  Popover,
-  FormGroup,
-  FormControlLabel,
-  Checkbox,
-} from "@mui/material";
+import React, { useState } from "react";
+import { Avatar, Box, Button, Divider, IconButton, Stack, TextField, Tooltip } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
-import {
-  IconDotsVertical,
-  IconEdit,
-  IconEye,
-  IconNotes,
-  IconPlus,
-  IconSearch,
-  IconTrash,
-  IconX,
-} from "@tabler/icons-react";
-import api from "@/utils/axios";
+import { IconArchive, IconCopy, IconPencil, IconPlus } from "@tabler/icons-react";
 import dayjs from "dayjs";
-import customParseFormat from "dayjs/plugin/customParseFormat";
-import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import toast from "react-hot-toast";
-import Link from "next/link";
+import { AxiosResponse } from "axios";
+import api from "@/utils/axios";
+import { useServerTable } from "@/hooks/useServerTable";
+import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
+import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
+import ColumnVisibilityButton from "@/app/components/apps/inventory-new/shared/ColumnVisibilityButton";
+import { selectColumn } from "@/app/components/apps/inventory-new/shared/selectColumn";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
+import {
+  ConfirmModal,
+  ModalField,
+  ModalShell,
+  modalDangerBtnSx,
+  modalOutlinedBtnSx,
+  modalPrimaryBtnSx,
+  modalTextBtnSx,
+  modalTextSx,
+} from "@/app/components/apps/surveys/shared/FormModal";
+import {
+  actionSx,
+  ddmmyyyy,
+  pillSx,
+  tableHeadSx,
+  toolbarButtonSx,
+  toolbarRowSx,
+  toolbarSearchSx,
+} from "@/app/components/apps/surveys/shared/listStyle";
 import ArchiveClient from "../archive";
-import AuthRegister from "../../settings/auth";
-import EditClient from "@/app/components/apps/clients/edit";
-import relativeTime from "dayjs/plugin/relativeTime";
-import PermissionGuard from "@/app/auth/PermissionGuard";
-import { IconTableColumn } from "@tabler/icons-react";
-import Image from "next/image";
-import SkeletonLoader from "@/app/components/SkeletonLoader";
+import ClientForm from "../form";
 
-dayjs.extend(relativeTime);
-
-dayjs.extend(customParseFormat);
+// System Administration › General › Clients, in the client's list look (admin/Clients): a toolbar with search,
+// Columns, Archived clients and Add client, a table (Name | Email | Invite Link | Status | Project |
+// Invite Date | Expires In | Actions) and the paging footer. Add, edit, archive and re-invite open the client's
+// centred modals. Same APIs and behaviour as before.
 
 export type ClientList = {
   id: number;
@@ -79,74 +59,49 @@ export type ClientList = {
   expire_date: string;
 };
 
-import { useServerTable } from "@/hooks/useServerTable";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
-import { AxiosResponse } from "axios";
-import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
-import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
-import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
+// Red pill for an expired invite (client's danger colours), next to the shared soft pills.
+const expiredPillSx = { ...pillSx("grey"), bgcolor: "#fbeff1", color: "#b74653" };
+// Small outlined buttons inside a row (Copy link, Re-invite): 30px, as tall as the row's icon buttons.
+const rowButtonSx = [modalOutlinedBtnSx, { "&&&": { minHeight: 30, height: 30, px: "10px", py: 0, fontSize: "0.8rem" } }];
+// Disabled blue button (client's .button.primary:disabled): the same blue, faded, white text.
+const disabledPrimarySx = { "&.Mui-disabled": { bgcolor: "primary.main", color: "#fff", opacity: 0.4 } };
+
+const columnHelper = createColumnHelper<ClientList>();
 
 const ClientList = () => {
   const [data, setData] = useState<ClientList[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
   const [fetchClient, setFetchClient] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
-  const handleSelectAllRows = (checked: boolean) => {
-    if (checked) {
-      const allIds = data.map((item: any) => item.id);
-      setSelectedRowIds(new Set(allIds));
-    } else {
-      setSelectedRowIds(new Set());
-    }
-  };
 
-  const [openDialog, setOpenDialog] = useState(false);
-  const [openActiveDialog, setOpenActiveDialog] = useState(false);
-  const [selectedClientId, setSelectedClientId] = useState<number | null>();
-  const [selectedTaskId, setSelectedTaskId] = useState<number>(0);
-  const [usersToDelete, setUsersToDelete] = useState<number[]>([]);
-  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
-  const [anchorEl2, setAnchorEl2] = React.useState<null | HTMLElement>(null);
-  const [search, setSearch] = useState("");
+  // Archived list
+  const [archiveDrawerOpen, setArchiveDrawerOpen] = useState(false);
 
-  const [open, setOpen] = useState(false);
-  const [openEdit, setOpenEdit] = useState(false);
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const openMenu = Boolean(anchorEl);
-  const [archiveDrawerOpen, setarchiveDrawerOpen] = useState(false);
+  // Add / edit (formFor: null = closed, 0 = add, id = edit), then the new client's invite link
+  const [formFor, setFormFor] = useState<number | null>(null);
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
+
+  // Archive (selected rows)
+  const [usersToArchive, setUsersToArchive] = useState<number[]>([]);
+  const [archiving, setArchiving] = useState(false);
+
+  // Re-invite an expired client
+  const [reinviteId, setReinviteId] = useState<number | null>(null);
   const [expireDate, setExpireDate] = useState("");
+  const [reinviting, setReinviting] = useState(false);
 
   const session = useSession();
-  const id = session.data?.user as User & {
-    company_id?: number | null;
-    id?: string;
-  };
-  const { columnVisibility, onColumnVisibilityChange } =
-    usePersistentColumnVisibility({
-      storageKey: `cv_${id?.company_id}_${id?.id}_clients`,
-      enabled: !!id?.id,
-    });
+  const id = session.data?.user as User & { company_id?: number | null; id?: string };
+  const { columnVisibility, onColumnVisibilityChange } = usePersistentColumnVisibility({
+    storageKey: `cv_${id?.company_id}_${id?.id}_clients`,
+    enabled: !!id?.id,
+  });
 
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-  const handlePopoverOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl2(event.currentTarget);
-  };
-  const handlePopoverClose = () => setAnchorEl2(null);
-  // Fetch data
   const fetchClients = async () => {
     setFetchClient(true);
     try {
       let url = `company-clients/get?company_id=${id.company_id}&page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}`;
-      if (searchTerm) {
-        url += `&search=${encodeURIComponent(searchTerm)}`;
-      }
-
+      if (searchTerm) url += `&search=${encodeURIComponent(searchTerm)}`;
       const res: AxiosResponse<any> = await api.get(url);
       if (res.data) {
         setData(res.data.info);
@@ -160,380 +115,186 @@ const ClientList = () => {
     }
   };
 
-  const formatDate = (date: string | undefined) => {
-    return dayjs(date ?? "").isValid() ? dayjs(date).format("DD/MM/YYYY") : "-";
-  };
-
-  const handleEdit = useCallback((id: number) => {
-    setSelectedTaskId(id);
-    setOpenEdit(true);
-  }, []);
-
-  const filteredData = useMemo(() => {
-    return data;
-  }, [data]);
-
-  const handleCopy = (link: string) => {
-    const codeToCopy = link ?? "";
-
-    if (navigator.clipboard) {
-      navigator.clipboard
-        .writeText(codeToCopy)
-        .then(() => toast.success("Invitation link copied!"))
-        .catch((err) => {
-          console.error("Clipboard API failed:", err);
-          fallbackCopyCode(codeToCopy);
-        });
-    } else {
-      fallbackCopyCode(codeToCopy);
-    }
-  };
-
-  const fallbackCopyCode = (codeToCopy: string) => {
-    const textArea = document.createElement("textarea");
-    textArea.value = codeToCopy;
-    document.body.appendChild(textArea);
-    textArea.select();
-    try {
-      document.execCommand("copy");
+  const copyText = (text: string, done?: () => void) => {
+    const ok = () => {
       toast.success("Invitation link copied!");
-    } catch (err) {
-      console.error("Fallback failed:", err);
-      toast.error("Failed to copy invitation link!");
-    } finally {
-      document.body.removeChild(textArea);
-    }
-  };
-
-  const tableContainerRef = React.useRef<HTMLDivElement>(null);
-  const [isScrollable, setIsScrollable] = React.useState(false);
-
-  React.useEffect(() => {
-    const checkScroll = () => {
-      if (tableContainerRef.current) {
-        setIsScrollable(
-          tableContainerRef.current.scrollWidth >
-            tableContainerRef.current.clientWidth,
-        );
+      done?.();
+    };
+    const fallback = () => {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand("copy");
+        ok();
+      } catch (err) {
+        console.error("Fallback failed:", err);
+        toast.error("Failed to copy invitation link!");
+      } finally {
+        document.body.removeChild(textArea);
       }
     };
-    checkScroll();
-    window.addEventListener("resize", checkScroll);
-
-    const observer = new MutationObserver(checkScroll);
-    if (tableContainerRef.current) {
-      observer.observe(tableContainerRef.current, {
-        childList: true,
-        subtree: true,
-        characterData: true,
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(ok).catch((err) => {
+        console.error("Clipboard API failed:", err);
+        fallback();
       });
+    } else {
+      fallback();
     }
+  };
 
-    return () => {
-      window.removeEventListener("resize", checkScroll);
-      observer.disconnect();
-    };
-  }, []);
+  const handleArchive = async () => {
+    setArchiving(true);
+    try {
+      const response: AxiosResponse<any> = await api.post("company-clients/archive", { client_ids: usersToArchive.join(",") });
+      toast.success(response.data.message);
+      setSelectedRowIds(new Set());
+      await fetchClients();
+    } catch {
+      // the API interceptor shows the error
+    } finally {
+      setArchiving(false);
+      setUsersToArchive([]);
+    }
+  };
 
-  const columnHelper = createColumnHelper<ClientList>();
+  const handleReinvite = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setReinviting(true);
+    try {
+      const response: AxiosResponse<any> = await api.post("company-clients/reactivate-invitation", { id: reinviteId, expire_date: expireDate });
+      toast.success(response.data.message);
+      setReinviteId(null);
+      await fetchClients();
+    } catch {
+      // stays open; the API interceptor shows the error
+    } finally {
+      setReinviting(false);
+    }
+  };
+
   const columns = [
-    {
-      id: "select",
-      header: ({ table }: any) => (
-        <Stack direction="row" alignItems="center">
-          <CustomCheckbox
-            className="header-checkbox"
-            checked={
-              selectedRowIds.size === filteredData.length &&
-              filteredData.length > 0
-            }
-            indeterminate={
-              selectedRowIds.size > 0 &&
-              selectedRowIds.size < filteredData.length
-            }
-            onClick={(e) => e.stopPropagation()}
-            onChange={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              handleSelectAllRows(e.target.checked);
-            }}
-          />
-        </Stack>
-      ),
-      cell: ({ row }: any) => {
-        const item = row.original;
-        const isChecked = selectedRowIds.has(item.id);
-        const isHovered = hoveredRow === item.id;
-        const showCheckbox = isChecked || isHovered;
-
-        return (
-          <Stack
-            direction="row"
-            alignItems="center"
-            onMouseEnter={() => setHoveredRow(item.id)}
-            onMouseLeave={() => setHoveredRow(null)}
-            sx={{ pl: 1 }}
-          >
-            <CustomCheckbox
-              checked={isChecked}
-              onClick={(e) => e.stopPropagation()}
-              onChange={(e) => {
-                e.stopPropagation();
-                e.preventDefault();
-                const newSelected = new Set(selectedRowIds);
-                if (isChecked) {
-                  newSelected.delete(item.id);
-                } else {
-                  newSelected.add(item.id);
-                }
-                setSelectedRowIds(newSelected);
-              }}
-              sx={{
-                opacity: showCheckbox ? 1 : 0,
-                pointerEvents: showCheckbox ? "auto" : "none",
-                transition: "opacity 0.2s ease",
-              }}
-            />
-          </Stack>
-        );
-      },
-    },
+    selectColumn(data, selectedRowIds, setSelectedRowIds),
     columnHelper.accessor("name", {
       id: "name",
-      header: () => (
-        <Stack direction="row" alignItems="center" spacing={4}>
-          <Typography variant="subtitle2" fontWeight="inherit">
-            Name
-          </Typography>
-        </Stack>
-      ),
+      header: "Name",
       enableSorting: true,
       cell: ({ row }) => {
-        const item = row.original;
-        const isChecked = selectedRowIds.has(item.id);
-
+        const name = row.original.name ?? "";
         return (
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <Typography
-              className="f-14"
-              sx={{ cursor: "pointer", "&:hover": { color: "#173f98" } }}
-            >
-              {item.name ?? "-"}
-            </Typography>
+          // client's .demo-person: 30px grey avatar with the first letter, 12px gap
+          <Stack direction="row" alignItems="center" gap="12px" sx={{ minWidth: 0 }}>
+            <Avatar sx={{ width: 30, height: 30, m: "0 !important", fontSize: "17px !important", bgcolor: "#777e89 !important", color: "#fff !important" }}>
+              {name.charAt(0).toUpperCase()}
+            </Avatar>
+            <Box component="span" sx={{ ml: "0 !important", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {name || "-"}
+            </Box>
           </Stack>
         );
       },
     }),
-
     columnHelper.accessor((row) => row?.email, {
       id: "email",
-      header: () => "Email",
-      cell: (info) => {
-        return (
-          <Typography className="f-14" color="textPrimary">
-            {info.getValue() ?? "-"}
-          </Typography>
-        );
-      },
+      header: "Email",
+      cell: (info) => info.getValue() || "-",
     }),
-
     columnHelper.accessor((row) => row?.invite_link, {
       id: "inviteLink",
-      header: () => "Invite Link",
+      header: "Invite Link",
       cell: (info) => {
         const link = info.getValue();
         if (!link) return "-";
-
         return (
-          <Stack
-            direction="row"
-            spacing={1}
-            alignItems="center"
-            sx={{ px: 1.5 }}
-          >
-            <Button color="primary" onClick={() => handleCopy(link)}>
-              Invite
-            </Button>
-          </Stack>
+          <Button variant="outlined" startIcon={<IconCopy size={15} />} onClick={() => copyText(link)} sx={rowButtonSx}>
+            Copy link
+          </Button>
         );
       },
     }),
-
     columnHelper.accessor("status", {
-      header: () => "Status",
+      header: "Status",
       cell: (info) => {
+        const status = info.getValue();
+        if (!status) return "-";
         return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
-            {info.getValue() ?? "-"}
-          </Typography>
+          <Box component="span" sx={pillSx(status === "Active" ? "green" : "grey")}>
+            {status}
+          </Box>
         );
       },
     }),
-
-    columnHelper.accessor(() => "projects", {
+    columnHelper.accessor((row) => row?.projects, {
       id: "projects",
-      header: () => (
-        <Stack direction="row" alignItems="center">
-          <Typography variant="subtitle2" fontWeight="inherit" sx={{ px: 1.5 }}>
-            Project
-          </Typography>
-        </Stack>
-      ),
-      cell: ({ row }) => {
-        const item = row.original;
-
-        const value = item.projects;
+      header: "Project",
+      cell: (info) => {
+        const value = info.getValue();
         return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
-            {value.length <= 0 ? "-" : value}
-          </Typography>
+          <Box component="span" title={value || ""} sx={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {value && value.length > 0 ? value : "-"}
+          </Box>
         );
       },
     }),
-
     columnHelper.accessor((row) => row?.invite_date, {
       id: "inviteDate",
-      header: () => "Invite Date",
-      cell: (info) => {
-        return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
-            {formatDate(info.getValue())}
-          </Typography>
-        );
-      },
+      header: "Invite Date",
+      cell: (info) => ddmmyyyy(info.getValue()),
     }),
-
-    columnHelper.accessor(() => "expire_date", {
+    columnHelper.accessor((row) => row?.expire_date, {
       id: "expireDate",
-      header: () => (
-        <Stack direction="row" alignItems="center" spacing={4}>
-          <Typography variant="subtitle2" fontWeight="inherit">
-            Expires In
-          </Typography>
-        </Stack>
-      ),
-      cell: ({ row }) => {
-        const item = row.original;
-        const value = item.expire_date;
-
-        return (
-          <Typography className="f-14" color="textPrimary">
-            {formatDate(value.split("T")[0])}
-          </Typography>
-        );
-      },
+      header: "Expires In",
+      cell: (info) => ddmmyyyy(info.getValue()?.split("T")[0]),
     }),
-
     columnHelper.display({
       id: "actions",
       header: "Actions",
+      meta: { width: 230 },
       cell: ({ row }) => {
         const item = row.original;
-        const { expired_on, logged_in_at } = item;
-
-        const formattedLogin = logged_in_at
-          ? dayjs(logged_in_at).format("DD/MM/YYYY")
-          : null;
-
-        const isExpired = expired_on === "expired";
-        const isLoggedIn = !!logged_in_at;
-
+        const isExpired = item.expired_on === "expired";
         return (
-          <Box
-            display="flex"
-            flexDirection="column"
-            gap={1}
-            position="relative"
-            alignItems="baseline"
-            justifyContent="space-between"
-            width={"80%"}
-          >
-            <Stack
-              direction="row"
-              alignItems="center"
-              flexWrap="wrap"
-              position="absolute"
-              top={!isLoggedIn && isExpired ? "-15px" : ""}
-              left="44px"
-              px={0.5}
-              py={0.5}
-              borderRadius="10px"
-              zIndex={1}
-              gap="2px"
-            >
-              {(logged_in_at || expired_on === "expired") && (
-                <Chip
-                  label={
-                    logged_in_at ? `Logged in at ${formattedLogin}` : "Expired"
-                  }
-                  color={logged_in_at ? "success" : "error"}
-                  size="small"
-                  sx={{ fontSize: 10, mb: 1, mt: 0.5, height: 22 }}
+          <Stack direction="row" alignItems="center" gap="6px">
+            <Tooltip title="Edit">
+              <IconButton aria-label={`Edit ${item.name ?? "client"}`} onClick={() => setFormFor(item.id)} sx={actionSx}>
+                <IconPencil size={15} />
+              </IconButton>
+            </Tooltip>
+            {item.logged_in_at ? (
+              <Box component="span" sx={pillSx("green")}>
+                Logged in {dayjs(item.logged_in_at).format("DD/MM/YYYY")}
+              </Box>
+            ) : isExpired ? (
+              <>
+                <Box component="span" sx={expiredPillSx}>
+                  Expired
+                </Box>
+                <Button
                   variant="outlined"
-                />
-              )}
-            </Stack>
-
-            <Box display="flex" gap={1} justifyContent={"space-between"}>
-              <Box>
-                <Tooltip title="Edit">
-                  <IconButton
-                    onClick={() => handleEdit(item.id)}
-                    color="primary"
-                  >
-                    <IconEdit size={18} />
-                  </IconButton>
-                </Tooltip>
+                  onClick={() => {
+                    setExpireDate("");
+                    setReinviteId(item.id);
+                  }}
+                  sx={rowButtonSx}
+                >
+                  Re-invite
+                </Button>
+              </>
+            ) : (
+              <Box component="span" sx={pillSx("blue")}>
+                Invited
               </Box>
-
-              <Box>
-                {!isLoggedIn && isExpired && (
-                  <Tooltip title="Expired">
-                    <Button
-                      sx={{ mt: 2 }}
-                      color="primary"
-                      onClick={() => {
-                        setSelectedClientId(item.id);
-                        setOpenActiveDialog(true);
-                      }}
-                    >
-                      Re-Invite
-                    </Button>
-                  </Tooltip>
-                )}
-
-                {!isLoggedIn && !isExpired && (
-                  <Tooltip title="Invited">
-                    <Button
-                      color="success"
-                      sx={{ "&:hover": { cursor: "default" } }}
-                    >
-                      Invited
-                    </Button>
-                  </Tooltip>
-                )}
-              </Box>
-            </Box>
-          </Box>
+            )}
+          </Stack>
         );
       },
     }),
   ];
 
-  const {
-    table,
-    pagination,
-    setPagination,
-    pageCount,
-    setPageCount,
-    totalRows,
-    setTotalRows,
-    sorting,
-    setSorting,
-    columnFilters,
-    setColumnFilters,
-  } = useServerTable({
-    data: filteredData,
+  const { table, pagination, setPageCount, totalRows, setTotalRows } = useServerTable({
+    data,
     columns,
     fetchData: fetchClients,
     debounceDependencies: [searchTerm],
@@ -541,489 +302,132 @@ const ClientList = () => {
     onColumnVisibilityChange,
   });
 
-  const simpleColumns = columns.map((column) => ({
-    name: column.id ?? "Unnamed Column",
-    width: "auto",
-  }));
-
   return (
-    <Box
-      sx={{
-        height: "calc(100vh - 100px)",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      {/* Render the search and table */}
-      <Stack
-        mr={2}
-        ml={2}
-        mb={2}
-        justifyContent="space-between"
-        direction={{ xs: "column", sm: "row" }}
-        spacing={{ xs: 1, sm: 2, md: 4 }}
-      >
-        <Grid display="flex" gap={1} alignItems={"center"}>
-          <TextField
-            id="search"
-            type="text"
-            size="small"
-            variant="outlined"
-            placeholder="Search..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            slotProps={{
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconSearch size={"16"} />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-        </Grid>
-        <Stack
-          mb={2}
-          justifyContent="end"
-          direction={{ xs: "column", sm: "row" }}
-        >
+    <Box sx={{ height: "calc(100vh - var(--page-offset, 100px))", display: "flex", flexDirection: "column" }}>
+      {/* Toolbar: search (and Archive while rows are selected); Columns, Archived clients and Add client on the right */}
+      <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" gap={1} sx={toolbarRowSx}>
+        <Stack direction="row" alignItems="center" gap="7px" flexWrap="wrap">
+          <SearchField iconStart placeholder="Search..." value={searchTerm} onChange={setSearchTerm} sx={toolbarSearchSx} />
+        </Stack>
+        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px">
+          {/* Archived clients and Add client straight in the toolbar (one click, no ⋮ menu) */}
+          <Button variant="outlined" startIcon={<IconArchive size={16} />} onClick={() => setArchiveDrawerOpen(true)} sx={toolbarButtonSx}>
+            Archived
+          </Button>
           {selectedRowIds.size > 0 && (
             <Button
               variant="outlined"
-              color="error"
-              startIcon={<IconTrash width={18} />}
-              onClick={() => {
-                const selectedIds = Array.from(selectedRowIds);
-                setUsersToDelete(selectedIds);
-                setOpenDialog(true);
-              }}
+              startIcon={<IconArchive size={16} />}
+              onClick={() => setUsersToArchive(Array.from(selectedRowIds))}
+              sx={[modalDangerBtnSx, { "&&&": { height: 35, minHeight: 35, py: 0 } }]}
             >
-              Archive
+              Archive {selectedRowIds.size}
             </Button>
           )}
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ ml: 1 }}
-            color="primary"
-          >
-            <IconEye />
-          </IconButton>
-          <ColumnVisibilityPopover
-            open={Boolean(anchorEl2)}
-            anchorEl={anchorEl2}
-            onClose={handlePopoverClose}
-            table={table}
-            excludedColumns={["conflicts", "select"]}
-          />
-            
-          <IconButton
-            sx={{ margin: "0px" }}
-            id="basic-button"
-            aria-controls={openMenu ? "basic-menu" : undefined}
-            aria-haspopup="true"
-            aria-expanded={openMenu ? "true" : undefined}
-            onClick={handleClick}
-          >
-            <IconDotsVertical width={18} />
-          </IconButton>
-          <Menu
-            id="basic-menu"
-            anchorEl={anchorEl}
-            open={openMenu}
-            onClose={handleClose}
-            slotProps={{
-              list: {
-                "aria-labelledby": "basic-button",
-              },
-            }}
-          >
-            <MenuItem onClick={handleClose}>
-              <Link
-                color="body1"
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setOpen(true);
-                }}
-                style={{
-                  width: "100%",
-                  color: "#11142D",
-                  textTransform: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyItems: "center",
-                }}
-              >
-                <ListItemIcon>
-                  <IconPlus width={18} />
-                </ListItemIcon>
-                Add Client
-              </Link>
-            </MenuItem>
-
-            <MenuItem onClick={handleClose}>
-              <Link
-                color="body1"
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setarchiveDrawerOpen(true);
-                }}
-                style={{
-                  width: "100%",
-                  color: "#11142D",
-                  textTransform: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyItems: "center",
-                }}
-              >
-                <ListItemIcon>
-                  <IconNotes width={18} />
-                </ListItemIcon>
-                Archived Client List
-              </Link>
-            </MenuItem>
-          </Menu>
+          <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
+          <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setFormFor(0)} sx={toolbarButtonSx}>
+            Add client
+          </Button>
         </Stack>
       </Stack>
-
-      {/* Archive task list */}
-      <ArchiveClient
-        open={archiveDrawerOpen}
-        onClose={() => setarchiveDrawerOpen(false)}
-        onWorkUpdated={fetchClients}
-      />
-
       <Divider />
+
       <Box
         sx={{
+          display: "flex",
+          flexDirection: "column",
           flex: 1,
-          minHeight: 0,
-          overflow: "auto",
+          minHeight: 130,
+          "& .MuiTableCell-root": { px: "12px" },
+          // the heading row stays 47px (the client's): the header checkbox is not the global 34px one
+          "&& thead .header-checkbox": { height: "auto !important", width: "auto !important", p: "0 !important" },
+          // all columns keep their room; on a narrow screen the table scrolls sideways (Actions stays pinned)
+          "& table": { minWidth: 1180 },
+          ...tableHeadSx,
         }}
       >
-        <TableContainer ref={tableContainerRef}>
-          <Table stickyHeader aria-label="sticky table">
-            <TableHead>
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => {
-                    const isActive = header.column.getIsSorted();
-                    const isAsc = header.column.getIsSorted() === "asc";
-                    const isSortable = header.column.getCanSort();
-
-                    return (
-                      <TableCell
-                        key={header.id}
-                        align="center"
-                        sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
-                          width:
-                            header.column.id === "actions"
-                              ? 210
-                              : header.column.id === "select"
-                                ? 30
-                                : "auto",
-
-                          ...(header.column.id === "actions" && {
-                            position: "sticky",
-                            right: 0,
-                            backgroundColor: "background.paper",
-                            zIndex: 3,
-                            boxShadow: isScrollable
-                              ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
-                              : "none",
-                          }),
-                        }}
-                      >
-                        <Box
-                          onClick={header.column.getToggleSortingHandler()}
-                          p={0}
-                          sx={{
-                            cursor: isSortable ? "pointer" : "default",
-                            border: "2px solid transparent",
-                            borderRadius: "6px",
-                            display: "flex",
-                            justifyContent: "flex-start",
-                            "&:hover": { color: "#888" },
-                            "&:hover .hoverIcon": { opacity: 1 },
-                          }}
-                        >
-                          <Typography variant="subtitle2">
-                            {flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
-                            )}
-                          </Typography>
-                          {isSortable && (
-                            <Box
-                              component="span"
-                              className="hoverIcon"
-                              ml={0.5}
-                              sx={{
-                                transition: "opacity 0.2s",
-                                opacity: isActive ? 1 : 0,
-                                fontSize: "0.9rem",
-                                color: isActive ? "#000" : "#888",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                              }}
-                            >
-                              {isActive ? (isAsc ? "↑" : "↓") : "↑"}
-                            </Box>
-                          )}
-                        </Box>
-                      </TableCell>
-                    );
-                  })}
-                </TableRow>
-              ))}
-            </TableHead>
-            <TableBody>
-              {fetchClient ? (
-                <SkeletonLoader
-                  columns={simpleColumns}
-                  rowCount={simpleColumns.length}
-                />
-              ) : data.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={columns.length}>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        height: "calc(50vh - 100px)",
-                      }}
-                    >
-                      <Image
-                        src="/images/no-data.png"
-                        alt="No data"
-                        style={{
-                          maxWidth: "100%",
-                          maxHeight: "100%",
-                        }}
-                        width={200}
-                        height={200}
-                      />
-                    </Box>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell
-                        key={cell.id}
-                        sx={{
-                          padding: "10px",
-                          ...(cell.column.id === "actions" && {
-                            position: "sticky",
-                            right: 0,
-                            backgroundColor: "background.paper",
-                            zIndex: 1,
-                            boxShadow: isScrollable
-                              ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
-                              : "none",
-                          }),
-                        }}
-                      >
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        {data.length ? <Divider /> : <></>}
+        <InventoryTable table={table} loading={fetchClient} rowCount={data.length} onRowClick={(row: ClientList) => setFormFor(row.id)} />
       </Box>
       <Divider />
+      <TablePaginationFooter selectedCount={selectedRowIds.size} table={table} totalRows={totalRows} />
 
-      {/* add client */}
-      <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
-        fullWidth
-        maxWidth="lg"
-      >
-        <DialogTitle>
-          <Typography color="GrayText" fontWeight={700}>
-            Add Client
-          </Typography>
-          <IconButton
-            onClick={() => setOpen(false)}
-            sx={{
-              position: "absolute",
-              right: 12,
-              top: 8,
-              backgroundColor: "transparent",
-            }}
-          >
-            <IconX size={40} />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent>
-          <AuthRegister
-            onWorkUpdated={fetchClients}
-            open={open}
-            onClose={() => setOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
+      {/* Archived clients */}
+      <ArchiveClient open={archiveDrawerOpen} onClose={() => setArchiveDrawerOpen(false)} onWorkUpdated={fetchClients} />
 
-      {/* edit client */}
-      <Dialog
-        open={openEdit}
-        onClose={() => setOpenEdit(false)}
-        fullWidth
-        maxWidth="lg"
-      >
-        <DialogTitle>
-          <Typography color="GrayText" fontWeight={700}>
-            Edit Client
-          </Typography>
-          <IconButton
-            onClick={() => setOpenEdit(false)}
-            sx={{
-              position: "absolute",
-              right: 12,
-              top: 8,
-              backgroundColor: "transparent",
-            }}
-          >
-            <IconX size={40} />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent>
-          <EditClient
-            id={selectedTaskId}
-            onWorkUpdated={fetchClients}
-            open={open}
-            onClose={() => setOpenEdit(false)}
-          />
-        </DialogContent>
-      </Dialog>
-
-      {/* archive client */}
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
-        <DialogTitle>Confirm Archive</DialogTitle>
-        <DialogContent>
-          <Typography color="textSecondary">
-            Are you sure you want to archive client from company?
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setOpenDialog(false)}
-            variant="outlined"
-            color="primary"
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={async () => {
-              try {
-                const payload = {
-                  client_ids: usersToDelete.join(","),
-                };
-                const response: AxiosResponse<any> = await api.post(
-                  "company-clients/archive",
-                  payload,
-                );
-                toast.success(response.data.message);
-                setSelectedRowIds(new Set());
-                await fetchClients();
-              } catch (error) {
-              } finally {
-                setOpenDialog(false);
-              }
-            }}
-            variant="outlined"
-            color="error"
-          >
-            Archive
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Re-active invitation link */}
-      <Dialog
-        open={openActiveDialog}
-        onClose={() => setOpenActiveDialog(false)}
-      >
-        <DialogTitle>Confirm Re-activation</DialogTitle>
-        <DialogContent>
-          <Typography color="textSecondary" mb={2}>
-            Are you sure you want to Re-activation invitation for this client?
-          </Typography>
-
-          <Typography mb={1}>Login expires on</Typography>
-          <CustomTextField
-            type="date"
-            id="invite_date"
-            placeholder="Choose Expiry date"
-            fullWidth
-            required
-            value={expireDate}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-              const newDate = e.target.value;
-              setExpireDate(newDate);
-            }}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => setOpenActiveDialog(false)}
-            variant="outlined"
-            color="primary"
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={async () => {
-              try {
-                const payload = {
-                  id: selectedClientId,
-                  expire_date: expireDate,
-                };
-                const response: AxiosResponse<any> = await api.post(
-                  "company-clients/reactivate-invitation",
-                  payload,
-                );
-                toast.success(response.data.message);
-                setSelectedClientId(null);
-                await fetchClients();
-                setOpenActiveDialog(false);
-              } catch (error) {
-                setOpenActiveDialog(true);
-              }
-            }}
-            variant="outlined"
-            color="error"
-          >
-            Confirm
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      <TablePaginationFooter
-        selectedCount={
-          typeof selectedRowIds !== "undefined"
-            ? selectedRowIds.size
-            : undefined
-        }
-        table={table}
-        totalRows={totalRows}
+      {/* Add / edit client */}
+      <ClientForm
+        open={formFor !== null}
+        clientId={formFor || null}
+        onClose={() => setFormFor(null)}
+        onSaved={(link) => {
+          setFormFor(null);
+          fetchClients();
+          if (link) setInviteLink(link);
+        }}
       />
+
+      {/* The new client's invite link */}
+      <ModalShell
+        open={!!inviteLink}
+        title="Invitation link"
+        subtitle="Send this link to the client to sign in"
+        onClose={() => setInviteLink(null)}
+        width={520}
+        footer={
+          <>
+            <Button onClick={() => setInviteLink(null)} sx={modalTextBtnSx}>
+              Close
+            </Button>
+            <Button variant="contained" startIcon={<IconCopy size={16} />} onClick={() => copyText(inviteLink ?? "", () => setInviteLink(null))} sx={modalPrimaryBtnSx}>
+              Copy link
+            </Button>
+          </>
+        }
+      >
+        <TextField fullWidth value={inviteLink ?? ""} slotProps={{ input: { readOnly: true } }} onFocus={(e) => e.target.select()} />
+      </ModalShell>
+
+      {/* Archive the selected clients */}
+      <ConfirmModal
+        open={usersToArchive.length > 0}
+        title={usersToArchive.length > 1 ? "Archive clients" : "Archive client"}
+        confirmLabel="Archive"
+        busy={archiving}
+        onClose={() => setUsersToArchive([])}
+        onConfirm={handleArchive}
+        message={
+          usersToArchive.length > 1
+            ? `Are you sure you want to archive ${usersToArchive.length} clients from the company?`
+            : "Are you sure you want to archive this client from the company?"
+        }
+      />
+
+      {/* Re-invite an expired client */}
+      <ModalShell
+        open={reinviteId !== null}
+        title="Re-invite client"
+        onClose={() => setReinviteId(null)}
+        onSubmit={handleReinvite}
+        busy={reinviting}
+        width={450}
+        footer={
+          <>
+            <Button onClick={() => setReinviteId(null)} disabled={reinviting} sx={modalTextBtnSx}>
+              Close
+            </Button>
+            <Button type="submit" variant="contained" disabled={reinviting || !expireDate} sx={[modalPrimaryBtnSx, disabledPrimarySx]}>
+              {reinviting ? "Please wait..." : "Re-invite"}
+            </Button>
+          </>
+        }
+      >
+        <Box component="p" sx={{ ...modalTextSx, m: 0 }}>
+          The client&apos;s invite link works again until the new date.
+        </Box>
+        <ModalField label="Login expires on">
+          <TextField type="date" fullWidth required value={expireDate} onChange={(e) => setExpireDate(e.target.value)} />
+        </ModalField>
+      </ModalShell>
     </Box>
   );
 };

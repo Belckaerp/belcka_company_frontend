@@ -25,7 +25,6 @@ import {
   IconFilter,
   IconSearch,
   IconTrash,
-  IconEye,
   IconEdit,
   IconFileImport,
   IconDotsVertical,
@@ -54,12 +53,17 @@ import { IconExclamationCircle } from "@tabler/icons-react";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 import ExcelImportModal from "@/app/components/common/ExcelImportModal";
 import ListConfirmDialog from "@/app/components/common/ListConfirmDialog";
-import AddressFiltersDialog from "./filters-dialog";
+import AddressFiltersDialog, { CASE_OPTIONS } from "./filters-dialog";
+import {
+  presentOptions,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import ChildAddressesDrawer from "./child-addresses-drawer";
 import ParentAddressFormDrawer from "./parent-address-form-drawer";
 import AddressConflictDialog from "./conflict-dialog";
 import PermissionGuard from "@/app/auth/PermissionGuard";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const columnHelper = createColumnHelper<any>();
 
 type AddressListFilters = {
@@ -127,6 +131,23 @@ const TablePagination: React.FC<ProjectListingProps> = ({
   const [projectId, setProjectId] = useState<number | null>(null);
   const openMenu = Boolean(anchorEl);
   const status = ["Completed", "To Do", "In Progress"];
+  // Filter options only offer values present in the loaded addresses.
+  const addressFiltersApplied = Boolean(filters.status || filters.has_cases);
+  const statusFilterOptions = useVisibleFilterOptions(
+    presentOptions(status, data, (s) => s, (r: any) => r.status_text),
+    addressFiltersApplied,
+    (s) => s,
+  );
+  const caseFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      CASE_OPTIONS,
+      data,
+      (o) => o.value,
+      (r: any) =>
+        Number(r.cases) > 0 ? "with_cases" : "without_cases",
+    ),
+    addressFiltersApplied,
+  );
   const COOKIE_PREFIX = "project_";
   const projectID = Cookies.get(COOKIE_PREFIX + user.id + user.company_id);
   const [anchorEl2, setAnchorEl2] = React.useState<null | HTMLElement>(null);
@@ -574,7 +595,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
 
       columnHelper.accessor("cases", {
         header: "Cases",
-        cell: (info) => <Typography px={1.5}>{info.getValue()}</Typography>,
+        cell: (info) => <Typography className="f-14" px={1.5}>{info.getValue()}</Typography>,
       }),
 
       columnHelper.accessor("type", {
@@ -583,7 +604,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
           const item = info.row.original;
           return (
             <>
-              <Typography px={1.5} textTransform={"capitalize"}>
+              <Typography className="f-14" px={1.5} textTransform={"capitalize"}>
                 {item.type ?? "-"}
               </Typography>
               {/* <TextField
@@ -758,7 +779,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
     onSortingChange: setSorting,
     manualSorting: true,
     forceServerSorting: true,
-    initialPagination: { pageIndex: 0, pageSize: 100 },
+    initialPagination: { pageIndex: 0, pageSize: 500 },
   });
 
   useEffect(() => {
@@ -779,19 +800,17 @@ const TablePagination: React.FC<ProjectListingProps> = ({
   }));
 
   return (
-    <PermissionGuard permission="Project">
+    <PermissionGuard permission="Commercial">
       <Box
         sx={{
-          height: embedded ? "100%" : "calc(100vh - 100px)",
+          height: embedded ? "100%" : "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
           overflow: embedded ? "hidden" : undefined,
         }}
       >
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -826,7 +845,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
             <Button
               variant="contained"
               onClick={() => setOpen(true)}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -875,13 +894,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
                 </Button>
               )}
 
-              <IconButton
-                onClick={(event) => setAnchorEl2(event.currentTarget)}
-                sx={{ ml: 1 }}
-                color="primary"
-              >
-                <IconEye />
-              </IconButton>
+              <ColumnsButton onClick={(event) => setAnchorEl2(event.currentTarget)} sx={{ ml: 1 }} />
               <ColumnVisibilityPopover
                 open={Boolean(anchorEl2)}
                 anchorEl={anchorEl2}
@@ -994,7 +1007,8 @@ const TablePagination: React.FC<ProjectListingProps> = ({
               onClose={() => setOpen(false)}
               tempFilters={tempFilters}
               setTempFilters={setTempFilters}
-              statusOptions={status}
+              statusOptions={statusFilterOptions}
+              caseOptions={caseFilterOptions}
               onClear={() => {
                 setTempFilters({
                   status: "",
@@ -1041,8 +1055,8 @@ const TablePagination: React.FC<ProjectListingProps> = ({
                           key={header.id}
                           align="left"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width:
                               header.column.id === "select"
                                 ? 10
@@ -1077,7 +1091,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -1152,7 +1166,7 @@ const TablePagination: React.FC<ProjectListingProps> = ({
                           key={cell.id}
                           align="left"
                           sx={{
-                            padding: "10px",
+                            padding: "8px 10px",
                             ...(cell.column.id === "actions" && {
                               position: "sticky",
                               right: 0,

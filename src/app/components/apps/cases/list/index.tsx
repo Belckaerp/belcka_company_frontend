@@ -63,9 +63,16 @@ dayjs.extend(customParseFormat);
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import api from "@/utils/axios";
-import { tableFilterOptions } from "@/utils/uniqueFilterOptions";
+import {
+  presentOptions,
+  tableFilterOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import PermissionGuard from "@/app/auth/PermissionGuard";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
+import { ProgressBar } from "@/app/components/shared/page-blocks";
+import { moreButtonSx, statusBadgeSx, type StatusTone } from "@/utils/theme/compactTokens";
 import { flexRender } from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
 import Image from "next/image";
@@ -80,7 +87,9 @@ import InternalOrderDetailDrawer, {
   type InternalOrderDetail,
 } from "@/app/components/apps/project/detail/InternalOrderDetailDrawer";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
+import FilterSelect from "@/app/components/common/FilterSelect";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type CaseFilters = {
   status: string;
   type: string;
@@ -138,6 +147,17 @@ const readCasesTableStateCookie = (key: string): CasesTableCookieState => {
     return {};
   }
 };
+
+const CASE_STATUS_FILTER_OPTIONS = [
+  { value: "Completed", label: "Completed" },
+  { value: "To Do", label: "To Do" },
+  { value: "In Progress", label: "In Progress" },
+];
+
+const CASE_TYPE_FILTER_OPTIONS = [
+  { value: "address", label: "Address" },
+  { value: "location", label: "Location" },
+];
 
 const CASE_LIST_SORT_FIELDS: Record<string, string> = {
   name: "name",
@@ -301,11 +321,6 @@ const ClickToEditProgress: React.FC<ClickToEditProgressProps> = ({
     setLocalValue(numericValue);
   }, [numericValue]);
 
-  let color = "textPrimary";
-  if (statusInt === 13) color = "#999999";
-  else if (statusInt === 4) color = "#32A852";
-  else if (statusInt === 3) color = "#FF7F00";
-
   const saveProgress = async () => {
     const clampedValue = Math.min(100, Math.max(0, localValue));
 
@@ -407,10 +422,8 @@ const ClickToEditProgress: React.FC<ClickToEditProgressProps> = ({
           }}
         />
       ) : (
-        <Typography
-          fontWeight={700}
-          color={color}
-          sx={{ px: 1.5, cursor: "pointer" }}
+        <Box
+          sx={{ cursor: "pointer" }}
           onMouseEnter={() => setIsHovering(true)}
           onMouseLeave={() => !isEditing && setIsHovering(false)}
           onMouseDown={preventRowNav}
@@ -419,12 +432,16 @@ const ClickToEditProgress: React.FC<ClickToEditProgressProps> = ({
             setIsEditing(true);
           }}
         >
-          {value}
-        </Typography>
+          <ProgressBar value={numericValue} />
+        </Box>
       )}
     </Box>
   );
 };
+
+// Case status badge colour: To Do grey, In Progress amber, Completed green, anything else blue.
+const caseStatusTone = (statusInt?: number): StatusTone =>
+  statusInt === 13 ? "grey" : statusInt === 3 ? "amber" : statusInt === 4 ? "green" : "blue";
 
 const INTERNAL_ORDER_TABLE_COLUMNS = [
   { id: "date", accessorKey: "date" },
@@ -464,6 +481,35 @@ const CasesList = ({
   const skipNextDependencyPageResetRef = useRef(false);
   const [isTableStateReady, setIsTableStateReady] = useState(
     Boolean(projectId),
+  );
+
+  // Filter options come only from the cases currently loaded in the list.
+  const filtersApplied = Boolean(
+    (filters.status && filters.status !== "All") ||
+      (!projectId && filters.project_id) ||
+      filters.type,
+  );
+  const statusFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      CASE_STATUS_FILTER_OPTIONS,
+      data,
+      (o) => o.value,
+      (r: any) => r.status_text,
+    ),
+    filtersApplied,
+  );
+  const typeFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      CASE_TYPE_FILTER_OPTIONS,
+      data,
+      (o) => o.value,
+      (r: any) => r.address_type,
+    ),
+    filtersApplied,
+  );
+  const projectFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data as any[], "project_id", "project_name"),
+    filtersApplied,
   );
 
   const getClearedFilters = () => ({
@@ -976,7 +1022,7 @@ const CasesList = ({
                   textOverflow: "ellipsis",
                   wordBreak: "break-word",
                   minWidth: "150px",
-                  width: "100%",
+                  width: "250px",
                   maxWidth: "500px",
                   borderRadius: 1,
                   border: "1px solid transparent",
@@ -1008,7 +1054,6 @@ const CasesList = ({
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   wordBreak: "break-word",
-                  px: 1.5,
                   borderRadius: 1,
                   cursor: "pointer",
                   border: "1px solid transparent",
@@ -1047,23 +1092,11 @@ const CasesList = ({
         accessorKey: "status",
         cell: ({ row }: any) => {
           const status = row.original.status_text;
-          const status_int = row.original.status_int;
-          let color = "text.primary";
-
-          if (status_int === 13) color = "#999999";
-          else if (status_int === 4) color = "#32A852";
-          else if (status_int === 3) color = "#FF7F00";
-
+          if (!status) return null;
           return (
-            <Typography
-              className="f-14"
-              color={color}
-              fontWeight={500}
-              sx={{ px: 1.5 }}
-              width={100}
-            >
+            <Box component="span" sx={statusBadgeSx(caseStatusTone(row.original.status_int))}>
               {status}
-            </Typography>
+            </Box>
           );
         },
       },
@@ -1086,7 +1119,6 @@ const CasesList = ({
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   wordBreak: "break-word",
-                  px: 1.5,
                   borderRadius: 1,
                   minWidth: "120px",
                   width: "100%",
@@ -1140,7 +1172,6 @@ const CasesList = ({
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   wordBreak: "break-word",
-                  px: 1.5,
                   borderRadius: 1,
                   cursor: "pointer",
                   border: "1px solid transparent",
@@ -1162,7 +1193,7 @@ const CasesList = ({
           <Typography
             className="f-14"
             color="textPrimary"
-            sx={{ px: 1.5, textTransform: "capitalize" }}
+            sx={{ textTransform: "capitalize" }}
           >
             {getValue()}
           </Typography>
@@ -1177,7 +1208,7 @@ const CasesList = ({
           <Typography
             className="f-14"
             color="textPrimary"
-            sx={{ px: 1.5, textTransform: "capitalize" }}
+            sx={{ textTransform: "capitalize" }}
           >
             {getValue()}
           </Typography>
@@ -1189,7 +1220,7 @@ const CasesList = ({
         id: "start_date",
         accessorKey: "start_date",
         cell: ({ getValue }: any) => (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {formatDate(getValue())}
           </Typography>
         ),
@@ -1200,7 +1231,7 @@ const CasesList = ({
         id: "end_date",
         accessorKey: "end_date",
         cell: ({ getValue }: any) => (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {formatDate(getValue())}
           </Typography>
         ),
@@ -1337,7 +1368,7 @@ const CasesList = ({
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 
@@ -1397,17 +1428,14 @@ const CasesList = ({
     <>
       <Box
         sx={{
-          height: projectId || embedded ? "100%" : "calc(100vh - 100px)",
+          height: projectId || embedded ? "100%" : "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
         }}
       >
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
-          mt={1}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -1448,7 +1476,7 @@ const CasesList = ({
                   setTempFilters(filters);
                   setOpen(true);
                 }}
-                sx={{ mt: { xs: 1, sm: 0 }, ml: 1, minWidth: "40px", px: 1 }}
+                sx={{ mt: { xs: 1, sm: 0 }, ml: 1, minWidth: 32, px: 0 }}
               >
                 <IconFilter width={18} />
               </Button>
@@ -1461,10 +1489,8 @@ const CasesList = ({
                   sx={{
                     mt: { xs: 1, sm: 0 },
                     ml: 1,
-                    minHeight: 34,
-                    height: 34,
-                    minWidth: 64,
-                    px: 1.5,
+                    minWidth: 32,
+                    px: 0,
                   }}
                 >
                   <IconX size={18} />
@@ -1474,12 +1500,12 @@ const CasesList = ({
                 variant="contained"
                 onClick={exportCases}
                 sx={{ mt: { xs: 1, sm: 0 }, ml: 1 }}
-              >
-                <IconFileExport width={18} /> Export
+              startIcon={<IconFileExport size={16} />}
+            >Export
               </Button>
               <Button
                 variant="contained"
-                startIcon={<IconFileImport width={18} />}
+                startIcon={<IconFileImport size={16} />}
                 onClick={() => setOpenModel(true)}
                 sx={{ mt: { xs: 1, sm: 0 }, ml: 1 }}
               >
@@ -1497,41 +1523,7 @@ const CasesList = ({
             mt={{ xs: 2, sm: 0 }}
           >
             <Box display={"flex"}>
-              <Button
-                sx={{
-                  flexShrink: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 0.75,
-                  py: 0.75,
-                  px: 1.25,
-                  border: "1px solid",
-                  borderColor: "divider",
-                  borderRadius: 1,
-                  bgcolor: "background.paper",
-                }}
-                onClick={() => {
-                  setInternalOrderSearch("");
-                  setSelectedInternalOrder(null);
-                  setInternalOrdersOpen(true);
-                }}
-              >
-                <Typography variant="caption" color="inherit" noWrap>
-                  Internal Orders:
-                </Typography>
-                {internalOrdersLoaded ? (
-                  <Typography variant="subtitle2" fontWeight={700} noWrap>
-                    {formatOrderMoney(internalOrderSum, internalOrderCurrency)}
-                  </Typography>
-                ) : null}
-              </Button>
-              <IconButton
-                onClick={handleClickMenu}
-                sx={{ ml: 1 }}
-                color="primary"
-              >
-                <IconEye />
-              </IconButton>
+               <ColumnsButton onClick={handleClickMenu} sx={{ ml: 1, mr:1 }} />
               <Popover
                 id="basic-menu"
                 anchorEl={anchorEl2}
@@ -1572,9 +1564,21 @@ const CasesList = ({
                     );
                   })}
                 </FormGroup>
-              </Popover>
+              </Popover> 
+             
+              <Button
+                variant="outlined"
+                sx={{ flexShrink: 0, gap: 0.75 }}
+                onClick={() => {
+                  setInternalOrderSearch("");
+                  setSelectedInternalOrder(null);
+                  setInternalOrdersOpen(true);
+                }}
+              >
+                Internal Orders
+              </Button>
             </Box>
-            <Box>
+            <Box display="flex" alignItems="center" gap={1}>
               {selectedRowIds.size > 0 && (
                 <Button
                   variant="outlined"
@@ -1585,7 +1589,15 @@ const CasesList = ({
                   Archive
                 </Button>
               )}
-              <IconButton onClick={handleClick} size="small">
+              <Button
+                variant="contained"
+                startIcon={<IconPlus size={18} />}
+                onClick={() => setAddCaseDrawerOpen(true)}
+                sx={{ mt: { xs: 1, sm: 0 }, flexShrink: 0, whiteSpace: "nowrap" }}
+              >
+                Add Case
+              </Button>
+              <IconButton onClick={handleClick} sx={moreButtonSx} aria-label="Case actions">
                 <IconDotsVertical width={18} />
               </IconButton>
 
@@ -1595,17 +1607,6 @@ const CasesList = ({
                 open={openMenu}
                 onClose={handleClose}
               >
-                <MenuItem
-                  onClick={() => {
-                    handleClose();
-                    setAddCaseDrawerOpen(true);
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Case
-                </MenuItem>
                 <MenuItem
                   onClick={() => {
                     handleClose();
@@ -1626,10 +1627,10 @@ const CasesList = ({
               >
                 <DialogTitle sx={{ pr: 7, position: "relative" }}>
                   Internal orders
-                  <Typography variant="body2" color="text.secondary" mt={0.5}>
+                  <Typography variant="h4" color="text.secondary" mt={0.5}>
                     {internalOrdersTotal}{" "}
                     {internalOrdersTotal === 1 ? "order" : "orders"} ·{" "}
-                    {formatOrderMoney(internalOrderSum, internalOrderCurrency)}
+                    <b>{formatOrderMoney(internalOrderSum, internalOrderCurrency)}</b>
                   </Typography>
                   <IconButton
                     aria-label="Close"
@@ -1679,7 +1680,7 @@ const CasesList = ({
                           }}
                         >
                           <Box minWidth={0}>
-                            <Typography fontWeight={700} fontSize={14}>
+                            <Typography fontWeight={600} fontSize="0.875rem">
                               {order.order_id || "Order"}
                             </Typography>
                             <Typography
@@ -1714,12 +1715,12 @@ const CasesList = ({
                           </Box>
                           <Box textAlign="right" sx={{ flexShrink: 0 }}>
                             <Typography
-                              fontWeight={700}
+                              fontWeight={600}
                               sx={{ color: order.status_color || "text.primary" }}
                             >
                               {order.status_text || "-"}
                             </Typography>
-                            <Typography fontWeight={700}>
+                            <Typography fontWeight={600}>
                               {order.total_formatted ||
                                 formatOrderMoney(
                                   order.total || 0,
@@ -1792,7 +1793,7 @@ const CasesList = ({
                 <IconButton
                   aria-label="close"
                   onClick={() => setOpen(false)}
-                  size="large"
+                  size="small"
                   sx={{
                     position: "absolute",
                     right: 12,
@@ -1800,42 +1801,34 @@ const CasesList = ({
                     color: (theme) => theme.palette.grey[900],
                     backgroundColor: "transparent",
                     zIndex: 10,
-                    width: 50,
-                    height: 50,
                   }}
                 >
-                  <IconX size={40} style={{ width: 40, height: 40 }} />
+                  <IconX size={18} />
                 </IconButton>
               </DialogTitle>
               <DialogContent>
                 <Stack spacing={2} mt={1}>
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Status"
-                    value={tempFilters.status || "All"}
-                    onChange={(e) =>
+                    value={tempFilters.status === "All" ? "" : tempFilters.status}
+                    options={statusFilterOptions}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        status: normalizeCaseFilterValue(e.target.value),
+                        status: normalizeCaseFilterValue(v),
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    <MenuItem value="Completed">Completed</MenuItem>
-                    <MenuItem value="To Do">To Do</MenuItem>
-                    <MenuItem value="In Progress">In Progress</MenuItem>
-                  </TextField>
+                  />
 
                   {!projectId && (
                     <Autocomplete
-                      options={projectList}
+                      options={projectFilterOptions}
                       getOptionLabel={(option) => option.name || ""}
                       isOptionEqualToValue={(option, selected) =>
                         String(option.id) === String(selected.id)
                       }
                       value={
-                        projectList.find(
+                        projectFilterOptions.find(
                           (p) =>
                             String(p.id) === String(tempFilters.project_id),
                         ) || null
@@ -1880,18 +1873,14 @@ const CasesList = ({
                     )}
                   /> */}
 
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Type"
                     value={tempFilters.type}
-                    onChange={(e) =>
-                      setTempFilters({ ...tempFilters, type: e.target.value })
+                    options={typeFilterOptions}
+                    onChange={(v) =>
+                      setTempFilters({ ...tempFilters, type: v })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="address">Address</MenuItem>
-                    <MenuItem value="location">Location</MenuItem>
-                  </TextField>
+                  />
                 </Stack>
               </DialogContent>
 
@@ -1985,7 +1974,7 @@ const CasesList = ({
         <TableContainer
           sx={{ flex: 1, minHeight: 0, overflowX: "auto", overflowY: "auto" }}
         >
-          <Table stickyHeader aria-label="sticky table">
+          <Table stickyHeader aria-label="sticky table" sx={{ "--table-row-height": "55px" }}>
             <TableHead>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
@@ -1999,14 +1988,14 @@ const CasesList = ({
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width: header.column.id === "select" ? 30 : "auto",
 
                           ...(header.column.id === "actions" && {
+                            // keeps the header row's own colour
                             position: "sticky",
                             right: 0,
-                            backgroundColor: "background.paper",
                             zIndex: 3,
                             boxShadow: isScrollable
                               ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
@@ -2030,7 +2019,7 @@ const CasesList = ({
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -2127,7 +2116,7 @@ const CasesList = ({
                               : undefined
                           }
                           sx={{
-                            padding: "10px",
+                            padding: "8px 12px",
                             ...(cell.column.id === "actions" && {
                               position: "sticky",
                               right: 0,

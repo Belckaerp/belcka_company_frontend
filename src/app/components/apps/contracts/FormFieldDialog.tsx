@@ -117,7 +117,6 @@ const FormFieldDialog = ({open, usedKeys, onClose, onInsert}: Props) => {
                         }}
                         error={Boolean(label) && Boolean(keyError)}
                         helperText={keyError || 'Saved answers are stored under this name. Don’t change it after publishing.'}
-                        size="small"
                     />
                     <FormControlLabel
                         control={<Checkbox checked={required} onChange={(e) => setRequired(e.target.checked)}/>}

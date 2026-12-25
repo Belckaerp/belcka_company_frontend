@@ -1,4 +1,5 @@
 "use client";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -209,12 +210,12 @@ const SurveyPage: React.FC<{ surveyId: number }> = ({ surveyId }) => {
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ md: "center" }} spacing={2}>
           <Stack direction="row" alignItems="center" spacing={1.5} minWidth={0}>
             <Tooltip title="Back to surveys">
-              <IconButton onClick={() => router.push("/apps/surveys/list")}>
-                <IconArrowLeft />
+              <IconButton size="small" onClick={() => router.push("/apps/surveys/list")}>
+                <IconArrowLeft size={18} />
               </IconButton>
             </Tooltip>
             <Box minWidth={0}>
-              <Typography variant="h5" fontWeight={700} lineHeight={1.2}>
+              <Typography variant="h5" fontWeight={600} lineHeight={1.2}>
                 {s.reference} · {s.title}
               </Typography>
               <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap mt={0.5}>
@@ -295,7 +296,7 @@ const SurveyPage: React.FC<{ surveyId: number }> = ({ surveyId }) => {
         </Stack>
 
         <Stack direction="row" alignItems="center" gap={1} sx={{ mt: 2, borderBottom: 1, borderColor: "divider" }}>
-          <Tabs value={shown} onChange={(_, v) => setTab(v)} variant="scrollable" scrollButtons="auto" sx={{ flex: 1, minWidth: 0 }}>
+          <Tabs value={shown} onChange={(_, v) => setTab(v)} variant="scrollable" scrollButtons="auto" sx={[pageTabsSx, { flex: 1, minWidth: 0, px: 0 }]}>
             {tabs.map((t) => (
               <Tab key={t.value} value={t.value} label={t.label} />
             ))}

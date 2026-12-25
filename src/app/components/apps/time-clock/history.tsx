@@ -35,6 +35,7 @@ import { format } from "date-fns";
 import DateRangePickerBox from "../../common/DateRangePickerBox";
 import CustomCheckbox from "../../forms/theme-elements/CustomCheckbox";
 import DiffChanges from "@/app/components/common/DiffChanges";
+import ActivityTagBadge from "@/app/components/common/ActivityTagBadge";
 
 interface BookkeeperProps {
   open: boolean;
@@ -243,10 +244,10 @@ const BookkeeperHistory: React.FC<BookkeeperProps> = ({
             justifyContent="space-between"
             mb={2}
           >
-            <Box display={"flex"} gap={3} alignItems="end">
+            <Box display={"flex"} gap={3} alignItems="center">
               <Box display="flex" alignItems="center" gap={1}>
-                <IconButton onClick={onClose}>
-                  <IconArrowLeft />
+                <IconButton size="small" onClick={onClose}>
+                  <IconArrowLeft size={18} />
                 </IconButton>
                 <Typography variant="h6" fontWeight={600}>
                   Bookkeeper Activities
@@ -289,8 +290,7 @@ const BookkeeperHistory: React.FC<BookkeeperProps> = ({
                     }
                     color={selectedTypes.length > 0 ? "primary" : "primary"}
                     onClick={handleFilterOpen}
-                    startIcon={<IconFilter size={18} />}
-                    sx={{ minWidth: 120, height: 40 }}
+                    startIcon={<IconFilter size={16} />}
                   >
                     Filters{" "}
                     {selectedTypes.length > 0 && `(${selectedTypes.length})`}
@@ -330,7 +330,7 @@ const BookkeeperHistory: React.FC<BookkeeperProps> = ({
               </Box>
             ) : history.length > 0 ? (
               <>
-                <Grid container spacing={3} marginTop={2}>
+                <Grid container spacing={2.5} marginTop={1.5}>
                   {history.map((addr, index) => {
                     let color = "";
                     switch (addr.request_type) {
@@ -376,42 +376,25 @@ const BookkeeperHistory: React.FC<BookkeeperProps> = ({
                           position="relative"
                           display="flex"
                           flexDirection="column"
-                          p={2.5}
+                          px={2.5}
+                          pt={2.5}
+                          pb={2}
                           sx={{
                             width: "100%",
                             height: "fit-content",
-                            borderRadius: "16px",
+                            borderRadius: "12px",
                             boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.05)",
                             border: "1px solid #eaeaea",
                             background: "#fff",
                             transition: "transform 0.2s ease-in-out",
                           }}
                         >
-                          <Box
-                            position="absolute"
-                            top="-12px"
-                            left="20px"
-                            bgcolor={color}
-                            px={1.5}
-                            py={0.5}
-                            borderRadius="8px"
-                            boxShadow={`0px 4px 10px ${color}40`}
-                          >
-                            <Typography
-                              color="#fff"
-                              fontSize={11}
-                              fontWeight={700}
-                              textTransform="uppercase"
-                              letterSpacing={0.5}
-                            >
-                              {addr.type_name}
-                            </Typography>
-                          </Box>
+                          <ActivityTagBadge floating color={color} label={addr.type_name} />
 
                           <Box display="flex" flexDirection="column" flex={1}>
                             <Typography
-                              fontSize="14px"
-                              fontWeight={600}
+                              fontSize="0.875rem"
+                              fontWeight={500}
                               sx={{
                                 display: "-webkit-box",
                                 WebkitLineClamp: 2,
@@ -433,7 +416,7 @@ const BookkeeperHistory: React.FC<BookkeeperProps> = ({
                               >
                                 <Typography
                                   component="span"
-                                  fontSize="14px"
+                                  fontSize="0.875rem"
                                   fontWeight={400}
                                   color="text.secondary"
                                 >
@@ -456,8 +439,11 @@ const BookkeeperHistory: React.FC<BookkeeperProps> = ({
                               </Box>
                             )}
 
+                            {(addr.note ||
+                              (addr.action_by &&
+                                !String(addr.message ?? "").includes(addr.action_by))) && (
                             <Box
-                              mt="auto"
+                              mt={1}
                               display="flex"
                               justifyContent="space-between"
                               alignItems="flex-end"
@@ -488,6 +474,7 @@ const BookkeeperHistory: React.FC<BookkeeperProps> = ({
                                   </Typography>
                                 )}
                             </Box>
+                            )}
                           </Box>
                         </Box>
                       </Grid>
@@ -550,7 +537,7 @@ const BookkeeperHistory: React.FC<BookkeeperProps> = ({
             pb: 1,
           }}
         >
-          <Typography variant="h6" fontWeight={700} component="span">
+          <Typography fontWeight={500} component="span" fontSize="1rem">
             Filter Activities
           </Typography>
           <IconButton onClick={handleFilterClose} size="small">

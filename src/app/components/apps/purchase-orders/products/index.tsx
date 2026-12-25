@@ -1,5 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo, useRef } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
+import { useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 import {
   TableContainer,
   Table,
@@ -26,7 +28,6 @@ import {
   FormGroup,
   FormControlLabel,
   Drawer,
-  Fab,
   Modal,
   LinearProgress,
   CircularProgress,
@@ -35,7 +36,6 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { flexRender } from "@/utils/flexRender";
 import {
   IconChevronRight,
-  IconEye,
   IconFileImport,
   IconFilter,
   IconMinus,
@@ -54,8 +54,8 @@ import Cookies from "js-cookie";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Image from "next/image";
 import PurchaseOrder from "../create";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { IconChevronLeft } from "@tabler/icons-react";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
+import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import CustomSelect from "@/app/components/forms/theme-elements/CustomSelect";
 import Link from "next/link";
 import { FileDownload } from "@mui/icons-material";
@@ -64,6 +64,7 @@ import { format } from "date-fns";
 import { useServerTable } from "@/hooks/useServerTable";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 interface Props {
   open: boolean;
@@ -80,6 +81,28 @@ interface Props {
   editData?: any;
   onDraftSaved?: () => void;
 }
+// Small square -/+ buttons for the quantity stepper.
+const QTY_BTN_SX = {
+  width: 28,
+  height: 28,
+  border: "1px solid",
+  borderColor: "divider",
+  borderRadius: "6px",
+  color: "text.primary",
+} as const;
+
+// Distinct { value: name, label: name } options of a name field in the loaded rows.
+const rowNameOptions = (rows: any[], key: string) =>
+  Array.from(
+    new Set(
+      (rows || [])
+        .map((row) => String(row?.[key] ?? "").trim())
+        .filter(Boolean),
+    ),
+  )
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
+    .map((name) => ({ value: name, label: name }));
+
 const PurchaseProductList: React.FC<Props> = ({
   open,
   onClose,
@@ -471,6 +494,29 @@ const PurchaseProductList: React.FC<Props> = ({
     }
   };
 
+  // Filter options only offer suppliers/projects/addresses present in the loaded products.
+  // Values stay names; fetchOrders maps them to ids with the full resource lists.
+  const nameFiltersApplied = Boolean(
+    (filters.supplier && filters.supplier !== "All") ||
+      (filters.project && filters.project !== "All") ||
+      (filters.address && filters.address !== "All"),
+  );
+  const supplierFilterOptions = useVisibleFilterOptions(
+    useMemo(() => rowNameOptions(data, "supplier_name"), [data]),
+    nameFiltersApplied,
+    (o) => o.value,
+  );
+  const projectFilterOptions = useVisibleFilterOptions(
+    useMemo(() => rowNameOptions(data, "project_name"), [data]),
+    nameFiltersApplied,
+    (o) => o.value,
+  );
+  const addressFilterOptions = useVisibleFilterOptions(
+    useMemo(() => rowNameOptions(data, "address_name"), [data]),
+    nameFiltersApplied,
+    (o) => o.value,
+  );
+
   const filteredData = useMemo(() => {
     return data;
   }, [data]);
@@ -772,31 +818,33 @@ const PurchaseProductList: React.FC<Props> = ({
         };
         if (!item.total_qty && item.total_qty !== "") {
           return (
-            <Fab size="small" onClick={() => updateQty(1)}>
+            <IconButton size="small" sx={QTY_BTN_SX} onClick={() => updateQty(1)} aria-label="Add">
               <IconPlus size={16} />
-            </Fab>
+            </IconButton>
           );
         }
 
         return (
           <Stack display={"block"}>
-            <Box display="flex" flexDirection="row" alignItems="center" gap={1}>
-              <Fab
+            <Box display="flex" flexDirection="row" alignItems="center" gap={0.75}>
+              <IconButton
                 size="small"
+                sx={QTY_BTN_SX}
+                aria-label="Decrease"
                 onClick={() => {
                   const newQty = Number(item.total_qty) - 1;
                   updateQty(newQty > 0 ? newQty : 0);
                 }}
               >
                 <IconMinus size={16} />
-              </Fab>
+              </IconButton>
 
               <TextField
                 size="small"
                 value={item.total_qty}
                 className="qty_input"
                 inputProps={{ style: { textAlign: "center" } }}
-                sx={{ width: 60 }}
+                sx={{ width: 56, "& .MuiInputBase-input": { py: "5px", height: "18px" } }}
                 onChange={(e) => {
                   const value = e.target.value;
                   if (!/^\d*$/.test(value)) return;
@@ -809,21 +857,21 @@ const PurchaseProductList: React.FC<Props> = ({
                 }}
               />
 
-              <Fab
+              <IconButton
                 size="small"
+                sx={QTY_BTN_SX}
+                aria-label="Increase"
                 onClick={() => updateQty(Number(item.total_qty) + 1)}
               >
                 <IconPlus size={16} />
-              </Fab>
+              </IconButton>
             </Box>
             {item.pending_qty ? (
               <Typography
-                fontSize={12}
+                fontSize="0.75rem"
                 color="error"
-                variant="h6"
                 fontWeight={500}
-                mt={1}
-                ml={"18px"}
+                mt={0.5}
               >
                 Requested Qty: {item.pending_qty}
               </Typography>
@@ -912,8 +960,8 @@ const PurchaseProductList: React.FC<Props> = ({
               src={item.image_url || image}
               style={{ cursor: "pointer" }}
               alt="Product"
-              width={50}
-              height={50}
+              width={36}
+              height={36}
             />
           </Stack>
         );
@@ -947,7 +995,7 @@ const PurchaseProductList: React.FC<Props> = ({
                   textOverflow: "ellipsis",
                   lineHeight: 1.25,
                   maxWidth: 350,
-                  width: 350,
+                  width: 200,
                   wordBreak: "break-word",
                 }}
               >
@@ -976,7 +1024,7 @@ const PurchaseProductList: React.FC<Props> = ({
                 variant="body1"
                 sx={{
                   minWidth: "150px",
-                  width: "100%",
+                  width: "200px",
                   maxWidth: "500px",
 
                   display: "-webkit-box",
@@ -989,7 +1037,7 @@ const PurchaseProductList: React.FC<Props> = ({
                 }}
               >
                 {item.short_name ? item.short_name : "-"}
-                <Typography color="textSecondary" className="f-14">
+                <Typography color="textSecondary" className="f-14" component="span" display="block">
                   {item.name}
                 </Typography>
               </Typography>
@@ -1219,15 +1267,15 @@ const PurchaseProductList: React.FC<Props> = ({
         justifyContent={"space-between"}
       >
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose} aria-label="Back">
+            <ArrowBackIcon size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={600}>
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
             Products
           </Typography>
         </Box>
-        <IconButton onClick={onClose}>
-          <IconX />
+        <IconButton size="small" onClick={onClose} aria-label="Close">
+          <IconX size={18} />
         </IconButton>
       </Box>
       <Box
@@ -1239,17 +1287,29 @@ const PurchaseProductList: React.FC<Props> = ({
       >
         {/* Render the search and table */}
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
           <Grid display="flex" gap={1} alignItems={"center"}>
-            <Button variant="contained" color="primary">
-              PRODUCTS ({selectedTotalQty})
-            </Button>
+            {/* Selected quantity (display only) */}
+            <Box
+              sx={{
+                height: 32,
+                px: 1.5,
+                display: "flex",
+                alignItems: "center",
+                borderRadius: "8px",
+                bgcolor: "primary.light",
+                color: "primary.main",
+                fontSize: "0.8125rem",
+                fontWeight: 500,
+                whiteSpace: "nowrap",
+              }}
+            >
+              Selected qty: {selectedTotalQty}
+            </Box>
             <TextField
               id="search"
               type="text"
@@ -1274,24 +1334,28 @@ const PurchaseProductList: React.FC<Props> = ({
                 setTempFilters(filters);
                 setFilterOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
-            <Link
-              href="#"
+            {/* Low stock filter: outlined when off, filled when on */}
+            <Button
+              color="error"
+              variant={filters.lowStock ? "contained" : "outlined"}
               onClick={() => {
                 setFilters((prev) => ({ ...prev, lowStock: !prev.lowStock }));
               }}
-              style={{
-                marginTop: 1,
-                padding: 2,
-                color: filters.lowStock ? "#1e4db7" : "red",
-                fontWeight: 500,
-              }}
+              sx={{ whiteSpace: "nowrap", flexShrink: 0 }}
             >
-              Low Stock
-            </Link>
+              Low stock
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<IconFileImport size={16} />}
+              onClick={handleModelOpen}
+            >
+              Import
+            </Button>
             <Box display={"flex"} gap={2}>
               {filters.project && (
                 <Typography display={"flex"} alignItems={"flex-start"} gap={2}>
@@ -1351,7 +1415,7 @@ const PurchaseProductList: React.FC<Props> = ({
                 <IconButton
                   aria-label="close"
                   onClick={() => closeFilterModel()}
-                  size="large"
+                  size="small"
                   sx={{
                     position: "absolute",
                     right: 12,
@@ -1359,74 +1423,51 @@ const PurchaseProductList: React.FC<Props> = ({
                     color: (theme) => theme.palette.grey[900],
                     backgroundColor: "transparent",
                     zIndex: 10,
-                    width: 50,
-                    height: 50,
                   }}
                 >
-                  <IconX size={40} style={{ width: 40, height: 40 }} />
+                  <IconX size={18} />
                 </IconButton>
               </DialogTitle>
               <DialogContent>
                 <Stack spacing={2} mt={1}>
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Suppliers"
-                    value={tempFilters.supplier}
-                    onChange={(e) => {
+                    value={tempFilters.supplier === "All" ? "" : tempFilters.supplier}
+                    emptyValue="All"
+                    options={supplierFilterOptions}
+                    onChange={(v) => {
                       setTempFilters({
                         ...tempFilters,
-                        supplier: e.target.value,
+                        supplier: v,
                       });
                     }}
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {suppliers.map((item, i) => (
-                      <MenuItem key={i} value={item.name}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
 
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Projects"
-                    value={tempFilters.project}
-                    onChange={(e) =>
+                    value={tempFilters.project === "All" ? "" : tempFilters.project}
+                    emptyValue="All"
+                    options={projectFilterOptions}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        project: e.target.value,
+                        project: v,
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {projects.map((item, i) => (
-                      <MenuItem key={i} value={item.name}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
 
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Addresses"
-                    value={tempFilters.address}
-                    onChange={(e) =>
+                    value={tempFilters.address === "All" ? "" : tempFilters.address}
+                    emptyValue="All"
+                    options={addressFilterOptions}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        address: e.target.value,
+                        address: v,
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {addresses.map((item, i) => (
-                      <MenuItem key={i} value={item.name}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 </Stack>
               </DialogContent>
 
@@ -1469,20 +1510,7 @@ const PurchaseProductList: React.FC<Props> = ({
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
-            <Button
-              variant="contained"
-              startIcon={<IconFileImport width={18} />}
-              onClick={handleModelOpen}
-            >
-              Import
-            </Button>
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -1578,10 +1606,10 @@ const PurchaseProductList: React.FC<Props> = ({
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
-                              fontWeight: 600,
+                              fontWeight: 500,
                             },
                           }}
                           onClick={(e) => e.stopPropagation()}
@@ -1617,7 +1645,7 @@ const PurchaseProductList: React.FC<Props> = ({
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "0.875rem",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                               },
@@ -1663,7 +1691,7 @@ const PurchaseProductList: React.FC<Props> = ({
             }}
           >
             <DialogTitle sx={{ p: 0 }}>
-              <Typography color="GrayText" fontWeight={700}>
+              <Typography color="text.primary" fontWeight={500} fontSize="1rem">
                 Upload Your File
               </Typography>
               <IconButton
@@ -1675,7 +1703,7 @@ const PurchaseProductList: React.FC<Props> = ({
                   backgroundColor: "transparent",
                 }}
               >
-                <IconX size={40} />
+                <IconX size={18} />
               </IconButton>
             </DialogTitle>
             <Box
@@ -1820,8 +1848,8 @@ const PurchaseProductList: React.FC<Props> = ({
                           key={header.id}
                           align="center"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width: header.column.id === "select" ? 30 : "auto",
                           }}
                         >
@@ -1838,7 +1866,7 @@ const PurchaseProductList: React.FC<Props> = ({
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -1903,7 +1931,7 @@ const PurchaseProductList: React.FC<Props> = ({
                   table.getRowModel().rows.map((row) => (
                     <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                        <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                           {flexRender(
                             cell.column.columnDef.cell,
                             cell.getContext(),
@@ -1919,76 +1947,22 @@ const PurchaseProductList: React.FC<Props> = ({
           {data.length ? <Divider /> : <></>}
         </Box>
         <Divider />
+        <TablePaginationFooter
+          table={table}
+          totalRows={listedRowCount}
+          selectedCount={selectedRowCount}
+        />
         <Stack
           gap={1}
           pr={3}
-          pt={1}
           pl={3}
           alignItems="center"
           direction={{ xs: "column", sm: "row" }}
           justifyContent="space-between"
         >
-          <Box display="flex" alignItems="center" gap={1}>
-            <Typography color="textSecondary" className="f-14">
-              Selected Items: {selectedRowCount} from {listedRowCount} Rows |
-              Total Qty: {selectedTotalQty}
-            </Typography>
-          </Box>
-          <Stack
-            ml={"5px"}
-            direction="row"
-            alignItems="center"
-            color="textSecondary"
-          >
-            {" "}
-            <Stack direction="row" alignItems="center">
-              <Typography color="textSecondary" className="f-14">
-                Page
-              </Typography>
-              <Typography
-                color="textSecondary"
-                className="f-14"
-                fontWeight={600}
-                ml={1}
-              >
-                {table.getState().pagination.pageIndex + 1} of{" "}
-                {table.getPageCount()}
-              </Typography>
-              <Typography color="textSecondary" ml={"3px"} className="f-14">
-                {" "}
-                | Entries:{" "}
-              </Typography>
-            </Stack>
-            <CustomSelect
-              className="custom-select"
-              value={table.getState().pagination.pageSize}
-              onChange={(e: { target: { value: any } }) => {
-                table.setPageSize(Number(e.target.value));
-              }}
-            >
-              {[50, 100, 250, 500].map((pageSize) => (
-                <MenuItem key={pageSize} value={pageSize}>
-                  {pageSize}
-                </MenuItem>
-              ))}
-            </CustomSelect>
-            <IconButton
-              size="small"
-              sx={{ width: "30px" }}
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-            >
-              <IconChevronLeft />
-            </IconButton>
-            <IconButton
-              size="small"
-              sx={{ width: "30px" }}
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-            >
-              <IconChevronRight />
-            </IconButton>
-          </Stack>
+          <Typography color="textSecondary" className="f-14">
+            Total Qty: {selectedTotalQty}
+          </Typography>
           <Box
             display={"flex"}
             alignItems="center"
@@ -1998,7 +1972,6 @@ const PurchaseProductList: React.FC<Props> = ({
             <Button
               variant="contained"
               color="error"
-              sx={{ borderRadius: 3 }}
               disabled={selectedRowIds.size === 0 || !isSameSupplierSelected}
               onClick={() => {
                 if (hasMultipleSuppliers) {
@@ -2023,7 +1996,7 @@ const PurchaseProductList: React.FC<Props> = ({
             <Button
               variant="contained"
               color="primary"
-              sx={{ borderRadius: 3, width: "100px" }}
+              sx={{ minWidth: 88 }}
               disabled={selectedRowIds.size === 0 || !isSameSupplierSelected}
               onClick={() => {
                 if (hasMultipleSuppliers) {

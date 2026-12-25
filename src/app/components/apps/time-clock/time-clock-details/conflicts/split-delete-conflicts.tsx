@@ -422,7 +422,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({
                     p: 2,
                     border: '1px solid #e0e0e0'
                 }}>
-                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 700}}>
+                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 600}}>
                         {conflict.formatted_date} • Split Preview
                     </Typography>
                     {splitPreview && splitPreview.length > 0 ? (
@@ -501,7 +501,7 @@ const SplitDeleteCase: React.FC<SplitDeleteCaseProps> = ({
                     p: 2,
                     border: '1px solid #e0e0e0'
                 }}>
-                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 700}}>
+                    <Typography variant="subtitle1" sx={{mb: 1.5, fontSize: '0.95rem', fontWeight: 600}}>
                         {conflict.formatted_date} • Delete Preview
                     </Typography>
                     <Box sx={{

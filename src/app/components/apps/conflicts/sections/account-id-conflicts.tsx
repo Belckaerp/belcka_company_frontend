@@ -4,13 +4,12 @@ import {
   Box,
   Button,
   Divider,
-  Drawer,
   Stack,
-  Tooltip,
   Typography,
   TextField,
   IconButton
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import React, { useCallback, useState } from "react";
 import {
   IconX,
@@ -26,6 +25,7 @@ import toast from "react-hot-toast";
 import api from "@/utils/axios";
 import { Avatar } from "@mui/material";
 import UserProfileLink from "@/app/components/common/UserProfileLink";
+import { ConflictTableRow } from "../conflict-row";
 
 // Types
 export interface AccountIdConflictDetails {
@@ -43,6 +43,7 @@ export interface AccountIdConflict {
   conflict_type: string;
   account_id: string;
   users: AccountIdConflictDetails[];
+  created_at?: string | null;
 }
 
 // Helpers
@@ -75,7 +76,7 @@ const UserAvatar = React.memo(
         width: size,
         height: size,
         fontSize: `${size * 0.022}rem`,
-        fontWeight: 700,
+        fontWeight: 500,
         bgcolor: bg,
         color,
         border: `2px solid ${bg}`,
@@ -108,7 +109,7 @@ const LabelPill = React.memo(
         py: 0.25,
         borderRadius: "20px",
         fontSize: "0.68rem",
-        fontWeight: 700,
+        fontWeight: 500,
         color,
         bgcolor: bg,
         border: `1px solid ${border}`,
@@ -131,19 +132,8 @@ const DrawerHeader = React.memo(
     onClose: () => void;
     badge?: React.ReactNode;
   }) => (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        px: 2.5,
-        py: 2,
-        borderBottom: "1px solid #E5E7EB",
-        bgcolor: "#FAFAFA",
-        flexShrink: 0,
-      }}
-    >
-      <Stack direction="row" alignItems="center" spacing={1.5}>
+    <PopupHeader
+      start={
         <Box
           sx={{
             width: 36,
@@ -153,106 +143,33 @@ const DrawerHeader = React.memo(
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            flexShrink: 0,
           }}
         >
           <IconCreditCard size={20} color="#EC4899" />
         </Box>
-        <Box>
-          <Typography
-            sx={{ fontSize: "0.92rem", fontWeight: 700, color: "#111827" }}
-          >
-            {title}
-          </Typography>
-          <Typography sx={{ fontSize: "0.7rem", color: "#6B7280" }}>
-            Resolve duplicate account IDs
-          </Typography>
-        </Box>
-      </Stack>
-      <Stack direction="row" alignItems="center" spacing={1}>
-        {badge}
-        <Tooltip title="Close">
-          <Box
-            component="span"
-            onClick={onClose}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 28,
-              height: 28,
-              bgcolor: "#F3F4F6",
-              borderRadius: "8px",
-              cursor: "pointer",
-              "&:hover": { bgcolor: "#E5E7EB" },
-            }}
-          >
-            <IconX size={15} />
-          </Box>
-        </Tooltip>
-      </Stack>
-    </Box>
+      }
+      title={title}
+      subtitle="Resolve duplicate account IDs"
+      actions={badge}
+      onClose={onClose}
+    />
   ),
 );
 DrawerHeader.displayName = "DrawerHeader";
 
-import { IconChevronRight } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 
 export const AccountIdConflictRow = React.memo(
   ({ item, onClick }: { item: AccountIdConflict; onClick: () => void }) => {
     return (
-      <Box
-        onClick={onClick}
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 2,
-          px: 2,
-          py: 1.5,
-          borderBottom: "1px solid #F3F4F6",
-          cursor: "pointer",
-          transition: "background 0.15s",
-          "&:hover": { bgcolor: "#F9FAFB" },
-        }}
-      >
-        <Box
-          sx={{
-            width: 36,
-            height: 36,
-            borderRadius: "8px",
-            bgcolor: "#FDF2F8",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <IconCreditCard size={20} color="#EC4899" />
-        </Box>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Stack
-            direction="row"
-            alignItems="center"
-            spacing={1}
-            sx={{ mb: 0.5 }}
-          >
-            <Typography
-              sx={{ fontSize: "0.85rem", fontWeight: 700, color: "#111827" }}
-            >
-              Duplicate Account ID: {item.account_id}
-            </Typography>
-            <LabelPill
-              label={`${item.users.length} Users Found`}
-              color="#EC4899"
-              bg="#FDF2F8"
-              border="#FBCFE8"
-            />
-          </Stack>
-          <Typography sx={{ fontSize: "0.75rem", color: "#6B7280", mt: 0.3 }}>
-            Review to ensure distinct users by updating their account IDs
-          </Typography>
-        </Box>
-        <IconChevronRight size={16} color="#D1D5DB" style={{ flexShrink: 0 }} />
-      </Box>
+      <ConflictTableRow
+        type="Account ID"
+        title={`Duplicate Account ID: ${item.account_id}`}
+        subtitle={`${item.users.length} Users Found`}
+        date={item.created_at}
+        onOpen={onClick}
+      />
     );
   },
 );
@@ -322,7 +239,7 @@ const ConflictingUserCard = React.memo(({ user, isSaving, setIsSaving, onResolve
               <Typography
                 sx={{
                   fontSize: "1rem",
-                  fontWeight: 700,
+                  fontWeight: 500,
                   color: "#111827",
                   "&:hover": { color: "#173f98" },
                 }}
@@ -448,6 +365,7 @@ const AccountIdDetailPanel = React.memo(
           display: "flex",
           flexDirection: "column",
           height: "100%",
+          minHeight: 0,
           bgcolor: "#fff",
         }}
       >
@@ -463,11 +381,11 @@ const AccountIdDetailPanel = React.memo(
             />
           }
         />
-        <Box sx={{ flex: 1, overflowY: "auto", p: 2.5, bgcolor: "#FAFAFA" }}>
+        <Box sx={popupBodySx}>
           <Typography
             sx={{
               fontSize: "0.7rem",
-              fontWeight: 700,
+              fontWeight: 500,
               color: "#6B7280",
               textTransform: "uppercase",
               letterSpacing: "0.06em",
@@ -488,26 +406,25 @@ const AccountIdDetailPanel = React.memo(
               />
             ))}
           </Stack>
-
-          </Box>
-          <Box sx={{ m: 2, display: "flex", justifyContent: "flex-start", gap: 2 }}>
-            <Button
-              variant="contained"
-              color="success"
-              disabled={isSaving}
-              onClick={() => handleAction('approve')}
-            >
-              {isSaving ? "Approving..." : "Approve"}
-            </Button>
-            <Button
-              variant="outlined"
-              color="primary"
-              disabled={isSaving}
-              onClick={() => handleAction('resolve')}
-            >
-              Resolve Conflict
-            </Button>
         </Box>
+        <PopupFooter>
+          <Button
+            variant="outlined"
+            color="primary"
+            disabled={isSaving}
+            onClick={() => handleAction('resolve')}
+          >
+            Resolve Conflict
+          </Button>
+          <Button
+            variant="contained"
+            color="success"
+            disabled={isSaving}
+            onClick={() => handleAction('approve')}
+          >
+            {isSaving ? "Approving..." : "Approve"}
+          </Button>
+        </PopupFooter>
       </Box>
     );
   },
@@ -549,9 +466,8 @@ export default function AccountIdConflicts({
         PaperProps={{
           sx: {
             width: 500,
-            borderTopLeftRadius: 18,
-            borderBottomLeftRadius: 18,
             overflow: "hidden",
+            bgcolor: "#fff",
           },
         }}
       >

@@ -6,10 +6,6 @@ import {
   Box,
   Button,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   IconButton,
   Link,
   Stack,
@@ -19,7 +15,10 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { IconListSearch, IconPencil, IconPlus, IconTrash, IconX } from "@tabler/icons-react";
+import { IconListSearch, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
+import { ModalField, ModalShell, modalOutlinedBtnSx, modalPrimaryBtnSx, modalSubtitleSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import { modalToggleSx } from "@/app/components/apps/surveys/shared/modalParts";
+import { actionSx, dangerActionSx } from "@/app/components/apps/surveys/shared/listStyle";
 import api from "@/utils/axios";
 import { uomOptions } from "@/app/components/apps/surveys/shared/units";
 import { SearchSelect } from "@/app/components/apps/surveys/shared/SearchSelect";
@@ -57,11 +56,13 @@ const isNum = (s: string) => s.trim() !== "" && !Number.isNaN(Number(s.replace(/
 const toNum = (s: string) => Number(s.replace(/[£,\s]/g, ""));
 
 // Two-option switch: the chosen option is filled in the primary colour.
+// NHF / Custom switch in each row: client's toggle, 42px high like the inputs next to it
 const toggleSx = {
-  "& .MuiToggleButton-root": { gap: 0.5, textTransform: "none", fontWeight: 500, color: "text.secondary", borderColor: "divider", py: 0.6, px: 1, fontSize: 13 },
-  "& .MuiToggleButton-root.Mui-selected": { bgcolor: "primary.main", color: "#fff", fontWeight: 600, borderColor: "primary.main" },
-  "& .MuiToggleButton-root.Mui-selected:hover": { bgcolor: "primary.dark" },
+  ...modalToggleSx,
+  "& .MuiToggleButton-root": { ...modalToggleSx["& .MuiToggleButton-root"], gap: "4px", px: "8px", py: 0, height: 42, fontSize: "0.8rem" },
 } as const;
+// column headings of the rows (client table head)
+const headSx = { fontSize: "0.875rem", fontWeight: 500, color: "#11142d", letterSpacing: "normal", lineHeight: 1.5 };
 
 /** Every area and group of the template, as "Area › Group › Sub-group". */
 export function allPlaces(rooms: TplNode[]) {
@@ -270,44 +271,67 @@ const MultiAddDialog: React.FC<{
 
   const COLS: [string, number][] = [["#", 24], ["Type", 150], ["Works name *", 0], ["NHF code / Code", 230], ["UOM", 130], ["Rate (£)", 100], ["", 34]];
 
+  const footerStart = formErr ? (
+    <Typography sx={{ fontSize: "0.875rem", color: "error.main" }}>{formErr}</Typography>
+  ) : (
+    <Typography sx={modalSubtitleSx}>
+      {filled.length} {filled.length === 1 ? "element" : "elements"}
+      {filled.length ? ` (${counts.nhf} NHF · ${counts.custom} custom)` : ""}
+      {" · "}
+      <Link component="button" type="button" onClick={() => place && onMoreOptions(place)} sx={{ verticalAlign: "baseline", fontSize: "inherit" }}>
+        One element with more options
+      </Link>
+    </Typography>
+  );
+
   return (
-    <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="lg" fullWidth>
-      <DialogTitle component="div" sx={{ display: "flex", alignItems: "center", gap: 1, pb: 1 }}>
-        <Box sx={{ flex: 1 }}>
-          <Typography variant="h5">Add elements</Typography>
-          <Typography variant="body2" color="textSecondary">Add one or many. Press <b>Enter</b> for a new row.</Typography>
-        </Box>
-        <IconButton onClick={onClose} disabled={busy} aria-label="Close"><IconX size={20} /></IconButton>
-      </DialogTitle>
-      <DialogContent dividers sx={{ pt: 2 }}>
-        <Alert severity="info" sx={{ mb: 2 }}>
+    // client's centred modal, wide for the rows
+    <ModalShell
+      open={open}
+      width={1180}
+      title="Add elements"
+      subtitle={<>Add one or many. Press <b>Enter</b> for a new row.</>}
+      onClose={onClose}
+      busy={busy}
+      footerStart={footerStart}
+      footer={
+        <>
+          <Button onClick={onClose} disabled={busy} sx={modalTextBtnSx}>Close</Button>
+          <Button variant="contained" onClick={submit} disabled={busy} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <IconPlus size={16} />} sx={modalPrimaryBtnSx}>
+            {filled.length > 1 ? `Add ${filled.length} elements` : "Add element"}
+          </Button>
+        </>
+      }
+    >
+        <Alert severity="info">
           <b>NHF</b>: search by code, words or both (e.g. <i>4328 carpet</i>); the name, UOM and rate come from NHF rates.{" "}
           <b>Custom</b>: a work with no NHF code yet; type its name, and the code and rate if you know them.
           <Box component="span" sx={{ display: "block", mt: 0.5 }}>
             Tip: paste rows from Excel in this order: Name, Code, UOM, Rate. A code found in NHF becomes an NHF row, any other becomes Custom.
           </Box>
         </Alert>
+        <Box sx={{ width: { xs: "100%", sm: 420 } }}>
+        <ModalField label="Add to">
         <SearchSelect
-          label="Add to"
           clearable={false}
-          fullWidth={false}
-          sx={{ width: { xs: "100%", sm: 420 }, mb: 2 }}
           options={places.map((p) => ({ value: p.id, label: p.label, hint: p.kind === "room" ? "Area" : "Group" }))}
           value={place}
           onChange={(v) => v !== null && setPlace(v)}
         />
+        </ModalField>
+        </Box>
 
         <Box sx={{ overflowX: "auto" }}>
           <Box sx={{ minWidth: 960 }}>
-            <Stack direction="row" gap={1} sx={{ px: 1, pb: 0.75, borderBottom: 1, borderColor: "divider" }}>
+            <Stack direction="row" gap={1} sx={{ px: 1, pb: "8px", borderBottom: "1px solid #e0e3e6" }}>
               {COLS.map(([l, w]) => (
-                <Typography key={l || "x"} variant="subtitle2" sx={w ? { width: w, flexShrink: 0, textAlign: l === "Rate (£)" ? "right" : "left" } : { flex: 1 }}>{l}</Typography>
+                <Typography key={l || "x"} sx={{ ...headSx, ...(w ? { width: w, flexShrink: 0, textAlign: l === "Rate (£)" ? "right" : "left" } : { flex: 1 }) }}>{l}</Typography>
               ))}
             </Stack>
             {rows.map((r, i) => (
-              <Box key={r.key} sx={{ px: 1, py: 0.75, borderBottom: 1, borderColor: "divider", bgcolor: r.err ? "#fff5f5" : undefined }}>
+              <Box key={r.key} sx={{ px: 1, py: "8px", borderBottom: "1px solid #e0e3e6", bgcolor: r.err ? "#fff5f5" : undefined }}>
                 <Stack direction="row" gap={1} alignItems="flex-start">
-                  <Typography className="f-14" color="textSecondary" sx={{ width: 24, flexShrink: 0, pt: 1 }}>{i + 1}</Typography>
+                  <Typography sx={{ width: 24, flexShrink: 0, pt: "10px", fontSize: "0.875rem", color: "#777e89" }}>{i + 1}</Typography>
                   <ToggleButtonGroup exclusive size="small" value={r.type} onChange={(_, v) => v && setType(r, v)} sx={{ ...toggleSx, width: 150, flexShrink: 0 }}>
                     <ToggleButton value="nhf" sx={{ flex: 1 }} aria-label="NHF code"><IconListSearch size={15} />NHF</ToggleButton>
                     <ToggleButton value="custom" sx={{ flex: 1 }} aria-label="Custom"><IconPencil size={15} />Custom</ToggleButton>
@@ -348,7 +372,7 @@ const MultiAddDialog: React.FC<{
                   )}
                   {r.type === "nhf" && r.hit ? (
                     <Tooltip title="From the NHF code">
-                      <TextField size="small" value={uomLabel(r.hit.uom ?? r.uom)} slotProps={{ input: { readOnly: true } }} sx={{ width: 130, flexShrink: 0, "& .MuiInputBase-root": { bgcolor: "#f4f6f8" } }} />
+                      <TextField size="small" value={uomLabel(r.hit.uom ?? r.uom)} slotProps={{ input: { readOnly: true } }} sx={{ width: 130, flexShrink: 0, "&& .MuiInputBase-root": { bgcolor: "#eef0f2" } }} />
                     </Tooltip>
                   ) : (
                     <SearchSelect clearable={false} fullWidth={false} sx={{ width: 130, flexShrink: 0 }} options={uomOptions(codes, r.uom)} value={r.uom} onChange={(v) => v && update(r.key, { uom: v })} />
@@ -357,26 +381,26 @@ const MultiAddDialog: React.FC<{
                     {r.type === "custom" ? (
                       <TextField size="small" placeholder="0.00" value={r.rate} onChange={(e) => update(r.key, { rate: e.target.value })} slotProps={{ htmlInput: { inputMode: "decimal", style: { textAlign: "right" } } }} />
                     ) : r.state === "checking" ? (
-                      <CircularProgress size={16} sx={{ mt: 1 }} />
+                      <CircularProgress size={16} sx={{ mt: "13px" }} />
                     ) : (
                       <Tooltip title={r.hit ? `Base rate from ${r.hit.sheet_name}` : "Pick a code to see its rate"}>
-                        <Typography className="f-14" fontWeight={600} sx={{ pt: 1 }}>{r.hit ? money(r.hit.rate) : "–"}</Typography>
+                        <Typography sx={{ pt: "10px", fontSize: "0.875rem", fontWeight: 600, color: "#11142d" }}>{r.hit ? money(r.hit.rate) : "–"}</Typography>
                       </Tooltip>
                     )}
                   </Box>
                   <Tooltip title="Remove row">
-                    <IconButton size="small" color="error" onClick={() => removeRow(r.key)} sx={{ mt: 0.5 }}><IconTrash size={17} /></IconButton>
+                    <IconButton onClick={() => removeRow(r.key)} sx={{ ...dangerActionSx, mt: "6px" }}><IconTrash size={16} /></IconButton>
                   </Tooltip>
                 </Stack>
                 {(r.err || r.note) && (
-                  <Typography variant="caption" display="block" sx={{ pl: "190px", pt: 0.5, color: r.err ? "error.main" : "text.secondary" }}>{r.err ?? r.note}</Typography>
+                  <Typography variant="caption" display="block" sx={{ pl: "190px", pt: "4px", color: r.err ? "error.main" : "#777e89" }}>{r.err ?? r.note}</Typography>
                 )}
               </Box>
             ))}
-            <Stack direction="row" alignItems="center" gap={1.5} sx={{ mt: 1, flexWrap: "wrap" }}>
-              <Button startIcon={<IconPlus size={16} />} onClick={addRow}>Add row</Button>
+            <Stack direction="row" alignItems="center" gap={1.5} sx={{ mt: "10px", flexWrap: "wrap" }}>
+              <Button startIcon={<IconPlus size={16} />} onClick={addRow} sx={{ ...modalTextBtnSx, color: "primary.main" }}>Add row</Button>
               {nhfWithoutPick.some((r) => r.name.trim()) && (
-                <Button size="small" variant="outlined" onClick={() => nhfWithoutPick.forEach((r) => setType(r, "custom"))}>
+                <Button size="small" variant="outlined" sx={{ ...modalOutlinedBtnSx, "&&&": { minHeight: 30, px: "12px", py: "4px", lineHeight: 1.5 } }} onClick={() => nhfWithoutPick.forEach((r) => setType(r, "custom"))}>
                   Make the {nhfWithoutPick.length === 1 ? "row" : `${nhfWithoutPick.length} rows`} without an NHF code Custom
                 </Button>
               )}
@@ -385,11 +409,11 @@ const MultiAddDialog: React.FC<{
         </Box>
 
         {customWithCode.length > 0 && sheets.length > 0 && (
-          <Box sx={{ mt: 2, p: 1.5, border: 1, borderColor: "divider", borderRadius: 2 }}>
+          <Box sx={{ p: "12px 14px", border: "1px solid #e0e3e6", borderRadius: "9px", bgcolor: "#fff" }}>
             <Stack direction={{ xs: "column", sm: "row" }} gap={1.5} alignItems={{ sm: "center" }}>
-              <Typography className="f-14" fontWeight={600} sx={{ flex: 1 }}>
+              <Typography sx={{ flex: 1, fontSize: "0.875rem", fontWeight: 500, color: "#11142d" }}>
                 Also add the custom {customWithCode.length === 1 ? "code" : `${customWithCode.length} codes`} to an NHF sheet?
-                <Typography component="span" variant="caption" color="textSecondary" display="block" fontWeight={400}>
+                <Typography component="span" display="block" sx={{ ...modalSubtitleSx, fontSize: "0.78rem" }}>
                   Then every template and the QS can use them. Each code must be new in that sheet and needs a rate.
                 </Typography>
               </Typography>
@@ -404,28 +428,7 @@ const MultiAddDialog: React.FC<{
             </Stack>
           </Box>
         )}
-      </DialogContent>
-      <DialogActions sx={{ px: 3, py: 1.5, gap: 1, flexWrap: "wrap" }}>
-        <Box sx={{ flex: 1, minWidth: 200 }}>
-          {formErr ? (
-            <Typography className="f-14" color="error.main">{formErr}</Typography>
-          ) : (
-            <Typography className="f-14" color="textSecondary">
-              {filled.length} {filled.length === 1 ? "element" : "elements"}
-              {filled.length ? ` (${counts.nhf} NHF · ${counts.custom} custom)` : ""}
-              {" · "}
-              <Link component="button" type="button" onClick={() => place && onMoreOptions(place)} sx={{ verticalAlign: "baseline" }}>
-                One element with more options
-              </Link>
-            </Typography>
-          )}
-        </Box>
-        <Button onClick={onClose} disabled={busy} color="inherit">Cancel</Button>
-        <Button variant="contained" onClick={submit} disabled={busy} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <IconPlus size={16} />}>
-          {filled.length > 1 ? `Add ${filled.length} elements` : "Add element"}
-        </Button>
-      </DialogActions>
-    </Dialog>
+    </ModalShell>
   );
 };
 
@@ -476,7 +479,7 @@ const CodeCell: React.FC<{ row: Row; onPick: (h: NhfHit) => void; onType: (text:
         renderOption={(props, o) => (
           <li {...props} key={`${o.sheet_id}-${o.code}`}>
             <Box sx={{ minWidth: 0 }}>
-              <Typography className="f-14" fontWeight={600}><Highlight text={o.code} words={queryWords(text)} /> · {money(o.rate)}</Typography>
+              <Typography sx={{ fontSize: "0.875rem", fontWeight: 600, color: "#11142d" }}><Highlight text={o.code} words={queryWords(text)} /> · {money(o.rate)}</Typography>
               <Typography variant="caption" color="textSecondary" noWrap display="block"><Highlight text={o.short_name} words={queryWords(text)} /> · {o.sheet_name}</Typography>
             </Box>
           </li>
@@ -484,7 +487,7 @@ const CodeCell: React.FC<{ row: Row; onPick: (h: NhfHit) => void; onType: (text:
         renderInput={(p) => <TextField {...p} placeholder="Search code or words" error={noMatch} />}
       />
       {noMatch && (
-        <Typography variant="caption" color="textSecondary" display="block" sx={{ pt: 0.25 }}>
+        <Typography variant="caption" display="block" sx={{ pt: "2px", color: "#777e89" }}>
           No NHF code found.{" "}
           <Link component="button" type="button" onClick={onUseCustom} sx={{ verticalAlign: "baseline", fontSize: "inherit" }}>
             Use as Custom

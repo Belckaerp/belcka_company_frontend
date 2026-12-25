@@ -35,7 +35,6 @@ import {flexRender} from "@/utils/flexRender";
 import {
   IconDotsVertical,
   IconEdit,
-  IconEye,
   IconNotes,
   IconPlus,
   IconSearch,
@@ -77,6 +76,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const HolidayList = () => {
   const [data, setData] = useState<HolidayItem[]>([]);
   const [fetchingHolidays, setFetchingHolidays] = useState<boolean>(true);
@@ -327,7 +327,7 @@ const HolidayList = () => {
   return (
     <Box
       sx={{
-        height: "calc(100vh - 100px)",
+        height: "calc(100vh - var(--page-offset, 100px))",
         display: "flex",
         flexDirection: "column",
       }}
@@ -381,13 +381,7 @@ const HolidayList = () => {
           )}
 
           {/* Column visibility */}
-          <IconButton
-            onClick={(e) => setAnchorElPopover(e.currentTarget)}
-            sx={{ ml: 1 }}
-            color="primary"
-          >
-            <IconEye />
-          </IconButton>
+          <ColumnsButton onClick={(e) => setAnchorElPopover(e.currentTarget)} sx={{ ml: 1 }} />
           <Popover
             open={Boolean(anchorElPopover)}
             anchorEl={anchorElPopover}
@@ -502,8 +496,8 @@ const HolidayList = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -522,7 +516,7 @@ const HolidayList = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -583,7 +577,7 @@ const HolidayList = () => {
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),
@@ -609,14 +603,14 @@ const HolidayList = () => {
         maxWidth="sm"
       >
         <DialogTitle>
-          <Typography color="GrayText" fontWeight={700}>
+          <Typography color="text.primary" fontWeight={500} fontSize="1rem">
             Add Holiday
           </Typography>
           <IconButton
             onClick={() => setOpenAdd(false)}
             sx={{ position: "absolute", right: 12, top: 8 }}
           >
-            <IconX size={24} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>
@@ -639,14 +633,14 @@ const HolidayList = () => {
         maxWidth="sm"
       >
         <DialogTitle>
-          <Typography color="GrayText" fontWeight={700}>
+          <Typography color="text.primary" fontWeight={500} fontSize="1rem">
             Edit Holiday
           </Typography>
           <IconButton
             onClick={() => setOpenEdit(false)}
             sx={{ position: "absolute", right: 12, top: 8 }}
           >
-            <IconX size={24} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>

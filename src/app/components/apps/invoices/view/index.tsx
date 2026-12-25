@@ -9,12 +9,10 @@ import {
   CardMedia,
   CircularProgress,
   Divider,
-  Drawer,
-  IconButton,
   Stack,
   Typography,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   IconBuildingStore,
   IconCalendar,
@@ -166,174 +164,148 @@ const InvoiceView = ({
       PaperProps={{
         sx: {
           width: { xs: "100%", sm: 460 },
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "#fff",
         },
       }}
     >
-      <Box p={2} height="100%" display="flex" flexDirection="column">
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-          mb={2}
-        >
-          <Box display="flex" alignItems="center">
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
-            </IconButton>
-            <Typography variant="h6" fontWeight={700} ml={1}>
-              Invoice Details
-            </Typography>
-          </Box>
-          {invoice && onEdit && (
-            <Button
-              variant="contained"
-              size="small"
-              onClick={() => {
-                onEdit(invoice);
-                onClose();
-              }}
-              sx={{ borderRadius: 2, textTransform: "none", fontWeight: 600 }}
-            >
-              Edit
-            </Button>
-          )}
-        </Box>
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+        <PopupHeader
+          title="Invoice Details"
+          onClose={onClose}
+          actions={
+            invoice &&
+            onEdit && (
+              <Button
+                variant="contained"
+                size="small"
+                onClick={() => {
+                  onEdit(invoice);
+                  onClose();
+                }}
+                sx={{ borderRadius: 2, textTransform: "none", fontWeight: 600 }}
+              >
+                Edit
+              </Button>
+            )
+          }
+        />
 
-        {loading ? (
-          <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            minHeight={240}
-          >
-            <CircularProgress />
-          </Box>
-        ) : !invoice ? (
-          <Typography variant="body2" color="text.secondary" py={2}>
-            Invoice not found
-          </Typography>
-        ) : (
-          <Box sx={{ overflowY: "auto", flex: 1, pr: 0.5 }}>
-            <Box mb={1.5}>
-              <Typography variant="h4" fontWeight={700} color="primary">
-                {formatMoney(invoice.totalInclVat)}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" mt={0.5}>
-                Incl. VAT · Excl. VAT {formatMoney(invoice.totalExclVat)}
-              </Typography>
-            </Box>
-
-            <Stack direction="row" spacing={1} alignItems="center" mb={2}>
-              <IconHash size={16} color="#666" />
-              <Typography variant="body2" fontWeight={600}>
-                Invoice ID: {displayInvoiceId}
-              </Typography>
-            </Stack>
-
-            <Divider sx={{ my: 2 }} />
-
+        <Box sx={popupBodySx}>
+          {loading ? (
             <Box
-              sx={{
-                display: "flex",
-                flexDirection: { xs: "column", sm: "row" },
-                gap: 2,
-                mb: 3,
-              }}
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+              minHeight={240}
             >
-              <Box sx={{ flex: 1 }}>
-                <Stack spacing={2.5}>
-                  <InfoBlock
-                    icon={<IconFileText size={18} color="#666" />}
-                    label="Project"
-                    value={invoice.project}
-                  />
-                  <InfoBlock
-                    icon={<IconBuildingStore size={18} color="#666" />}
-                    label="Supplier"
-                    value={invoice.supplier}
-                  />
-                  <InfoBlock
-                    icon={<IconCalendar size={18} color="#666" />}
-                    label="Date"
-                    value={invoice.expectedDeliveryDate}
-                  />
-                </Stack>
-              </Box>
-
-              <Box sx={{ flex: 1 }}>
-                <Stack spacing={2.5}>
-                  <InfoBlock
-                    icon={<IconUser size={18} color="#666" />}
-                    label="Ordered By"
-                  >
-                    <Stack direction="row" alignItems="center" spacing={1}>
-                      <Avatar
-                        src={
-                          invoice.orderedByImage || "/images/users/user.png"
-                        }
-                        alt={invoice.orderedBy}
-                        sx={{ width: 28, height: 28, fontSize: "12px" }}
-                      >
-                        {invoice.orderedBy?.[0]?.toUpperCase()}
-                      </Avatar>
-                      <Typography
-                        variant="body1"
-                        fontWeight={500}
-                        sx={{ wordBreak: "break-word" }}
-                      >
-                        {invoice.orderedBy?.trim() ? invoice.orderedBy : "-"}
-                      </Typography>
-                    </Stack>
-                  </InfoBlock>
-                  <InfoBlock
-                    icon={<IconReceipt size={18} color="#666" />}
-                    label="Credit Amt"
-                    value={formatMoney(invoice.creditNoteAmount)}
-                  />
-                </Stack>
-              </Box>
+              <CircularProgress />
             </Box>
+          ) : !invoice ? (
+            <Typography variant="body2" color="text.secondary" py={2}>
+              Invoice not found
+            </Typography>
+          ) : (
+            <Box>
+              <Box mb={1.5}>
+                <Typography variant="h4" fontWeight={600} color="primary">
+                  {formatMoney(invoice.totalInclVat)}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" mt={0.5}>
+                  Incl. VAT · Excl. VAT {formatMoney(invoice.totalExclVat)}
+                </Typography>
+              </Box>
 
-            <Divider sx={{ my: 2 }} />
-
-            <Box mb={3}>
-              <Stack direction="row" spacing={1} alignItems="center" mb={0.5}>
-                <IconMapPin size={18} color="#666" />
-                <Typography variant="caption" color="text.secondary">
-                  Address
+              <Stack direction="row" spacing={1} alignItems="center" mb={2}>
+                <IconHash size={16} color="#666" />
+                <Typography variant="body2" fontWeight={600}>
+                  Invoice ID: {displayInvoiceId}
                 </Typography>
               </Stack>
-              <Typography
-                variant="body1"
-                fontWeight={500}
-                sx={{ wordBreak: "break-word" }}
-              >
-                {invoice.deliveryAddress?.trim()
-                  ? invoice.deliveryAddress
-                  : "-"}
-              </Typography>
-            </Box>
 
-            <Box mb={3}>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                mb={0.5}
-                display="block"
-              >
-                Description
-              </Typography>
-              <Typography
-                variant="body1"
-                fontWeight={500}
-                sx={{ wordBreak: "break-word", whiteSpace: "pre-wrap" }}
-              >
-                {stripHtml(invoice.description) || "-"}
-              </Typography>
-            </Box>
+              <Divider sx={{ my: 2 }} />
 
-            {stripHtml(invoice.note) && (
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: { xs: "column", sm: "row" },
+                  gap: 2,
+                  mb: 3,
+                }}
+              >
+                <Box sx={{ flex: 1 }}>
+                  <Stack spacing={2.5}>
+                    <InfoBlock
+                      icon={<IconFileText size={18} color="#666" />}
+                      label="Project"
+                      value={invoice.project}
+                    />
+                    <InfoBlock
+                      icon={<IconBuildingStore size={18} color="#666" />}
+                      label="Supplier"
+                      value={invoice.supplier}
+                    />
+                    <InfoBlock
+                      icon={<IconCalendar size={18} color="#666" />}
+                      label="Date"
+                      value={invoice.expectedDeliveryDate}
+                    />
+                  </Stack>
+                </Box>
+
+                <Box sx={{ flex: 1 }}>
+                  <Stack spacing={2.5}>
+                    <InfoBlock
+                      icon={<IconUser size={18} color="#666" />}
+                      label="Ordered By"
+                    >
+                      <Stack direction="row" alignItems="center" spacing={1}>
+                        <Avatar
+                          src={
+                            invoice.orderedByImage || "/images/users/user.png"
+                          }
+                          alt={invoice.orderedBy}
+                          sx={{ width: 28, height: 28, fontSize: "12px" }}
+                        >
+                          {invoice.orderedBy?.[0]?.toUpperCase()}
+                        </Avatar>
+                        <Typography
+                          variant="body1"
+                          fontWeight={500}
+                          sx={{ wordBreak: "break-word" }}
+                        >
+                          {invoice.orderedBy?.trim() ? invoice.orderedBy : "-"}
+                        </Typography>
+                      </Stack>
+                    </InfoBlock>
+                    <InfoBlock
+                      icon={<IconReceipt size={18} color="#666" />}
+                      label="Credit Amt"
+                      value={formatMoney(invoice.creditNoteAmount)}
+                    />
+                  </Stack>
+                </Box>
+              </Box>
+
+              <Divider sx={{ my: 2 }} />
+
+              <Box mb={3}>
+                <Stack direction="row" spacing={1} alignItems="center" mb={0.5}>
+                  <IconMapPin size={18} color="#666" />
+                  <Typography variant="caption" color="text.secondary">
+                    Address
+                  </Typography>
+                </Stack>
+                <Typography
+                  variant="body1"
+                  fontWeight={500}
+                  sx={{ wordBreak: "break-word" }}
+                >
+                  {invoice.deliveryAddress?.trim()
+                    ? invoice.deliveryAddress
+                    : "-"}
+                </Typography>
+              </Box>
+
               <Box mb={3}>
                 <Typography
                   variant="caption"
@@ -341,102 +313,122 @@ const InvoiceView = ({
                   mb={0.5}
                   display="block"
                 >
-                  Credit Note Description
+                  Description
                 </Typography>
                 <Typography
-                  variant="body2"
+                  variant="body1"
+                  fontWeight={500}
                   sx={{ wordBreak: "break-word", whiteSpace: "pre-wrap" }}
                 >
-                  {stripHtml(invoice.note)}
+                  {stripHtml(invoice.description) || "-"}
                 </Typography>
               </Box>
-            )}
 
-            <Divider sx={{ my: 2 }} />
+              {stripHtml(invoice.note) && (
+                <Box mb={3}>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    mb={0.5}
+                    display="block"
+                  >
+                    Credit Note Description
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    sx={{ wordBreak: "break-word", whiteSpace: "pre-wrap" }}
+                  >
+                    {stripHtml(invoice.note)}
+                  </Typography>
+                </Box>
+              )}
 
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              mb={1}
-              display="block"
-            >
-              Attachments ({documents.length})
-            </Typography>
+              <Divider sx={{ my: 2 }} />
 
-            {documents.length > 0 ? (
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
-                {documents.map((doc) => {
-                  const isPdf = isPdfAttachment(doc);
-                  const previewSrc = isPdf
-                    ? doc.thumb || ""
-                    : doc.url || doc.thumb || "";
-                  return (
-                    <Box
-                      key={doc.id}
-                      sx={{
-                        width: {
-                          xs: "calc(50% - 8px)",
-                          sm: "calc(50% - 8px)",
-                        },
-                      }}
-                    >
-                      <Card
-                        sx={{
-                          cursor: doc.url ? "pointer" : "default",
-                          "&:hover": doc.url ? { boxShadow: 3 } : undefined,
-                          bgcolor: "#fff",
-                        }}
-                        onClick={() => openAttachment(doc)}
-                      >
-                        {previewSrc ? (
-                          <CardMedia
-                            component="img"
-                            height="140"
-                            image={previewSrc}
-                            alt={
-                              doc.original_name ||
-                              doc.file ||
-                              `Attachment ${doc.id}`
-                            }
-                            sx={{ objectFit: "cover" }}
-                          />
-                        ) : (
-                          <Box
-                            height={140}
-                            display="flex"
-                            alignItems="center"
-                            justifyContent="center"
-                            bgcolor="#f5f5f5"
-                          >
-                            <Typography variant="caption" fontWeight={600}>
-                              PDF
-                            </Typography>
-                          </Box>
-                        )}
-                      </Card>
-                      {(doc.original_name || doc.file) && (
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          noWrap
-                          display="block"
-                          mt={0.5}
-                          title={doc.original_name || doc.file || ""}
-                        >
-                          {doc.original_name || doc.file}
-                        </Typography>
-                      )}
-                    </Box>
-                  );
-                })}
-              </Box>
-            ) : (
-              <Typography variant="body2" color="text.secondary" py={1}>
-                No attachments found
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                mb={1}
+                display="block"
+              >
+                Attachments ({documents.length})
               </Typography>
-            )}
-          </Box>
-        )}
+
+              {documents.length > 0 ? (
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+                  {documents.map((doc) => {
+                    const isPdf = isPdfAttachment(doc);
+                    const previewSrc = isPdf
+                      ? doc.thumb || ""
+                      : doc.url || doc.thumb || "";
+                    return (
+                      <Box
+                        key={doc.id}
+                        sx={{
+                          width: {
+                            xs: "calc(50% - 8px)",
+                            sm: "calc(50% - 8px)",
+                          },
+                        }}
+                      >
+                        <Card
+                          sx={{
+                            cursor: doc.url ? "pointer" : "default",
+                            "&:hover": doc.url ? { boxShadow: 3 } : undefined,
+                            bgcolor: "#fff",
+                          }}
+                          onClick={() => openAttachment(doc)}
+                        >
+                          {previewSrc ? (
+                            <CardMedia
+                              component="img"
+                              height="140"
+                              image={previewSrc}
+                              alt={
+                                doc.original_name ||
+                                doc.file ||
+                                `Attachment ${doc.id}`
+                              }
+                              sx={{ objectFit: "cover" }}
+                            />
+                          ) : (
+                            <Box
+                              height={140}
+                              display="flex"
+                              alignItems="center"
+                              justifyContent="center"
+                              bgcolor="#f5f5f5"
+                            >
+                              <Typography variant="caption" fontWeight={600}>
+                                PDF
+                              </Typography>
+                            </Box>
+                          )}
+                        </Card>
+                        {(doc.original_name || doc.file) && (
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            noWrap
+                            display="block"
+                            mt={0.5}
+                            title={doc.original_name || doc.file || ""}
+                          >
+                            {doc.original_name || doc.file}
+                          </Typography>
+                        )}
+                      </Box>
+                    );
+                  })}
+                </Box>
+              ) : (
+                <Typography variant="body2" color="text.secondary" py={1}>
+                  No attachments found
+                </Typography>
+              )}
+            </Box>
+          )}
+        </Box>
       </Box>
 
       <AttachmentLightbox

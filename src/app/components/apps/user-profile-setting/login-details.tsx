@@ -215,13 +215,14 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
   const primary = theme.palette.primary.main;
 
   return (
-    <Box p={3}>
+    <Box p={2}>
       {/* Header */}
       <Box
         sx={{
-          p: 2.5,
-          mb: 3,
-          borderRadius: "14px",
+          px: 2,
+          py: 1.5,
+          mb: 2,
+          borderRadius: "8px",
           display: "flex",
           alignItems: "center",
           gap: 2,
@@ -231,36 +232,34 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
         }}
       >
         {loading ? (
-          <Skeleton variant="circular" width={56} height={56} />
+          <Skeleton variant="circular" width={40} height={40} />
         ) : (
           <Avatar
             src={profile?.image || undefined}
             alt={fullName}
             sx={{
-              width: 56,
-              height: 56,
-              border: "2px solid #fff",
-              boxShadow: `0 2px 8px ${alpha(primary, 0.25)}`,
+              width: 40,
+              height: 40,
               bgcolor: primary,
-              fontSize: 20,
-              fontWeight: 700,
+              fontSize: "0.875rem",
+              fontWeight: 500,
             }}
           >
-            {initials || <IconUserCircle size={28} />}
+            {initials || <IconUserCircle size={22} />}
           </Avatar>
         )}
         <Box flexGrow={1} minWidth={0}>
           {loading ? (
             <>
-              <Skeleton width={180} height={28} />
-              <Skeleton width={240} height={20} />
+              <Skeleton width={160} height={22} />
+              <Skeleton width={220} height={18} />
             </>
           ) : (
             <>
-              <Typography variant="h6" fontWeight={700} noWrap>
+              <Typography className="f-14" fontWeight={500} color="text.primary" noWrap>
                 {fullName || "-"}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography fontSize="0.8125rem" color="text.secondary">
                 {t("Details the user signs in with")}
               </Typography>
             </>
@@ -273,14 +272,14 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
           sx={{
             bgcolor: alpha(primary, 0.12),
             color: primary,
-            fontWeight: 600,
+            fontWeight: 500,
             "& .MuiChip-icon": { color: primary },
           }}
         />
       </Box>
 
       {/* Fields */}
-      <Grid container spacing={2}>
+      <Grid container spacing={1.5}>
         {fields.map((field) => {
           const Icon = field.icon;
           const value = field.value || "";
@@ -289,27 +288,25 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
             <Grid key={field.label} size={{ xs: 12, sm: 6 }}>
               <Box
                 sx={{
-                  p: 2,
+                  px: 1.5,
+                  py: 1.25,
                   height: "100%",
-                  borderRadius: "12px",
+                  borderRadius: "8px",
                   border: `1px solid ${theme.palette.divider}`,
                   display: "flex",
                   alignItems: "center",
-                  gap: 1.75,
-                  transition: "all 0.2s ease",
-                  "&:hover": {
-                    borderColor: alpha(primary, 0.4),
-                    boxShadow: `0 4px 14px ${alpha(primary, 0.08)}`,
-                  },
+                  gap: 1.5,
+                  transition: "border-color 0.2s ease",
+                  "&:hover": { borderColor: alpha(primary, 0.4) },
                   "&:hover .copy-btn": { opacity: 1 },
                 }}
               >
                 <Box
                   sx={{
-                    width: 40,
-                    height: 40,
+                    width: 32,
+                    height: 32,
                     flexShrink: 0,
-                    borderRadius: "10px",
+                    borderRadius: "8px",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -317,23 +314,18 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
                     color: primary,
                   }}
                 >
-                  <Icon size={20} />
+                  <Icon size={18} />
                 </Box>
                 <Stack minWidth={0} flexGrow={1}>
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    fontWeight={600}
-                    sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}
-                  >
+                  <Typography fontSize="0.75rem" color="text.secondary" lineHeight={1.4}>
                     {t(field.label)}
                   </Typography>
                   {loading ? (
-                    <Skeleton width="70%" height={24} />
+                    <Skeleton width="70%" height={20} />
                   ) : (
                     <Typography
-                      variant="body1"
-                      fontWeight={600}
+                      className="f-14"
+                      fontWeight={500}
                       color={value ? "text.primary" : "text.disabled"}
                       sx={{ wordBreak: "break-word" }}
                     >
@@ -372,7 +364,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
         </DialogTitle>
         <DialogContent>
           {phoneStep === "phone" ? (
-            <Stack spacing={1.5} pt={1}>
+            <Stack spacing={1.25} pt={1}>
               <PhoneInput
                 country={"gb"}
                 value={newPhone.value}
@@ -387,7 +379,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
                 enableSearch
                 disabled={submitting}
               />
-              <Typography variant="body2" color="text.secondary">
+              <Typography fontSize="0.8125rem" color="text.secondary">
                 {isSelf
                   ? t("We will send an OTP to the new number to verify it.")
                   : t("We will send an OTP to your phone number to confirm this change.")}
@@ -395,7 +387,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
             </Stack>
           ) : (
             <Stack spacing={1.5} pt={1}>
-              <Typography variant="body2" color="text.secondary">
+              <Typography fontSize="0.8125rem" color="text.secondary">
                 {isSelf
                   ? t("Enter the OTP sent to the new number")
                   : t("Enter the OTP sent to your phone number")}
@@ -404,6 +396,7 @@ const LoginDetails: React.FC<LoginDetailsProps> = ({
               <TextField
                 autoFocus
                 fullWidth
+                size="small"
                 value={otp}
                 placeholder={t("Enter OTP")}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}

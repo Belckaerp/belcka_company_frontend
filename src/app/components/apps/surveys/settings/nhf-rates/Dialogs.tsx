@@ -5,10 +5,6 @@ import {
   Box,
   Button,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Grid,
   Table,
   TableBody,
@@ -24,14 +20,14 @@ import api from "@/utils/axios";
 import { uomOptions } from "@/app/components/apps/surveys/shared/units";
 import { SearchSelect } from "@/app/components/apps/surveys/shared/SearchSelect";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
-import FormDrawer from "@/app/components/apps/inventory-new/shared/FormDrawer";
-import FormField from "@/app/components/apps/inventory-new/shared/FormField";
+import FormModal, { ModalField as FormField, ModalShell, modalOutlinedBtnSx, modalPrimaryBtnSx, modalSubtitleSx } from "@/app/components/apps/surveys/shared/FormModal";
+import { modalTableSx } from "@/app/components/apps/surveys/shared/modalParts";
 import { NhfCode, NhfSheet, NhfVersion, apiMessage, shortDate } from "./types";
 import { defaultUnit, useUnits } from "@/app/components/apps/surveys/shared/units";
-import Chip from "@/app/components/apps/surveys/shared/SurveyChip";
+import { pillSx } from "@/app/components/apps/surveys/shared/listStyle";
 import { useSettingsAccess } from "../access";
 
-// ---------- Add / edit an element (code) of the selected sheet: right-hand drawer like the other forms ----------
+// ---------- Add / edit an element (code) of the selected sheet: client's centred modal ----------
 export const CodeDrawer: React.FC<{
   open: boolean;
   sheet: NhfSheet | null;
@@ -96,7 +92,6 @@ export const CodeDrawer: React.FC<{
     <FormField label={`${label}${opts.required ? " *" : ""}`} hint={err[k] ? undefined : opts.hint}>
       <CustomTextField
         fullWidth
-        size="small"
         value={f[k]}
         placeholder={opts.ph}
         multiline={opts.multiline}
@@ -110,7 +105,7 @@ export const CodeDrawer: React.FC<{
   );
 
   return (
-    <FormDrawer
+    <FormModal
       open={open}
       title={code ? `Edit element · ${sheet?.name ?? ""}` : `Add element · ${sheet?.name ?? ""}`}
       onClose={onClose}
@@ -121,7 +116,7 @@ export const CodeDrawer: React.FC<{
       {input("code", "Code", { required: true, ph: "e.g. 432899" })}
       {input("short_name", "Short name", { required: true, ph: "e.g. towel rail: renew heated" })}
       {input("long_description", "Long description", { ph: "Optional", multiline: true })}
-      <Grid container spacing={2}>
+      <Grid container spacing="17px">
         <Grid size={{ xs: 6 }}>
           <FormField label="UOM">
             <SearchSelect clearable={false} options={uomOptions(codes, f.uom)} value={f.uom} onChange={(v) => v && set("uom", v)} />
@@ -133,11 +128,11 @@ export const CodeDrawer: React.FC<{
       {input("element_2", "Element 2", { ph: "Optional" })}
       {input("element_3", "Element 3", { ph: "Optional" })}
       {code && (
-        <Typography variant="caption" color="textSecondary">
+        <Typography sx={modalSubtitleSx}>
           Templates using code {code.code} pick up the new rate straight away.
         </Typography>
       )}
-    </FormDrawer>
+    </FormModal>
   );
 };
 
@@ -176,11 +171,10 @@ export const SheetDrawer: React.FC<{ open: boolean; sheet: NhfSheet | null; onCl
     setBusy(false);
   };
   return (
-    <FormDrawer open={open} title={`Edit ${sheet?.name ?? ""}`} onClose={onClose} onSubmit={save} isSaving={busy}>
+    <FormModal open={open} title={`Edit ${sheet?.name ?? ""}`} onClose={onClose} onSubmit={save} isSaving={busy}>
       <FormField label="Name *" hint={err ? undefined : "Shown in the dropdown. First taken from the sheet tab."}>
         <CustomTextField
           fullWidth
-          size="small"
           value={name}
           onChange={(e: any) => {
             setName(e.target.value);
@@ -191,9 +185,9 @@ export const SheetDrawer: React.FC<{ open: boolean; sheet: NhfSheet | null; onCl
         />
       </FormField>
       <FormField label="Effective from" hint="When two sheets have the same code, the later date wins.">
-        <CustomTextField type="date" fullWidth size="small" value={date} onChange={(e: any) => setDate(e.target.value)} />
+        <CustomTextField type="date" fullWidth value={date} onChange={(e: any) => setDate(e.target.value)} />
       </FormField>
-    </FormDrawer>
+    </FormModal>
   );
 };
 
@@ -237,61 +231,73 @@ export const VersionsDialog: React.FC<{ open: boolean; sheet: NhfSheet | null; o
     }
   };
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>Versions of {sheet?.name}</DialogTitle>
-      <DialogContent dividers>
-        <Typography variant="body2" color="text.secondary" mb={2}>
-          Each import makes a new version. Old versions are kept, so a wrong import can be undone with <b>Restore</b>.
-          Restoring also makes a new version, so nothing is lost.
-        </Typography>
-        {!rows ? (
-          <Box textAlign="center" py={3}><CircularProgress size={24} /></Box>
-        ) : (
-          <TableContainer sx={{ border: 1, borderColor: "divider", borderRadius: 1 }}>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Version</TableCell>
-                  <TableCell>File</TableCell>
-                  <TableCell>Imported</TableCell>
-                  <TableCell>Effective</TableCell>
-                  <TableCell align="right">Codes</TableCell>
-                  <TableCell align="right" />
+    // client's centred modal with the versions table
+    <ModalShell
+      open={open}
+      width={860}
+      title={`Versions of ${sheet?.name ?? ""}`}
+      onClose={onClose}
+      footer={
+        <Button variant="contained" onClick={onClose} sx={modalPrimaryBtnSx}>
+          Close
+        </Button>
+      }
+    >
+      <Typography sx={{ ...modalSubtitleSx, fontSize: "0.875rem" }}>
+        Each import makes a new version. Old versions are kept, so a wrong import can be undone with <b>Restore</b>.
+        Restoring also makes a new version, so nothing is lost.
+      </Typography>
+      {!rows ? (
+        <Box textAlign="center" py={3}><CircularProgress size={24} /></Box>
+      ) : (
+        <TableContainer sx={modalTableSx}>
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell>Version</TableCell>
+                <TableCell>File</TableCell>
+                <TableCell>Imported</TableCell>
+                <TableCell>Effective</TableCell>
+                <TableCell align="right">Codes</TableCell>
+                <TableCell align="right" />
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rows.map((v) => (
+                <TableRow key={v.id}>
+                  <TableCell>
+                    <Box component="span" sx={{ fontWeight: 600 }}>v{v.version}</Box>{" "}
+                    {v.current && <Box component="span" sx={{ ...pillSx("green"), ml: "4px" }}>Current</Box>}
+                    {v.note && <Typography sx={{ ...modalSubtitleSx, fontSize: "0.8rem" }}>{v.note}</Typography>}
+                  </TableCell>
+                  <TableCell>{v.file_name || "–"}</TableCell>
+                  <TableCell>
+                    {shortDate(v.created_at)}
+                    {v.created_by && <Typography sx={{ ...modalSubtitleSx, fontSize: "0.8rem" }}>{v.created_by}</Typography>}
+                  </TableCell>
+                  <TableCell>{shortDate(v.effective_date)}</TableCell>
+                  <TableCell align="right">{v.codes_count.toLocaleString("en-GB")}</TableCell>
+                  <TableCell align="right">
+                    {v.current ? (
+                      <Typography sx={{ ...modalSubtitleSx, fontSize: "0.875rem" }}>In use</Typography>
+                    ) : canEdit ? (
+                      <Button
+                        variant="outlined"
+                        startIcon={busy === v.id ? <CircularProgress size={14} /> : <IconRestore size={15} />}
+                        disabled={busy !== null}
+                        onClick={() => restore(v)}
+                        sx={{ ...modalOutlinedBtnSx, "&&&": { minHeight: 30, px: "12px", py: "4px", lineHeight: 1.5 } }}
+                      >
+                        Restore
+                      </Button>
+                    ) : null}
+                  </TableCell>
                 </TableRow>
-              </TableHead>
-              <TableBody>
-                {rows.map((v) => (
-                  <TableRow key={v.id}>
-                    <TableCell>
-                      <b>v{v.version}</b> {v.current && <Chip size="small" color="success" label="Current" sx={{ ml: 0.5 }} />}
-                      {v.note && <Typography variant="caption" display="block" color="text.secondary">{v.note}</Typography>}
-                    </TableCell>
-                    <TableCell>{v.file_name || "–"}</TableCell>
-                    <TableCell>
-                      {shortDate(v.created_at)}
-                      {v.created_by && <Typography variant="caption" display="block" color="text.secondary">{v.created_by}</Typography>}
-                    </TableCell>
-                    <TableCell>{shortDate(v.effective_date)}</TableCell>
-                    <TableCell align="right">{v.codes_count.toLocaleString("en-GB")}</TableCell>
-                    <TableCell align="right">
-                      {v.current ? (
-                        <Typography variant="body2" color="text.secondary">In use</Typography>
-                      ) : canEdit ? (
-                        <Button size="small" variant="outlined" startIcon={busy === v.id ? <CircularProgress size={14} /> : <IconRestore size={14} />} disabled={busy !== null} onClick={() => restore(v)}>
-                          Restore
-                        </Button>
-                      ) : null}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        )}
-      </DialogContent>
-      <DialogActions>
-        <Button variant="contained" onClick={onClose}>Close</Button>
-      </DialogActions>
-    </Dialog>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+    </ModalShell>
   );
 };

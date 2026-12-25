@@ -78,7 +78,7 @@ export const PdDetails: React.FC<{ details: PdSection[] | null }> = ({ details }
     <Stack spacing={1.5}>
       {details.map((s, i) => (
         <Box key={`${s.section}${i}`} sx={{ border: "1px solid", borderColor: "grey.200", borderRadius: 2, backgroundColor: "background.paper", overflow: "hidden" }}>
-          <Typography className="f-14" fontWeight={700} sx={{ px: 1.5, py: 1, backgroundColor: "grey.100" }}>
+          <Typography className="f-14" fontWeight={600} sx={{ px: 1.5, py: 1, backgroundColor: "grey.100" }}>
             {s.section}
           </Typography>
           <Grid container>

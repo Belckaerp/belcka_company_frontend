@@ -21,7 +21,6 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
 } from "@mui/material";
 import {
@@ -38,7 +37,15 @@ import {
 } from "@tabler/icons-react";
 import { Stack } from "@mui/system";
 import api from "@/utils/axios";
+import { presentOptions, useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
+import { userFilterOptions } from "@/utils/userSearch";
+import {
+  PaginationFooter,
+  DEFAULT_PAGE_SIZE,
+} from "@/app/components/common/TablePaginationFooter";
 import toast from "react-hot-toast";
+import { endOfMonth, format, startOfMonth } from "date-fns";
+import DateRangePickerBox, { TOOLBAR_DATE_FIELD_SX } from "@/app/components/common/DateRangePickerBox";
 import DiffChanges from "@/app/components/common/DiffChanges";
 import {
   BILLING_FIELD_ORDER,
@@ -274,7 +281,7 @@ const activityTableSx = {
     verticalAlign: "top",
   },
   "& .MuiTableCell-head": {
-    fontWeight: 700,
+    fontWeight: 500,
     color: "text.secondary",
     fontSize: 11,
     letterSpacing: 0.3,
@@ -299,7 +306,7 @@ const ActorCell: React.FC<{ actor: Actor; role: ActorRole }> = ({
           width: 22,
           height: 22,
           fontSize: 9,
-          fontWeight: 600,
+          fontWeight: 500,
           flexShrink: 0,
           bgcolor: isRejected
             ? "#FEE2E2"
@@ -319,19 +326,13 @@ const ActorCell: React.FC<{ actor: Actor; role: ActorRole }> = ({
       >
         {getInitials(actor.name)}
       </Avatar>
-      <Box minWidth={0}>
-        <Typography fontSize={11} color="text.disabled" noWrap>
-          {role}
-        </Typography>
-        <Typography
-          fontSize={12}
-          color="text.secondary"
-          fontWeight={500}
-          noWrap
-        >
-          {actor.name}
-        </Typography>
-      </Box>
+      {/* One line, so the row stays as short as the others. */}
+      <Typography fontSize="0.8125rem" color="text.primary" noWrap minWidth={0}>
+        <Box component="span" color="text.secondary">
+          {role}{" "}
+        </Box>
+        {actor.name}
+      </Typography>
     </Box>
   );
 };
@@ -346,7 +347,7 @@ const TypeChip: React.FC<{ module: string }> = ({ module }) => {
       sx={{
         height: 18,
         fontSize: 10,
-        fontWeight: 600,
+        fontWeight: 500,
         bgcolor: mc.chipBg,
         color: mc.chipColor,
         border: `0.5px solid ${mc.chipBorder}`,
@@ -385,11 +386,20 @@ const EmptyState: React.FC = () => {
       >
         <IconAlertCircle size={24} color="#94a3b8" />
       </Box>
-      <Typography fontWeight={600} fontSize={14} color="text.secondary">
+      <Typography fontWeight={500} fontSize="0.875rem" color="text.secondary">
         {t("No activity found")}
       </Typography>
     </Box>
   );
+};
+
+// Type filter value → activity `module` (as the server maps it).
+const TYPE_MODULES: Record<string, string> = {
+  User: "users",
+  "Billing info": "billing_infos",
+  "Company Rate": "user_companies",
+  Team: "teams",
+  Penalty: "penalty_details",
 };
 
 const DEFAULT_USER_FILTERS: UserFilters = {
@@ -408,8 +418,10 @@ const UserActivity: React.FC<UserActivityProps> = ({
   const [loading, setLoading] = useState(false);
   const [info, setInfo] = useState<ActivityInfo | null>(null);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [rowsPerPage, setRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
   const [totalItems, setTotalItems] = useState(0);
+  const [startDate, setStartDate] = useState<Date | null>(() => startOfMonth(new Date()));
+  const [endDate, setEndDate] = useState<Date | null>(() => endOfMonth(new Date()));
 
   const [filters, setFilters] = useState<UserFilters>(DEFAULT_USER_FILTERS);
   const [tempFilters, setTempFilters] = useState(filters);
@@ -440,6 +452,12 @@ const UserActivity: React.FC<UserActivityProps> = ({
           page: page + 1,
           limit: rowsPerPage,
           get_diffs: 1,
+          ...(startDate && endDate
+            ? {
+                start_date: format(startDate, "dd/MM/yyyy"),
+                end_date: format(endDate, "dd/MM/yyyy"),
+              }
+            : {}),
           ...(filters.type.length > 0 ? { types: filters.type.join(",") } : {}),
           ...(filters.status.length > 0
             ? { statuses: filters.status.join(",") }
@@ -469,6 +487,8 @@ const UserActivity: React.FC<UserActivityProps> = ({
     filters,
     page,
     rowsPerPage,
+    startDate,
+    endDate,
   ]);
 
   useEffect(() => {
@@ -478,6 +498,23 @@ const UserActivity: React.FC<UserActivityProps> = ({
 
   const rows = flattenActivities(info?.activities);
   const total = totalItems || info?.total || 0;
+
+  // Status / Type filters only offer the values present in the loaded activity.
+  const activityFiltersActive = filters.type.length > 0 || filters.status.length > 0;
+  const statusOptions = useVisibleFilterOptions(
+    presentOptions(status, rows, (o) => o.id, (r) => {
+      const title = String(r.title ?? "").toLowerCase();
+      if (title.includes("approved")) return "Approved";
+      if (title.includes("rejected")) return "Rejected";
+      if (title.includes("requested")) return "Pending Approval";
+      return "";
+    }),
+    activityFiltersActive,
+  );
+  const typeOptions = useVisibleFilterOptions(
+    presentOptions(types, rows, (o) => TYPE_MODULES[o.id], (r) => r.module),
+    activityFiltersActive,
+  );
 
   const handleFilterValueChange = (key: keyof UserFilters, value: string[]) => {
     setTempFilters((prev) => ({
@@ -534,16 +571,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
           isOptionEqualToValue={(option, selectedOption) =>
             String(option.id) === String(selectedOption.id)
           }
-          filterOptions={(list, state) => {
-            const query = state.inputValue.trim().toLowerCase();
-            if (!query) return list;
-
-            return list.filter((option) =>
-              `${option.name} ${option.user_code ?? ""}`
-                .toLowerCase()
-                .includes(query),
-            );
-          }}
+          filterOptions={userFilterOptions}
           onChange={(_, selected) => {
             handleFilterValueChange(
               key,
@@ -563,8 +591,6 @@ const UserActivity: React.FC<UserActivityProps> = ({
                   {...tagProps}
                   sx={{
                     borderRadius: "4px",
-                    fontSize: "0.9rem",
-                    height: 32,
                     "& .MuiChip-deleteIcon": {
                       color: "rgba(255,255,255,0.85)",
                       "&:hover": { color: "#fff" },
@@ -605,7 +631,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
                         undefined
                       }
                       alt={option.name}
-                      sx={{ width: 32, height: 32, fontSize: "14px" }}
+                      sx={{ width: 32, height: 32, fontSize: "0.875rem" }}
                     >
                       {option.name?.[0]?.toUpperCase()}
                     </Avatar>
@@ -627,7 +653,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
                   {selected && (
                     <Typography
                       component="span"
-                      sx={{ fontSize: 22, lineHeight: 1 }}
+                      sx={{ fontSize: 16, lineHeight: 1 }}
                     >
                       ✓
                     </Typography>
@@ -651,8 +677,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
                 maxHeight: 360,
                 py: 0,
                 "& .MuiAutocomplete-option": {
-                  minHeight: 54,
-                  fontSize: "1rem",
+                  minHeight: 36,
                 },
               },
             },
@@ -668,7 +693,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
             flex: 1,
             minWidth: 0,
             "& .MuiOutlinedInput-root": {
-              minHeight: 56,
+              minHeight: 36,
               alignItems: "center",
               borderTopRightRadius: 0,
               borderBottomRightRadius: 0,
@@ -685,7 +710,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
           }}
           sx={{
             width: { xs: 100, sm: 110 },
-            minHeight: 56,
+            minHeight: 36,
             display: "flex",
             alignItems: "center",
             gap: 1.5,
@@ -716,7 +741,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
               pointerEvents: "none",
             }}
           />
-          <Typography component="span" variant="body1">
+          <Typography component="span" className="f-14">
             {t("All")}
           </Typography>
         </Box>
@@ -736,29 +761,43 @@ const UserActivity: React.FC<UserActivityProps> = ({
       {/* ── Top bar ── */}
       <Box
         sx={{
-          px: 2.5,
-          py: 1.5,
-          pt: 0,
+          px: 2,
+          py: 1,
           bgcolor: "background.paper",
           borderBottom: "0.5px solid",
           borderColor: "divider",
           flexShrink: 0,
           display: "flex",
-          justifyContent: "end",
+          justifyContent: "space-between",
           alignItems: "center",
           gap: 1,
           flexWrap: "wrap",
         }}
       >
+        <DateRangePickerBox
+          from={startDate}
+          to={endDate}
+          onChange={(range) => {
+            if (range.from && range.to) {
+              setStartDate(range.from);
+              setEndDate(range.to);
+              setPage(0);
+            }
+          }}
+          buttonLabelAlign="left"
+          buttonMinWidth={0}
+          buttonSx={TOOLBAR_DATE_FIELD_SX}
+        />
         <Button
           variant="contained"
           onClick={() => {
             setTempFilters(filters);
             setOpen(true);
           }}
-          sx={{ mt: { xs: 1, sm: 0 }, ml: 1, minWidth: "40px", px: 1 }}
+          aria-label="Open filters"
+          sx={{ minWidth: 32, px: 0 }}
         >
-          <IconFilter width={18} />
+          <IconFilter size={18} />
         </Button>
       </Box>
 
@@ -782,26 +821,22 @@ const UserActivity: React.FC<UserActivityProps> = ({
           <IconButton
             aria-label="close"
             onClick={() => setOpen(false)}
-            size="large"
+            size="small"
             sx={{
               position: "absolute",
-              right: 12,
-              top: 8,
-              color: (theme) => theme.palette.grey[900],
-              backgroundColor: "transparent",
+              right: 16,
+              top: 14,
               zIndex: 10,
-              width: 50,
-              height: 50,
             }}
           >
-            <IconX size={40} style={{ width: 40, height: 40 }} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
 
         <DialogContent sx={{ overflowX: "hidden" }}>
           <Stack spacing={2} mt={1} sx={{ width: "100%", minWidth: 0 }}>
-            {renderFilterSelect(t("Statuses"), "status", status)}
-            {renderFilterSelect(t("Types"), "type", types)}
+            {renderFilterSelect(t("Statuses"), "status", statusOptions)}
+            {renderFilterSelect(t("Types"), "type", typeOptions)}
           </Stack>
         </DialogContent>
 
@@ -896,13 +931,13 @@ const UserActivity: React.FC<UserActivityProps> = ({
                         >
                           <Box
                             display="flex"
-                            alignItems="flex-start"
+                            alignItems="center"
                             justifyContent="space-between"
                             gap={1}
                           >
                             <Box minWidth={0} flex={1}>
                               <Typography
-                                fontSize={13}
+                                className="f-14"
                                 color="text.primary"
                                 lineHeight={1.5}
                               >
@@ -910,12 +945,11 @@ const UserActivity: React.FC<UserActivityProps> = ({
                               </Typography>
                               {item.note && (
                                 <Typography
-                                  fontSize={12}
+                                  fontSize="0.75rem"
                                   color="text.secondary"
-                                  mt={0.5}
-                                  fontWeight={500}
+                                  mt={0.25}
                                 >
-                                  NOTE : {item.note}
+                                  Note: {item.note}
                                 </Typography>
                               )}
                             </Box>
@@ -946,27 +980,20 @@ const UserActivity: React.FC<UserActivityProps> = ({
                 </TableBody>
               </Table>
             </TableContainer>
-            <TablePagination
-              component="div"
-              count={total}
+            <PaginationFooter
               page={page}
-              onPageChange={(_, next) => setPage(next)}
-              rowsPerPage={rowsPerPage}
-              onRowsPerPageChange={(event) => {
-                setRowsPerPage(parseInt(event.target.value, 10));
+              pageSize={rowsPerPage}
+              totalRows={total}
+              onPageChange={setPage}
+              onPageSizeChange={(n) => {
+                setRowsPerPage(n);
                 setPage(0);
               }}
-              rowsPerPageOptions={[50, 100, 250, 500]}
               sx={{
                 flexShrink: 0,
                 borderTop: "1px solid",
                 borderColor: "divider",
-                overflow: "visible",
                 bgcolor: "background.paper",
-                ".MuiTablePagination-toolbar": {
-                  flexWrap: "wrap",
-                  minHeight: 52,
-                },
               }}
             />
           </Box>

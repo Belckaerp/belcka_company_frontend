@@ -3,7 +3,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
     Box,
-    Checkbox,
     Select,
     MenuItem,
     TextField,
@@ -16,7 +15,10 @@ import {
     SelectChangeEvent,
     CircularProgress,
 } from '@mui/material';
-import { IconHelp } from '@tabler/icons-react';
+import { IconCheck } from '@tabler/icons-react';
+import IOSSwitch from '@/app/components/common/IOSSwitch';
+import { modalPrimaryBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
+import PolicyCard, { policyInputSx, policyLabelSx, policySelectMenuProps, policySelectSx } from '@/app/components/common/PolicyCard';
 import SearchIcon from '@mui/icons-material/Search';
 import api from '@/utils/axios';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -41,66 +43,38 @@ interface CompanyUser {
 }
 
 interface CompanySettings {
-    dailyLimit: string;
     autoClockOut: number;
-    showDiff: boolean;
     timeZone: string;
     users: string[];
-    highlightMore: boolean;
-    highlightLess: boolean;
-    moreThanMinutes: number;
-    lessThanMinutes: number;
-    roundingIncrement: number;
-    showTimesheetRound: boolean;
-    isDayLimit: boolean;
     isAutoClock: boolean;
     payRatePermission: boolean;
-    exportFormat: string;
     leave_limit: number;
 }
 
 interface GeneralSettingProps {
     onSaveSuccess: () => void;
+    /** Show one part only (System Administration › General pages); saving still sends all the settings. */
+    part?: 'timezone' | 'working-hours';
 }
 
 interface SettingsState extends CompanySettings {
     isSaving: boolean;
 }
 
-const ROUNDING_OPTIONS = [
-    { value: 5, label: '5 minutes' },
-    { value: 10, label: '10 minutes' },
-    { value: 15, label: '15 minutes' },
-    { value: 30, label: '30 minutes' },
+// The values on the Working hours page (compared with the saved ones to turn Save changes on).
+const WORKING_HOURS_KEYS = [
+    'isAutoClock', 'autoClockOut',
 ] as const;
-
-const generateTimeOptions = (): string[] => {
-    const options: string[] = [];
-    for (let hours = 2; hours <= 16; hours++) {
-        for (let minutes = 0; minutes < 60; minutes += 30) {
-            const time = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} Hours`;
-            options.push(time);
-        }
-    }
-    return options;
-};
+const LINE = '1px solid #e0e3e6';
+// Unit at the end of a number box ("Hours"): small grey.
+const unitSx = { '& .MuiTypography-root': { fontSize: '.8rem', color: '#777e89' } };
 
 const getDefaultSettings = (): Omit<SettingsState, 'isSaving'> => ({
-    dailyLimit: '12:00 Hours',
     autoClockOut: 1,
-    showDiff: false,
     timeZone: '',
     users: [],
-    highlightMore: false,
-    highlightLess: false,
-    moreThanMinutes: 0,
-    lessThanMinutes: 0,
-    roundingIncrement: 5,
-    showTimesheetRound: false,
-    isDayLimit: false,
     isAutoClock: false,
     payRatePermission: true,
-    exportFormat: 'time',
     leave_limit: 0
 });
 
@@ -179,23 +153,13 @@ const useCompanySettings = (): { settings: CompanySettings | null; loading: bool
             const response = await api.get('/setting/get-company-settings');
             if (response.data?.IsSuccess) {
                 const apiSettings: CompanySettings = {
-                    dailyLimit: response.data.dailyLimit || getDefaultSettings().dailyLimit,
                     autoClockOut: Number(response.data.autoClockOut) || getDefaultSettings().autoClockOut,
-                    showDiff: response.data.showDiff ?? getDefaultSettings().showDiff,
                     timeZone: response.data.timeZone || getDefaultSettings().timeZone,
                     users: response.data.pay_rate_users
                         ? response.data.pay_rate_users.map((user: any) => String(user.user_id))
                         : getDefaultSettings().users,
-                    highlightMore: response.data.highlightMore ?? getDefaultSettings().highlightMore,
-                    highlightLess: response.data.highlightLess ?? getDefaultSettings().highlightLess,
-                    moreThanMinutes: response.data.moreThanMinutes ?? getDefaultSettings().moreThanMinutes,
-                    lessThanMinutes: response.data.lessThanMinutes ?? getDefaultSettings().lessThanMinutes,
-                    roundingIncrement: response.data.roundingIncrement ?? getDefaultSettings().roundingIncrement,
-                    showTimesheetRound: response.data.showTimesheetRound ?? getDefaultSettings().showTimesheetRound,
-                    isDayLimit: response.data.isDayLimit ?? getDefaultSettings().isDayLimit,
                     isAutoClock: response.data.isAutoClock ?? getDefaultSettings().isAutoClock,
                     payRatePermission: response.data.pay_rate_permission || 'view',
-                    exportFormat: response.data.export_format || 'time',
                     leave_limit: response.data?.data?.leave_limit ?? 0
                 };
                 setSettings(apiSettings);
@@ -245,7 +209,7 @@ const useSearchableDropdown = () => {
     };
 };
 
-const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
+const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess, part }) => {
     const { t } = useTranslation();
     const { settings: companySettings, loading: settingsLoading, error: settingsError } = useCompanySettings();
     const { allTimezones, companyUsers, loading: resourcesLoading } = useApiData(companySettings?.users.map(id => ({
@@ -258,6 +222,11 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
 
     const timezoneDropdown = useSearchableDropdown();
     const userDropdown = useSearchableDropdown();
+    // Time zone page: Save stays off until the zone differs from the saved one; "Saved" shows after a save.
+    const [savedTimeZone, setSavedTimeZone] = useState<string | null>(null);
+    const [justSaved, setJustSaved] = useState(false);
+    // Working hours as saved: Save changes stays off until one of them differs.
+    const [savedWorkingHours, setSavedWorkingHours] = useState<Partial<SettingsState> | null>(null);
 
     useEffect(() => {
         const fetchCompanySettings = async () => {
@@ -267,25 +236,20 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
                     const fetchedSettings = response.data.data || {};
                     const payRateUsers = response.data.pay_rate_users || [];
                     const defaults = getDefaultSettings();
+                    setSavedTimeZone(fetchedSettings.timezone_id ? String(fetchedSettings.timezone_id) : '');
 
                     updateSettings({
-                        dailyLimit: fetchedSettings.daily_limit || defaults.dailyLimit,
                         autoClockOut: Number(fetchedSettings.auto_clock_out) || defaults.autoClockOut,
-                        showDiff: fetchedSettings.show_diff ?? defaults.showDiff,
                         timeZone: fetchedSettings.timezone_id ? String(fetchedSettings.timezone_id) : defaults.timeZone,
                         users: payRateUsers.map((user: any) => String(user.user_id)),
-                        highlightMore: fetchedSettings.highlight_more ?? defaults.highlightMore,
-                        highlightLess: fetchedSettings.highlight_less ?? defaults.highlightLess,
-                        moreThanMinutes: fetchedSettings.more_than_minutes ?? defaults.moreThanMinutes,
-                        lessThanMinutes: fetchedSettings.less_than_minutes ?? defaults.lessThanMinutes,
-                        roundingIncrement: fetchedSettings.rounding_increment ?? defaults.roundingIncrement,
-                        showTimesheetRound: fetchedSettings.show_timesheet_round ?? defaults.showTimesheetRound,
-                        isDayLimit: fetchedSettings.is_day_limit ?? defaults.isDayLimit,
                         isAutoClock: fetchedSettings.is_auto_clock ?? defaults.isAutoClock,
                         payRatePermission: true,
-                        exportFormat: fetchedSettings.export_format || 'time',
                         isSaving: false,
                         leave_limit: fetchedSettings.leave_limit ?? 0
+                    });
+                    setSavedWorkingHours({
+                        isAutoClock: fetchedSettings.is_auto_clock ?? defaults.isAutoClock,
+                        autoClockOut: Number(fetchedSettings.auto_clock_out) || defaults.autoClockOut,
                     });
                 } else {
                     updateSettings(getDefaultSettings());
@@ -301,7 +265,6 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
 
     const isLoading = settingsLoading || resourcesLoading;
 
-    const timeOptions = useMemo(() => generateTimeOptions(), []);
 
     const filteredTimezones = useMemo(() => {
         if (!timezoneDropdown.searchText) return allTimezones;
@@ -353,17 +316,6 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
             autoFocus: false,
         },
     }), []);
-
-    const createCheckboxHandler = useCallback((field: keyof SettingsState) =>
-        (event: React.ChangeEvent<HTMLInputElement>) => {
-            updateSettings({ [field]: event.target.checked });
-        }, [updateSettings]);
-
-    const createNumberInputHandler = useCallback((field: keyof SettingsState) =>
-        (event: React.ChangeEvent<HTMLInputElement>) => {
-            const value = parseInt(event.target.value) || 0;
-            updateSettings({ [field]: Math.max(0, value) });
-        }, [updateSettings]);
 
     const handleAutoClockOutChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         const inputValue = event.target.value;
@@ -445,21 +397,11 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
             updateSettings({ isSaving: true });
 
             const payload = {
-                isDayLimit: settings.isDayLimit,
-                dailyLimit: settings.dailyLimit,
                 isAutoClock: settings.isAutoClock,
                 autoClockOut: settings.autoClockOut,
-                showDiff: settings.showDiff,
-                highlightMore: settings.highlightMore,
-                highlightLess: settings.highlightLess,
-                moreThanMinutes: settings.moreThanMinutes,
-                lessThanMinutes: settings.lessThanMinutes,
-                showTimesheetRound: settings.showTimesheetRound,
-                roundingIncrement: settings.roundingIncrement,
                 timeZone: settings.timeZone,
                 users: settings.users,
                 pay_rate_permission: true,
-                export_format: settings.exportFormat,
                 leave_limit: settings.leave_limit
             };
 
@@ -467,6 +409,9 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
 
             if (response.data?.IsSuccess) {
                 toast.success(response.data.message);
+                setSavedTimeZone(String(settings.timeZone));
+                setSavedWorkingHours(Object.fromEntries(WORKING_HOURS_KEYS.map((k) => [k, settings[k]])) as Partial<SettingsState>);
+                setJustSaved(true);
                 onSaveSuccess();
             }
         } catch (error) {
@@ -498,382 +443,233 @@ const GeneralSetting: React.FC<GeneralSettingProps> = ({ onSaveSuccess }) => {
         );
     }
 
-    return (
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                {/* Scrollable Content */}
-                <Box sx={{ flex: 1, overflowY: 'auto', p: 3, bgcolor: 'white' }}>
-                    <Box sx={{ maxWidth: 900, mx: 'auto' }}>
+    // Every value on the right has the same width, so the column lines up.
+    const CONTROL_WIDTH = 200;
+    const timezoneSelect = (sx: object, menuProps: object = styles.selectMenuProps) => (
+        <Select
+            value={settings.timeZone}
+            onChange={createSelectHandler('timeZone')}
+            open={timezoneDropdown.isOpen}
+            onOpen={timezoneDropdown.handleOpen}
+            onClose={timezoneDropdown.handleClose}
+            size="small"
+            displayEmpty
+            sx={sx}
+            MenuProps={menuProps}
+        >
+            <MenuItem value="" disabled sx={{ display: 'none' }}>
+                Select Timezone
+            </MenuItem>
 
-                        {/* Daily Limit & Auto Clock Out */}
-                        <Box pb={3}>
-                            <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
-                                <Box display="flex" alignItems="center">
-                                    <Checkbox
-                                        checked={settings.isDayLimit}
-                                        onChange={createCheckboxHandler('isDayLimit')}
-                                        sx={{ p: 0, mr: 1 }}
-                                        size="small"
-                                    />
-                                    <Box>
-                                        <Typography variant="body2">{t('Daily limit')}</Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            {t("You'll be notified when a limit is exceeded")}
-                                        </Typography>
-                                    </Box>
-                                </Box>
-                                <Select
-                                    value={settings.dailyLimit}
-                                    onChange={createSelectHandler('dailyLimit')}
-                                    size="small"
-                                    sx={styles.sharedSelectStyles}
-                                    MenuProps={styles.dropdownMenuProps}
-                                    disabled={!settings.isDayLimit}
-                                >
-                                    {timeOptions.map((option) => (
-                                        <MenuItem key={option} value={option} sx={{ fontSize: 14 }}>{option}</MenuItem>
-                                    ))}
-                                </Select>
-                            </Box>
-
-                            <Box display="flex" alignItems="center" justifyContent="space-between" mb={4}>
-                                <Box display="flex" alignItems="center">
-                                    <Checkbox
-                                        checked={settings.isAutoClock}
-                                        onChange={createCheckboxHandler('isAutoClock')}
-                                        sx={{ p: 0, mr: 1 }}
-                                        size="small"
-                                    />
-                                    <Box>
-                                        <Typography variant="body2">{t('Auto clock out')}</Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                            {t('Employees will be automatically clocked out once they exceed their daily working limit.')}
-                                        </Typography>
-                                    </Box>
-                                </Box>
-                                <Box display="flex" alignItems="center" gap={1}>
-                                    <TextField
-                                        variant="outlined"
-                                        size="small"
-                                        type="text"
-                                        value={settings.autoClockOut}
-                                        onChange={handleAutoClockOutChange}
-                                        onBlur={handleAutoClockOutBlur}
-                                        disabled={!settings.isAutoClock}
-                                        inputProps={{
-                                            style: { width: '20px', backgroundColor: '#fff' },
-                                            min: 1,
-                                            max: 24
-                                        }}
-                                    />
-                                    {t('Hours')}
-                                </Box>
-                            </Box>
-
-                            <Box display="flex" alignItems="center" gap={1} mb={2}>
-                                <Checkbox
-                                    checked={settings.showDiff}
-                                    onChange={createCheckboxHandler('showDiff')}
-                                    sx={{ p: 0, mr: 1 }}
-                                    size="small"
-                                />
-                                <Box display="flex" alignItems="center" gap={0.5}>
-                                    <Typography variant="body2">
-                                        {t('Show the difference between scheduled and actual work time')}
-                                    </Typography>
-                                    <IconHelp size={16} color="#9e9e9e" />
-                                </Box>
-                            </Box>
-
-                            {settings.showDiff && (
-                                <Box sx={{ backgroundColor: '#f6f7f7', padding: 1 }} width="max-content">
-                                    <Box display="flex" alignItems="center" mb={2}>
-                                        <Checkbox
-                                            checked={settings.highlightMore}
-                                            onChange={createCheckboxHandler('highlightMore')}
-                                            sx={{ p: 0, mr: 1 }}
-                                            size="small"
-                                        />
-                                        <Box display="flex" alignItems="center" gap={0.5}>
-                                            <Typography variant="body2">{t('Highlight if employee worked')}</Typography>
-                                            <TextField
-                                                variant="outlined"
-                                                size="small"
-                                                type="text"
-                                                value={settings.moreThanMinutes}
-                                                onChange={createNumberInputHandler('moreThanMinutes')}
-                                                disabled={!settings.highlightMore}
-                                                inputProps={{
-                                                    style: { width: '40px', backgroundColor: '#fff' },
-                                                    min: 0
-                                                }}
-                                            />
-                                            <Typography variant="body2">{t('minutes more than scheduled')}</Typography>
-                                        </Box>
-                                    </Box>
-                                    <Box display="flex" alignItems="center" mb={2}>
-                                        <Checkbox
-                                            checked={settings.highlightLess}
-                                            onChange={createCheckboxHandler('highlightLess')}
-                                            sx={{ p: 0, mr: 1 }}
-                                            size="small"
-                                        />
-                                        <Box display="flex" alignItems="center" gap={0.5}>
-                                            <Typography variant="body2">{t('Highlight if employee worked')}</Typography>
-                                            <TextField
-                                                variant="outlined"
-                                                size="small"
-                                                type="text"
-                                                value={settings.lessThanMinutes}
-                                                onChange={createNumberInputHandler('lessThanMinutes')}
-                                                disabled={!settings.highlightLess}
-                                                inputProps={{
-                                                    style: { width: '40px', backgroundColor: '#fff' },
-                                                    min: 0
-                                                }}
-                                            />
-                                            <Typography variant="body2">{t('minutes less than scheduled')}</Typography>
-                                        </Box>
-                                    </Box>
-                                </Box>
-                            )}
-                        </Box>
-
-                        <Divider sx={{ my: 1 }} />
-
-                        {/* Timesheet Rounding */}
-                        <Box py={3}>
-                            <Box display="flex" alignItems="center" gap={1} mb={2}>
-                                <Checkbox
-                                    checked={settings.showTimesheetRound}
-                                    onChange={createCheckboxHandler('showTimesheetRound')}
-                                    sx={{ p: 0, mr: 1 }}
-                                    size="small"
-                                />
-                                <Box>
-                                    <Typography variant="body2">{t('Timesheets rounding')}</Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        {t('We recommend you consult a labor or employment attorney in your country to ensure that you comply with rounding regulations.')}
-                                    </Typography>
-                                </Box>
-                            </Box>
-
-                            {settings.showTimesheetRound && (
-                                <Box width="max-content">
-                                    <Box display="flex" alignItems="center" mb={1}>
-                                        <Typography variant="body2">{t('Automatically round start & end times to the nearest')}</Typography>
-                                        <FormControl sx={{ m: 1, minWidth: 80 }} size="small">
-                                            <Select
-                                                value={settings.roundingIncrement}
-                                                onChange={createSelectHandler('roundingIncrement')}
-                                                sx={{ backgroundColor: '#fff' }}
-                                            >
-                                                {ROUNDING_OPTIONS.map(({ value, label }) => (
-                                                    <MenuItem key={value} value={value}>{label}</MenuItem>
-                                                ))}
-                                            </Select>
-                                        </FormControl>
-                                        <Typography variant="body2">{t('increment')}</Typography>
-                                    </Box>
-                                    <Box display="flex" alignItems="center" sx={{ backgroundColor: '#fff1b8', padding: 1 }}>
-                                        <IconHelp size={18} />
-                                        <Typography ml={1} variant="body2">
-                                            {t('Changes will apply to all new timesheets')}
-                                        </Typography>
-                                    </Box>
-                                </Box>
-                            )}
-                        </Box>
-
-                        <Divider sx={{ my: 1 }} />
-
-                        {/* Show Pay Rates & Export Format */}
-                        <Box mb={4}>
-                            <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-                                <Typography variant="body2" color="text.primary">{t('Timesheet & payroll export format')}</Typography>
-                                <Select
-                                    value={settings.exportFormat}
-                                    onChange={createSelectHandler('exportFormat')}
-                                    size="small"
-                                    sx={{
-                                        width: 200,
-                                        '& .MuiOutlinedInput-root': {
-                                            height: 40,
-                                            fontSize: '0.875rem',
-                                        },
-                                        '& .MuiSelect-select': {
-                                            padding: '8px 12px',
-                                        },
-                                    }}
-                                >
-                                    <MenuItem value="time">{t('Time 04:30')}</MenuItem>
-                                    <MenuItem value="decimal">{t('Decimal 4.5')}</MenuItem>
-                                </Select>
-                            </Box>
-
-                            <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-                                <Typography variant="body2" color="text.primary">{t('Time zone')}</Typography>
-                                <Select
-                                    value={settings.timeZone}
-                                    onChange={createSelectHandler('timeZone')}
-                                    open={timezoneDropdown.isOpen}
-                                    onOpen={timezoneDropdown.handleOpen}
-                                    onClose={timezoneDropdown.handleClose}
-                                    size="small"
-                                    displayEmpty
-                                    sx={{
-                                        width: 200,
-                                        '& .MuiOutlinedInput-root': {
-                                            height: 40,
-                                            fontSize: '0.875rem',
-                                        },
-                                        '& .MuiSelect-select': {
-                                            padding: '8px 12px',
-                                        },
-                                    }}
-                                    MenuProps={styles.selectMenuProps}
-                                >
-                                    <MenuItem value="" disabled sx={{ display: 'none' }}>
-                                        Select Timezone
-                                    </MenuItem>
-
-                                    <ListSubheader
-                                        sx={{
-                                            bgcolor: 'background.paper',
-                                            position: 'sticky',
-                                            top: 0,
-                                            zIndex: 1,
-                                            padding: '8px 16px',
-                                            borderBottom: '1px solid #e0e0e0',
-                                        }}
-                                    >
-                                        <TextField
-                                            size="small"
-                                            placeholder={t('Search timezone...')}
-                                            fullWidth
-                                            value={timezoneDropdown.searchText}
-                                            onChange={timezoneDropdown.handleSearchChange}
-                                            variant="outlined"
-                                            InputProps={{
-                                                startAdornment: (
-                                                    <InputAdornment position="start">
-                                                        <SearchIcon sx={{ color: 'action.active', fontSize: 20 }} />
-                                                    </InputAdornment>
-                                                ),
-                                            }}
-                                            sx={{
-                                                '& .MuiOutlinedInput-root': {
-                                                    height: 36,
-                                                    fontSize: '0.875rem',
-                                                    '& fieldset': {
-                                                        borderColor: '#e0e0e0',
-                                                    },
-                                                    '&:hover fieldset': {
-                                                        borderColor: '#bdbdbd',
-                                                    },
-                                                    '&.Mui-focused fieldset': {
-                                                        borderColor: '#1976d2',
-                                                        borderWidth: 1,
-                                                    },
-                                                },
-                                                '& .MuiOutlinedInput-input': {
-                                                    padding: '8px 12px',
-                                                },
-                                            }}
-                                            onKeyDown={(e) => e.stopPropagation()}
-                                        />
-                                    </ListSubheader>
-
-                                    {filteredTimezones.length > 0 ? (
-                                        filteredTimezones.map((tz) => (
-                                            <MenuItem
-                                                key={tz.id}
-                                                value={tz.id}
-                                                sx={{
-                                                    fontSize: '0.875rem',
-                                                    padding: '10px 16px',
-                                                    '&:hover': {
-                                                        backgroundColor: 'rgba(25, 118, 210, 0.08)',
-                                                    },
-                                                    '&.Mui-selected': {
-                                                        backgroundColor: 'rgba(25, 118, 210, 0.12)',
-                                                        '&:hover': {
-                                                            backgroundColor: 'rgba(25, 118, 210, 0.16)',
-                                                        },
-                                                    },
-                                                }}
-                                            >
-                                                {tz.value}
-                                            </MenuItem>
-                                        ))
-                                    ) : (
-                                        <MenuItem disabled sx={{ fontSize: '0.875rem', padding: '10px 16px' }}>
-                                            No timezones found
-                                        </MenuItem>
-                                    )}
-                                </Select>
-                            </Box>
-
-                            {/*<Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>*/}
-                            {/*    <Typography variant="body2" mb={1}>*/}
-                            {/*        Maximum leaves allowed per year*/}
-                            {/*    </Typography>*/}
-                            
-                            {/*    <TextField*/}
-                            {/*        type="text"*/}
-                            {/*        value={settings.leave_limit}*/}
-                            {/*        onChange={handleLeaveLimitChange}*/}
-                            {/*        onBlur={handleLeaveLimitBlur}*/}
-                            {/*        inputProps={{*/}
-                            {/*            min: 0,*/}
-                            {/*            max: 365,*/}
-                            {/*            step: 1,*/}
-                            {/*            inputMode: "numeric",*/}
-                            {/*        }}*/}
-                            {/*        sx={{ width: "22%" }}*/}
-                            {/*        placeholder="Enter leave limit"*/}
-                            {/*    />*/}
-                            {/*</Box>*/}
-                        </Box>
-                    </Box>
-                </Box>
-
-                {/* Fixed Footer with Save Button */}
-                <Box
-                    sx={{
-                        borderTop: '1px solid #e0e0e0',
-                        p: 2,
-                        bgcolor: '#fff',
-                        position: 'sticky',
-                        bottom: 0,
-                        zIndex: 1000,
-                        textAlign: 'right',
+            <ListSubheader
+                sx={{
+                    bgcolor: 'background.paper',
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 1,
+                    padding: '8px 16px',
+                    borderBottom: '1px solid #e0e0e0',
+                }}
+            >
+                <TextField
+                    size="small"
+                    placeholder={t('Search timezone...')}
+                    fullWidth
+                    value={timezoneDropdown.searchText}
+                    onChange={timezoneDropdown.handleSearchChange}
+                    variant="outlined"
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon sx={{ color: 'action.active', fontSize: 20 }} />
+                            </InputAdornment>
+                        ),
                     }}
-                >
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        onClick={handleSave}
-                        disabled={settings.isSaving || isLoading}
-                        sx={{
-                            bgcolor: '#1976d2',
-                            color: '#fff',
-                            '&:hover': {
-                                bgcolor: '#1565c0',
+                    sx={{
+                        '& .MuiOutlinedInput-root': {
+                            height: 36,
+                            fontSize: '0.875rem',
+                            '& fieldset': {
+                                borderColor: '#e0e0e0',
                             },
-                            '&:disabled': {
-                                bgcolor: '#ccc',
+                            '&:hover fieldset': {
+                                borderColor: '#bdbdbd',
+                            },
+                            '&.Mui-focused fieldset': {
+                                borderColor: '#1976d2',
+                                borderWidth: 1,
+                            },
+                        },
+                        '& .MuiOutlinedInput-input': {
+                            padding: '8px 12px',
+                        },
+                    }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                />
+            </ListSubheader>
+
+            {filteredTimezones.length > 0 ? (
+                filteredTimezones.map((tz) => (
+                    <MenuItem
+                        key={tz.id}
+                        value={tz.id}
+                        sx={{
+                            fontSize: '0.875rem',
+                            padding: '10px 16px',
+                            '&:hover': {
+                                backgroundColor: 'rgba(25, 118, 210, 0.08)',
+                            },
+                            '&.Mui-selected': {
+                                backgroundColor: 'rgba(25, 118, 210, 0.12)',
+                                '&:hover': {
+                                    backgroundColor: 'rgba(25, 118, 210, 0.16)',
+                                },
                             },
                         }}
                     >
-                        {settings.isSaving ? (
+                        {tz.value}
+                    </MenuItem>
+                ))
+            ) : (
+                <MenuItem disabled sx={{ fontSize: '0.875rem', padding: '10px 16px' }}>
+                    No timezones found
+                </MenuItem>
+            )}
+        </Select>
+    );
+
+    if (part === 'timezone') {
+        const dirty = savedTimeZone !== null && String(settings.timeZone) !== savedTimeZone;
+        return (
+            <PolicyCard
+                title={t('Time zone')}
+                description={t('Set the time zone used for company dates, shifts and reports.')}
+                dirty={dirty}
+                saving={settings.isSaving}
+                justSaved={justSaved}
+                onSave={handleSave}
+                saveLabel={t('Save changes')}
+                savingLabel={t('Saving...')}
+                savedLabel={t('Saved')}
+            >
+                <Box component="label" sx={policyLabelSx}>
+                    {t('Company time zone')}
+                    {timezoneSelect({
+                        width: '100%',
+                        height: 40,
+                        fontSize: '.85rem',
+                        bgcolor: '#fafbfb',
+                        '&&': { borderRadius: '7px' },
+                        '& .MuiSelect-select': { py: '7px', pl: '14px' },
+                        '&& .MuiOutlinedInput-notchedOutline': { borderColor: '#dce0e4', borderRadius: '7px' },
+                        '&&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#a0a8ce' },
+                        '&&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: 'primary.main', borderWidth: 1 },
+                    }, {
+                        // under the field, as wide as it
+                        ...styles.selectMenuProps,
+                        PaperProps: { sx: { ...styles.selectMenuProps.PaperProps.sx, mt: 0.5 } },
+                        anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
+                        transformOrigin: { vertical: 'top', horizontal: 'left' },
+                    })}
+                </Box>
+            </PolicyCard>
+        );
+    }
+
+    // Working hours (and the Time Clock drawer's General): full width as the other new-UI pages. One row per setting
+    // (switch, name and help on the left, its value on the right), extra options under their row while on, and
+    // "✓ Saved" + Save changes at the bottom (on only once something changed).
+    const whDirty = !!savedWorkingHours && WORKING_HOURS_KEYS.some((k) => String(settings[k]) !== String(savedWorkingHours[k]))
+        || (!part && savedTimeZone !== null && String(settings.timeZone) !== savedTimeZone);
+
+    const row = (opts: {
+        title: React.ReactNode;
+        description?: React.ReactNode;
+        toggle?: keyof SettingsState;
+        control?: React.ReactNode;
+        children?: React.ReactNode;
+    }) => (
+        <Box sx={{ borderBottom: LINE, px: '17px', py: '14px' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: { xs: 'wrap', md: 'nowrap' } }}>
+                {opts.toggle && (
+                    <IOSSwitch
+                        checked={!!settings[opts.toggle]}
+                        onChange={(e) => {
+                            updateSettings({ [opts.toggle as string]: e.target.checked } as any);
+                            setJustSaved(false);
+                        }}
+                        inputProps={{ 'aria-label': typeof opts.title === 'string' ? opts.title : undefined }}
+                    />
+                )}
+                <Box sx={{ flex: 1, minWidth: 220 }}>
+                    <Typography sx={{ fontSize: '.9rem', fontWeight: 500, lineHeight: 1.5, color: '#11142d' }}>{opts.title}</Typography>
+                    {opts.description && <Typography sx={{ fontSize: '.84rem', lineHeight: 1.5, color: '#777e89' }}>{opts.description}</Typography>}
+                </Box>
+                {opts.control && <Box sx={{ flexShrink: 0, width: { xs: '100%', md: 'auto' } }}>{opts.control}</Box>}
+            </Box>
+            {opts.children && <Box sx={{ mt: '12px', ml: { md: opts.toggle ? '51px' : 0 } }}>{opts.children}</Box>}
+        </Box>
+    );
+
+    const touch = (updates: Partial<SettingsState>) => {
+        updateSettings(updates);
+        setJustSaved(false);
+    };
+
+    return (
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <Box sx={{ height: part ? 'calc(100vh - var(--page-offset, 100px))' : '100%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+                    {row({
+                        title: t('Auto clock out'),
+                        description: t('Employees will be automatically clocked out once they exceed their daily working limit.'),
+                        toggle: 'isAutoClock',
+                        control: (
+                            <TextField
+                                value={settings.autoClockOut}
+                                onChange={(e) => {
+                                    handleAutoClockOutChange(e as React.ChangeEvent<HTMLInputElement>);
+                                    setJustSaved(false);
+                                }}
+                                onBlur={handleAutoClockOutBlur}
+                                disabled={!settings.isAutoClock}
+                                sx={[policyInputSx, { width: { xs: '100%', md: CONTROL_WIDTH } }]}
+                                slotProps={{
+                                    htmlInput: { min: 1, max: 24, inputMode: 'numeric' },
+                                    input: { endAdornment: <InputAdornment position="end" sx={unitSx}>{t('Hours')}</InputAdornment> },
+                                }}
+                            />
+                        ),
+                    })}
+                    {!part &&
+                        row({
+                            title: t('Time zone'),
+                            description: t('Used for clock in and out times and reports.'),
+                            control: timezoneSelect(
+                                { ...policySelectSx, width: CONTROL_WIDTH },
+                                { ...styles.selectMenuProps, PaperProps: { sx: { ...styles.selectMenuProps.PaperProps.sx, mt: 0.5 } }, anchorOrigin: { vertical: 'bottom', horizontal: 'left' }, transformOrigin: { vertical: 'top', horizontal: 'left' } },
+                            ),
+                        })}
+                </Box>
+
+                {/* Footer: "✓ Saved" on the left, Save changes on the right */}
+                <Box sx={{ borderTop: LINE, p: '12px 17px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexShrink: 0 }}>
+                    <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#777e89', fontSize: '.8rem' }}>
+                        {justSaved && !whDirty && (
                             <>
-                                <CircularProgress size={16} sx={{ mr: 1, color: 'inherit' }} />
-                                {t('Saving...')}
+                                <IconCheck size={16} stroke={2} />
+                                {t('Saved')}
                             </>
-                        ) : (
-                            t('Save changes')
                         )}
+                    </Box>
+                    <Button
+                        variant="contained"
+                        disableElevation
+                        onClick={handleSave}
+                        disabled={!whDirty || settings.isSaving}
+                        sx={[modalPrimaryBtnSx, { '&.Mui-disabled': { bgcolor: 'primary.main', color: '#fff', opacity: 0.4 } }]}
+                    >
+                        {settings.isSaving ? t('Saving...') : t('Save changes')}
                     </Button>
                 </Box>
             </Box>

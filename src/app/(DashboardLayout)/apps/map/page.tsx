@@ -13,7 +13,7 @@ const MapPage = () => {
 
   return (
     <PageContainer title="Map" description="this is Map">
-      <BlankCard>
+      <BlankCard sx={{ height: "calc(100vh - var(--page-offset, 100px))", overflowY: "auto" }}>
         <PermissionGuard permission="Map">
           <MapGantt
             open={true}
@@ -22,6 +22,8 @@ const MapPage = () => {
             projectId={null}
             companyId={user?.company_id ?? null}
             showAllWorkingUsers
+            // A page, not a drawer: nothing to close.
+            hideClose
           />
         </PermissionGuard>
       </BlankCard>

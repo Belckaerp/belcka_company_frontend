@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Avatar, Button, Dialog, DialogActions, DialogContent, DialogTitle, Radio, Stack, TextField, InputAdornment, Typography } from "@mui/material";
-import { IconSearch } from "@tabler/icons-react";
+import { Avatar, Box, Button, Radio, Stack, Typography } from "@mui/material";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
+import { userMatchesSearch } from "@/utils/userSearch";
 import { apiMessage } from "../settings/nhf-rates/types";
+import { ModalShell, modalPrimaryBtnSx, modalSubtitleSx, modalTextBtnSx } from "../shared/FormModal";
+import SearchField from "../shared/SearchField";
+import { pillSx } from "../shared/listStyle";
 import { NO_SURVEYORS_TEXT, SurveyOptions, SurveyRow } from "./types";
 
 const initials = (name: string) =>
@@ -30,7 +33,8 @@ export const AssignDialog: React.FC<{
     setPick(survey?.surveyor?.id ?? null);
     setQ("");
   }, [survey]);
-  const list = surveyors.filter((u) => u.name.toLowerCase().includes(q.trim().toLowerCase()));
+  // name or trade name
+  const list = surveyors.filter((u) => userMatchesSearch(u, q, u.name));
   const assign = async () => {
     if (!survey || !pick) return;
     setBusy(true);
@@ -44,62 +48,63 @@ export const AssignDialog: React.FC<{
     setBusy(false);
   };
   return (
-    <Dialog open={!!survey} onClose={onClose} fullWidth maxWidth="xs">
-      <DialogTitle>Assign survey · {survey?.reference}</DialogTitle>
-      <DialogContent>
-        <Typography color="textSecondary" className="f-14" mb={1.5}>
-          {survey?.title} · {survey?.address?.name ?? ""}
-        </Typography>
-        <TextField
-          size="small"
-          fullWidth
-          placeholder="Search..."
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          slotProps={{ input: { endAdornment: <InputAdornment position="end"><IconSearch size={16} /></InputAdornment> } }}
-        />
-        <Stack spacing={1} mt={1.5} sx={{ maxHeight: 320, overflowY: "auto" }}>
-          {list.map((u) => (
-            <Stack
-              key={u.id}
-              direction="row"
-              spacing={1.5}
-              alignItems="center"
-              onClick={() => setPick(u.id)}
-              sx={{
-                p: 1,
-                borderRadius: 2,
-                cursor: "pointer",
-                border: "1px solid",
-                borderColor: pick === u.id ? "primary.main" : "grey.200",
-                backgroundColor: pick === u.id ? "primary.light" : "background.paper",
-              }}
-            >
-              <Radio size="small" checked={pick === u.id} sx={{ p: 0.5 }} />
-              <Avatar src={u.image ?? undefined} sx={{ width: 32, height: 32, fontSize: 13 }}>{initials(u.name)}</Avatar>
-              <Typography className="f-14" fontWeight={600} flex={1}>
-                {u.name}
-              </Typography>
-              <Typography variant="caption" color="textSecondary" noWrap>
-                {u.open_surveys} open {u.open_surveys === 1 ? "survey" : "surveys"}
-              </Typography>
-            </Stack>
-          ))}
-          {!list.length && (
-            <Typography color="textSecondary" className="f-14" textAlign="center" py={2}>
-              {surveyors.length ? "No surveyor matches the search." : NO_SURVEYORS_TEXT}
+    // client's centred modal: search, then one card per surveyor
+    <ModalShell
+      open={!!survey}
+      width={500}
+      title={`Assign survey · ${survey?.reference ?? ""}`}
+      subtitle={[survey?.title, survey?.address?.name].filter(Boolean).join(" · ")}
+      onClose={onClose}
+      busy={busy}
+      footer={
+        <>
+          <Button onClick={onClose} disabled={busy} sx={modalTextBtnSx}>
+            Close
+          </Button>
+          <Button variant="contained" disabled={!pick || busy} onClick={assign} sx={modalPrimaryBtnSx}>
+            {busy ? "Assigning..." : "Assign"}
+          </Button>
+        </>
+      }
+    >
+      <SearchField value={q} onChange={setQ} placeholder="Search surveyors..." fullWidth autoFocus iconStart />
+      <Stack spacing="8px" sx={{ maxHeight: 320, overflowY: "auto", mt: "-5px" }}>
+        {list.map((u) => (
+          <Stack
+            key={u.id}
+            direction="row"
+            spacing="12px"
+            alignItems="center"
+            onClick={() => setPick(u.id)}
+            sx={{
+              px: "12px",
+              py: "9px",
+              borderRadius: "8px",
+              cursor: "pointer",
+              border: "1px solid",
+              borderColor: pick === u.id ? "primary.main" : "#e0e3e6",
+              bgcolor: pick === u.id ? "primary.light" : "#fff",
+              "&:hover": { borderColor: "primary.main" },
+            }}
+          >
+            <Radio size="small" checked={pick === u.id} sx={{ p: 0 }} />
+            <Avatar src={u.image ?? undefined} sx={{ width: 30, height: 30, fontSize: 12 }}>
+              {initials(u.name)}
+            </Avatar>
+            <Typography sx={{ fontSize: "0.875rem", fontWeight: 500, color: "#11142d", flex: 1, minWidth: 0 }} noWrap>
+              {u.name}
             </Typography>
-          )}
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button color="inherit" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button variant="contained" disabled={!pick || busy} onClick={assign}>
-          Assign
-        </Button>
-      </DialogActions>
-    </Dialog>
+            <Box component="span" sx={pillSx(u.open_surveys ? "blue" : "grey")}>
+              {u.open_surveys} open
+            </Box>
+          </Stack>
+        ))}
+        {!list.length && (
+          <Typography sx={{ ...modalSubtitleSx, textAlign: "center", py: 2 }}>
+            {surveyors.length ? "No surveyor matches the search." : NO_SURVEYORS_TEXT}
+          </Typography>
+        )}
+      </Stack>
+    </ModalShell>
   );
 };

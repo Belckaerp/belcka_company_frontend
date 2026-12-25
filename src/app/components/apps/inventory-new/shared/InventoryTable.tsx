@@ -101,8 +101,8 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                       key={header.id}
                       align="center"
                       sx={{
-                        paddingTop: "10px",
-                        paddingBottom: "10px",
+                        paddingTop: "8px",
+                        paddingBottom: "8px",
                         whiteSpace: "nowrap",
                         // a column can set its share of the table (columnDef.meta.width, e.g. "12%")
                         width:
@@ -110,12 +110,16 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                           (header.column.id === "actions"
                             ? 120
                             : header.column.id === "select"
-                              ? 30
+                              ? 50
                               : "auto"),
+                        ...(header.column.id === "select" && { px: 0 }),
                         ...(header.column.id === "actions" &&
                           stickyActions(isScrollable, 3)),
                       }}
                     >
+                      {header.column.id === "select" ? (
+                        flexRender(header.column.columnDef.header, header.getContext())
+                      ) : (
                       <Box
                         onClick={header.column.getToggleSortingHandler()}
                         p={0}
@@ -129,7 +133,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                           "&:hover .hoverIcon": { opacity: 1 },
                         }}
                       >
-                        <Typography variant="subtitle2">
+                        <Typography variant="subtitle2" component="div">
                           {flexRender(
                             header.column.columnDef.header,
                             header.getContext(),
@@ -153,6 +157,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                           </Box>
                         )}
                       </Box>
+                      )}
                     </TableCell>
                   );
                 })}
@@ -206,7 +211,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                         <TableCell
                           key={cell.id}
                           sx={{
-                            padding: "10px",
+                            padding: cell.column.id === "select" ? "8px 0" : "8px 10px",
                             ...(cell.column.id === "actions" &&
                               stickyActions(isScrollable, 1)),
                           }}

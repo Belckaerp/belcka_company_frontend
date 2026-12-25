@@ -16,7 +16,6 @@ import {
     Drawer,
     IconButton,
     InputAdornment,
-    MenuItem,
     Stack,
     TextField,
     Typography,
@@ -24,10 +23,6 @@ import {
 import {
     IconArrowBackUp,
     IconArrowLeft,
-    IconChevronLeft,
-    IconChevronRight,
-    IconChevronsLeft,
-    IconChevronsRight,
     IconFilter,
     IconSearch,
     IconX,
@@ -36,8 +31,15 @@ import { useSession } from 'next-auth/react';
 import { User } from 'next-auth';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
+import ActivityTagBadge from '@/app/components/common/ActivityTagBadge';
 import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
-import CustomSelect from '@/app/components/forms/theme-elements/CustomSelect';
+import { DEFAULT_PAGE_SIZE, PaginationFooter } from '@/app/components/common/TablePaginationFooter';
+import {
+    presentOptions,
+    uniqueOptionsFromRows,
+    useVisibleFilterOptions,
+} from '@/utils/uniqueFilterOptions';
+import { userFilterOptions } from '@/utils/userSearch';
 
 export type ArchivedUserLeave = {
     id: number;
@@ -48,6 +50,7 @@ export type ArchivedUserLeave = {
     user_name: string;
     user_thumb_image?: string | null;
     trade_name?: string | null;
+    leave_id?: number | null;
     leave_name?: string | null;
     leave_type?: string | null;
     display_date?: string | null;
@@ -66,6 +69,7 @@ type FilterOption = {
     name: string;
     user_thumb_image?: string | null;
     user_image?: string | null;
+    trade_name?: string | null;
 };
 
 type ArchiveFilters = {
@@ -80,7 +84,6 @@ interface ArchivedUserLeavesDrawerProps {
     onWorkUpdated?: () => void;
 }
 
-const PAGE_SIZE_OPTIONS = [20, 50, 100];
 const EMPTY_FILTERS: ArchiveFilters = { users: [], leaves: [], leaveTypes: [] };
 
 const TABLE_COLUMNS = [
@@ -131,6 +134,23 @@ const leaveTypeChipSx = (leaveType?: string | null) => {
     return { backgroundColor: '#e5e7eb', color: '#334155' };
 };
 
+// Colour of a leave type: paid green, unpaid orange, others grey.
+const leaveTypeColor = (leaveType?: string | null) => {
+    const type = String(leaveType || '').toLowerCase();
+    if (type === 'paid') return '#39af43';
+    if (type === 'unpaid') return '#f59e0b';
+    return '#94a3b8';
+};
+
+const initialsOf = (name?: string | null) =>
+    String(name || '')
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase() || '?';
+
 const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
     open,
     onClose,
@@ -147,7 +167,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
     const [pageIndex, setPageIndex] = useState(0);
-    const [pageSize, setPageSize] = useState(20);
+    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
     const [totalItems, setTotalItems] = useState(0);
     const [totalPages, setTotalPages] = useState(1);
     const [openDialog, setOpenDialog] = useState(false);
@@ -157,8 +177,6 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
     const [filters, setFilters] = useState<ArchiveFilters>(EMPTY_FILTERS);
     const [tempFilters, setTempFilters] = useState<ArchiveFilters>(EMPTY_FILTERS);
     const [filterDialogOpen, setFilterDialogOpen] = useState(false);
-    const [userOptions, setUserOptions] = useState<FilterOption[]>([]);
-    const [leaveOptions, setLeaveOptions] = useState<FilterOption[]>([]);
 
     useEffect(() => {
         const timer = setTimeout(() => setDebouncedSearch(searchTerm.trim()), 300);
@@ -181,45 +199,30 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
         );
     }, [filters]);
 
-    const loadFilterOptions = useCallback(async () => {
-        try {
-            const [usersRes, leavesRes] = await Promise.all([
-                api.get('user/list'),
-                authUser?.company_id
-                    ? api.get(`company-leaves/get?company_id=${authUser.company_id}`)
-                    : Promise.resolve({ data: { info: [] } }),
-            ]);
-
-            const users = Array.isArray(usersRes.data?.info) ? usersRes.data.info : [];
-            setUserOptions(
-                users.map((user: any) => ({
-                    id: user.id,
-                    name:
-                        user.name ||
-                        `${user.first_name || ''} ${user.last_name || ''}`.trim() ||
-                        `User ${user.id}`,
-                    user_thumb_image: user.user_thumb_image || null,
-                    user_image: user.user_image || user.image || null,
-                })),
-            );
-
-            const leaves = Array.isArray(leavesRes.data?.info) ? leavesRes.data.info : [];
-            setLeaveOptions(
-                leaves.map((leave: any) => ({
-                    id: leave.id,
-                    name: leave.name || `Leave ${leave.id}`,
-                })),
-            );
-        } catch (err) {
-            console.error('Failed to load archived leave filter options', err);
-        }
-    }, [authUser?.company_id]);
-
-    useEffect(() => {
-        if (open) {
-            loadFilterOptions();
-        }
-    }, [open, loadFilterOptions]);
+    // Filter options only from the loaded archived leaves (a user's trade for search).
+    const listFiltersActive = activeFilterCount > 0;
+    const userOptions = useVisibleFilterOptions<FilterOption>(
+        useMemo(
+            () =>
+                uniqueOptionsFromRows(data, 'user_id', 'user_name', {
+                    trade_name: 'trade_name',
+                    user_thumb_image: 'user_thumb_image',
+                }),
+            [data],
+        ),
+        listFiltersActive,
+    );
+    const leaveOptions = useVisibleFilterOptions<FilterOption>(
+        useMemo(() => uniqueOptionsFromRows(data, 'leave_id', 'leave_name'), [data]),
+        listFiltersActive,
+    );
+    const leaveTypeOptions = useVisibleFilterOptions<FilterOption>(
+        useMemo(
+            () => presentOptions(LEAVE_TYPE_OPTIONS, data, (o) => o.id, (r) => r.leave_type),
+            [data],
+        ),
+        listFiltersActive,
+    );
 
     // Only the latest request may update the table, so a slow earlier response
     // can't overwrite newer results.
@@ -356,16 +359,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     isOptionEqualToValue={(option, selectedOption) =>
                         String(option.id) === String(selectedOption.id)
                     }
-                    filterOptions={(list, state) => {
-                        const query = state.inputValue.trim().toLowerCase();
-                        if (!query) return list;
-                        const words = query.split(/\s+/).filter(Boolean);
-                        return list.filter((option) => {
-                            const haystack = option.name.toLowerCase();
-                            if (haystack.includes(query)) return true;
-                            return words.every((word) => haystack.includes(word));
-                        });
-                    }}
+                    filterOptions={userFilterOptions}
                     onChange={(_, selected) => {
                         setTempFilters((prev) => ({
                             ...prev,
@@ -384,8 +378,6 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     {...tagProps}
                                     sx={{
                                         borderRadius: '4px',
-                                        fontSize: '0.9rem',
-                                        height: 32,
                                         '& .MuiChip-deleteIcon': {
                                             color: 'rgba(255,255,255,0.85)',
                                             '&:hover': { color: '#fff' },
@@ -419,7 +411,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                                 undefined
                                             }
                                             alt={option.name}
-                                            sx={{ width: 32, height: 32, fontSize: '14px' }}
+                                            sx={{ width: 32, height: 32, fontSize: "0.875rem" }}
                                         >
                                             {option.name?.[0]?.toUpperCase()}
                                         </Avatar>
@@ -438,7 +430,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                         {option.name}
                                     </Typography>
                                     {selected ? (
-                                        <Typography component="span" sx={{ fontSize: 22, lineHeight: 1 }}>
+                                        <Typography component="span" sx={{ fontSize: 16, lineHeight: 1 }}>
                                             ✓
                                         </Typography>
                                     ) : null}
@@ -459,8 +451,8 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                 maxHeight: 360,
                                 py: 0,
                                 '& .MuiAutocomplete-option': {
-                                    minHeight: 54,
-                                    fontSize: '1rem',
+                                    minHeight: 36,
+                                    fontSize: '0.875rem',
                                 },
                             },
                         },
@@ -476,7 +468,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                         flex: 1,
                         minWidth: 0,
                         '& .MuiOutlinedInput-root': {
-                            minHeight: 56,
+                            minHeight: 36,
                             alignItems: 'center',
                             borderTopRightRadius: 0,
                             borderBottomRightRadius: 0,
@@ -495,7 +487,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     }}
                     sx={{
                         width: { xs: 100, sm: 110 },
-                        minHeight: 56,
+                        minHeight: 36,
                         display: 'flex',
                         alignItems: 'center',
                         gap: 1.5,
@@ -579,10 +571,10 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     width: '100%',
                     height: { xs: '92vh', md: '88vh' },
                     maxHeight: '100vh',
-                    padding: { xs: 2, md: 3 },
+                    padding: { xs: 2, md: 2.5 },
                     backgroundColor: '#f9f9f9',
-                    borderTopLeftRadius: { xs: 16, md: 24 },
-                    borderTopRightRadius: { xs: 16, md: 24 },
+                    borderTopLeftRadius: 12,
+                    borderTopRightRadius: 12,
                     display: 'flex',
                     flexDirection: 'column',
                 },
@@ -590,22 +582,27 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
         >
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
                 <Stack direction="row" alignItems="center" spacing={1}>
-                    <IconButton onClick={onClose}>
-                        <IconArrowLeft />
+                    <IconButton size="small" onClick={onClose} aria-label="Back">
+                        <IconArrowLeft size={18} />
                     </IconButton>
-                    <Typography variant="h6" fontWeight={700}>
-                        Archived Leave
+                    <Typography fontSize="1rem" fontWeight={500} color="text.primary">
+                        Archived leave
                     </Typography>
+                    {!loading && totalItems > 0 && (
+                        <Typography fontSize="0.8125rem" color="text.secondary">
+                            ({totalItems})
+                        </Typography>
+                    )}
                 </Stack>
-                <IconButton onClick={onClose}>
-                    <IconX />
+                <IconButton size="small" onClick={onClose} aria-label="Close">
+                    <IconX size={18} />
                 </IconButton>
             </Box>
 
             <Box
-                mb={2}
+                mb={1.5}
                 display="flex"
-                gap={1.5}
+                gap={1}
                 alignItems="center"
                 flexWrap="wrap"
                 sx={{ flexShrink: 0, width: '100%' }}
@@ -636,7 +633,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     variant="contained"
                     size="small"
                     onClick={openFilterDialog}
-                    sx={{ minWidth: 40, px: 1, minHeight: 40 }}
+                    sx={{ minWidth: 32, px: 0 }}
                     aria-label="Open filters"
                 >
                     <IconFilter size={18} />
@@ -647,7 +644,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                         variant="outlined"
                         size="small"
                         onClick={handleClearAppliedFilters}
-                        sx={{ minWidth: 40, px: 1, minHeight: 40 }}
+                        sx={{ minWidth: 32, px: 0 }}
                         aria-label="Clear filters"
                     >
                         <IconX size={18} />
@@ -661,14 +658,15 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     minHeight: 0,
                     width: '100%',
                     backgroundColor: '#fff',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: 2,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: '8px',
                     overflow: 'auto',
                 }}
             >
                 {loading ? (
                     <Box display="flex" justifyContent="center" py={8}>
-                        <CircularProgress size={28} />
+                        <CircularProgress size={22} />
                     </Box>
                 ) : error ? (
                     <Box p={3} textAlign="center">
@@ -685,7 +683,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     </Box>
                 ) : data.length === 0 ? (
                     <Box p={3} textAlign="center">
-                        <Typography color="text.secondary">No archived leaves found.</Typography>
+                        <Typography className="f-14" color="text.secondary">No archived leaves found.</Typography>
                     </Box>
                 ) : (
                     <Box sx={{ width: '100%', minWidth: 1100 }}>
@@ -706,14 +704,14 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     key={label || `action-${index}`}
                                     sx={{
                                         px: 2,
-                                        py: 1.25,
+                                        py: 1,
                                         textAlign:
                                             label === 'Type' || label === 'Days' || label === ''
                                                 ? 'center'
                                                 : 'left',
                                     }}
                                 >
-                                    <Typography variant="subtitle2" fontWeight={800}>
+                                    <Typography fontSize="0.8125rem" fontWeight={500} color="text.secondary">
                                         {label}
                                     </Typography>
                                 </Box>
@@ -736,33 +734,31 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     direction="row"
                                     spacing={1.25}
                                     alignItems="center"
-                                    sx={{ px: 2, py: 1.25, minWidth: 0 }}
+                                    sx={{ px: 2, py: 1, minWidth: 0 }}
                                 >
                                     <Avatar
-                                        src={item.user_thumb_image || '/images/users/user.png'}
+                                        src={item.user_thumb_image || undefined}
                                         alt={item.user_name || 'User'}
-                                        sx={{ width: 36, height: 36, flexShrink: 0 }}
-                                    />
+                                        sx={{ width: 32, height: 32, flexShrink: 0, fontSize: '0.75rem' }}
+                                    >
+                                        {initialsOf(item.user_name || `${item.first_name ?? ''} ${item.last_name ?? ''}`)}
+                                    </Avatar>
                                     <Box sx={{ minWidth: 0 }}>
-                                        <Typography fontWeight={800} noWrap>
+                                        <Typography className="f-14" fontWeight={500} color="text.primary" noWrap>
                                             {item.user_name ||
                                                 `${item.first_name} ${item.last_name}`.trim() ||
                                                 'User'}
                                         </Typography>
-                                        <Typography
-                                            variant="caption"
-                                            color="text.secondary"
-                                            noWrap
-                                            display="block"
-                                        >
+                                        <Typography fontSize="0.75rem" color="text.secondary" noWrap>
                                             {item.trade_name || '-'}
                                         </Typography>
                                     </Box>
                                 </Stack>
 
-                                <Box sx={{ px: 2, py: 1.25, minWidth: 0 }}>
+                                <Box sx={{ px: 2, py: 1, minWidth: 0 }}>
                                     <Typography
-                                        fontWeight={700}
+                                        className="f-14"
+                                        color="text.primary"
                                         noWrap
                                         title={item.leave_name || 'Leave'}
                                     >
@@ -773,29 +769,23 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                 <Box
                                     sx={{
                                         px: 1.5,
-                                        py: 1.25,
+                                        py: 1,
                                         display: 'flex',
                                         justifyContent: 'center',
                                     }}
                                 >
-                                    <Typography
-                                        variant="body2"
-                                        sx={{
-                                            px: 1.2,
-                                            py: 0.2,
-                                            borderRadius: '12px',
-                                            fontSize: '0.75rem',
-                                            fontWeight: 600,
-                                            textTransform: 'capitalize',
-                                            whiteSpace: 'nowrap',
-                                            ...leaveTypeChipSx(item.leave_type),
-                                        }}
-                                    >
-                                        {item.leave_type || '-'}
-                                    </Typography>
+                                    {item.leave_type ? (
+                                        <ActivityTagBadge
+                                            label={item.leave_type}
+                                            color={leaveTypeColor(item.leave_type)}
+                                            outlined
+                                        />
+                                    ) : (
+                                        '-'
+                                    )}
                                 </Box>
 
-                                <Box sx={{ px: 2, py: 1.25, minWidth: 0 }}>
+                                <Box sx={{ px: 2, py: 1, minWidth: 0 }}>
                                     <Typography
                                         variant="body2"
                                         color="text.secondary"
@@ -806,19 +796,19 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     </Typography>
                                 </Box>
 
-                                <Box sx={{ px: 1.5, py: 1.25, textAlign: 'center' }}>
-                                    <Typography variant="body2" fontWeight={700}>
+                                <Box sx={{ px: 1.5, py: 1, textAlign: 'center' }}>
+                                    <Typography variant="body2" color="text.primary">
                                         {formatDuration(item)}
                                     </Typography>
                                 </Box>
 
-                                <Box sx={{ px: 2, py: 1.25, minWidth: 0 }}>
+                                <Box sx={{ px: 2, py: 1, minWidth: 0 }}>
                                     <Typography variant="body2" color="text.secondary" noWrap>
                                         {formatTime(item)}
                                     </Typography>
                                 </Box>
 
-                                <Box sx={{ px: 2, py: 1.25, minWidth: 0 }}>
+                                <Box sx={{ px: 2, py: 1, minWidth: 0 }}>
                                     <Typography
                                         variant="body2"
                                         color="text.secondary"
@@ -829,7 +819,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                     </Typography>
                                 </Box>
 
-                                <Box sx={{ px: 2, py: 1.25, minWidth: 0 }}>
+                                <Box sx={{ px: 2, py: 1, minWidth: 0 }}>
                                     <Typography variant="body2" color="text.secondary" noWrap>
                                         {item.deleted_at || '-'}
                                     </Typography>
@@ -838,7 +828,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                                 <Box
                                     sx={{
                                         px: 1,
-                                        py: 1.25,
+                                        py: 1,
                                         display: 'flex',
                                         justifyContent: 'center',
                                     }}
@@ -863,87 +853,38 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
 
             <Box sx={{ flexShrink: 0, pt: 1.5 }}>
                 {legendItems.length > 0 ? (
-                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap mb={1.5}>
+                    <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap mb={1}>
                         {legendItems.map((item) => (
-                            <Chip
-                                key={item.name}
-                                size="small"
-                                label={item.name}
-                                sx={{
-                                    fontWeight: 600,
-                                    textTransform: 'capitalize',
-                                    ...leaveTypeChipSx(item.leaveType),
-                                }}
-                            />
+                            <Stack key={item.name} direction="row" spacing={0.75} alignItems="center">
+                                <Box
+                                    sx={{
+                                        width: 8,
+                                        height: 8,
+                                        borderRadius: '50%',
+                                        bgcolor: leaveTypeColor(item.leaveType),
+                                    }}
+                                />
+                                <Typography fontSize="0.75rem" color="text.secondary" sx={{ textTransform: 'capitalize' }}>
+                                    {item.name}
+                                </Typography>
+                            </Stack>
                         ))}
                     </Stack>
                 ) : null}
 
                 {!loading && !error && totalItems > 0 ? (
-                    <Stack
-                        direction={{ xs: 'column', sm: 'row' }}
-                        justifyContent="space-between"
-                        alignItems={{ xs: 'flex-start', sm: 'center' }}
-                        gap={1}
-                        mb={0.5}
-                    >
-                        <Typography color="textSecondary" className="f-14">
-                            {data.length} out of {totalItems} Rows
-                        </Typography>
-                        <Stack direction="row" alignItems="center" flexWrap="wrap" gap={0.5}>
-                            <Typography color="textSecondary" className="f-14">
-                                Page {pageIndex + 1} of {Math.max(1, totalPages)} | Entries :
-                            </Typography>
-                            <CustomSelect
-                                value={pageSize}
-                                onChange={(e: { target: { value: any } }) => {
-                                    setPageSize(Number(e.target.value));
-                                    setPageIndex(0);
-                                }}
-                                sx={{ minWidth: 64 }}
-                            >
-                                {PAGE_SIZE_OPTIONS.map((size) => (
-                                    <MenuItem key={size} value={size}>
-                                        {size}
-                                    </MenuItem>
-                                ))}
-                            </CustomSelect>
-                            <IconButton
-                                size="small"
-                                sx={{ width: 30 }}
-                                onClick={() => setPageIndex(0)}
-                                disabled={pageIndex <= 0}
-                            >
-                                <IconChevronsLeft size={18} />
-                            </IconButton>
-                            <IconButton
-                                size="small"
-                                sx={{ width: 30 }}
-                                onClick={() => setPageIndex((prev) => Math.max(0, prev - 1))}
-                                disabled={pageIndex <= 0}
-                            >
-                                <IconChevronLeft size={18} />
-                            </IconButton>
-                            <IconButton
-                                size="small"
-                                sx={{ width: 30 }}
-                                onClick={() =>
-                                    setPageIndex((prev) => Math.min(totalPages - 1, prev + 1))
-                                }
-                                disabled={pageIndex >= totalPages - 1}
-                            >
-                                <IconChevronRight size={18} />
-                            </IconButton>
-                            <IconButton
-                                size="small"
-                                sx={{ width: 30 }}
-                                onClick={() => setPageIndex(Math.max(0, totalPages - 1))}
-                                disabled={pageIndex >= totalPages - 1}
-                            >
-                                <IconChevronsRight size={18} />
-                            </IconButton>
-                        </Stack>
-                    </Stack>
+                    <PaginationFooter
+                        page={pageIndex}
+                        pageSize={pageSize}
+                        totalRows={totalItems}
+                        visibleRows={data.length}
+                        pageCount={totalPages}
+                        onPageChange={setPageIndex}
+                        onPageSizeChange={(size) => {
+                            setPageSize(size);
+                            setPageIndex(0);
+                        }}
+                    />
                 ) : null}
             </Box>
 
@@ -958,7 +899,7 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                     <IconButton
                         aria-label="close"
                         onClick={() => setFilterDialogOpen(false)}
-                        size="large"
+                        size="small"
                         sx={{
                             position: 'absolute',
                             right: 12,
@@ -967,14 +908,14 @@ const ArchivedUserLeavesDrawer: React.FC<ArchivedUserLeavesDrawerProps> = ({
                             zIndex: 10,
                         }}
                     >
-                        <IconX size={28} />
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
                     <Stack spacing={2} mt={1}>
                         {renderFilterSelect('Users', 'users', userOptions, true)}
                         {renderFilterSelect('Leave', 'leaves', leaveOptions)}
-                        {renderFilterSelect('Type', 'leaveTypes', LEAVE_TYPE_OPTIONS)}
+                        {renderFilterSelect('Type', 'leaveTypes', leaveTypeOptions)}
                     </Stack>
                 </DialogContent>
                 <DialogActions>

@@ -4,8 +4,6 @@ import {
   Box,
   Button,
   Divider,
-  Drawer,
-  IconButton,
   Stack,
   Table,
   TableBody,
@@ -15,7 +13,8 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { IconArrowLeft, IconEdit, IconX } from "@tabler/icons-react";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
+import { IconEdit } from "@tabler/icons-react";
 import { money } from "../shared/useInventoryOptions";
 import {
   dateText,
@@ -81,83 +80,18 @@ const PurchaseOrderDetails: React.FC<PurchaseOrderDetailsProps> = ({
       PaperProps={{
         sx: {
           width: { xs: "100%", sm: 640, md: 780 },
-          borderRadius: 0,
-          boxShadow: "none",
+          bgcolor: "#fff",
         },
       }}
     >
-      <Box p={3} pt={2} height="100%" display="flex" flexDirection="column">
-        <Box display="flex" alignItems="center" justifyContent="space-between">
-          <Box display="flex" alignItems="center">
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
-            </IconButton>
-            <Typography variant="h6" fontWeight={700}>
-              {order?.po_number ?? "Purchase Order"}
-            </Typography>
-          </Box>
-          <Box display="flex" alignItems="center" gap={1}>
-            {order?.status === 0 && (
-              <>
-                <Button
-                  size="small"
-                  variant="outlined"
-                  startIcon={<IconEdit size={16} />}
-                  onClick={() => onEdit(order)}
-                  sx={actionSx}
-                >
-                  Edit
-                </Button>
-                <Button
-                  size="small"
-                  variant="contained"
-                  onClick={() => onPlace(order)}
-                  sx={actionSx}
-                >
-                  Place order
-                </Button>
-              </>
-            )}
-            {(order?.status === 1 || order?.status === 2) && (
-              <Button
-                size="small"
-                variant="contained"
-                onClick={() => onReceive(order)}
-                sx={actionSx}
-              >
-                Receive
-              </Button>
-            )}
-            {order?.status === 2 && (
-              <Button
-                size="small"
-                variant="outlined"
-                color="warning"
-                onClick={() => onCloseShort(order)}
-                sx={actionSx}
-              >
-                Close short
-              </Button>
-            )}
-            {(order?.status === 0 || order?.status === 1) && (
-              <Button
-                size="small"
-                variant="outlined"
-                color="error"
-                onClick={() => onCancel(order)}
-                sx={actionSx}
-              >
-                Cancel order
-              </Button>
-            )}
-            <IconButton onClick={onClose}>
-              <IconX />
-            </IconButton>
-          </Box>
-        </Box>
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+        <PopupHeader
+          title={order?.po_number ?? "Purchase Order"}
+          onClose={onClose}
+        />
 
         {order && (
-          <Box flex={1} overflow="auto" sx={{ pr: 1, mt: 1 }}>
+          <Box sx={popupBodySx}>
             <Box mb={2}>
               <StatusText label={status.label} tone={status.tone} />
             </Box>
@@ -200,7 +134,7 @@ const PurchaseOrderDetails: React.FC<PurchaseOrderDetailsProps> = ({
             </Stack>
 
             <Divider />
-            <Typography variant="subtitle2" fontWeight={700} mt={2} mb={1}>
+            <Typography variant="subtitle2" fontWeight={600} mt={2} mb={1}>
               Items ({lines.length})
             </Typography>
             <TableContainer
@@ -295,7 +229,7 @@ const PurchaseOrderDetails: React.FC<PurchaseOrderDetailsProps> = ({
             </TableContainer>
 
             <Divider />
-            <Typography variant="subtitle2" fontWeight={700} mt={2} mb={1}>
+            <Typography variant="subtitle2" fontWeight={600} mt={2} mb={1}>
               Deliveries ({order.receives?.length ?? 0})
             </Typography>
             {!order.receives?.length ? (
@@ -350,6 +284,68 @@ const PurchaseOrderDetails: React.FC<PurchaseOrderDetailsProps> = ({
               </Stack>
             )}
           </Box>
+        )}
+
+        {(order?.status === 0 ||
+          order?.status === 1 ||
+          order?.status === 2) && (
+          <PopupFooter>
+            {order?.status === 0 && (
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<IconEdit size={16} />}
+                onClick={() => onEdit(order)}
+                sx={actionSx}
+              >
+                Edit
+              </Button>
+            )}
+            {order?.status === 2 && (
+              <Button
+                size="small"
+                variant="outlined"
+                color="warning"
+                onClick={() => onCloseShort(order)}
+                sx={actionSx}
+              >
+                Close short
+              </Button>
+            )}
+            {(order?.status === 0 || order?.status === 1) && (
+              <Button
+                size="small"
+                variant="outlined"
+                color="error"
+                onClick={() => onCancel(order)}
+                sx={actionSx}
+              >
+                Cancel order
+              </Button>
+            )}
+            {order?.status === 0 && (
+              <Button
+                size="small"
+                variant="contained"
+                color="primary"
+                onClick={() => onPlace(order)}
+                sx={actionSx}
+              >
+                Place order
+              </Button>
+            )}
+            {(order?.status === 1 || order?.status === 2) && (
+              <Button
+                size="small"
+                variant="contained"
+                color="primary"
+                onClick={() => onReceive(order)}
+                sx={actionSx}
+              >
+                Receive
+              </Button>
+            )}
+          </PopupFooter>
         )}
       </Box>
     </Drawer>

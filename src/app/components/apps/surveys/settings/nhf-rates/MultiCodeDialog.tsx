@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Link, Stack, TextField, Tooltip, Typography } from "@mui/material";
-import { IconPlus, IconTrash, IconX } from "@tabler/icons-react";
+import { Box, Button, CircularProgress, IconButton, Link, Stack, TextField, Tooltip, Typography } from "@mui/material";
+import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { ModalShell, modalPrimaryBtnSx, modalSubtitleSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import { actionSx, dangerActionSx } from "@/app/components/apps/surveys/shared/listStyle";
 import api from "@/utils/axios";
 import { uomOptions } from "@/app/components/apps/surveys/shared/units";
 import { SearchSelect } from "@/app/components/apps/surveys/shared/SearchSelect";
@@ -10,6 +12,9 @@ import { NhfCode, NhfSheet, apiMessage } from "./types";
 import { defaultUnit, unitFromText, useUnits } from "@/app/components/apps/surveys/shared/units";
 
 type Row = { key: string; code: string; short_name: string; uom: string; rate: string; element_1: string; err?: string; note?: string; checking?: boolean };
+
+// column headings of the rows (client table head: .875rem, 500, normal letter spacing)
+const headSx = { fontSize: "0.875rem", fontWeight: 500, color: "#11142d", letterSpacing: "normal", lineHeight: 1.5 };
 
 let seq = 0;
 const newRow = (): Row => ({ key: `c${++seq}`, code: "", short_name: "", uom: defaultUnit(), rate: "", element_1: "" });
@@ -166,77 +171,95 @@ const MultiCodeDialog: React.FC<{
   };
 
   return (
-    <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="lg" fullWidth>
-      <DialogTitle component="div" sx={{ display: "flex", alignItems: "center", gap: 1, pb: 1 }}>
-        <Box sx={{ flex: 1 }}>
-          <Typography variant="h5">Add elements · {sheet?.name}</Typography>
-          <Typography variant="body2" color="textSecondary">
-            Add one or many codes. Each code can be in this sheet once. Press <b>Enter</b> for a new row, or paste rows from Excel (Code, Short name, UOM, Base rate, Element 1).
+    // client's centred modal, wide for the rows
+    <ModalShell
+      open={open}
+      width={1100}
+      title={`Add elements · ${sheet?.name ?? ""}`}
+      subtitle={
+        <>
+          Add one or many codes. Each code can be in this sheet once. Press <b>Enter</b> for a new row, or paste rows from Excel (Code, Short name, UOM, Base rate, Element 1).
+        </>
+      }
+      onClose={onClose}
+      busy={busy}
+      contentSx={{ gap: 0 }}
+      footerStart={
+        formErr ? (
+          <Typography sx={{ fontSize: "0.875rem", color: "error.main" }}>{formErr}</Typography>
+        ) : (
+          <Typography sx={modalSubtitleSx}>
+            {filled.length} {filled.length === 1 ? "code" : "codes"} ·{" "}
+            <Link component="button" type="button" onClick={onMoreOptions} sx={{ verticalAlign: "baseline", fontSize: "inherit" }}>
+              One code with all details
+            </Link>
           </Typography>
+        )
+      }
+      footer={
+        <>
+          <Button onClick={onClose} disabled={busy} sx={modalTextBtnSx}>
+            Close
+          </Button>
+          <Button variant="contained" onClick={submit} disabled={busy} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <IconPlus size={16} />} sx={modalPrimaryBtnSx}>
+            {filled.length > 1 ? `Add ${filled.length} elements` : "Add element"}
+          </Button>
+        </>
+      }
+    >
+      <Box sx={{ overflowX: "auto" }}>
+        <Box sx={{ minWidth: 900 }}>
+          <Stack direction="row" gap="8px" sx={{ px: "4px", pb: "8px", borderBottom: "1px solid #e0e3e6" }}>
+            {[["#", 28], ["Code *", 150], ["Short name *", 0], ["UOM", 130], ["Base rate (£) *", 120], ["Element 1", 180], ["", 30]].map(([l, w]) => (
+              <Typography key={String(l) || "x"} sx={{ ...headSx, ...(w ? { width: Number(w), flexShrink: 0 } : { flex: 1 }) }}>
+                {l}
+              </Typography>
+            ))}
+          </Stack>
+          {rows.map((r, i) => {
+            const err = r.err ?? liveErr(r);
+            return (
+              <Box key={r.key} sx={{ px: "4px", py: "8px", borderBottom: "1px solid #e0e3e6", bgcolor: err ? "#fff5f5" : undefined }}>
+                <Stack direction="row" gap="8px" alignItems="center">
+                  <Typography sx={{ fontSize: "0.875rem", color: "#777e89", width: 28, flexShrink: 0 }}>{i + 1}</Typography>
+                  <TextField
+                    size="small"
+                    placeholder="e.g. 432899"
+                    value={r.code}
+                    inputRef={(el) => (refs.current[r.key] = el)}
+                    onChange={(e) => update(r.key, { code: e.target.value, note: undefined })}
+                    onBlur={() => r.code.trim() && check([r.code])}
+                    onPaste={onPaste(r.key)}
+                    onKeyDown={enterNext(i)}
+                    error={!!err}
+                    sx={{ width: 150, flexShrink: 0 }}
+                    slotProps={{ input: { endAdornment: r.checking ? <CircularProgress size={14} /> : undefined } }}
+                  />
+                  <TextField size="small" sx={{ flex: 1 }} placeholder="e.g. towel rail: renew heated" value={r.short_name} onChange={(e) => update(r.key, { short_name: e.target.value })} onPaste={onPaste(r.key)} onKeyDown={enterNext(i)} />
+                  <SearchSelect clearable={false} options={uomOptions(codes, r.uom)} value={r.uom} onChange={(v) => v && update(r.key, { uom: v })} fullWidth={false} sx={{ width: 130, flexShrink: 0 }} />
+                  <TextField size="small" placeholder="0.00" value={r.rate} onChange={(e) => update(r.key, { rate: e.target.value })} onKeyDown={enterNext(i)} sx={{ width: 120, flexShrink: 0 }} slotProps={{ htmlInput: { inputMode: "decimal" } }} />
+                  <TextField size="small" placeholder="Optional" value={r.element_1} onChange={(e) => update(r.key, { element_1: e.target.value })} onKeyDown={enterNext(i)} sx={{ width: 180, flexShrink: 0 }} />
+                  <Tooltip title="Remove row">
+                    <IconButton onClick={() => removeRow(r.key)} sx={dangerActionSx}>
+                      <IconTrash size={16} />
+                    </IconButton>
+                  </Tooltip>
+                </Stack>
+                {(err || r.note) && (
+                  <Typography variant="caption" display="block" sx={{ pl: "36px", pt: "4px", color: err ? "error.main" : "#777e89" }}>
+                    {err ?? r.note}
+                  </Typography>
+                )}
+              </Box>
+            );
+          })}
+          <Button startIcon={<IconPlus size={16} />} onClick={addRow} sx={{ ...modalTextBtnSx, color: "primary.main", mt: "10px" }}>
+            Add row
+          </Button>
+          <Typography sx={{ ...modalSubtitleSx, mt: "6px" }}>Base rate without uplift: the uplift is added per project.</Typography>
         </Box>
-        <IconButton onClick={onClose} disabled={busy} aria-label="Close"><IconX size={20} /></IconButton>
-      </DialogTitle>
-      <DialogContent dividers sx={{ pt: 2 }}>
-        <Box sx={{ overflowX: "auto" }}>
-          <Box sx={{ minWidth: 900 }}>
-            <Stack direction="row" gap={1} sx={{ px: 1, pb: 0.75, borderBottom: 1, borderColor: "divider" }}>
-              {[["#", 28], ["Code *", 150], ["Short name *", 0], ["UOM", 130], ["Base rate (£) *", 120], ["Element 1", 180], ["", 36]].map(([l, w]) => (
-                <Typography key={String(l) || "x"} variant="subtitle2" sx={w ? { width: Number(w), flexShrink: 0 } : { flex: 1 }}>{l}</Typography>
-              ))}
-            </Stack>
-            {rows.map((r, i) => {
-              const err = r.err ?? liveErr(r);
-              return (
-                <Box key={r.key} sx={{ px: 1, py: 0.75, borderBottom: 1, borderColor: "divider", bgcolor: err ? "#fff5f5" : undefined }}>
-                  <Stack direction="row" gap={1} alignItems="center">
-                    <Typography className="f-14" color="textSecondary" sx={{ width: 28, flexShrink: 0 }}>{i + 1}</Typography>
-                    <TextField
-                      size="small"
-                      placeholder="e.g. 432899"
-                      value={r.code}
-                      inputRef={(el) => (refs.current[r.key] = el)}
-                      onChange={(e) => update(r.key, { code: e.target.value, note: undefined })}
-                      onBlur={() => r.code.trim() && check([r.code])}
-                      onPaste={onPaste(r.key)}
-                      onKeyDown={enterNext(i)}
-                      error={!!err}
-                      sx={{ width: 150, flexShrink: 0 }}
-                      slotProps={{ input: { endAdornment: r.checking ? <CircularProgress size={14} /> : undefined } }}
-                    />
-                    <TextField size="small" sx={{ flex: 1 }} placeholder="e.g. towel rail: renew heated" value={r.short_name} onChange={(e) => update(r.key, { short_name: e.target.value })} onPaste={onPaste(r.key)} onKeyDown={enterNext(i)} />
-                    <SearchSelect clearable={false} options={uomOptions(codes, r.uom)} value={r.uom} onChange={(v) => v && update(r.key, { uom: v })} fullWidth={false} sx={{ width: 130, flexShrink: 0 }} />
-                    <TextField size="small" placeholder="0.00" value={r.rate} onChange={(e) => update(r.key, { rate: e.target.value })} onKeyDown={enterNext(i)} sx={{ width: 120, flexShrink: 0 }} slotProps={{ htmlInput: { inputMode: "decimal" } }} />
-                    <TextField size="small" placeholder="Optional" value={r.element_1} onChange={(e) => update(r.key, { element_1: e.target.value })} onKeyDown={enterNext(i)} sx={{ width: 180, flexShrink: 0 }} />
-                    <Tooltip title="Remove row"><IconButton size="small" color="error" onClick={() => removeRow(r.key)}><IconTrash size={17} /></IconButton></Tooltip>
-                  </Stack>
-                  {(err || r.note) && (
-                    <Typography variant="caption" display="block" sx={{ pl: 4.5, pt: 0.5, color: err ? "error.main" : "text.secondary" }}>{err ?? r.note}</Typography>
-                  )}
-                </Box>
-              );
-            })}
-            <Button startIcon={<IconPlus size={16} />} onClick={addRow} sx={{ mt: 1 }}>Add row</Button>
-            <Typography variant="caption" color="textSecondary" display="block" sx={{ mt: 1 }}>Base rate without uplift: the uplift is added per project.</Typography>
-          </Box>
-        </Box>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, py: 1.5, gap: 1, flexWrap: "wrap" }}>
-        <Box sx={{ flex: 1, minWidth: 200 }}>
-          {formErr ? (
-            <Typography className="f-14" color="error.main">{formErr}</Typography>
-          ) : (
-            <Typography className="f-14" color="textSecondary">
-              {filled.length} {filled.length === 1 ? "code" : "codes"} ·{" "}
-              <Link component="button" type="button" onClick={onMoreOptions} sx={{ verticalAlign: "baseline" }}>One code with all details</Link>
-            </Typography>
-          )}
-        </Box>
-        <Button color="inherit" onClick={onClose} disabled={busy}>Cancel</Button>
-        <Button variant="contained" onClick={submit} disabled={busy} startIcon={busy ? <CircularProgress size={16} color="inherit" /> : <IconPlus size={16} />}>
-          {filled.length > 1 ? `Add ${filled.length} elements` : "Add element"}
-        </Button>
-      </DialogActions>
-    </Dialog>
+      </Box>
+    </ModalShell>
   );
 };
 

@@ -6,15 +6,21 @@ import type { SxProps, Theme } from "@mui/material";
 import { IconSearch, IconX } from "@tabler/icons-react";
 
 // Search box used in Survey settings: a search icon while empty, and a ✕ to clear it once something is typed (Esc clears too).
+// iconStart: the search icon stays at the start of the box (client's design), the ✕ shows at the end while there is text.
 const SearchField: React.FC<{
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   title?: string;
   sx?: SxProps<Theme>;
-}> = ({ value, onChange, placeholder, title, sx }) => (
+  iconStart?: boolean;
+  fullWidth?: boolean;
+  autoFocus?: boolean;
+}> = ({ value, onChange, placeholder, title, sx, iconStart, fullWidth, autoFocus }) => (
   <TextField
     size="small"
+    fullWidth={fullWidth}
+    autoFocus={autoFocus}
     placeholder={placeholder}
     title={title}
     value={value}
@@ -28,7 +34,12 @@ const SearchField: React.FC<{
     sx={sx}
     slotProps={{
       input: {
-        endAdornment: (
+        startAdornment: iconStart ? (
+          <InputAdornment position="start" sx={{ color: "#777e89", mr: "6px", ml: 0 }}>
+            <IconSearch size={17} />
+          </InputAdornment>
+        ) : undefined,
+        endAdornment: iconStart && !value ? undefined : (
           <InputAdornment position="end">
             {value ? (
               <Tooltip title="Clear search">

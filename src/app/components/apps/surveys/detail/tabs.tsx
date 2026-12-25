@@ -146,7 +146,7 @@ export const OverviewTab: React.FC<{
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Card sx={{ height: "100%" }}>
-            <Typography variant="h6" fontWeight={700} mb={1.5}>
+            <Typography variant="h6" fontWeight={500} mb={1.5}>
               Details
             </Typography>
             <Grid container spacing={2}>
@@ -206,7 +206,7 @@ export const OverviewTab: React.FC<{
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
           <Card sx={{ height: "100%" }}>
-            <Typography variant="h6" fontWeight={700} mb={1.5}>
+            <Typography variant="h6" fontWeight={500} mb={1.5}>
               Result summary
             </Typography>
             {!ins ? (
@@ -222,7 +222,7 @@ export const OverviewTab: React.FC<{
                   ].map((t) => (
                     <Grid key={t.l} size={{ xs: 6, sm: 3 }}>
                       <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 2, textAlign: "center" }}>
-                        <Typography variant="h5" fontWeight={700} color={t.c}>
+                        <Typography variant="h5" fontWeight={600} color={t.c}>
                           {t.v}
                         </Typography>
                         <Typography variant="caption" color="textSecondary">
@@ -232,7 +232,7 @@ export const OverviewTab: React.FC<{
                     </Grid>
                   ))}
                 </Grid>
-                <Typography className="f-14" fontWeight={700} mt={2.5} mb={1}>
+                <Typography className="f-14" fontWeight={600} mt={2.5} mb={1}>
                   Areas
                 </Typography>
                 <Stack spacing={1.25}>
@@ -664,7 +664,7 @@ export const InspectionTab: React.FC<{ s: SurveyDetail; ins: InspectionData | nu
           <Box sx={{ width: 28, height: 28, borderRadius: "50%", display: "grid", placeItems: "center", flexShrink: 0, color: full ? "success.main" : "primary.main", bgcolor: full ? "#E6FFFA" : "primary.light" }}>
             {full ? <IconCheck size={15} /> : <IconDoor size={15} />}
           </Box>
-          <Typography variant="h6" fontWeight={700} fontSize={16} noWrap>{r.name}</Typography>
+          <Typography variant="h6" fontWeight={500} fontSize={16} noWrap>{r.name}</Typography>
           {r.added_on_site && <Chip size="small" variant="outlined" color="warning" label="Added on site" sx={{ height: 20 }} />}
           <TallyChips t={tally(r)} />
           <Stack direction="row" alignItems="center" gap={1.25} sx={{ ml: "auto !important" }}>
@@ -674,7 +674,7 @@ export const InspectionTab: React.FC<{ s: SurveyDetail; ins: InspectionData | nu
         </Stack>
         <Collapse in={open} unmountOnExit>
           <Box sx={{ overflowX: "auto", borderTop: 1, borderColor: "divider" }}>
-            <Table size="small" sx={{ tableLayout: "fixed", minWidth: 720, "& td": { fontSize: 14 } }}>
+            <Table size="small" className="keep-column-widths" sx={{ tableLayout: "fixed", minWidth: 720, "& td": { fontSize: "0.875rem" } }}>
               <colgroup>
                 <col style={{ width: "30%" }} />
                 <col style={{ width: 150 }} />
@@ -712,7 +712,7 @@ export const InspectionTab: React.FC<{ s: SurveyDetail; ins: InspectionData | nu
           </Typography>
         </Stack>
         <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap" mt={1.5}>
-          <Typography variant="caption" fontWeight={700} color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: ".04em", mr: 0.5 }}>Show</Typography>
+          <Typography variant="caption" fontWeight={600} color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: ".04em", mr: 0.5 }}>Show</Typography>
           {(["all", "work", "none", "na", "pending"] as const).map((k) => {
             const n = count(k);
             const on = filter === k;
@@ -784,7 +784,7 @@ export const HistoryTab: React.FC<{ s: SurveyDetail }> = ({ s }) => {
       <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} gap={1.5} alignItems={{ md: "center" }}>
           <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap" sx={{ flex: 1 }}>
-            <Typography variant="caption" fontWeight={700} color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: ".04em", mr: 0.5 }}>Show</Typography>
+            <Typography variant="caption" fontWeight={600} color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: ".04em", mr: 0.5 }}>Show</Typography>
             {chip("all", "All", s.history.length, scope === "all", () => reset(() => setScope("all")))}
             {!!vos.length && chip("survey", "Survey", surveyCount, scope === "survey", () => reset(() => setScope("survey")))}
             {vos.map((v) => chip(v, v, s.history.filter((h) => voOf(h) === v).length, scope === v, () => reset(() => setScope(v))))}
@@ -809,7 +809,7 @@ export const HistoryTab: React.FC<{ s: SurveyDetail }> = ({ s }) => {
         {days.map((d, di) => (
           <Box key={d.key}>
             <Box sx={{ px: 2, py: 0.75, bgcolor: "#f8fafc", borderTop: di ? 1 : 0, borderBottom: 1, borderColor: "divider" }}>
-              <Typography variant="caption" fontWeight={700} color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: ".04em" }}>
+              <Typography variant="caption" fontWeight={600} color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: ".04em" }}>
                 {d.label}
               </Typography>
             </Box>

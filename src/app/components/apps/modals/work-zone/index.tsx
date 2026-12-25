@@ -341,7 +341,7 @@ export default function WorkZone({
       <DialogTitle
         sx={{ display: "flex", justifyContent: "space-between", p: 1 }}
       >
-        <Typography m="auto" color="textSecondary">
+        <Typography m="auto" color="textSecondary" fontSize="1rem" fontWeight={500}>
           Geo fence sites editor
         </Typography>
         <IconButton onClick={handleDialogClose}>
@@ -412,7 +412,7 @@ export default function WorkZone({
                   }}
                 >
                   <Box>
-                    <Typography variant="subtitle1" fontWeight="bold">
+                    <Typography variant="subtitle1" fontWeight={600}>
                       {s.name}
                     </Typography>
                   </Box>

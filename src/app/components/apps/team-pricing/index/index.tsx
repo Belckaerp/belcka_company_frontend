@@ -5,7 +5,6 @@ import {
   Box,
   Stack,
   IconButton,
-  Drawer,
   TextField,
   InputAdornment,
   Divider,
@@ -14,11 +13,10 @@ import {
   CircularProgress,
   Button,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   IconArrowsShuffle,
   IconSearch,
-  IconX,
-  IconArrowLeft,
 } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
@@ -335,7 +333,7 @@ const TeamPricing = () => {
   return (
     <Box
       sx={{
-        height: "calc(100vh - 100px)",
+        height: "calc(100vh - var(--page-offset, 100px))",
         overflow: "auto",
         p: 2,
       }}
@@ -348,7 +346,7 @@ const TeamPricing = () => {
         flexWrap="wrap"
         gap={2}
       >
-        <Typography variant="h4" fontWeight={700}>
+        <Typography variant="h4" fontWeight={500}>
           Team Pricing
         </Typography>
 
@@ -410,7 +408,7 @@ const TeamPricing = () => {
               >
                 <Box>
                   <Stack direction="row" spacing={1} alignItems="center" mb={1}>
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant="h6" fontWeight={500}>
                       {item.name}
                     </Typography>
 
@@ -517,38 +515,21 @@ const TeamPricing = () => {
               xs: "100%",
               sm: 600,
             },
+            backgroundColor: "#fff",
           },
         }}
       >
-        <Box
-          display="flex"
-          justifyContent="space-between"
+        <PopupHeader
+          title={selectedTeam?.name}
+          onClose={() => setOpenDrawer(false)}
+        />
+
+        <Stack
+          direction="row"
+          spacing={2}
           alignItems="center"
-          p={2}
+          sx={{ px: "24px", pt: "20px", flexShrink: 0 }}
         >
-          <Box display={"flex"} alignItems={"center"}>
-            <IconButton onClick={() => setOpenDrawer(false)}>
-              <IconArrowLeft />
-            </IconButton>
-
-            <Typography variant="h4" fontWeight={600}>
-              {selectedTeam?.name}
-            </Typography>
-            {/* {teamPercentage && (
-              <Typography variant="body2">
-                Applied {teamPercentage}% on Price
-              </Typography>
-            )} */}
-          </Box>
-
-          <IconButton onClick={() => setOpenDrawer(false)}>
-            <IconX />
-          </IconButton>
-        </Box>
-
-        <Divider />
-
-        <Stack direction="row" spacing={2} alignItems="center" p={2}>
           <TextField
             id="search"
             type="text"
@@ -568,14 +549,7 @@ const TeamPricing = () => {
           />
         </Stack>
 
-        <Box
-          sx={{
-            flex: 1,
-            overflow: "auto",
-            px: 2,
-            pb: 12,
-          }}
-        >
+        <Box sx={{ ...popupBodySx, pt: 2 }}>
           {loadingProducts && products.length === 0 ? (
             <Box display="flex" justifyContent="center" mt={5}>
               <CircularProgress />
@@ -612,7 +586,7 @@ const TeamPricing = () => {
                         <Box>
                           <Typography
                             component="div"
-                            fontWeight={700}
+                            fontWeight={600}
                             sx={{
                               display: "-webkit-box",
                               WebkitBoxOrient: "vertical",

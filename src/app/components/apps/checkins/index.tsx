@@ -1,4 +1,5 @@
 "use client";
+import FilterSelect from "@/app/components/common/FilterSelect";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
@@ -17,7 +18,6 @@ import {
   InputAdornment,
   Typography,
   Divider,
-  Drawer,
   Grid,
   Popover,
   FormControlLabel,
@@ -25,16 +25,14 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  MenuItem,
   DialogActions,
   Avatar,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   IconSearch,
-  IconEye,
   IconX,
   IconFilter,
-  IconArrowLeft,
   IconZoomIn,
   IconZoomOut,
   IconDownload,
@@ -47,7 +45,7 @@ import { User } from "next-auth";
 import { useServerTable } from "@/hooks/useServerTable";
 import { createColumnHelper } from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import Image from "next/image";
@@ -62,6 +60,7 @@ import PermissionGuard from "@/app/auth/PermissionGuard";
 import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
 import { format } from "date-fns";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const columnHelper = createColumnHelper<any>();
 
 type CheckinFilters = {
@@ -174,7 +173,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
       typeof saved?.pageSize === "number" &&
       saved.pageSize > 0
     ) {
-      return { pageIndex: saved.pageIndex, pageSize: saved.pageSize };
+      return { pageIndex: saved.pageIndex, pageSize: normalizePageSize(saved.pageSize) };
     }
     return undefined;
   });
@@ -333,7 +332,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                       : "/images/users/user.png"
                   }
                   alt={user?.user_name}
-                  sx={{ width: 36, height: 36, cursor: "pointer" }}
+                  sx={{ width: 32, height: 32, cursor: "pointer" }}
                 />
                 <Tooltip title={user.user_name ?? ""}>
                   <Typography
@@ -792,7 +791,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 
@@ -860,16 +859,14 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
   return withPermissionGuard(
       <Box
         sx={{
-          height: embedded ? "100%" : "calc(100vh - 100px)",
+          height: embedded ? "100%" : "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
           overflow: embedded ? "hidden" : undefined,
         }}
       >
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -931,7 +928,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                 setTempFilters(filters);
                 setOpenFilter(true);
               }}
-              sx={{ minWidth: "40px", px: 1 }}
+              sx={{ minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -942,10 +939,8 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                 onClick={handleClearAppliedFilters}
                 aria-label="Clear filters"
                 sx={{
-                  minHeight: 34,
-                  height: 34,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
               >
                 <IconX size={18} />
@@ -954,9 +949,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
           </Box>
 
           <Box display="flex" alignItems="center">
-            <IconButton onClick={handlePopoverOpen} color="primary">
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} />
             <ColumnVisibilityPopover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -987,8 +980,8 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width: header.column.id === "select" ? 30 : "auto",
 
                           ...(header.column.id === "actions" && {
@@ -1018,7 +1011,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1101,7 +1094,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                       <TableCell
                         key={cell.id}
                         sx={{
-                          padding: "10px",
+                          padding: "8px 10px",
                           ...(cell.column.id === "actions" && {
                             position: "sticky",
                             right: 0,
@@ -1147,42 +1140,15 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
               width: { xs: "100%", sm: 450 },
               display: "flex",
               flexDirection: "column",
+              backgroundColor: "#fff",
             },
           }}
         >
           {/* Header */}
-          <Box
-            display="flex"
-            alignItems="center"
-            justifyContent="space-between"
-            px={2}
-            py={1.5}
-          >
-            <Box display="flex" alignItems="center" gap={1}>
-              <IconButton onClick={() => setDrawerOpen(false)}>
-                <IconArrowLeft size={20} />
-              </IconButton>
-
-              <Typography variant="h6" fontWeight={600}>
-                Images
-              </Typography>
-            </Box>
-
-            <IconButton onClick={() => setDrawerOpen(false)}>
-              <IconX size={20} />
-            </IconButton>
-          </Box>
-
-          <Divider />
+          <PopupHeader title="Images" onClose={() => setDrawerOpen(false)} />
 
           {/* Content */}
-          <Box
-            sx={{
-              flex: 1,
-              overflowY: "auto",
-              p: 2,
-            }}
-          >
+          <Box sx={popupBodySx}>
             <Grid container spacing={2}>
               {drawerImages.map((item, i) => (
                 <Grid size={{ xs: 6 }} key={item.id ?? i}>
@@ -1248,7 +1214,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
             <IconButton
               aria-label="close"
               onClick={() => setOpenFilter(false)}
-              size="large"
+              size="small"
               sx={{
                 position: "absolute",
                 right: 12,
@@ -1256,99 +1222,57 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
                 color: (theme) => theme.palette.grey[900],
                 backgroundColor: "transparent",
                 zIndex: 10,
-                width: 50,
-                height: 50,
               }}
             >
-              <IconX size={40} style={{ width: 40, height: 40 }} />
+              <IconX size={18} />
             </IconButton>
           </DialogTitle>
           <DialogContent>
             <Stack spacing={2} mt={1}>
-              <TextField
-                select
+              <FilterSelect
                 label="Project"
-                value={tempFilters.project || "All"}
-                onChange={(e) =>
+                value={tempFilters.project === "All" ? "" : tempFilters.project}
+                emptyValue="All"
+                options={projects.map((p) => ({ value: String(p.id), label: p.name }))}
+                onChange={(v) =>
                   setTempFilters({
                     ...tempFilters,
-                    project: normalizeCheckinFilterValue(e.target.value),
+                    project: normalizeCheckinFilterValue(v),
                   })
                 }
-                fullWidth
-              >
-                <MenuItem value="All">All</MenuItem>
-                {tempFilters.project &&
-                  tempFilters.project !== "All" &&
-                  !projects.some(
-                    (p) => String(p.id) === String(tempFilters.project),
-                  ) && (
-                    <MenuItem value={tempFilters.project}>
-                      {tempFilters.project}
-                    </MenuItem>
-                  )}
-                {projects.map((p) => (
-                  <MenuItem key={p.id} value={String(p.id)}>
-                    {p.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                select
+              />
+              <FilterSelect
                 label="Trade"
-                value={tempFilters.trade || "All"}
-                onChange={(e) =>
+                value={tempFilters.trade === "All" ? "" : tempFilters.trade}
+                emptyValue="All"
+                options={trades.map((p) => ({ value: String(p.id), label: p.name }))}
+                onChange={(v) =>
                   setTempFilters({
                     ...tempFilters,
-                    trade: normalizeCheckinFilterValue(e.target.value),
+                    trade: normalizeCheckinFilterValue(v),
                   })
                 }
-                fullWidth
-              >
-                <MenuItem value="All">All</MenuItem>
-                {tempFilters.trade &&
-                  tempFilters.trade !== "All" &&
-                  !trades.some(
-                    (p) => String(p.id) === String(tempFilters.trade),
-                  ) && (
-                    <MenuItem value={tempFilters.trade}>
-                      {tempFilters.trade}
-                    </MenuItem>
-                  )}
-                {trades.map((p) => (
-                  <MenuItem key={p.id} value={String(p.id)}>
-                    {p.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                select
+              />
+              <FilterSelect
                 label="User"
-                value={tempFilters.user || "All"}
-                onChange={(e) =>
+                value={tempFilters.user === "All" ? "" : tempFilters.user}
+                emptyValue="All"
+                options={users.map((p) => ({
+                  value: String(p.id),
+                  label: p.name,
+                  // searchable by trade too
+                  searchText:
+                    p.trade_name ??
+                    data.find((row: any) => String(row.user_id) === String(p.id))?.trade_name ??
+                    undefined,
+                }))}
+                onChange={(v) =>
                   setTempFilters({
                     ...tempFilters,
-                    user: normalizeCheckinFilterValue(e.target.value),
+                    user: normalizeCheckinFilterValue(v),
                   })
                 }
-                fullWidth
-              >
-                <MenuItem value="All">All</MenuItem>
-                {tempFilters.user &&
-                  tempFilters.user !== "All" &&
-                  !users.some(
-                    (p) => String(p.id) === String(tempFilters.user),
-                  ) && (
-                    <MenuItem value={tempFilters.user}>
-                      {tempFilters.user}
-                    </MenuItem>
-                  )}
-                {users.map((p) => (
-                  <MenuItem key={p.id} value={String(p.id)}>
-                    {p.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+              />
             </Stack>
           </DialogContent>
 
@@ -1389,7 +1313,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
             },
           }}
         >
-          <IconButton
+          <IconButton size="small"
             onClick={() => setOpenPreview(false)}
             sx={{
               position: "fixed",
@@ -1400,7 +1324,7 @@ const CheckinsList = ({ embedded = false }: { embedded?: boolean } = {}) => {
               "&:hover": { backgroundColor: "#eee", color: "#1e4db7" },
             }}
           >
-            <IconX />
+            <IconX size={18} />
           </IconButton>
 
           <Box

@@ -5,10 +5,9 @@ import {
     Avatar,
     Box,
     Stack,
-    IconButton,
-    Typography,
-    Drawer, Badge,
+    Typography,Badge,
 } from '@mui/material';
+import Drawer, { PopupHeader } from '@/app/components/common/CenterDrawer';
 import {
     GoogleMap,
     OverlayView,
@@ -18,7 +17,6 @@ import {
     Polyline,
 } from '@react-google-maps/api';
 import {
-    IconX,
     IconClock,
     IconMapPin, IconUsers,
     IconMapPinCheck,
@@ -364,7 +362,7 @@ const PinOverlay = ({
                             />
                         ) : (
                             <Typography
-                                sx={{ color: 'white', fontWeight: 700, fontSize: 13, lineHeight: 1, userSelect: 'none' }}
+                                sx={{ color: 'white', fontWeight: 600, fontSize: 13, lineHeight: 1, userSelect: 'none' }}
                             >
                                 {userInitials || <IconUsers size={16} color="white" />}
                             </Typography>
@@ -402,7 +400,7 @@ const ZoneOverlay = ({ zone }: { zone: Geofence }) => {
                         boxShadow: '0 1px 4px rgba(0,0,0,0.2)',
                     }}
                 >
-                    <Typography noWrap sx={{ fontSize: 11, fontWeight: 700, color: '#222' }}>{zone.name}</Typography>
+                    <Typography noWrap sx={{ fontSize: 11, fontWeight: 600, color: '#222' }}>{zone.name}</Typography>
                 </Box>
             </OverlayView>
         </>
@@ -571,9 +569,68 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
 
     const statusColor = isWorking ? '#22bf22' : '#df2626';
 
+    const avatarNode = (
+        <Box sx={{ position: 'relative' }}>
+            <Badge
+                overlap="circular"
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                variant="dot"
+                sx={{
+                    '& .MuiBadge-badge': {
+                        backgroundColor: statusColor,
+                        color: statusColor,
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        boxShadow: '0 0 0 2px white',
+                        cursor: 'pointer',
+                    },
+                }}
+            >
+                <Avatar
+                    src={headerUserImage}
+                    sx={{
+                        width: 32,
+                        height: 32,
+                        fontSize: "0.875rem",
+                        fontWeight: 600,
+                        backgroundColor: '#1976d2',
+                    }}
+                >
+                    {!headerUserImage && headerUserInitials}
+                </Avatar>
+            </Badge>
+        </Box>
+    );
+
+    const legendNode = locations.length > 0 && (
+        <Stack direction="row" flexWrap="wrap" useFlexGap gap={0.75} mt={1.5}>
+            {LEGEND_ORDER.filter((type) => typeCounts[type]).map((type) => (
+                <Box
+                    key={type}
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.75,
+                        px: 1,
+                        py: 0.25,
+                        borderRadius: 5,
+                        backgroundColor: `${TYPE_META[type].color}14`,
+                    }}
+                >
+                    <Box sx={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: TYPE_META[type].color }} />
+                    <Typography sx={{ fontSize: 11, fontWeight: 600, color: '#333' }}>
+                        {TYPE_META[type].label} · {typeCounts[type]}
+                    </Typography>
+                </Box>
+            ))}
+        </Stack>
+    );
+
     return (
         <Drawer
             anchor="right"
+            fullHeight
             open={open}
             onClose={onClose}
             sx={{
@@ -587,105 +644,27 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
             }}
         >
             {/* Header */}
-            <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid #f0f0f0', flexShrink: 0 }}>
-                <Box display="flex" alignItems="center" justifyContent="space-between">
-                    <Box display="flex" alignItems="center" gap={1.5}>
-                        <Box sx={{ position: 'relative' }}>
-                            <Badge
-                                overlap="circular"
-                                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                                variant="dot"
-                                sx={{
-                                    '& .MuiBadge-badge': {
-                                        backgroundColor: statusColor,
-                                        color: statusColor,
-                                        width: 8,
-                                        height: 8,
-                                        borderRadius: '50%',
-                                        boxShadow: '0 0 0 2px white',
-                                        cursor: 'pointer',
-                                    },
-                                }}
-                            >
-                                <Avatar
-                                    src={headerUserImage}
-                                    sx={{
-                                        width: 42,
-                                        height: 42,
-                                        fontSize: 14,
-                                        fontWeight: 700,
-                                        backgroundColor: '#1976d2',
-                                    }}
-                                >
-                                    {!headerUserImage && headerUserInitials}
-                                </Avatar>
-                            </Badge>
-                        </Box>
-
-                        <Box>
-                            <Typography fontWeight={700} fontSize={15} color="#1a1a1a">
-                                {headerUserName}
-                            </Typography>
-                            <Stack direction="row" spacing={1} alignItems="center" mt={0.25}>
-                                {date && (
-                                    <Typography variant="caption" color="textSecondary">
-                                        {date}
-                                    </Typography>
-                                )}
-                                {shiftName && (
-                                    <>
-                                        <Typography variant="caption" color="textSecondary">
-                                            ·
-                                        </Typography>
-                                        <Typography variant="caption" color="textSecondary">
-                                            {shiftName}
-                                        </Typography>
-                                    </>
-                                )}
-                            </Stack>
-                        </Box>
-                    </Box>
-
-                    <IconButton size="small" onClick={onClose}>
-                        <IconX size={18} />
-                    </IconButton>
+            <PopupHeader
+                start={avatarNode}
+                title={headerUserName}
+                subtitle={(date || shiftName) ? [date, shiftName].filter(Boolean).join(' · ') : undefined}
+                onClose={onClose}
+            />
+            {legendNode && (
+                <Box sx={{ px: '24px', pb: 1.5, borderBottom: '1px solid #f0f0f0', flexShrink: 0 }}>
+                    {legendNode}
                 </Box>
-
-                {/* Legend / counts */}
-                {locations.length > 0 && (
-                    <Stack direction="row" flexWrap="wrap" useFlexGap gap={0.75} mt={1.5}>
-                        {LEGEND_ORDER.filter((type) => typeCounts[type]).map((type) => (
-                            <Box
-                                key={type}
-                                sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 0.75,
-                                    px: 1,
-                                    py: 0.25,
-                                    borderRadius: 5,
-                                    backgroundColor: `${TYPE_META[type].color}14`,
-                                }}
-                            >
-                                <Box sx={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: TYPE_META[type].color }} />
-                                <Typography sx={{ fontSize: 11, fontWeight: 600, color: '#333' }}>
-                                    {TYPE_META[type].label} · {typeCounts[type]}
-                                </Typography>
-                            </Box>
-                        ))}
-                    </Stack>
-                )}
-            </Box>
+            )}
 
             {/* Location timeline */}
             {isLoading && locations.length === 0 && (
-                <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid #f0f0f0', flexShrink: 0 }}>
+                <Box sx={{ px: '24px', py: 2, borderBottom: '1px solid #f0f0f0', flexShrink: 0 }}>
                     <Typography color="textSecondary" fontSize={13}>Loading locations…</Typography>
                 </Box>
             )}
 
             {locations.length > 0 && (
-                <Box sx={{ px: 2.5, py: 1.5, borderBottom: '1px solid #f0f0f0', flexShrink: 0, maxHeight: '45%', overflowY: 'auto' }}>
+                <Box sx={{ px: '24px', py: 1.5, borderBottom: '1px solid #f0f0f0', flexShrink: 0, maxHeight: '45%', overflowY: 'auto' }}>
                     {locations.map((loc, index) => {
                         const color = getPointColor(loc);
                         const Icon = TYPE_META[loc.type]?.Icon ?? IconMapPin;
@@ -738,7 +717,7 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
                                     <Box display="flex" alignItems="center" justifyContent="space-between" mb={0.25}>
                                         <Typography
                                             variant="body2"
-                                            fontWeight={700}
+                                            fontWeight={600}
                                             sx={{ color, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}
                                         >
                                             {index + 1}. {loc.label}
@@ -746,7 +725,7 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
                                         {loc.time && (
                                             <Box display="flex" alignItems="center" gap={0.5}>
                                                 <IconClock size={13} color="#666" />
-                                                <Typography variant="caption" sx={{ color: '#333', fontWeight: 700, fontSize: 12 }}>
+                                                <Typography variant="caption" sx={{ color: '#333', fontWeight: 600, fontSize: 12 }}>
                                                     {loc.time}
                                                 </Typography>
                                             </Box>
@@ -803,7 +782,7 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
                         }}
                     >
                         <IconMapPin size={48} style={{ opacity: 0.3 }} />
-                        <Typography color="textSecondary" fontSize={14}>
+                        <Typography color="textSecondary" fontSize="0.875rem">
                             {isLoading ? 'Loading…' : 'No location data available'}
                         </Typography>
                     </Box>
@@ -816,7 +795,7 @@ const LocationMapDrawer: React.FC<LocationMapDrawerProps> = ({
                             justifyContent: 'center',
                         }}
                     >
-                        <Typography color="textSecondary" fontSize={14}>
+                        <Typography color="textSecondary" fontSize="0.875rem">
                             Loading map…
                         </Typography>
                     </Box>

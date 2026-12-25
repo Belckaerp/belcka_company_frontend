@@ -5,23 +5,20 @@ import {
     Box,
     Button,
     Divider,
-    Drawer,
     Stack,
-    Tooltip,
     Typography,
 } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import React, { useCallback, useState } from 'react';
 import {
     IconAlertTriangle,
-    IconBuildingStore,
-    IconChevronRight,
     IconExternalLink,
-    IconX,
 } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 
 import api from '@/utils/axios';
+import { ConflictTableRow } from '../conflict-row';
 
 // Types
 export interface StoreConflict {
@@ -38,6 +35,8 @@ export interface StoreConflict {
     currency: string;
     message: string;
     max_limit: string;
+    created_at?: string | null;
+    date?: string;
 }
 
 // Helpers
@@ -50,7 +49,7 @@ const LabelPill = React.memo(({ label, color, bg, border }: {
 }) => (
     <Box sx={{
         display: 'inline-flex', alignItems: 'center', px: 1.25, py: 0.25,
-        borderRadius: '20px', fontSize: '0.68rem', fontWeight: 700,
+        borderRadius: '20px', fontSize: '0.68rem', fontWeight: 500,
         color, bgcolor: bg, border: `1px solid ${border}`, whiteSpace: 'nowrap',
     }}>
         {label}
@@ -63,7 +62,7 @@ const UserAvatar = React.memo(({ name, image, size = 36 }: {
 }) => (
     <Avatar src={image || ''} alt={name} sx={{
         width: size, height: size,
-        fontSize: `${size * 0.022}rem`, fontWeight: 700,
+        fontSize: `${size * 0.022}rem`, fontWeight: 500,
         bgcolor: '#EEF2FF', color: '#4F46E5',
         border: '2px solid #EEF2FF', flexShrink: 0,
     }}>
@@ -76,30 +75,13 @@ const DrawerHeader = React.memo(({ title, subtitle, image, onClose, badge }: {
     title: string; subtitle?: string; image?: string;
     onClose: () => void; badge?: React.ReactNode;
 }) => (
-    <Box sx={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        px: 2.5, py: 2, borderBottom: '1px solid #E5E7EB', bgcolor: '#FAFAFA', flexShrink: 0,
-    }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
-            <UserAvatar name={title} image={image} />
-            <Box>
-                <Typography sx={{ fontSize: '0.92rem', fontWeight: 700, color: '#111827' }}>{title}</Typography>
-                {subtitle && <Typography sx={{ fontSize: '0.7rem', color: '#6B7280' }}>{subtitle}</Typography>}
-            </Box>
-        </Stack>
-        <Stack direction="row" alignItems="center" spacing={1}>
-            {badge}
-            <Tooltip title="Close">
-                <Box component="span" onClick={onClose} sx={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    width: 28, height: 28, bgcolor: '#F3F4F6', borderRadius: '8px',
-                    cursor: 'pointer', '&:hover': { bgcolor: '#E5E7EB' },
-                }}>
-                    <IconX size={15} />
-                </Box>
-            </Tooltip>
-        </Stack>
-    </Box>
+    <PopupHeader
+        start={<UserAvatar name={title} image={image} />}
+        title={title}
+        subtitle={subtitle}
+        actions={badge}
+        onClose={onClose}
+    />
 ));
 DrawerHeader.displayName = 'DrawerHeader';
 
@@ -107,31 +89,13 @@ DrawerHeader.displayName = 'DrawerHeader';
 export const StoreConflictRow = React.memo(({ item, onClick }: {
     item: StoreConflict; onClick: () => void;
 }) => (
-    <Box onClick={onClick} sx={{
-        display: 'flex', alignItems: 'center', gap: 2, px: 2, py: 1.5,
-        borderBottom: '1px solid #F3F4F6', cursor: 'pointer', transition: 'background 0.15s',
-        '&:hover': { bgcolor: '#F9FAFB' },
-    }}>
-        <Box sx={{
-            width: 40, height: 40, borderRadius: '10px', bgcolor: '#F0FDF4',
-            border: '1px solid #D1FAE5', display: 'flex', alignItems: 'center',
-            justifyContent: 'center', flexShrink: 0,
-        }}>
-            <IconBuildingStore size={20} color="#059669" />
-        </Box>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.3, flexWrap: 'wrap' }}>
-                <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, color: '#111827' }}>
-                    {item.product_short_name}
-                </Typography>
-                <LabelPill label={item.store_name} color="#0E7490" bg="#ECFEFF" border="#A5F3FC" />
-            </Stack>
-            <Typography sx={{ fontSize: '0.72rem', color: '#6B7280' }} noWrap>
-                {item.message}
-            </Typography>
-        </Box>
-        <IconChevronRight size={16} color="#D1D5DB" style={{ flexShrink: 0 }} />
-    </Box>
+    <ConflictTableRow
+        type="Store"
+        title={[item.product_short_name, item.store_name].filter(Boolean).join(' · ')}
+        subtitle={item.message}
+        date={item.created_at ?? item.date}
+        onOpen={onClick}
+    />
 ));
 StoreConflictRow.displayName = 'StoreConflictRow';
 
@@ -158,16 +122,16 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
     }, [conflict.product_id, conflict.store_id, onResolved]);
 
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: '#fff' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, bgcolor: '#fff' }}>
             <DrawerHeader
                 title={conflict.store_name}
                 subtitle={conflict.store_name}
                 onClose={onClose}
                 badge={<LabelPill label="Amount Limit Exceeded" color="#0E7490" bg="#ECFEFF" border="#A5F3FC" />}
             />
-            <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
+            <Box sx={popupBodySx}>
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.5,
                 }}>
                     Stock Overview
@@ -177,7 +141,7 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                 <Box sx={{ p: 1.5, borderRadius: '10px', bgcolor: '#FFF7ED', border: '1px solid #FED7AA', mb: 2 }}>
                     <Stack direction="row" alignItems="flex-start" spacing={1}>
                         <IconAlertTriangle size={15} color="#F97316" style={{ marginTop: 1, flexShrink: 0 }} />
-                        <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: '#9A3412' }}>
+                        <Typography sx={{ fontSize: '0.78rem', fontWeight: 500, color: '#9A3412' }}>
                             {conflict.message}
                         </Typography>
                     </Stack>
@@ -195,12 +159,12 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                             border: '1px solid #E5E7EB', textAlign: 'center',
                         }}>
                             <Typography sx={{
-                                fontSize: '0.58rem', color: '#9CA3AF', fontWeight: 700, mb: 0.5,
+                                fontSize: '0.58rem', color: '#9CA3AF', fontWeight: 500, mb: 0.5,
                                 textTransform: 'uppercase', letterSpacing: '0.05em',
                             }}>
                                 {label}
                             </Typography>
-                            <Typography sx={{ fontSize: '0.95rem', fontWeight: 800, color }}>{value}</Typography>
+                            <Typography sx={{ fontSize: '0.95rem', fontWeight: 500, color }}>{value}</Typography>
                         </Box>
                     ))}
                 </Box>
@@ -208,7 +172,7 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                 {/* Details */}
                 <Box sx={{ p: 2, borderRadius: '12px', bgcolor: '#F9FAFB', border: '1px solid #E5E7EB', mb: 2 }}>
                     <Typography sx={{
-                        fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 700, mb: 0.75,
+                        fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 500, mb: 0.75,
                         textTransform: 'uppercase', letterSpacing: '0.05em',
                     }}>
                         Store Details
@@ -220,14 +184,14 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                     ].map(({ label, value }) => (
                         <Stack key={label} direction="row" justifyContent="space-between" sx={{ py: 0.6 }}>
                             <Typography sx={{ fontSize: '0.78rem', color: '#6B7280' }}>{label}</Typography>
-                            <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: '#111827' }}>{value}</Typography>
+                            <Typography sx={{ fontSize: '0.78rem', fontWeight: 500, color: '#111827' }}>{value}</Typography>
                         </Stack>
                     ))}
                 </Box>
 
                 <Divider sx={{ my: 2 }} />
                 <Typography sx={{
-                    fontSize: '0.7rem', fontWeight: 700, color: '#6B7280',
+                    fontSize: '0.7rem', fontWeight: 500, color: '#6B7280',
                     textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1.5,
                 }}>
                     Resolution
@@ -238,7 +202,7 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                         startIcon={<IconExternalLink size={15} />}
                         onClick={() => router.push(`/apps/stocks/list?store_id=${conflict.store_id}`)}
                         sx={{
-                            textTransform: 'none', fontWeight: 600, borderRadius: '8px',
+                            textTransform: 'none', fontWeight: 500, borderRadius: '8px',
                             justifyContent: 'flex-start', px: 2,
                         }}
                     >
@@ -249,7 +213,7 @@ const StoreDetailPanel = React.memo(({ conflict, isLoading, onClose, onResolved 
                         disabled={isLoading}
                         onClick={handleMarkResolved}
                         sx={{
-                            textTransform: 'none', fontWeight: 600, borderRadius: '8px',
+                            textTransform: 'none', fontWeight: 500, borderRadius: '8px',
                             justifyContent: 'flex-start', px: 2,
                         }}
                     >
@@ -291,7 +255,7 @@ export default function StoreConflicts({ data, onResolved }: StoreConflictsProps
                 anchor="right"
                 open={!!openConflict}
                 onClose={() => setOpenConflict(null)}
-                PaperProps={{ sx: { width: 480, borderTopLeftRadius: 18, borderBottomLeftRadius: 18, overflow: 'hidden' } }}
+                PaperProps={{ sx: { width: 480, overflow: 'hidden', bgcolor: '#fff' } }}
             >
                 {openConflict && (
                     <StoreDetailPanel

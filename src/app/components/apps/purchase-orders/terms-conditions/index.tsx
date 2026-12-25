@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Box, Button, Drawer, IconButton, Typography } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { Box, Button, IconButton, Typography, Dialog } from "@mui/material";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 
@@ -14,6 +14,7 @@ interface Props {
 import toast from "react-hot-toast";
 import { AxiosResponse } from "axios";
 import TiptapEditor from "@/app/(DashboardLayout)/forms/form-tiptap/TiptapEditor";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 const TermsAndConditions: React.FC<Props> = ({ open, onClose, companyId }) => {
   const [data, setData] = useState<any[]>([]);
@@ -64,19 +65,16 @@ const TermsAndConditions: React.FC<Props> = ({ open, onClose, companyId }) => {
     }
   };
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={onClose}
-      sx={{
-        width: 500,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
+      maxWidth={false}
+      PaperProps={{
+        sx: {
           width: 500,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
-          display: "flex",
-          flexDirection: "column",
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
+          p: 2,
         },
       }}
     >
@@ -86,15 +84,15 @@ const TermsAndConditions: React.FC<Props> = ({ open, onClose, companyId }) => {
         justifyContent={"space-between"}
       >
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose}>
+            <ArrowBackIcon size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={600}>
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
             Terms and conditions
           </Typography>
         </Box>
-        <IconButton onClick={onClose}>
-          <IconX />
+        <IconButton size="small" onClick={onClose}>
+          <IconX size={18} />
         </IconButton>
       </Box>
       <Box
@@ -122,42 +120,20 @@ const TermsAndConditions: React.FC<Props> = ({ open, onClose, companyId }) => {
           </Box>
         </form>
       </Box>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "start",
-          gap: 2,
-          p: 2,
-          pb: 0,
-          mt: "auto",
-        }}
-      >
+      <Box sx={{ ...modalFooterSx, mx: -2, mb: -2, mt: 2 }}>
+        <Button variant="outlined" onClick={onClose}>
+          Close
+        </Button>
         <Button
-          color="primary"
           variant="contained"
-          size="large"
           type="submit"
           onClick={handleSubmit}
           disabled={isSaving}
-          sx={{ borderRadius: 3 }}
         >
           {isSaving ? "Saving..." : "Save"}
         </Button>
-        <Button
-          color="inherit"
-          onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
-        >
-          Close
-        </Button>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

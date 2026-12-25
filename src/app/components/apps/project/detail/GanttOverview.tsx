@@ -180,7 +180,7 @@ const GanttOverview = ({ items }: { items: GanttItem[] }) => {
           borderRadius: 2,
         }}
       >
-        <Typography fontSize={14} fontWeight={600}>
+        <Typography fontSize="0.875rem" fontWeight={600}>
           No case timeline yet
         </Typography>
         <Typography fontSize={12} color="text.secondary" mt={0.5}>
@@ -279,7 +279,7 @@ const GanttOverview = ({ items }: { items: GanttItem[] }) => {
                   }}
                 />
                 {label}
-                <Box component="span" sx={{ fontWeight: 700 }}>
+                <Box component="span" sx={{ fontWeight: 600 }}>
                   {count}
                 </Box>
               </Box>
@@ -361,7 +361,7 @@ const GanttOverview = ({ items }: { items: GanttItem[] }) => {
                 px: 1.5,
               }}
             >
-              <Typography fontSize={12} fontWeight={700} color="text.secondary">
+              <Typography fontSize={12} fontWeight={600} color="text.secondary">
                 Case ({visibleItems.length})
               </Typography>
             </Box>
@@ -381,7 +381,7 @@ const GanttOverview = ({ items }: { items: GanttItem[] }) => {
                     bgcolor: "#EF4444",
                     color: "#fff",
                     fontSize: 10,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     display: "flex",
                     alignItems: "center",
                     whiteSpace: "nowrap",
@@ -399,7 +399,7 @@ const GanttOverview = ({ items }: { items: GanttItem[] }) => {
                     <Typography
                       key={`${month.label}-${month.start}`}
                       fontSize={12}
-                      fontWeight={700}
+                      fontWeight={600}
                       noWrap
                       sx={{
                         width,
@@ -424,7 +424,7 @@ const GanttOverview = ({ items }: { items: GanttItem[] }) => {
                     <Typography
                       key={day.format("YYYY-MM-DD")}
                       fontSize={11}
-                      fontWeight={isToday ? 700 : 500}
+                      fontWeight={isToday ? 600 : 500}
                       color={isToday ? "#EF4444" : "text.secondary"}
                       noWrap
                       sx={{
@@ -518,7 +518,7 @@ const GanttOverview = ({ items }: { items: GanttItem[] }) => {
                     <Typography fontSize={11} color="text.secondary" noWrap>
                       {item.status}
                     </Typography>
-                    <Typography fontSize={11} fontWeight={700} sx={{ color }}>
+                    <Typography fontSize={11} fontWeight={600} sx={{ color }}>
                       {progress}%
                     </Typography>
                   </Stack>
@@ -538,7 +538,7 @@ const GanttOverview = ({ items }: { items: GanttItem[] }) => {
                       describeChild
                       title={
                         <Box sx={{ px: 0.25, py: 0.25 }}>
-                          <Typography fontSize={13} fontWeight={700}>
+                          <Typography fontSize={13} fontWeight={600}>
                             {item.name}
                           </Typography>
                           <Typography fontSize={12} mt={0.25}>
@@ -592,7 +592,7 @@ const GanttOverview = ({ items }: { items: GanttItem[] }) => {
                         {labelInside && (
                           <Typography
                             fontSize={11}
-                            fontWeight={700}
+                            fontWeight={600}
                             sx={{
                               position: "absolute",
                               inset: 0,
@@ -614,7 +614,7 @@ const GanttOverview = ({ items }: { items: GanttItem[] }) => {
                   {visible && !labelInside && (
                     <Typography
                       fontSize={11}
-                      fontWeight={700}
+                      fontWeight={600}
                       sx={{
                         position: "absolute",
                         top: "50%",

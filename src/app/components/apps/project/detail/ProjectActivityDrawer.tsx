@@ -9,12 +9,15 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
   Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
 import api from "@/utils/axios";
+import {
+  PaginationFooter,
+  DEFAULT_PAGE_SIZE,
+} from "@/app/components/common/TablePaginationFooter";
 import {
   EmptyState,
   OverviewFullListView,
@@ -80,7 +83,7 @@ const ProjectActivityDrawer = ({
   const [history, setHistory] = useState<ProjectActivityItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [rowsPerPage, setRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
   const [totalItems, setTotalItems] = useState(0);
 
   const fetchHistories = async (currentPage: number, currentLimit: number) => {
@@ -102,7 +105,7 @@ const ProjectActivityDrawer = ({
   useEffect(() => {
     if (open) {
       setPage(0);
-      setRowsPerPage(50);
+      setRowsPerPage(DEFAULT_PAGE_SIZE);
     }
   }, [open, projectId, companyId]);
 
@@ -183,7 +186,7 @@ const ProjectActivityDrawer = ({
                       >
                         <Typography
                           variant="caption"
-                          fontWeight={700}
+                          fontWeight={600}
                           fontSize="12px !important"
                           color="#fff"
                         >
@@ -202,27 +205,21 @@ const ProjectActivityDrawer = ({
               </TableBody>
             </Table>
           </TableContainer>
-          <TablePagination
-            component="div"
-            count={totalItems}
+          <PaginationFooter
             page={page}
-            onPageChange={(_, next) => setPage(next)}
-            rowsPerPage={rowsPerPage}
-            onRowsPerPageChange={(event) => {
-              setRowsPerPage(parseInt(event.target.value, 10));
+            pageSize={rowsPerPage}
+            totalRows={totalItems}
+            visibleRows={history.length}
+            onPageChange={setPage}
+            onPageSizeChange={(n) => {
+              setRowsPerPage(n);
               setPage(0);
             }}
-            rowsPerPageOptions={[50, 100, 250, 500]}
             sx={{
               flexShrink: 0,
               borderTop: "1px solid",
               borderColor: "divider",
-              overflow: "visible",
               bgcolor: "background.paper",
-              ".MuiTablePagination-toolbar": {
-                flexWrap: "wrap",
-                minHeight: 52,
-              },
             }}
           />
         </Box>

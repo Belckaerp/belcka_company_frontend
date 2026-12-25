@@ -18,6 +18,10 @@ import CreateTrade from "../components/apps/settings/company-trades/create";
 import { User } from "next-auth";
 import Cookies from "js-cookie";
 
+// The profile is only read for the admin "company has trades" check. Once trades exist that stays true,
+// so it is kept for the session and page switches don't wait on user/profile again.
+const tradesAvailableFor = new Set<string>();
+
 export default function PermissionGuard({
   children,
   permission,
@@ -59,7 +63,11 @@ export default function PermissionGuard({
       const res = await api.get(
         `user/profile?user_id=${user.id}&company_id=${user.company_id}`,
       );
-      setProfile(res.data.info ?? null);
+      const info = res.data.info ?? null;
+      if (info && info.is_trade_available !== false) {
+        tradesAvailableFor.add(`${user.id}:${user.company_id}`);
+      }
+      setProfile(info);
     } catch (err) {
       console.error(err);
       setProfile(null);
@@ -81,10 +89,17 @@ export default function PermissionGuard({
       return;
     }
 
+    // Only admins use the profile (trade check); skip it for others and once trades are known to exist.
+    if (user.user_role_id !== 1 || tradesAvailableFor.has(`${user.id}:${user.company_id}`)) {
+      setProfile(null);
+      setProfileLoaded(true);
+      return;
+    }
+
     setProfileLoaded(false);
     setAuthorizationResolved(false);
     getProfile();
-  }, [user?.id, user?.company_id, session.status]);
+  }, [user?.id, user?.company_id, user?.user_role_id, session.status]);
 
     useEffect(() => {
         if (loading || !profileLoaded || session.status === "loading") {

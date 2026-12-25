@@ -74,7 +74,8 @@ export type FleetRules = typeof DEFAULT_FLEET_RULES;
 export const FLEET_RULES: FleetRules = {...DEFAULT_FLEET_RULES};
 
 // vehicles/get and vehicles/settings/get send the company's rules with their data
-export const applyRules = (rules?: Partial<FleetRules> | null) => Object.assign(FLEET_RULES, DEFAULT_FLEET_RULES, rules ?? {});
+export const applyRules = (rules?: Partial<FleetRules> | null) =>
+    Object.assign(FLEET_RULES, DEFAULT_FLEET_RULES, rules ?? {});
 
 // A company's vehicle type (Settings).
 export interface FleetVehicleType {
@@ -94,13 +95,26 @@ export const applyTypes = (types?: FleetVehicleType[] | null) => {
     if (types) FLEET_TYPES.splice(0, FLEET_TYPES.length, ...types);
 };
 
-// A company member for the driver pickers; drives: registration of the vehicle they drive now
+// A company member for the driver pickers; drives: registrations of the vehicles they drive now ("AB12 CDE, XY34 ZZZ")
 export interface DriverOption {
     id: number;
     name: string;
     image?: string | null;
     drives?: string | null;
 }
+
+// The driver chosen in Assign driver: an employee (id), or a name typed for someone without an account (id null).
+export interface DriverChoice {
+    id: number | null;
+    name: string;
+}
+
+// A vehicle's driver typed by name has no account, so no driver app (driver_id is null).
+export const typedDriverName = (v: {driver_id: number | null; driver_name: string | null}) =>
+    !v.driver_id && v.driver_name ? v.driver_name : '';
+
+// A driver typed by name is one person whatever the case or spacing of the name (as vehicles/admin/drivers/stats).
+export const typedDriverKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
 
 // Add / edit vehicle dropdowns (vehicles/form-options/get)
 export interface VehicleFormOptions {
@@ -297,6 +311,11 @@ export interface Connection {
     charge_type?: EventType;
     connected: boolean;
     account: string;
+    // Shell: the ColCo code; with the payer number (account) it turns on the daily Shell API sync
+    colco_code?: string;
+    // Shell API sync: when it last ran (ISO) and why it failed ('' when it worked)
+    last_import_at?: string;
+    last_sync_error?: string;
     connected_by: string;
     connected_by_image?: string | null;
     connected_at: string;
@@ -348,7 +367,16 @@ export interface DriverLocation {
 }
 
 export type PlaceType =
-    'office' | 'depot' | 'site' | 'fuel' | 'garage' | 'parking' | 'hospital' | 'photo' | 'accident' | 'other';
+    | 'office'
+    | 'depot'
+    | 'site'
+    | 'fuel'
+    | 'garage'
+    | 'parking'
+    | 'hospital'
+    | 'photo'
+    | 'accident'
+    | 'other';
 
 export const PLACE_TYPE: Record<PlaceType, {label: string; color: string; hint: string}> = {
     office: {label: 'Office', color: '#1e4db7', hint: 'Head office or a branch'},
@@ -377,7 +405,14 @@ export interface FleetPlace {
 }
 
 export type LocationType =
-    'daily_check' | 'fuel' | 'mileage' | 'tyre_check' | 'photo_check' | 'accident' | 'expense' | 'mileage_claim';
+    | 'daily_check'
+    | 'fuel'
+    | 'mileage'
+    | 'tyre_check'
+    | 'photo_check'
+    | 'accident'
+    | 'expense'
+    | 'mileage_claim';
 
 export const LOCATION_TYPE: Record<LocationType, {label: string; color: string}> = {
     daily_check: {label: 'Daily check', color: '#2e7d32'},
@@ -546,9 +581,6 @@ export const fuelRangeText = (vehicle: Vehicle) => {
     if (min && max) return `${min} – ${max} L/100 km`;
     return min ? `At least ${min} L/100 km` : `Up to ${max} L/100 km`;
 };
-
-// look-back window for the Action Centre fuel use check
-export const FUEL_CHECK_DAYS = 30;
 
 export type DefectSeverity = 'minor' | 'major' | 'critical';
 export type DefectStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
@@ -736,7 +768,10 @@ export interface OnboardingTemplate {
 }
 
 // Management cars start the Manager list; other company vehicles the Driver list.
-export const defaultTemplateFor = (type: VehicleType, templates: OnboardingTemplate[]): OnboardingTemplate | undefined =>
+export const defaultTemplateFor = (
+    type: VehicleType,
+    templates: OnboardingTemplate[],
+): OnboardingTemplate | undefined =>
     templates.find((t) => t.name.toLowerCase() === (type === 'management' ? 'manager' : 'driver')) ?? templates[0];
 
 export interface VehicleOnboarding {
@@ -780,7 +815,8 @@ export interface DriverLog {
     vehicle_id: number;
     // the vehicle's registration (archived too), sent with the row
     registration?: string;
-    driver_id: number;
+    // null: a driver typed by name, without an account
+    driver_id: number | null;
     driver_name: string;
     driver_image?: string | null;
     from: string;
@@ -827,6 +863,8 @@ export interface VehicleForm {
     mileage: string;
     status: Exclude<VehicleStatus, 'archived'>;
     driver_id: number | null;
+    // a driver without an account, typed by name (driver_id null)
+    driver_name: string;
     mot_due: string;
     insurance_due: string;
     tax_due: string;
@@ -844,6 +882,7 @@ export const emptyVehicle: VehicleForm = {
     mileage: '',
     status: 'active',
     driver_id: null,
+    driver_name: '',
     mot_due: '',
     insurance_due: '',
     tax_due: '',
@@ -851,32 +890,6 @@ export const emptyVehicle: VehicleForm = {
     gps_tracker: '',
     notes: '',
 };
-
-export const VEHICLE_TYPES: {
-    value: VehicleType;
-    label: string;
-    short: string;
-    hint: string;
-}[] = [
-    {
-        value: 'company',
-        label: 'Company',
-        short: 'Company',
-        hint: 'Company van or car used for work.',
-    },
-    {
-        value: 'management',
-        label: 'Company · management',
-        short: 'Management',
-        hint: 'Company car a manager may also use privately.',
-    },
-    {
-        value: 'private',
-        label: 'Private · expenses allowed',
-        short: 'Private car',
-        hint: "Employee's own car. Only the MOT is tracked; the driver claims business mileage.",
-    },
-];
 
 export const FUEL_TYPES: {value: FuelType; label: string}[] = [
     {value: 'diesel', label: 'Diesel'},

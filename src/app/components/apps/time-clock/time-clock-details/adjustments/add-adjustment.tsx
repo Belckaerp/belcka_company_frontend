@@ -11,7 +11,8 @@ import {
     InputAdornment,
     Typography,
 } from '@mui/material';
-import { IconMinus, IconPlus, IconX } from '@tabler/icons-react';
+import { IconMinus, IconPlus } from '@tabler/icons-react';
+import { PopupFooter, PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import { endOfWeek, format, isSameDay, startOfWeek } from 'date-fns';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
@@ -214,30 +215,13 @@ const AddAdjustment: React.FC<AddAdjustmentProps> = ({
 
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#fff' }}>
-            <Box
-                sx={{
-                    px: 3,
-                    py: 2.5,
-                    borderBottom: '1px solid #e5e7eb',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                }}
-            >
-                <Box>
-                    <Typography variant="h6" fontWeight={600}>
-                        {isEditMode ? 'Edit Adjustment' : 'Add Adjustment'}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Weekly adjustment
-                    </Typography>
-                </Box>
-                <IconButton onClick={onClose}>
-                    <IconX size={20} />
-                </IconButton>
-            </Box>
+            <PopupHeader
+                title={isEditMode ? 'Edit Adjustment' : 'Add Adjustment'}
+                subtitle="Weekly adjustment"
+                onClose={onClose}
+            />
 
-            <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <Box sx={{ ...popupBodySx, display: 'flex', flexDirection: 'column', gap: 3 }}>
                 {error && <Alert severity="error">{error}</Alert>}
                 {isWeekPaid && (
                     <Alert severity="warning">This week is paid and its adjustment cannot be edited.</Alert>
@@ -327,24 +311,14 @@ const AddAdjustment: React.FC<AddAdjustmentProps> = ({
                 </FormControl>
             </Box>
 
-            <Box
-                sx={{
-                    mt: 'auto',
-                    px: 3,
-                    py: 2.5,
-                    borderTop: '1px solid #e5e7eb',
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    gap: 1.5,
-                }}
-            >
-                <Button onClick={onClose} disabled={saving}>
+            <PopupFooter>
+                <Button color="inherit" variant="outlined" onClick={onClose} disabled={saving}>
                     Cancel
                 </Button>
-                <Button variant="contained" onClick={handleSubmit} disabled={isFormDisabled || !note.trim()}>
+                <Button variant="contained" color="primary" onClick={handleSubmit} disabled={isFormDisabled || !note.trim()}>
                     Save
                 </Button>
-            </Box>
+            </PopupFooter>
         </Box>
     );
 };

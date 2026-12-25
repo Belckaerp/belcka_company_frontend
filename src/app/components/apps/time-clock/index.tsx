@@ -1,6 +1,7 @@
 'use client';
 
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import FilterSelect from '@/app/components/common/FilterSelect';
 import {
     Avatar,
     Box,
@@ -16,7 +17,6 @@ import {
     TableRow,
     TextField,
     Typography,
-    Drawer,
     InputAdornment,
     Snackbar,
     Popover,
@@ -32,12 +32,11 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
-    Select,
-    FormControl,
     Autocomplete,
     CircularProgress,
     Backdrop,
 } from '@mui/material';
+import Drawer from '@/app/components/common/CenterDrawer';
 import {
     IconSearch,
     IconLock,
@@ -45,10 +44,14 @@ import {
     IconChevronUp,
     IconChevronDown,
     IconDotsVertical,
-    IconNotes, IconExclamationCircle, IconX,
-    IconSettings, IconRestore, IconTrash,
+    IconNotes, IconExclamationCircle, IconX, IconChevronRight, IconChevronLeft,
+    IconRestore, IconTrash,
     IconClock,
     IconFilter,
+    IconTrendingUp,
+    IconUser,
+    IconBox,
+    IconCurrencyPound,
 } from '@tabler/icons-react';
 import {
     createColumnHelper,
@@ -57,9 +60,13 @@ import {
 import {flexRender} from '@/utils/flexRender';
 import {
     addDays,
+    addMonths,
+    differenceInCalendarDays,
+    differenceInCalendarMonths,
     endOfMonth,
     endOfWeek,
     format,
+    isSameDay,
     startOfMonth,
     startOfWeek,
 } from 'date-fns';
@@ -77,8 +84,6 @@ import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox
 import 'react-day-picker/dist/style.css';
 import '@/app/global.css';
 import {useSession} from 'next-auth/react';
-import {usePermissions} from '@/hooks/usePermissions';
-import {hasPermission} from '@/lib/permissions';
 import {User} from 'next-auth';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
 import Image from 'next/image';
@@ -98,6 +103,9 @@ import EditableGroupCell from '@/app/components/apps/settings/user-groups/Editab
 import dynamic from 'next/dynamic';
 import {useHasOpened} from '@/hooks/useHasOpened';
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
+import {userMatchesSearch} from '@/utils/userSearch';
+import {presentOptions, useVisibleFilterOptions} from '@/utils/uniqueFilterOptions';
 // Drawers, dialogs and side panels only render after a click, so load them on demand instead of with the page.
 const TimeClockDetails = dynamic(() => import('./time-clock-details'), {ssr: false});
 const AddLeave = dynamic(() => import('./time-clock-details/leaves/add-leave'), {ssr: false});
@@ -109,10 +117,9 @@ const Settings = dynamic(() => import('./setting/inex'), {ssr: false});
 const BookkeeperHistory = dynamic(() => import('./history'), {ssr: false});
 const RecoverWorklogs = dynamic(() => import('./recover-worklogs'), {ssr: false});
 const PenaltyHistory = dynamic(() => import('./penalty'), {ssr: false});
-const UserRequests = dynamic(() => import('../requests/list'), {ssr: false});
+const RequestsDrawer = dynamic(() => import('../requests/page/RequestsDrawer'), {ssr: false});
 const ExpenseList = dynamic(() => import('@/app/components/apps/expenses/list'), {ssr: false});
 const PriceworkList = dynamic(() => import('@/app/components/apps/priceworks/list'), {ssr: false});
-const GroupAnalytics = dynamic(() => import('@/app/components/apps/group-analytics'), {ssr: false});
 const AddAdjustment = dynamic(() => import('./time-clock-details/adjustments/add-adjustment'), {ssr: false});
 
 const columnHelper = createColumnHelper<Index>();
@@ -121,6 +128,14 @@ const TIME_CLOCK_PAGE = 'time-clock-page';
 const TIME_CLOCK_DETAILS_PAGE = 'time-clock-details-page';
 const TIME_CLOCK_COLUMNS_COOKIE = 'time-clock-column-visibility';
 const TIME_CLOCK_FILTERS_COOKIE_PREFIX = 'time-clock-filters';
+
+type PaidActionType = 'paid' | 'paid_by_invoice';
+
+const PAID_ACTION_LABELS: Record<PaidActionType, string> = {
+    paid: 'Paid',
+    paid_by_invoice: 'Paid by Invoice',
+};
+
 const TIME_CLOCK_AMOUNT_COLUMNS = [
     'daylog_payable_amount',
     // 'net_worklog_amount',
@@ -340,6 +355,7 @@ type FilterOption = {
     id: number | string;
     name: string;
     user_code?: string | null;
+    trade_name?: string | null;
     user_image?: string | null;
     user_thumb_image?: string | null;
 };
@@ -386,7 +402,7 @@ type QueryParams = {
     recordId: string | null;
 };
 
-type RelatedListView = 'expense' | 'pricework' | 'group' | null;
+type RelatedListView = 'expense' | 'pricework' | null;
 
 const EMPTY_QUERY_PARAMS: QueryParams = {
     user_id: null,
@@ -397,6 +413,20 @@ const EMPTY_QUERY_PARAMS: QueryParams = {
     open: null,
     type: null,
     recordId: null,
+};
+
+const toAmount = (value: unknown): number =>
+    parseFloat(String(value ?? '').replace(/[^0-9.-]/g, '')) || 0;
+
+// Data types (Type filter values) a time-clock row has data for.
+const getTimeClockRowDataTypes = (row: Index): string[] => {
+    const raw = row as Index & { penalty_amount?: number | string };
+    const types: string[] = [];
+    if (toAmount(row.daylog_payable_amount) !== 0 || toAmount(row.total_hours) !== 0) types.push('day_work');
+    if (toAmount(row.total_expense_amount) !== 0) types.push('expense');
+    if (toAmount(row.pricework_total_amount) !== 0) types.push('pricework');
+    if (toAmount(raw.penalty_amount) !== 0) types.push('penalty');
+    return types;
 };
 
 const isValidTimeClockTypeFilter = (value: unknown): value is string =>
@@ -511,6 +541,8 @@ const TimeClock = ({queryParams}: Props) => {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [isPaidActionPending, setIsPaidActionPending] = useState(false);
+    // Which paid action is running, so the right button spins and the overlay names it.
+    const [paidActionType, setPaidActionType] = useState<PaidActionType>('paid');
     const isPaidActionPendingRef = useRef(false);
     const isPaidActionMountedRef = useRef(true);
     const [isLockActionPending, setIsLockActionPending] = useState(false);
@@ -553,23 +585,21 @@ const TimeClock = ({queryParams}: Props) => {
     const open = Boolean(anchorEl);
     const session = useSession();
     const user = session.data?.user as User & { company_id: number; id?: string } & { user_role_id: number; };
-    const {permissions} = usePermissions();
-    const canViewGroupReport = user?.user_role_id === 1 || hasPermission(permissions, 'group-report');
     const isCompanyAdmin = user?.user_role_id === 1;
     // Same access as the old Request Action page: Admins, or users with the
     // "RequestActions" web permission, can manage who may Lock/Unlock/Pay timesheets.
-    const canManageTimesheetAccess = isCompanyAdmin || hasPermission(permissions, 'RequestActions');
     // Which toolbar actions the signed-in user can run (Bookkeeper Setting). Admins can run all.
     const [timesheetActionAccess, setTimesheetActionAccess] = useState({
         lock: false,
         unlock: false,
         paid: false,
+        paid_by_invoice: false,
         delete: false,
     });
     const loadTimesheetActionAccess = useCallback(async () => {
         if (!user?.company_id) return;
         if (isCompanyAdmin) {
-            setTimesheetActionAccess({lock: true, unlock: true, paid: true, delete: true});
+            setTimesheetActionAccess({lock: true, unlock: true, paid: true, paid_by_invoice: true, delete: true});
             return;
         }
         try {
@@ -579,6 +609,7 @@ const TimeClock = ({queryParams}: Props) => {
                 lock: Boolean(my.lock),
                 unlock: Boolean(my.unlock),
                 paid: Boolean(my.paid),
+                paid_by_invoice: Boolean(my.paid_by_invoice),
                 delete: Boolean(my.delete),
             });
         } catch (error) {
@@ -656,6 +687,25 @@ const TimeClock = ({queryParams}: Props) => {
     const penaltyHistoryMounted = useHasOpened(openPenaltyHistory);
     const [relatedListView, setRelatedListView] = useState<RelatedListView>(null);
 
+    // Activity and Group Report are pages of their own now; old ?panel= links go there.
+    useEffect(() => {
+        const panel = searchParams?.get('panel');
+        if (!searchParams || !panel) return;
+        if (panel === 'activity') {
+            router.replace('/apps/time-clock/activity');
+            return;
+        }
+        if (panel === 'group') {
+            router.replace('/apps/time-clock/group-report');
+            return;
+        }
+
+        const nextSearchParams = new URLSearchParams(searchParams.toString());
+        nextSearchParams.delete('panel');
+        const currentPath = pathname || '/apps/time-clock/list';
+        router.replace(nextSearchParams.toString() ? `${currentPath}?${nextSearchParams.toString()}` : currentPath);
+    }, [searchParams, pathname, router]);
+
     const [selectedConflictUserId, setSelectedConflictUserId] = useState<any>(null);
 
     // Pay Rate Permission
@@ -664,7 +714,21 @@ const TimeClock = ({queryParams}: Props) => {
 
     const queryParamsRef = useRef<QueryParams>(resolvedQueryParams);
     const dataRequestsRef = useRef<Map<string, Promise<Index[]>>>(new Map());
-    const conflictRequestsRef = useRef<Map<string, Promise<void>>>(new Map());
+    // Only the latest list request may set the rows (an older page / filter can answer after a newer one).
+    const latestListRequestKeyRef = useRef<string | null>(null);
+    // Filter options and conflicts load apart from the rows. `key` is what they were last asked for
+    // (company + range [+ type]); a page, search or filter change keeps the key and reuses them.
+    // `seq` makes sure only the latest request of each lands.
+    const filterOptionsLoadRef = useRef<{key: string | null; seq: number}>({key: null, seq: 0});
+    const rangeConflictsLoadRef = useRef<{key: string | null; seq: number}>({key: null, seq: 0});
+    const allConflictsLoadRef = useRef<{key: string | null; seq: number}>({key: null, seq: 0});
+    // Read at response time so an answer for a company the user has since left is dropped.
+    const companyIdRef = useRef(user?.company_id);
+    companyIdRef.current = user?.company_id;
+    const isOtherCompany = (responseCompanyId: unknown) =>
+        companyIdRef.current != null && Number(responseCompanyId) !== Number(companyIdRef.current);
+    const typeFilterRef = useRef(typeFilter);
+    typeFilterRef.current = typeFilter;
     const hasInitializedFilterResetRef = useRef(false);
     const skipNextDependencyPageResetRef = useRef(true);
     const filterPopoverOpen = Boolean(filterAnchorEl);
@@ -675,12 +739,31 @@ const TimeClock = ({queryParams}: Props) => {
         filters.users.length +
         filters.projects.length;
     const activeTypeFilter = typeFilter !== 'all_data';
+    // Type filter only offers the data types present in the loaded rows ("All Data" always).
+    const typeFilterOptions = useVisibleFilterOptions(
+        TIME_CLOCK_TYPE_OPTIONS.filter((option) => option.value === 'all_data').concat(
+            presentOptions(
+                TIME_CLOCK_TYPE_OPTIONS.filter((option) => option.value !== 'all_data'),
+                data.flatMap(getTimeClockRowDataTypes).map((type) => ({type})),
+                (option) => option.value,
+                (row) => row.type,
+            ),
+        ),
+        activeTypeFilter,
+        (option) => option.value,
+    );
+    // Every toolbar control is 36px high (the global filter-button height); icon-only ones are 36px squares.
     const toolbarButtonSx = {
-        minHeight: 34,
-        height: 34,
         whiteSpace: 'nowrap',
         textTransform: 'none',
         fontWeight: 600,
+        flexShrink: 0,
+        height: 36,
+        minHeight: 36,
+    };
+    const toolbarIconButtonSx = {
+        width: 36,
+        height: 36,
         flexShrink: 0,
     };
 
@@ -894,10 +977,11 @@ const TimeClock = ({queryParams}: Props) => {
 
     const [confirmDialog, setConfirmDialog] = useState<{
         open: boolean;
-        actionType: 'lock' | 'unlock' | 'paid' | 'delete';
+        actionType: 'lock' | 'unlock' | PaidActionType | 'delete';
         conflictCount: number;
     } | null>(null);
 
+    // Payroll rows only; the filter options and conflicts have their own loaders below.
     const fetchData = async (start: Date, end: Date): Promise<Index[]> => {
         const params: Record<string, string> = {
             start_date: format(start, 'dd/MM/yyyy'),
@@ -934,8 +1018,6 @@ const TimeClock = ({queryParams}: Props) => {
             params.data_type = typeFilter;
         }
 
-        params.filters_for = 'time_clock_list';
-
         const currentParams = queryParamsRef.current;
 
         if (currentParams?.user_id) {
@@ -951,6 +1033,7 @@ const TimeClock = ({queryParams}: Props) => {
         }
 
         const requestKey = JSON.stringify(params);
+        latestListRequestKeyRef.current = requestKey;
         const pendingRequest = dataRequestsRef.current.get(requestKey);
         if (pendingRequest) return pendingRequest;
 
@@ -958,20 +1041,10 @@ const TimeClock = ({queryParams}: Props) => {
             try {
                 setFetchTimesheet(true);
                 const response: AxiosResponse<TimeClockResponse> = await api.get('/time-clock/list-web', {params});
+                if (latestListRequestKeyRef.current !== requestKey || isOtherCompany(response.data.company_id)) {
+                    return response.data.IsSuccess ? response.data.info : [];
+                }
                 if (response.data.IsSuccess) {
-                    const listFilters = response.data.filters;
-                    if (listFilters) {
-                        setFilterOptions({
-                            projects: listFilters.projects || [],
-                            teams: listFilters.teams || [],
-                            groups: listFilters.groups || [],
-                            statuses: (listFilters.statuses || []).map((status) => ({
-                                ...status,
-                                id: String(status.id),
-                            })),
-                            users: listFilters.users || [],
-                        });
-                    }
                     setData(response.data.info);
                     setCompanyId(response.data.company_id);
                     setUserHasRatePermission(response.data.user_rate_permission);
@@ -1003,48 +1076,99 @@ const TimeClock = ({queryParams}: Props) => {
         }
     };
 
-    const fetchConflictsData = async (rangeStart?: Date | null, rangeEnd?: Date | null) => {
+    // Filter dropdown options for the range and type. force=true after records change (users, teams or
+    // projects can come or go); otherwise they are reused while company, range and type stay the same.
+    const fetchFilterOptions = async (start: Date, end: Date, force: boolean = false) => {
+        const params: Record<string, string> = {
+            start_date: format(start, 'dd/MM/yyyy'),
+            end_date: format(end, 'dd/MM/yyyy'),
+        };
+        if (typeFilterRef.current !== 'all_data') {
+            params.data_type = typeFilterRef.current;
+        }
+        const companyId = companyIdRef.current;
+        const key = `${companyId}|${JSON.stringify(params)}`;
+        const load = filterOptionsLoadRef.current;
+        if (!force && load.key === key) return;
+
+        const seq = ++load.seq;
+        load.key = key;
+        try {
+            const response: AxiosResponse<TimeClockResponse> = await api.get('/time-clock/list-web-filters', {params});
+            if (seq !== load.seq) return;
+            const listFilters = response.data.filters;
+            if (!response.data.IsSuccess || !listFilters || isOtherCompany(response.data.company_id)) {
+                load.key = null;
+                return;
+            }
+            setFilterOptions({
+                projects: listFilters.projects || [],
+                teams: listFilters.teams || [],
+                groups: listFilters.groups || [],
+                statuses: (listFilters.statuses || []).map((status) => ({
+                    ...status,
+                    id: String(status.id),
+                })),
+                users: listFilters.users || [],
+            });
+        } catch (error) {
+            // Not loaded: the next list load asks again.
+            if (seq === load.seq) load.key = null;
+        }
+    };
+
+    // Conflicts of the selected range and of all periods (the toolbar count). force=true (the default,
+    // used after records change) reloads both; otherwise each reloads only when its own scope changed:
+    // the range one on a company / range change, the all-period one on a company change.
+    const fetchConflictsData = async (rangeStart?: Date | null, rangeEnd?: Date | null, force: boolean = true) => {
         const s = rangeStart || startDate;
         const e = rangeEnd || endDate;
-        const params: Record<string, string> = {};
-        params.company_id= String(user.company_id);
+        const companyId = companyIdRef.current;
+        const rangeParams: Record<string, string> = {};
         if (s && e) {
-            params.start_date = format(s, 'dd/MM/yyyy');
-            params.end_date = format(e, 'dd/MM/yyyy');
+            rangeParams.start_date = format(s, 'dd/MM/yyyy');
+            rangeParams.end_date = format(e, 'dd/MM/yyyy');
         }
-        const requestKey = JSON.stringify(params);
-        const pendingRequest = conflictRequestsRef.current.get(requestKey);
-        if (pendingRequest) return pendingRequest;
 
-        const request = (async () => {
-            const [rangeResult, allResult] = await Promise.allSettled([
-                api.get('/time-clock/conflicts', {params}),
-                api.get('/time-clock/conflicts', {params: {skipDefaultDateFilter: 'true'}}),
-            ]);
-            if (rangeResult.status === 'fulfilled') {
-                if (rangeResult.value.data.IsSuccess) {
-                    setConflictDetails(rangeResult.value.data.conflicts || []);
-                }
-            } else {
-                setConflictDetails([]);
-            }
-            if (allResult.status === 'fulfilled') {
-                if (allResult.value.data.IsSuccess) {
-                    setAllConflictDetails(allResult.value.data.conflicts || []);
-                }
-            } else {
-                setAllConflictDetails([]);
-            }
-        })();
+        const loadConflicts = async (
+            loadRef: typeof rangeConflictsLoadRef,
+            key: string,
+            params: Record<string, string>,
+            setConflicts: (conflicts: ConflictDetail[]) => void,
+        ) => {
+            const load = loadRef.current;
+            if (!force && load.key === key) return;
 
-        conflictRequestsRef.current.set(requestKey, request);
-        try {
-            await request;
-        } finally {
-            if (conflictRequestsRef.current.get(requestKey) === request) {
-                conflictRequestsRef.current.delete(requestKey);
+            const seq = ++load.seq;
+            load.key = key;
+            try {
+                const response = await api.get('/time-clock/conflicts', {params});
+                if (seq !== load.seq || companyIdRef.current !== companyId) return;
+                if (response.data.IsSuccess) {
+                    setConflicts(response.data.conflicts || []);
+                } else {
+                    load.key = null;
+                }
+            } catch (error) {
+                if (seq !== load.seq || companyIdRef.current !== companyId) return;
+                load.key = null;
+                setConflicts([]);
             }
-        }
+        };
+
+        await Promise.all([
+            loadConflicts(rangeConflictsLoadRef, `${companyId}|${JSON.stringify(rangeParams)}`, rangeParams, setConflictDetails),
+            loadConflicts(allConflictsLoadRef, String(companyId), {skipDefaultDateFilter: 'true'}, setAllConflictDetails),
+        ]);
+    };
+
+    // After records change: rows, conflicts and the filter options all reload.
+    const refreshAfterChange = async (start: Date, end: Date) => {
+        await Promise.all([
+            fetchData(start, end),
+            fetchConflictsData(start, end),
+            fetchFilterOptions(start, end, true),
+        ]);
     };
 
     const refreshTimeClockData = useCallback(async (fullRefresh: boolean = true) => {
@@ -1052,18 +1176,15 @@ const TimeClock = ({queryParams}: Props) => {
             const s = startDate || defaultStart;
             const e = endDate || defaultEnd;
             if (fullRefresh) {
-                await fetchData(s, e);
+                await refreshAfterChange(s, e);
+            } else {
+                await fetchConflictsData(s, e);
             }
-            await fetchConflictsData(s, e);
         } catch (error) {
             setErrorMessage('Failed to refresh data.');
         }
     }, [startDate, endDate]);
 
-    useEffect(() => {
-        if (!cycleReady || !startDate || !endDate) return;
-        fetchConflictsData(startDate, endDate);
-    }, [cycleReady, startDate, endDate]);
 
     const handleClearSessionFilter = () => {
         skipNextDependencyPageResetRef.current = false;
@@ -1225,23 +1346,16 @@ const TimeClock = ({queryParams}: Props) => {
         const mutated = conflictsMutatedRef.current;
         conflictsMutatedRef.current = false;
         try {
+            const s = startDate || defaultStart;
+            const e = endDate || defaultEnd;
             if (mutated) {
-                const s = startDate || defaultStart;
-                const e = endDate || defaultEnd;
-                await fetchData(s, e);
+                await refreshAfterChange(s, e);
+            } else {
+                await fetchConflictsData(s, e);
             }
-            await fetchConflictsData();
         } catch (error) {
             console.error('Error fetching time clock data after closing conflict sidebar:', error);
         }
-    };
-
-    const handleSettingOpen = () => {
-        setSettingsInitialMenu(null);
-        setSettingsInitialProjectId(null);
-        settingsSavedRef.current = false;
-        settingsReturnToRef.current = null;
-        setSettingOpen(true);
     };
 
     const handleSettingClose = async () => {
@@ -1275,8 +1389,7 @@ const TimeClock = ({queryParams}: Props) => {
             setEndDate(to);
             saveDateRangeToStorage(from, to, columnVisibility);
 
-            await fetchData(from, to);
-            await fetchConflictsData(from, to);
+            await refreshAfterChange(from, to);
         } catch (error) {
             console.error('Error refreshing data after settings close:', error);
             setErrorMessage('Failed to refresh data after saving settings.');
@@ -1371,6 +1484,21 @@ const TimeClock = ({queryParams}: Props) => {
             setEndDate(range.to);
             saveDateRangeToStorage(range.from, range.to, columnVisibility);
         }
+    };
+
+    // Prev/next arrows: move the selected range by its own length. Whole months
+    // (1st to last day) step by months, anything else (week, 2 weeks...) by days.
+    const handleShiftDateRange = (direction: 1 | -1) => {
+        if (!startDate || !endDate) return;
+        const isWholeMonths = isSameDay(startDate, startOfMonth(startDate)) && isSameDay(endDate, endOfMonth(endDate));
+        if (isWholeMonths) {
+            const months = (differenceInCalendarMonths(endDate, startDate) + 1) * direction;
+            const from = addMonths(startDate, months);
+            handleDateRangeChange({from, to: endOfMonth(addMonths(from, months / direction - 1))});
+            return;
+        }
+        const days = (differenceInCalendarDays(endDate, startDate) + 1) * direction;
+        handleDateRangeChange({from: addDays(startDate, days), to: addDays(endDate, days)});
     };
 
     const handleFilterClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -1499,14 +1627,8 @@ const TimeClock = ({queryParams}: Props) => {
                             return true;
                         });
 
-                        const words = query.split(/\s+/).filter(Boolean);
-                        return unique.filter((option) => {
-                            const haystack =
-                                `${option.name} ${option.user_code ?? ''}`.toLowerCase();
-                            // Keep legacy contiguous match, plus token AND for full names.
-                            if (haystack.includes(query)) return true;
-                            return words.every((word) => haystack.includes(word));
-                        });
+                        // Name, user code or trade name (every word must match).
+                        return unique.filter((option) => userMatchesSearch(option, query, option.name));
                     }}
                     onChange={(_, selected) => {
                         const selectedIds = selected.map((option) =>
@@ -1559,7 +1681,7 @@ const TimeClock = ({queryParams}: Props) => {
                                         <Avatar
                                             src={option.user_thumb_image || option.user_image || undefined}
                                             alt={option.name}
-                                            sx={{width: 32, height: 32, fontSize: '14px'}}
+                                            sx={{width: 32, height: 32, fontSize: "0.875rem"}}
                                         >
                                             {option.name?.[0]?.toUpperCase()}
                                         </Avatar>
@@ -1698,8 +1820,7 @@ const TimeClock = ({queryParams}: Props) => {
         const s = startDate || defaultStart;
         const e = endDate || defaultEnd;
         try {
-            await fetchData(s, e);
-            await fetchConflictsData(s, e);
+            await refreshAfterChange(s, e);
         } catch (error) {
             setErrorMessage('Failed to refresh data. Please try again.');
         } finally {
@@ -1714,6 +1835,16 @@ const TimeClock = ({queryParams}: Props) => {
     const filteredData = useMemo(() => {
         return data;
     }, [data]);
+
+    // Summary cards: totals of the rows on screen, and of the selected rows once some are ticked.
+    const summaryTotals = useMemo(() => {
+        const keys = ['cis_amount', 'total_expense_amount', 'gross_amount', 'net_payable_amount'] as const;
+        const sum = (rows: any[]) =>
+            Object.fromEntries(keys.map((k) => [k, rows.reduce((total, row) => total + (Number(row?.[k]) || 0), 0)])) as Record<(typeof keys)[number], number>;
+        const shown = sum(filteredData);
+        const selectedRows = filteredData.filter((item) => selectedRowIds.has(item.user_id));
+        return {shown, current: selectedRows.length ? sum(selectedRows) : shown};
+    }, [filteredData, selectedRowIds]);
 
     // Refresh stored timesheet IDs for selected users when the current page data updates.
     useEffect(() => {
@@ -1756,13 +1887,16 @@ const TimeClock = ({queryParams}: Props) => {
             row.has_penalty_appeal_request === true;
     };
 
+    const conflictUserIds = new Set((conflictDetails || []).map((conflict) => conflict.user_id));
+    const hasAnyConflict = data.some((row) => conflictUserIds.has(row.user_id));
+
     const columns = [
         {
             id: 'select',
+            // Same checkbox and offset as the rows, so the header box lines up with them.
             header: ({table}: any) => (
-                <Stack direction="row" alignItems="center" ml={0.5}>
+                <Stack direction="row" alignItems="center">
                     <CustomCheckbox
-                        className="header-checkbox"
                         checked={
                             filteredData.length > 0 &&
                             filteredData.every((item) => selectedRowIds.has(item.user_id))
@@ -1831,12 +1965,9 @@ const TimeClock = ({queryParams}: Props) => {
 
                 const conflictCount = rowConflicts.length;
 
-                if (conflictCount === 0) {
-                    return null;
-                }
-
                 return (
                     <Stack direction="row" alignItems="center" justifyContent="center">
+                        {conflictCount > 0 ? (
                         <Tooltip
                             title={`${conflictCount} Conflict${conflictCount !== 1 ? 's' : ''}`}
                             arrow
@@ -1864,6 +1995,20 @@ const TimeClock = ({queryParams}: Props) => {
                                 <IconExclamationCircle size={20}/>
                             </IconButton>
                         </Tooltip>
+                        ) : hasAnyConflict ? (
+                            <Box sx={{width: 28}}/>
+                        ) : null}
+                        <IconButton
+                            size="small"
+                            aria-label="Open details"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleRowClick(row.original);
+                            }}
+                            sx={{p: 0.5, color: 'text.secondary'}}
+                        >
+                            <IconChevronRight size={20}/>
+                        </IconButton>
                     </Stack>
                 );
             },
@@ -1880,11 +2025,11 @@ const TimeClock = ({queryParams}: Props) => {
                 const row = info.row.original;
 
                 return (
-                    <Stack direction="row" alignItems="center" spacing={4}>
+                    <Stack direction="row" alignItems="center">
                         <Stack
                             direction="row"
                             alignItems="center"
-                            spacing={4}
+                            spacing={1.75}
                         >
                             <Link
                                 href={getUserDetailsHref(row?.user_id, {
@@ -2319,7 +2464,7 @@ const TimeClock = ({queryParams}: Props) => {
                     ? `${currency}0`
                     : numericValue > 0 ? `${currency}${Math.abs(numericValue)}` : `-${currency}${Math.abs(numericValue)}`;
 
-                const isPaid = String((info.row.original as any).status ?? '') === '9';
+                const isPaid = ['9', '16'].includes(String((info.row.original as any).status ?? ''));
                 const notes = info.row.original.adjustment_notes ?? [];
                 const tooltipContent = (
                     <Box>
@@ -2371,7 +2516,7 @@ const TimeClock = ({queryParams}: Props) => {
                 const displayValue = value === 0 ? '0' : value ? `${currency}${value}` : '-';
 
                 return (
-                    <Typography variant="h6" sx={{fontWeight: 700}}>
+                    <Typography variant="h6" sx={{fontWeight: 600}}>
                         {displayValue}
                     </Typography>
                 );
@@ -2399,7 +2544,7 @@ const TimeClock = ({queryParams}: Props) => {
                             color={statusColorFromApi as any}
                             size="small"
                             sx={{
-                                width: 80,
+                                minWidth: 80,
                                 height: 28,
                                 fontWeight: 600,
                                 fontSize: '0.75rem',
@@ -2414,7 +2559,7 @@ const TimeClock = ({queryParams}: Props) => {
                         label={t(statusColorFromApi)}
                         size="small"
                         sx={{
-                            width: 80,
+                            minWidth: 80,
                             height: 28,
                             fontWeight: 600,
                             fontSize: '0.75rem',
@@ -2434,7 +2579,11 @@ const TimeClock = ({queryParams}: Props) => {
 
         const start = startDate || defaultStart;
         const end = endDate || defaultEnd;
+        // Rows, filter options and conflicts load side by side. Options and conflicts are reused on a
+        // page, search or filter change and only reload when their own scope (company, range, type) changes.
         fetchData(start, end);
+        fetchFilterOptions(start, end);
+        fetchConflictsData(start, end, false);
     };
 
     const {
@@ -2588,7 +2737,7 @@ const TimeClock = ({queryParams}: Props) => {
 
     const handleConfirmAction = async () => {
         if (!confirmDialog) return;
-        if (confirmDialog.actionType === 'paid' && isPaidActionPendingRef.current) return;
+        if ((confirmDialog.actionType === 'paid' || confirmDialog.actionType === 'paid_by_invoice') && isPaidActionPendingRef.current) return;
         if (confirmDialog.actionType === 'lock' && isLockActionPendingRef.current) return;
         if (confirmDialog.actionType === 'unlock' && isUnlockActionPendingRef.current) return;
 
@@ -2604,7 +2753,8 @@ const TimeClock = ({queryParams}: Props) => {
                 await toggleWeeklyTimesheetStatus(timesheetIds, 'unapprove');
                 break;
             case 'paid':
-                await proceedWithMarkAsPaid(timesheetIds);
+            case 'paid_by_invoice':
+                await proceedWithMarkAsPaid(timesheetIds, confirmDialog.actionType);
                 break;
             case 'delete':
                 await proceedWithDeleteSelectedUsers();
@@ -2664,13 +2814,13 @@ const TimeClock = ({queryParams}: Props) => {
         }
     };
 
-    const handleMarkAsPaid = async () => {
+    const handleMarkAsPaid = async (actionType: PaidActionType = 'paid') => {
         if (isPaidActionPendingRef.current || isLockActionPendingRef.current || isUnlockActionPendingRef.current) return;
 
         const timesheetIds = getSelectedTimesheetIds();
 
         if (timesheetIds.length === 0) {
-            setErrorMessage('No valid timesheets selected for marking as paid.');
+            setErrorMessage(`No valid timesheets selected for marking as ${PAID_ACTION_LABELS[actionType].toLowerCase()}.`);
             return;
         }
 
@@ -2679,11 +2829,11 @@ const TimeClock = ({queryParams}: Props) => {
         if (conflictCount > 0) {
             setConfirmDialog({
                 open: true,
-                actionType: 'paid',
+                actionType,
                 conflictCount,
             });
         } else {
-            await proceedWithMarkAsPaid(timesheetIds);
+            await proceedWithMarkAsPaid(timesheetIds, actionType);
         }
     };
 
@@ -2711,22 +2861,23 @@ const TimeClock = ({queryParams}: Props) => {
             if (response.data.IsSuccess) {
                 setSuccessMessage(response.data.message);
                 clearSelectedRows();
-                await fetchData(from, to);
-                await fetchConflictsData(from, to);
+                await refreshAfterChange(from, to);
             }
         } catch (error: any) {
             setErrorMessage(error?.response?.data?.message || 'Failed to delete selected users\' time-clock records.');
         }
     };
 
-    const proceedWithMarkAsPaid = async (timesheetIds: (number | string)[]) => {
+    const proceedWithMarkAsPaid = async (timesheetIds: (number | string)[], actionType: PaidActionType = 'paid') => {
         if (isPaidActionPendingRef.current || isLockActionPendingRef.current || isUnlockActionPendingRef.current || timesheetIds.length === 0) return;
 
         isPaidActionPendingRef.current = true;
+        setPaidActionType(actionType);
         setIsPaidActionPending(true);
         try {
             const ids = timesheetIds.join(',');
-            const response = await api.post('/timesheet/paid', {ids}, {
+            const endpoint = actionType === 'paid_by_invoice' ? '/timesheet/paid-by-invoice' : '/timesheet/paid';
+            const response = await api.post(endpoint, {ids}, {
                 timeout: 120000,
                 skipToast: true,
             } as any);
@@ -2736,20 +2887,18 @@ const TimeClock = ({queryParams}: Props) => {
 
                 const s = startDate || defaultStart;
                 const e = endDate || defaultEnd;
-                await fetchData(s, e);
-                await fetchConflictsData(s, e);
+                await refreshAfterChange(s, e);
             }
         } catch (error) {
             const s = startDate || defaultStart;
             const e = endDate || defaultEnd;
             try {
-                await fetchData(s, e);
-                await fetchConflictsData(s, e);
+                await refreshAfterChange(s, e);
             } catch (refreshError) {
                 console.error('Error refreshing time clock after paid request:', refreshError);
             }
             setErrorMessage(
-                'The paid request did not finish in this browser. The list has been refreshed — please check whether the records are already Paid before trying again.',
+                `The ${PAID_ACTION_LABELS[actionType].toLowerCase()} request did not finish in this browser. The list has been refreshed — please check whether the records are already ${PAID_ACTION_LABELS[actionType]} before trying again.`,
             );
         } finally {
             isPaidActionPendingRef.current = false;
@@ -2795,12 +2944,10 @@ const TimeClock = ({queryParams}: Props) => {
                 setSuccessMessage(response.data.message);
                 clearSelectedRows();
 
-                await fetchData(s, e);
-                await fetchConflictsData(s, e);
+                await refreshAfterChange(s, e);
             } else if (action === 'approve') {
                 try {
-                    await fetchData(s, e);
-                    await fetchConflictsData(s, e);
+                    await refreshAfterChange(s, e);
                 } catch (refreshError) {
                     console.error('Error refreshing time clock after lock request:', refreshError);
                 }
@@ -2809,8 +2956,7 @@ const TimeClock = ({queryParams}: Props) => {
                 );
             } else if (action === 'unapprove') {
                 try {
-                    await fetchData(s, e);
-                    await fetchConflictsData(s, e);
+                    await refreshAfterChange(s, e);
                 } catch (refreshError) {
                     console.error('Error refreshing time clock after unlock request:', refreshError);
                 }
@@ -2825,8 +2971,7 @@ const TimeClock = ({queryParams}: Props) => {
                 const s = startDate || defaultStart;
                 const e = endDate || defaultEnd;
                 try {
-                    await fetchData(s, e);
-                    await fetchConflictsData(s, e);
+                    await refreshAfterChange(s, e);
                 } catch (refreshError) {
                     console.error('Error refreshing time clock after lock request:', refreshError);
                 }
@@ -2837,8 +2982,7 @@ const TimeClock = ({queryParams}: Props) => {
                 const s = startDate || defaultStart;
                 const e = endDate || defaultEnd;
                 try {
-                    await fetchData(s, e);
-                    await fetchConflictsData(s, e);
+                    await refreshAfterChange(s, e);
                 } catch (refreshError) {
                     console.error('Error refreshing time clock after unlock request:', refreshError);
                 }
@@ -2873,7 +3017,7 @@ const TimeClock = ({queryParams}: Props) => {
     return (
         <Box
             sx={{
-                height: 'calc(100vh - 100px)',
+                height: 'calc(100vh - var(--page-offset, 100px))',
                 display: 'flex',
                 flexDirection: 'column',
             }}
@@ -2887,6 +3031,53 @@ const TimeClock = ({queryParams}: Props) => {
                     overflow: 'hidden',
                 }}
             >
+                {/* ── SUMMARY ── */}
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: {xs: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))'},
+                        gap: 2,
+                        px: {xs: 1.25, sm: 2},
+                        pt: 1.5,
+                        pb: 1,
+                    }}
+                >
+                    {[
+                        {key: 'cis_amount' as const, label: 'CIS Amount', icon: IconTrendingUp, bg: '#e6edfb', color: '#1e4db7'},
+                        {key: 'total_expense_amount' as const, label: 'Expense', icon: IconUser, bg: '#e4f7fa', color: '#03c9d7'},
+                        {key: 'gross_amount' as const, label: 'Gross Amount', icon: IconBox, bg: '#fdeded', color: '#fa5a7d'},
+                        {key: 'net_payable_amount' as const, label: 'Net Amount', icon: IconCurrencyPound, bg: '#e6f7ee', color: '#13c16b'},
+                    ].map(({key, label, icon: Icon, bg, color}) => {
+                        const money = (value: number) =>
+                            `${currency || '£'}${value.toLocaleString('en-GB', {minimumFractionDigits: 0, maximumFractionDigits: 2})}`;
+                        return (
+                            <Stack
+                                key={key}
+                                direction="row"
+                                alignItems="center"
+                                spacing={1.75}
+                                // Each total in its own bordered card.
+                                sx={{minWidth: 0, border: 1, borderColor: 'divider', borderRadius: '12px', bgcolor: 'background.paper', px: 2, py: 1.5}}
+                            >
+                                <Box sx={{width: 44, height: 44, borderRadius: '50%', bgcolor: bg, color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
+                                    <Icon size={22} />
+                                </Box>
+                                <Box sx={{minWidth: 0}}>
+                                    <Typography sx={{fontSize: '0.9rem', color: 'text.secondary', lineHeight: 1.35}}>
+                                        <Box component="span" sx={{fontSize: '1.05rem', fontWeight: 600, color: 'text.primary', whiteSpace: 'nowrap'}}>
+                                            {money(summaryTotals.current[key])}
+                                        </Box>{' '}
+                                        <Box component="span" sx={{whiteSpace: 'nowrap'}}>out of {money(summaryTotals.shown[key])}</Box>
+                                    </Typography>
+                                    <Typography noWrap sx={{fontSize: '0.85rem', color: 'text.secondary'}}>
+                                        {label}
+                                    </Typography>
+                                </Box>
+                            </Stack>
+                        );
+                    })}
+                </Box>
+
                 {/* ── TOOLBAR ── */}
                 <Box
                     sx={{
@@ -2933,14 +3124,34 @@ const TimeClock = ({queryParams}: Props) => {
                                         '& .MuiButtonBase-root, & .MuiInputBase-root': {
                                             maxWidth: '100%',
                                         },
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 0.5,
+                                        '& > .MuiButton-root': {height: 36, flex: {xs: 1, sm: '0 1 auto'}},
                                     }}
                                 >
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => handleShiftDateRange(-1)}
+                                        disabled={!startDate || !endDate}
+                                        aria-label={t('Previous')}
+                                    >
+                                        <IconChevronLeft size={20}/>
+                                    </IconButton>
                                     <DateRangePickerBox
                                         from={startDate}
                                         to={endDate}
                                         onChange={handleDateRangeChange}
                                         payrollCycle={payrollCycle}
                                     />
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => handleShiftDateRange(1)}
+                                        disabled={!startDate || !endDate}
+                                        aria-label={t('Next')}
+                                    >
+                                        <IconChevronRight size={20}/>
+                                    </IconButton>
                                 </Box>
                             )}
                             <TextField
@@ -2951,10 +3162,14 @@ const TimeClock = ({queryParams}: Props) => {
                                     skipNextDependencyPageResetRef.current = false;
                                     setSearchTerm(e.target.value);
                                 }}
-                                sx={{width: {xs: '100%', sm: 220, lg: 180}}}
+                                sx={{
+                                    width: {xs: '100%', sm: 220, lg: 219},
+                                    '& .MuiOutlinedInput-root': {height: 36, borderRadius: '9px'},
+                                    '& .MuiOutlinedInput-notchedOutline': {borderColor: '#e0e3e6'},
+                                }}
                                 InputProps={{
-                                    endAdornment: (
-                                        <InputAdornment position="end">
+                                    startAdornment: (
+                                        <InputAdornment position="start" sx={{color: '#777e89'}}>
                                             <IconSearch size={16}/>
                                         </InputAdornment>
                                     ),
@@ -2969,8 +3184,9 @@ const TimeClock = ({queryParams}: Props) => {
                                     onClick={handleFilterClick}
                                     sx={{
                                         ...toolbarButtonSx,
-                                        minWidth: 40,
-                                        px: 1.5,
+                                        px: 0,
+                                        // Beats the global 40px filter-button rule in global.css so it matches the 36px icon buttons.
+                                        '&&&&': {width: '36px !important', minWidth: '36px !important'},
                                     }}
                                     aria-label={t('Open filters')}
                                 >
@@ -2996,8 +3212,9 @@ const TimeClock = ({queryParams}: Props) => {
                                     onClick={handleClearAppliedToolbarFilters}
                                     sx={{
                                         ...toolbarButtonSx,
-                                        minWidth: 64,
-                                        px: 1.5,
+                                        px: 0,
+                                        // Beats the global 40px filter-button rule in global.css so it matches the 36px icon buttons.
+                                        '&&&&': {width: '36px !important', minWidth: '36px !important'},
                                     }}
                                     aria-label={t('Clear filters')}
                                 >
@@ -3010,11 +3227,14 @@ const TimeClock = ({queryParams}: Props) => {
                                     color="error"
                                     variant="outlined"
                                     onClick={handleClearSessionFilter}
+                                    sx={{...toolbarButtonSx, width: 36, minWidth: 36, px: 0}}
                                 >
-                                    <IconX size={24}/>
+                                    <IconX size={18} />
                                 </Button>
                             )}
 
+                            {/* Activity, Pricework, Expense and Group Report are already tabs above the page
+                                (Finance section tabs), so their toolbar buttons are hidden.
                             <Button
                                 color="primary"
                                 variant="outlined"
@@ -3050,12 +3270,13 @@ const TimeClock = ({queryParams}: Props) => {
                                     color="primary"
                                     variant="outlined"
                                     size="small"
-                                    onClick={() => setRelatedListView('group')}
+                                    onClick={() => router.push('/apps/time-clock/group-report')}
                                     sx={toolbarButtonSx}
                                 >
                                     {t('Group Report')}
                                 </Button>
                             )}
+                            */}
                         </Box>
 
                         <Box
@@ -3127,7 +3348,7 @@ const TimeClock = ({queryParams}: Props) => {
                                             backgroundColor: '#e53935',
                                             color: 'white',
                                             fontSize: '11px',
-                                            fontWeight: 'bold',
+                                            fontWeight: 600,
                                             width: 18,
                                             height: 18,
                                             display: 'flex',
@@ -3148,27 +3369,22 @@ const TimeClock = ({queryParams}: Props) => {
                             <Badge
                                 badgeContent={requestCount > 0 ? requestCount : null}
                                 color="error"
-                                overlap="circular"
                             >
-                                <IconButton onClick={() => setRequestList(true)} color="primary" size="small">
-                                    <IconNotes size={20} />
-                                </IconButton>
+                                <Button
+                                    variant="outlined"
+                                    color="primary"
+                                    onClick={() => setRequestList(true)}
+                                    startIcon={<IconNotes size={16} />}
+                                    sx={{textTransform: 'none', fontWeight: 500, whiteSpace: 'nowrap', flexShrink: 0}}
+                                >
+                                    {t('Requests')}
+                                </Button>
                             </Badge>
                             
-                            <Tooltip title={t('Column visibility')}>
-                                <IconButton onClick={(e) => setAnchorEl2(e.currentTarget)} color="primary" size="small">
-                                    <IconEye size={20}/>
-                                </IconButton>
-                            </Tooltip>
+                                <ColumnsButton onClick={(e) => setAnchorEl2(e.currentTarget)} />
 
-                            {canManageTimesheetAccess && (
-                            <Tooltip title={t('Settings')}>
-                                <IconButton onClick={handleSettingOpen} color="primary" size="small">
-                                    <IconSettings size={20}/>
-                                </IconButton>
-                            </Tooltip>
-                            )}
-
+                            {/* Settings live under System Administration › Admin General › General; this drawer only
+                                opens from a project's Shift Management shortcut. */}
                             {settingsMounted && (
                                 <Settings
                                     settingOpen={settingOpen}
@@ -3190,6 +3406,7 @@ const TimeClock = ({queryParams}: Props) => {
                                 aria-haspopup="true"
                                 aria-expanded={openMenu ? 'true' : undefined}
                                 onClick={handleClick}
+                                sx={toolbarIconButtonSx}
                             >
                                 <IconDotsVertical width={18}/>
                             </IconButton>
@@ -3296,7 +3513,7 @@ const TimeClock = ({queryParams}: Props) => {
                         <IconButton
                             aria-label={t('Close')}
                             onClick={handleFilterClose}
-                            size="large"
+                            size="small"
                             sx={{
                                 position: 'absolute',
                                 right: 12,
@@ -3304,11 +3521,9 @@ const TimeClock = ({queryParams}: Props) => {
                                 color: (theme) => theme.palette.grey[900],
                                 backgroundColor: 'transparent',
                                 zIndex: 10,
-                                width: 50,
-                                height: 50,
                             }}
                         >
-                            <IconX size={40} style={{width: 40, height: 40}}/>
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
                     <DialogContent sx={{overflowX: 'hidden'}}>
@@ -3354,7 +3569,7 @@ const TimeClock = ({queryParams}: Props) => {
                         <IconButton
                             aria-label={t('Close')}
                             onClick={handleTypeFilterClose}
-                            size="large"
+                            size="small"
                             sx={{
                                 position: 'absolute',
                                 right: 12,
@@ -3362,45 +3577,24 @@ const TimeClock = ({queryParams}: Props) => {
                                 color: (theme) => theme.palette.grey[900],
                                 backgroundColor: 'transparent',
                                 zIndex: 10,
-                                width: 50,
-                                height: 50,
                             }}
                         >
-                            <IconX size={40} style={{width: 40, height: 40}}/>
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
                     <DialogContent sx={{overflowX: 'hidden'}}>
                         <Stack spacing={1.5} mt={1} sx={{width: '100%', minWidth: 0}}>
-                            <FormControl fullWidth>
-                                <Select
-                                    value={tempTypeFilter}
-                                    onChange={(event) => setTempTypeFilter(String(event.target.value))}
-                                    size="small"
-                                    sx={{
-                                        minHeight: 56,
-                                        '& .MuiSelect-select': {
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            minHeight: '39px !important',
-                                        },
-                                        '& .MuiOutlinedInput-notchedOutline': {
-                                            borderColor: '#e0e0e0'
-                                        },
-                                        '&:hover .MuiOutlinedInput-notchedOutline': {
-                                            borderColor: '#bdbdbd',
-                                        },
-                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                            borderColor: '#50ABFF',
-                                        },
-                                    }}
-                                >
-                                    {TIME_CLOCK_TYPE_OPTIONS.map((option) => (
-                                        <MenuItem key={option.value} value={option.value}>
-                                            {t(option.label)}
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
+                            <FilterSelect
+                                label={t('Type')}
+                                value={tempTypeFilter}
+                                options={typeFilterOptions.map((option) => ({
+                                    value: option.value,
+                                    label: t(option.label),
+                                }))}
+                                emptyValue="all_data"
+                                placeholder={t('All Data')}
+                                onChange={(v) => setTempTypeFilter(String(v))}
+                            />
                         </Stack>
                     </DialogContent>
                     <DialogActions>
@@ -3504,10 +3698,10 @@ const TimeClock = ({queryParams}: Props) => {
                                     variant="contained"
                                     color="primary"
                                     size="small"
-                                    onClick={handleMarkAsPaid}
+                                    onClick={() => handleMarkAsPaid('paid')}
                                     disabled={isTimesheetActionPending || !timesheetActionAccess.paid}
                                     startIcon={
-                                        isPaidActionPending
+                                        isPaidActionPending && paidActionType === 'paid'
                                             ? <CircularProgress size={15} color="inherit"/>
                                             : undefined
                                     }
@@ -3521,6 +3715,35 @@ const TimeClock = ({queryParams}: Props) => {
                                     }}
                                 >
                                     {t('Paid')}
+                                </Button>
+                                </ActionPermissionTooltip>
+
+                                <ActionPermissionTooltip
+                                    allowed={timesheetActionAccess.paid_by_invoice}
+                                    title={t("You don't have permission to mark timesheets as paid by invoice")}
+                                >
+                                <Button
+                                    variant="contained"
+                                    color="secondary"
+                                    size="small"
+                                    onClick={() => handleMarkAsPaid('paid_by_invoice')}
+                                    disabled={isTimesheetActionPending || !timesheetActionAccess.paid_by_invoice}
+                                    startIcon={
+                                        isPaidActionPending && paidActionType === 'paid_by_invoice'
+                                            ? <CircularProgress size={15} color="inherit"/>
+                                            : undefined
+                                    }
+                                    sx={{
+                                        px: 2.5,
+                                        textTransform: 'none',
+                                        fontWeight: 600,
+                                        borderRadius: '8px',
+                                        boxShadow: 'none',
+                                        whiteSpace: 'nowrap',
+                                        '&:hover': {boxShadow: 'none'}
+                                    }}
+                                >
+                                    {t('Paid by Invoice')}
                                 </Button>
                                 </ActionPermissionTooltip>
 
@@ -3543,7 +3766,7 @@ const TimeClock = ({queryParams}: Props) => {
 
                                 <Button
                                     size="small"
-                                    variant="outlined"
+                                    variant="contained"
                                     color="primary"
                                     sx={{px: 2.5, textTransform: 'none', fontWeight: 600, borderRadius: '8px'}}
                                     onClick={handleExportClick}
@@ -3666,7 +3889,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                     backgroundColor: '#f8fafc',
                                                 },
                                                 '& .MuiFormControlLabel-label': {
-                                                    fontSize: '14px',
+                                                    fontSize: "0.875rem",
                                                     lineHeight: 1.35,
                                                     whiteSpace: 'nowrap',
                                                     fontWeight: 600,
@@ -3705,7 +3928,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                         backgroundColor: '#f8fafc',
                                                     },
                                                     '& .MuiFormControlLabel-label': {
-                                                        fontSize: '14px',
+                                                        fontSize: "0.875rem",
                                                         lineHeight: 1.35,
                                                         whiteSpace: 'nowrap',
                                                     },
@@ -3732,7 +3955,7 @@ const TimeClock = ({queryParams}: Props) => {
                     </Box>
                 </Popover>
 
-                <Divider/>
+                <Divider sx={{borderColor: '#e0e3e6'}}/>
 
                 <TableContainer
                     sx={{
@@ -3745,7 +3968,6 @@ const TimeClock = ({queryParams}: Props) => {
                     <Table
                         stickyHeader
                         sx={{
-                            minWidth: 1600,
                             tableLayout: 'auto',
                         }}
                     >
@@ -3764,9 +3986,16 @@ const TimeClock = ({queryParams}: Props) => {
                                                     position: 'sticky',
                                                     top: 0,
                                                     zIndex: 11,
-                                                    p: 0,
+                                                    py: 0,
+                                                    px: 1,
+                                                    height: 47,
                                                     whiteSpace: 'nowrap',
+                                                    backgroundColor: '#f1f3f4',
+                                                    ...(header.id === 'conflicts' && {width: '1%', px: 0.5}),
+                                                    borderBottom: '1px solid #e0e3e6',
                                                 }}
+                                                // Inline so it beats the global 110px header min-width (MUI styles sit in a lower CSS layer).
+                                                style={header.id === 'conflicts' ? {minWidth: 0} : undefined}
                                             >
                                                 <Box
                                                     onClick={header.column.getToggleSortingHandler()}
@@ -3774,9 +4003,9 @@ const TimeClock = ({queryParams}: Props) => {
                                                         cursor: isSortable ? 'pointer' : 'default',
                                                         border: '2px solid transparent',
                                                         borderRadius: '6px',
-                                                        py: 1.5,
-                                                        ml: 0.5,
-                                                        fontWeight: isActive ? 600 : 500,
+                                                        py: 1,
+                                                        fontWeight: 500,
+                                                        color: '#11142d',
                                                         display: 'inline-flex',
                                                         alignItems: 'center',
                                                         justifyContent: 'center',
@@ -3784,7 +4013,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                         '&:hover .hoverIcon': {opacity: 1},
                                                     }}
                                                 >
-                                                    <Typography variant="body2" component="span">
+                                                    <Typography variant="body2" component="span" sx={{fontSize: '0.8125rem', fontWeight: 500}}>
                                                         {typeof header.column.columnDef.header === 'string'
                                                             ? t(header.column.columnDef.header)
                                                             : flexRender(header.column.columnDef.header, header.getContext())}
@@ -3798,7 +4027,7 @@ const TimeClock = ({queryParams}: Props) => {
                                                                 transition: 'opacity 0.2s',
                                                                 opacity: isActive ? 1 : 0,
                                                                 fontSize: '0.9rem',
-                                                                color: isActive ? '#000' : '#888',
+                                                                color: 'primary.main',
                                                             }}
                                                         >
                                                             {isActive ? (isAsc ? '↑' : '↓') : '↑'}
@@ -3850,12 +4079,20 @@ const TimeClock = ({queryParams}: Props) => {
                                         sx={{
                                             cursor: 'pointer',
                                             transition: 'background-color 0.2s ease',
+                                            '&.MuiTableRow-hover:hover': {backgroundColor: '#f0f5fa'},
                                         }}
                                     >
                                         {row.getVisibleCells().map((cell) => (
                                             <TableCell
                                                 key={cell.id}
-                                                sx={{padding: '10px'}}
+                                                sx={{
+                                                    height: 61,
+                                                    py: 1,
+                                                    px: 1,
+                                                    fontSize: '0.875rem',
+                                                    borderBottom: '1px solid #e0e3e6',
+                                                    ...(cell.column.id === 'conflicts' && {width: '1%', px: 0.5}),
+                                                }}
                                                 align="left"
                                             >
                                                 {flexRender(
@@ -3962,8 +4199,6 @@ const TimeClock = ({queryParams}: Props) => {
                         boxShadow: 'none',
                         overflow: 'hidden',
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
                     },
                 }}
             >
@@ -3986,8 +4221,6 @@ const TimeClock = ({queryParams}: Props) => {
                         boxShadow: 'none',
                         overflow: 'hidden',
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
                     },
                 }}
             >
@@ -4011,8 +4244,6 @@ const TimeClock = ({queryParams}: Props) => {
                         boxShadow: 'none',
                         overflow: 'hidden',
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
                     },
                 }}
             >
@@ -4036,8 +4267,6 @@ const TimeClock = ({queryParams}: Props) => {
                         boxShadow: 'none',
                         overflow: 'hidden',
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
                     },
                 }}
             >
@@ -4054,13 +4283,12 @@ const TimeClock = ({queryParams}: Props) => {
             
             {/* Request list */}
             {requestListMounted && (
-                <UserRequests
+                <RequestsDrawer
                     open={requestList}
-                    onRequestCountChange={(count: number) => setRequestCount(count || 0)}
                     onClose={() => setRequestList(false)}
-                    onDataRefresh={refreshTimeClockData}
-                    isAdmin={true}
-                    showRequestActions
+                    onMutated={async () => {
+                        await Promise.all([refreshTimeClockData(), fetchRequestCount()]);
+                    }}
                 />
             )}
 
@@ -4110,10 +4338,10 @@ const TimeClock = ({queryParams}: Props) => {
                             flexShrink: 0,
                         }}
                     >
-                        <Typography sx={{fontSize: '1rem', fontWeight: 700}}>
+                        <Typography sx={{fontSize: '1rem', fontWeight: 600}}>
                             {relatedListView === 'expense'
                                 ? t('Expense')
-                                : relatedListView === 'group' ? t('Group Report') : t('Pricework')}
+                                : t('Pricework')}
                         </Typography>
                         <Tooltip title={t('Close')}>
                             <IconButton size="small" onClick={() => setRelatedListView(null)}>
@@ -4124,11 +4352,6 @@ const TimeClock = ({queryParams}: Props) => {
                     <Box sx={{flex: 1, minHeight: 0, overflow: 'hidden'}}>
                         {relatedListView === 'expense' && <ExpenseList embedded />}
                         {relatedListView === 'pricework' && <PriceworkList embedded />}
-                        {relatedListView === 'group' && (
-                            <Box sx={{height: '100%', overflow: 'auto', p: 2}}>
-                                <GroupAnalytics embedded />
-                            </Box>
-                        )}
                     </Box>
                 </Box>
             </Drawer>
@@ -4144,8 +4367,6 @@ const TimeClock = ({queryParams}: Props) => {
                         boxShadow: 'none',
                         overflow: 'hidden',
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
                     },
                 }}
             >
@@ -4157,7 +4378,7 @@ const TimeClock = ({queryParams}: Props) => {
                         initialFrom={startDate || defaultStart}
                         initialTo={endDate || defaultEnd}
                         onDataRefresh={async () => {
-                            await fetchData(startDate || defaultStart, endDate || defaultEnd);
+                            await refreshAfterChange(startDate || defaultStart, endDate || defaultEnd);
                         }}
                     />
                 )}
@@ -4174,8 +4395,6 @@ const TimeClock = ({queryParams}: Props) => {
                         boxShadow: 'none',
                         overflow: 'hidden',
                         width: '504px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
                     },
                 }}
             >
@@ -4215,8 +4434,8 @@ const TimeClock = ({queryParams}: Props) => {
                         setConfirmDialog(null);
                     }}
                     onConfirm={handleConfirmAction}
-                    title={confirmDialog.actionType === 'lock' ? 'Lock Timesheets' : confirmDialog.actionType === 'unlock' ? 'Unlock Timesheets' : confirmDialog.actionType === 'delete' ? 'Delete Time-clock Records' : 'Mark as Paid'}
-                    message={confirmDialog.actionType === 'lock' ? 'Are you sure you want to lock the selected timesheets?' : confirmDialog.actionType === 'unlock' ? 'Are you sure you want to unlock the selected timesheets?' : confirmDialog.actionType === 'delete' ? `Are you sure you want to delete all worklogs, leave, penalties, pricework and expenses for ${selectedRowIds.size} selected user(s) from ${format(startDate || defaultStart, 'dd MMM yyyy')} to ${format(endDate || defaultEnd, 'dd MMM yyyy')}? This action cannot be undone.` : 'Are you sure you want to mark the selected timesheets as paid?'}
+                    title={confirmDialog.actionType === 'lock' ? 'Lock Timesheets' : confirmDialog.actionType === 'unlock' ? 'Unlock Timesheets' : confirmDialog.actionType === 'delete' ? 'Delete Time-clock Records' : `Mark as ${PAID_ACTION_LABELS[confirmDialog.actionType]}`}
+                    message={confirmDialog.actionType === 'lock' ? 'Are you sure you want to lock the selected timesheets?' : confirmDialog.actionType === 'unlock' ? 'Are you sure you want to unlock the selected timesheets?' : confirmDialog.actionType === 'delete' ? `Are you sure you want to delete all worklogs, leave, penalties, pricework and expenses for ${selectedRowIds.size} selected user(s) from ${format(startDate || defaultStart, 'dd MMM yyyy')} to ${format(endDate || defaultEnd, 'dd MMM yyyy')}? This action cannot be undone.` : `Are you sure you want to mark the selected timesheets as ${PAID_ACTION_LABELS[confirmDialog.actionType].toLowerCase()}?`}
                     conflictCount={confirmDialog.conflictCount}
                     actionType={confirmDialog.actionType}
                 />
@@ -4247,7 +4466,7 @@ const TimeClock = ({queryParams}: Props) => {
                 >
                     <CircularProgress size={28} />
                     <Typography variant="body2" fontWeight={600} color="text.primary">
-                        Marking as Paid...
+                        Marking as {PAID_ACTION_LABELS[paidActionType]}...
                     </Typography>
                 </Box>
             </Backdrop>

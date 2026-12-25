@@ -260,7 +260,7 @@ export default function PermissionHistoryDrawer({open, onClose}: Props) {
                 <MiniSwitch checked={state.new} muted={!changed}/>
                 <Typography
                     fontSize={11}
-                    fontWeight={700}
+                    fontWeight={600}
                     color={changed ? color : 'text.disabled'}
                     noWrap
                 >
@@ -356,9 +356,9 @@ export default function PermissionHistoryDrawer({open, onClose}: Props) {
                                         : (affectedUser ? item.affected_user_image : item.user_image) ?? undefined
                                 }
                                 sx={{
-                                    width: 38,
-                                    height: 38,
-                                    fontSize: 14,
+                                    width: 32,
+                                    height: 32,
+                                    fontSize: "0.875rem",
                                     fontWeight: 600,
                                     bgcolor: alpha(theme.palette.primary.main, 0.12),
                                     color: 'primary.main',
@@ -511,7 +511,7 @@ export default function PermissionHistoryDrawer({open, onClose}: Props) {
                         <IconArrowLeft size={18}/>
                     </IconButton>
                     <Box minWidth={0}>
-                        <Typography fontWeight={700} fontSize={17} noWrap>
+                        <Typography fontWeight={600} fontSize={17} noWrap>
                             {t('Permission History')}
                         </Typography>
                         <Typography fontSize={12.5} color="text.secondary" noWrap>
@@ -573,7 +573,7 @@ export default function PermissionHistoryDrawer({open, onClose}: Props) {
                             <Box key={group.date} mb={1}>
                                 <Typography
                                     fontSize={12}
-                                    fontWeight={700}
+                                    fontWeight={600}
                                     color="text.secondary"
                                     textTransform="uppercase"
                                     letterSpacing={0.6}

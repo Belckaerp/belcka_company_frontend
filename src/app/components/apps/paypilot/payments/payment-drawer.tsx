@@ -10,8 +10,6 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
-    Drawer,
-    IconButton,
     MenuItem,
     Stack,
     Table,
@@ -22,7 +20,7 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import {IconX} from '@tabler/icons-react';
+import Drawer, {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import {useCan} from '../shared/access';
@@ -91,189 +89,189 @@ const PaymentDrawer = ({id, onClose, onChanged}: {id: number | null; onClose: ()
     };
 
     return (
-        <Drawer anchor="right" open={!!id} onClose={onClose} PaperProps={{sx: {width: {xs: '100%', md: 720}}}}>
+        <Drawer anchor="right" open={!!id} onClose={onClose} PaperProps={{sx: {width: {xs: '100%', md: 720}, bgcolor: '#fff'}}}>
             {!p ? (
                 <Box sx={{display: 'flex', justifyContent: 'center', py: 10}}>
                     <CircularProgress />
                 </Box>
             ) : (
-                <Box sx={{p: 3}}>
-                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={2}>
-                        <Box>
-                            <Stack direction="row" gap={1} alignItems="center">
-                                <Typography variant="h4">{money(p.amount_pence)}</Typography>
-                                <PaymentStatusChip status={p.allocation_status} />
-                            </Stack>
-                            <Typography color="text.secondary" mt={0.5}>
+                <Box sx={{display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0}}>
+                    <PopupHeader
+                        title={money(p.amount_pence)}
+                        subtitle={
+                            <>
                                 {p.customer.name} · {ukDate(p.received_on)} · {methodLabel(p.method)}
                                 {p.bank_reference && ` · ${p.bank_reference}`}
+                            </>
+                        }
+                        actions={<PaymentStatusChip status={p.allocation_status} />}
+                        onClose={onClose}
+                    />
+                    <Box sx={popupBodySx}>
+                        {p.quickbooks_id && (
+                            <Typography variant="caption" color="text.secondary" display="block" mb={1.5}>
+                                QuickBooks {p.quickbooks_id}
                             </Typography>
-                            {p.quickbooks_id && (
-                                <Typography variant="caption" color="text.secondary">
-                                    QuickBooks {p.quickbooks_id}
-                                </Typography>
-                            )}
-                        </Box>
-                        <IconButton onClick={onClose} aria-label="Close">
-                            <IconX size={20} />
-                        </IconButton>
-                    </Stack>
-
-                    <Stack direction="row" gap={2} mb={2.5}>
-                        {[
-                            ['Received', money(p.amount_pence)],
-                            ['Allocated', money(p.allocated_pence)],
-                            ['Unallocated', money(p.unallocated_pence)],
-                        ].map(([l, v]) => (
-                            <Box key={l} sx={{flex: 1, p: 1.5, border: 1, borderColor: 'divider', borderRadius: 2}}>
-                                <Typography variant="caption" color="text.secondary">
-                                    {l}
-                                </Typography>
-                                <Typography fontWeight={700} color={l === 'Unallocated' && p.unallocated_pence > 0 ? 'warning.main' : undefined}>
-                                    {v}
-                                </Typography>
-                            </Box>
-                        ))}
-                    </Stack>
-
-                    <Stack direction="row" gap={1} flexWrap="wrap" mb={2.5}>
-                        {can.recordPayment && p.unallocated_pence > 0 && !allocating && (
-                            <Button variant="contained" onClick={() => setAllocating(true)}>
-                                Allocate
-                            </Button>
                         )}
-                        {can.recordPayment && (
+
+                        <Stack direction="row" gap={2} mb={2.5}>
+                            {[
+                                ['Received', money(p.amount_pence)],
+                                ['Allocated', money(p.allocated_pence)],
+                                ['Unallocated', money(p.unallocated_pence)],
+                            ].map(([l, v]) => (
+                                <Box key={l} sx={{flex: 1, p: 1.5, border: 1, borderColor: 'divider', borderRadius: 2}}>
+                                    <Typography variant="caption" color="text.secondary">
+                                        {l}
+                                    </Typography>
+                                    <Typography fontWeight={600} color={l === 'Unallocated' && p.unallocated_pence > 0 ? 'warning.main' : undefined}>
+                                        {v}
+                                    </Typography>
+                                </Box>
+                            ))}
+                        </Stack>
+
+                        {p.note && (
+                            <Typography variant="body2" color="text.secondary" mb={2} sx={{whiteSpace: 'pre-line'}}>
+                                {p.note}
+                            </Typography>
+                        )}
+
+                        {allocating && (
+                            <Box sx={{p: 2, mb: 3, border: 1, borderColor: 'primary.main', borderRadius: 2}}>
+                                <AllocationEditor customerId={p.customer.id} available={p.unallocated_pence} value={alloc} onChange={setAlloc} />
+                                <Stack direction="row" gap={1} justifyContent="flex-end" mt={1.5}>
+                                    <Button onClick={() => (setAllocating(false), setAlloc({}))} disabled={busy}>
+                                        Cancel
+                                    </Button>
+                                    <Button variant="contained" onClick={saveAllocation} disabled={busy}>
+                                        Save allocation
+                                    </Button>
+                                </Stack>
+                            </Box>
+                        )}
+
+                        <Typography variant="h6" mb={1}>
+                            Allocations
+                        </Typography>
+                        {p.allocations.length === 0 ? (
+                            <Typography variant="body2" color="text.secondary" mb={3}>
+                                Nothing allocated yet.
+                            </Typography>
+                        ) : (
+                            <Table size="small" sx={{mb: 3}}>
+                                <TableHead>
+                                    <TableRow>
+                                        <TableCell>Invoice</TableCell>
+                                        <TableCell>By</TableCell>
+                                        <TableCell align="right">Amount</TableCell>
+                                        <TableCell />
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                    {p.allocations.map((a: any) => (
+                                        <TableRow key={a.id} sx={{opacity: a.reversed_at ? 0.55 : 1}}>
+                                            <TableCell>
+                                                <Button size="small" sx={{p: 0, minWidth: 0}} onClick={() => setInvoiceId(a.invoice.id)}>
+                                                    {a.invoice.invoice_no}
+                                                </Button>
+                                                {a.reversed_at && (
+                                                    <Typography variant="caption" color="error.main" display="block">
+                                                        Reversed by {a.reversed_by_name}: {a.reversal_reason}
+                                                    </Typography>
+                                                )}
+                                            </TableCell>
+                                            <TableCell>
+                                                {a.allocated_by_name}
+                                                <Typography variant="caption" color="text.secondary" display="block">
+                                                    {new Date(a.allocated_at).toLocaleString('en-GB', {dateStyle: 'short', timeStyle: 'short'})}
+                                                </Typography>
+                                            </TableCell>
+                                            <TableCell align="right" sx={{textDecoration: a.reversed_at ? 'line-through' : undefined}}>
+                                                {money(a.amount_pence)}
+                                            </TableCell>
+                                            <TableCell align="right">
+                                                {!a.reversed_at && can.recordPayment && (
+                                                    <Button size="small" color="error" onClick={() => setReverse({id: a.id, reason: ''})}>
+                                                        Reverse
+                                                    </Button>
+                                                )}
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        )}
+
+                        <Typography variant="h6" mb={1}>
+                            Queries to QS
+                        </Typography>
+                        {p.queries.length === 0 && (
+                            <Typography variant="body2" color="text.secondary">
+                                None.
+                            </Typography>
+                        )}
+                        <Stack gap={1.5}>
+                            {p.queries.map((q: any) => (
+                                <Box key={q.id} sx={{p: 1.5, border: 1, borderColor: q.status === 'open' ? 'warning.main' : 'divider', borderRadius: 2}}>
+                                    <Stack direction="row" justifyContent="space-between" gap={1}>
+                                        <Typography variant="body2">
+                                            <b>{q.asked_by_name}</b>
+                                            {q.assigned_to_name && ` → ${q.assigned_to_name}`}: {q.question}
+                                        </Typography>
+                                        <Chip size="small" label={q.status} color={q.status === 'open' ? 'warning' : q.status === 'answered' ? 'success' : 'default'} />
+                                    </Stack>
+                                    {q.answer && (
+                                        <Alert severity="success" icon={false} sx={{mt: 1}}>
+                                            <b>{q.answered_by_name}:</b> {q.answer}
+                                        </Alert>
+                                    )}
+                                    {q.status !== 'closed' && can.answerQueries && (
+                                        <Stack direction="row" gap={1} mt={1}>
+                                            <TextField
+                                                fullWidth
+                                                placeholder={q.answer ? 'Update the answer' : 'Which invoices does it cover?'}
+                                                value={answers[q.id] ?? ''}
+                                                onChange={(e) => setAnswers({...answers, [q.id]: e.target.value})}
+                                            />
+                                            <Button
+                                                variant="outlined"
+                                                disabled={busy || !(answers[q.id] ?? '').trim()}
+                                                onClick={() => post('paypilot/queries/answer', {id: q.id, answer: answers[q.id].trim()}, () => setAnswers({...answers, [q.id]: ''}))}
+                                            >
+                                                Answer
+                                            </Button>
+                                        </Stack>
+                                    )}
+                                    {q.status !== 'closed' && can.recordPayment && (
+                                        <Button size="small" sx={{mt: 1}} onClick={() => post('paypilot/queries/close', {id: q.id})} disabled={busy}>
+                                            Close query
+                                        </Button>
+                                    )}
+                                </Box>
+                            ))}
+                        </Stack>
+                    </Box>
+                    {can.recordPayment && (
+                        <PopupFooter
+                            start={
+                                p.allocated_pence === 0 && (
+                                    <Button color="error" onClick={() => setConfirmDelete(true)}>
+                                        Delete payment
+                                    </Button>
+                                )
+                            }
+                        >
                             <Button variant="outlined" onClick={openQuery}>
                                 Ask QS what it covers
                             </Button>
-                        )}
-                        {can.recordPayment && p.allocated_pence === 0 && (
-                            <Button color="error" onClick={() => setConfirmDelete(true)}>
-                                Delete payment
-                            </Button>
-                        )}
-                    </Stack>
-                    {p.note && (
-                        <Typography variant="body2" color="text.secondary" mb={2} sx={{whiteSpace: 'pre-line'}}>
-                            {p.note}
-                        </Typography>
-                    )}
-
-                    {allocating && (
-                        <Box sx={{p: 2, mb: 3, border: 1, borderColor: 'primary.main', borderRadius: 2}}>
-                            <AllocationEditor customerId={p.customer.id} available={p.unallocated_pence} value={alloc} onChange={setAlloc} />
-                            <Stack direction="row" gap={1} justifyContent="flex-end" mt={1.5}>
-                                <Button onClick={() => (setAllocating(false), setAlloc({}))} disabled={busy}>
-                                    Cancel
+                            {p.unallocated_pence > 0 && !allocating && (
+                                <Button variant="contained" color="primary" onClick={() => setAllocating(true)}>
+                                    Allocate
                                 </Button>
-                                <Button variant="contained" onClick={saveAllocation} disabled={busy}>
-                                    Save allocation
-                                </Button>
-                            </Stack>
-                        </Box>
+                            )}
+                        </PopupFooter>
                     )}
-
-                    <Typography variant="h6" mb={1}>
-                        Allocations
-                    </Typography>
-                    {p.allocations.length === 0 ? (
-                        <Typography variant="body2" color="text.secondary" mb={3}>
-                            Nothing allocated yet.
-                        </Typography>
-                    ) : (
-                        <Table size="small" sx={{mb: 3}}>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell>Invoice</TableCell>
-                                    <TableCell>By</TableCell>
-                                    <TableCell align="right">Amount</TableCell>
-                                    <TableCell />
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {p.allocations.map((a: any) => (
-                                    <TableRow key={a.id} sx={{opacity: a.reversed_at ? 0.55 : 1}}>
-                                        <TableCell>
-                                            <Button size="small" sx={{p: 0, minWidth: 0}} onClick={() => setInvoiceId(a.invoice.id)}>
-                                                {a.invoice.invoice_no}
-                                            </Button>
-                                            {a.reversed_at && (
-                                                <Typography variant="caption" color="error.main" display="block">
-                                                    Reversed by {a.reversed_by_name}: {a.reversal_reason}
-                                                </Typography>
-                                            )}
-                                        </TableCell>
-                                        <TableCell>
-                                            {a.allocated_by_name}
-                                            <Typography variant="caption" color="text.secondary" display="block">
-                                                {new Date(a.allocated_at).toLocaleString('en-GB', {dateStyle: 'short', timeStyle: 'short'})}
-                                            </Typography>
-                                        </TableCell>
-                                        <TableCell align="right" sx={{textDecoration: a.reversed_at ? 'line-through' : undefined}}>
-                                            {money(a.amount_pence)}
-                                        </TableCell>
-                                        <TableCell align="right">
-                                            {!a.reversed_at && can.recordPayment && (
-                                                <Button size="small" color="error" onClick={() => setReverse({id: a.id, reason: ''})}>
-                                                    Reverse
-                                                </Button>
-                                            )}
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    )}
-
-                    <Typography variant="h6" mb={1}>
-                        Queries to QS
-                    </Typography>
-                    {p.queries.length === 0 && (
-                        <Typography variant="body2" color="text.secondary">
-                            None.
-                        </Typography>
-                    )}
-                    <Stack gap={1.5}>
-                        {p.queries.map((q: any) => (
-                            <Box key={q.id} sx={{p: 1.5, border: 1, borderColor: q.status === 'open' ? 'warning.main' : 'divider', borderRadius: 2}}>
-                                <Stack direction="row" justifyContent="space-between" gap={1}>
-                                    <Typography variant="body2">
-                                        <b>{q.asked_by_name}</b>
-                                        {q.assigned_to_name && ` → ${q.assigned_to_name}`}: {q.question}
-                                    </Typography>
-                                    <Chip size="small" label={q.status} color={q.status === 'open' ? 'warning' : q.status === 'answered' ? 'success' : 'default'} />
-                                </Stack>
-                                {q.answer && (
-                                    <Alert severity="success" icon={false} sx={{mt: 1}}>
-                                        <b>{q.answered_by_name}:</b> {q.answer}
-                                    </Alert>
-                                )}
-                                {q.status !== 'closed' && can.answerQueries && (
-                                    <Stack direction="row" gap={1} mt={1}>
-                                        <TextField
-                                            size="small"
-                                            fullWidth
-                                            placeholder={q.answer ? 'Update the answer' : 'Which invoices does it cover?'}
-                                            value={answers[q.id] ?? ''}
-                                            onChange={(e) => setAnswers({...answers, [q.id]: e.target.value})}
-                                        />
-                                        <Button
-                                            variant="outlined"
-                                            disabled={busy || !(answers[q.id] ?? '').trim()}
-                                            onClick={() => post('paypilot/queries/answer', {id: q.id, answer: answers[q.id].trim()}, () => setAnswers({...answers, [q.id]: ''}))}
-                                        >
-                                            Answer
-                                        </Button>
-                                    </Stack>
-                                )}
-                                {q.status !== 'closed' && can.recordPayment && (
-                                    <Button size="small" sx={{mt: 1}} onClick={() => post('paypilot/queries/close', {id: q.id})} disabled={busy}>
-                                        Close query
-                                    </Button>
-                                )}
-                            </Box>
-                        ))}
-                    </Stack>
                 </Box>
             )}
 

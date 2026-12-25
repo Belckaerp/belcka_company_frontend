@@ -32,7 +32,6 @@ import {
 import { createColumnHelper } from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
 import {
-  IconEye,
   IconNotes,
   IconSearch,
   IconSettings,
@@ -69,6 +68,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const TablePagination = () => {
   const [data, setData] = useState<LeaveList[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -385,7 +385,7 @@ const TablePagination = () => {
   return (
     <Box
       sx={{
-        height: "calc(100vh - 100px)",
+        height: "calc(100vh - var(--page-offset, 100px))",
         display: "flex",
         flexDirection: "column",
       }}
@@ -440,13 +440,7 @@ const TablePagination = () => {
               Archive
             </Button>
           )}
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ ml: 1 }}
-            color="primary"
-          >
-            <IconEye />
-          </IconButton>
+          <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
           <Popover
             open={Boolean(anchorEl2)}
             anchorEl={anchorEl2}
@@ -542,7 +536,7 @@ const TablePagination = () => {
                             backgroundColor: "#f8fafc",
                           },
                           "& .MuiFormControlLabel-label": {
-                            fontSize: "14px",
+                            fontSize: "0.875rem",
                             lineHeight: 1.35,
                             whiteSpace: "nowrap",
                             fontWeight: 600,
@@ -581,7 +575,7 @@ const TablePagination = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                             },
@@ -774,8 +768,8 @@ const TablePagination = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -797,7 +791,7 @@ const TablePagination = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -862,7 +856,7 @@ const TablePagination = () => {
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),

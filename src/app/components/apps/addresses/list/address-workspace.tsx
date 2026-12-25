@@ -22,16 +22,19 @@ import {
   ListItemIcon,
   Menu,
   MenuItem,
+  Paper,
   FormControlLabel,
   Slider,
   Stack,
   Switch,
+  Tab,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
+  Tabs,
   TextField,
   Tooltip,
   ToggleButton,
@@ -54,7 +57,6 @@ import {
   IconDotsVertical,
   IconFileExport,
   IconFileImport,
-  IconList,
   IconMap,
   IconMapPin,
   IconNotes,
@@ -78,6 +80,7 @@ import ExcelImportModal from "@/app/components/common/ExcelImportModal";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { useServerTable } from "@/hooks/useServerTable";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
+import { moreButtonSx, pillTabsSx, statusBadgeSx, type StatusTone, modalFooterSx } from "@/utils/theme/compactTokens";
 
 dayjs.extend(customParseFormat);
 
@@ -305,6 +308,35 @@ function hasPoint(lat?: number | null, lng?: number | null) {
   return Number.isFinite(lat) && Number.isFinite(lng);
 }
 
+const CLUSTER_RADIUS_PX = 44;
+const PIN_PATH =
+  "M12 0C5.37 0 0 5.37 0 12c0 8.4 10.2 18.6 11.2 19.6a1.1 1.1 0 0 0 1.6 0C13.8 30.6 24 20.4 24 12 24 5.37 18.63 0 12 0z";
+
+function clusterPins(pins: ParentAddress[], zoom: number) {
+  const clusters: { lat: number; lng: number; members: ParentAddress[] }[] = [];
+  for (const item of pins) {
+    const lat = Number(item.lat);
+    const lng = Number(item.lng);
+    const cos = Math.cos((lat * Math.PI) / 180);
+    const threshold =
+      (CLUSTER_RADIUS_PX * 156543.03392 * cos) / Math.pow(2, zoom);
+    const match = clusters.find((c) => {
+      const dLat = (c.lat - lat) * 111320;
+      const dLng = (c.lng - lng) * 111320 * cos;
+      return Math.sqrt(dLat * dLat + dLng * dLng) < threshold;
+    });
+    if (match) match.members.push(item);
+    else clusters.push({ lat, lng, members: [item] });
+  }
+  return clusters.map(({ members }) => ({
+    members,
+    position: {
+      lat: members.reduce((sum, m) => sum + Number(m.lat), 0) / members.length,
+      lng: members.reduce((sum, m) => sum + Number(m.lng), 0) / members.length,
+    },
+  }));
+}
+
 export async function searchPlaces(
   query: string,
   mapsReady: boolean,
@@ -435,18 +467,29 @@ export function resolvePrediction(item: Prediction): Promise<{
   });
 }
 
+const STATUS_TONE: Record<ReturnType<typeof statusColor>, StatusTone> = {
+  success: "green",
+  warning: "amber",
+  default: "grey",
+};
+
 function StatusChip({ label }: { label?: string | null }) {
   const text = label?.trim();
   if (!text) return null;
   return (
-    <Chip
-      size="small"
-      color={statusColor(text)}
-      label={text}
-      sx={{ fontWeight: 600 }}
-    />
+    <Box component="span" sx={statusBadgeSx(STATUS_TONE[statusColor(text)])}>
+      {text}
+    </Box>
   );
 }
+
+// The address group filter, drawn like the playground's outlined dropdown button.
+const addressGroupSelectSx = {
+  minWidth: 190,
+  "& .MuiOutlinedInput-root": { borderRadius: "9px", color: "primary.main", fontWeight: 500 },
+  "& .MuiOutlinedInput-notchedOutline": { borderColor: "#a0a8ce" },
+  "& .MuiSelect-icon": { color: "primary.main" },
+} as const;
 
 function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
   const { data: session } = useSession();
@@ -550,7 +593,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
     debounceDependencies: [searchInput, companyId ?? "", typeFilter],
     enableSorting: false,
     manualSorting: true,
-    initialPagination: { pageIndex: 0, pageSize: 50 },
+    initialPagination: { pageIndex: 0, pageSize: 500 },
   });
 
   const fetchProjects = async () => {
@@ -899,24 +942,110 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
         bgcolor: "background.paper",
       }}
     >
-      <Stack
-        direction={{ xs: "column", lg: "row" }}
-        spacing={1.5}
-        alignItems={{ lg: "center" }}
-        justifyContent="space-between"
-        sx={{ px: 2.5, pt: 2.5, pb: 1.5, flexShrink: 0 }}
+      {/* Title, List / Map tabs and one toolbar row, as in the client's design playground */}
+      <Typography
+        component="h2"
+        sx={{
+          px: "20px",
+          pt: "17px",
+          pb: "6px",
+          fontSize: "1.285rem",
+          fontWeight: 500,
+          lineHeight: 1.3,
+          flexShrink: 0,
+        }}
       >
-        <Box>
-          <Typography variant="h4" fontWeight={700}>
-            Addresses
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Manage locations and their project cases in one place.
-          </Typography>
-        </Box>
+        Addresses
+      </Typography>
+      <Tabs
+        value={view}
+        onChange={(_event, next: "list" | "map") => setView(next)}
+        sx={[
+          pillTabsSx,
+          { px: "16px", py: "9px", borderBottom: 1, borderColor: "divider", flexShrink: 0 },
+        ]}
+      >
+        <Tab value="list" label="List" disableRipple />
+        <Tab value="map" label="Map" disableRipple />
+      </Tabs>
+      <Stack
+        className="list-toolbar"
+        direction={{ xs: "column", sm: "row" }}
+        justifyContent="space-between"
+        sx={{ borderBottom: 1, borderColor: "divider", flexShrink: 0 }}
+      >
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+          <TextField
+            size="small"
+            placeholder="Search addresses or postcodes"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <IconSearch size={16} />
+                </InputAdornment>
+              ),
+            }}
+          />
+          <TextField
+            select
+            size="small"
+            value={typeFilter}
+            onChange={(event) => {
+              setTypeFilter(event.target.value);
+              setPagination((current) =>
+                current.pageIndex === 0 ? current : { ...current, pageIndex: 0 },
+              );
+            }}
+            SelectProps={{
+              MenuProps: {
+                sx: { zIndex: 1600 },
+              },
+            }}
+            sx={addressGroupSelectSx}
+          >
+            <MenuItem value="all">All address groups</MenuItem>
+            {addressGroups.map((group) => (
+              <MenuItem key={group.id} value={`group:${group.id}`}>
+                {group.name}
+              </MenuItem>
+            ))}
+          </TextField>
+          {selectedAddresses.length > 0 && view === "list" ? (
+            <>
+              <Typography variant="body2" sx={{ ml: 0.5 }}>
+                {selectedAddresses.length} selected
+              </Typography>
+              <Button
+                size="small"
+                variant="contained"
+                onClick={() =>
+                  openCreatePanel(selectedAddresses.map((item) => item.id))
+                }
+              >
+                Create case
+              </Button>
+              <Button
+                size="small"
+                color="inherit"
+                onClick={() => setArchiveConfirm(true)}
+              >
+                Archive
+              </Button>
+              <Button
+                size="small"
+                color="inherit"
+                onClick={() => setSelectedById({})}
+              >
+                Clear
+              </Button>
+            </>
+          ) : null}
+        </Stack>
         <Stack direction="row" spacing={1} alignItems="center">
           <Button
-            variant="outlined"
+            variant="contained"
             startIcon={<IconPlus size={18} />}
             onClick={() => {
               setAddMode("single");
@@ -925,9 +1054,8 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
           >
             Add address
           </Button>
-
           <Button
-            variant="outlined"
+            variant="contained"
             startIcon={<IconPlus size={18} />}
             onClick={() => {
               setAddMode("group");
@@ -938,6 +1066,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
           </Button>
           <IconButton
             aria-label="Address actions"
+            sx={moreButtonSx}
             onClick={(event) => setMenuAnchor(event.currentTarget)}
           >
             <IconDotsVertical size={18} />
@@ -984,113 +1113,6 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
         </Stack>
       </Stack>
 
-      <Stack
-        direction={{ xs: "column", md: "row" }}
-        spacing={1.5}
-        alignItems={{ md: "center" }}
-        sx={{ px: 2.5, pb: 1.5 }}
-      >
-        <TextField
-          size="small"
-          placeholder="Search addresses or postcodes"
-          value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
-          sx={{ minWidth: { md: 320 } }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <IconSearch size={16} />
-              </InputAdornment>
-            ),
-          }}
-        />
-        <TextField
-          select
-          size="small"
-          value={typeFilter}
-          onChange={(event) => {
-            setTypeFilter(event.target.value);
-            setPagination((current) =>
-              current.pageIndex === 0 ? current : { ...current, pageIndex: 0 },
-            );
-          }}
-          SelectProps={{
-            MenuProps: {
-              sx: { zIndex: 1600 },
-            },
-          }}
-          sx={{ minWidth: 240 }}
-        >
-          <MenuItem value="all">All address groups</MenuItem>
-          {addressGroups.map((group) => (
-            <MenuItem key={group.id} value={`group:${group.id}`}>
-              {group.name}
-            </MenuItem>
-          ))}
-        </TextField>
-        <Box flex={1} />
-        <Typography variant="body2" color="text.secondary">
-          {totalRows} addresses
-        </Typography>
-        <ToggleButtonGroup
-          exclusive
-          size="small"
-          value={view}
-          onChange={(_event, next) => {
-            if (next) setView(next);
-          }}
-        >
-          <ToggleButton value="list">
-            <IconList size={16} />
-            <Box component="span" sx={{ ml: 0.75 }}>
-              List
-            </Box>
-          </ToggleButton>
-          <ToggleButton value="map">
-            <IconMap size={16} />
-            <Box component="span" sx={{ ml: 0.75 }}>
-              Map
-            </Box>
-          </ToggleButton>
-        </ToggleButtonGroup>
-      </Stack>
-
-      {selectedAddresses.length > 0 && view === "list" ? (
-        <Stack
-          direction="row"
-          spacing={1}
-          alignItems="center"
-          sx={{ px: 2.5, pb: 1.5, flexShrink: 0 }}
-        >
-          <Typography variant="body2">
-            {selectedAddresses.length} selected
-          </Typography>
-          <Button
-            size="small"
-            variant="contained"
-            onClick={() =>
-              openCreatePanel(selectedAddresses.map((item) => item.id))
-            }
-          >
-            Create case
-          </Button>
-          <Button
-            size="small"
-            color="inherit"
-            onClick={() => setArchiveConfirm(true)}
-          >
-            Archive
-          </Button>
-          <Button
-            size="small"
-            color="inherit"
-            onClick={() => setSelectedById({})}
-          >
-            Clear
-          </Button>
-        </Stack>
-      ) : null}
-
       <Box sx={{ flex: 1, minHeight: 0, display: "flex", overflow: "hidden" }}>
         <Box
           sx={{
@@ -1109,7 +1131,8 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
               overflow: "hidden",
               display: "flex",
               flexDirection: "column",
-              px: 2.5,
+              // The list runs edge to edge like the other lists; the map keeps a margin.
+              ...(view === "map" && { px: 2.5, pt: 1.5 }),
             }}
           >
             {view === "map" ? (
@@ -1134,16 +1157,15 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
               />
             ) : (
               <TableContainer sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-                <Table stickyHeader size="small">
+                <Table stickyHeader sx={{ "--table-row-height": "53px" }}>
                   <TableHead>
                     <TableRow>
-                      <TableCell padding="checkbox" sx={stickyHeadCell} />
-                      <TableCell width={48} sx={stickyHeadCell} />
+                      {/* checkbox and arrow columns only as wide as their controls */}
+                      <TableCell padding="checkbox" sx={{ ...stickyHeadCell, width: 50, minWidth: "50px !important", p: 0, "&::after": { display: "none !important" } }} />
+                      <TableCell sx={{ ...stickyHeadCell, width: 50, minWidth: "50px !important", px: 0, "&::after": { display: "none !important" } }} />
                       <TableCell sx={stickyHeadCell}>Address</TableCell>
                       <TableCell sx={stickyHeadCell}>Location</TableCell>
-                      <TableCell align="right" sx={stickyHeadCell}>
-                        Cases
-                      </TableCell>
+                      <TableCell sx={stickyHeadCell}>Cases</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -1175,9 +1197,15 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                         return (
                           <React.Fragment key={address.id}>
                             <TableRow hover>
-                              <TableCell padding="checkbox">
+                              <TableCell padding="checkbox" sx={{ width: 50, p: 0 }}>
                                 <CustomCheckbox
                                   size="small"
+                                  sx={{
+                                    display: "flex",
+                                    width: "fit-content",
+                                    mx: "auto",
+                                    "& span": { ml: 0 },
+                                  }}
                                   checked={Boolean(selectedById[address.id])}
                                   onChange={() => {
                                     setSelectedById((current) => {
@@ -1190,7 +1218,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                   }}
                                 />
                               </TableCell>
-                              <TableCell>
+                              <TableCell sx={{ width: 50, pl: "18px", pr: 0 }}>
                                 <IconButton
                                   size="small"
                                   onClick={() => toggleExpanded(address)}
@@ -1214,7 +1242,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                   flexWrap="wrap"
                                   useFlexGap
                                 >
-                                  <Typography fontWeight={700}>
+                                  <Typography className="f-14">
                                     {addressTitle(address)}
                                   </Typography>
                                 </Stack>
@@ -1223,20 +1251,22 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                 sx={{ cursor: "pointer" }}
                                 onClick={() => toggleExpanded(address)}
                               >
-                                <Typography
-                                  variant="body2"
-                                  color="text.secondary"
-                                >
+                                <Typography className="f-14">
                                   {addressSubtitle(address)}
                                 </Typography>
                               </TableCell>
-                              <TableCell align="right">
+                              <TableCell>
                                 <Stack
                                   direction="row"
-                                  spacing={0.5}
-                                  justifyContent="flex-end"
+                                  spacing={1}
                                   alignItems="center"
                                 >
+                                  <Box
+                                    component="span"
+                                    sx={statusBadgeSx(address.cases ? "blue" : "grey")}
+                                  >
+                                    {`${address.cases ?? 0} ${address.cases === 1 ? "case" : "cases"}`}
+                                  </Box>
                                   <Button
                                     size="small"
                                     variant="outlined"
@@ -1268,11 +1298,6 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                       <IconMap size={18} />
                                     </IconButton>
                                   </Tooltip>
-                                  <Chip
-                                    size="small"
-                                    variant="outlined"
-                                    label={`${address.cases ?? 0} ${address.cases === 1 ? "case" : "cases"}`}
-                                  />
                                 </Stack>
                               </TableCell>
                             </TableRow>
@@ -1400,7 +1425,7 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
                                                       color: "text.secondary",
                                                       fontFamily: "monospace",
                                                       fontSize: 11,
-                                                      fontWeight: 700,
+                                                      fontWeight: 600,
                                                       lineHeight: "18px",
                                                       flexShrink: 0,
                                                     }}
@@ -1493,352 +1518,351 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
           ) : null}
         </Box>
 
-        {panel ? (
-          <Box
-            sx={{
-              width: { xs: "100%", md: 400 },
-              flexShrink: 0,
-              borderLeft: 1,
-              borderColor: "divider",
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <Stack
-              direction="row"
-              alignItems="flex-start"
-              justifyContent="space-between"
-              sx={{ p: 2 }}
+        <Dialog
+          open={Boolean(panel)}
+          onClose={() => setPanel(null)}
+          fullWidth
+          maxWidth="sm"
+          PaperProps={{ sx: { borderRadius: 3 } }}
+        >
+          {panel ? (
+            <Box
+              sx={{
+                minHeight: 0,
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+              }}
             >
-              <Box>
-                <Typography variant="h6" fontWeight={700}>
-                  {panel.mode === "address"
-                    ? "Edit address"
-                    : panel.caseId
-                      ? "Edit case"
-                      : "Create case"}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {panel.mode === "address"
-                    ? "Shared location details for every case."
-                    : panel.caseId
-                      ? "Project, scope and progress for this case."
-                      : panel.addressIds.length > 1
-                        ? "Creates a separate case for each selected address."
-                        : "Allocates this address to a project."}
-                </Typography>
-              </Box>
-              <IconButton
-                aria-label="Close panel"
-                onClick={() => setPanel(null)}
+              <Stack
+                direction="row"
+                alignItems="flex-start"
+                justifyContent="space-between"
+                sx={{ p: 2 }}
               >
-                <IconX size={18} />
-              </IconButton>
-            </Stack>
-            <Divider />
-            <Stack
-              spacing={2}
-              sx={{ p: 2, flex: 1, minHeight: 0, overflow: "auto" }}
-            >
-              {panel.mode === "address" && panelAddress ? (
-                <>
-                  <TextField
-                    label="Address name"
-                    value={addressForm.shortName}
-                    onChange={(event) =>
-                      setAddressForm((current) => ({
-                        ...current,
-                        shortName: event.target.value,
-                      }))
-                    }
-                  />
-                  <TextField
-                    label="Street / address"
-                    value={addressForm.street}
-                    onChange={(event) =>
-                      setAddressForm((current) => ({
-                        ...current,
-                        street: event.target.value,
-                      }))
-                    }
-                    required
-                  />
-                  <TextField
-                    label="Postcode"
-                    value={addressForm.postcode}
-                    onChange={(event) =>
-                      setAddressForm((current) => ({
-                        ...current,
-                        postcode: event.target.value,
-                      }))
-                    }
-                    required
-                  />
-                  <PlaceSearch
-                    mapsReady={isLoaded}
-                    onPick={(place) => {
-                      if (!hasPoint(place.lat, place.lng)) {
-                        toast.error(
-                          "That address has no map location, so its boundary cannot be shown.",
-                        );
-                      }
-                      setAddressForm((current) => ({
-                        ...current,
-                        street: place.street,
-                        postcode: place.postcode || current.postcode,
-                        lat: hasPoint(place.lat, place.lng)
-                          ? place.lat
-                          : current.lat,
-                        lng: hasPoint(place.lat, place.lng)
-                          ? place.lng
-                          : current.lng,
-                        useRadius:
-                          hasPoint(place.lat, place.lng) || current.useRadius,
-                      }));
-                    }}
-                  />
-                  <TextField
-                    select
-                    label="Type"
-                    value={addressForm.type}
-                    onChange={(event) =>
-                      setAddressForm((current) => ({
-                        ...current,
-                        type: event.target.value,
-                      }))
-                    }
-                  >
-                    <MenuItem value="address">Address</MenuItem>
-                    <MenuItem value="location">Location</MenuItem>
-                  </TextField>
-                  <Box>
-                    <Stack direction="row" justifyContent="space-between">
-                      <Typography variant="body2">
-                        Location radius {addressForm.radius} m
-                      </Typography>
-                    </Stack>
-                    <Slider
-                      min={10}
-                      max={Math.max(200, addressForm.radius)}
-                      value={addressForm.radius}
-                      disabled={!hasPoint(addressForm.lat, addressForm.lng)}
-                      onChange={(_event, value) =>
+                <Box>
+                  <Typography variant="h6" fontWeight={500}>
+                    {panel.mode === "address"
+                      ? "Edit address"
+                      : panel.caseId
+                        ? "Edit case"
+                        : "Create case"}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {panel.mode === "address"
+                      ? "Shared location details for every case."
+                      : panel.caseId
+                        ? "Project, scope and progress for this case."
+                        : panel.addressIds.length > 1
+                          ? "Creates a separate case for each selected address."
+                          : "Allocates this address to a project."}
+                  </Typography>
+                </Box>
+                <IconButton
+                  aria-label="Close panel"
+                  onClick={() => setPanel(null)}
+                >
+                  <IconX size={18} />
+                </IconButton>
+              </Stack>
+              <Divider />
+              <Stack
+                spacing={2}
+                sx={{ p: 2, flex: 1, minHeight: 0, overflow: "auto" }}
+              >
+                {panel.mode === "address" && panelAddress ? (
+                  <>
+                    <TextField
+                      label="Address name"
+                      value={addressForm.shortName}
+                      onChange={(event) =>
                         setAddressForm((current) => ({
                           ...current,
-                          radius: Array.isArray(value) ? value[0] : value,
-                          useRadius: true,
+                          shortName: event.target.value,
                         }))
                       }
                     />
-                    {hasPoint(addressForm.lat, addressForm.lng) ? (
-                      <BoundaryMap
-                        isLoaded={isLoaded}
-                        lat={Number(addressForm.lat)}
-                        lng={Number(addressForm.lng)}
-                        radius={addressForm.radius}
-                      />
-                    ) : (
-                      <Typography variant="caption" color="text.secondary">
-                        Search and select an address to see its boundary.
-                      </Typography>
-                    )}
-                    <Typography variant="caption" color="text.secondary">
-                      Changes apply to the address. Each case keeps its own
-                      project, dates and scope.
-                    </Typography>
-                  </Box>
-                </>
-              ) : (
-                <>
-                  <Box
-                    sx={{
-                      p: 1.5,
-                      borderRadius: 2,
-                      bgcolor: "action.hover",
-                    }}
-                  >
-                    <Stack direction="row" spacing={1}>
-                      <IconMapPin size={18} />
-                      <Box>
-                        <Typography fontWeight={700}>
-                          {caseAddresses.length === 1
-                            ? addressTitle(caseAddresses[0])
-                            : `${caseAddresses.length} addresses`}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {caseAddresses.length === 1
-                            ? addressSubtitle(caseAddresses[0])
-                            : "Each address gets its own case."}
-                        </Typography>
-                      </Box>
-                    </Stack>
-                  </Box>
-                  <TextField
-                    select
-                    label="Project"
-                    value={caseForm.projectId}
-                    onChange={(event) =>
-                      setCaseForm((current) => ({
-                        ...current,
-                        projectId: event.target.value,
-                      }))
-                    }
-                    required
-                  >
-                    <MenuItem value="">Select a project</MenuItem>
-                    {projects.map((project) => (
-                      <MenuItem key={project.id} value={String(project.id)}>
-                        {project.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                  <TextField
-                    label="Scope / case title"
-                    value={caseForm.scope}
-                    onChange={(event) =>
-                      setCaseForm((current) => ({
-                        ...current,
-                        scope: event.target.value,
-                      }))
-                    }
-                    required
-                  />
-                  <TextField
-                    label="Reference (optional)"
-                    value={caseForm.reference}
-                    onChange={(event) =>
-                      setCaseForm((current) => ({
-                        ...current,
-                        reference: event.target.value,
-                      }))
-                    }
-                  />
-                  {caseForm.caseId ? (
-                    <>
-                      <TextField
-                        label="PO sum"
-                        value={caseForm.poSum}
-                        onChange={(event) =>
-                          setCaseForm((current) => ({
-                            ...current,
-                            poSum: event.target.value,
-                          }))
+                    <TextField
+                      label="Street / address"
+                      value={addressForm.street}
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          street: event.target.value,
+                        }))
+                      }
+                      required
+                    />
+                    <TextField
+                      label="Postcode"
+                      value={addressForm.postcode}
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          postcode: event.target.value,
+                        }))
+                      }
+                      required
+                    />
+                    <PlaceSearch
+                      mapsReady={isLoaded}
+                      onPick={(place) => {
+                        if (!hasPoint(place.lat, place.lng)) {
+                          toast.error(
+                            "That address has no map location, so its boundary cannot be shown.",
+                          );
                         }
-                      />
-                      <TextField
-                        label="Variation sum"
-                        value={caseForm.variationSum}
-                        onChange={(event) =>
-                          setCaseForm((current) => ({
-                            ...current,
-                            variationSum: event.target.value,
-                          }))
-                        }
-                      />
-                      <TextField
-                        label="Variation status"
-                        value={caseForm.variationStatus}
-                        onChange={(event) =>
-                          setCaseForm((current) => ({
-                            ...current,
-                            variationStatus: event.target.value,
-                          }))
-                        }
-                      />
-                      <TextField
-                        label="Client PO"
-                        value={caseForm.clientPo}
-                        onChange={(event) =>
-                          setCaseForm((current) => ({
-                            ...current,
-                            clientPo: event.target.value,
-                          }))
-                        }
-                      />
-                      <TextField
-                        label="Excel status"
-                        value={caseForm.excelStatus}
-                        multiline
-                        minRows={2}
-                        onChange={(event) =>
-                          setCaseForm((current) => ({
-                            ...current,
-                            excelStatus: event.target.value,
-                          }))
-                        }
-                      />
-                    </>
-                  ) : null}
-                  {caseForm.caseId ? (
+                        setAddressForm((current) => ({
+                          ...current,
+                          street: place.street,
+                          postcode: place.postcode || current.postcode,
+                          lat: hasPoint(place.lat, place.lng)
+                            ? place.lat
+                            : current.lat,
+                          lng: hasPoint(place.lat, place.lng)
+                            ? place.lng
+                            : current.lng,
+                          useRadius:
+                            hasPoint(place.lat, place.lng) || current.useRadius,
+                        }));
+                      }}
+                    />
+                    <TextField
+                      select
+                      label="Type"
+                      value={addressForm.type}
+                      onChange={(event) =>
+                        setAddressForm((current) => ({
+                          ...current,
+                          type: event.target.value,
+                        }))
+                      }
+                    >
+                      <MenuItem value="address">Address</MenuItem>
+                      <MenuItem value="location">Location</MenuItem>
+                    </TextField>
                     <Box>
                       <Stack direction="row" justifyContent="space-between">
-                        <Typography variant="body2">Progress</Typography>
                         <Typography variant="body2">
-                          {caseForm.progress}%
+                          Location radius {addressForm.radius} m
                         </Typography>
                       </Stack>
                       <Slider
-                        min={0}
-                        max={100}
-                        value={caseForm.progress}
+                        min={10}
+                        max={Math.max(200, addressForm.radius)}
+                        value={addressForm.radius}
+                        disabled={!hasPoint(addressForm.lat, addressForm.lng)}
                         onChange={(_event, value) =>
-                          setCaseForm((current) => ({
+                          setAddressForm((current) => ({
                             ...current,
-                            progress: Array.isArray(value) ? value[0] : value,
+                            radius: Array.isArray(value) ? value[0] : value,
+                            useRadius: true,
                           }))
                         }
                       />
+                      {hasPoint(addressForm.lat, addressForm.lng) ? (
+                        <BoundaryMap
+                          isLoaded={isLoaded}
+                          lat={Number(addressForm.lat)}
+                          lng={Number(addressForm.lng)}
+                          radius={addressForm.radius}
+                        />
+                      ) : (
+                        <Typography variant="caption" color="text.secondary">
+                          Search and select an address to see its boundary.
+                        </Typography>
+                      )}
                       <Typography variant="caption" color="text.secondary">
-                        {[
-                          activeCase?.status_text,
-                          recordDate(activeCase?.end_date)
-                            ? `End date ${recordDate(activeCase?.end_date)}`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ") ||
-                          "Status and end date update from this progress."}
+                        Changes apply to the address. Each case keeps its own
+                        project, dates and scope.
                       </Typography>
                     </Box>
-                  ) : null}
-                  {caseForm.caseId ? (
+                  </>
+                ) : (
+                  <>
+                    <Box
+                      sx={{
+                        p: 1.5,
+                        borderRadius: 2,
+                        bgcolor: "action.hover",
+                      }}
+                    >
+                      <Stack direction="row" spacing={1}>
+                        <IconMapPin size={18} />
+                        <Box>
+                          <Typography fontWeight={600}>
+                            {caseAddresses.length === 1
+                              ? addressTitle(caseAddresses[0])
+                              : `${caseAddresses.length} addresses`}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {caseAddresses.length === 1
+                              ? addressSubtitle(caseAddresses[0])
+                              : "Each address gets its own case."}
+                          </Typography>
+                        </Box>
+                      </Stack>
+                    </Box>
+                    <TextField
+                      select
+                      label="Project"
+                      value={caseForm.projectId}
+                      onChange={(event) =>
+                        setCaseForm((current) => ({
+                          ...current,
+                          projectId: event.target.value,
+                        }))
+                      }
+                      required
+                    >
+                      <MenuItem value="">Select a project</MenuItem>
+                      {projects.map((project) => (
+                        <MenuItem key={project.id} value={String(project.id)}>
+                          {project.name}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                    <TextField
+                      label="Scope / case title"
+                      value={caseForm.scope}
+                      onChange={(event) =>
+                        setCaseForm((current) => ({
+                          ...current,
+                          scope: event.target.value,
+                        }))
+                      }
+                      required
+                    />
+                    <TextField
+                      label="Reference (optional)"
+                      value={caseForm.reference}
+                      onChange={(event) =>
+                        setCaseForm((current) => ({
+                          ...current,
+                          reference: event.target.value,
+                        }))
+                      }
+                    />
+                    {caseForm.caseId ? (
+                      <>
+                        <TextField
+                          label="PO sum"
+                          value={caseForm.poSum}
+                          onChange={(event) =>
+                            setCaseForm((current) => ({
+                              ...current,
+                              poSum: event.target.value,
+                            }))
+                          }
+                        />
+                        <TextField
+                          label="Variation sum"
+                          value={caseForm.variationSum}
+                          onChange={(event) =>
+                            setCaseForm((current) => ({
+                              ...current,
+                              variationSum: event.target.value,
+                            }))
+                          }
+                        />
+                        <TextField
+                          label="Variation status"
+                          value={caseForm.variationStatus}
+                          onChange={(event) =>
+                            setCaseForm((current) => ({
+                              ...current,
+                              variationStatus: event.target.value,
+                            }))
+                          }
+                        />
+                        <TextField
+                          label="Client PO"
+                          value={caseForm.clientPo}
+                          onChange={(event) =>
+                            setCaseForm((current) => ({
+                              ...current,
+                              clientPo: event.target.value,
+                            }))
+                          }
+                        />
+                        <TextField
+                          label="Excel status"
+                          value={caseForm.excelStatus}
+                          multiline
+                          minRows={2}
+                          onChange={(event) =>
+                            setCaseForm((current) => ({
+                              ...current,
+                              excelStatus: event.target.value,
+                            }))
+                          }
+                        />
+                      </>
+                    ) : null}
+                    {caseForm.caseId ? (
+                      <Box>
+                        <Stack direction="row" justifyContent="space-between">
+                          <Typography variant="body2">Progress</Typography>
+                          <Typography variant="body2">
+                            {caseForm.progress}%
+                          </Typography>
+                        </Stack>
+                        <Slider
+                          min={0}
+                          max={100}
+                          value={caseForm.progress}
+                          onChange={(_event, value) =>
+                            setCaseForm((current) => ({
+                              ...current,
+                              progress: Array.isArray(value) ? value[0] : value,
+                            }))
+                          }
+                        />
+                        <Typography variant="caption" color="text.secondary">
+                          {[
+                            activeCase?.status_text,
+                            recordDate(activeCase?.end_date)
+                              ? `End date ${recordDate(activeCase?.end_date)}`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") ||
+                            "Status and end date update from this progress."}
+                        </Typography>
+                      </Box>
+                    ) : null}
+                    {caseForm.caseId ? (
+                      <Typography variant="caption" color="text.secondary">
+                        Case ID {caseForm.caseId}
+                      </Typography>
+                    ) : null}
                     <Typography variant="caption" color="text.secondary">
-                      Case ID {caseForm.caseId}
+                      The same address can have another case for a different
+                      project, date or scope.
                     </Typography>
-                  ) : null}
-                  <Typography variant="caption" color="text.secondary">
-                    The same address can have another case for a different
-                    project, date or scope.
-                  </Typography>
-                </>
-              )}
-            </Stack>
-            <Divider />
-            <Stack
-              direction="row"
-              justifyContent="flex-end"
-              spacing={1}
-              sx={{ p: 2, flexShrink: 0, borderTop: 0 }}
-            >
-              <Button color="inherit" onClick={() => setPanel(null)}>
-                Cancel
-              </Button>
-              <Button
-                variant="contained"
-                startIcon={<IconCheck size={16} />}
-                disabled={saving}
-                onClick={panel.mode === "address" ? saveAddress : saveCase}
-              >
-                {panel.mode === "address"
-                  ? "Save address"
-                  : panel.caseId
-                    ? "Save case"
-                    : "Create case"}
-              </Button>
-            </Stack>
-          </Box>
-        ) : null}
+                  </>
+                )}
+              </Stack>
+              <Box sx={modalFooterSx}>
+                <Button variant="outlined" onClick={() => setPanel(null)}>
+                  Close
+                </Button>
+                <Button
+                  variant="contained"
+                  startIcon={<IconCheck size={16} />}
+                  disabled={saving}
+                  onClick={panel.mode === "address" ? saveAddress : saveCase}
+                >
+                  {panel.mode === "address"
+                    ? "Save address"
+                    : panel.caseId
+                      ? "Save case"
+                      : "Create case"}
+                </Button>
+              </Box>
+            </Box>
+          ) : null}
+        </Dialog>
       </Box>
 
       <AddAddressDialog
@@ -1851,6 +1875,12 @@ function AddressWorkspace({ embedded = false }: AddressWorkspaceProps) {
         onSaved={async () => {
           setAddOpen(false);
           await fetchAddresses();
+        }}
+        onUseExisting={(address, chosenProjectId) => {
+          setAddOpen(false);
+          setSelectedById({ [address.id]: address });
+          setPanel({ mode: "case", addressIds: [address.id], caseId: null });
+          setCaseForm({ ...emptyCaseForm(), projectId: chosenProjectId });
         }}
       />
       <ExcelImportModal
@@ -2106,7 +2136,7 @@ function PlaceSearch({
           variant="contained"
           onClick={runSearch}
           disabled={searching || query.trim().length < 3}
-          sx={{ minWidth: 96, height: 40 }}
+          sx={{ minWidth: 96 }}
           startIcon={
             searching ? (
               <CircularProgress size={14} color="inherit" />
@@ -2166,6 +2196,246 @@ function PlaceSearch({
   );
 }
 
+function AddressClusterPin({
+  members,
+  position,
+  open,
+  onOpen,
+}: {
+  members: ParentAddress[];
+  position: google.maps.LatLngLiteral;
+  open: boolean;
+  onOpen: () => void;
+}) {
+  const names = members.map(addressTitle);
+  return (
+    <OverlayView
+      position={position}
+      mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
+    >
+      <div
+        style={{
+          position: "relative",
+          width: 0,
+          height: 0,
+          zIndex: open ? 4 : 2,
+        }}
+      >
+        <Tooltip
+          arrow
+          placement="top"
+          disableHoverListener={open}
+          title={
+            open ? (
+              ""
+            ) : (
+              <Box
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpen();
+                }}
+                sx={{ cursor: "pointer" }}
+              >
+                <Typography sx={{ fontSize: 12, fontWeight: 600, mb: 0.25 }}>
+                  {members.length} addresses here
+                </Typography>
+                {names.slice(0, 5).map((name, index) => (
+                  <Typography
+                    key={index}
+                    variant="caption"
+                    display="block"
+                    noWrap
+                  >
+                    {name}
+                  </Typography>
+                ))}
+                {names.length > 5 && (
+                  <Typography
+                    variant="caption"
+                    display="block"
+                    sx={{ opacity: 0.8 }}
+                  >
+                    +{names.length - 5} more
+                  </Typography>
+                )}
+                <Box
+                  sx={{
+                    mt: 0.75,
+                    px: 1,
+                    py: 0.4,
+                    borderRadius: 1,
+                    backgroundColor: "rgba(255,255,255,0.16)",
+                    fontSize: 12,
+                    fontWeight: 600,
+                    textAlign: "center",
+                    "&:hover": { backgroundColor: "rgba(255,255,255,0.28)" },
+                  }}
+                >
+                  View all {members.length} addresses ›
+                </Box>
+              </Box>
+            )
+          }
+        >
+          <Box
+            data-map-overlay
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpen();
+            }}
+            sx={{
+              position: "absolute",
+              left: -15,
+              top: -40,
+              width: 30,
+              height: 40,
+              cursor: "pointer",
+              lineHeight: 0,
+              transformOrigin: "50% 100%",
+              transition: "transform 0.15s ease",
+              filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.35))",
+              "&:hover": { transform: "scale(1.12)" },
+            }}
+          >
+            <svg width={30} height={40} viewBox="0 0 24 32" aria-hidden="true">
+              <path
+                d={PIN_PATH}
+                fill="#e53935"
+                stroke="#fff"
+                strokeWidth="1.5"
+              />
+              <circle cx="12" cy="12" r="4.6" fill="#fff" />
+            </svg>
+            <Box
+              sx={{
+                position: "absolute",
+                top: -7,
+                right: -12,
+                minWidth: 20,
+                height: 20,
+                px: 0.6,
+                borderRadius: "10px",
+                bgcolor: open ? "#2563eb" : "#fff",
+                color: open ? "#fff" : "#b71c1c",
+                border: `1.5px solid ${open ? "#2563eb" : "#e53935"}`,
+                fontSize: 11,
+                fontWeight: 600,
+                lineHeight: "17px",
+                textAlign: "center",
+                boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
+              }}
+            >
+              {members.length > 99 ? "99+" : members.length}
+            </Box>
+          </Box>
+        </Tooltip>
+      </div>
+    </OverlayView>
+  );
+}
+
+function AddressClusterList({
+  members,
+  position,
+  onPick,
+  onClose,
+}: {
+  members: ParentAddress[];
+  position: google.maps.LatLngLiteral;
+  onPick: (address: ParentAddress) => void;
+  onClose: () => void;
+}) {
+  const sorted = [...members].sort((a, b) =>
+    addressTitle(a).localeCompare(addressTitle(b), undefined, {
+      numeric: true,
+    }),
+  );
+  return (
+    <OverlayView position={position} mapPaneName={OverlayView.FLOAT_PANE}>
+      <Paper
+        data-map-overlay
+        elevation={8}
+        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+        onWheel={(e) => e.stopPropagation()}
+        sx={{
+          position: "absolute",
+          left: -150,
+          bottom: 52,
+          width: 300,
+          borderRadius: 2,
+          overflow: "hidden",
+          cursor: "default",
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 1,
+            px: 1.5,
+            py: 1,
+            borderBottom: "1px solid #e2e8f0",
+            backgroundColor: "#fef2f2",
+          }}
+        >
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography
+              sx={{ fontSize: 13, fontWeight: 600, color: "#b71c1c" }}
+            >
+              {members.length} addresses at this location
+            </Typography>
+            <Typography sx={{ fontSize: 11, color: "text.secondary" }}>
+              Click an address to select it
+            </Typography>
+          </Box>
+          <IconButton
+            size="small"
+            sx={{ p: 0.25, mt: -0.25 }}
+            onClick={onClose}
+            aria-label="Close"
+          >
+            <IconX size={16} />
+          </IconButton>
+        </Box>
+        <Box sx={{ maxHeight: 260, overflowY: "auto", py: 0.5 }}>
+          {sorted.map((item) => (
+            <Box
+              key={item.id}
+              onClick={() => onPick(item)}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                px: 1.5,
+                py: 0.75,
+                cursor: "pointer",
+                "&:hover": { backgroundColor: "#f8fafc" },
+              }}
+            >
+              <Box
+                sx={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: "50%",
+                  flexShrink: 0,
+                  backgroundColor: "#e53935",
+                }}
+              />
+              <Typography
+                noWrap
+                sx={{ fontSize: 12.5, fontWeight: 500, color: "text.primary" }}
+              >
+                {addressTitle(item)}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+      </Paper>
+    </OverlayView>
+  );
+}
+
 function MapWorkspace({
   isLoaded,
   addresses,
@@ -2188,7 +2458,136 @@ function MapWorkspace({
   onOpenCase: (address: ParentAddress, row: CaseRow) => void;
 }) {
   const [map, setMap] = useState<google.maps.Map | null>(null);
+  const [zoom, setZoom] = useState(12);
+  const [listed, setListed] = useState<{
+    members: ParentAddress[];
+    position: google.maps.LatLngLiteral;
+  } | null>(null);
   const pins = addresses.filter((item) => hasPoint(item.lat, item.lng));
+  const selectedPin = pins.find((item) => item.id === selected?.id) ?? null;
+  const center = useMemo(
+    () =>
+      selected && hasPoint(selected.lat, selected.lng)
+        ? { lat: Number(selected.lat), lng: Number(selected.lng) }
+        : LONDON,
+    [selected],
+  );
+  const clusters = clusterPins(
+    pins.filter((item) => item.id !== selected?.id),
+    zoom,
+  );
+
+  const zoomInto = (members: ParentAddress[]) => {
+    if (!map) return;
+    const bounds = new google.maps.LatLngBounds();
+    members.forEach((item) =>
+      bounds.extend({ lat: Number(item.lat), lng: Number(item.lng) }),
+    );
+    const currentZoom = map.getZoom() ?? zoom;
+    map.fitBounds(bounds, 80);
+    google.maps.event.addListenerOnce(map, "idle", () => {
+      const nextZoom = map.getZoom() ?? 0;
+      if (nextZoom <= currentZoom) {
+        map.setCenter(bounds.getCenter());
+        map.setZoom(Math.min(currentZoom + 2, 20));
+      } else if (nextZoom > 20) {
+        map.setZoom(20);
+      }
+    });
+  };
+
+  const openCluster = (
+    members: ParentAddress[],
+    position: google.maps.LatLngLiteral,
+  ) => {
+    const cos = Math.cos((position.lat * Math.PI) / 180);
+    const spread = Math.max(
+      ...members.map((item) => {
+        const dLat = (Number(item.lat) - position.lat) * 111320;
+        const dLng = (Number(item.lng) - position.lng) * 111320 * cos;
+        return Math.sqrt(dLat * dLat + dLng * dLng);
+      }),
+    );
+    if (spread < 25 || (map?.getZoom() ?? 0) >= 18) {
+      setListed({ members, position });
+      map?.panTo(position);
+      map?.panBy(0, -150);
+    } else {
+      setListed(null);
+      zoomInto(members);
+    }
+  };
+
+  const renderPin = (item: ParentAddress) => {
+    const position = { lat: Number(item.lat), lng: Number(item.lng) };
+    const isSelected = selected?.id === item.id;
+    return (
+      <React.Fragment key={`pin-${item.id}`}>
+        <Marker
+          position={position}
+          title={addressTitle(item)}
+          onClick={() => onSelect(item)}
+        >
+          {isSelected ? (
+            <InfoWindow onCloseClick={() => onSelect(null)}>
+              <div style={{ maxWidth: 240, padding: "2px 2px 4px" }}>
+                <div
+                  style={{
+                    fontWeight: 600,
+                    fontSize: "0.875rem",
+                    lineHeight: 1.3,
+                    color: "#111827",
+                  }}
+                >
+                  {addressTitle(item)}
+                </div>
+                {addressSubtitle(item) ? (
+                  <div
+                    style={{
+                      marginTop: 4,
+                      fontSize: 12,
+                      color: "#4b5563",
+                    }}
+                  >
+                    {addressSubtitle(item)}
+                  </div>
+                ) : null}
+              </div>
+            </InfoWindow>
+          ) : null}
+        </Marker>
+        <OverlayView
+          position={position}
+          mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
+        >
+          <Box
+            onClick={() => onSelect(item)}
+            sx={{
+              position: "absolute",
+              transform: "translate(-50%, calc(-100% - 36px))",
+              width: "max-content",
+              maxWidth: 220,
+              px: 1,
+              py: 0.4,
+              borderRadius: 1,
+              bgcolor: "#fff",
+              border: "1px solid",
+              borderColor: isSelected ? "#5D87FF" : "#d1d5db",
+              boxShadow: "0 1px 4px rgba(0,0,0,0.25)",
+              cursor: "pointer",
+            }}
+          >
+            <Typography
+              noWrap
+              sx={{ fontSize: 12, fontWeight: 600, color: "#111827" }}
+            >
+              {addressTitle(item)}
+            </Typography>
+          </Box>
+        </OverlayView>
+      </React.Fragment>
+    );
+  };
 
   useEffect(() => {
     if (!map || !pins.length || typeof google === "undefined") return;
@@ -2219,97 +2618,70 @@ function MapWorkspace({
         {isLoaded ? (
           <GoogleMap
             mapContainerStyle={{ width: "100%", height: "100%" }}
-            center={
-              selected && hasPoint(selected.lat, selected.lng)
-                ? { lat: Number(selected.lat), lng: Number(selected.lng) }
-                : LONDON
-            }
+            center={center}
             zoom={12}
             onLoad={setMap}
+            onZoomChanged={() => {
+              const nextZoom = map?.getZoom();
+              if (nextZoom != null) setZoom(nextZoom);
+              setListed(null);
+            }}
+            onClick={(e) => {
+              const target = e.domEvent?.target as HTMLElement | undefined;
+              if (target?.closest?.("[data-map-overlay]")) return;
+              setListed(null);
+            }}
             options={{ clickableIcons: false, streetViewControl: false }}
           >
             {pins.map((item) => {
-              const position = { lat: Number(item.lat), lng: Number(item.lng) };
-              const selectedPin = selected?.id === item.id;
+              const isSelected = selected?.id === item.id;
               return (
-                <React.Fragment key={item.id}>
-                  <Circle
-                    center={position}
-                    radius={Number(item.radius) > 0 ? Number(item.radius) : 80}
-                    onClick={() => onSelect(item)}
-                    options={{
-                      fillColor: selectedPin ? "#5D87FF" : "#E85D4C",
-                      fillOpacity: 0.25,
-                      strokeColor: selectedPin ? "#5D87FF" : "#E85D4C",
-                      strokeWeight: selectedPin ? 2 : 1,
-                      clickable: true,
-                    }}
-                  />
-                  <Marker
-                    position={position}
-                    title={addressTitle(item)}
-                    onClick={() => onSelect(item)}
-                  >
-                    {selectedPin ? (
-                      <InfoWindow onCloseClick={() => onSelect(null)}>
-                        <div style={{ maxWidth: 240, padding: "2px 2px 4px" }}>
-                          <div
-                            style={{
-                              fontWeight: 700,
-                              fontSize: 14,
-                              lineHeight: 1.3,
-                              color: "#111827",
-                            }}
-                          >
-                            {addressTitle(item)}
-                          </div>
-                          {addressSubtitle(item) ? (
-                            <div
-                              style={{
-                                marginTop: 4,
-                                fontSize: 12,
-                                color: "#4b5563",
-                              }}
-                            >
-                              {addressSubtitle(item)}
-                            </div>
-                          ) : null}
-                        </div>
-                      </InfoWindow>
-                    ) : null}
-                  </Marker>
-                  <OverlayView
-                    position={position}
-                    mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
-                  >
-                    <Box
-                      onClick={() => onSelect(item)}
-                      sx={{
-                        position: "absolute",
-                        transform: "translate(-50%, calc(-100% - 36px))",
-                        width: "max-content",
-                        maxWidth: 220,
-                        px: 1,
-                        py: 0.4,
-                        borderRadius: 1,
-                        bgcolor: "#fff",
-                        border: "1px solid",
-                        borderColor: selectedPin ? "#5D87FF" : "#d1d5db",
-                        boxShadow: "0 1px 4px rgba(0,0,0,0.25)",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <Typography
-                        noWrap
-                        sx={{ fontSize: 12, fontWeight: 700, color: "#111827" }}
-                      >
-                        {addressTitle(item)}
-                      </Typography>
-                    </Box>
-                  </OverlayView>
-                </React.Fragment>
+                <Circle
+                  key={`area-${item.id}`}
+                  center={{ lat: Number(item.lat), lng: Number(item.lng) }}
+                  radius={Number(item.radius) > 0 ? Number(item.radius) : 80}
+                  onClick={() => onSelect(item)}
+                  options={{
+                    fillColor: isSelected ? "#5D87FF" : "#E85D4C",
+                    fillOpacity: 0.25,
+                    strokeColor: isSelected ? "#5D87FF" : "#E85D4C",
+                    strokeWeight: isSelected ? 2 : 1,
+                    clickable: true,
+                  }}
+                />
               );
             })}
+            {clusters.map(({ members, position }) =>
+              members.length === 1 ? (
+                renderPin(members[0])
+              ) : (
+                <AddressClusterPin
+                  key={`cluster-${members.map((item) => item.id).join("-")}`}
+                  members={members}
+                  position={position}
+                  open={
+                    !!listed &&
+                    listed.members.length === members.length &&
+                    listed.members.every(
+                      (item, index) => item.id === members[index].id,
+                    )
+                  }
+                  onOpen={() => openCluster(members, position)}
+                />
+              ),
+            )}
+            {selectedPin ? renderPin(selectedPin) : null}
+            {listed ? (
+              <AddressClusterList
+                members={listed.members}
+                position={listed.position}
+                onPick={(item) => {
+                  setListed(null);
+                  onSelect(item);
+                }}
+                onClose={() => setListed(null)}
+              />
+            ) : null}
           </GoogleMap>
         ) : (
           <Stack alignItems="center" justifyContent="center" height="100%">
@@ -2335,7 +2707,7 @@ function MapWorkspace({
                   flexWrap="wrap"
                   useFlexGap
                 >
-                  <Typography fontWeight={700}>
+                  <Typography fontWeight={600}>
                     {addressTitle(selected)}
                   </Typography>
                 </Stack>
@@ -2391,7 +2763,7 @@ function MapWorkspace({
                             color: "text.secondary",
                             fontFamily: "monospace",
                             fontSize: 11,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             lineHeight: "18px",
                             flexShrink: 0,
                           }}
@@ -2440,6 +2812,7 @@ function AddAddressDialog({
   companyId,
   onClose,
   onSaved,
+  onUseExisting,
 }: {
   open: boolean;
   initialMode: "single" | "group";
@@ -2448,6 +2821,7 @@ function AddAddressDialog({
   companyId?: number;
   onClose: () => void;
   onSaved: () => Promise<void> | void;
+  onUseExisting: (address: ParentAddress, projectId: string) => void;
 }) {
   const [mode, setMode] = useState<"single" | "group">("single");
   const [sites, setSites] = useState<DraftSite[]>([emptySite()]);
@@ -2458,6 +2832,7 @@ function AddAddressDialog({
     null,
   );
   const duplicateCheckSeq = useRef(0);
+  const [existingMatches, setExistingMatches] = useState<ParentAddress[]>([]);
 
   useEffect(() => {
     if (!open) return;
@@ -2531,6 +2906,46 @@ function AddAddressDialog({
     mode === "group" ? "Allocate group to project" : "Allocate to project";
   const selectedProject =
     projects.find((project) => String(project.id) === projectId) || null;
+  const activeStreet = active?.street.trim() || "";
+  const activePostcode = active?.postcode.trim() || "";
+
+  // Addresses already in the system that match the one being added.
+  useEffect(() => {
+    if (!open || !companyId || !activeStreet) {
+      setExistingMatches([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({
+          company_id: String(companyId),
+          search: activeStreet.split(",")[0].trim(),
+          page: "1",
+          limit: "20",
+        });
+        const res = await api.get(`address/get-parent?${params.toString()}`);
+        if (cancelled) return;
+        const postcodeKey = (value?: string | null) =>
+          String(value || "").replace(/\s+/g, "").toLowerCase();
+        const wanted = postcodeKey(activePostcode);
+        setExistingMatches(
+          asList<ParentAddress>(res.data?.info)
+            .filter(
+              (row) =>
+                !wanted || !row.pin_code || postcodeKey(row.pin_code) === wanted,
+            )
+            .slice(0, 3),
+        );
+      } catch {
+        if (!cancelled) setExistingMatches([]);
+      }
+    }, 500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [open, companyId, activeStreet, activePostcode]);
 
   const patchSite = (key: string, patch: Partial<DraftSite>) => {
     setSites((current) =>
@@ -2651,6 +3066,76 @@ function AddAddressDialog({
       </Tooltip>
     ) : null;
 
+  const renderExistingMatches = () =>
+    existingMatches.length ? (
+      <Box
+        sx={{
+          mt: 1.5,
+          border: 1,
+          borderColor: "#f3d9a4",
+          bgcolor: "#fff8ea",
+          borderRadius: 2,
+          px: 1.5,
+          py: 1,
+        }}
+      >
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={1}
+          sx={{ color: "#956208", pb: 0.75 }}
+        >
+          <IconMapPin size={16} />
+          <Typography variant="body2" fontWeight={600}>
+            {existingMatches.length === 1
+              ? "This address is already in the system"
+              : "These addresses are already in the system"}
+          </Typography>
+        </Stack>
+        {existingMatches.map((match) => (
+          <Stack
+            key={match.id}
+            direction="row"
+            alignItems="center"
+            spacing={1}
+            sx={{ py: 0.75, borderTop: 1, borderColor: "#f3d9a4" }}
+          >
+            <Box flex={1} minWidth={0}>
+              <Typography variant="body2" fontWeight={600} noWrap>
+                {match.short_name || match.name}
+              </Typography>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                display="block"
+                noWrap
+              >
+                {[
+                  match.short_name ? match.name : null,
+                  match.pin_code,
+                  Number(match.cases) === 1
+                    ? "1 case"
+                    : `${Number(match.cases) || 0} cases`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </Typography>
+            </Box>
+            {mode === "single" ? (
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() => onUseExisting(match, projectId)}
+                sx={{ flexShrink: 0 }}
+              >
+                Use this address
+              </Button>
+            ) : null}
+          </Stack>
+        ))}
+      </Box>
+    ) : null;
+
   const renderSiteFields = (site: DraftSite) => (
     <Stack spacing={1.25}>
       <TextField
@@ -2707,7 +3192,7 @@ function AddAddressDialog({
             <IconArrowLeft size={18} />
           </IconButton>
           <Box>
-            <Typography variant="h5" fontWeight={700}>
+            <Typography variant="h5" fontWeight={600}>
               {mode === "group" ? "Add address group" : "Add address"}
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -2754,7 +3239,7 @@ function AddAddressDialog({
               alignItems="center"
               sx={{ mt: 2, mb: 1 }}
             >
-              <Typography fontWeight={700}>
+              <Typography fontWeight={600}>
                 {mode === "group"
                   ? "Addresses in this group"
                   : "Address details"}
@@ -2773,6 +3258,7 @@ function AddAddressDialog({
               <>
                 {renderSiteFields(visibleSites[0])}
                 {renderDuplicateSwitch(visibleSites[0])}
+                {renderExistingMatches()}
               </>
             ) : null}
             {mode === "group"
@@ -2802,7 +3288,7 @@ function AddAddressDialog({
                       >
                         <IconMapPin size={16} style={{ marginTop: 2 }} />
                         <Box flex={1} minWidth={0}>
-                          <Typography fontWeight={700} noWrap>
+                          <Typography fontWeight={600} noWrap>
                             {site.siteName.trim() || "New address"}
                           </Typography>
                           <Typography
@@ -2839,6 +3325,7 @@ function AddAddressDialog({
                           onClick={(event) => event.stopPropagation()}
                         >
                           {renderSiteFields(site)}
+                          {renderExistingMatches()}
                         </Box>
                       ) : null}
                     </Box>
@@ -2895,7 +3382,7 @@ function AddAddressDialog({
                 alignItems="center"
                 mb={1}
               >
-                <Typography fontWeight={700}>
+                <Typography fontWeight={600}>
                   {mode === "group"
                     ? "Group location preview"
                     : "Location preview"}
@@ -2965,7 +3452,7 @@ function AddAddressDialog({
                     <IconMapPin size={18} />
                   </Box>
                   <Box>
-                    <Typography fontWeight={700}>{allocationLabel}</Typography>
+                    <Typography fontWeight={600}>{allocationLabel}</Typography>
                     <Typography variant="body2" color="text.secondary">
                       {selectedProject
                         ? selectedProject.name
@@ -3000,11 +3487,11 @@ function AddAddressDialog({
           </Stack>
         </Stack>
       </DialogContent>
-      <DialogActions sx={{ px: 2.5, pb: 2 }}>
+      <DialogActions disableSpacing sx={modalFooterSx}>
         <Typography
           variant="body2"
           color="text.secondary"
-          sx={{ mr: "auto", pl: 1 }}
+          sx={{ mr: "auto", pl: 2 }}
         >
           {mode === "group"
             ? selectedProject
@@ -3014,8 +3501,8 @@ function AddAddressDialog({
               ? "This address will be allocated to the selected project."
               : "You can allocate this address later."}
         </Typography>
-        <Button color="inherit" onClick={onClose}>
-          Cancel
+        <Button variant="outlined" onClick={onClose}>
+          Close
         </Button>
         <Button variant="contained" disabled={saving} onClick={save}>
           {saving

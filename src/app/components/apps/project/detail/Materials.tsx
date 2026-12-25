@@ -23,7 +23,7 @@ import {
   createColumnHelper,
   SortingState} from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import { IconEye, IconSearch } from "@tabler/icons-react";
+import { IconSearch } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import dayjs from "dayjs";
@@ -36,6 +36,7 @@ import SkeletonLoader from "@/app/components/SkeletonLoader";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type StockHistoryRow = {
   id: number;
   date?: string | null;
@@ -481,15 +482,7 @@ const Materials = ({ projectId }: { projectId: number }) => {
             />
           </Box>
           <Box display="flex" justifyContent="flex-end" alignItems="center">
-            <Tooltip title="Column visibility">
-              <IconButton
-                onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
-                color="primary"
-                size="small"
-              >
-                <IconEye size={20} />
-              </IconButton>
-            </Tooltip>
+            <ColumnsButton onClick={(e) => setColumnMenuAnchor(e.currentTarget)} />
           </Box>
         </Stack>
 
@@ -565,7 +558,7 @@ const Materials = ({ projectId }: { projectId: number }) => {
                   mb: 0.25,
                   "&:hover": { backgroundColor: "#f8fafc" },
                   "& .MuiFormControlLabel-label": {
-                    fontSize: "14px",
+                    fontSize: "0.875rem",
                     lineHeight: 1.35,
                     whiteSpace: "nowrap",
                     fontWeight: 600,
@@ -599,7 +592,7 @@ const Materials = ({ projectId }: { projectId: number }) => {
                     textTransform: "none",
                     "&:hover": { backgroundColor: "#f8fafc" },
                     "& .MuiFormControlLabel-label": {
-                      fontSize: "14px",
+                      fontSize: "0.875rem",
                       lineHeight: 1.35,
                       whiteSpace: "nowrap",
                     },
@@ -641,8 +634,8 @@ const Materials = ({ projectId }: { projectId: number }) => {
                           header.column.id === "select" ? "checkbox" : "normal"
                         }
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           whiteSpace: "nowrap",
                           bgcolor: "background.paper",
                           width: header.column.id === "select" ? 42 : "auto",

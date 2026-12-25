@@ -1,7 +1,21 @@
 "use client";
 import React from "react";
-import { Autocomplete, MenuItem, TextField } from "@mui/material";
+import { Autocomplete, TextField } from "@mui/material";
 import ListFiltersDialog from "@/app/components/common/ListFiltersDialog";
+import FilterSelect from "@/app/components/common/FilterSelect";
+
+export const PRODUCT_STATUS_OPTIONS = [
+  { value: "5", label: "In Stock" },
+  { value: "4", label: "Out of Stock" },
+  { value: "2", label: "Minus Stock" },
+  { value: "1", label: "Low Stock" },
+];
+
+/** Unique { value: name, label: name } options from a list of named items. */
+const toNameOptions = (items: any[]) =>
+  Array.from(
+    new Set((items || []).map((item) => item?.name).filter(Boolean)),
+  ).map((name) => ({ value: String(name), label: String(name) }));
 
 export type ProductProjectFilter = {
   id: string;
@@ -23,6 +37,7 @@ type ProductFiltersDialogProps = {
   suppliers: any[];
   categories: any[];
   projects: any[];
+  statusOptions?: { value: string; label: string }[];
   onClear: () => void;
   onApply: () => void;
   normalizeFilterValue: (value?: string | number | null) => string;
@@ -37,6 +52,7 @@ const ProductFiltersDialog: React.FC<ProductFiltersDialogProps> = ({
   suppliers,
   categories,
   projects,
+  statusOptions = PRODUCT_STATUS_OPTIONS,
   onClear,
   onApply,
   normalizeFilterValue,
@@ -48,57 +64,29 @@ const ProductFiltersDialog: React.FC<ProductFiltersDialogProps> = ({
     onClear={onClear}
     onApply={onApply}
   >
-    <TextField
-      select
+    <FilterSelect
       label="Suppliers"
-      value={tempFilters.supplier || "All"}
-      onChange={(e) => {
+      value={tempFilters.supplier === "All" ? "" : tempFilters.supplier}
+      options={toNameOptions(suppliers)}
+      onChange={(v) =>
         setTempFilters({
           ...tempFilters,
-          supplier: normalizeFilterValue(e.target.value),
-        });
-      }}
-      fullWidth
-    >
-      <MenuItem value="All">All</MenuItem>
-      {tempFilters.supplier &&
-        tempFilters.supplier !== "All" &&
-        !suppliers.some((item) => item.name === tempFilters.supplier) && (
-          <MenuItem value={tempFilters.supplier}>
-            {tempFilters.supplier}
-          </MenuItem>
-        )}
-      {suppliers.map((item, i) => (
-        <MenuItem key={i} value={item.name}>
-          {item.name}
-        </MenuItem>
-      ))}
-    </TextField>
-
-    <TextField
-      select
-      label="Category"
-      value={tempFilters.category || "All"}
-      onChange={(e) =>
-        setTempFilters({
-          ...tempFilters,
-          category: normalizeFilterValue(e.target.value),
+          supplier: normalizeFilterValue(v),
         })
       }
-      fullWidth
-    >
-      <MenuItem value="All">All</MenuItem>
-      {tempFilters.category &&
-        tempFilters.category !== "All" &&
-        !categories.some((item) => item.name === tempFilters.category) && (
-          <MenuItem value={tempFilters.category}>{tempFilters.category}</MenuItem>
-        )}
-      {categories.map((item, i) => (
-        <MenuItem key={i} value={item.name}>
-          {item.name}
-        </MenuItem>
-      ))}
-    </TextField>
+    />
+
+    <FilterSelect
+      label="Category"
+      value={tempFilters.category === "All" ? "" : tempFilters.category}
+      options={toNameOptions(categories)}
+      onChange={(v) =>
+        setTempFilters({
+          ...tempFilters,
+          category: normalizeFilterValue(v),
+        })
+      }
+    />
 
     <Autocomplete
       multiple
@@ -122,29 +110,17 @@ const ProductFiltersDialog: React.FC<ProductFiltersDialogProps> = ({
       renderInput={(params) => <TextField {...params} label="Projects" />}
     />
 
-    <TextField
-      select
+    <FilterSelect
       label="Status"
-      value={tempFilters.status || "All"}
-      onChange={(e) =>
+      value={tempFilters.status === "All" ? "" : tempFilters.status}
+      options={statusOptions}
+      onChange={(v) =>
         setTempFilters({
           ...tempFilters,
-          status: normalizeFilterValue(e.target.value),
+          status: normalizeFilterValue(v),
         })
       }
-      fullWidth
-    >
-      <MenuItem value="All">All</MenuItem>
-      {tempFilters.status &&
-        tempFilters.status !== "All" &&
-        !["1", "2", "4", "5"].includes(tempFilters.status) && (
-          <MenuItem value={tempFilters.status}>{tempFilters.status}</MenuItem>
-        )}
-      <MenuItem value="5">In Stock</MenuItem>
-      <MenuItem value="4">Out of Stock</MenuItem>
-      <MenuItem value="2">Minus Stock</MenuItem>
-      <MenuItem value="1">Low Stock</MenuItem>
-    </TextField>
+    />
   </ListFiltersDialog>
 );
 

@@ -11,7 +11,6 @@ import {
     DialogContent,
     DialogTitle,
     Divider,
-    Drawer,
     IconButton,
     Stack,
     Table,
@@ -22,7 +21,8 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import {IconFileTypePdf, IconPlus, IconSend, IconTrash, IconX} from '@tabler/icons-react';
+import Drawer, {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
+import {IconFileTypePdf, IconPlus, IconSend, IconTrash} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
 import {useCan} from '../shared/access';
@@ -171,31 +171,282 @@ const InvoiceDrawer = ({id, onClose, onChanged}: {id: number | null; onClose: ()
     const liveAllocations = inv?.allocations?.filter((a: any) => !a.reversed_at) ?? [];
 
     return (
-        <Drawer anchor="right" open={!!id} onClose={onClose} PaperProps={{sx: {width: {xs: '100%', md: 760}}}}>
+        <Drawer anchor="right" open={!!id} onClose={onClose} PaperProps={{sx: {width: {xs: '100%', md: 760}, bgcolor: '#fff'}}}>
             {!inv ? (
                 <Box sx={{display: 'flex', justifyContent: 'center', py: 10}}>
                     <CircularProgress />
                 </Box>
             ) : (
-                <Box sx={{p: 3}}>
-                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={2}>
-                        <Box>
-                            <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
-                                <Typography variant="h4">{invoiceLabel(inv)}</Typography>
-                                <InvoiceStatusChip status={inv.status} overdue={inv.overdue} />
-                                {inv.is_historical && <Chip size="small" variant="outlined" label="Imported" />}
-                            </Stack>
-                            <Typography color="text.secondary" mt={0.5}>
+                <Box sx={{display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0}}>
+                    <PopupHeader
+                        title={invoiceLabel(inv)}
+                        subtitle={
+                            <>
                                 {inv.customer.name}
                                 {inv.po_number && ` · PO ${inv.po_number}`}
-                            </Typography>
-                        </Box>
-                        <IconButton onClick={onClose} aria-label="Close">
-                            <IconX size={20} />
-                        </IconButton>
-                    </Stack>
+                            </>
+                        }
+                        actions={
+                            <>
+                                <InvoiceStatusChip status={inv.status} overdue={inv.overdue} />
+                                {inv.is_historical && <Chip size="small" variant="outlined" label="Imported" />}
+                            </>
+                        }
+                        onClose={onClose}
+                    />
+                    <Box sx={popupBodySx}>
+                        {pendingSend && (
+                            <Alert severity="warning" sx={{mb: 2}}>
+                                A send is uncertain: the mail provider did not reply. Check with the council whether they received it, then mark it below. Sending again is blocked until then.
+                            </Alert>
+                        )}
+                        {inv.status === 'cancelled' && (
+                            <Alert severity="info" sx={{mb: 2}}>
+                                Cancelled{inv.cancel_reason ? `: ${inv.cancel_reason}` : ''}.
+                            </Alert>
+                        )}
 
-                    <Stack direction="row" gap={1} flexWrap="wrap" mb={2.5}>
+                        <Stack direction={{xs: 'column', sm: 'row'}} gap={2} mb={3}>
+                            {[
+                                ['Total', money(inv.gross_pence)],
+                                ['Paid', money(inv.allocated_pence)],
+                                ['Balance', money(inv.balance_pence)],
+                                ['Issued', ukDate(inv.issue_date)],
+                                ['Due', ukDate(inv.due_date)],
+                            ].map(([l, v]) => (
+                                <Box key={l} sx={{flex: 1, p: 1.5, border: 1, borderColor: 'divider', borderRadius: 2}}>
+                                    <Typography variant="caption" color="text.secondary">
+                                        {l}
+                                    </Typography>
+                                    <Typography fontWeight={600} color={l === 'Balance' && inv.overdue ? 'error.main' : undefined}>
+                                        {v}
+                                    </Typography>
+                                </Box>
+                            ))}
+                        </Stack>
+
+                        {edit && (
+                            <Box sx={{p: 2, mb: 3, border: 1, borderColor: 'primary.main', borderRadius: 2}}>
+                                <Typography variant="h6" mb={1.5}>
+                                    Edit draft
+                                </Typography>
+                                <Stack gap={1.5}>
+                                    <TextField label="PO number" value={edit.po_number} onChange={(e) => setEdit({...edit, po_number: e.target.value})} />
+                                    <TextField label="Notes on the invoice" multiline minRows={2} value={edit.notes} onChange={(e) => setEdit({...edit, notes: e.target.value})} />
+                                    {edit.manual.map((m, i) => (
+                                        <Stack key={i} direction="row" gap={1}>
+                                            <TextField
+                                                label="Description"
+                                                fullWidth
+                                                value={m.description}
+                                                onChange={(e) => setEdit({...edit, manual: edit.manual.map((x, j) => (j === i ? {...x, description: e.target.value} : x))})}
+                                            />
+                                            <TextField
+                                                label="Net £"
+                                                sx={{width: 140}}
+                                                value={m.amount}
+                                                onChange={(e) => setEdit({...edit, manual: edit.manual.map((x, j) => (j === i ? {...x, amount: e.target.value} : x))})}
+                                            />
+                                        </Stack>
+                                    ))}
+                                    <Box>
+                                        <Button size="small" startIcon={<IconPlus size={16} />} onClick={() => setEdit({...edit, manual: [...edit.manual, {description: '', amount: ''}]})}>
+                                            Add a line
+                                        </Button>
+                                    </Box>
+                                    <Stack direction="row" gap={1} justifyContent="flex-end">
+                                        <Button onClick={() => setEdit(null)} disabled={busy}>
+                                            Cancel
+                                        </Button>
+                                        <Button variant="contained" onClick={saveEdit} disabled={busy}>
+                                            Save draft
+                                        </Button>
+                                    </Stack>
+                                </Stack>
+                            </Box>
+                        )}
+
+                        <Typography variant="h6" mb={1}>
+                            Lines
+                        </Typography>
+                        <Table size="small" sx={{mb: 3}}>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell>Description</TableCell>
+                                    <TableCell align="right">Net</TableCell>
+                                    <TableCell align="right">VAT</TableCell>
+                                    {edit && <TableCell />}
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {inv.lines
+                                    .filter((l: any) => !edit?.remove.includes(l.id))
+                                    .map((l: any) => (
+                                        <TableRow key={l.id}>
+                                            <TableCell>
+                                                {l.description}
+                                                {l.project_name && (
+                                                    <Typography variant="caption" color="text.secondary" display="block">
+                                                        {l.project_name}
+                                                        {l.source_type !== 'manual' && ` · ${l.source_type === 'survey' ? 'Survey' : 'Variation'}`}
+                                                    </Typography>
+                                                )}
+                                            </TableCell>
+                                            <TableCell align="right">{money(l.net_pence)}</TableCell>
+                                            <TableCell align="right">{money(l.vat_pence)}</TableCell>
+                                            {edit && (
+                                                <TableCell align="right">
+                                                    <IconButton size="small" onClick={() => setEdit({...edit, remove: [...edit.remove, l.id]})} aria-label="Remove line">
+                                                        <IconTrash size={16} />
+                                                    </IconButton>
+                                                </TableCell>
+                                            )}
+                                        </TableRow>
+                                    ))}
+                                <TableRow>
+                                    <TableCell sx={{fontWeight: 600}}>Total (VAT {inv.vat_rate_bp / 100}%)</TableCell>
+                                    <TableCell align="right" sx={{fontWeight: 600}}>
+                                        {money(inv.net_pence)}
+                                    </TableCell>
+                                    <TableCell align="right" sx={{fontWeight: 600}}>
+                                        {money(inv.vat_pence)}
+                                    </TableCell>
+                                    {edit && <TableCell />}
+                                </TableRow>
+                            </TableBody>
+                        </Table>
+
+                        {inv.notes && !edit && (
+                            <Typography variant="body2" color="text.secondary" mb={3} sx={{whiteSpace: 'pre-line'}}>
+                                {inv.notes}
+                            </Typography>
+                        )}
+
+                        {inv.allocations.length > 0 && (
+                            <>
+                                <Typography variant="h6" mb={1}>
+                                    Payments allocated
+                                </Typography>
+                                <Table size="small" sx={{mb: 3}}>
+                                    <TableHead>
+                                        <TableRow>
+                                            <TableCell>Payment</TableCell>
+                                            <TableCell>By</TableCell>
+                                            <TableCell align="right">Amount</TableCell>
+                                            <TableCell />
+                                        </TableRow>
+                                    </TableHead>
+                                    <TableBody>
+                                        {inv.allocations.map((a: any) => (
+                                            <TableRow key={a.id} sx={{opacity: a.reversed_at ? 0.55 : 1}}>
+                                                <TableCell>
+                                                    {ukDate(a.payment.received_on)} · {a.payment.bank_reference || `Payment #${a.payment_id}`}
+                                                    {a.reversed_at && (
+                                                        <Typography variant="caption" color="error.main" display="block">
+                                                            Reversed by {a.reversed_by}: {a.reversal_reason}
+                                                        </Typography>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell>{a.allocated_by}</TableCell>
+                                                <TableCell align="right" sx={{textDecoration: a.reversed_at ? 'line-through' : undefined}}>
+                                                    {money(a.amount_pence)}
+                                                </TableCell>
+                                                <TableCell align="right">
+                                                    {!a.reversed_at && can.recordPayment && (
+                                                        <Button size="small" color="error" onClick={() => setReverse({id: a.id, reason: ''})}>
+                                                            Reverse
+                                                        </Button>
+                                                    )}
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </>
+                        )}
+
+                        {inv.sends.length > 0 && (
+                            <>
+                                <Typography variant="h6" mb={1}>
+                                    Sends
+                                </Typography>
+                                <Stack gap={1} mb={3}>
+                                    {inv.sends.map((s: any) => (
+                                        <Box key={s.id} sx={{p: 1.5, border: 1, borderColor: s.status === 'uncertain' ? 'warning.main' : 'divider', borderRadius: 2}}>
+                                            <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap">
+                                                <Box>
+                                                    <Typography variant="body2">
+                                                        {new Date(s.attempt_at).toLocaleString('en-GB')} · to {s.recipient}
+                                                        {s.cc && ` · cc ${s.cc}`}
+                                                    </Typography>
+                                                    <Typography variant="caption" color="text.secondary">
+                                                        {s.sent_by}
+                                                        {s.reason && ` · ${s.reason}`}
+                                                    </Typography>
+                                                </Box>
+                                                <Stack direction="row" gap={1} alignItems="center">
+                                                    <SendStatusChip status={s.status} />
+                                                    {s.status === 'uncertain' && can.send && (
+                                                        <>
+                                                            <Button size="small" variant="outlined" onClick={() => post('paypilot/invoices/sends/resolve', {send_id: s.id, outcome: 'sent'})} disabled={busy}>
+                                                                Council received it
+                                                            </Button>
+                                                            <Button size="small" onClick={() => post('paypilot/invoices/sends/resolve', {send_id: s.id, outcome: 'not_sent'})} disabled={busy}>
+                                                                It was not sent
+                                                            </Button>
+                                                        </>
+                                                    )}
+                                                </Stack>
+                                            </Stack>
+                                        </Box>
+                                    ))}
+                                </Stack>
+                            </>
+                        )}
+
+                        {inv.approvals.length > 0 && (
+                            <>
+                                <Typography variant="h6" mb={1}>
+                                    Approvals
+                                </Typography>
+                                {inv.approvals.map((a: any) => (
+                                    <Typography key={a.id} variant="body2" mb={0.5}>
+                                        {a.decision === 'approved' ? 'Approved' : 'Sent back'} by {a.user_name} · {new Date(a.decided_at).toLocaleString('en-GB')}
+                                        {a.comment && ` — ${a.comment}`}
+                                    </Typography>
+                                ))}
+                                <Box mb={3} />
+                            </>
+                        )}
+
+                        <Divider sx={{mb: 2}} />
+                        <Typography variant="h6" mb={1}>
+                            Timeline
+                        </Typography>
+                        <Stack gap={1}>
+                            {inv.events.map((e: any) => (
+                                <Stack key={e.id} direction="row" gap={1.5}>
+                                    <Typography variant="caption" color="text.secondary" sx={{minWidth: 128}}>
+                                        {new Date(e.created_at).toLocaleString('en-GB', {dateStyle: 'short', timeStyle: 'short'})}
+                                    </Typography>
+                                    <Typography variant="body2">
+                                        <b>{EVENT_LABEL[e.type] ?? e.type}</b>
+                                        {eventDetail(e) && ` · ${eventDetail(e)}`}
+                                        {e.actor_name && <Typography component="span" variant="caption" color="text.secondary">{` — ${e.actor_name}`}</Typography>}
+                                    </Typography>
+                                </Stack>
+                            ))}
+                        </Stack>
+                    </Box>
+                    <PopupFooter
+                        start={
+                            can.create && inv.status !== 'cancelled' && liveAllocations.length === 0 && (
+                                <Button color="error" onClick={() => (setCancelReason(''), setCancelOpen(true))} disabled={busy}>
+                                    {issued ? 'Cancel invoice' : 'Cancel draft'}
+                                </Button>
+                            )
+                        }
+                    >
                         <Button variant="outlined" startIcon={<IconFileTypePdf size={18} />} onClick={openPdf} disabled={busy}>
                             {issued ? 'Open PDF' : 'Preview PDF'}
                         </Button>
@@ -215,270 +466,20 @@ const InvoiceDrawer = ({id, onClose, onChanged}: {id: number | null; onClose: ()
                         )}
                         {inv.status === 'pending_approval' && can.approve && (
                             <>
-                                <Button variant="contained" color="success" onClick={() => setDecision({decision: 'approved', comment: ''})} disabled={busy}>
-                                    Approve
-                                </Button>
                                 <Button variant="outlined" color="warning" onClick={() => setDecision({decision: 'rejected', comment: ''})} disabled={busy}>
                                     Send back
+                                </Button>
+                                <Button variant="contained" color="success" onClick={() => setDecision({decision: 'approved', comment: ''})} disabled={busy}>
+                                    Approve
                                 </Button>
                             </>
                         )}
                         {canSendNow && (
-                            <Button variant="contained" startIcon={<IconSend size={18} />} onClick={openSend} disabled={busy}>
+                            <Button variant="contained" color="primary" startIcon={<IconSend size={18} />} onClick={openSend} disabled={busy}>
                                 {inv.sent_at ? 'Send again' : 'Send to council'}
                             </Button>
                         )}
-                        {can.create && inv.status !== 'cancelled' && liveAllocations.length === 0 && (
-                            <Button color="error" onClick={() => (setCancelReason(''), setCancelOpen(true))} disabled={busy}>
-                                {issued ? 'Cancel invoice' : 'Cancel draft'}
-                            </Button>
-                        )}
-                    </Stack>
-
-                    {pendingSend && (
-                        <Alert severity="warning" sx={{mb: 2}}>
-                            A send is uncertain: the mail provider did not reply. Check with the council whether they received it, then mark it below. Sending again is blocked until then.
-                        </Alert>
-                    )}
-                    {inv.status === 'cancelled' && (
-                        <Alert severity="info" sx={{mb: 2}}>
-                            Cancelled{inv.cancel_reason ? `: ${inv.cancel_reason}` : ''}.
-                        </Alert>
-                    )}
-
-                    <Stack direction={{xs: 'column', sm: 'row'}} gap={2} mb={3}>
-                        {[
-                            ['Total', money(inv.gross_pence)],
-                            ['Paid', money(inv.allocated_pence)],
-                            ['Balance', money(inv.balance_pence)],
-                            ['Issued', ukDate(inv.issue_date)],
-                            ['Due', ukDate(inv.due_date)],
-                        ].map(([l, v]) => (
-                            <Box key={l} sx={{flex: 1, p: 1.5, border: 1, borderColor: 'divider', borderRadius: 2}}>
-                                <Typography variant="caption" color="text.secondary">
-                                    {l}
-                                </Typography>
-                                <Typography fontWeight={700} color={l === 'Balance' && inv.overdue ? 'error.main' : undefined}>
-                                    {v}
-                                </Typography>
-                            </Box>
-                        ))}
-                    </Stack>
-
-                    {edit && (
-                        <Box sx={{p: 2, mb: 3, border: 1, borderColor: 'primary.main', borderRadius: 2}}>
-                            <Typography variant="h6" mb={1.5}>
-                                Edit draft
-                            </Typography>
-                            <Stack gap={1.5}>
-                                <TextField size="small" label="PO number" value={edit.po_number} onChange={(e) => setEdit({...edit, po_number: e.target.value})} />
-                                <TextField size="small" label="Notes on the invoice" multiline minRows={2} value={edit.notes} onChange={(e) => setEdit({...edit, notes: e.target.value})} />
-                                {edit.manual.map((m, i) => (
-                                    <Stack key={i} direction="row" gap={1}>
-                                        <TextField
-                                            size="small"
-                                            label="Description"
-                                            fullWidth
-                                            value={m.description}
-                                            onChange={(e) => setEdit({...edit, manual: edit.manual.map((x, j) => (j === i ? {...x, description: e.target.value} : x))})}
-                                        />
-                                        <TextField
-                                            size="small"
-                                            label="Net £"
-                                            sx={{width: 140}}
-                                            value={m.amount}
-                                            onChange={(e) => setEdit({...edit, manual: edit.manual.map((x, j) => (j === i ? {...x, amount: e.target.value} : x))})}
-                                        />
-                                    </Stack>
-                                ))}
-                                <Box>
-                                    <Button size="small" startIcon={<IconPlus size={16} />} onClick={() => setEdit({...edit, manual: [...edit.manual, {description: '', amount: ''}]})}>
-                                        Add a line
-                                    </Button>
-                                </Box>
-                                <Stack direction="row" gap={1} justifyContent="flex-end">
-                                    <Button onClick={() => setEdit(null)} disabled={busy}>
-                                        Cancel
-                                    </Button>
-                                    <Button variant="contained" onClick={saveEdit} disabled={busy}>
-                                        Save draft
-                                    </Button>
-                                </Stack>
-                            </Stack>
-                        </Box>
-                    )}
-
-                    <Typography variant="h6" mb={1}>
-                        Lines
-                    </Typography>
-                    <Table size="small" sx={{mb: 3}}>
-                        <TableHead>
-                            <TableRow>
-                                <TableCell>Description</TableCell>
-                                <TableCell align="right">Net</TableCell>
-                                <TableCell align="right">VAT</TableCell>
-                                {edit && <TableCell />}
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {inv.lines
-                                .filter((l: any) => !edit?.remove.includes(l.id))
-                                .map((l: any) => (
-                                    <TableRow key={l.id}>
-                                        <TableCell>
-                                            {l.description}
-                                            {l.project_name && (
-                                                <Typography variant="caption" color="text.secondary" display="block">
-                                                    {l.project_name}
-                                                    {l.source_type !== 'manual' && ` · ${l.source_type === 'survey' ? 'Survey' : 'Variation'}`}
-                                                </Typography>
-                                            )}
-                                        </TableCell>
-                                        <TableCell align="right">{money(l.net_pence)}</TableCell>
-                                        <TableCell align="right">{money(l.vat_pence)}</TableCell>
-                                        {edit && (
-                                            <TableCell align="right">
-                                                <IconButton size="small" onClick={() => setEdit({...edit, remove: [...edit.remove, l.id]})} aria-label="Remove line">
-                                                    <IconTrash size={16} />
-                                                </IconButton>
-                                            </TableCell>
-                                        )}
-                                    </TableRow>
-                                ))}
-                            <TableRow>
-                                <TableCell sx={{fontWeight: 700}}>Total (VAT {inv.vat_rate_bp / 100}%)</TableCell>
-                                <TableCell align="right" sx={{fontWeight: 700}}>
-                                    {money(inv.net_pence)}
-                                </TableCell>
-                                <TableCell align="right" sx={{fontWeight: 700}}>
-                                    {money(inv.vat_pence)}
-                                </TableCell>
-                                {edit && <TableCell />}
-                            </TableRow>
-                        </TableBody>
-                    </Table>
-
-                    {inv.notes && !edit && (
-                        <Typography variant="body2" color="text.secondary" mb={3} sx={{whiteSpace: 'pre-line'}}>
-                            {inv.notes}
-                        </Typography>
-                    )}
-
-                    {inv.allocations.length > 0 && (
-                        <>
-                            <Typography variant="h6" mb={1}>
-                                Payments allocated
-                            </Typography>
-                            <Table size="small" sx={{mb: 3}}>
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell>Payment</TableCell>
-                                        <TableCell>By</TableCell>
-                                        <TableCell align="right">Amount</TableCell>
-                                        <TableCell />
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {inv.allocations.map((a: any) => (
-                                        <TableRow key={a.id} sx={{opacity: a.reversed_at ? 0.55 : 1}}>
-                                            <TableCell>
-                                                {ukDate(a.payment.received_on)} · {a.payment.bank_reference || `Payment #${a.payment_id}`}
-                                                {a.reversed_at && (
-                                                    <Typography variant="caption" color="error.main" display="block">
-                                                        Reversed by {a.reversed_by}: {a.reversal_reason}
-                                                    </Typography>
-                                                )}
-                                            </TableCell>
-                                            <TableCell>{a.allocated_by}</TableCell>
-                                            <TableCell align="right" sx={{textDecoration: a.reversed_at ? 'line-through' : undefined}}>
-                                                {money(a.amount_pence)}
-                                            </TableCell>
-                                            <TableCell align="right">
-                                                {!a.reversed_at && can.recordPayment && (
-                                                    <Button size="small" color="error" onClick={() => setReverse({id: a.id, reason: ''})}>
-                                                        Reverse
-                                                    </Button>
-                                                )}
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </>
-                    )}
-
-                    {inv.sends.length > 0 && (
-                        <>
-                            <Typography variant="h6" mb={1}>
-                                Sends
-                            </Typography>
-                            <Stack gap={1} mb={3}>
-                                {inv.sends.map((s: any) => (
-                                    <Box key={s.id} sx={{p: 1.5, border: 1, borderColor: s.status === 'uncertain' ? 'warning.main' : 'divider', borderRadius: 2}}>
-                                        <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap">
-                                            <Box>
-                                                <Typography variant="body2">
-                                                    {new Date(s.attempt_at).toLocaleString('en-GB')} · to {s.recipient}
-                                                    {s.cc && ` · cc ${s.cc}`}
-                                                </Typography>
-                                                <Typography variant="caption" color="text.secondary">
-                                                    {s.sent_by}
-                                                    {s.reason && ` · ${s.reason}`}
-                                                </Typography>
-                                            </Box>
-                                            <Stack direction="row" gap={1} alignItems="center">
-                                                <SendStatusChip status={s.status} />
-                                                {s.status === 'uncertain' && can.send && (
-                                                    <>
-                                                        <Button size="small" variant="outlined" onClick={() => post('paypilot/invoices/sends/resolve', {send_id: s.id, outcome: 'sent'})} disabled={busy}>
-                                                            Council received it
-                                                        </Button>
-                                                        <Button size="small" onClick={() => post('paypilot/invoices/sends/resolve', {send_id: s.id, outcome: 'not_sent'})} disabled={busy}>
-                                                            It was not sent
-                                                        </Button>
-                                                    </>
-                                                )}
-                                            </Stack>
-                                        </Stack>
-                                    </Box>
-                                ))}
-                            </Stack>
-                        </>
-                    )}
-
-                    {inv.approvals.length > 0 && (
-                        <>
-                            <Typography variant="h6" mb={1}>
-                                Approvals
-                            </Typography>
-                            {inv.approvals.map((a: any) => (
-                                <Typography key={a.id} variant="body2" mb={0.5}>
-                                    {a.decision === 'approved' ? 'Approved' : 'Sent back'} by {a.user_name} · {new Date(a.decided_at).toLocaleString('en-GB')}
-                                    {a.comment && ` — ${a.comment}`}
-                                </Typography>
-                            ))}
-                            <Box mb={3} />
-                        </>
-                    )}
-
-                    <Divider sx={{mb: 2}} />
-                    <Typography variant="h6" mb={1}>
-                        Timeline
-                    </Typography>
-                    <Stack gap={1}>
-                        {inv.events.map((e: any) => (
-                            <Stack key={e.id} direction="row" gap={1.5}>
-                                <Typography variant="caption" color="text.secondary" sx={{minWidth: 128}}>
-                                    {new Date(e.created_at).toLocaleString('en-GB', {dateStyle: 'short', timeStyle: 'short'})}
-                                </Typography>
-                                <Typography variant="body2">
-                                    <b>{EVENT_LABEL[e.type] ?? e.type}</b>
-                                    {eventDetail(e) && ` · ${eventDetail(e)}`}
-                                    {e.actor_name && <Typography component="span" variant="caption" color="text.secondary">{` — ${e.actor_name}`}</Typography>}
-                                </Typography>
-                            </Stack>
-                        ))}
-                    </Stack>
+                    </PopupFooter>
                 </Box>
             )}
 

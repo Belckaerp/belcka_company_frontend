@@ -1,5 +1,10 @@
 "use client";
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
+import {
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import {
   TableContainer,
   Table,
@@ -30,7 +35,7 @@ import {
   Checkbox,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import { IconFilter, IconSearch, IconTrash } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
@@ -63,6 +68,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const TradeList = () => {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -101,7 +107,6 @@ const TradeList = () => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const openMenu = Boolean(anchorEl);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [trade, setTrade] = useState<any[]>([]);
   const [usersToDelete, setUsersToDelete] = useState<number[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -152,20 +157,6 @@ const TradeList = () => {
     }
     setFetchTrade(false);
   };
-
-  useEffect(() => {
-    const fetchTrades = async () => {
-      try {
-        const res: AxiosResponse<any> = await api.get(
-          `get-company-resources?flag=tradeList&company_id=${id.company_id}`,
-        );
-        if (res.data) setTrade(res.data.info);
-      } catch (err) {
-        console.error("Failed to fetch trades", err);
-      }
-    };
-    fetchTrades();
-  }, [id.company_id]);
 
   const handleOpenCreateDrawer = () => {
     setFormData({
@@ -240,6 +231,12 @@ const TradeList = () => {
       setIsSaving(false);
     }
   };
+
+  // Trade filter options only from the loaded trades.
+  const trade = useVisibleFilterOptions(
+    useMemo(() => uniqueOptionsFromRows(data, "id", "name"), [data]),
+    !!filters.team && filters.team !== "All",
+  );
 
   const filteredData = useMemo(() => {
     return data;
@@ -384,7 +381,7 @@ const TradeList = () => {
       header: () => "Category",
       cell: (info) => {
         return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {info.getValue() ?? "-"}
           </Typography>
         );
@@ -500,16 +497,14 @@ const TradeList = () => {
   return (
     <Box
       sx={{
-        height: "calc(100vh - 100px)",
+        height: "calc(100vh - var(--page-offset, 100px))",
         display: "flex",
         flexDirection: "column",
       }}
     >
       {/* Render the search and table */}
       <Stack
-        mr={2}
-        ml={2}
-        mb={2}
+        className="list-toolbar"
         justifyContent="space-between"
         direction={{ xs: "column", sm: "row" }}
         spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -536,7 +531,7 @@ const TradeList = () => {
           <Button
             variant="contained"
             onClick={() => setOpen(true)}
-            sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+            sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
           >
             <IconFilter width={18} />
           </Button>
@@ -553,7 +548,7 @@ const TradeList = () => {
               <IconButton
                 aria-label="close"
                 onClick={() => setOpen(false)}
-                size="large"
+                size="small"
                 sx={{
                   position: "absolute",
                   right: 12,
@@ -561,31 +556,20 @@ const TradeList = () => {
                   color: (theme) => theme.palette.grey[900],
                   backgroundColor: "transparent",
                   zIndex: 10,
-                  width: 50,
-                  height: 50,
                 }}
               >
-                <IconX size={40} style={{ width: 40, height: 40 }} />
+                <IconX size={18} />
               </IconButton>
             </DialogTitle>
             <DialogContent>
               <Stack spacing={2} mt={1}>
-                <TextField
-                  select
+                <FilterSelect
                   label="Trade"
-                  value={tempFilters.team}
-                  onChange={(e) =>
-                    setTempFilters({ ...tempFilters, team: e.target.value })
-                  }
-                  fullWidth
-                >
-                  <MenuItem value="All">All</MenuItem>
-                  {trade.map((t, i) => (
-                    <MenuItem key={i} value={t.id}>
-                      {t.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                  value={tempFilters.team === "All" ? "" : tempFilters.team}
+                  emptyValue="All"
+                  options={trade.map((t) => ({ value: t.id, label: t.name }))}
+                  onChange={(v) => setTempFilters({ ...tempFilters, team: v })}
+                />
               </Stack>
             </DialogContent>
 
@@ -637,13 +621,7 @@ const TradeList = () => {
               Remove
             </Button>
           )}
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ ml: 1 }}
-            color="primary"
-          >
-            <IconEye />
-          </IconButton>
+          <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
           <Popover
             open={Boolean(anchorEl2)}
             anchorEl={anchorEl2}
@@ -739,7 +717,7 @@ const TradeList = () => {
                             backgroundColor: "#f8fafc",
                           },
                           "& .MuiFormControlLabel-label": {
-                            fontSize: "14px",
+                            fontSize: "0.875rem",
                             lineHeight: 1.35,
                             whiteSpace: "nowrap",
                             fontWeight: 600,
@@ -778,7 +756,7 @@ const TradeList = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                             },
@@ -804,6 +782,16 @@ const TradeList = () => {
               </FormGroup>
             </Box>
           </Popover>
+          <Button
+            variant="contained"
+            startIcon={<IconPlus size={18} />}
+            onClick={(e) => {
+              handleOpenCreateDrawer();
+            }}
+            sx={{ flexShrink: 0, whiteSpace: "nowrap", ml: 1, mr: 1 }}
+          >
+            Add Trade
+          </Button>
           <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
             <DialogTitle>Confirm Deletion</DialogTitle>
             <DialogContent>
@@ -846,51 +834,6 @@ const TradeList = () => {
               </Button>
             </DialogActions>
           </Dialog>
-          <IconButton
-            sx={{ margin: "0px" }}
-            id="basic-button"
-            aria-controls={openMenu ? "basic-menu" : undefined}
-            aria-haspopup="true"
-            aria-expanded={openMenu ? "true" : undefined}
-            onClick={handleClick}
-          >
-            <IconDotsVertical width={18} />
-          </IconButton>
-          <Menu
-            id="basic-menu"
-            anchorEl={anchorEl}
-            open={openMenu}
-            onClose={handleClose}
-            slotProps={{
-              list: {
-                "aria-labelledby": "basic-button",
-              },
-            }}
-          >
-            <MenuItem onClick={handleClose}>
-              <Link
-                color="body1"
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleOpenCreateDrawer();
-                }}
-                style={{
-                  width: "100%",
-                  color: "#11142D",
-                  textTransform: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyItems: "center",
-                }}
-              >
-                <ListItemIcon>
-                  <IconPlus width={18} />
-                </ListItemIcon>
-                Add Trade
-              </Link>
-            </MenuItem>
-          </Menu>
         </Stack>
       </Stack>
       <Divider />
@@ -939,8 +882,8 @@ const TradeList = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -972,7 +915,7 @@ const TradeList = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1040,7 +983,7 @@ const TradeList = () => {
                       <TableCell
                         key={cell.id}
                         sx={{
-                          padding: "10px",
+                          padding: "8px 10px",
                           ...(cell.column.id === "actions" && {
                             position: "sticky",
                             right: 0,

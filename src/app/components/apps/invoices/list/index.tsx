@@ -36,9 +36,9 @@ import {
   SortingState} from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
 import {
+  IconArrowLeft,
   IconDotsVertical,
   IconDownload,
-  IconEye,
   IconFilter,
   IconNotes,
   IconPlus,
@@ -48,6 +48,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import toast from "react-hot-toast";
@@ -69,7 +70,9 @@ import AttachmentLightbox from "@/app/components/common/AttachmentLightbox";
 import ArchiveInvoice from "@/app/components/apps/invoices/archive";
 import { InvoiceDocument, InvoiceRow, mapInvoiceApiRow } from "./mockData";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
+import { useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 const columnHelper = createColumnHelper<InvoiceRow>();
 
 type FilterOption = {
@@ -78,6 +81,21 @@ type FilterOption = {
   project_id?: number;
   user_image?: string | null;
   user_thumb_image?: string | null;
+};
+
+// Only the resource options whose id appears in the rows' `rowKey`.
+const presentIn = (
+  list: FilterOption[],
+  rows: InvoiceRow[],
+  rowKey: "project_id" | "address_id" | "ordered_by" | "supplier_id",
+) => {
+  const ids = new Set(
+    rows
+      .map((row) => row[rowKey])
+      .filter((id) => id !== null && id !== undefined)
+      .map(String),
+  );
+  return list.filter((item) => ids.has(String(item.id)));
 };
 
 const defaultFilters = {
@@ -189,6 +207,7 @@ const EllipsisCell = ({
 };
 
 const InvoiceList = () => {
+  const router = useRouter();
   const session = useSession();
   const user = session.data?.user as User & { company_id?: number | null };
   const companyId = user?.company_id ? Number(user.company_id) : null;
@@ -208,10 +227,40 @@ const InvoiceList = () => {
   const [filters, setFilters] = useState(defaultFilters);
   const [tempFilters, setTempFilters] = useState(defaultFilters);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [projects, setProjects] = useState<FilterOption[]>([]);
-  const [addresses, setAddresses] = useState<FilterOption[]>([]);
-  const [orderedByOptions, setOrderedByOptions] = useState<FilterOption[]>([]);
-  const [suppliers, setSuppliers] = useState<FilterOption[]>([]);
+  const [projectResources, setProjects] = useState<FilterOption[]>([]);
+  const [addressResources, setAddresses] = useState<FilterOption[]>([]);
+  const [orderedByResources, setOrderedByOptions] = useState<FilterOption[]>(
+    [],
+  );
+  const [supplierResources, setSuppliers] = useState<FilterOption[]>([]);
+  // Filter options only offer the projects/addresses/users/suppliers present in the
+  // loaded invoices (the resource lists add trade names, photos and address projects).
+  const invoiceFiltersApplied = Boolean(
+    filters.project_id ||
+      filters.project_manual ||
+      filters.address_id ||
+      filters.ordered_by ||
+      filters.supplier_id,
+  );
+  const projects = useVisibleFilterOptions(
+    useMemo(() => presentIn(projectResources, data, "project_id"), [data, projectResources]),
+    invoiceFiltersApplied,
+  );
+  const addresses = useVisibleFilterOptions(
+    useMemo(() => presentIn(addressResources, data, "address_id"), [data, addressResources]),
+    invoiceFiltersApplied,
+  );
+  const orderedByOptions = useVisibleFilterOptions(
+    useMemo(
+      () => presentIn(orderedByResources, data, "ordered_by"),
+      [data, orderedByResources],
+    ),
+    invoiceFiltersApplied,
+  );
+  const suppliers = useVisibleFilterOptions(
+    useMemo(() => presentIn(supplierResources, data, "supplier_id"), [data, supplierResources]),
+    invoiceFiltersApplied,
+  );
   const [columnMenuAnchor, setColumnMenuAnchor] = useState<null | HTMLElement>(
     null,
   );
@@ -880,21 +929,29 @@ Team Belcka
     <PermissionGuard permission="Purchasing">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
       >
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
           alignItems={{ sm: "center" }}
         >
           <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
+            <IconButton
+              size="small"
+              aria-label="Back"
+              title="Back"
+              onClick={() =>
+                window.history.length > 1 ? router.back() : router.push("/dashboard/buyer")
+              }
+            >
+              <IconArrowLeft size={18} />
+            </IconButton>
             <TextField
               size="small"
               placeholder="Search..."
@@ -912,7 +969,7 @@ Team Belcka
               variant="contained"
               color="primary"
               size="small"
-              sx={{ minWidth: "40px", px: 1 }}
+              sx={{ minWidth: 32, px: 0 }}
               aria-label="Open filters"
               onClick={() => {
                 setTempFilters(filters);
@@ -943,14 +1000,7 @@ Team Belcka
                 Archive
               </Button>
             )}
-            <IconButton
-              onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
-              sx={{ ml: 1 }}
-              color="primary"
-              aria-label="Column visibility"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={(e) => setColumnMenuAnchor(e.currentTarget)} />
             <ColumnVisibilityPopover
               open={Boolean(columnMenuAnchor)}
               anchorEl={columnMenuAnchor}
@@ -961,6 +1011,14 @@ Team Belcka
               table={table}
               excludedColumns={["actions", "select"]}
             />
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={18} />}
+              onClick={() => openCreateInvoice()}
+              sx={{ mt: { xs: 1, sm: 0 }, flexShrink: 0, whiteSpace: "nowrap" ,ml:1, mr:1}}
+            >
+              Add Invoice
+            </Button>
             <IconButton
               sx={{ margin: "0px" }}
               id="invoices-menu-button"
@@ -982,29 +1040,6 @@ Team Belcka
                 },
               }}
             >
-              <MenuItem onClick={() => setMenuAnchor(null)}>
-                <Link
-                  underline="none"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    openCreateInvoice();
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Invoice
-                </Link>
-              </MenuItem>
               <MenuItem
                 onClick={() => {
                   setMenuAnchor(null);
@@ -1104,8 +1139,8 @@ Team Belcka
                       <TableCell
                         key={header.id}
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           whiteSpace: "nowrap",
                           bgcolor: "background.paper",
                           ...(header.column.id === "actions" && {
@@ -1148,7 +1183,7 @@ Team Belcka
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1319,7 +1354,7 @@ Team Belcka
           >
             <Box width="100%">
               <Box mb={1}>
-                <Typography variant="subtitle1" fontWeight={700}>
+                <Typography variant="subtitle1" fontWeight={600}>
                   Sharing Link
                 </Typography>
                 <Divider sx={{ mt: 1 }} />
@@ -1468,7 +1503,7 @@ Team Belcka
               onClick={() => setFilterOpen(false)}
               sx={{ position: "absolute", right: 12, top: 8 }}
             >
-              <IconX size={24} />
+              <IconX size={18} />
             </IconButton>
           </DialogTitle>
           <DialogContent>

@@ -16,13 +16,10 @@ import {
   Stack,
   TextField,
   InputAdornment,
-  MenuItem,
   DialogActions,
   DialogTitle,
   DialogContent,
   Dialog,
-  Menu,
-  ListItemIcon,
   Tooltip,
   Popover,
   FormGroup,
@@ -30,13 +27,11 @@ import {
   Checkbox,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import { IconSearch, IconTrash } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import Link from "next/link";
-import { IconDotsVertical } from "@tabler/icons-react";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import { IconPlus } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -56,6 +51,8 @@ import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 dayjs.extend(customParseFormat);
 
 interface SupplierFormData {
@@ -111,8 +108,6 @@ const SupplierList = () => {
       enabled: !!user?.id,
     });
 
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const openMenu = Boolean(anchorEl);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [usersToDelete, setUsersToDelete] = useState<number[]>([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -134,6 +129,23 @@ const SupplierList = () => {
   const [uploadedImages, setUploadedImages] = useState<
     { id: number; url: string; isMain: boolean }[]
   >([]);
+
+  useEffect(() => {
+    if (newMainImage && newImages.includes(newMainImage)) return;
+    if (uploadedImages.some((img) => img.isMain)) {
+      if (newMainImage) setNewMainImage(null);
+      return;
+    }
+    const first = uploadedImages[0];
+    if (first) {
+      setUploadedImages((prev) => prev.map((img) => ({ ...img, isMain: img.id === first.id })));
+      setMainImageId(first.id);
+      setNewMainImage(null);
+      return;
+    }
+    setNewMainImage(newImages[0] ?? null);
+    setMainImageId(null);
+  }, [uploadedImages, newImages, newMainImage]);
   const [formData, setFormData] = useState<SupplierFormData>({
     id: 0,
     company_id: user?.company_id,
@@ -147,13 +159,6 @@ const SupplierList = () => {
     street: "",
     location: "",
   });
-
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
 
   // Fetch data
   const fetchSuppliers = async () => {
@@ -959,16 +964,14 @@ const SupplierList = () => {
     <PermissionGuard permission="Suppliers">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
       >
         {/* Render the search and table */}
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -1013,13 +1016,7 @@ const SupplierList = () => {
                 Remove
               </Button>
             )}
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ mr: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -1115,7 +1112,7 @@ const SupplierList = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                               fontWeight: 600,
@@ -1154,7 +1151,7 @@ const SupplierList = () => {
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "0.875rem",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                               },
@@ -1180,6 +1177,14 @@ const SupplierList = () => {
                 </FormGroup>
               </Box>
             </Popover>
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={18} />}
+              onClick={() => handleOpenCreateDrawer()}
+              sx={{ mt: { xs: 1, sm: 0 }, flexShrink: 0, whiteSpace: "nowrap" }}
+            >
+              Add Supplier
+            </Button>
             <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
               <DialogTitle>Confirm Deletion</DialogTitle>
               <DialogContent>
@@ -1223,51 +1228,6 @@ const SupplierList = () => {
                 </Button>
               </DialogActions>
             </Dialog>
-            <IconButton
-              sx={{ margin: "0px" }}
-              id="basic-button"
-              aria-controls={openMenu ? "basic-menu" : undefined}
-              aria-haspopup="true"
-              aria-expanded={openMenu ? "true" : undefined}
-              onClick={handleClick}
-            >
-              <IconDotsVertical width={18} />
-            </IconButton>
-            <Menu
-              id="basic-menu"
-              anchorEl={anchorEl}
-              open={openMenu}
-              onClose={handleClose}
-              slotProps={{
-                list: {
-                  "aria-labelledby": "basic-button",
-                },
-              }}
-            >
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleOpenCreateDrawer();
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Supplier
-                </Link>
-              </MenuItem>
-            </Menu>
           </Stack>
         </Stack>
         <Divider />
@@ -1403,8 +1363,10 @@ const SupplierList = () => {
               ))}
             </Grid>
           </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setOpenImageManager(false)}>Cancel</Button>
+          <DialogActions disableSpacing sx={modalFooterSx}>
+            <Button variant="outlined" onClick={() => setOpenImageManager(false)}>
+              Close
+            </Button>
             <Button
               variant="contained"
               onClick={() => {
@@ -1461,8 +1423,8 @@ const SupplierList = () => {
                           key={header.id}
                           align="center"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width: header.column.id === "select" ? 30 : "auto",
 
                             ...(header.column.id === "actions" && {
@@ -1489,7 +1451,7 @@ const SupplierList = () => {
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -1557,7 +1519,7 @@ const SupplierList = () => {
                         <TableCell
                           key={cell.id}
                           sx={{
-                            padding: "10px",
+                            padding: "8px 10px",
                             ...(cell.column.id === "actions" && {
                               position: "sticky",
                               right: 0,

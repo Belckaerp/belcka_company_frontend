@@ -382,15 +382,15 @@ const ParentAddressFormDrawer: React.FC<ParentAddressFormDrawerProps> = ({
           sx={{ borderBottom: "1px solid #eef2f7" }}
         >
           <Box display={"flex"} alignItems={"center"}>
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
+            <IconButton size="small" onClick={onClose}>
+              <IconArrowLeft size={18} />
             </IconButton>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" fontWeight={500}>
               {address ? "Edit Address" : "Add Address"}
             </Typography>
           </Box>
-          <IconButton onClick={onClose}>
-            <IconX />
+          <IconButton size="small" onClick={onClose}>
+            <IconX size={18} />
           </IconButton>
         </Box>
         <form
@@ -446,7 +446,7 @@ const ParentAddressFormDrawer: React.FC<ParentAddressFormDrawerProps> = ({
                     variant="contained"
                     color="primary"
                     onClick={handleSearchClick}
-                    sx={{ flexShrink: 0, minHeight: 40, px: 3 }}
+                    sx={{ flexShrink: 0, px: 3 }}
                   >
                     Search
                   </Button>
@@ -540,21 +540,15 @@ const ParentAddressFormDrawer: React.FC<ParentAddressFormDrawerProps> = ({
               size="large"
               type="submit"
               disabled={isSaving}
-              sx={{ borderRadius: 3, minWidth: 120, px: 4 }}
+              sx={{ minWidth: 88 }}
             >
               {isSaving ? "Saving..." : "Save"}
             </Button>
             <Button
               color="inherit"
               onClick={onClose}
-              variant="contained"
-              size="large"
-              sx={{
-                backgroundColor: "transparent",
-                borderRadius: 3,
-                color: "GrayText",
-                minWidth: 100,
-              }}
+              variant="outlined"
+              sx={{ minWidth: 88 }}
             >
               Cancel
             </Button>

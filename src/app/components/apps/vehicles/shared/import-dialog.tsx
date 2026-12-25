@@ -63,7 +63,15 @@ interface ImportDialogProps {
     onApply: (source: Connection, fileName: string, rows: PreviewRow[], skipped: PreviewRow[]) => Promise<void>;
     onClose: () => void;
     onGoToConnections: () => void;
+    // when set, a per-card summary file (Fuel Consumption Report .xlsx, or a CSV with no dates) is passed here instead
+    onSummaryFile?: (file: File) => void;
 }
+
+// Fuel Consumption Report CSV: per-card totals (FuelVolume column) and no transaction date
+const isSummaryCsv = (text: string) => {
+    const keys = Object.keys(parseCsv(text)[0] ?? {});
+    return keys.some((k) => k.startsWith('fuelvolume')) && !keys.some((k) => k.includes('date'));
+};
 
 // Two steps: choose source and file, then review every row before saving.
 const ImportDialog: React.FC<ImportDialogProps> = ({
@@ -77,6 +85,7 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
     onApply,
     onClose,
     onGoToConnections,
+    onSummaryFile,
 }) => {
     const [sourceId, setSourceId] = useState('');
     const [fileName, setFileName] = useState('');
@@ -89,7 +98,7 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
             setFileName('');
             setRows(null);
         }
-    }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [open]);
 
     const source = sources.find((s) => s.id === sourceId);
 
@@ -154,7 +163,7 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
 
                 {!rows && (
                     <Stack spacing={2}>
-                        {sources.length === 0 ? (
+                        {sources.length === 0 && (
                             <Alert
                                 severity="warning"
                                 action={
@@ -163,15 +172,17 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                     </Button>
                                 }
                             >
-                                No service is connected yet. Connect one in Settings first.
+                                {onSummaryFile
+                                    ? 'No service is connected yet. Connect one in Settings to import transactions; a Fuel Consumption Report (.xlsx) can be uploaded now.'
+                                    : 'No service is connected yet. Connect one in Settings first.'}
                             </Alert>
-                        ) : (
+                        )}
+                        {sources.length > 0 && (
                             <>
                                 <FormField label="From">
                                     <CustomTextField
                                         select
                                         slotProps={{select: {MenuProps: SELECT_MENU_PROPS}}}
-                                        size="small"
                                         fullWidth
                                         value={sourceId}
                                         onChange={(e: any) => setSourceId(e.target.value)}
@@ -185,48 +196,68 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                     </CustomTextField>
                                 </FormField>
                                 <Alert severity="info">{columnsHint}</Alert>
-                                <Paper
-                                    variant="outlined"
-                                    sx={{p: 3, borderRadius: 2, borderStyle: 'dashed', textAlign: 'center'}}
-                                >
-                                    <IconFileUpload size={32} />
-                                    <Typography mt={1} mb={2} color="textSecondary">
-                                        CSV file exported from {source?.name ?? 'the service'}
-                                    </Typography>
-                                    <Stack direction="row" spacing={1} justifyContent="center">
-                                        <Button
-                                            variant="contained"
-                                            component="label"
-                                            startIcon={<IconFileText size={16} />}
-                                        >
-                                            Choose file
-                                            <input
-                                                hidden
-                                                type="file"
-                                                accept=".csv,text/csv"
-                                                onChange={(e) => {
-                                                    const file = e.target.files?.[0];
-                                                    e.target.value = '';
-                                                    if (!file) return;
-                                                    if (file.size > 2 * 1024 * 1024) {
-                                                        toast.error('The file is larger than 2 MB.');
-                                                        return;
-                                                    }
-                                                    file.text().then((text) => load(text, file.name));
-                                                }}
-                                            />
-                                        </Button>
-                                        {source && (
-                                            <Button
-                                                variant="outlined"
-                                                onClick={() => load(sampleCsv(source), `sample-${source.id}.csv`)}
-                                            >
-                                                Use a sample file
-                                            </Button>
-                                        )}
-                                    </Stack>
-                                </Paper>
                             </>
+                        )}
+                        {(sources.length > 0 || onSummaryFile) && (
+                            <Paper
+                                variant="outlined"
+                                sx={{
+                                    p: 3,
+                                    borderRadius: 2,
+                                    borderStyle: 'dashed',
+                                    textAlign: 'center',
+                                }}
+                            >
+                                <IconFileUpload size={32} />
+                                <Typography mt={1} mb={2} color="textSecondary">
+                                    {onSummaryFile
+                                        ? `CSV transactions file from ${source?.name ?? 'the service'}, or the Fuel Consumption Report (.xlsx)`
+                                        : `CSV file exported from ${source?.name ?? 'the service'}`}
+                                </Typography>
+                                <Stack direction="row" spacing={1} justifyContent="center">
+                                    <Button
+                                        variant="contained"
+                                        component="label"
+                                        startIcon={<IconFileText size={16} />}
+                                    >
+                                        Choose file
+                                        <input
+                                            hidden
+                                            type="file"
+                                            accept={onSummaryFile ? '.csv,.xlsx,text/csv' : '.csv,text/csv'}
+                                            onChange={(e) => {
+                                                const file = e.target.files?.[0];
+                                                e.target.value = '';
+                                                if (!file) return;
+                                                if (onSummaryFile && /\.xlsx$/i.test(file.name)) {
+                                                    onSummaryFile(file);
+                                                    return;
+                                                }
+                                                if (file.size > 2 * 1024 * 1024) {
+                                                    toast.error('The file is larger than 2 MB.');
+                                                    return;
+                                                }
+                                                file.text().then((text) => {
+                                                    if (onSummaryFile && isSummaryCsv(text)) onSummaryFile(file);
+                                                    else if (!source)
+                                                        toast.error(
+                                                            'Connect a service in Settings to import transactions.',
+                                                        );
+                                                    else load(text, file.name);
+                                                });
+                                            }}
+                                        />
+                                    </Button>
+                                    {source && (
+                                        <Button
+                                            variant="outlined"
+                                            onClick={() => load(sampleCsv(source), `sample-${source.id}.csv`)}
+                                        >
+                                            Use a sample file
+                                        </Button>
+                                    )}
+                                </Stack>
+                            </Paper>
                         )}
                     </Stack>
                 )}
@@ -259,7 +290,10 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                 rows={rows.map((r) => ({...r, id: r.key}))}
                                 empty="No rows."
                                 columns={[
-                                    {header: 'Date', render: (r) => (r.date ? formatDate(r.date) : '-')},
+                                    {
+                                        header: 'Date',
+                                        render: (r) => (r.date ? formatDate(r.date) : '-'),
+                                    },
                                     ...(isFuel
                                         ? [
                                               {
@@ -279,14 +313,16 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                                       [r.place, r.reference].filter(Boolean).join(' · ') || '-',
                                               },
                                           ]),
-                                    {header: 'Registration in file', render: (r) => r.registration || '-'},
+                                    {
+                                        header: 'Registration in file',
+                                        render: (r) => r.registration || '-',
+                                    },
                                     {
                                         header: 'Vehicle',
                                         render: (r) =>
                                             r.status === 'unknown' || r.status === 'unlinked_card' ? (
                                                 <CustomTextField
                                                     select
-                                                    size="small"
                                                     value={r.vehicleId ?? ''}
                                                     onChange={(e: any) =>
                                                         setRows((list) =>
@@ -303,7 +339,12 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
                                                         )
                                                     }
                                                     sx={{minWidth: 170}}
-                                                    slotProps={{select: {displayEmpty: true, MenuProps: SELECT_MENU_PROPS}}}
+                                                    slotProps={{
+                                                        select: {
+                                                            displayEmpty: true,
+                                                            MenuProps: SELECT_MENU_PROPS,
+                                                        },
+                                                    }}
                                                 >
                                                     <MenuItem value="">Skip (add to conflicts)</MenuItem>
                                                     {vehicles.map((v) => (

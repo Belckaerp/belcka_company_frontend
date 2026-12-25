@@ -236,7 +236,7 @@ const LineDialog: React.FC<{
                 Evidence from the surveyor
               </Typography>
               <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap mt={0.5}>
-                <Typography variant="h6" fontWeight={700}>
+                <Typography variant="h6" fontWeight={500}>
                   {l.work_name}
                 </Typography>
                 {l.ai_suggested && <Chip size="small" color="secondary" variant="outlined" label="AI · confirmed" />}
@@ -298,7 +298,7 @@ const LineDialog: React.FC<{
                 <FormField label="NHF code">
                   {l.code && !changeCode ? (
                     <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 2, display: "flex", alignItems: "center", gap: 1.25 }}>
-                      <Chip size="small" variant="outlined" label={l.code} sx={{ fontWeight: 700 }} />
+                      <Chip size="small" variant="outlined" label={l.code} sx={{ fontWeight: 600 }} />
                       <Box flex={1} minWidth={0}>
                         {l.nhf ? (
                           <>
@@ -326,7 +326,6 @@ const LineDialog: React.FC<{
                   ) : (
                     <Stack spacing={0.75}>
                       <Autocomplete
-                        size="small"
                         options={hits}
                         value={null}
                         onChange={(_, v) => {
@@ -356,7 +355,7 @@ const LineDialog: React.FC<{
                                   {o.sheet_name} · {unitLabel(o.uom)}
                                 </Typography>
                               </Box>
-                              <Typography className="f-14" fontWeight={700} ml={1}>
+                              <Typography className="f-14" fontWeight={600} ml={1}>
                                 {gbp(o.rate)}
                               </Typography>
                             </Box>
@@ -489,8 +488,8 @@ const LineDialog: React.FC<{
                     </Typography>
                   </Stack>
                   <Stack direction="row" justifyContent="space-between" mt={1} pt={1} sx={{ borderTop: 1, borderColor: "divider" }}>
-                    <Typography fontWeight={700}>Line amount</Typography>
-                    <Typography fontWeight={700}>{l.amount === null ? "–" : gbp(l.amount)}</Typography>
+                    <Typography fontWeight={600}>Line amount</Typography>
+                    <Typography fontWeight={600}>{l.amount === null ? "–" : gbp(l.amount)}</Typography>
                   </Stack>
                 </Paper>
 
@@ -717,7 +716,7 @@ const QsPricing: React.FC<{ surveyId: number; ins: InspectionData | null; onChan
       <Paper variant="outlined" sx={{ p: 1.5, px: 2, borderRadius: 2 }}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} alignItems={{ md: "center" }} justifyContent="space-between">
           <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-            <Typography fontWeight={700}>QS review</Typography>
+            <Typography fontWeight={600}>QS review</Typography>
             {bar.chip}
             <Typography variant="body2" color="textSecondary">
               {bar.text}
@@ -800,7 +799,7 @@ const QsPricing: React.FC<{ surveyId: number; ins: InspectionData | null; onChan
             <Typography variant="caption" color="textSecondary" sx={{ textTransform: "uppercase", letterSpacing: 0.6, fontWeight: 600 }}>
               Grand total
             </Typography>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" fontWeight={500}>
               {gbp(t.grand_total)}
             </Typography>
             <Typography variant="caption" color="textSecondary">
@@ -946,7 +945,7 @@ const QsPricing: React.FC<{ surveyId: number; ins: InspectionData | null; onChan
                 <Fragment key={room}>
                   <TableRow>
                     <TableCell colSpan={ro ? 7 : 8} sx={{ backgroundColor: "grey.100", py: 0.75 }}>
-                      <Typography className="f-14" fontWeight={700}>
+                      <Typography className="f-14" fontWeight={600}>
                         {room}
                       </Typography>
                     </TableCell>
@@ -989,7 +988,7 @@ const QsPricing: React.FC<{ surveyId: number; ins: InspectionData | null; onChan
                             </Typography>
                           </TableCell>
                           <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
-                            <Typography className="f-14" fontWeight={l.qty_changed || l.unit_changed ? 700 : 400}>
+                            <Typography className="f-14" fontWeight={l.qty_changed || l.unit_changed ? 600 : 400}>
                               {qtyText(l.qty, l.unit)}
                             </Typography>
                           </TableCell>
@@ -1008,7 +1007,7 @@ const QsPricing: React.FC<{ surveyId: number; ins: InspectionData | null; onChan
                             <Typography className="f-14">{l.rate === null ? "–" : gbp(l.rate)}</Typography>
                           </TableCell>
                           <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
-                            <Typography className="f-14" fontWeight={700}>
+                            <Typography className="f-14" fontWeight={600}>
                               {l.status === "excluded" || l.amount === null ? "–" : gbp(l.amount)}
                             </Typography>
                           </TableCell>
@@ -1074,7 +1073,7 @@ const QsPricing: React.FC<{ surveyId: number; ins: InspectionData | null; onChan
         </TableContainer>
         {!!na.length && (
           <Box sx={{ p: 1.5, borderTop: 1, borderColor: "divider" }}>
-            <Typography className="f-14" fontWeight={700} mb={0.5}>
+            <Typography className="f-14" fontWeight={600} mb={0.5}>
               Not accessible ({na.length})
             </Typography>
             {na.map((n) => (
@@ -1134,7 +1133,7 @@ const QsPricing: React.FC<{ surveyId: number; ins: InspectionData | null; onChan
             <Typography className="f-14" color="textSecondary">
               Total ex VAT
             </Typography>
-            <Typography className="f-14" fontWeight={700}>
+            <Typography className="f-14" fontWeight={600}>
               {gbp(t.total)}
             </Typography>
             {t.vat_on && (
@@ -1142,7 +1141,7 @@ const QsPricing: React.FC<{ surveyId: number; ins: InspectionData | null; onChan
                 <Typography className="f-14" color="textSecondary">
                   Total inc VAT
                 </Typography>
-                <Typography className="f-14" fontWeight={700}>
+                <Typography className="f-14" fontWeight={600}>
                   {gbp(t.grand_total)}
                 </Typography>
               </>

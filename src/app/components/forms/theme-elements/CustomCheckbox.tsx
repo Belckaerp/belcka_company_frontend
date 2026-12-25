@@ -3,14 +3,15 @@ import { styled } from '@mui/material/styles';
 import Checkbox, { CheckboxProps } from '@mui/material/Checkbox';
 
 const BpIcon = styled('span')(({ theme }) => ({
+  // Client's design: 15px box with a grey border.
   borderRadius: 3,
-  width: 16,
-  height: 16,
+  width: 15,
+  height: 15,
   marginLeft: '4px',
   boxShadow:
     theme.palette.mode === 'dark'
       ? `0 0 0 1px ${theme.palette.grey[200]}`
-      : `inset 0 0 0 1px ${theme.palette.text.secondary}`,
+      : 'inset 0 0 0 1px #858a90',
   backgroundColor: 'transparent',
 
   '.Mui-focusVisible &': {
@@ -31,12 +32,13 @@ const BpIcon = styled('span')(({ theme }) => ({
 
 const BpCheckedIcon = styled(BpIcon)({
   boxShadow: 'none',
-  width: 16,
-  height: 16,
+  width: 15,
+  height: 15,
   '&:before': {
     display: 'block',
-    width: 16,
-    height: 16,
+    width: 15,
+    height: 15,
+    backgroundSize: '15px 15px',
     backgroundImage:
       "url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath" +
       " fill-rule='evenodd' clip-rule='evenodd' d='M12 5c-.28 0-.53.11-.71.29L7 9.59l-2.29-2.3a1.003 " +
@@ -53,7 +55,7 @@ const CustomCheckbox = React.forwardRef<HTMLButtonElement, CheckboxProps>((props
     checkedIcon={
       <BpCheckedIcon
         sx={{
-          backgroundColor: props.color ? `${props.color}.main` : 'primary.main',
+          backgroundColor: props.color ? `${props.color}.main` : '#5266b5',
         }}
       />
     }

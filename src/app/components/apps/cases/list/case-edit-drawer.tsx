@@ -1,10 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import {
-  Drawer,
   Box,
-  Typography,
-  IconButton,
   Grid,
   Autocomplete,
   TextField,
@@ -13,7 +10,7 @@ import {
   ListItem,
   ListItemButton,
 } from "@mui/material";
-import { IconArrowLeft } from "@tabler/icons-react";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import CustomRangeSlider from "@/app/components/forms/theme-elements/CustomRangeSlider";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
@@ -314,272 +311,249 @@ export default function CaseEditDrawer({
         flexShrink: 0,
         "& .MuiDrawer-paper": {
           width: 500,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "#fff",
         },
       }}
     >
-      <Box display="flex" flexDirection="column" height="100%">
-        <Box height={"100%"}>
-          <form onSubmit={handleAddressEdit} className="address-form">
-            <Grid container>
-              <Grid size={{ xs: 12 }}>
-                <Box
-                  display={"flex"}
-                  alignContent={"center"}
-                  alignItems={"center"}
-                  flexWrap={"wrap"}
+      <Box
+        component="form"
+        onSubmit={handleAddressEdit}
+        className="address-form"
+        sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}
+      >
+        <PopupHeader
+          title={isViewOnly ? "Case Detail" : "Edit Case"}
+          onClose={() => onClose()}
+        />
+        <Box sx={popupBodySx}>
+          <Grid container>
+            <Grid size={{ xs: 12 }}>
+              <Box mb={2}>
+                <Autocomplete
+                  fullWidth
+                  disabled
+                  options={projects || []}
+                  value={
+                    (projects || []).find(
+                      (p: any) => p.id === formData.project_id,
+                    ) || null
+                  }
+                  onChange={(e, newVal: any) =>
+                    setFormData((prev: any) => ({
+                      ...prev,
+                      project_id: newVal ? newVal.id : null,
+                    }))
+                  }
+                  getOptionLabel={(option: any) => option.name}
+                  isOptionEqualToValue={(option: any, value: any) =>
+                    option.id === value.id
+                  }
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Select Project"
+                      placeholder="Project"
+                    />
+                  )}
+                />
+              </Box>
+
+              <Box display={"flex"} justifyContent={"space-between"} gap={3}>
+                <TextField
+                  label="Address"
+                  id="name"
+                  name="name"
+                  placeholder="Search for address.."
+                  value={formData.name}
+                  disabled
+                  onChange={handleInputChange}
+                  variant="outlined"
+                  fullWidth
+                />
+
+                {/* <Button
+                  variant="contained"
+                  color="primary"
+                  onClick={handleSearchClick}
                 >
-                  <IconButton onClick={() => onClose()}>
-                    <IconArrowLeft />
-                  </IconButton>
-                  <Typography variant="h6" color="inherit" fontWeight={700}>
-                    {isViewOnly ? "Case Detail" : "Edit Case"}
-                  </Typography>
-                </Box>
-
-                <Box mb={2} mt={2}>
-                  <Autocomplete
-                    fullWidth
-                    disabled
-                    options={projects || []}
-                    value={
-                      (projects || []).find(
-                        (p: any) => p.id === formData.project_id,
-                      ) || null
-                    }
-                    onChange={(e, newVal: any) =>
-                      setFormData((prev: any) => ({
-                        ...prev,
-                        project_id: newVal ? newVal.id : null,
-                      }))
-                    }
-                    getOptionLabel={(option: any) => option.name}
-                    isOptionEqualToValue={(option: any, value: any) =>
-                      option.id === value.id
-                    }
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Select Project"
-                        placeholder="Project"
-                      />
-                    )}
-                  />
-                </Box>
-
-                <Box display={"flex"} justifyContent={"space-between"} gap={3}>
-                  <TextField
-                    label="Address"
-                    id="name"
-                    name="name"
-                    placeholder="Search for address.."
-                    value={formData.name}
-                    disabled
-                    onChange={handleInputChange}
-                    variant="outlined"
-                    fullWidth
-                  />
-
-                  {/* <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={handleSearchClick}
-                  >
-                    Search
-                  </Button> */}
-                </Box>
-                <Box mt={2}>
+                  Search
+                </Button> */}
+              </Box>
+              <Box mt={2}>
+                <CustomTextField
+                  fullWidth
+                  label="Reference"
+                  disabled={isViewOnly}
+                  value={formData.ref || ""}
+                  onChange={(e: any) =>
+                    setFormData((prev: any) => ({
+                      ...prev,
+                      ref: e.target.value,
+                    }))
+                  }
+                />
+              </Box>
+              {(
+                [
+                  ["po_sum", "PO sum"],
+                  ["variation_sum", "Variation sum"],
+                  ["variation_status", "Variation status"],
+                  ["client_po", "Client PO"],
+                  ["excel_status", "Excel status"],
+                ] as const
+              ).map(([key, label]) => (
+                <Box mt={2} key={key}>
                   <CustomTextField
                     fullWidth
-                    label="Reference"
+                    label={label}
                     disabled={isViewOnly}
-                    value={formData.ref || ""}
+                    multiline={key === "excel_status"}
+                    minRows={key === "excel_status" ? 2 : undefined}
+                    value={formData[key] || ""}
                     onChange={(e: any) =>
                       setFormData((prev: any) => ({
                         ...prev,
-                        ref: e.target.value,
+                        [key]: e.target.value,
                       }))
                     }
                   />
                 </Box>
-                {(
-                  [
-                    ["po_sum", "PO sum"],
-                    ["variation_sum", "Variation sum"],
-                    ["variation_status", "Variation status"],
-                    ["client_po", "Client PO"],
-                    ["excel_status", "Excel status"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <Box mt={2} key={key}>
-                    <CustomTextField
-                      fullWidth
-                      label={label}
-                      disabled={isViewOnly}
-                      multiline={key === "excel_status"}
-                      minRows={key === "excel_status" ? 2 : undefined}
-                      value={formData[key] || ""}
-                      onChange={(e: any) =>
-                        setFormData((prev: any) => ({
-                          ...prev,
-                          [key]: e.target.value,
-                        }))
-                      }
-                    />
-                  </Box>
-                ))}
-                {typedAddress && predictions.length > 0 && (
-                  <List
-                    sx={{
-                      border: "1px solid #ccc",
-                      maxHeight: 200,
-                      overflow: "auto",
-                      mt: 1,
+              ))}
+              {typedAddress && predictions.length > 0 && (
+                <List
+                  sx={{
+                    border: "1px solid #ccc",
+                    maxHeight: 200,
+                    overflow: "auto",
+                    mt: 1,
+                  }}
+                >
+                  {predictions.map((item, index) => (
+                    <ListItem key={index} disablePadding>
+                      <ListItemButton
+                        onClick={() =>
+                          item.source === "google"
+                            ? selectGooglePrediction(item)
+                            : selectPostcoderPrediction(item)
+                        }
+                      >
+                        {item.source === "google"
+                          ? item.description
+                          : item.summaryline}
+                      </ListItemButton>
+                    </ListItem>
+                  ))}
+                </List>
+              )}
+
+              {selectedLocation && (
+                <Box
+                  sx={{ marginTop: 3 }}
+                  width={"98%"}
+                  className="slider_wrapper"
+                >
+                  {/* <Typography variant="h6">
+                    Area size [{formData?.radius} Meter]
+                  </Typography>
+                  <CustomRangeSlider
+                    value={formData?.radius || 0}
+                    onChange={handleRadiusChange}
+                    min={0}
+                    max={100}
+                    step={1}
+                    sx={{ height: "1px" }}
+                  /> */}
+
+                  <GoogleMap
+                    zoom={17}
+                    center={selectedLocation}
+                    onLoad={(map) => {
+                      mapRef.current = map;
+                    }}
+                    mapContainerStyle={{
+                      width: "100%",
+                      height: "400px",
+                      marginTop: "20px",
+                    }}
+                    options={{
+                      draggable: false,
+                      scrollwheel: false,
+                      disableDoubleClickZoom: true,
+                      zoomControl: false,
+                      streetViewControl: false,
+                      mapTypeControl: false,
+                      fullscreenControl: false,
+                      keyboardShortcuts: false,
                     }}
                   >
-                    {predictions.map((item, index) => (
-                      <ListItem key={index} disablePadding>
-                        <ListItemButton
-                          onClick={() =>
-                            item.source === "google"
-                              ? selectGooglePrediction(item)
-                              : selectPostcoderPrediction(item)
-                          }
-                        >
-                          {item.source === "google"
-                            ? item.description
-                            : item.summaryline}
-                        </ListItemButton>
-                      </ListItem>
-                    ))}
-                  </List>
-                )}
+                    <Marker position={selectedLocation} draggable={false} />
 
-                {selectedLocation && (
-                  <Box
-                    sx={{ marginTop: 3 }}
-                    width={"98%"}
-                    className="slider_wrapper"
-                  >
-                    {/* <Typography variant="h6">
-                      Area size [{formData?.radius} Meter]
-                    </Typography>
-                    <CustomRangeSlider
-                      value={formData?.radius || 0}
-                      onChange={handleRadiusChange}
-                      min={0}
-                      max={100}
-                      step={1}
-                      sx={{ height: "1px" }}
-                    /> */}
-
-                    <GoogleMap
-                      zoom={17}
+                    <Circle
                       center={selectedLocation}
-                      onLoad={(map) => {
-                        mapRef.current = map;
-                      }}
-                      mapContainerStyle={{
-                        width: "100%",
-                        height: "400px",
-                        marginTop: "20px",
+                      radius={formData.radius}
+                      onLoad={(circle) => {
+                        circleRef.current = circle;
+                        if (mapRef.current) {
+                          const bounds = circle.getBounds();
+                          if (bounds) {
+                            mapRef.current.fitBounds(bounds);
+                          }
+                        }
                       }}
                       options={{
                         draggable: false,
-                        scrollwheel: false,
-                        disableDoubleClickZoom: true,
-                        zoomControl: false,
-                        streetViewControl: false,
-                        mapTypeControl: false,
-                        fullscreenControl: false,
-                        keyboardShortcuts: false,
+                        editable: false,
+                        clickable: false,
+                        fillColor: formData.color ?? "#FF0000",
+                        fillOpacity: 0.3,
+                        strokeColor: formData.color ?? "#FF0000",
+                        strokeOpacity: 1,
+                        strokeWeight: 1,
                       }}
-                    >
-                      <Marker position={selectedLocation} draggable={false} />
-
-                      <Circle
-                        center={selectedLocation}
-                        radius={formData.radius}
-                        onLoad={(circle) => {
-                          circleRef.current = circle;
-                          if (mapRef.current) {
-                            const bounds = circle.getBounds();
-                            if (bounds) {
-                              mapRef.current.fitBounds(bounds);
-                            }
-                          }
-                        }}
-                        options={{
-                          draggable: false,
-                          editable: false,
-                          clickable: false,
-                          fillColor: formData.color ?? "#FF0000",
-                          fillOpacity: 0.3,
-                          strokeColor: formData.color ?? "#FF0000",
-                          strokeOpacity: 1,
-                          strokeWeight: 1,
-                        }}
-                      />
-                    </GoogleMap>
-                    {/* <Box mt={2}>
-                      <Typography>Zone Color</Typography>
-                      <input
-                        type="color"
-                        disabled
-                        value={formData.color || "#000000"}
-                        onChange={(e) =>
-                          setFormData({ ...formData, color: e.target.value })
-                        }
-                        style={{
-                          width: "100%",
-                          height: "40px",
-                          border: "none",
-                        }}
-                      />
-                    </Box> */}
-                  </Box>
-                )}
-              </Grid>
+                    />
+                  </GoogleMap>
+                  {/* <Box mt={2}>
+                    <Typography>Zone Color</Typography>
+                    <input
+                      type="color"
+                      disabled
+                      value={formData.color || "#000000"}
+                      onChange={(e) =>
+                        setFormData({ ...formData, color: e.target.value })
+                      }
+                      style={{
+                        width: "100%",
+                        height: "40px",
+                        border: "none",
+                      }}
+                    />
+                  </Box> */}
+                </Box>
+              )}
             </Grid>
-
-            {!isViewOnly && (
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "start",
-                  gap: 2,
-                  marginTop: 3,
-                }}
-              >
-                <Button
-                  color="primary"
-                  variant="contained"
-                  size="large"
-                  type="submit"
-                  sx={{ borderRadius: 3 }}
-                  className="drawer_buttons"
-                  disabled={isSaving}
-                >
-                  {isSaving ? "Saving..." : "Save"}
-                </Button>
-                <Button
-                  color="inherit"
-                  onClick={() => onClose()}
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    backgroundColor: "transparent",
-                    borderRadius: 3,
-                    color: "GrayText",
-                  }}
-                >
-                  Close
-                </Button>
-              </Box>
-            )}
-          </form>
+          </Grid>
         </Box>
+
+        {!isViewOnly && (
+          <PopupFooter>
+            <Button
+              color="inherit"
+              variant="outlined"
+              onClick={() => onClose()}
+            >
+              Close
+            </Button>
+            <Button
+              color="primary"
+              variant="contained"
+              type="submit"
+              className="drawer_buttons"
+              disabled={isSaving}
+            >
+              {isSaving ? "Saving..." : "Save"}
+            </Button>
+          </PopupFooter>
+        )}
       </Box>
     </Drawer>
   );

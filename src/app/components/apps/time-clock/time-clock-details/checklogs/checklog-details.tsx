@@ -9,7 +9,6 @@ import {
     Card,
     CardMedia,
     IconButton,
-    Drawer,
     Divider,
     Dialog,
     DialogTitle,
@@ -21,6 +20,7 @@ import {
     FormControl,
     TextField,
 } from '@mui/material';
+import Drawer, {PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import {
     IconArrowLeft,
     IconArrowRight,
@@ -135,9 +135,10 @@ const checklogStatusText: Record<string, string> = {
     '6': 'Locked',
     '7': 'Unlocked',
     '9': 'Paid',
+    '16': 'Paid by Invoice',
 };
 
-const isLockedOrPaidStatus = (status?: string | number | null) => ['6', '9'].includes(String(status ?? ''));
+const isLockedOrPaidStatus = (status?: string | number | null) => ['6', '9', '16'].includes(String(status ?? ''));
 
 const canEditChecklog = (checklog?: ChecklogTask | null, data?: any) => {
     const canEdit = checklog?.can_edit ?? data?.can_edit;
@@ -161,7 +162,7 @@ const getStatusText = (checklog: ChecklogTask, data: any) => {
 const shouldShowStatus = (checklog: ChecklogTask, data: any) => {
     const status = String(checklog.status ?? data?.status ?? checklog.timesheet_status ?? data?.timesheet_status ?? '');
 
-    return ['6', '7', '9'].includes(status);
+    return ['6', '7', '9', '16'].includes(status);
 };
 
 const asAttachmentList = (value?: Attachment[] | null) =>
@@ -557,22 +558,19 @@ export default function ChecklogDetailPage({checklogId, open, onClose, onUpdated
                 flexShrink: 0,
                 '& .MuiDrawer-paper': {
                     width: {xs: '100%', sm: 500},
-                    padding: 2,
-                    backgroundColor: '#f9f9f9',
+                    padding: 0,
+                    backgroundColor: '#fff',
                 },
             }}
         >
-            <Box className="checklog_detail_wrapper">
-                <Box display="flex" alignItems="center" justifyContent="space-between" flexWrap="wrap" mb={2} gap={1}>
-                    <Box display="flex" alignItems="center" flexWrap="wrap">
-                        <IconButton onClick={onClose}>
-                            <IconArrowLeft/>
-                        </IconButton>
-                        <Typography variant="h6" fontWeight={700}>
-                            Checklog Details
-                        </Typography>
-                    </Box>
-                    {checklogTasks.length > 0 && canEditChecklog(checklogTasks[0], data) && (
+            <Box
+                className="checklog_detail_wrapper"
+                sx={{height: '100%', display: 'flex', flexDirection: 'column'}}
+            >
+                <PopupHeader
+                    title="Checklog Details"
+                    onClose={onClose}
+                    actions={checklogTasks.length > 0 && canEditChecklog(checklogTasks[0], data) && (
                         <Button
                             variant="contained"
                             size="small"
@@ -582,8 +580,9 @@ export default function ChecklogDetailPage({checklogId, open, onClose, onUpdated
                             Edit
                         </Button>
                     )}
-                </Box>
+                />
 
+                <Box sx={popupBodySx}>
                 {loading ? (
                     <Box
                         display="flex"
@@ -623,7 +622,7 @@ export default function ChecklogDetailPage({checklogId, open, onClose, onUpdated
                         return (
                             <Box key={taskId} mb={3}>
                                 <Box mb={3}>
-                                    <Typography variant="h4" fontWeight={700} color="primary">
+                                    <Typography variant="h4" fontWeight={600} color="primary">
                                         {getPriceworkAmountValue(checklog)}
                                     </Typography>
                                 </Box>
@@ -969,7 +968,7 @@ export default function ChecklogDetailPage({checklogId, open, onClose, onUpdated
                                 <Typography variant="body2" color="text.secondary">
                                     Total Checklog Amount
                                 </Typography>
-                                <Typography variant="h6" fontWeight={700} color="primary">
+                                <Typography variant="h6" fontWeight={500} color="primary">
                                     {editTotalAmount}
                                 </Typography>
                             </Box>
@@ -988,6 +987,7 @@ export default function ChecklogDetailPage({checklogId, open, onClose, onUpdated
                         </Button>
                     </DialogActions>
                 </Dialog>
+                </Box>
             </Box>
         </Drawer>
     );

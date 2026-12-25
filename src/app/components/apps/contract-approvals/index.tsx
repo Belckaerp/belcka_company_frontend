@@ -41,16 +41,21 @@ import {
   IconDeviceMobile,
   IconDownload,
   IconForms,
+  IconInfoCircle,
   IconSearch,
   IconShieldCheck,
   IconWorld,
   IconX,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import api from "@/utils/axios";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import {
+  PaginationFooter,
+  DEFAULT_PAGE_SIZE,
+} from "@/app/components/common/TablePaginationFooter";
 import Image from "next/image";
 import {
   ApprovalTab,
@@ -386,7 +391,7 @@ const ContractApprovals = () => {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [templateId, setTemplateId] = useState<number | "">("");
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [rowsPerPage, setRowsPerPage] = useState(DEFAULT_PAGE_SIZE);
   const [data, setData] = useState<ContractApprovalsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -515,132 +520,96 @@ const ContractApprovals = () => {
   const bulkCount = selectedItems.length;
   const isBulk = (action?.contracts.length ?? 0) > 1;
 
-  // TablePaginationFooter expects a TanStack table; paging here is server-side, so adapt our state to it.
-  const pageCount = Math.max(1, Math.ceil((data?.total ?? 0) / rowsPerPage));
-  const paginationTable = {
-    options: { manualPagination: true },
-    getState: () => ({
-      pagination: { pageIndex: page, pageSize: rowsPerPage },
-    }),
-    getRowModel: () => ({ rows: items }),
-    getPageCount: () => pageCount,
-    getCanPreviousPage: () => page > 0,
-    getCanNextPage: () => page + 1 < pageCount,
-    setPageIndex: (index: number) =>
-      setPage(Math.min(Math.max(index, 0), pageCount - 1)),
-    previousPage: () => setPage((p) => Math.max(p - 1, 0)),
-    nextPage: () => setPage((p) => Math.min(p + 1, pageCount - 1)),
-    setPageSize: (size: number) => {
-      setRowsPerPage(size);
-      setPage(0);
-    },
-  };
 
   return (
     <Stack
-      spacing={2.5}
-      p={{ xs: 2, md: 3 }}
-      pb={{ xs: 0, md: 0 }}
+      spacing={1.5}
+      p={2}
+      pt={1}
+      pb={0}
       sx={{
         // Like the time clock list: the page keeps its height and only the table body scrolls.
-        height: "calc(100vh - 100px)",
+        height: "calc(100vh - var(--page-offset, 100px))",
         minHeight: 480,
         "& > *": { flexShrink: 0 },
       }}
     >
-      <Box>
-        <Typography variant="h5" fontWeight={600}>
-          Contract Approvals
-        </Typography>
-        <Typography variant="body2" color="textSecondary" mt={0.5}>
-          Review contracts your users have signed. Approve them, or reject them
-          with a reason so the user signs again.
-        </Typography>
-      </Box>
-
-      <Tabs
-        value={tab}
-        onChange={(_, value) => setTab(value)}
-        variant="scrollable"
-        allowScrollButtonsMobile
-        sx={{
-          borderBottom: 1,
-          borderColor: "divider",
-          minHeight: 44,
-          "& .MuiTab-root": { minHeight: 44, px: 2 },
-        }}
+      {/* One toolbar row: status tabs on the left, search + contract filter on the right. */}
+      <Stack
+        direction={{ xs: "column", md: "row" }}
+        alignItems={{ xs: "stretch", md: "center" }}
+        spacing={{ xs: 1, md: 2 }}
+        sx={{ borderBottom: 1, borderColor: "divider" }}
       >
-        {TABS.map((t) => (
-          <Tab
-            key={t.value}
-            value={t.value}
-            label={
-              <Stack direction="row" spacing={1} alignItems="center">
-                <span>{t.label}</span>
-                <Chip
-                  size="small"
-                  color={t.color}
-                  variant={tab === t.value ? "filled" : "outlined"}
-                  label={data?.counts?.[t.value] ?? 0}
-                />
-              </Stack>
-            }
-          />
-        ))}
-      </Tabs>
-
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
-        <TextField
-          size="small"
-          placeholder="Search user"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          sx={{ width: { xs: "100%", sm: 280 } }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <IconSearch size={16} />
-              </InputAdornment>
-            ),
-          }}
-        />
-        <TextField
-          select
-          size="small"
-          label="Contract"
-          value={templateId}
-          onChange={(e) =>
-            setTemplateId(e.target.value === "" ? "" : Number(e.target.value))
-          }
-          SelectProps={{ displayEmpty: true }}
-          InputLabelProps={{ shrink: true }}
-          sx={{ width: { xs: "100%", sm: 260 } }}
+        <Tabs
+          value={tab}
+          onChange={(_, value) => setTab(value)}
+          variant="scrollable"
+          allowScrollButtonsMobile
+          sx={[pageTabsSx, { px: 0, flex: 1, minWidth: 0 }]}
         >
-          <MenuItem value="">All contracts</MenuItem>
-          {(data?.templates ?? []).map((t) => (
-            <MenuItem key={t.id} value={t.id}>
-              {t.title}
-            </MenuItem>
+          {TABS.map((t) => (
+            <Tab
+              key={t.value}
+              value={t.value}
+              label={`${t.label} (${data?.counts?.[t.value] ?? 0})`}
+              disableRipple
+            />
           ))}
-        </TextField>
-        {templateId !== "" && (
-          <Tooltip title="Clear filter">
-            <Button
-              color="error"
-              variant="outlined"
-              onClick={() => setTemplateId("")}
-              sx={{
-                alignSelf: { xs: "flex-start", sm: "center" },
-                height: 40,
-                minWidth: 64,
-                px: 1.5,
-              }}
-              aria-label="Clear contract filter"
-            >
-              <IconX size={18} />
-            </Button>
+        </Tabs>
+
+        <Stack direction="row" spacing={1} alignItems="center" sx={{ pb: { xs: 1, md: 0 } }}>
+          <TextField
+            size="small"
+            placeholder="Search user"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            sx={{ width: { xs: "100%", md: 220 } }}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconSearch size={16} />
+                </InputAdornment>
+              ),
+            }}
+          />
+          <TextField
+            select
+            size="small"
+            value={templateId}
+            onChange={(e) =>
+              setTemplateId(e.target.value === "" ? "" : Number(e.target.value))
+            }
+            SelectProps={{ displayEmpty: true }}
+            inputProps={{ "aria-label": "Contract" }}
+            sx={{ width: { xs: "100%", md: 200 } }}
+          >
+            <MenuItem value="">All contracts</MenuItem>
+            {(data?.templates ?? []).map((t) => (
+              <MenuItem key={t.id} value={t.id}>
+                {t.title}
+              </MenuItem>
+            ))}
+          </TextField>
+          {templateId !== "" && (
+            <Tooltip title="Clear filter">
+              <Button
+                color="error"
+                variant="outlined"
+                onClick={() => setTemplateId("")}
+                sx={{ minWidth: 32, px: 0, flexShrink: 0 }}
+                aria-label="Clear contract filter"
+              >
+                <IconX size={18} />
+              </Button>
+            </Tooltip>
+          )}
+          <Tooltip title="Review contracts your users have signed. Approve them, or reject them with a reason so the user signs again.">
+            <IconButton size="small" aria-label="About contract approvals" sx={{ color: "text.secondary", flexShrink: 0 }}>
+              <IconInfoCircle size={18} />
+            </IconButton>
           </Tooltip>
-        )}
+        </Stack>
       </Stack>
 
       <Box
@@ -788,7 +757,7 @@ const ContractApprovals = () => {
                                 "/images/users/user.png"
                               }
                               alt={c.user_name ?? ""}
-                              sx={{ width: 36, height: 36 }}
+                              sx={{ width: 32, height: 32 }}
                             />
                             <Typography className="f-14" color="textPrimary">
                               {c.user_name ?? `User ${c.user_id}`}
@@ -923,9 +892,16 @@ const ContractApprovals = () => {
         </TableContainer>
 
         {items.length > 0 && <Divider />}
-        <TablePaginationFooter
-          table={paginationTable}
+        <PaginationFooter
+          page={page}
+          pageSize={rowsPerPage}
           totalRows={data?.total ?? 0}
+          visibleRows={items.length}
+          onPageChange={setPage}
+          onPageSizeChange={(n) => {
+            setRowsPerPage(n);
+            setPage(0);
+          }}
           selectedCount={bulkCount}
         />
       </Box>

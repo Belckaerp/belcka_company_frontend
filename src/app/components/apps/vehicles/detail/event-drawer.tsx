@@ -336,7 +336,6 @@ const EventDrawer: React.FC<EventDrawerProps> = ({type: newType, editing, vehicl
                         value={form.passed}
                         onChange={(e: any) => set('passed', e.target.value)}
                         fullWidth
-                        size="small"
                     >
                         <MenuItem value="yes">Pass</MenuItem>
                         <MenuItem value="no">Fail</MenuItem>

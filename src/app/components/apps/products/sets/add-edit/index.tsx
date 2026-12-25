@@ -1,7 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
@@ -11,13 +10,15 @@ import {
   Stack,
   InputAdornment,
   CircularProgress,
+  Dialog,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import Image from "next/image";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import { IconSearch } from "@tabler/icons-react";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface AddEditSetProps {
   open: boolean;
@@ -352,30 +353,37 @@ const AddEditSet: React.FC<AddEditSetProps> = ({
   };
 
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={onClose}
-      sx={{
-        width: 550,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
+      maxWidth={false}
+      PaperProps={{
+        sx: {
           width: 550,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
-          display: "flex",
-          flexDirection: "column",
+          maxWidth: "calc(100% - 32px)",
+          height: "min(760px, calc(100% - 64px))",
+          borderRadius: 3,
+          p: 2,
+          overflow: "hidden",
         },
       }}
     >
-      <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
+      <Box sx={{ flexShrink: 0 }}>
         <Box mb={2} display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <IconArrowLeft />
+          <IconButton size="small" onClick={onClose}>
+            <IconArrowLeft size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" fontWeight={500}>
             {setId ? "Edit Product Set" : "Create Product Set"}
           </Typography>
+          <IconButton
+            size="small"
+            aria-label="Close"
+            onClick={onClose}
+            sx={{ ml: "auto" }}
+          >
+            <IconX size={18} />
+          </IconButton>
         </Box>
 
         <Box mb={2}>
@@ -423,7 +431,9 @@ const AddEditSet: React.FC<AddEditSetProps> = ({
             </Button>
           )}
         </Box>
+      </Box>
 
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", pr: 1, mt: 1 }}>
         {loadingProducts && products.length === 0 ? (
           <Box display="flex" justifyContent="center" mt={5}>
             <CircularProgress />
@@ -433,7 +443,7 @@ const AddEditSet: React.FC<AddEditSetProps> = ({
             {products.map((product) => (
               <Box
                 key={product.id}
-                mt={1}
+                mb={1}
                 p={1}
                 display="flex"
                 alignItems="center"
@@ -501,32 +511,15 @@ const AddEditSet: React.FC<AddEditSetProps> = ({
         )}
       </Box>
 
-      <Box mt={2} display="flex" gap={2}>
-        <Button
-          color="primary"
-          variant="contained"
-          sx={{ borderRadius: 3 }}
-          className="drawer_buttons"
-          onClick={handleSave}
-          disabled={isSaving}
-        >
-          {isSaving ? "Saving..." : "Save"}
-        </Button>
-        <Button
-          color="inherit"
-          onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
-        >
+      <Box sx={{ ...modalFooterSx, mx: -2, mb: -2, mt: 2 }}>
+        <Button variant="outlined" onClick={onClose}>
           Close
         </Button>
+        <Button variant="contained" onClick={handleSave} disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save"}
+        </Button>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

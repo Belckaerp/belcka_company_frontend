@@ -41,6 +41,11 @@ import PermissionGuard from "@/app/auth/PermissionGuard";
 import ExcelImportModal from "@/app/components/common/ExcelImportModal";
 import ColumnVisibilityButton from "../shared/ColumnVisibilityButton";
 import FilterButton from "../shared/FilterButton";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import InventoryTable from "../shared/InventoryTable";
 import ConfirmDialog from "../shared/ConfirmDialog";
 import LinkSupplierItemsDialog from "../shared/LinkSupplierItemsDialog";
@@ -87,6 +92,24 @@ const SupplierItemList: React.FC = () => {
     setFocusId(Number(searchParams?.get("id")) || null);
   }, [searchParams]);
   const [filters, setFilters] = useState({ supplier_id: "", linked: "" });
+  // Filter options only offer suppliers/link states present in the loaded items.
+  const supplierItemFiltersActive = Boolean(filters.supplier_id || filters.linked);
+  const supplierFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "supplier_id", "supplier_name"),
+    supplierItemFiltersActive,
+  );
+  const linkedFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      [
+        { value: "1", label: "Linked" },
+        { value: "0", label: "Unlinked" },
+      ],
+      data,
+      (o) => o.value,
+      (r: any) => (r.internal_items?.length ? "1" : "0"),
+    ),
+    supplierItemFiltersActive,
+  );
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -421,7 +444,7 @@ const SupplierItemList: React.FC = () => {
     <PermissionGuard permission="Supplier Products">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
@@ -478,7 +501,7 @@ const SupplierItemList: React.FC = () => {
                   {
                     key: "supplier_id",
                     label: "Supplier",
-                    options: options.suppliers.map((s) => ({
+                    options: supplierFilterOptions.map((s) => ({
                       value: s.id,
                       label: s.name,
                     })),
@@ -486,10 +509,7 @@ const SupplierItemList: React.FC = () => {
                   {
                     key: "linked",
                     label: "Internal item link",
-                    options: [
-                      { value: "1", label: "Linked" },
-                      { value: "0", label: "Unlinked" },
-                    ],
+                    options: linkedFilterOptions,
                   },
                 ]}
               />
@@ -500,10 +520,8 @@ const SupplierItemList: React.FC = () => {
                   onClick={clearFocus}
                   sx={{
                     mt: { xs: 1, sm: 0 },
-                    minHeight: 34,
-                    height: 34,
-                    minWidth: 64,
-                    px: 1.5,
+                    minWidth: 32,
+                    px: 0,
                   }}
                   aria-label="Show all items"
                 >
@@ -521,12 +539,12 @@ const SupplierItemList: React.FC = () => {
                   )
                 }
                 sx={{ mt: { xs: 1, sm: 0 } }}
-              >
-                <IconFileExport width={18} /> Export
+              startIcon={<IconFileExport size={16} />}
+            >Export
               </Button>
               <Button
                 variant="contained"
-                startIcon={<IconFileImport width={18} />}
+                startIcon={<IconFileImport size={16} />}
                 onClick={() => setImportOpen(true)}
               >
                 Import

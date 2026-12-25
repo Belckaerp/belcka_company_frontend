@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
@@ -9,10 +8,12 @@ import {
   Select,
   MenuItem,
   SelectChangeEvent,
+  Dialog,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon, IconX } from "@tabler/icons-react";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import { Stack } from "@mui/system";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 const typeMap: Record<string, string> = {
   1: "Length",
@@ -62,31 +63,38 @@ const CreateUnit: React.FC<CreateUnitProps> = ({
   };
 
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={onClose}
-      sx={{
-        width: 450,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
+      maxWidth={false}
+      PaperProps={{
+        sx: {
           width: 450,
-          backgroundColor: "#f9f9f9",
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
         },
       }}
     >
-      <Box display="flex" flexDirection="column" height="100%">
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
         <Box display="flex" alignItems="center" flexWrap="wrap" p={1}>
-          <IconButton onClick={onClose} aria-label="close drawer">
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose} aria-label="close drawer">
+            <ArrowBackIcon size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" fontWeight={500}>
             Add Unit
           </Typography>
+          <IconButton
+            size="small"
+            aria-label="Close"
+            onClick={onClose}
+            sx={{ ml: "auto" }}
+          >
+            <IconX size={18} />
+          </IconButton>
         </Box>
 
-        <Box height="100%" p={2}>
-          <form onSubmit={handleSubmit} className="address-form">
+        <Box flex={1} minHeight={0} overflow="auto" p={2}>
+          <form id="unit-create-form" onSubmit={handleSubmit} className="address-form">
             <Box>
               <Typography>Name</Typography>
               <CustomTextField
@@ -111,7 +119,6 @@ const CreateUnit: React.FC<CreateUnitProps> = ({
                     value={formData.type || ""}
                     onChange={handleSelectChange}
                     displayEmpty
-                    size="small"
                     sx={{
                       "& .MuiOutlinedInput-notchedOutline": {
                         borderColor: "#e0e0e0",
@@ -125,7 +132,7 @@ const CreateUnit: React.FC<CreateUnitProps> = ({
                     }}
                     renderValue={(value) =>
                       value ? (
-                        <Typography sx={{ fontSize: "14px" }} component="span">
+                        <Typography sx={{ fontSize: "0.875rem" }} component="span">
                           {typeMap[value] || "Select unit type"}
                         </Typography>
                       ) : (
@@ -145,43 +152,23 @@ const CreateUnit: React.FC<CreateUnitProps> = ({
               </Stack>
             </Box>
 
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "start",
-                gap: 2,
-                mt: "auto",
-              }}
-            >
-              <Button
-                color="primary"
-                variant="contained"
-                size="large"
-                type="submit"
-                disabled={isSaving}
-                sx={{ borderRadius: 3 }}
-                className="drawer_buttons"
-              >
-                {isSaving ? "Saving..." : "Save"}
-              </Button>
-              <Button
-                color="inherit"
-                onClick={onClose}
-                variant="contained"
-                size="large"
-                sx={{
-                  backgroundColor: "transparent",
-                  borderRadius: 3,
-                  color: "GrayText",
-                }}
-              >
-                Close
-              </Button>
-            </Box>
           </form>
         </Box>
+        <Box sx={modalFooterSx}>
+          <Button variant="outlined" onClick={onClose}>
+            Close
+          </Button>
+          <Button
+            variant="contained"
+            type="submit"
+            form="unit-create-form"
+            disabled={isSaving}
+          >
+            {isSaving ? "Saving..." : "Save"}
+          </Button>
+        </Box>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

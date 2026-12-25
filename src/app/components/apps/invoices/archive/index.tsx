@@ -1,9 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Drawer,
   Box,
-  IconButton,
   Typography,
   Button,
   Dialog,
@@ -16,7 +14,7 @@ import {
   TextField,
   InputAdornment,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
 import { IconArrowBackUp, IconSearch, IconTrash } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -146,44 +144,32 @@ const ArchiveInvoice: React.FC<ArchiveInvoiceProps> = ({
         width: 450,
         "& .MuiDrawer-paper": {
           width: 450,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "#fff",
           display: "flex",
           flexDirection: "column",
         },
       }}
     >
-      <Box sx={{ flex: 1, overflowY: "auto" }}>
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-          mb={2}
-        >
-          <Box display="flex" alignItems="center">
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
-            </IconButton>
-            <Typography variant="h6" fontWeight={700}>
-              Archived Invoice List
-            </Typography>
-          </Box>
-          {data.length > 0 && (
-            <Box display="flex" alignItems="center">
-              <FormControlLabel
-                label="Select All"
-                control={
-                  <CustomCheckbox
-                    checked={isAllSelected}
-                    indeterminate={isIndeterminate}
-                    onChange={handleSelectAll}
-                  />
-                }
-              />
-            </Box>
-          )}
-        </Box>
+      <PopupHeader
+        title="Archived Invoice List"
+        onClose={onClose}
+        actions={
+          data.length > 0 && (
+            <FormControlLabel
+              label="Select All"
+              control={
+                <CustomCheckbox
+                  checked={isAllSelected}
+                  indeterminate={isIndeterminate}
+                  onChange={handleSelectAll}
+                />
+              }
+            />
+          )
+        }
+      />
 
+      <Box sx={popupBodySx}>
         <TextField
           id="search"
           type="text"
@@ -268,26 +254,18 @@ const ArchiveInvoice: React.FC<ArchiveInvoiceProps> = ({
         ))}
       </Box>
 
-      <Box mt={2} display="flex" gap={2} flexWrap="wrap">
+      <PopupFooter>
         <Button
-          variant="contained"
-          color="primary"
-          sx={{ borderRadius: 3 }}
-          className="drawer_buttons"
-          startIcon={<IconArrowBackUp size={18}/>}
-          disabled={selectedIds.length === 0}
-          onClick={() => {
-            setActionType("restore");
-            setOpenDialog(true);
-          }}
+          color="inherit"
+          variant="outlined"
+          onClick={onClose}
         >
-          Restore
+          Close
         </Button>
 
         <Button
           variant="contained"
           color="error"
-          sx={{ borderRadius: 3 }}
           className="drawer_buttons"
           startIcon={<IconTrash size={18}/>}
           disabled={selectedIds.length === 0}
@@ -300,18 +278,19 @@ const ArchiveInvoice: React.FC<ArchiveInvoiceProps> = ({
         </Button>
 
         <Button
-          color="inherit"
-          onClick={onClose}
           variant="contained"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
+          color="primary"
+          className="drawer_buttons"
+          startIcon={<IconArrowBackUp size={18}/>}
+          disabled={selectedIds.length === 0}
+          onClick={() => {
+            setActionType("restore");
+            setOpenDialog(true);
           }}
         >
-          Close
+          Restore
         </Button>
-      </Box>
+      </PopupFooter>
 
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
         <DialogTitle>

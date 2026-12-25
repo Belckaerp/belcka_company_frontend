@@ -3,17 +3,14 @@ import React, { useEffect, useState } from "react";
 import {
   Typography,
   Box,
-  Grid,
   Button,
-  IconButton,
-  Drawer,
   CircularProgress,
-  Tooltip,
 } from "@mui/material";
-import { IconX, IconArrowLeft } from "@tabler/icons-react";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import api from "@/utils/axios";
+import ActivityCard from "@/app/components/common/ActivityCard";
 
 interface PurchaseOrderProps {
   open: boolean;
@@ -78,50 +75,18 @@ const PurchaseOrderHistory: React.FC<PurchaseOrderProps> = ({
             maxWidth: "100%",
             "& .MuiDrawer-paper": {
               width: 500,
-              padding: 2,
-              backgroundColor: "#f9f9f9",
+              backgroundColor: "#fff",
               display: "flex",
               flexDirection: "column",
             },
           },
         }}
       >
-        <Box sx={{ p: 2 }}>
-          {/* Close Button */}
-          <IconButton
-            aria-label="close"
-            onClick={() => onClose()}
-            size="small"
-            sx={{
-              position: "absolute",
-              right: 0,
-              top: 8,
-              color: (theme) => theme.palette.grey[900],
-              backgroundColor: "transparent",
-              zIndex: 10,
-              width: 50,
-              height: 50,
-            }}
-          >
-            <IconX size={18} />
-          </IconButton>
+        <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+          <PopupHeader title="Purchase order Activities" onClose={() => onClose()} />
 
           {/* Activity History List */}
-          <Grid container spacing={2} display="block">
-            <Box
-              display={"flex"}
-              alignContent={"center"}
-              alignItems={"center"}
-              flexWrap={"wrap"}
-            >
-              <IconButton onClick={() => onClose()}>
-                <IconArrowLeft />
-              </IconButton>
-              <Typography variant="h6" fontWeight={700}>
-                Purchase order Activities
-              </Typography>
-            </Box>
-
+          <Box sx={popupBodySx}>
             {loading && history.length === 0 ? (
               <Box display="flex" justifyContent="center" mt={4}>
                 <CircularProgress />
@@ -142,69 +107,14 @@ const PurchaseOrderHistory: React.FC<PurchaseOrderProps> = ({
                     )
                     .map((addr, index) => {
                       return (
-                        <Box
+                        <ActivityCard
                           key={addr.id ?? index}
-                          mb={index === history.length - 1 ? 0 : 2}
-                          pl={2}
-                          pr={2}
-                          mt={2}
-                          position="relative"
-                          display="flex"
-                          alignItems="center"
-                          sx={{
-                            width: "100%",
-                            lineHeight: "10px",
-                            height: "100px",
-                            borderRadius: "25px",
-                            boxShadow: "rgb(33 33 33 / 12%) 0px 4px 4px 0px",
-                            border: "1px solid rgb(240 240 240)",
-                          }}
-                        >
-                          <Box
-                            position="absolute"
-                            top="-10px"
-                            left="15px"
-                            bgcolor="#FF7F00"
-                            px={1.5}
-                            borderRadius="10px"
-                            zIndex={1}
-                          >
-                            <Typography
-                              variant="caption"
-                              fontWeight={700}
-                              fontSize={"12px !important"}
-                              color="#fff"
-                            >
-                              {addr.type_name}
-                            </Typography>
-                          </Box>
-                          <Box display="initial" width="100%" textAlign="start">
-                            <Typography
-                              fontSize="14px"
-                              className="multi-ellipsis"
-                            >
-                              <b>{addr.user_name}:</b>{" "}
-                              <Tooltip
-                                placement="top"
-                                title={addr.message}
-                                arrow
-                              >
-                                {addr.message}
-                              </Tooltip>
-                            </Typography>
-                            <p
-                              style={{
-                                fontSize: "12px",
-                                textAlign: "end",
-                                color: "GrayText",
-                                margin: "3px",
-                              }}
-                              color="textSecondary"
-                            >
-                              {addr.date}
-                            </p>
-                          </Box>
-                        </Box>
+                          color="#FF7F00"
+                          label={addr.type_name}
+                          userName={addr.user_name}
+                          message={addr.message}
+                          date={addr.date}
+                        />
                       );
                     })}
                 </Box>
@@ -224,12 +134,12 @@ const PurchaseOrderHistory: React.FC<PurchaseOrderProps> = ({
               </Box>
             ) : (
               <>
-                <Typography mt={2} ml={2} variant="h5">
-                  No activities are found for purchase order!!
+                <Typography mt={2} ml={2} className="f-14" color="text.secondary">
+                  No activity found for this purchase order.
                 </Typography>
               </>
             )}
-          </Grid>
+          </Box>
         </Box>
       </Drawer>
     </Box>

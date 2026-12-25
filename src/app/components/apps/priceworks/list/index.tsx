@@ -6,19 +6,17 @@ import {
     Avatar,
     Box,
     Button,
+    ButtonBase,
     Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
-    Drawer,
     FormControlLabel,
     FormGroup,
     IconButton,
     InputAdornment,
     Popover,
     Stack,
-    Tab,
-    Tabs,
     Table,
     TableBody,
     TableCell,
@@ -30,11 +28,14 @@ import {
     Typography,
     CircularProgress,
 } from '@mui/material';
+import Drawer from '@/app/components/common/CenterDrawer';
 import {
     IconArrowBackUp,
     IconCheck,
+    IconChevronDown,
     IconEye,
     IconFilter,
+    IconLayoutGrid,
     IconSearch,
     IconSend,
     IconTrash,
@@ -55,11 +56,11 @@ import {
     removeListingTableState,
     writeListingTableState,
 } from '@/utils/listingTableStateStorage';
-import {tableFilterOptions} from '@/utils/uniqueFilterOptions';
+import {mergeFilterOptions, tableFilterOptions, uniqueOptionsFromRows} from '@/utils/uniqueFilterOptions';
 import {useServerTable} from '@/hooks/useServerTable';
 import {usePersistentColumnVisibility} from '@/hooks/usePersistentColumnVisibility';
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
-import DateRangePickerBox from '@/app/components/common/DateRangePickerBox';
+import DateRangePickerBox, {TOOLBAR_DATE_FIELD_SX} from '@/app/components/common/DateRangePickerBox';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
 import PriceworkStatusBadge from './components/PriceworkStatusBadge';
@@ -124,7 +125,11 @@ const parseStoredDate = (value?: string | null) => {
 const formatAmount = (
     currency: string | null | undefined,
     amount: number | string | null | undefined,
-) => `${currency || '£'}${Number(amount || 0).toFixed(2)}`;
+) =>
+    `${currency || '£'}${(Number(amount) || 0).toLocaleString('en-GB', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    })}`;
 
 const getNumericResponseValue = (
     response: any,
@@ -944,19 +949,18 @@ const PriceworkList = ({
                 cell: (info) => {
                     const row = info.row.original;
                     const name = row.user_name?.trim() || 'Unknown';
-                    const role = row.trade_name?.trim() || '—';
 
                     return (
                         <Stack
                             direction="row"
                             alignItems="center"
-                            spacing={4}
-                            sx={{px: 1.5}}
+                            spacing={1.5}
+                            title={row.trade_name?.trim() || undefined}
                         >
                             <Avatar
                                 src={row.user_thumb_image || '/images/users/user.png'}
                                 alt={name}
-                                sx={{width: 36, height: 36}}
+                                sx={{width: 30, height: 30}}
                                 imgProps={{
                                     onError: (e) => {
                                         const target = e.currentTarget;
@@ -965,22 +969,21 @@ const PriceworkList = ({
                                     },
                                 }}
                             />
-                            <Box>
-                                <Typography
-                                    className="f-14"
-                                    color="textPrimary"
-                                    sx={{width: 150}}
-                                >
-                                    {name}
-                                </Typography>
-                                <Typography
-                                    color="textSecondary"
-                                    variant="subtitle1"
-                                    width={150}
-                                    noWrap
-                                >
-                                    {role}
-                                </Typography>
+                            {/* A plain Box, not Typography: the global list-table rule makes
+                                Typography names beside an avatar semibold; the design keeps it regular. */}
+                            <Box
+                                component="span"
+                                sx={{
+                                    maxWidth: 150,
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    whiteSpace: 'nowrap',
+                                    fontSize: '0.875rem',
+                                    fontWeight: 400,
+                                    color: 'text.primary',
+                                }}
+                            >
+                                {name}
                             </Box>
                         </Stack>
                     );
@@ -1548,14 +1551,14 @@ const PriceworkList = ({
 
                 if (projectId) {
                     const apiFilterOptions = res.data.filter_options || {};
+                    // Users keep their trade so the filter can be searched by trade.
                     setUsers((prev) =>
-                        tableFilterOptions(
-                            apiFilterOptions.users,
-                            responseData,
-                            'user_id',
-                            'user_name',
-                            prev,
-                        ),
+                        Array.isArray(apiFilterOptions.users)
+                            ? mergeFilterOptions(apiFilterOptions.users)
+                            : mergeFilterOptions(
+                                prev,
+                                uniqueOptionsFromRows(responseData, 'user_id', 'user_name', {trade_name: 'trade_name'}),
+                            ),
                     );
                     setProjects((prev) =>
                         tableFilterOptions(
@@ -1756,7 +1759,7 @@ const PriceworkList = ({
                 <Avatar
                     src={option.user_thumb_image || '/images/users/user.png'}
                     alt={getUserLabel(option)}
-                    sx={{width: 36, height: 36}}
+                    sx={{width: 32, height: 32}}
                 />
                 <Typography
                     component="span"
@@ -1798,7 +1801,7 @@ const PriceworkList = ({
     return (
         <Box
             sx={{
-                height: projectId || embedded ? '100%' : 'calc(100vh - 100px)',
+                height: projectId || embedded ? '100%' : 'calc(100vh - var(--page-offset, 100px))',
                 display: 'flex',
                 flexDirection: 'column',
                 position: 'relative',
@@ -1813,6 +1816,97 @@ const PriceworkList = ({
                     overflow: 'hidden',
                 }}
             >
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))',
+                        gap: '10px',
+                        px: '18px',
+                        py: '14px',
+                        flexShrink: 0,
+                    }}
+                >
+                    {/* Pricework amounts are net of CIS; gross adds it back. */}
+                    {[
+                        {label: 'Gross', amount: tabAmountTotal * 1.25},
+                        {label: 'Net', amount: tabAmountTotal},
+                    ].map(({label, amount}) => (
+                        <Box
+                            key={label}
+                            sx={{
+                                minWidth: 0,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 1,
+                                py: '13px',
+                                px: '15px',
+                                border: '1px solid #e0e3e6',
+                                borderRadius: '12px',
+                                bgcolor: 'background.paper',
+                            }}
+                        >
+                            <Typography color="text.secondary" noWrap sx={{fontSize: '0.83rem'}}>
+                                {label}
+                            </Typography>
+                            <Typography noWrap sx={{fontSize: '1.5rem', fontWeight: 500, lineHeight: 1.2}}>
+                                {formatAmount(tabAmountCurrency, amount)}
+                            </Typography>
+                        </Box>
+                    ))}
+                </Box>
+
+                <Box
+                    role="tablist"
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '3px',
+                        px: 2,
+                        py: '9px',
+                        overflowX: 'auto',
+                        scrollbarWidth: 'none',
+                        borderBottom: '1px solid',
+                        borderColor: 'divider',
+                        flexShrink: 0,
+                    }}
+                >
+                    {tabs.map((tab) => {
+                        const isActiveTab = activeTab === tab.key;
+                        return (
+                            <ButtonBase
+                                key={tab.key}
+                                role="tab"
+                                aria-selected={isActiveTab}
+                                onClick={() => handleTabChange(tab.key)}
+                                disableRipple
+                                sx={{
+                                    flexShrink: 0,
+                                    px: '14px',
+                                    py: 1,
+                                    borderRadius: '7px',
+                                    whiteSpace: 'nowrap',
+                                    fontFamily: 'inherit',
+                                    fontSize: '0.875rem',
+                                    lineHeight: 1.5,
+                                    fontWeight: isActiveTab ? 500 : 400,
+                                    color: isActiveTab ? 'primary.main' : 'text.secondary',
+                                    bgcolor: isActiveTab ? 'primary.light' : 'transparent',
+                                    '&:hover': {bgcolor: 'primary.light', color: 'primary.main'},
+                                }}
+                            >
+                                {
+                                    // Counts are shown for Pending/Approved, and for Sent only while something is unpaid.
+                                    tab.key === 'pending' ||
+                                    tab.key === 'approved' ||
+                                    (tab.key === 'sent' && tab.count > 0)
+                                        ? `${tab.label} (${tab.count})`
+                                        : tab.label
+                                }
+                            </ButtonBase>
+                        );
+                    })}
+                </Box>
+
                 <Stack
                     mr={2}
                     ml={2}
@@ -1828,6 +1922,9 @@ const PriceworkList = ({
                             from={startDate}
                             to={endDate}
                             onChange={handleDateRangeChange}
+                            buttonLabelAlign="left"
+                            buttonMinWidth={0}
+                            buttonSx={TOOLBAR_DATE_FIELD_SX}
                         />
                         <TextField
                             size="small"
@@ -1835,13 +1932,17 @@ const PriceworkList = ({
                             value={search}
                             onChange={(e) => handleSearchChange(e.target.value)}
                             InputProps={{
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconSearch size={16}/>
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <IconSearch size={17} color="#777e89"/>
                                     </InputAdornment>
                                 ),
                             }}
-                            sx={{width: {xs: '100%', sm: 180}}}
+                            sx={{
+                                width: {xs: '100%', sm: 225},
+                                '& .MuiOutlinedInput-root': {borderRadius: '9px'},
+                                '& .MuiOutlinedInput-notchedOutline': {borderColor: '#e0e3e6'},
+                            }}
                         />
                         <Button
                             color="primary"
@@ -1852,13 +1953,11 @@ const PriceworkList = ({
                                 setFilterOpen(true);
                             }}
                             sx={{
-                                minHeight: 34,
-                                height: 34,
                                 whiteSpace: 'nowrap',
                                 textTransform: 'none',
                                 fontWeight: 600,
-                                minWidth: 64,
-                                px: 1.5,
+                                minWidth: 32,
+                                px: 0,
                             }}
                             aria-label="Open filters"
                         >
@@ -1872,13 +1971,11 @@ const PriceworkList = ({
                                 size="small"
                                 onClick={handleClearAppliedFilters}
                                 sx={{
-                                    minHeight: 34,
-                                    height: 34,
                                     whiteSpace: 'nowrap',
                                     textTransform: 'none',
                                     fontWeight: 600,
-                                    minWidth: 64,
-                                    px: 1.5,
+                                    minWidth: 32,
+                                    px: 0,
                                 }}
                                 aria-label="Clear filters"
                             >
@@ -1893,17 +1990,22 @@ const PriceworkList = ({
                             to={sentEndDate}
                             onChange={handleSentDateRangeChange}
                             placeholder="Sent Date"
-                            buttonMinWidth={210}
+                            buttonLabelAlign="left"
+                            buttonMinWidth={0}
+                            buttonSx={TOOLBAR_DATE_FIELD_SX}
                         />
-                        <Tooltip title="Column visibility">
-                            <IconButton
-                                onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
-                                color="primary"
-                                size="small"
-                            >
-                                <IconEye size={20}/>
-                            </IconButton>
-                        </Tooltip>
+                        <Button
+                            variant="outlined"
+                            color="primary"
+                            size="small"
+                            onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
+                            startIcon={<IconLayoutGrid size={15}/>}
+                            endIcon={<IconChevronDown size={13}/>}
+                            aria-label="Column visibility"
+                            sx={{whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 500}}
+                        >
+                            Columns
+                        </Button>
                     </Box>
                 </Stack>
 
@@ -1976,7 +2078,7 @@ const PriceworkList = ({
                                     mb: 0.25,
                                     '&:hover': {backgroundColor: '#f8fafc'},
                                     '& .MuiFormControlLabel-label': {
-                                        fontSize: '14px',
+                                        fontSize: "0.875rem",
                                         fontWeight: 600,
                                     },
                                 }}
@@ -2006,7 +2108,7 @@ const PriceworkList = ({
                                         borderRadius: 1.5,
                                         '&:hover': {backgroundColor: '#f8fafc'},
                                         '& .MuiFormControlLabel-label': {
-                                            fontSize: '14px',
+                                            fontSize: "0.875rem",
                                             whiteSpace: 'nowrap',
                                         },
                                     }}
@@ -2016,90 +2118,6 @@ const PriceworkList = ({
                         </FormGroup>
                     </Box>
                 </Popover>
-
-                <Box
-                    sx={{
-                        mx: 2,
-                        borderBottom: '1px solid',
-                        borderColor: 'divider',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 2,
-                    }}
-                >
-                    <Tabs
-                        value={activeTab}
-                        onChange={(_, value: PriceworkTabKey) => handleTabChange(value)}
-                        variant="scrollable"
-                        scrollButtons="auto"
-                        sx={{
-                            minHeight: 42,
-                            flex: 1,
-                            minWidth: 0,
-                            '& .MuiTabs-indicator': {height: 2, bgcolor: 'primary.main'},
-                            '& .MuiTab-root': {
-                                minHeight: 42,
-                                textTransform: 'none',
-                                fontWeight: 500,
-                                fontSize: 14,
-                                color: 'text.secondary',
-                                px: 1.5,
-                                mr: 0.5,
-                                '&.Mui-selected': {
-                                    color: 'primary.main',
-                                    fontWeight: 600,
-                                },
-                            },
-                        }}
-                    >
-                        {tabs.map((tab) => (
-                            <Tab
-                                key={tab.key}
-                                value={tab.key}
-                                label={
-                                    // Counts are shown for Pending/Approved, and for Sent only while something is unpaid.
-                                    tab.key === 'pending' ||
-                                    tab.key === 'approved' ||
-                                    (tab.key === 'sent' && tab.count > 0)
-                                        ? `${tab.label} (${tab.count})`
-                                        : tab.label
-                                }
-                                disableRipple
-                            />
-                        ))}
-                    </Tabs>
-                    <Box display="flex" alignItems="center" gap={0.75} flexShrink={0}>
-                        {/* Pricework amounts are net of CIS; gross adds it back. */}
-                        {[
-                            {label: 'Gross', amount: tabAmountTotal * 1.25},
-                            {label: 'Net', amount: tabAmountTotal},
-                        ].map(({label, amount}) => (
-                            <Box
-                                key={label}
-                                sx={{
-                                    flexShrink: 0,
-                                    display: 'flex',
-                                    alignItems: 'baseline',
-                                    gap: 0.75,
-                                    py: 0.75,
-                                    px: 1.25,
-                                    border: '1px solid',
-                                    borderColor: 'divider',
-                                    borderRadius: 1,
-                                    bgcolor: 'background.paper',
-                                }}
-                            >
-                                <Typography variant="caption" color="text.secondary" noWrap>
-                                    {label}
-                                </Typography>
-                                <Typography variant="subtitle2" fontWeight={700} noWrap>
-                                    {formatAmount(tabAmountCurrency, amount)}
-                                </Typography>
-                            </Box>
-                        ))}
-                    </Box>
-                </Box>
 
                 <TableContainer
                     sx={{
@@ -2132,8 +2150,7 @@ const PriceworkList = ({
                                                 }
                                                 sx={{
                                                     whiteSpace: 'nowrap',
-                                                    bgcolor: 'background.paper',
-                                                    py: 1.25,
+                                                    height: 47,
                                                     width:
                                                         header.column.id === 'actions'
                                                             ? 120
@@ -2145,7 +2162,6 @@ const PriceworkList = ({
                                                     ...(header.column.id === 'actions' && {
                                                         position: 'sticky',
                                                         right: 0,
-                                                        backgroundColor: 'background.paper',
                                                         zIndex: 3,
                                                         boxShadow: isScrollable
                                                             ? '-2px 0 4px -2px rgba(0,0,0,0.1)'
@@ -2235,6 +2251,7 @@ const PriceworkList = ({
                                     <TableRow
                                         hover
                                         key={getPriceworkRowKey(row.original)}
+                                        sx={{height: 64}}
                                         selected={
                                             isSelectAll ||
                                             selectedRowIds.has(getPriceworkRowKey(row.original))
@@ -2251,7 +2268,6 @@ const PriceworkList = ({
                                                             : 'left'
                                                 }
                                                 sx={{
-                                                    padding: '10px',
                                                     ...(cell.column.id === 'actions' && {
                                                         position: 'sticky',
                                                         right: 0,
@@ -2341,8 +2357,8 @@ const PriceworkList = ({
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
                                     {isSelectAll
-                                        ? `${selectedCurrency}${selectedTotal.toFixed(2)} (this page)`
-                                        : `${selectedCurrency}${selectedTotal.toFixed(2)}`}
+                                        ? `${formatAmount(selectedCurrency, selectedTotal)} (this page)`
+                                        : formatAmount(selectedCurrency, selectedTotal)}
                                 </Typography>
                             </Box>
 
@@ -2462,7 +2478,7 @@ const PriceworkList = ({
                         onClick={() => setSendDateDialogOpen(false)}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -2507,7 +2523,7 @@ const PriceworkList = ({
                         disabled={isUnapproving}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -2559,7 +2575,7 @@ const PriceworkList = ({
                         disabled={isRejecting}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -2618,7 +2634,7 @@ const PriceworkList = ({
                         disabled={isDeleting}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
@@ -2660,7 +2676,7 @@ const PriceworkList = ({
                         onClick={() => setFilterOpen(false)}
                         sx={{position: 'absolute', right: 12, top: 8}}
                     >
-                        <IconX size={24}/>
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>

@@ -19,7 +19,7 @@ const AddFieldPopover = ({anchorEl, onClose, onAdd}: AddFieldPopoverProps) => (
             elevation: 4,
             sx: {
                 mt: 1,
-                borderRadius: 2,
+                borderRadius: '9px',
                 width: {xs: '90vw', sm: 560},
                 maxHeight: {xs: '60vh', sm: 400},
                 overflow: 'auto',
@@ -38,7 +38,7 @@ const AddFieldPopover = ({anchorEl, onClose, onAdd}: AddFieldPopoverProps) => (
                 <Box>
                     <Typography
                         variant="caption"
-                        fontWeight={700}
+                        fontWeight={600}
                         color="text.secondary"
                         sx={{textTransform: 'uppercase', letterSpacing: 0.6, mb: 0.75, display: 'block'}}
                     >
@@ -58,9 +58,9 @@ const AddFieldPopover = ({anchorEl, onClose, onAdd}: AddFieldPopoverProps) => (
                                 sx={{
                                     px: 1.25,
                                     py: 0.875,
-                                    borderRadius: 1.5,
+                                    borderRadius: '7px',
                                     cursor: 'pointer',
-                                    '&:hover': {bgcolor: 'action.hover'},
+                                    '&:hover': {bgcolor: 'primary.light', color: 'primary.main', '& .MuiBox-root': {color: 'primary.main'}},
                                 }}
                             >
                                 <Box sx={{color: 'text.secondary', display: 'flex'}}>{f.icon}</Box>
@@ -74,7 +74,7 @@ const AddFieldPopover = ({anchorEl, onClose, onAdd}: AddFieldPopoverProps) => (
                 <Box>
                     <Typography
                         variant="caption"
-                        fontWeight={700}
+                        fontWeight={600}
                         color="text.secondary"
                         sx={{textTransform: 'uppercase', letterSpacing: 0.6, mb: 0.75, display: 'block'}}
                     >
@@ -100,9 +100,9 @@ const AddFieldPopover = ({anchorEl, onClose, onAdd}: AddFieldPopoverProps) => (
                                 sx={{
                                     px: 1.25,
                                     py: 0.875,
-                                    borderRadius: 1.5,
+                                    borderRadius: '7px',
                                     cursor: 'pointer',
-                                    '&:hover': {bgcolor: 'action.hover'},
+                                    '&:hover': {bgcolor: 'primary.light', color: 'primary.main', '& .MuiBox-root': {color: 'primary.main'}},
                                 }}
                             >
                                 <Box

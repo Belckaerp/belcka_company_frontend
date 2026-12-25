@@ -202,7 +202,6 @@ const InternalOrderDrawer: React.FC<InternalOrderDrawerProps> = ({
             setLines([]);
           }}
           fullWidth
-          size="small"
           slotProps={{ select: { displayEmpty: true } }}
         >
           <MenuItem value="" disabled>
@@ -224,7 +223,6 @@ const InternalOrderDrawer: React.FC<InternalOrderDrawerProps> = ({
               value={projectId}
               onChange={(e: any) => setProjectId(e.target.value)}
               fullWidth
-              size="small"
               slotProps={{ select: { displayEmpty: true } }}
             >
               <MenuItem value="">No project</MenuItem>
@@ -239,7 +237,6 @@ const InternalOrderDrawer: React.FC<InternalOrderDrawerProps> = ({
         <Box flex={1}>
           <FormField label="For">
             <Autocomplete
-              size="small"
               options={options.users}
               value={options.users.find((u) => u.id === requestedFor) ?? null}
               onChange={(_, value) => setRequestedFor(value?.id ?? "")}
@@ -263,7 +260,7 @@ const InternalOrderDrawer: React.FC<InternalOrderDrawerProps> = ({
       </FormField>
 
       <Divider />
-      <Typography variant="subtitle2" fontWeight={700}>
+      <Typography variant="subtitle2" fontWeight={600}>
         Items
       </Typography>
       {storeId ? (
@@ -404,12 +401,12 @@ const InternalOrderDrawer: React.FC<InternalOrderDrawerProps> = ({
       {lines.length > 0 && (
         <Stack direction="row" justifyContent="space-between" px={0.5}>
           <Box>
-            <Typography fontWeight={700}>Estimated value</Typography>
+            <Typography fontWeight={600}>Estimated value</Typography>
             <Typography variant="caption" color="textSecondary">
               Charged at the base price when it is issued
             </Typography>
           </Box>
-          <Typography fontWeight={700}>{money(total)}</Typography>
+          <Typography fontWeight={600}>{money(total)}</Typography>
         </Stack>
       )}
     </FormDrawer>

@@ -2,11 +2,11 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Avatar,
   Box,
   Button,
+  ButtonBase,
   Divider,
-  Grid,
-  IconButton,
   Stack,
   Tooltip,
   Typography,
@@ -14,20 +14,9 @@ import {
 import { createColumnHelper } from "@tanstack/react-table";
 import {
   IconCheck,
-  IconCircleCheck,
-  IconClipboardList,
-  IconClockHour4,
   IconCurrencyPound,
-  IconEdit,
-  IconEye,
-  IconFileDiff,
-  IconPencil,
   IconPlus,
-  IconProgress,
-  IconSend,
-  IconSettings,
   IconTrash,
-  IconUserCheck,
   IconUsers,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -41,39 +30,39 @@ import TablePaginationFooter from "@/app/components/common/TablePaginationFooter
 import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
 import ColumnVisibilityButton from "@/app/components/apps/inventory-new/shared/ColumnVisibilityButton";
 import FilterButton from "@/app/components/apps/inventory-new/shared/FilterButton";
-import ConfirmDialog from "@/app/components/apps/inventory-new/shared/ConfirmDialog";
-import { CARD_TONE, StatCard } from "@/app/components/apps/vehicles/shared/common";
-import { DriverName } from "@/app/components/apps/vehicles/shared";
-import SurveySettings from "../settings";
+import { ConfirmModal as ConfirmDialog } from "@/app/components/apps/surveys/shared/FormModal";
 import { HowItWorksButton, HowItWorksNotes } from "../shared/HowItWorks";
 import { apiMessage } from "../settings/nhf-rates/types";
 import SurveyForm from "./SurveyForm";
 import { AssignDialog } from "./dialogs";
 import { ClientApprovalDialog } from "../detail/client-approval";
-import { STATUS_META, SurveyOptions, SurveyRow, longDate } from "./types";
-import Chip from "@/app/components/apps/surveys/shared/SurveyChip";
+import { STATUS_META, SurveyOptions, SurveyRow, SurveyStatus } from "./types";
 import SearchField from "@/app/components/apps/surveys/shared/SearchField";
 import { WARN_TEXT } from "@/app/components/apps/surveys/shared/colors";
 import { usePageTitle } from "../shared/usePageTitle";
+import { uniqueOptionsFromRows, useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
+import RowActions from "../shared/RowActions";
+import { STATUS_TONE, ddmmyyyy, pillSx, subLineSx, toolbarButtonSx, toolbarRowSx, toolbarSearchSx, tableHeadSx } from "../shared/listStyle";
 
 const columnHelper = createColumnHelper<SurveyRow>();
 type Tile = "all" | "draft" | "assigned" | "in_progress" | "review" | "completed" | "awaiting" | "vo";
-const TILES: { key: Tile; label: string; icon: React.ReactNode; color: keyof typeof CARD_TONE; hint: string }[] = [
-  { key: "all", label: "All surveys", icon: <IconClipboardList size={22} />, color: "primary", hint: "Every survey" },
-  { key: "draft", label: "Draft", icon: <IconPencil size={22} />, color: "secondary", hint: "Created, no surveyor yet" },
-  { key: "assigned", label: "Assigned", icon: <IconUserCheck size={22} />, color: "info", hint: "Surveyor assigned, not started" },
-  { key: "in_progress", label: "In progress", icon: <IconProgress size={22} />, color: "warning", hint: "Surveyor is on site" },
-  { key: "review", label: "Submitted / QS", icon: <IconSend size={22} />, color: "error", hint: "Sent to the QS, or the QS is pricing" },
-  { key: "completed", label: "Completed", icon: <IconCircleCheck size={22} />, color: "success", hint: "Approved and finished" },
-  { key: "awaiting", label: "Awaiting client", icon: <IconClockHour4 size={22} />, color: "warning", hint: "Completed; the client's approval is not recorded yet" },
-  { key: "vo", label: "VOs to price", icon: <IconFileDiff size={22} />, color: "secondary", hint: "A variation is waiting for the QS" },
+const TILES: { key: Tile; label: string; hint: string }[] = [
+  { key: "all", label: "All surveys", hint: "Every survey" },
+  { key: "draft", label: "Draft", hint: "Created, no surveyor yet" },
+  { key: "assigned", label: "Assigned", hint: "Surveyor assigned, not started" },
+  { key: "in_progress", label: "In progress", hint: "Surveyor is on site" },
+  { key: "review", label: "Submitted / QS", hint: "Sent to the QS, or the QS is pricing" },
+  { key: "completed", label: "Completed", hint: "Approved and finished" },
+  { key: "awaiting", label: "Awaiting client", hint: "Completed; the client's approval is not recorded yet" },
+  { key: "vo", label: "VOs to price", hint: "A variation is waiting for the QS" },
 ];
+// Status pills: soft tints (client's design).
 const SURVEYOR_HIDDEN: Tile[] = ["draft", "awaiting", "vo"];
 const NEXT_ICON: Record<NonNullable<SurveyRow["next_step"]>["kind"], React.ReactNode> = {
-  start_review: <IconCurrencyPound size={18} />,
-  continue_review: <IconCurrencyPound size={18} />,
-  price_vo: <IconCurrencyPound size={18} />,
-  client_approval: <IconCheck size={18} />,
+  start_review: <IconCurrencyPound size={16} />,
+  continue_review: <IconCurrencyPound size={16} />,
+  price_vo: <IconCurrencyPound size={16} />,
+  client_approval: <IconCheck size={16} />,
 };
 const text = (v?: string | null) => <Typography className="f-14">{v || "-"}</Typography>;
 
@@ -95,13 +84,11 @@ const SurveyList: React.FC = () => {
   const [data, setData] = useState<SurveyRow[]>([]);
   const [counts, setCounts] = useState<Record<Tile, number>>({ all: 0, draft: 0, assigned: 0, in_progress: 0, review: 0, completed: 0, awaiting: 0, vo: 0 });
   const [manage, setManage] = useState<boolean | null>(null);
-  const [settingsEdit, setSettingsEdit] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tile, setTile] = useState<Tile>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState<{ project_id: string; surveyor_id: string }>({ project_id: "", surveyor_id: "" });
   const [options, setOptions] = useState<SurveyOptions | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [help, setHelp] = useState(false);
   const [formFor, setFormFor] = useState<{ id: number | null } | null>(null);
   const [assignFor, setAssignFor] = useState<SurveyRow | null>(null);
@@ -142,7 +129,6 @@ const SurveyList: React.FC = () => {
       setData(res.data.data);
       setCounts(res.data.counts);
       setManage(!!res.data.access?.manage);
-      setSettingsEdit(!!res.data.access?.settings);
       // pagination like the other list APIs: { totalItems, itemCount, itemsPerPage, totalPages, currentPage }
       const total = res.data.pagination?.totalItems ?? res.data.data.length;
       setTotalRows(total);
@@ -157,7 +143,7 @@ const SurveyList: React.FC = () => {
     columnHelper.accessor("reference", {
       header: "Reference",
       cell: ({ row }) => (
-        <Typography className="f-14" fontWeight={700} noWrap>
+        <Typography className="f-14" noWrap>
           {row.original.reference}
         </Typography>
       ),
@@ -166,10 +152,10 @@ const SurveyList: React.FC = () => {
       header: "Survey",
       cell: ({ row }) => (
         <Box sx={{ cursor: "pointer", minWidth: 220 }} onClick={() => openSurvey(row.original.id)}>
-          <Typography className="f-14" fontWeight={600} color="primary">
+          <Typography className="f-14" fontWeight={500}>
             {row.original.title}
           </Typography>
-          <Typography variant="caption" color="textSecondary">
+          <Typography sx={subLineSx}>
             {row.original.address?.name ?? "–"} · {row.original.project?.name ?? ""}
           </Typography>
         </Box>
@@ -180,9 +166,21 @@ const SurveyList: React.FC = () => {
       header: "Surveyor",
       cell: ({ row }) =>
         row.original.surveyor ? (
-          <DriverName name={row.original.surveyor.name} image={row.original.surveyor.image} />
+          // grey 30px avatar with the first letter, name in regular weight (client's design)
+          <Box sx={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
+            <Avatar
+              src={row.original.surveyor.image ?? undefined}
+              alt={row.original.surveyor.name}
+              sx={{ width: "30px !important", height: "30px !important", bgcolor: "#777e89 !important", color: "#fff !important", fontSize: "17px !important", flexShrink: 0 }}
+            >
+              {row.original.surveyor.name.trim().charAt(0).toUpperCase()}
+            </Avatar>
+            <Typography className="f-14" noWrap>
+              {row.original.surveyor.name}
+            </Typography>
+          </Box>
         ) : row.original.editable && manage ? (
-          <Button size="small" variant="outlined" startIcon={<IconUsers size={14} />} onClick={() => setAssignFor(row.original)}>
+          <Button size="small" variant="outlined" startIcon={<IconUsers size={14} />} onClick={() => setAssignFor(row.original)} sx={{ "&&:hover": { bgcolor: "primary.light", color: "primary.main", borderColor: "primary.main" } }}>
             Assign
           </Button>
         ) : (
@@ -193,7 +191,7 @@ const SurveyList: React.FC = () => {
       header: "Survey date",
       cell: ({ getValue }) => (
         <Typography className="f-14" noWrap>
-          {longDate(getValue())}
+          {ddmmyyyy(getValue())}
         </Typography>
       ),
     }),
@@ -202,15 +200,18 @@ const SurveyList: React.FC = () => {
       header: "Status",
       cell: ({ row }) => {
         const m = STATUS_META[row.original.status];
+
         return (
           <Box sx={{ minWidth: 150 }}>
             <Tooltip title={m.hint}>
-              <Chip size="small" color={m.color} label={m.label} />
+              <Box component="span" sx={pillSx(STATUS_TONE[row.original.status])}>
+                {m.label}
+              </Box>
             </Tooltip>
             {row.original.sub.map((x, i) => (
-              <Stack key={i} direction="row" alignItems="center" gap={0.75} mt={0.5} sx={{ color: x.kind === "ok" ? "success.main" : WARN_TEXT }}>
+              <Stack key={i} direction="row" alignItems="center" gap={0.75} mt={0.5} sx={{ color: x.kind === "ok" ? "#267854" : WARN_TEXT }}>
                 {x.kind === "ok" ? <IconCheck size={13} /> : <Box sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: "#f59e0b", mx: "3px" }} />}
-                <Typography variant="caption" fontWeight={600} noWrap>
+                <Typography sx={{ fontSize: "0.75rem", fontWeight: 500 }} noWrap>
                   {x.text}
                 </Typography>
               </Stack>
@@ -225,41 +226,31 @@ const SurveyList: React.FC = () => {
       cell: ({ row }) => {
         const ed = row.original.editable;
         const next = row.original.next_step;
+        // client's row actions: View, Edit, ⋮ (next step + Delete); the orange dot on ⋮ says a next step waits there
         return (
-          <Stack direction="row" spacing={0.5}>
-            <Tooltip title="View">
-              <IconButton color="primary" onClick={() => openSurvey(row.original.id)}>
-                <IconEye size={18} />
-              </IconButton>
-            </Tooltip>
-            {manage && (
-              <>
-            <Tooltip title={ed ? "Edit" : "Started surveys cannot be edited"}>
-              {/* the span keeps the tooltip on a disabled button; a click on it must not open the row */}
-              <span onClick={(e) => e.stopPropagation()}>
-                <IconButton color="primary" disabled={!ed} onClick={() => setFormFor({ id: row.original.id })}>
-                  <IconEdit size={18} />
-                </IconButton>
-              </span>
-            </Tooltip>
-            <Tooltip title={ed ? "Delete" : "Started surveys cannot be deleted"}>
-              <span onClick={(e) => e.stopPropagation()}>
-                <IconButton color="error" disabled={!ed} onClick={() => setToDelete(row.original)}>
-                  <IconTrash size={18} />
-                </IconButton>
-              </span>
-            </Tooltip>
-            {next && (
-              <Tooltip title={`Next: ${next.label}`}>
-                <IconButton color="primary" aria-label={next.label} onClick={() => runNext(row.original)} sx={{ position: "relative" }}>
-                  {NEXT_ICON[next.kind]}
-                  <Box sx={{ position: "absolute", top: 4, right: 4, width: 8, height: 8, borderRadius: "50%", bgcolor: "#f59e0b", boxShadow: "0 0 0 2px #fff" }} />
-                </IconButton>
-              </Tooltip>
-            )}
-              </>
-            )}
-          </Stack>
+          <RowActions
+            name={row.original.reference}
+            onView={() => openSurvey(row.original.id)}
+            onEdit={manage ? () => setFormFor({ id: row.original.id }) : undefined}
+            editDisabled={!ed && "Started surveys cannot be edited"}
+            moreDot={!!next}
+            moreTitle={next ? `Next: ${next.label}` : undefined}
+            more={
+              manage
+                ? [
+                    ...(next ? [{ label: next.label, icon: NEXT_ICON[next.kind], onClick: () => runNext(row.original) }] : []),
+                    {
+                      label: "Delete",
+                      icon: <IconTrash size={16} />,
+                      danger: true,
+                      disabled: !ed,
+                      hint: ed ? undefined : "Started surveys cannot be deleted",
+                      onClick: () => setToDelete(row.original),
+                    },
+                  ]
+                : undefined
+            }
+          />
         );
       },
     }),
@@ -295,6 +286,36 @@ const SurveyList: React.FC = () => {
   };
 
   const hasFilters = !!(searchTerm.trim() || filters.project_id || filters.surveyor_id || tile !== "all");
+  // Project and Surveyor only offer what the loaded surveys show (surveyors keep their trade
+  // from the options, so they can be searched by trade); while one is applied the options seen before stay.
+  const dropdownFiltersActive = !!(filters.project_id || filters.surveyor_id);
+  const projectFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(
+      data.map((row) => ({ id: row.project?.id, name: row.project?.name })),
+      "id",
+      "name",
+    ).map((p) => ({ value: String(p.id), label: p.name })),
+    dropdownFiltersActive,
+    (o) => o.value,
+  );
+  const surveyorTrades = new Map(
+    (options?.surveyors ?? []).map((u) => [String(u.id), (u as { trade_name?: string | null }).trade_name ?? undefined]),
+  );
+  const surveyorFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(
+      data.map((row) => ({ id: row.surveyor?.id, name: row.surveyor?.name, image: row.surveyor?.image })),
+      "id",
+      "name",
+      { image: "image" },
+    ).map((u) => ({
+      value: String(u.id),
+      label: u.name,
+      image: (u.image as string | null) ?? null,
+      searchText: surveyorTrades.get(String(u.id)),
+    })),
+    dropdownFiltersActive,
+    (o) => o.value,
+  );
 
   // The row's next-step button. Review steps open the survey's QS pricing tab, Mark client approved opens its popup here, a variation opens the survey page.
   const runNext = async (row: SurveyRow) => {
@@ -315,71 +336,99 @@ const SurveyList: React.FC = () => {
   };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column" }}>
-      <Stack direction="row" alignItems="center" sx={{ px: 2, pt: 2 }}>
-        <Box>
-          <Typography variant="h5">Surveys</Typography>
-          <Typography variant="body2" color="textSecondary">
-            {manage === false
-              ? "The surveys you work on. View only: the office makes the changes."
-              : "Create a survey for a project address, choose its template and property detail, and assign a surveyor."}
+    // Fits the window: the list scrolls inside the card and the footer stays at the bottom (client's design).
+    <Box sx={{ display: "flex", flexDirection: "column", height: "calc(100vh - var(--page-offset, 100px))", minHeight: 480 }}>
+      {/* Title as in the client's screen; the surveyor's view-only note stays under it */}
+      <Box sx={{ px: "20px", pt: "17px", pb: "6px" }}>
+        <Typography component="h2" sx={{ fontSize: "1.285rem", fontWeight: 500, letterSpacing: "-0.025em", lineHeight: 1.5 }}>
+          Surveys
+        </Typography>
+        {manage === false && (
+          <Typography sx={{ fontSize: "0.83rem", color: "#777e89", mt: "2px" }}>
+            The surveys you work on. View only: the office makes the changes.
           </Typography>
-        </Box>
-      </Stack>
+        )}
+      </Box>
 
+      {/* Metric cards: label, then the number; a click filters the list (client's design: plain cards, no icons) */}
       <Box
         sx={{
-          px: 2,
-          pt: 2,
-          pb: 1,
+          px: "18px",
+          py: "14px",
           display: "grid",
-          gap: 2,
-          gridTemplateColumns: { xs: "repeat(2, 1fr)", sm: manage === false ? "repeat(3, 1fr)" : "repeat(4, 1fr)", xl: manage === false ? "repeat(5, 1fr)" : "repeat(8, 1fr)" },
+          gap: "10px",
+          gridTemplateColumns: "repeat(auto-fit, minmax(95px, 1fr))",
         }}
       >
         {/* a surveyor (view only) has no drafts, client approvals or variations to price: only their own work tiles */}
-        {TILES.filter((t) => manage !== false || !SURVEYOR_HIDDEN.includes(t.key)).map((t) => (
-          <Box key={t.key}>
-            <StatCard
-              icon={t.icon}
-              tone={CARD_TONE[t.color]}
-              value={counts[t.key] ?? 0}
-              label={t.label}
-              hint={t.hint}
-              active={tile === t.key}
-              title={tile === t.key && t.key !== "all" ? "Show all surveys" : `Show: ${t.label}`}
-              onClick={() => setTile(tile === t.key ? "all" : t.key)}
-            />
-          </Box>
-        ))}
+        {TILES.filter((t) => manage !== false || !SURVEYOR_HIDDEN.includes(t.key)).map((t) => {
+          const active = tile === t.key;
+          return (
+            <Tooltip key={t.key} title={t.hint}>
+              <ButtonBase
+                onClick={() => setTile(active ? "all" : t.key)}
+                aria-pressed={active}
+                aria-label={active && t.key !== "all" ? "Show all surveys" : `Show: ${t.label}`}
+                sx={{
+                  minWidth: 0,
+                  p: "13px 15px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                  textAlign: "left",
+                  gap: "8px",
+                  border: "1px solid",
+                  borderColor: active ? "primary.main" : "#e0e3e6",
+                  borderRadius: "12px",
+                  bgcolor: active ? "primary.light" : "transparent",
+                  transition: "background-color .12s, border-color .12s",
+                  "&:hover": { bgcolor: "primary.light" },
+                }}
+              >
+                <Box component="span" sx={{ fontSize: "0.83rem", lineHeight: 1.5, color: active ? "primary.main" : "#777e89", overflowWrap: "anywhere" }}>
+                  {t.label}
+                </Box>
+                <Box component="span" sx={{ fontSize: "1.5rem", fontWeight: 500, lineHeight: 1.5, color: "text.primary", fontVariantNumeric: "tabular-nums" }}>
+                  {counts[t.key] ?? 0}
+                </Box>
+              </ButtonBase>
+            </Tooltip>
+          );
+        })}
       </Box>
 
-      <Stack mx={2} my={1.5} justifyContent="space-between" direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1, sm: 2 }}>
-        <Grid display="flex" gap={1} alignItems="center" flexWrap="wrap">
-          <SearchField placeholder="Search reference, title, address or surveyor" value={searchTerm} onChange={setSearchTerm} sx={{ minWidth: { sm: 340 } }} />
+      {/* Toolbar: search + filter on the left; How it works, Create survey and Columns on the right (client's toolbar) */}
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        alignItems={{ xs: "stretch", sm: "center" }}
+        justifyContent="space-between"
+        gap={1}
+        sx={toolbarRowSx}
+      >
+        <Stack direction="row" alignItems="center" gap="7px" flexWrap="wrap">
+          <SearchField
+            iconStart
+            placeholder="Search reference, title, address or surveyor"
+            value={searchTerm}
+            onChange={setSearchTerm}
+            sx={toolbarSearchSx}
+          />
           <FilterButton
             value={filters}
             onApply={(v) => setFilters({ project_id: v.project_id ?? "", surveyor_id: v.surveyor_id ?? "" })}
             fields={[
-              { key: "project_id", label: "Project", searchable: true, options: (options?.projects ?? []).map((p) => ({ value: String(p.id), label: p.name })) },
-              { key: "surveyor_id", label: "Surveyor", avatar: true, options: (options?.surveyors ?? []).map((u) => ({ value: String(u.id), label: u.name, image: u.image })) },
+              { key: "project_id", label: "Project", searchable: true, options: projectFilterOptions },
+              { key: "surveyor_id", label: "Surveyor", avatar: true, options: surveyorFilterOptions },
             ]}
           />
-        </Grid>
-        <Stack direction="row" alignItems="center" justifyContent="end" gap={1}>
-          <HowItWorksButton open={help} onClick={() => setHelp((x) => !x)} />
+        </Stack>
+        <Stack direction="row" alignItems="center" justifyContent="end" gap="7px" flexWrap="wrap">
+          <HowItWorksButton outlined open={help} onClick={() => setHelp((x) => !x)} sx={toolbarButtonSx} />
+          <ColumnVisibilityButton table={table} label="Columns" sx={toolbarButtonSx} />
           {manage && (
-            <Button variant="contained" startIcon={<IconPlus width={18} />} onClick={() => setFormFor({ id: null })}>
+            <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setFormFor({ id: null })} sx={toolbarButtonSx}>
               Create survey
             </Button>
-          )}
-          <ColumnVisibilityButton table={table} />
-          {manage && (
-            <Tooltip title="Settings: templates, NHF rates and units">
-              <IconButton aria-label="Settings" onClick={() => setSettingsOpen(true)}>
-                <IconSettings size={20} />
-              </IconButton>
-            </Tooltip>
           )}
         </Stack>
       </Stack>
@@ -402,13 +451,13 @@ const SurveyList: React.FC = () => {
                 <>An approved survey waits under <b>Awaiting client</b> until you record the client&apos;s approval (the <b>✓</b> button on its row: <b>Mark client approved</b>).</>,
                 <>Extra or removed work after approval is a <b>variation</b> (VO-001, VO-002 …), made on the survey page. The surveyor checks it in the app, then it shows under <b>VOs to price</b>.</>,
                 <>The tiles filter the list. When a survey has a <b>next step</b> (e.g. Start review, Price VO-001), its row shows a button with an orange dot for it.</>,
-                <>⚙ <b>Settings</b> holds the templates, NHF rates and units. Only a company admin can change them.</>,
+                <>The templates and units are under <b>Admin General → Survey</b>, the NHF rates under <b>Admin General → Pricework</b>. Only a company admin can change them.</>,
               ]
         }
       />
       <Divider />
       {!loading && !data.length ? (
-        <Box sx={{ py: 6, px: 2, textAlign: "center" }}>
+        <Box sx={{ py: 6, px: 2, textAlign: "center", flex: 1 }}>
           <Box component="img" src="/images/no-data.png" alt="" sx={{ width: 120, opacity: 0.8, mb: 1 }} />
           <Typography color="textSecondary">
             {hasFilters
@@ -419,7 +468,20 @@ const SurveyList: React.FC = () => {
           </Typography>
         </Box>
       ) : (
-        <InventoryTable table={table} loading={loading} rowCount={data.length} onRowClick={(row: SurveyRow) => openSurvey(row.id)} />
+        <Box
+          sx={{
+            "--table-row-height": "66px",
+            display: "flex",
+            flexDirection: "column",
+            flex: 1,
+            minHeight: 130,
+            "& .MuiTableCell-root": { px: "12px" },
+            "& .MuiTableRow-hover:hover": { cursor: "pointer" },
+            ...tableHeadSx,
+          }}
+        >
+          <InventoryTable table={table} loading={loading} rowCount={data.length} onRowClick={(row: SurveyRow) => openSurvey(row.id)} />
+        </Box>
       )}
       <Divider />
       <TablePaginationFooter table={table} totalRows={totalRows} />
@@ -468,14 +530,6 @@ const SurveyList: React.FC = () => {
             ""
           )
         }
-      />
-      <SurveySettings
-        open={settingsOpen}
-        canEdit={settingsEdit}
-        onClose={() => {
-          setSettingsOpen(false);
-          loadOptions();
-        }}
       />
     </Box>
   );

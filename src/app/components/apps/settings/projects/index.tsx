@@ -1,57 +1,127 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Box,
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
+  Divider,
   IconButton,
-  InputAdornment,
-  ListItemIcon,
-  Menu,
   MenuItem,
+  Select,
   Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   TextField,
   Tooltip,
-  Typography,
 } from "@mui/material";
 import {
-  IconDotsVertical,
-  IconEdit,
-  IconNotes,
+  IconArchive,
+  IconBuilding,
+  IconFilter,
+  IconPencil,
   IconPlus,
-  IconSearch,
-  IconTrash,
 } from "@tabler/icons-react";
+import {
+  createColumnHelper,
+  getCoreRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  SortingState,
+  useReactTable,
+} from "@tanstack/react-table";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
-import { flexRender } from "@/utils/flexRender";
-import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
-import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
+import ListFiltersDialog from "@/app/components/common/ListFiltersDialog";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
-import SkeletonLoader from "@/app/components/SkeletonLoader";
+import {
+  policySelectMenuProps,
+  policySelectSx,
+} from "@/app/components/common/PolicyCard";
+import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
+import { selectColumn } from "@/app/components/apps/inventory-new/shared/selectColumn";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
+import {
+  ConfirmModal,
+  modalDangerBtnSx,
+} from "@/app/components/apps/surveys/shared/FormModal";
+import {
+  actionSx,
+  tableHeadSx,
+  toolbarButtonSx,
+  toolbarRowSx,
+  toolbarSearchSx,
+} from "@/app/components/apps/surveys/shared/listStyle";
 import EditProject from "@/app/components/apps/projects/edit";
 import CreateProject from "@/app/components/apps/projects/create";
 import ArchiveProject from "@/app/components/apps/addresses/list/archive-project-list";
+
+// System Administration › Project, in the client's list look: search, All sections filter, Archived and Add project
+// in the toolbar (Archive while rows are selected); the table (Project with its icon | Code | Section | Start date |
+// Worker limit | Last activity | Actions) and the paging footer. Edit, Archive and the active switch are direct row
+// actions; a row click opens Edit. All projects come at once with their section (project/get?is_web=true), so the
+// search and the section filter work in the page. Same APIs as before for add, edit, status and archive.
+
+type ProjectRow = {
+  id: number;
+  name: string;
+  code?: string | null;
+  uuid?: string | null;
+  formatted_start_date?: string | null;
+  last_activity?: string | null;
+  project_limit?: number | null;
+  status?: number | boolean;
+  section_id?: number | null;
+};
+
+type ProjectFilters = {
+  status: string;
+  startFrom: string;
+  startTo: string;
+  activityFrom: string;
+  activityTo: string;
+};
+
+const emptyFilters: ProjectFilters = {
+  status: "",
+  startFrom: "",
+  startTo: "",
+  activityFrom: "",
+  activityTo: "",
+};
+const STATUS_OPTIONS = [
+  { value: "active", label: "Active" },
+  { value: "closed", label: "Closed" },
+];
+
+// The list's dates come as dd/MM/yyyy; the date inputs give yyyy-MM-dd. Both become yyyymmdd numbers.
+const dateKey = (value?: string | null) => {
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(
+    String(value || "").trim(),
+  );
+  return match
+    ? Number(match[3]) * 10000 + Number(match[2]) * 100 + Number(match[1])
+    : undefined;
+};
+const inputKey = (value: string) =>
+  value ? Number(value.replace(/-/g, "")) : undefined;
+const inRange = (key: number | undefined, from: string, to: string) => {
+  if (!from && !to) return true;
+  if (key === undefined) return false;
+  const min = inputKey(from);
+  const max = inputKey(to);
+  return (min === undefined || key >= min) && (max === undefined || key <= max);
+};
+
+type Section = { id: number | null; name: string };
 
 const initialFormData = {
   name: "",
   address: "",
   budget: "",
   description: "",
-  code: 0,
+  code: "", // empty and 0 are both saved as no code (the list then shows the generated one)
   team_ids: "",
   user_ids: "",
   company_id: 0,
@@ -60,21 +130,31 @@ const initialFormData = {
   allow_work: true,
 };
 
+const NO_SECTION = "none";
+const ALL_SECTIONS = "all";
+const columnHelper = createColumnHelper<ProjectRow>();
+const cellSx = { fontSize: ".875rem", color: "#11142d" };
+
 const AdminProjects = () => {
   const session = useSession();
-  const user = session.data?.user as User & {
-    company_id?: number | null;
-  };
-  const [data, setData] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+  const user = session.data?.user as User & { company_id?: number | null };
+  const [data, setData] = useState<ProjectRow[]>([]);
+  const [sections, setSections] = useState<Section[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [sectionFilter, setSectionFilter] = useState<string>(ALL_SECTIONS);
+  const [filters, setFilters] = useState<ProjectFilters>(emptyFilters);
+  const [tempFilters, setTempFilters] = useState<ProjectFilters>(emptyFilters);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [editSectionId, setEditSectionId] = useState("");
   const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
   const [switchLoadingIds, setSwitchLoadingIds] = useState<Set<number>>(
     new Set(),
   );
-  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [archiveListOpen, setArchiveListOpen] = useState(false);
-  const [archiveDialogOpen, setArchiveDialogOpen] = useState(false);
+  const [toArchive, setToArchive] = useState<number[]>([]);
+  const [archiving, setArchiving] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<any>(null);
@@ -85,41 +165,92 @@ const AdminProjects = () => {
     if (!user?.company_id) return;
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        company_id: String(user.company_id),
-        page: String(pagination.pageIndex + 1),
-        limit: String(pagination.pageSize),
-      });
-      if (search.trim()) params.set("search", search.trim());
-      const res = await api.get(`project/get?${params.toString()}`);
+      const res = await api.get(
+        `project/get?company_id=${user.company_id}&is_web=true`,
+      );
       const rows = Array.isArray(res.data?.info)
         ? res.data.info
         : Array.isArray(res.data?.info?.data)
           ? res.data.info.data
           : [];
       setData(rows);
-      const meta =
-        res.data?.data?.totalPages !== undefined ||
-        res.data?.data?.totalItems !== undefined
-          ? res.data.data
-          : res.data?.info?.totalPages !== undefined
-            ? res.data.info
-            : res.data?.data || {};
-      setTotalRows(Number(meta.totalItems ?? meta.total ?? rows.length));
-      setPageCount(Number(meta.totalPages ?? meta.last_page ?? 1));
+      setSections(
+        Array.isArray(res.data?.sections)
+          ? res.data.sections.map((s: any) => ({
+              id: s.id ?? null,
+              name: s.name,
+            }))
+          : [],
+      );
     } catch (error) {
       console.error(error);
       toast.error("Failed to load projects");
       setData([]);
-      setTotalRows(0);
-      setPageCount(1);
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    fetchProjects();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.company_id]);
+
+  const sectionName = useMemo(() => {
+    const map = new Map<number, string>();
+    sections.forEach((s) => s.id && map.set(Number(s.id), s.name));
+    return (id?: number | null) => (id ? (map.get(Number(id)) ?? null) : null);
+  }, [sections]);
+
+  const namedSections = sections.filter((s) => s.id);
+  const hasUnsectioned = data.some((p) => !p.section_id);
+
+  const shownRows = useMemo(() => {
+    const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return data.filter((p) => {
+      if (sectionFilter === NO_SECTION && p.section_id) return false;
+      if (
+        sectionFilter !== ALL_SECTIONS &&
+        sectionFilter !== NO_SECTION &&
+        String(p.section_id ?? "") !== sectionFilter
+      )
+        return false;
+      if (
+        filters.status &&
+        (Number(p.status) === 1 ? "active" : "closed") !== filters.status
+      )
+        return false;
+      if (
+        !inRange(
+          dateKey(p.formatted_start_date),
+          filters.startFrom,
+          filters.startTo,
+        )
+      )
+        return false;
+      if (
+        !inRange(
+          dateKey(p.last_activity),
+          filters.activityFrom,
+          filters.activityTo,
+        )
+      )
+        return false;
+      if (!words.length) return true;
+      const text = [p.name, p.code, p.uuid, sectionName(p.section_id)]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return words.every((w) => text.includes(w));
+    });
+  }, [data, search, sectionFilter, sectionName, filters]);
+
+  const activeFilterCount =
+    Number(Boolean(filters.status)) +
+    Number(Boolean(filters.startFrom || filters.startTo)) +
+    Number(Boolean(filters.activityFrom || filters.activityTo));
+
   const handleCreate = () => {
-    setMenuAnchor(null);
     setFormData({ ...initialFormData, company_id: user?.company_id || 0 });
     setCreateOpen(true);
   };
@@ -144,7 +275,7 @@ const AdminProjects = () => {
     }
   };
 
-  const handleEdit = async (project: any) => {
+  const handleEdit = async (project: ProjectRow) => {
     if (!user?.company_id) return;
     try {
       const res = await api.get(
@@ -154,6 +285,7 @@ const AdminProjects = () => {
         ? res.data.info[0]
         : res.data?.info;
       setSelectedProject(projectRow || project);
+      setEditSectionId(project.section_id ? String(project.section_id) : "");
       setEditOpen(true);
     } catch (error) {
       console.error(error);
@@ -167,6 +299,35 @@ const AdminProjects = () => {
     try {
       const res = await api.put("project/update", formData);
       if (res.data?.IsSuccess) {
+        const projectId = Number(formData.id || selectedProject?.id);
+        const current = data.find((row) => row.id === projectId);
+        const target = editSectionId ? Number(editSectionId) : null;
+        if (
+          current &&
+          (current.section_id ? Number(current.section_id) : null) !== target
+        ) {
+          const sectionRes = await api.post("project/section-order", {
+            company_id: user.company_id,
+            projects: [
+              {
+                id: projectId,
+                section_id: target,
+                section_order:
+                  data.filter(
+                    (row) =>
+                      (row.section_id ? Number(row.section_id) : null) ===
+                      target,
+                  ).length + 1,
+              },
+            ],
+          });
+          if (!sectionRes.data?.IsSuccess) {
+            toast.error(
+              sectionRes.data?.message ||
+                "Project saved, but its section could not be changed",
+            );
+          }
+        }
         toast.success(res.data.message || "Project updated successfully");
         setEditOpen(false);
         fetchProjects();
@@ -181,7 +342,7 @@ const AdminProjects = () => {
     }
   };
 
-  const changeStatus = async (project: any, checked: boolean) => {
+  const changeStatus = async (project: ProjectRow, checked: boolean) => {
     setSwitchLoadingIds((current) => new Set(current).add(project.id));
     try {
       const result = await api.post("project/change-status", {
@@ -192,13 +353,7 @@ const AdminProjects = () => {
       if (result.data?.IsSuccess) {
         setData((current) =>
           current.map((row) =>
-            row.id === project.id
-              ? {
-                  ...row,
-                  status: checked ? 1 : 0,
-                  status_text: checked ? "Active" : "Closed",
-                }
-              : row,
+            row.id === project.id ? { ...row, status: checked ? 1 : 0 } : row,
           ),
         );
         toast.success(
@@ -222,10 +377,12 @@ const AdminProjects = () => {
     }
   };
 
-  const archiveSelected = async () => {
+  // Archive one row or the selected rows (project/archive takes one id, as before).
+  const archive = async () => {
+    setArchiving(true);
     try {
       let allSuccess = true;
-      for (const id of Array.from(selectedRowIds)) {
+      for (const id of toArchive) {
         const res = await api.post("project/archive", { id });
         if (
           !res.data?.IsSuccess &&
@@ -236,257 +393,327 @@ const AdminProjects = () => {
           allSuccess = false;
         }
       }
-      if (allSuccess) toast.success("Projects archived successfully.");
+      if (allSuccess)
+        toast.success(
+          toArchive.length > 1
+            ? "Projects archived successfully."
+            : "Project archived successfully.",
+        );
       else toast.error("Some projects failed to archive.");
-      setSelectedRowIds(new Set());
+      setSelectedRowIds((prev) => {
+        const next = new Set(prev);
+        toArchive.forEach((id) => next.delete(id));
+        return next;
+      });
       fetchProjects();
     } catch (error) {
       console.error(error);
       toast.error("Error archiving projects.");
     } finally {
-      setArchiveDialogOpen(false);
+      setArchiving(false);
+      setToArchive([]);
     }
   };
 
-  const columns = useMemo(
-    () => [
-      {
-        id: "select",
-        enableSorting: false,
-        header: () => (
-          <CustomCheckbox
-            checked={data.length > 0 && selectedRowIds.size === data.length}
-            indeterminate={
-              selectedRowIds.size > 0 && selectedRowIds.size < data.length
-            }
-            onClick={(event) => event.stopPropagation()}
-            onChange={(event) => {
-              setSelectedRowIds(
-                event.target.checked
-                  ? new Set(data.map((project) => project.id))
-                  : new Set(),
-              );
+  const columns = [
+    selectColumn(shownRows, selectedRowIds, setSelectedRowIds),
+    columnHelper.accessor("name", {
+      id: "name",
+      header: () => "Project",
+      meta: { width: 300 },
+      cell: ({ row }) => (
+        <Stack
+          direction="row"
+          alignItems="center"
+          gap="10px"
+          sx={{ minWidth: 0 }}
+        >
+          <Box
+            sx={{
+              width: 35,
+              height: 35,
+              borderRadius: "9px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "primary.main",
+              bgcolor: "primary.light",
+              flexShrink: 0,
             }}
-          />
-        ),
-        cell: ({ row }: { row: { original: any } }) => {
-          const checked = selectedRowIds.has(row.original.id);
-          return (
-            <CustomCheckbox
-              checked={checked}
-              onClick={(event) => event.stopPropagation()}
-              onChange={() => {
-                setSelectedRowIds((current) => {
-                  const next = new Set(current);
-                  if (checked) next.delete(row.original.id);
-                  else next.add(row.original.id);
-                  return next;
-                });
-              }}
-            />
-          );
-        },
-      },
-      {
-        id: "name",
-        accessorKey: "name",
-        header: () => <Typography variant="body2">Name</Typography>,
-        cell: ({ row }: { row: { original: any } }) => (
-          <Typography fontWeight={600} className="f-14">
+          >
+            <IconBuilding size={17} />
+          </Box>
+          <Box
+            component="span"
+            sx={{
+              ...cellSx,
+              fontWeight: 500,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
             {row.original.name || "-"}
-          </Typography>
-        ),
+          </Box>
+        </Stack>
+      ),
+    }),
+    columnHelper.accessor((row) => row.uuid || row.code || "", {
+      id: "code",
+      header: () => "Code",
+      sortingFn: "alphanumeric",
+      meta: { width: 110 },
+      cell: ({ row }) => (
+        <Box component="span" sx={cellSx}>
+          {row.original.uuid || row.original.code || "-"}
+        </Box>
+      ),
+    }),
+    columnHelper.accessor((row) => sectionName(row.section_id) ?? undefined, {
+      id: "section",
+      header: () => "Section",
+      sortingFn: "text",
+      sortUndefined: "last",
+      meta: { width: 160 },
+      cell: ({ row }) => (
+        <Box component="span" sx={cellSx}>
+          {sectionName(row.original.section_id) ?? "-"}
+        </Box>
+      ),
+    }),
+    columnHelper.accessor((row) => dateKey(row.formatted_start_date), {
+      id: "formatted_start_date",
+      header: () => "Start date",
+      sortingFn: "basic",
+      sortUndefined: "last",
+      meta: { width: 120 },
+      cell: ({ row }) => (
+        <Box component="span" sx={cellSx}>
+          {row.original.formatted_start_date ?? "-"}
+        </Box>
+      ),
+    }),
+    columnHelper.accessor((row) => row.project_limit ?? undefined, {
+      id: "project_limit",
+      header: () => "Worker limit",
+      sortingFn: "basic",
+      sortUndefined: "last",
+      meta: { width: 120 },
+      cell: ({ row }) => {
+        const limit = row.original.project_limit;
+        return (
+          <Box component="span" sx={cellSx}>
+            {limit === 0 || limit ? limit : "-"}
+          </Box>
+        );
       },
-      {
-        id: "code",
-        header: () => <Typography variant="body2">Code</Typography>,
-        cell: ({ row }: { row: { original: any } }) => (
-          <Typography className="f-14">
-            {row.original.uuid || row.original.code || "-"}
-          </Typography>
-        ),
+    }),
+    columnHelper.accessor((row) => dateKey(row.last_activity), {
+      id: "last_activity",
+      header: () => "Last activity",
+      sortingFn: "basic",
+      sortUndefined: "last",
+      meta: { width: 130 },
+      cell: ({ row }) => (
+        <Box component="span" sx={cellSx}>
+          {row.original.last_activity ?? "-"}
+        </Box>
+      ),
+    }),
+    columnHelper.accessor((row) => (Number(row.status) === 1 ? 1 : 0), {
+      id: "actions",
+      header: () => "Actions",
+      sortingFn: "basic",
+      meta: { width: 140 },
+      cell: ({ row }) => {
+        const project = row.original;
+        const active = Number(project.status) === 1;
+        return (
+          <Stack
+            direction="row"
+            alignItems="center"
+            gap="4px"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Tooltip title="Edit">
+              <IconButton
+                aria-label={`Edit ${project.name}`}
+                onClick={() => void handleEdit(project)}
+                sx={actionSx}
+              >
+                <IconPencil size={16} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Archive">
+              <IconButton
+                aria-label={`Archive ${project.name}`}
+                onClick={() => setToArchive([project.id])}
+                sx={actionSx}
+              >
+                <IconArchive size={16} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip
+              title={
+                active
+                  ? "Active: switch off to close"
+                  : "Closed: switch on to make active"
+              }
+            >
+              <span style={{ display: "inline-flex", marginLeft: 6 }}>
+                <IOSSwitch
+                  checked={active}
+                  disabled={switchLoadingIds.has(project.id)}
+                  onChange={(event) =>
+                    void changeStatus(project, event.target.checked)
+                  }
+                  inputProps={{ "aria-label": `${project.name} active` }}
+                />
+              </span>
+            </Tooltip>
+          </Stack>
+        );
       },
-      {
-        id: "formatted_start_date",
-        header: () => <Typography variant="body2">Start Date</Typography>,
-        cell: ({ row }: { row: { original: any } }) => (
-          <Typography className="f-14">
-            {row.original.formatted_start_date ?? "-"}
-          </Typography>
-        ),
-      },
-      {
-        id: "last_activity",
-        header: () => <Typography variant="body2">Last Activity</Typography>,
-        cell: ({ row }: { row: { original: any } }) => (
-          <Typography className="f-14">
-            {row.original.last_activity ?? "-"}
-          </Typography>
-        ),
-      },
-      {
-        id: "actions",
-        enableSorting: false,
-        header: () => <Typography variant="body2">Actions</Typography>,
-        cell: ({ row }: { row: { original: any } }) => {
-          const project = row.original;
-          const active = Number(project.status) === 1;
-          return (
-            <Stack direction="row" alignItems="center" spacing={0.5}>
-              <Tooltip title="Edit">
-                <IconButton
-                  color="primary"
-                  onClick={() => void handleEdit(project)}
-                >
-                  <IconEdit size={18} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={active ? "Switch off" : "Switch on"}>
-                <span>
-                  <IOSSwitch
-                    checked={active}
-                    disabled={switchLoadingIds.has(project.id)}
-                    onChange={(event) =>
-                      void changeStatus(project, event.target.checked)
-                    }
-                  />
-                </span>
-              </Tooltip>
-            </Stack>
-          );
-        },
-      },
-    ],
-    [data, selectedRowIds, switchLoadingIds, user?.company_id],
-  );
+    }),
+  ];
 
-  const { table, pagination, setPageCount, totalRows, setTotalRows } =
-    useServerTable({
-      data,
-      columns,
-      fetchData: fetchProjects,
-      debounceDependencies: [search, user?.company_id],
-      enableSorting: false,
-    });
+  const table = useReactTable({
+    data: shownRows,
+    columns,
+    state: { sorting },
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: { pagination: { pageSize: 500 } },
+    getRowId: (r) => String(r.id),
+  });
 
   return (
     <Box
       sx={{
-        height: "100%",
+        height: "calc(100vh - var(--page-offset, 100px))",
         display: "flex",
         flexDirection: "column",
-        minHeight: 0,
       }}
     >
+      {/* Toolbar: search, section filter (and Archive while rows are selected); Archived and Add project on the right */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
+        alignItems={{ xs: "stretch", sm: "center" }}
         justifyContent="space-between"
-        spacing={1}
-        px={2}
-        py={1.5}
+        gap={1}
+        sx={toolbarRowSx}
       >
-        <TextField
-          size="small"
-          placeholder="Search projects..."
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <IconSearch size={18} />
-              </InputAdornment>
-            ),
-          }}
-          sx={{ width: { xs: "100%", sm: 280 } }}
-        />
-        <Stack direction="row" alignItems="center" spacing={0.5}>
+        <Stack direction="row" alignItems="center" gap="7px" flexWrap="wrap">
+          <SearchField
+            iconStart
+            placeholder="Search projects"
+            value={search}
+            onChange={setSearch}
+            sx={toolbarSearchSx}
+          />
+          <Select
+            value={sectionFilter}
+            onChange={(e) => setSectionFilter(String(e.target.value))}
+            sx={[
+              policySelectSx,
+              { height: 35, minWidth: 170, bgcolor: "#fff" },
+            ]}
+            MenuProps={policySelectMenuProps as any}
+            inputProps={{ "aria-label": "Filter by section" }}
+          >
+            <MenuItem value={ALL_SECTIONS}>All sections</MenuItem>
+            {namedSections.map((s) => (
+              <MenuItem key={String(s.id)} value={String(s.id)}>
+                {s.name}
+              </MenuItem>
+            ))}
+            {hasUnsectioned && namedSections.length > 0 && (
+              <MenuItem value={NO_SECTION}>No section</MenuItem>
+            )}
+          </Select>
+
+          <Button
+            variant="contained"
+            onClick={() => {
+              setTempFilters(filters);
+              setFilterOpen(true);
+            }}
+            sx={toolbarButtonSx}
+          >
+            <IconFilter width={18} />
+          </Button>
+        </Stack>
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="end"
+          gap="7px"
+          flexWrap="wrap"
+        >
+          <Button
+            variant="outlined"
+            startIcon={<IconArchive size={16} />}
+            onClick={() => setArchiveListOpen(true)}
+            sx={toolbarButtonSx}
+          >
+            Archived
+          </Button>
           {selectedRowIds.size > 0 && (
             <Button
               variant="outlined"
-              color="error"
-              startIcon={<IconTrash width={18} />}
-              onClick={() => setArchiveDialogOpen(true)}
+              startIcon={<IconArchive size={16} />}
+              onClick={() => setToArchive(Array.from(selectedRowIds))}
+              sx={[
+                modalDangerBtnSx,
+                { "&&&": { height: 35, minHeight: 35, py: 0, px: "12px" } },
+              ]}
             >
-              Archive
+              Archive {selectedRowIds.size}
             </Button>
           )}
-          <IconButton onClick={(event) => setMenuAnchor(event.currentTarget)}>
-            <IconDotsVertical size={20} />
-          </IconButton>
-          <Menu
-            anchorEl={menuAnchor}
-            open={Boolean(menuAnchor)}
-            onClose={() => setMenuAnchor(null)}
+          <Button
+            variant="contained"
+            startIcon={<IconPlus size={16} />}
+            onClick={handleCreate}
+            sx={toolbarButtonSx}
           >
-            <MenuItem onClick={handleCreate}>
-              <ListItemIcon>
-                <IconPlus width={18} />
-              </ListItemIcon>
-              Add Project
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                setMenuAnchor(null);
-                setArchiveListOpen(true);
-              }}
-            >
-              <ListItemIcon>
-                <IconNotes width={18} />
-              </ListItemIcon>
-              Archived project list
-            </MenuItem>
-          </Menu>
+            Add project
+          </Button>
         </Stack>
       </Stack>
+      <Divider />
 
-      <TableContainer sx={{ flex: 1, minHeight: 0 }}>
-        <Table stickyHeader>
-          <TableHead>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableCell key={header.id}>
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext(),
-                    )}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-          </TableHead>
-          <TableBody>
-            {loading ? (
-              <SkeletonLoader
-                columns={columns.map((column) => ({ name: column.id }))}
-                rowCount={6}
-              />
-            ) : table.getRowModel().rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={columns.length} align="center">
-                  <Typography color="text.secondary" py={6}>
-                    No projects found.
-                  </Typography>
-                </TableCell>
-              </TableRow>
-            ) : (
-              table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} hover>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
-      <TablePaginationFooter table={table} totalRows={totalRows} />
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          flex: 1,
+          minHeight: 130,
+          "& .MuiTableCell-root": { px: "12px" },
+          "&& thead .header-checkbox": {
+            height: "auto !important",
+            width: "auto !important",
+            p: "0 !important",
+          },
+          "& table": { minWidth: 1100 },
+          ...tableHeadSx,
+        }}
+      >
+        <InventoryTable
+          table={table}
+          loading={loading}
+          rowCount={shownRows.length}
+          onRowClick={(row: ProjectRow) => void handleEdit(row)}
+        />
+      </Box>
+      <Divider />
+      <TablePaginationFooter
+        selectedCount={selectedRowIds.size}
+        table={table}
+        totalRows={shownRows.length}
+      />
 
       <ArchiveProject
         open={archiveListOpen}
@@ -513,34 +740,89 @@ const AdminProjects = () => {
           handleSubmit={handleEditSubmit}
           isSaving={isSaving}
           project={selectedProject}
+          sections={namedSections.map((s) => ({
+            id: Number(s.id),
+            name: s.name,
+          }))}
+          sectionId={editSectionId}
+          onSectionChange={setEditSectionId}
         />
       )}
-      <Dialog
-        open={archiveDialogOpen}
-        onClose={() => setArchiveDialogOpen(false)}
+
+      <ListFiltersDialog
+        open={filterOpen}
+        onClose={() => setFilterOpen(false)}
+        onClear={() => {
+          setTempFilters(emptyFilters);
+          setFilters(emptyFilters);
+          setFilterOpen(false);
+        }}
+        onApply={() => {
+          setFilters(tempFilters);
+          setFilterOpen(false);
+        }}
       >
-        <DialogTitle>Confirm Archive</DialogTitle>
-        <DialogContent>
-          <Typography color="text.secondary">
-            Are you sure you want to archive {selectedRowIds.size} project(s)?
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button
-            variant="outlined"
-            onClick={() => setArchiveDialogOpen(false)}
-          >
-            Cancel
-          </Button>
-          <Button
-            color="error"
-            variant="outlined"
-            onClick={() => void archiveSelected()}
-          >
-            Archive
-          </Button>
-        </DialogActions>
-      </Dialog>
+        <FilterSelect
+          label="Status"
+          options={STATUS_OPTIONS}
+          value={tempFilters.status}
+          onChange={(value) =>
+            setTempFilters({ ...tempFilters, status: String(value || "") })
+          }
+        />
+        {(
+          [
+            ["Start date", "startFrom", "startTo"],
+            ["Last activity", "activityFrom", "activityTo"],
+          ] as const
+        ).map(([label, fromKey, toKey]) => (
+          <Stack key={label} direction="row" gap={2}>
+            <TextField
+              type="date"
+              size="small"
+              fullWidth
+              label={`${label} from`}
+              value={tempFilters[fromKey]}
+              onChange={(e) =>
+                setTempFilters({ ...tempFilters, [fromKey]: e.target.value })
+              }
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ max: tempFilters[toKey] || undefined }}
+            />
+            <TextField
+              type="date"
+              size="small"
+              fullWidth
+              label={`${label} to`}
+              value={tempFilters[toKey]}
+              onChange={(e) =>
+                setTempFilters({ ...tempFilters, [toKey]: e.target.value })
+              }
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ min: tempFilters[fromKey] || undefined }}
+            />
+          </Stack>
+        ))}
+      </ListFiltersDialog>
+
+      {/* Archive one or the selected projects */}
+      <ConfirmModal
+        open={toArchive.length > 0}
+        title={
+          toArchive.length > 1
+            ? `Archive ${toArchive.length} projects?`
+            : "Archive project?"
+        }
+        message={
+          toArchive.length > 1
+            ? "They move to Archived, where you can restore them."
+            : `${data.find((d) => d.id === toArchive[0])?.name ?? "This project"} moves to Archived, where you can restore it.`
+        }
+        confirmLabel="Archive"
+        busy={archiving}
+        onClose={() => setToArchive([])}
+        onConfirm={archive}
+      />
     </Box>
   );
 };

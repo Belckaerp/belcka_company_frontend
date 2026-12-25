@@ -57,7 +57,6 @@
     "Confirm Archive": "Підтвердити архівування",
     "Confirm Delete": "Підтвердити видалення",
     "Confirm Deletion": "Підтвердити видалення",
-    "Daily limit": "Денний ліміт",
     "Daily total": "Разом за день",
     "Dashboard (Buyer)": "Панель покупця",
     "Date": "Дата",
@@ -199,7 +198,6 @@
     "Web": "Веб",
     "Week Total:": "Разом за тиждень:",
     "Working": "Працює",
-    "You'll be notified when a limit is exceeded": "Ви отримаєте сповіщення після перевищення ліміту",
     "Zone": "Зона",
     "Zone Color": "Колір зони",
     "Zoom in": "Збільшити",
@@ -319,10 +317,14 @@
     "Clear all": "Очистити все",
     "Delete removes all hours, pricework, expenses and penalties in the selected date range": "Видалення прибирає всі години, відрядні роботи, витрати та штрафи за вибраний період",
     "Paid records can't be deleted, and there is no undo": "Оплачені записи не можна видалити, і скасувати видалення неможливо",
-    "No users added, only Admins can edit hours, lock, unlock, mark as paid or delete timesheets": "Користувачів не додано, лише адміністратори можуть редагувати години, блокувати, розблоковувати, позначати оплаченими або видаляти табелі",
+    "No users added, only Admins can edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets": "Користувачів не додано, лише адміністратори можуть редагувати години, блокувати, розблоковувати, позначати оплаченими, позначати оплаченими за рахунком або видаляти табелі",
     "Unsaved changes — click Save changes to apply them": "Незбережені зміни — натисніть Зберегти зміни, щоб застосувати їх",
     "Timesheet actions": "Дії з табелями",
-    "Choose who can lock, unlock, mark as paid and delete timesheets in Time Clock": "Виберіть, хто може блокувати, розблоковувати, позначати оплаченими та видаляти табелі в Time Clock",
+    "Choose who can lock, unlock, mark as paid, mark as paid by invoice and delete timesheets in Time Clock": "Виберіть, хто може блокувати, розблоковувати, позначати оплаченими, позначати оплаченими за рахунком та видаляти табелі в Time Clock",
+    "Choose who can edit hours, lock, unlock, mark as paid, mark as paid by invoice and delete timesheets in Time Clock": "Виберіть, хто може редагувати години, блокувати, розблоковувати, позначати оплаченими, позначати оплаченими за рахунком та видаляти табелі в Time Clock",
+    "They will no longer be able to edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets.": "Вони більше не зможуть редагувати години, блокувати, розблоковувати, позначати оплаченими, позначати оплаченими за рахунком або видаляти табелі.",
+    "will no longer be able to edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets.": "більше не зможе редагувати години, блокувати, розблоковувати, позначати оплаченими, позначати оплаченими за рахунком або видаляти табелі.",
+    "New users can edit hours, lock, unlock, mark as paid and mark as paid by invoice. Tick Delete for them on the list if needed.": "Нові користувачі можуть редагувати години, блокувати, розблоковувати, позначати оплаченими та позначати оплаченими за рахунком. За потреби позначте для них Видалити у списку.",
     "Search and add users": "Знайдіть і додайте користувачів",
     "No users found": "Користувачів не знайдено",
     "Retry": "Повторити",
@@ -330,6 +332,8 @@
     "You don't have permission to lock timesheets": "У вас немає дозволу блокувати табелі",
     "You don't have permission to unlock timesheets": "У вас немає дозволу розблоковувати табелі",
     "You don't have permission to mark timesheets as paid": "У вас немає дозволу позначати табелі як оплачені",
+    "Paid by Invoice": "Оплачено за рахунком",
+    "You don't have permission to mark timesheets as paid by invoice": "У вас немає дозволу позначати табелі оплаченими за рахунком",
     "You don't have permission to delete timesheets": "У вас немає дозволу видаляти табелі"
   },
   "navigation": {
@@ -345,6 +349,7 @@
     "Forms": "Форми",
     "Health & Safety": "Охорона праці",
     "Home": "Головна",
+    "Overview": "Огляд",
     "Inventory": "Інвентар",
     "Knowledge Base": "База знань",
     "Leaves": "Відпустки",
@@ -358,6 +363,10 @@
     "Starter": "Старт",
     "Stock": "Склад",
     "Stores": "Магазини",
+    "Store access": "Доступ до складу",
+    "Store limit": "Ліміт складу",
+    "Units of measure": "Одиниці виміру",
+    "Procurement settings": "Налаштування закупівель",
     "Suppliers": "Постачальники",
     "Time Tracking": "Облік часу",
     "Timesheet": "Табель",
@@ -370,7 +379,8 @@
     "selected": {
       "count": "{{count}} вибрано"
     },
-    "selectedFrom": "{{selected}} вибрано з {{visible}} з {{total}}"
+    "selectedFrom": "{{selected}} вибрано з {{visible}} з {{total}}",
+    "showingEntries": "Показано з {{from}} по {{to}} з {{total}} записів"
   },
   "users": {
     "Admin Permissions": "Права адміністратора",
@@ -634,7 +644,6 @@
     "Email Address": "Email адреса",
     "Enter leave limit": "Введіть ліміт відпустки",
     "expenseCategory.archiveConfirm": "Ви впевнені, що хочете архівувати {{count}} категорію витрат із категорій витрат?",
-    "HR Contact Information": "Контактна інформація HR",
     "Timesheet lock & payment access": "Доступ до блокування та оплати табелів",
     "Choose who can lock, unlock and mark timesheets as paid in Time Clock — they can also edit locked timesheet entries": "Оберіть, хто може блокувати, розблоковувати та позначати табелі як оплачені в Time Clock — ці користувачі також можуть редагувати заблоковані записи",
     "No users found": "Користувачів не знайдено",

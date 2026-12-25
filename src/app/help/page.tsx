@@ -35,7 +35,7 @@ export default function Help() {
                 variant="h1"
                 mb={3}
                 lineHeight={1.4}
-                fontWeight={700}
+                fontWeight={600}
                 fontSize={"30px !important"}
               >
                 Help & Support
@@ -70,7 +70,7 @@ export default function Help() {
               sm: 8,
             }}
           >
-            <Typography variant="h2" mb={2} lineHeight={1.4} fontWeight={700}>
+            <Typography variant="h2" mb={2} lineHeight={1.4} fontWeight={600}>
               Getting Started
             </Typography>
             <Typography lineHeight={1.0} mb={1}>
@@ -78,31 +78,31 @@ export default function Help() {
               explore:
             </Typography>
             <Box ml={2}>
-              <Typography lineHeight={1.5} fontWeight={700}>
+              <Typography lineHeight={1.5} fontWeight={600}>
                 Dashboard Overview:
               </Typography>
               <Typography mb={1}>
                 Monitor your company&#39;s performance in real time.
               </Typography>
-              <Typography lineHeight={1.5} fontWeight={700}>
+              <Typography lineHeight={1.5} fontWeight={600}>
                 User Management:
               </Typography>
               <Typography mb={1}>
                 Add, edit, and manage users with specific roles.
               </Typography>
-              <Typography lineHeight={1.5} fontWeight={700}>
+              <Typography lineHeight={1.5} fontWeight={600}>
                 Sales & Purchase:
               </Typography>
               <Typography mb={1}>
                 Manage your transactions efficiently.
               </Typography>
-              <Typography lineHeight={1.5} fontWeight={700}>
+              <Typography lineHeight={1.5} fontWeight={600}>
                 Inventory:
               </Typography>
               <Typography mb={1}>
                 Keep track of your stock and product movements.
               </Typography>
-              <Typography lineHeight={1.5} fontWeight={700}>
+              <Typography lineHeight={1.5} fontWeight={600}>
                 Reports:
               </Typography>
               <Typography mb={1}>
@@ -135,7 +135,7 @@ export default function Help() {
               team is here for you.
             </Typography>
             <Typography>
-              <Typography style={{ display: "flex", alignItems: "center" }}>
+              <Typography style={{ display: "flex", alignItems: "center" }} component="span">
                 {" "}
                 <IconMailCheck /> Email us at:{" "}
                 <a href="#" style={{ display: "flex", alignItems: "center" }}>

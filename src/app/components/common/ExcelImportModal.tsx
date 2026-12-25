@@ -155,7 +155,7 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         }}
       >
         <DialogTitle sx={{ p: 0 }}>
-          <Typography color="GrayText" fontWeight={700}>
+          <Typography color="text.primary" fontWeight={500} fontSize="1rem">
             Upload Your File
           </Typography>
           <IconButton
@@ -167,7 +167,7 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
               backgroundColor: "transparent",
             }}
           >
-            <IconX size={40} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <Box

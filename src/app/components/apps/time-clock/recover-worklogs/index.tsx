@@ -6,7 +6,6 @@ import {
     Box,
     Chip,
     Divider,
-    Drawer,
     IconButton,
     InputAdornment,
     Stack,
@@ -16,6 +15,7 @@ import {
     Tooltip,
     CircularProgress,
 } from '@mui/material';
+import Drawer, { PopupHeader, popupBodySx } from '@/app/components/common/CenterDrawer';
 import {
     IconX,
     IconSearch,
@@ -31,6 +31,7 @@ import customParseFormat from 'dayjs/plugin/customParseFormat';
 import Image from 'next/image';
 
 import api from '@/utils/axios';
+import { userMatchesSearch } from '@/utils/userSearch';
 
 dayjs.extend(customParseFormat);
 
@@ -151,7 +152,7 @@ const RecoverWorklogs = ({ open, onClose, onDataRefresh, startDate, endDate }: R
         if (!s) return data;
         return data.filter(
             (item) =>
-                item.user_name?.toLowerCase().includes(s)    ||
+                userMatchesSearch(item, searchTerm)          ||
                 item.project_name?.toLowerCase().includes(s) ||
                 item.shift_name?.toLowerCase().includes(s)   ||
                 item.team_name?.toLowerCase().includes(s),
@@ -172,8 +173,7 @@ const RecoverWorklogs = ({ open, onClose, onDataRefresh, startDate, endDate }: R
                 PaperProps={{
                     sx: {
                         width: '420px',
-                        borderTopLeftRadius: 18,
-                        borderBottomLeftRadius: 18,
+                        backgroundColor: '#fff',
                         boxShadow: 'none',
                         overflow: 'hidden',
                         display: 'flex',
@@ -182,26 +182,10 @@ const RecoverWorklogs = ({ open, onClose, onDataRefresh, startDate, endDate }: R
                 }}
             >
                 {/* ── Header ── */}
-                <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    px={2.5}
-                    py={2}
-                    sx={{ flexShrink: 0 }}
-                >
-                    <Stack direction="row" alignItems="center" spacing={1}>
-                        <IconButton size="small" onClick={onClose} sx={{ mr: 0.5 }}>
-                            <IconX size={18} />
-                        </IconButton>
-                        <Typography variant="h6" fontWeight={700}>
-                            Recover Worklogs
-                        </Typography>
-                    </Stack>
-                </Stack>
+                <PopupHeader title="Recover Worklogs" onClose={onClose} />
 
                 {/* ── Search ── */}
-                <Box px={2.5} pb={1.5} sx={{ flexShrink: 0 }}>
+                <Box px="24px" pt="16px" pb={1.5} sx={{ flexShrink: 0 }}>
                     <TextField
                         fullWidth
                         size="small"
@@ -227,7 +211,7 @@ const RecoverWorklogs = ({ open, onClose, onDataRefresh, startDate, endDate }: R
                 <Divider />
 
                 {/* ── Card list ── */}
-                <Box sx={{ flex: 1, overflowY: 'auto', px: 2, py: 1.5 }}>
+                <Box sx={popupBodySx}>
                     {loading ? (
                         <Stack alignItems="center" justifyContent="center" height="200px" spacing={1}>
                             <CircularProgress size={32} />
@@ -268,7 +252,7 @@ const RecoverWorklogs = ({ open, onClose, onDataRefresh, startDate, endDate }: R
                 {!loading && filteredData.length > 0 && (
                     <>
                         <Divider />
-                        <Box px={2.5} py={1.5} sx={{ flexShrink: 0 }}>
+                        <Box px="24px" py={1.5} sx={{ flexShrink: 0 }}>
                             <Typography variant="caption" color="textSecondary">
                                 {filteredData.length} deleted worklog{filteredData.length !== 1 ? 's' : ''} found
                             </Typography>
@@ -348,7 +332,7 @@ const WorklogCard = ({ item, onRestore, isRestoring }: WorklogCardProps) => {
                         <Chip
                             label={item.shift_name}
                             size="small"
-                            sx={{ fontSize: 11, fontWeight: 700, height: 22, backgroundColor: '#e8f4fd', color: '#1565c0' }}
+                            sx={{ fontSize: 11, fontWeight: 600, height: 22, backgroundColor: '#e8f4fd', color: '#1565c0' }}
                         />
                     )}
                     {item.project_name && (
@@ -414,7 +398,7 @@ const WorklogCard = ({ item, onRestore, isRestoring }: WorklogCardProps) => {
                 <Chip
                     label={duration}
                     size="small"
-                    sx={{ fontSize: 11, fontWeight: 700, height: 20, backgroundColor: '#f1f5f9', color: '#475569', ml: 'auto' }}
+                    sx={{ fontSize: 11, fontWeight: 600, height: 20, backgroundColor: '#f1f5f9', color: '#475569', ml: 'auto' }}
                 />
             </Stack>
 

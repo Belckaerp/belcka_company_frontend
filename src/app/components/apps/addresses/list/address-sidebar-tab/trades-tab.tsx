@@ -8,6 +8,7 @@ import {
 import { Stack } from '@mui/system';
 import { IconChevronRight, IconFilter, IconSearch, IconX } from '@tabler/icons-react';
 import api from '@/utils/axios';
+import { uniqueOptionsFromRows } from '@/utils/uniqueFilterOptions';
 import Image from 'next/image';
 
 interface TradesTabProps {
@@ -20,13 +21,12 @@ type FilterState = {
     type: string;
 };
 
-export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) => {
+export const TradesTab = ({ addressId, projectId }: TradesTabProps) => {
     const [tabData, setTabData] = useState<any[]>([]);
     const [searchUser, setSearchUser] = useState<string>('');
     const [open, setOpen] = useState<boolean>(false);
     const [filters, setFilters] = useState<FilterState>({ type: '' });
     const [tempFilters, setTempFilters] = useState<FilterState>(filters);
-    const [filterOptions, setFilterOptions] = useState<any[]>([]);
     const [fetchWork, setFetchWork] = useState(false);
 
     const fetchTradeTabData = async () => {
@@ -46,19 +46,6 @@ export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) =
         setFetchWork(false)
     };
 
-    const fetchFilterOptions = async () => {
-        try {
-            const res = await api.get(`get-company-resources?flag=tradeList&company_id=${companyId}`);
-            if (res.data?.IsSuccess) {
-                setFilterOptions(res.data.info || []);
-            } else {
-                setFilterOptions([]);
-            }
-        } catch {
-            setFilterOptions([]);
-        }
-    };
-
     const formatHour = (val: string | number | null | undefined): string => {
         if (val === null || val === undefined) return '-';
         const num = parseFloat(val.toString());
@@ -72,10 +59,13 @@ export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) =
         if (addressId && projectId) {
             fetchTradeTabData();
         }
-        if (open) {
-            fetchFilterOptions();
-        }
-    }, [addressId, projectId, open]);
+    }, [addressId, projectId]);
+
+    // Trade filter only offers the trades present in this address's check-logs.
+    const filterOptions = useMemo(
+        () => uniqueOptionsFromRows(tabData, 'trade_id', 'trade_name'),
+        [tabData]
+    );
 
     /** ✅ Apply both search and filter */
     const filteredData = useMemo(() => {
@@ -116,7 +106,7 @@ export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) =
                     }}
                     sx={{ width: { xs: "100%", sm: "80%" }, mb: { xs: 2, sm: 0 } }}
                 />
-                <Button variant="contained" onClick={() => setOpen(true)}  sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}>
+                <Button variant="contained" onClick={() => setOpen(true)}  sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}>
                     <IconFilter width={18} />
                 </Button>
             </Stack>
@@ -134,7 +124,7 @@ export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) =
                     <IconButton
                         aria-label="close"
                         onClick={() => setOpen(false)}
-                        size="large"
+                        size="small"
                         sx={{
                             position: "absolute",
                             right: 12,
@@ -142,11 +132,9 @@ export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) =
                             color: (theme) => theme.palette.grey[900],
                             backgroundColor: "transparent",
                             zIndex: 10,
-                            width: 50,
-                            height: 50,
                         }}
                     >
-                        <IconX size={40} style={{ width: 40, height: 40 }} />
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
 
@@ -248,7 +236,7 @@ export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) =
                                     alignItems: 'center',
                                     justifyContent: 'center',
                                     fontSize: '0.75rem',
-                                    fontWeight: 'bold',
+                                    fontWeight: 600,
                                 }}
                             >
                                 {trade.total_checklogs}
@@ -279,12 +267,12 @@ export const TradesTab = ({ companyId, addressId, projectId }: TradesTabProps) =
                                     sx={{ width: 56, height: 56 }}
                                 />
                                 <Box>
-                                    <Typography fontWeight="bold">{trade.user_name}</Typography>
+                                    <Typography fontWeight={600}>{trade.user_name}</Typography>
                                 </Box>
                             </Stack>
 
                             <Stack direction="row" spacing={1} alignItems="center">
-                                <Typography fontWeight="bold" fontSize="1.25rem">
+                                <Typography fontWeight={600} fontSize="1.25rem">
                                     {formatHour(trade.total_work_hours)} H
                                 </Typography>
                                 {/* <IconButton>

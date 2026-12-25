@@ -5,11 +5,6 @@ import {
     Avatar,
     Box,
     Button,
-    Checkbox,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
     IconButton,
     InputAdornment,
     Skeleton,
@@ -18,6 +13,8 @@ import {
     TextField,
     Tooltip,
     Paper,
+    MenuItem,
+    Select,
     ToggleButton,
     ToggleButtonGroup,
 } from '@mui/material';
@@ -29,56 +26,85 @@ import {
     IconLayoutList,
     IconBriefcase,
     IconCalendarEvent,
+    IconCash,
+    IconChartPie,
+    IconChevronDown,
+    IconChevronRight,
+    IconClockEdit,
     IconClockPlus,
     IconCoin,
     IconCreditCard,
-    IconEdit,
     IconEye,
+    IconFileInvoice,
     IconInfoCircle,
     IconLink,
+    IconLock,
+    IconLockOpen,
+    IconPencil,
     IconSearch,
+    IconSettings,
     IconShieldCheck,
+    IconTicket,
+    IconTrash,
     IconUser,
+    IconUsers,
     IconUsersGroup,
 } from '@tabler/icons-react';
+import { actionSx } from '@/app/components/apps/surveys/shared/listStyle';
+import SearchField from '@/app/components/apps/surveys/shared/SearchField';
+import { ModalShell, modalOutlinedBtnSx, modalPrimaryBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
 import api from '@/utils/axios';
 import { useSession } from 'next-auth/react';
 import { User } from "next-auth";
 import PermissionGuard from '@/app/auth/PermissionGuard';
 import { AxiosResponse } from 'axios';
 import toast from 'react-hot-toast';
+import { userMatchesSearch } from '@/utils/userSearch';
 
 // Every request type an admin can give view / approve permission for.
 // `name` is what admins see; `slug` is the key the backend and mobile app use, so it never changes.
-const REQUEST_TYPES = [
+// `actionOnly` types are Time Clock actions, not requests: a user is allowed (Approver) or not, there are no viewers.
+// They are the same settings as System Administration › General › Timesheet actions.
+const REQUEST_TYPES: {
+    name: string;
+    description: string;
+    slug: string;
+    module: string;
+    icon: React.ElementType;
+    actionOnly?: boolean;
+}[] = [
     {
         name: 'Timesheet changes',
         description: 'A user adds or edits hours, pricework or adjustments on a timesheet',
         slug: 'timesheet_request',
-        group: 'time',
+        module: 'bookkeeper',
         icon: IconClockPlus,
     },
-    // Editing hours directly (no request), Lock, Unlock, Paid and Delete on Time Clock are managed in
-    // Time Clock → Settings → Bookkeeper Setting.
+    { name: 'Edit hours', description: 'Edit hours on a timesheet directly, without a request', slug: 'timesheet_edit_hours', module: 'bookkeeper', icon: IconClockEdit, actionOnly: true },
+    { name: 'Lock timesheets', description: 'Lock timesheets in Time Clock', slug: 'timesheet_lock', module: 'bookkeeper', icon: IconLock, actionOnly: true },
+    { name: 'Unlock timesheets', description: 'Unlock locked timesheets in Time Clock', slug: 'timesheet_unlock', module: 'bookkeeper', icon: IconLockOpen, actionOnly: true },
+    { name: 'Mark as paid', description: 'Mark timesheets as paid in Time Clock', slug: 'timesheet_paid', module: 'bookkeeper', icon: IconCash, actionOnly: true },
+    { name: 'Mark as paid by invoice', description: 'Mark timesheets as paid by invoice in Time Clock', slug: 'timesheet_paid_by_invoice', module: 'bookkeeper', icon: IconFileInvoice, actionOnly: true },
+    { name: 'Delete timesheets', description: 'Delete hours, pricework, expenses and penalties in a date range. Paid records stay', slug: 'timesheet_delete', module: 'bookkeeper', icon: IconTrash, actionOnly: true },
     {
         name: 'Leave',
         description: 'A user applies for leave or changes a leave',
         slug: 'leave_request',
-        group: 'time',
+        module: 'hr',
         icon: IconBeach,
     },
     {
         name: 'Bank & billing details',
         description: 'A user changes their bank or billing details',
         slug: 'billing_info_request',
-        group: 'user',
+        module: 'hr',
         icon: IconCreditCard,
     },
     {
         name: 'Pay rate change',
         description: "A change to a user's pay rate",
         slug: 'rate_request',
-        group: 'user',
+        module: 'bookkeeper',
         icon: IconCoin,
     },
     // Penalties and penalty appeals are one type; the old `penalty_request` setting is no longer offered.
@@ -86,44 +112,112 @@ const REQUEST_TYPES = [
         name: 'Penalties & appeals',
         description: 'Penalties on timesheets and appeals against them',
         slug: 'penalty_appeal_request',
-        group: 'penalty',
+        module: 'bookkeeper',
         icon: IconAlertTriangle,
     },
     {
         name: 'Team size increase',
         description: "A request to raise a team's member limit",
         slug: 'team_cap_request',
-        group: 'limits',
+        module: 'admin',
         icon: IconUsersGroup,
     },
     {
         name: 'Project capacity change',
         description: "A request to change a project's capacity limit",
         slug: 'project_cap_request',
-        group: 'limits',
+        module: 'commercial',
         icon: IconBriefcase,
     },
     {
         name: 'Weekend work',
         description: 'A request to let workers work on a project on Saturday or Sunday',
         slug: 'project_weekend_work_request',
-        group: 'limits',
+        module: 'commercial',
         icon: IconCalendarEvent,
     },
 ];
 
-// Sections on the "By request type" view, in this order.
-const REQUEST_GROUPS = [
-    { key: 'time', label: 'Time & leave' },
-    { key: 'user', label: 'User details' },
-    { key: 'penalty', label: 'Penalties' },
-    { key: 'limits', label: 'Limits' },
+// Product modules the request types belong to (client's design), in this order. They group the
+// "By request type" view and feed the module filter.
+const REQUEST_MODULES = [
+    { key: 'commercial', label: 'Commercial', icon: IconChartPie },
+    { key: 'bookkeeper', label: 'Bookkeeper', icon: IconTicket },
+    { key: 'hr', label: 'HR', icon: IconUsers },
+    { key: 'admin', label: 'Admin General', icon: IconSettings },
 ];
+
+const moduleOf = (slug: string) => REQUEST_TYPES.find((type) => type.slug === slug)?.module;
+const isActionOnly = (slug?: string) => Boolean(REQUEST_TYPES.find((type) => type.slug === slug)?.actionOnly);
 
 const LIST_COLUMNS = { xs: '1fr', md: 'minmax(260px, 1.3fr) minmax(200px, 1fr) minmax(160px, 0.8fr) 48px' };
 
+// A user's access to one request type (client's design): approvers also view; viewers only view.
+type Access = 'None' | 'Approver' | 'Viewer';
+const accessOf = (userId: number, approveIds: number[], viewIds: number[]): Access =>
+    approveIds.includes(userId) ? 'Approver' : viewIds.includes(userId) ? 'Viewer' : 'None';
+// view_users holds everyone who can view (approvers too); selected_users the approvers.
+const withAccess = (users: { view_users: number[]; selected_users: number[] }, userId: number, access: Access) => ({
+    view_users: [...users.view_users.filter((id) => id !== userId), ...(access === 'None' ? [] : [userId])],
+    selected_users: [...users.selected_users.filter((id) => id !== userId), ...(access === 'Approver' ? [userId] : [])],
+});
+
+// None / Approver / Viewer picker of the edit modals (client's .req-role-select).
+// Time Clock actions (`actionOnly`) offer None / Allowed: Allowed is saved as Approver.
+const RoleSelect: React.FC<{ value: Access; onChange: (access: Access) => void; disabled?: boolean; label: string; actionOnly?: boolean }> = ({
+    value,
+    onChange,
+    disabled,
+    label,
+    actionOnly,
+}) => (
+    <Select
+        size="small"
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value as Access)}
+        inputProps={{ 'aria-label': label }}
+        sx={{
+            minWidth: 115,
+            height: 33,
+            flexShrink: 0,
+            fontSize: '0.85rem',
+            bgcolor: '#fff',
+            borderRadius: '6px',
+            '& .MuiSelect-select': { py: '4px', pl: '10px' },
+        }}
+    >
+        <MenuItem value="None">None</MenuItem>
+        <MenuItem value="Approver">{actionOnly ? 'Allowed' : 'Approver'}</MenuItem>
+        {!actionOnly && <MenuItem value="Viewer">Viewer</MenuItem>}
+    </Select>
+);
+
+const roleRowSx = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    px: '12px',
+    py: '8px',
+    minHeight: 50,
+    borderBottom: '1px solid #e0e3e6',
+    '&:last-child': { borderBottom: 0 },
+};
+
 // Avatars shown before "+N" in the Approvers / Viewers columns.
 const MAX_AVATARS = 4;
+
+// 26px initials avatar with a thin white ring, overlapping a little (client's design).
+const AVATAR_SX = {
+    width: 26,
+    height: 26,
+    fontSize: '0.78rem',
+    fontWeight: 500,
+    border: '1px solid',
+    borderColor: 'background.paper',
+    bgcolor: 'primary.light',
+    color: 'primary.main',
+};
 
 const getInitials = (name: string) =>
     name
@@ -161,6 +255,7 @@ export interface UserData {
     user_image: string;
     can_approve: boolean;
     can_reject: boolean;
+    trade_name?: string | null;
 }
 
 const toNumber = (value: unknown): number | null => {
@@ -209,6 +304,9 @@ const RequestActionList = () => {
     const [searchTerm, setSearchTerm] = useState('');
     // "type" lists request types with their users; "user" lists users with their access per type.
     const [viewMode, setViewMode] = useState<'type' | 'user'>('type');
+    // Module filter ('all' or a REQUEST_MODULES key) and the module groups folded away on "By request type".
+    const [moduleFilter, setModuleFilter] = useState('all');
+    const [collapsedModules, setCollapsedModules] = useState<string[]>([]);
 
     // Edit dialog state
     const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -327,16 +425,23 @@ const RequestActionList = () => {
         }));
     }, [savedData]);
 
+    // Request types of the picked module (all of them for "All modules").
+    const moduleRows = useMemo(
+        () => mergedRows.filter((row) => moduleFilter === 'all' || moduleOf(row.slug) === moduleFilter),
+        [mergedRows, moduleFilter],
+    );
+
     const filteredRows = useMemo(() => {
         const s = searchTerm.toLowerCase();
-        if (!s) return mergedRows;
-        return mergedRows.filter(
+        if (!s) return moduleRows;
+        return moduleRows.filter(
             (row) =>
                 row.request_name.toLowerCase().includes(s) ||
+                (REQUEST_TYPES.find((type) => type.slug === row.slug)?.description ?? '').toLowerCase().includes(s) ||
                 getSelectedUserNames(row.saved?.selected_users ?? '').toLowerCase().includes(s) ||
                 getSelectedUserNames(row.saved?.view_users ?? '').toLowerCase().includes(s)
         );
-    }, [mergedRows, searchTerm, usersById]);
+    }, [moduleRows, searchTerm, usersById]);
 
 
     const handleEditClick = (row: RequestRow) => {
@@ -356,30 +461,8 @@ const RequestActionList = () => {
         setEditDialogOpen(true);
     };
 
-    // Approve / Reject always comes with View; removing View removes Approve / Reject too.
-    const toggleView = (userId: number) => {
-        setEditFormData((prev) => {
-            const canView = prev.view_users.includes(userId);
-            return {
-                ...prev,
-                view_users: canView ? prev.view_users.filter((id) => id !== userId) : [...prev.view_users, userId],
-                selected_users: canView ? prev.selected_users.filter((id) => id !== userId) : prev.selected_users,
-            };
-        });
-    };
-
-    const toggleApprove = (userId: number) => {
-        setEditFormData((prev) => {
-            const canApprove = prev.selected_users.includes(userId);
-            return {
-                ...prev,
-                selected_users: canApprove
-                    ? prev.selected_users.filter((id) => id !== userId)
-                    : [...prev.selected_users, userId],
-                view_users: canApprove || prev.view_users.includes(userId) ? prev.view_users : [...prev.view_users, userId],
-            };
-        });
-    };
+    const setUserAccess = (userId: number, access: Access) =>
+        setEditFormData((prev) => ({ ...prev, ...withAccess(prev, userId, access) }));
 
     const savedId = editingRow?.saved?.inherited_from ? 0 : editingRow?.saved?.id ?? 0;
     const sameIds = (a: number[], b: number[]) => a.length === b.length && a.every((id) => b.includes(id));
@@ -435,41 +518,98 @@ const RequestActionList = () => {
         setEditLoading(false);
     };
 
+    // "By user" editor: one user's access to every request type of the module filter.
+    const [userEditor, setUserEditor] = useState<{ user: UserData; draft: Record<string, Access>; initial: Record<string, Access> } | null>(null);
+    const [userEditorSaving, setUserEditorSaving] = useState(false);
+
+    const openUserEditor = (person: UserData) => {
+        const initial: Record<string, Access> = {};
+        mergedRows.forEach((row) => {
+            initial[row.slug] = accessOf(
+                person.id,
+                parseSelectedUserIds(row.saved?.selected_users),
+                parseSelectedUserIds(row.saved?.view_users),
+            );
+        });
+        setUserEditor({ user: person, draft: { ...initial }, initial });
+    };
+
+    const userEditorChanged = userEditor
+        ? mergedRows.filter((row) => userEditor.draft[row.slug] !== userEditor.initial[row.slug])
+        : [];
+
+    // Saves each changed request type with the same create / edit / delete calls as the type editor.
+    const saveUserEditor = async () => {
+        if (!userEditor || userEditorChanged.length === 0) return;
+        setUserEditorSaving(true);
+        try {
+            for (const row of userEditorChanged) {
+                const approveIds = parseSelectedUserIds(row.saved?.selected_users);
+                const current = {
+                    selected_users: approveIds,
+                    view_users: [...new Set([...approveIds, ...parseSelectedUserIds(row.saved?.view_users)])],
+                };
+                const next = withAccess(current, userEditor.user.id, userEditor.draft[row.slug]);
+                const id = row.saved?.inherited_from ? 0 : row.saved?.id ?? 0;
+                if (next.view_users.length === 0) {
+                    if (id) await api.delete(`request-action/${id}`);
+                } else {
+                    const payload = {
+                        request_slug: row.slug,
+                        selected_users: next.selected_users.join(','),
+                        view_users: next.view_users.join(','),
+                    };
+                    if (id) await api.put(`request-action/edit/${id}`, payload);
+                    else await api.post('request-action/create', payload);
+                }
+            }
+            toast.success('Request settings updated successfully!');
+            setUserEditor(null);
+            fetchSavedData();
+        } catch (err: any) {
+            toast.error(err?.response?.data?.message || 'Something went wrong. Please try again.');
+            fetchSavedData();
+        }
+        setUserEditorSaving(false);
+    };
+
     // Filter users based on search input
     const filteredUsers = useMemo(() => {
-        if (!searchFilter.trim()) return users;
-
-        const query = searchFilter.toLowerCase();
-        return users.filter((user) =>
-            user.name.toLowerCase().includes(query)
-        );
-    }, [users, searchFilter]);
+        const query = searchFilter.trim().toLowerCase();
+        const list = query ? users.filter((u) => userMatchesSearch(u, query)) : users;
+        // users with access first (as when the modal opened, so rows don't jump while picking)
+        const has = (id: number) => initialFormUsers.view_users.includes(id);
+        return [...list].sort((a, b) => Number(has(b.id)) - Number(has(a.id)));
+    }, [users, searchFilter, initialFormUsers]);
 
     // Avatars (up to MAX_AVATARS, then "+N"); hover shows every name. `dim` marks users
     // that come from another request type (not saved for this one yet).
-    const renderUsers = (ids: number[], tone: 'approve' | 'view', dim = false) => {
+    const renderUsers = (ids: number[], tone: 'approve' | 'view', dim = false, actionOnly = false) => {
         const people = ids
             .map((id) => userDetailsById.get(id))
             .filter((u): u is UserData => Boolean(u));
 
         if (people.length === 0) {
             return tone === 'approve' ? (
-                <Tooltip arrow title="No approvers picked, so only admins can see and approve these requests.">
+                <Tooltip
+                    arrow
+                    title={actionOnly ? 'No users allowed, so only admins can do this.' : 'No approvers picked, so only admins can see and approve these requests.'}
+                >
                     <Stack
                         direction="row"
-                        spacing={0.5}
                         alignItems="center"
                         sx={{
                             width: 'fit-content',
-                            px: 1,
-                            py: 0.25,
-                            borderRadius: 5,
-                            bgcolor: 'grey.100',
+                            gap: '5px',
+                            px: '8px',
+                            py: '3px',
+                            borderRadius: '20px',
+                            bgcolor: '#e9ecee',
                             color: 'text.secondary',
                         }}
                     >
-                        <IconShieldCheck size={14} />
-                        <Typography variant="caption" fontWeight={600} color="inherit">
+                        <IconShieldCheck size={13} />
+                        <Typography color="inherit" sx={{ fontSize: '0.76rem', lineHeight: 1.43 }}>
                             Only admins
                         </Typography>
                     </Stack>
@@ -491,7 +631,7 @@ const RequestActionList = () => {
                 placement="top-start"
                 title={
                     <Box sx={{ py: 0.5 }}>
-                        <Typography variant="caption" fontWeight={700} display="block" sx={{ mb: 0.5 }}>
+                        <Typography variant="caption" fontWeight={500} display="block" sx={{ mb: 0.5 }}>
                             {tone === 'approve' ? 'Approvers' : 'Viewers'} ({people.length})
                         </Typography>
                         {people.map((person) => (
@@ -502,45 +642,25 @@ const RequestActionList = () => {
                     </Box>
                 }
             >
-                <Stack direction="row" alignItems="center" sx={{ width: 'fit-content', opacity: dim ? 0.55 : 1 }}>
-                    {shown.map((person, index) => (
-                        <Avatar
-                            key={person.id}
-                            src={person.user_image || undefined}
-                            alt={person.name}
-                            sx={{
-                                width: 30,
-                                height: 30,
-                                fontSize: 12,
-                                fontWeight: 600,
-                                ml: index === 0 ? 0 : -0.75,
-                                border: '2px solid',
-                                borderColor: 'background.paper',
-                                bgcolor: 'primary.light',
-                                color: 'primary.main',
-                            }}
-                        >
-                            {getInitials(person.name)}
-                        </Avatar>
-                    ))}
-                    {extra > 0 && (
-                        <Avatar
-                            sx={{
-                                width: 30,
-                                height: 30,
-                                fontSize: 11,
-                                fontWeight: 700,
-                                ml: -0.75,
-                                border: '2px solid',
-                                borderColor: 'background.paper',
-                                bgcolor: 'grey.100',
-                                color: 'text.secondary',
-                            }}
-                        >
-                            +{extra}
-                        </Avatar>
-                    )}
-                    <Typography variant="body2" color="text.secondary" sx={{ ml: 1.25 }} noWrap>
+                <Stack direction="row" alignItems="center" sx={{ width: 'fit-content', opacity: dim ? 0.6 : 1 }}>
+                    <Stack direction="row" alignItems="center" sx={{ pl: '2px' }}>
+                        {shown.map((person, index) => (
+                            <Avatar
+                                key={person.id}
+                                src={person.user_image || undefined}
+                                alt={person.name}
+                                sx={{ ...AVATAR_SX, ml: index === 0 ? 0 : '-2px' }}
+                            >
+                                {getInitials(person.name)}
+                            </Avatar>
+                        ))}
+                        {extra > 0 && (
+                            <Avatar sx={{ ...AVATAR_SX, ml: '-2px', fontSize: '0.7rem', bgcolor: '#e9ecee', color: 'text.secondary' }}>
+                                +{extra}
+                            </Avatar>
+                        )}
+                    </Stack>
+                    <Typography color="text.secondary" sx={{ ml: '10px', fontSize: '0.79rem' }} noWrap>
                         {people.length === 1 ? people[0].name : `${people.length} users`}
                     </Typography>
                 </Stack>
@@ -551,7 +671,7 @@ const RequestActionList = () => {
     // "By user": every user with access to at least one request type, and their access per type.
     const userAccessRows = useMemo(() => {
         const access = new Map<number, Record<string, 'approve' | 'view'>>();
-        for (const row of mergedRows) {
+        for (const row of moduleRows) {
             const approveIds = parseSelectedUserIds(row.saved?.selected_users);
             const viewIds = parseSelectedUserIds(row.saved?.view_users);
             for (const id of viewIds) {
@@ -567,9 +687,9 @@ const RequestActionList = () => {
         return [...access.entries()]
             .map(([id, perType]) => ({ user: userDetailsById.get(id), perType }))
             .filter((item): item is { user: UserData; perType: Record<string, 'approve' | 'view'> } => Boolean(item.user))
-            .filter((item) => !s || item.user.name.toLowerCase().includes(s))
+            .filter((item) => !s || userMatchesSearch(item.user, s))
             .sort((x, y) => x.user.name.localeCompare(y.user.name));
-    }, [mergedRows, userDetailsById, searchTerm]);
+    }, [moduleRows, userDetailsById, searchTerm]);
 
     const renderTypeRow = (row: RequestRow) => {
         const approveIds = parseSelectedUserIds(row.saved?.selected_users);
@@ -597,9 +717,9 @@ const RequestActionList = () => {
                     columnGap: 2,
                     rowGap: 1,
                     alignItems: 'center',
-                    px: 2.5,
-                    py: 1.25,
-                    minHeight: 64,
+                    px: '15px',
+                    py: '9px',
+                    minHeight: inheritedFrom ? 75 : 58,
                     cursor: 'pointer',
                     borderBottom: '1px solid',
                     borderColor: 'divider',
@@ -608,12 +728,12 @@ const RequestActionList = () => {
                     '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: -2 },
                 }}
             >
-                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
+                <Stack direction="row" alignItems="center" sx={{ minWidth: 0, gap: '12px' }}>
                     <Box
                         sx={{
-                            width: 36,
-                            height: 36,
-                            borderRadius: 1.5,
+                            width: 39,
+                            height: 39,
+                            borderRadius: '12px',
                             flexShrink: 0,
                             display: 'flex',
                             alignItems: 'center',
@@ -622,14 +742,14 @@ const RequestActionList = () => {
                             color: 'primary.main',
                         }}
                     >
-                        <TypeIcon size={18} />
+                        <TypeIcon size={19} />
                     </Box>
-                    <Box sx={{ minWidth: 0 }}>
-                        <Typography variant="body2" fontWeight={600} color="text.primary" noWrap>
+                    <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px' }}>
+                        <Typography fontWeight={500} color="text.primary" noWrap sx={{ fontSize: '0.88rem', maxWidth: '100%' }}>
                             {row.request_name}
                         </Typography>
                         {requestType?.description && (
-                            <Typography variant="caption" color="text.secondary" component="div">
+                            <Typography color="text.secondary" component="div" sx={{ fontSize: '0.77rem', lineHeight: 1.35 }}>
                                 {requestType.description}
                             </Typography>
                         )}
@@ -637,20 +757,21 @@ const RequestActionList = () => {
                             <Tooltip arrow title={`Uses the ${inheritedFrom} users until you save this request type.`}>
                                 <Stack
                                     direction="row"
-                                    spacing={0.5}
                                     alignItems="center"
                                     sx={{
-                                        mt: 0.5,
-                                        px: 0.75,
-                                        py: 0.125,
-                                        borderRadius: 1,
+                                        mt: '3px',
+                                        gap: '5px',
+                                        px: '7px',
+                                        py: '2px',
+                                        borderRadius: '20px',
                                         width: 'fit-content',
-                                        bgcolor: 'grey.100',
-                                        color: 'text.secondary',
+                                        maxWidth: '100%',
+                                        bgcolor: '#e9ecee',
+                                        color: '#747d88',
                                     }}
                                 >
                                     <IconLink size={12} />
-                                    <Typography variant="caption" color="inherit" noWrap>
+                                    <Typography color="inherit" noWrap sx={{ fontSize: '0.7rem', lineHeight: 1.5 }}>
                                         Same users as {inheritedFrom}
                                     </Typography>
                                 </Stack>
@@ -663,7 +784,7 @@ const RequestActionList = () => {
                     <Typography variant="caption" color="text.secondary" sx={{ display: { md: 'none' } }}>
                         Approvers
                     </Typography>
-                    {renderUsers(approveIds, 'approve', Boolean(inheritedFrom))}
+                    {renderUsers(approveIds, 'approve', Boolean(inheritedFrom), requestType?.actionOnly)}
                 </Box>
 
                 <Box sx={{ minWidth: 0 }}>
@@ -673,18 +794,17 @@ const RequestActionList = () => {
                     {renderUsers(viewOnlyIds, 'view', Boolean(inheritedFrom))}
                 </Box>
 
-                <Box sx={{ textAlign: { xs: 'left', md: 'right' } }}>
+                <Box sx={{ display: 'flex', justifyContent: { xs: 'flex-start', md: 'center' } }}>
                     <Tooltip arrow title={`Edit ${row.request_name}`}>
                         <IconButton
-                            size="small"
-                            color="primary"
+                            sx={actionSx}
                             aria-label={`Edit ${row.request_name}`}
                             onClick={(e) => {
                                 e.stopPropagation();
                                 handleEditClick(row);
                             }}
                         >
-                            <IconEdit size={18} />
+                            <IconPencil size={17} />
                         </IconButton>
                     </Tooltip>
                 </Box>
@@ -696,56 +816,22 @@ const RequestActionList = () => {
         <Tooltip arrow title={help}>
             <Stack direction="row" spacing={0.75} alignItems="center" sx={{ width: 'fit-content', cursor: 'help' }}>
                 {icon}
-                <Typography variant="subtitle2" fontWeight={600}>{label}</Typography>
+                <Typography variant="subtitle2" fontWeight={500}>{label}</Typography>
                 <IconInfoCircle size={14} style={{ opacity: 0.5 }} />
             </Stack>
         </Tooltip>
     );
 
-    // One cell on the "By user" view: approve, view or nothing. Clicking opens that type's editor.
-    const renderAccessCell = (row: RequestRow, level: 'approve' | 'view' | undefined) => (
-        <Tooltip
-            key={row.slug}
-            arrow
-            title={`${row.request_name}: ${level === 'approve' ? 'can approve or reject' : level === 'view' ? 'can view only' : 'no access'}. Click to edit.`}
-        >
-            <Box
-                role="button"
-                tabIndex={0}
-                onClick={() => handleEditClick(row)}
-                onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleEditClick(row);
-                    }
-                }}
-                sx={{
-                    height: '100%',
-                    minHeight: 48,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    borderRadius: 1,
-                    '&:hover': { bgcolor: 'action.hover' },
-                    color: level === 'approve' ? 'primary.main' : level === 'view' ? 'text.secondary' : 'text.disabled',
-                }}
-            >
-                {level === 'approve' ? <IconCircleCheck size={20} /> : level === 'view' ? <IconEye size={20} /> : '—'}
-            </Box>
-        </Tooltip>
-    );
 
     return (
         <PermissionGuard permission="Settings">
-            <Box px={1} sx={{ height: 'calc(100vh - 100px)', display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Box px={2} pb={2} sx={{ height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {/* View switch + search */}
                 <Stack
-                    direction={{ xs: 'column', md: 'row' }}
-                    spacing={2}
-                    alignItems={{ xs: 'stretch', md: 'center' }}
-                    justifyContent="space-between"
-                    sx={{ pt: 1 }}
+                    direction="row"
+                    flexWrap={{ xs: 'wrap', md: 'nowrap' }}
+                    alignItems="center"
+                    sx={{ pt: 1, gap: '10px' }}
                 >
                     <ToggleButtonGroup
                         exclusive
@@ -754,8 +840,20 @@ const RequestActionList = () => {
                         onChange={(_, value) => value && setViewMode(value)}
                         aria-label="View"
                         sx={{
-                            '& .MuiToggleButton-root': { textTransform: 'none', gap: 0.75, px: 2, color: 'text.secondary' },
-                            '& .Mui-selected': { bgcolor: 'primary.light', color: 'primary.main', fontWeight: 600 },
+                            flexShrink: 0,
+                            borderRadius: '10px',
+                            '& .MuiToggleButton-root': {
+                                textTransform: 'none',
+                                gap: 1,
+                                px: 2,
+                                height: 37,
+                                fontSize: '0.82rem',
+                                whiteSpace: 'nowrap',
+                                color: 'text.secondary',
+                            },
+                            '& .MuiToggleButton-root:first-of-type': { borderTopLeftRadius: '10px', borderBottomLeftRadius: '10px' },
+                            '& .MuiToggleButton-root:last-of-type': { borderTopRightRadius: '10px', borderBottomRightRadius: '10px' },
+                            '& .Mui-selected': { bgcolor: 'primary.light', color: 'primary.main', fontWeight: 500 },
                             '& .Mui-selected:hover': { bgcolor: 'primary.light' },
                         }}
                     >
@@ -768,12 +866,39 @@ const RequestActionList = () => {
                             By user
                         </ToggleButton>
                     </ToggleButtonGroup>
+                    {/* Module filter: narrows both views to one product module */}
+                    <Select
+                        size="small"
+                        value={moduleFilter}
+                        onChange={(e) => {
+                            setModuleFilter(e.target.value);
+                            setCollapsedModules([]);
+                        }}
+                        inputProps={{ 'aria-label': 'Filter by module' }}
+                        IconComponent={IconChevronDown}
+                        sx={{
+                            height: 36,
+                            minWidth: 170,
+                            flexShrink: 0,
+                            borderRadius: '8px',
+                            fontSize: '0.83rem',
+                            '& .MuiSelect-icon': { width: 14, height: 14, right: 10, top: 'calc(50% - 7px)', color: 'text.secondary' },
+                        }}
+                    >
+                        <MenuItem value="all" sx={{ fontSize: '0.83rem' }}>All modules ({REQUEST_TYPES.length})</MenuItem>
+                        {REQUEST_MODULES.map((module) => (
+                            <MenuItem key={module.key} value={module.key} sx={{ fontSize: '0.83rem' }}>
+                                {module.label} ({REQUEST_TYPES.filter((type) => type.module === module.key).length})
+                            </MenuItem>
+                        ))}
+                    </Select>
+                    <Box sx={{ flex: 1, display: { xs: 'none', md: 'block' } }} />
                     <TextField
                         size="small"
                         placeholder={viewMode === 'type' ? 'Search request or user' : 'Search user'}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        sx={{ minWidth: { md: 280 } }}
+                        sx={{ width: { xs: '100%', md: 270 }, flexShrink: 0, '& .MuiInputBase-input': { fontSize: '0.86rem' } }}
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position="start">
@@ -786,31 +911,35 @@ const RequestActionList = () => {
 
                 <Paper
                     variant="outlined"
-                    sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 2 }}
+                    sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: '13px' }}
                 >
                     {/* Who can do what */}
                     <Stack
-                        direction={{ xs: 'column', md: 'row' }}
-                        spacing={{ xs: 0.5, md: 3 }}
+                        direction="row"
+                        flexWrap="wrap"
+                        alignItems="center"
                         sx={{
-                            px: 2.5,
-                            py: 1,
+                            gap: { xs: '8px', md: '18px' },
+                            px: 2,
+                            py: '10px',
+                            flexShrink: 0,
                             borderBottom: '1px solid',
                             borderColor: 'divider',
                             color: 'text.secondary',
+                            '& .MuiTypography-root': { fontSize: '0.78rem' },
                         }}
                     >
-                        <Stack direction="row" spacing={0.75} alignItems="center">
+                        <Stack direction="row" alignItems="center" sx={{ gap: '6px' }}>
                             <IconShieldCheck size={15} />
-                            <Typography variant="caption"><b>Admin</b> always sees and approves everything</Typography>
+                            <Typography color="inherit">Admin always sees and approves everything</Typography>
                         </Stack>
-                        <Stack direction="row" spacing={0.75} alignItems="center">
+                        <Stack direction="row" alignItems="center" sx={{ gap: '6px' }}>
                             <IconCircleCheck size={15} />
-                            <Typography variant="caption"><b>Approver</b> sees, approves or rejects, and gets notified</Typography>
+                            <Typography color="inherit">Approver sees, approves or rejects, and gets notified</Typography>
                         </Stack>
-                        <Stack direction="row" spacing={0.75} alignItems="center">
+                        <Stack direction="row" alignItems="center" sx={{ gap: '6px' }}>
                             <IconEye size={15} />
-                            <Typography variant="caption"><b>Viewer</b> sees and gets notified, but can&apos;t approve</Typography>
+                            <Typography color="inherit">Viewer sees and gets notified, but can&apos;t approve</Typography>
                         </Stack>
                     </Stack>
 
@@ -822,14 +951,16 @@ const RequestActionList = () => {
                                     display: { xs: 'none', md: 'grid' },
                                     gridTemplateColumns: LIST_COLUMNS.md,
                                     columnGap: 2,
-                                    px: 2.5,
-                                    py: 1.25,
+                                    alignItems: 'center',
+                                    px: '15px',
+                                    py: 1,
+                                    minHeight: 47,
                                     bgcolor: 'grey.100',
                                     borderBottom: '1px solid',
                                     borderColor: 'divider',
                                 }}
                             >
-                                <Typography variant="subtitle2" fontWeight={600}>Request type</Typography>
+                                <Typography variant="subtitle2" fontWeight={500}>Request type</Typography>
                                 {renderColumnHeader(
                                     <Box sx={{ color: 'text.secondary', display: 'flex' }}><IconCircleCheck size={16} /></Box>,
                                     'Approvers',
@@ -855,7 +986,7 @@ const RequestActionList = () => {
                                                 columnGap: 2,
                                                 rowGap: 1,
                                                 alignItems: 'center',
-                                                px: 2.5,
+                                                px: '15px',
                                                 py: 1.5,
                                                 borderBottom: '1px solid',
                                                 borderColor: 'divider',
@@ -881,35 +1012,72 @@ const RequestActionList = () => {
                                         </Typography>
                                     </Box>
                                 ) : (
-                                    REQUEST_GROUPS.map((group) => {
-                                        const rows = filteredRows.filter(
-                                            (row) => REQUEST_TYPES.find((type) => type.slug === row.slug)?.group === group.key,
-                                        );
+                                    REQUEST_MODULES.map((module) => {
+                                        const rows = filteredRows.filter((row) => moduleOf(row.slug) === module.key);
                                         if (rows.length === 0) return null;
+                                        const ModuleIcon = module.icon;
+                                        const closed = collapsedModules.includes(module.key);
                                         return (
-                                            <Box key={group.key}>
+                                            <Box key={module.key}>
+                                                {/* Module header: click to fold the module's request types */}
                                                 <Box
+                                                    component="button"
+                                                    type="button"
+                                                    aria-expanded={!closed}
+                                                    onClick={() =>
+                                                        setCollapsedModules((prev) =>
+                                                            prev.includes(module.key)
+                                                                ? prev.filter((key) => key !== module.key)
+                                                                : [...prev, module.key],
+                                                        )
+                                                    }
                                                     sx={{
-                                                        px: 2.5,
-                                                        py: 0.75,
-                                                        bgcolor: 'grey.50',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        gap: 1,
+                                                        width: '100%',
+                                                        height: 36,
+                                                        px: '14px',
+                                                        border: 0,
                                                         borderBottom: '1px solid',
                                                         borderColor: 'divider',
+                                                        bgcolor: 'grey.50',
+                                                        color: 'text.secondary',
+                                                        font: 'inherit',
+                                                        fontSize: '0.77rem',
+                                                        fontWeight: 500,
+                                                        letterSpacing: '0.1px',
+                                                        textTransform: 'uppercase',
+                                                        textAlign: 'left',
+                                                        cursor: 'pointer',
                                                         position: 'sticky',
                                                         top: 0,
                                                         zIndex: 1,
+                                                        '&:hover': { bgcolor: 'primary.light', color: 'primary.main' },
+                                                        '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: -2 },
                                                     }}
                                                 >
-                                                    <Typography
-                                                        variant="caption"
-                                                        fontWeight={700}
-                                                        color="text.secondary"
-                                                        sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
+                                                    {closed ? <IconChevronRight size={15} /> : <IconChevronDown size={15} />}
+                                                    <ModuleIcon size={15} />
+                                                    <Box component="span" sx={{ flex: 1 }}>{module.label}</Box>
+                                                    <Box
+                                                        component="span"
+                                                        sx={{
+                                                            px: '7px',
+                                                            py: '2px',
+                                                            borderRadius: '12px',
+                                                            bgcolor: 'divider',
+                                                            color: 'text.secondary',
+                                                            fontSize: '0.74rem',
+                                                            fontWeight: 500,
+                                                            lineHeight: 1.4,
+                                                        }}
                                                     >
-                                                        {group.label}
-                                                    </Typography>
+                                                        {rows.length}
+                                                    </Box>
                                                 </Box>
-                                                {rows.map(renderTypeRow)}
+                                                {/* A search always shows its matches, folded or not */}
+                                                {(!closed || Boolean(searchTerm.trim())) && rows.map(renderTypeRow)}
                                             </Box>
                                         );
                                     })
@@ -917,69 +1085,28 @@ const RequestActionList = () => {
                             </Box>
                         </>
                     ) : (
-                        // By user: one row per user, one column per request type.
-                        <Box sx={{ flex: 1, overflow: 'auto' }}>
-                            <Box sx={{ minWidth: 200 + REQUEST_TYPES.length * 72 }}>
-                                <Box
-                                    sx={{
-                                        display: 'grid',
-                                        gridTemplateColumns: `minmax(200px, 1.5fr) repeat(${REQUEST_TYPES.length}, minmax(64px, 1fr))`,
-                                        alignItems: 'end',
-                                        px: 2,
-                                        py: 1,
-                                        bgcolor: 'grey.100',
-                                        borderBottom: '1px solid',
-                                        borderColor: 'divider',
-                                        position: 'sticky',
-                                        top: 0,
-                                        zIndex: 2,
-                                    }}
-                                >
-                                    <Typography variant="subtitle2" fontWeight={600}>User</Typography>
-                                    {mergedRows.map((row) => {
-                                        const type = REQUEST_TYPES.find((t) => t.slug === row.slug);
-                                        const Icon = type?.icon ?? IconInfoCircle;
-                                        return (
-                                            <Tooltip key={row.slug} arrow title={type?.description ?? row.request_name}>
-                                                <Stack alignItems="center" spacing={0.25} sx={{ px: 0.5, textAlign: 'center' }}>
-                                                    <Icon size={16} />
-                                                    <Typography variant="caption" fontWeight={600} sx={{ lineHeight: 1.2 }}>
-                                                        {row.request_name}
-                                                    </Typography>
-                                                </Stack>
-                                            </Tooltip>
-                                        );
-                                    })}
-                                </Box>
-
-                                {/* Admins: always every request type */}
-                                <Box
-                                    sx={{
-                                        display: 'grid',
-                                        gridTemplateColumns: `minmax(200px, 1.5fr) repeat(${REQUEST_TYPES.length}, minmax(64px, 1fr))`,
-                                        alignItems: 'center',
-                                        px: 2,
-                                        borderBottom: '1px solid',
-                                        borderColor: 'divider',
-                                        bgcolor: 'grey.50',
-                                    }}
-                                >
-                                    <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 1 }}>
-                                        <Avatar sx={{ width: 32, height: 32, bgcolor: 'primary.light', color: 'primary.main' }}>
-                                            <IconShieldCheck size={18} />
-                                        </Avatar>
-                                        <Box>
-                                            <Typography variant="body2" fontWeight={600}>All admins</Typography>
-                                            <Typography variant="caption" color="text.secondary">Always every request type</Typography>
-                                        </Box>
-                                    </Stack>
-                                    {mergedRows.map((row) => (
-                                        <Box key={row.slug} sx={{ display: 'flex', justifyContent: 'center', color: 'primary.main', opacity: 0.5 }}>
-                                            <IconCircleCheck size={20} />
-                                        </Box>
-                                    ))}
-                                </Box>
-
+                        // By user (client's design): User | Approver for | Viewer for, the request types as small tags.
+                        <>
+                            <Box
+                                sx={{
+                                    display: { xs: 'none', md: 'grid' },
+                                    gridTemplateColumns: LIST_COLUMNS.md,
+                                    columnGap: 2,
+                                    alignItems: 'center',
+                                    px: '15px',
+                                    py: 1,
+                                    minHeight: 47,
+                                    bgcolor: 'grey.100',
+                                    borderBottom: '1px solid',
+                                    borderColor: 'divider',
+                                }}
+                            >
+                                <Typography variant="subtitle2" fontWeight={500}>User</Typography>
+                                <Typography variant="subtitle2" fontWeight={500}>Approver for</Typography>
+                                <Typography variant="subtitle2" fontWeight={500}>Viewer for</Typography>
+                                <Box />
+                            </Box>
+                            <Box sx={{ flex: 1, overflowY: 'auto' }}>
                                 {fetchLoading ? (
                                     Array.from({ length: 5 }).map((_, index) => (
                                         <Box key={index} sx={{ px: 2, py: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
@@ -995,224 +1122,258 @@ const RequestActionList = () => {
                                         </Typography>
                                     </Box>
                                 ) : (
-                                    userAccessRows.map(({ user: person, perType }) => (
-                                        <Box
-                                            key={person.id}
-                                            sx={{
-                                                display: 'grid',
-                                                gridTemplateColumns: `minmax(200px, 1.5fr) repeat(${REQUEST_TYPES.length}, minmax(64px, 1fr))`,
-                                                alignItems: 'center',
-                                                px: 2,
-                                                borderBottom: '1px solid',
-                                                borderColor: 'divider',
-                                                '&:hover': { bgcolor: 'grey.50' },
-                                            }}
-                                        >
-                                            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 1, minWidth: 0 }}>
-                                                <Avatar src={person.user_image || undefined} sx={{ width: 32, height: 32, fontSize: 13 }}>
-                                                    {getInitials(person.name)}
-                                                </Avatar>
-                                                <Box sx={{ minWidth: 0 }}>
-                                                    <Typography variant="body2" fontWeight={500} noWrap>{person.name}</Typography>
-                                                    <Typography variant="caption" color="text.secondary" noWrap display="block">
-                                                        {Object.values(perType).filter((v) => v === 'approve').length} approve ·{' '}
-                                                        {Object.values(perType).filter((v) => v === 'view').length} view
+                                    userAccessRows.map(({ user: person, perType }) => {
+                                        const tags = (level: 'approve' | 'view') => {
+                                            const list = moduleRows.filter((row) => perType[row.slug] === level);
+                                            return list.length ? (
+                                                <Stack direction="row" flexWrap="wrap" sx={{ gap: '4px' }}>
+                                                    {list.map((row) => (
+                                                        <Box
+                                                            key={row.slug}
+                                                            component="span"
+                                                            title={REQUEST_MODULES.find((m) => m.key === moduleOf(row.slug))?.label}
+                                                            sx={{
+                                                                px: '7px',
+                                                                py: '4px',
+                                                                fontSize: '0.72rem',
+                                                                lineHeight: 1.3,
+                                                                borderRadius: '5px',
+                                                                color: 'primary.main',
+                                                                bgcolor: 'primary.light',
+                                                            }}
+                                                        >
+                                                            {row.request_name}
+                                                        </Box>
+                                                    ))}
+                                                </Stack>
+                                            ) : (
+                                                <Typography color="text.secondary">—</Typography>
+                                            );
+                                        };
+                                        return (
+                                            <Box
+                                                key={person.id}
+                                                role="button"
+                                                tabIndex={0}
+                                                onClick={() => openUserEditor(person)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === ' ') {
+                                                        e.preventDefault();
+                                                        openUserEditor(person);
+                                                    }
+                                                }}
+                                                sx={{
+                                                    display: 'grid',
+                                                    gridTemplateColumns: LIST_COLUMNS,
+                                                    columnGap: 2,
+                                                    rowGap: 1,
+                                                    alignItems: 'center',
+                                                    px: '15px',
+                                                    py: '12px',
+                                                    minHeight: 64,
+                                                    cursor: 'pointer',
+                                                    borderBottom: '1px solid',
+                                                    borderColor: 'divider',
+                                                    '&:hover': { bgcolor: 'grey.50' },
+                                                }}
+                                            >
+                                                <Stack direction="row" alignItems="center" sx={{ gap: '10px', minWidth: 0 }}>
+                                                    <Avatar src={person.user_image || undefined} sx={{ ...AVATAR_SX, width: 34, height: 34 }}>
+                                                        {getInitials(person.name)}
+                                                    </Avatar>
+                                                    <Typography fontWeight={500} noWrap sx={{ fontSize: '0.875rem' }}>
+                                                        {person.name}
                                                     </Typography>
+                                                </Stack>
+                                                <Box sx={{ minWidth: 0 }}>{tags('approve')}</Box>
+                                                <Box sx={{ minWidth: 0 }}>{tags('view')}</Box>
+                                                <Box sx={{ display: 'flex', justifyContent: { xs: 'flex-start', md: 'center' } }}>
+                                                    <Tooltip arrow title={`Edit ${person.name}`}>
+                                                        <IconButton
+                                                            sx={actionSx}
+                                                            aria-label={`Edit ${person.name}`}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                openUserEditor(person);
+                                                            }}
+                                                        >
+                                                            <IconPencil size={17} />
+                                                        </IconButton>
+                                                    </Tooltip>
                                                 </Box>
-                                            </Stack>
-                                            {mergedRows.map((row) => renderAccessCell(row, perType[row.slug]))}
-                                        </Box>
-                                    ))
+                                            </Box>
+                                        );
+                                    })
                                 )}
                             </Box>
-                        </Box>
+                        </>
                     )}
                 </Paper>
 
-                {/* Edit Dialog */}
-                <Dialog
+                {/* Edit a request type: each user None / Approver / Viewer (client's design) */}
+                <ModalShell
                     open={editDialogOpen}
-                    onClose={() => !editLoading && setEditDialogOpen(false)}
-                    maxWidth="sm"
-                    fullWidth
+                    title={`Edit ${editingRow?.request_name ?? ''}`}
+                    subtitle={REQUEST_TYPES.find((type) => type.slug === editingRow?.slug)?.description}
+                    onClose={() => setEditDialogOpen(false)}
+                    busy={editLoading}
+                    width={600}
+                    footer={
+                        <>
+                            <Button variant="outlined" onClick={() => setEditDialogOpen(false)} disabled={editLoading} sx={modalOutlinedBtnSx}>
+                                Cancel
+                            </Button>
+                            <Button variant="contained" onClick={handleSaveEdit} disabled={editLoading || !canSave} sx={modalPrimaryBtnSx}>
+                                {editLoading ? 'Saving...' : 'Save'}
+                            </Button>
+                        </>
+                    }
                 >
-                    <DialogTitle sx={{ fontWeight: 600, fontSize: '1.2rem', pb: 1 }}>
-                        {editingRow?.request_name}
-                        {REQUEST_TYPES.find((type) => type.slug === editingRow?.slug)?.description && (
-                            <Typography variant="body2" color="text.secondary" component="span" sx={{ display: 'block', mt: 0.5, fontWeight: 400 }}>
-                                {REQUEST_TYPES.find((type) => type.slug === editingRow?.slug)?.description}
-                            </Typography>
-                        )}
-                    </DialogTitle>
-                    <DialogContent sx={{ pt: 2 }}>
-                        <Stack spacing={2}>
-                            <Typography variant="body2" color="textSecondary">
-                                <b>Viewer</b>: sees these requests and gets notified. <b>Approver</b>: also approves or
-                                rejects them. Admins can always see and approve every request.
-                            </Typography>
-
-                            {editingInheritedFrom && (
-                                <Alert severity="info" sx={{ py: 0.5 }}>
-                                    {editingRow?.request_name} uses the <b>{editingInheritedFrom}</b> users right now. When you
-                                    save, it gets its own users and will no longer change when {editingInheritedFrom} changes.
-                                </Alert>
-                            )}
-                            {editingFollowers.length > 0 && (
-                                <Alert severity="info" sx={{ py: 0.5 }}>
-                                    Changes here also apply to <b>{editingFollowers.join(', ')}</b>, because they use these
-                                    users until they are saved separately.
-                                </Alert>
-                            )}
-
-                            {/* Search Box */}
-                            <Box>
-                                <TextField
-                                    fullWidth
-                                    size="small"
-                                    placeholder="Search users by name..."
-                                    value={searchFilter}
-                                    onChange={(e) => setSearchFilter(e.target.value)}
-                                    InputProps={{
-                                        startAdornment: <IconSearch size={18} style={{ marginRight: 8, color: '#999' }} />,
-                                    }}
-                                    sx={{
-                                        '& .MuiOutlinedInput-root': {
-                                            backgroundColor: '#f5f7fa',
-                                            '&:hover fieldset': {
-                                                borderColor: '#d0d7eb',
-                                            },
-                                            '&.Mui-focused fieldset': {
-                                                borderColor: '#4f46e5',
-                                            },
-                                        },
-                                    }}
-                                />
-                            </Box>
-
-                            {/* Users List */}
-                            <Box>
-                                <Box
-                                    sx={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        mb: 1,
-                                        pr: 1.5,
-                                    }}
-                                >
-                                    <Typography variant="caption" sx={{ flex: 1, fontWeight: 600, color: '#666' }}>
-                                        Users ({filteredUsers.length}) · {editFormData.selected_users.length} approvers ·{' '}
-                                        {editFormData.view_users.length - editFormData.selected_users.length} viewers
+                    {editingInheritedFrom && (
+                        <Alert severity="info" sx={{ py: 0.5 }}>
+                            {editingRow?.request_name} uses the <b>{editingInheritedFrom}</b> users right now. When you
+                            save, it gets its own users and will no longer change when {editingInheritedFrom} changes.
+                        </Alert>
+                    )}
+                    {editingFollowers.length > 0 && (
+                        <Alert severity="info" sx={{ py: 0.5 }}>
+                            Changes here also apply to <b>{editingFollowers.join(', ')}</b>, because they use these
+                            users until they are saved separately.
+                        </Alert>
+                    )}
+                    <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} flexWrap="wrap">
+                        <SearchField
+                            iconStart
+                            fullWidth
+                            placeholder="Search users..."
+                            value={searchFilter}
+                            onChange={setSearchFilter}
+                            sx={{ flex: 1, minWidth: 200, '& .MuiInputBase-root': { height: 38 } }}
+                        />
+                        <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }} noWrap>
+                            {isActionOnly(editingRow?.slug)
+                                ? `${editFormData.selected_users.length} allowed`
+                                : `${editFormData.selected_users.length} approvers · ${editFormData.view_users.length - editFormData.selected_users.length} viewers`}
+                        </Typography>
+                    </Stack>
+                    <Box sx={{ border: '1px solid #e0e3e6', borderRadius: '8px', bgcolor: '#fff', maxHeight: 360, overflowY: 'auto' }}>
+                        {filteredUsers.length > 0 ? (
+                            filteredUsers.map((person) => (
+                                <Box key={person.id} sx={roleRowSx}>
+                                    <Avatar src={person.user_image || undefined} sx={{ ...AVATAR_SX, width: 28, height: 28 }}>
+                                        {getInitials(person.name)}
+                                    </Avatar>
+                                    <Typography noWrap sx={{ flex: 1, minWidth: 0, fontSize: '0.84rem', fontWeight: 500 }}>
+                                        {person.name}
                                     </Typography>
-                                    <Typography variant="caption" sx={{ width: 64, textAlign: 'center', fontWeight: 600, color: '#666' }}>
-                                        View
-                                    </Typography>
-                                    <Typography variant="caption" sx={{ width: 96, textAlign: 'center', fontWeight: 600, color: '#666' }}>
-                                        Approve
-                                    </Typography>
+                                    <RoleSelect
+                                        label={`Access for ${person.name}`}
+                                        value={accessOf(person.id, editFormData.selected_users, editFormData.view_users)}
+                                        onChange={(access) => setUserAccess(person.id, access)}
+                                        actionOnly={isActionOnly(editingRow?.slug)}
+                                    />
                                 </Box>
-                                <Paper
-                                    sx={{
-                                        maxHeight: '360px',
-                                        overflowY: 'auto',
-                                        backgroundColor: '#fff',
-                                        border: '1px solid #e0e7ff',
-                                    }}
-                                >
-                                    {filteredUsers.length > 0 ? (
-                                        <Box>
-                                            {filteredUsers.map((user) => {
-                                                const canView = editFormData.view_users.includes(user.id);
-                                                const canApprove = editFormData.selected_users.includes(user.id);
-                                                return (
+                            ))
+                        ) : (
+                            <Box sx={{ p: 3, textAlign: 'center' }}>
+                                <Typography variant="body2" color="text.secondary">
+                                    {searchFilter ? 'No users found matching your search' : 'No users available'}
+                                </Typography>
+                            </Box>
+                        )}
+                    </Box>
+                </ModalShell>
+
+                {/* Edit one user's access to every request type ("By user") */}
+                <ModalShell
+                    open={Boolean(userEditor)}
+                    title={`Edit access · ${userEditor?.user.name ?? ''}`}
+                    onClose={() => setUserEditor(null)}
+                    busy={userEditorSaving}
+                    width={600}
+                    footer={
+                        <>
+                            <Button variant="outlined" onClick={() => setUserEditor(null)} disabled={userEditorSaving} sx={modalOutlinedBtnSx}>
+                                Cancel
+                            </Button>
+                            <Button
+                                variant="contained"
+                                onClick={saveUserEditor}
+                                disabled={userEditorSaving || userEditorChanged.length === 0}
+                                sx={modalPrimaryBtnSx}
+                            >
+                                {userEditorSaving ? 'Saving...' : 'Save'}
+                            </Button>
+                        </>
+                    }
+                >
+                    {userEditor &&
+                        REQUEST_MODULES.filter((m) => moduleFilter === 'all' || m.key === moduleFilter).map((module) => {
+                            const rows = mergedRows.filter((row) => moduleOf(row.slug) === module.key);
+                            if (!rows.length) return null;
+                            return (
+                                <Box key={module.key}>
+                                    <Typography
+                                        component="h3"
+                                        sx={{ fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.4px', color: 'text.secondary', mb: '6px' }}
+                                    >
+                                        {module.label}
+                                    </Typography>
+                                    <Box sx={{ border: '1px solid #e0e3e6', borderRadius: '8px', bgcolor: '#fff' }}>
+                                        {rows.map((row) => {
+                                            const type = REQUEST_TYPES.find((t) => t.slug === row.slug);
+                                            const Icon = type?.icon ?? IconInfoCircle;
+                                            const inheritedFrom = row.saved?.inherited_from
+                                                ? REQUEST_TYPES.find((t) => t.slug === row.saved?.inherited_from)?.name
+                                                : null;
+                                            return (
+                                                <Box key={row.slug} sx={roleRowSx}>
                                                     <Box
-                                                        key={user.id}
                                                         sx={{
-                                                            px: 1.5,
-                                                            py: 1,
-                                                            borderBottom: '1px solid #f0f0f0',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            gap: 2,
-                                                            backgroundColor: canView ? '#f0f4ff' : 'transparent',
-                                                            '&:last-child': {
-                                                                borderBottom: 'none',
-                                                            },
+                                                            width: 30,
+                                                            height: 30,
+                                                            borderRadius: '8px',
+                                                            display: 'grid',
+                                                            placeItems: 'center',
+                                                            flexShrink: 0,
+                                                            color: 'primary.main',
+                                                            bgcolor: 'primary.light',
                                                         }}
                                                     >
-                                                        <Avatar
-                                                            src={user.user_image ?? ''}
-                                                            alt={user.name}
-                                                            sx={{ width: 36, height: 36, flexShrink: 0 }}
-                                                        />
-                                                        <Box sx={{ flex: 1, minWidth: 0 }}>
-                                                            <Typography
-                                                                variant="body2"
-                                                                sx={{
-                                                                    fontWeight: 500,
-                                                                    color: '#1a1a1a',
-                                                                    whiteSpace: 'nowrap',
-                                                                    overflow: 'hidden',
-                                                                    textOverflow: 'ellipsis',
-                                                                }}
-                                                            >
-                                                                {user.name}
-                                                            </Typography>
-                                                            <Typography
-                                                                variant="caption"
-                                                                sx={{
-                                                                    color: '#666',
-                                                                    whiteSpace: 'nowrap',
-                                                                    overflow: 'hidden',
-                                                                    textOverflow: 'ellipsis',
-                                                                    display: 'block',
-                                                                }}
-                                                            >
-                                                                {user.email}
-                                                            </Typography>
-                                                        </Box>
-                                                        <Box sx={{ width: 64, textAlign: 'center' }}>
-                                                            <Checkbox
-                                                                checked={canView}
-                                                                onChange={() => toggleView(user.id)}
-                                                                inputProps={{ 'aria-label': `${user.name} can view` }}
-                                                            />
-                                                        </Box>
-                                                        <Box sx={{ width: 96, textAlign: 'center' }}>
-                                                            <Checkbox
-                                                                checked={canApprove}
-                                                                onChange={() => toggleApprove(user.id)}
-                                                                inputProps={{ 'aria-label': `${user.name} can approve or reject` }}
-                                                            />
-                                                        </Box>
+                                                        <Icon size={16} />
                                                     </Box>
-                                                );
-                                            })}
-                                        </Box>
-                                    ) : (
-                                        <Box sx={{ p: 3, textAlign: 'center' }}>
-                                            <Typography variant="body2" color="textSecondary">
-                                                {searchFilter ? 'No users found matching your search' : 'No users available'}
-                                            </Typography>
-                                        </Box>
-                                    )}
-                                </Paper>
-                            </Box>
-                        </Stack>
-                    </DialogContent>
-                    <DialogActions sx={{ px: 3, pb: 2, pt: 1 }}>
-                        <Button onClick={() => setEditDialogOpen(false)} disabled={editLoading} color="inherit">
-                            Cancel
-                        </Button>
-                        <Button
-                            onClick={handleSaveEdit}
-                            disabled={editLoading || !canSave}
-                            variant="contained"
-                            color="primary"
-                        >
-                            {editLoading ? 'Saving...' : hasChanges ? 'Save Changes' : 'No changes'}
-                        </Button>
-                    </DialogActions>
-                </Dialog>
+                                                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                                                        <Typography noWrap sx={{ fontSize: '0.84rem', fontWeight: 500 }}>
+                                                            {row.request_name}
+                                                        </Typography>
+                                                        {inheritedFrom && (
+                                                            <Typography noWrap sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+                                                                Same as {inheritedFrom}
+                                                            </Typography>
+                                                        )}
+                                                    </Box>
+                                                    <RoleSelect
+                                                        label={`Access for ${row.request_name}`}
+                                                        value={userEditor.draft[row.slug] ?? 'None'}
+                                                        disabled={Boolean(inheritedFrom)}
+                                                        actionOnly={type?.actionOnly}
+                                                        onChange={(access) =>
+                                                            setUserEditor((prev) =>
+                                                                prev ? { ...prev, draft: { ...prev.draft, [row.slug]: access } } : prev,
+                                                            )
+                                                        }
+                                                    />
+                                                </Box>
+                                            );
+                                        })}
+                                    </Box>
+                                </Box>
+                            );
+                        })}
+                    <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>
+                        Linked request types follow the users of the type they are linked to; edit that type instead.
+                    </Typography>
+                </ModalShell>
 
             </Box>
         </PermissionGuard>

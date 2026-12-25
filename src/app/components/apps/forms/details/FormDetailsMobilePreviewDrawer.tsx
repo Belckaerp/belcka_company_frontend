@@ -1,9 +1,12 @@
 import React from 'react';
-import { Box, Button, Drawer, IconButton, Stack, Typography } from '@mui/material';
-import { IconEdit, IconX } from '@tabler/icons-react';
+import { Box, Button } from '@mui/material';
+import Drawer, { PopupHeader } from '@/app/components/common/CenterDrawer';
+import { IconEdit } from '@tabler/icons-react';
+import { modalOutlinedBtnSx } from '@/app/components/apps/surveys/shared/FormModal';
 import MobilePreview from '../list/MobilePreview';
 import { DetailsForm } from './formDetailsTypes';
 
+// Preview of a form on a phone, in a centred popup (popup heading with the title, Edit and ✕).
 const FormDetailsMobilePreviewDrawer = ({
     form,
     open,
@@ -19,47 +22,32 @@ const FormDetailsMobilePreviewDrawer = ({
         anchor="right"
         open={open}
         onClose={onClose}
-        sx={{
-            '& .MuiDrawer-paper': {
-                width: { xs: '100%', sm: 420, md: 500 },
-                maxWidth: '100%',
-                bgcolor: '#fff',
-                display: 'flex',
-                flexDirection: 'column',
+        slotProps={{
+            paper: {
+                sx: {
+                    width: { xs: '100%', sm: 440, md: 500 },
+                    maxWidth: '100%',
+                    bgcolor: '#fff',
+                    display: 'flex',
+                    flexDirection: 'column',
+                },
             },
         }}
     >
-        <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
-            sx={{
-                px: 2,
-                py: 1.5,
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-                flexShrink: 0,
-            }}
-        >
-            <Stack direction="row" spacing={1.5} alignItems="center">
-                <IconButton size="small" onClick={onClose} aria-label="Close preview">
-                    <IconX size={18} />
-                </IconButton>
-                <Typography fontWeight={600} color="text.secondary">
-                    Mobile Preview
-                </Typography>
-            </Stack>
-            
-            <Button
-                variant="outlined"
-                size="small"
-                startIcon={<IconEdit size={16} />}
-                onClick={onEdit}
-                sx={{ borderRadius: 999, textTransform: 'none' }}
-            >
-                Edit
-            </Button>
-        </Stack>
+        <PopupHeader
+            title="Mobile preview"
+            onClose={onClose}
+            actions={
+                <Button
+                    variant="outlined"
+                    startIcon={<IconEdit size={16} />}
+                    onClick={onEdit}
+                    sx={[modalOutlinedBtnSx, { bgcolor: '#fff', flexShrink: 0 }]}
+                >
+                    Edit
+                </Button>
+            }
+        />
 
         <Box
             sx={{
@@ -70,7 +58,7 @@ const FormDetailsMobilePreviewDrawer = ({
                 justifyContent: 'center',
                 alignItems: 'flex-start',
                 px: { xs: 2, sm: 3 },
-                py: { xs: 3, md: 8 },
+                py: { xs: 3, md: 5 },
             }}
         >
             <MobilePreview title={form.name || ''} fields={form.fields || []} />

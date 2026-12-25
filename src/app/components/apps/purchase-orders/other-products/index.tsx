@@ -1,5 +1,7 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
+import { useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 import {
   Drawer,
   Box,
@@ -28,22 +30,22 @@ import {
   InputAdornment,
   Grid,
   Select,
-  MenuItem,
   FormControl,
+  ListItemIcon,
 } from "@mui/material";
 import {
   IconX,
   IconTrash,
   IconEdit,
   IconArrowLeft,
-  IconEye,
   IconSearch,
   IconFileExport,
   IconFileImport,
   IconFilter,
+  IconPlus,
 } from "@tabler/icons-react";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
@@ -54,6 +56,7 @@ import ExcelImportModal from "@/app/components/common/ExcelImportModal";
 import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 interface OtherProductsDrawerProps {
   open: boolean;
   onClose: () => void;
@@ -97,6 +100,7 @@ const OtherProductsDrawer = ({
   const [filterOpen, setFilterOpen] = useState(false);
   const [tempProject, setTempProject] = useState("");
   const [projects, setProjects] = useState<any[]>([]);
+  const [projectAddresses, setProjectAddresses] = useState<any[]>([]);
   const [openModel, setOpenModel] = useState(false);
 
   const handlePopoverOpen = (event: React.MouseEvent<HTMLElement>) => {
@@ -154,6 +158,25 @@ const OtherProductsDrawer = ({
     }
   };
 
+  // Project filter only offers projects of the addresses present in the loaded products.
+  const projectFilterOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const addressProject = new Map(
+        projectAddresses.map((a: any) => [String(a.id), String(a.project_id)]),
+      );
+      const projectIds = new Set(
+        data
+          .map((row) => addressProject.get(String(row?.address_id)))
+          .filter(Boolean),
+      );
+      return projects
+        .filter((proj) => projectIds.has(String(proj.id)))
+        .map((proj) => ({ value: proj.id.toString(), label: proj.name }));
+    }, [data, projects, projectAddresses]),
+    Boolean(selectedProject),
+    (o) => o.value,
+  );
+
   useEffect(() => {
     if (open) {
       const fetchResources = async () => {
@@ -161,6 +184,7 @@ const OtherProductsDrawer = ({
           const res = await api.get("/expense/get-resources");
           if (res.data) {
             setProjects(res.data.projects || []);
+            setProjectAddresses(res.data.addresses || []);
           }
         } catch (err) {
           console.error("Failed to fetch resources", err);
@@ -348,7 +372,7 @@ const OtherProductsDrawer = ({
             <Avatar
               src={item.user_image ? item.user_image : "/images/users/user.png"}
               alt={item.user_name}
-              sx={{ width: 36, height: 36 }}
+              sx={{ width: 32, height: 32 }}
             />
             <Typography variant="subtitle2" color="textPrimary">
               {item.user_name || "-"}
@@ -388,23 +412,43 @@ const OtherProductsDrawer = ({
     }),
     columnHelper.accessor("cost", {
       header: "Cost",
-      cell: (info) => <Typography ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => (
+        <Typography className="f-14" ml={1}>
+          {info.getValue() ?? "-"}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("qty", {
       header: "Qty",
-      cell: (info) => <Typography ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => (
+        <Typography className="f-14" ml={1}>
+          {info.getValue() ?? "-"}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("unit_of_qty", {
       header: "Unit",
-      cell: (info) => <Typography ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => (
+        <Typography className="f-14" ml={1}>
+          {info.getValue() ?? "-"}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("supplier_name", {
       header: "Supplier Name",
-      cell: (info) => <Typography ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => (
+        <Typography className="f-14" ml={1}>
+          {info.getValue() ?? "-"}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("supplier_code", {
       header: "Supplier Code",
-      cell: (info) => <Typography ml={1}>{info.getValue() ?? "-"}</Typography>,
+      cell: (info) => (
+        <Typography className="f-14" ml={1}>
+          {info.getValue() ?? "-"}
+        </Typography>
+      ),
     }),
     columnHelper.display({
       id: "actions",
@@ -477,10 +521,15 @@ const OtherProductsDrawer = ({
             justifyContent="space-between"
           >
             <Box display={"flex"} gap={1} alignItems={"center"}>
-              <IconButton onClick={onClose}>
-                <IconArrowLeft />
+              <IconButton size="small" onClick={onClose}>
+                <IconArrowLeft size={18} />
               </IconButton>
-              <Typography variant="h6" fontWeight={700} noWrap>
+              <Typography
+                fontSize="1rem"
+                fontWeight={500}
+                color="text.primary"
+                noWrap
+              >
                 Other Products
               </Typography>
               <TextField
@@ -508,9 +557,24 @@ const OtherProductsDrawer = ({
                   setTempProject(selectedProject);
                   setFilterOpen(true);
                 }}
-                sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+                sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
               >
                 <IconFilter width={18} />
+              </Button>
+              <Button
+                variant="contained"
+                onClick={exportProducts}
+                sx={{ mt: { xs: 1, sm: 0 } }}
+                startIcon={<IconFileExport size={16} />}
+              >
+                Export
+              </Button>
+              <Button
+                variant="contained"
+                startIcon={<IconFileImport size={16} />}
+                onClick={() => setOpenModel(true)}
+              >
+                Import
               </Button>
             </Box>
 
@@ -525,23 +589,11 @@ const OtherProductsDrawer = ({
                   Remove
                 </Button>
               )}
-              <Button
-                variant="contained"
-                onClick={exportProducts}
-                sx={{ mt: { xs: 1, sm: 0 } }}
-              >
-                <IconFileExport width={18} /> Export
-              </Button>
-              <Button
-                variant="contained"
-                startIcon={<IconFileImport width={18} />}
-                onClick={() => setOpenModel(true)}
-              >
-                Import
-              </Button>
+              <ColumnsButton onClick={handlePopoverOpen} />
               <Button
                 variant="contained"
                 color="primary"
+                startIcon={<IconPlus width={18} />}
                 onClick={() => {
                   setFormData({
                     product_name: "",
@@ -560,9 +612,6 @@ const OtherProductsDrawer = ({
               >
                 Add New
               </Button>
-              <IconButton onClick={handlePopoverOpen} color="primary">
-                <IconEye />
-              </IconButton>
               <Popover
                 open={Boolean(anchorEl2)}
                 anchorEl={anchorEl2}
@@ -658,10 +707,10 @@ const OtherProductsDrawer = ({
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "0.875rem",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
-                                fontWeight: 600,
+                                fontWeight: 500,
                               },
                             }}
                             onClick={(e) => e.stopPropagation()}
@@ -697,7 +746,7 @@ const OtherProductsDrawer = ({
                                   backgroundColor: "#f8fafc",
                                 },
                                 "& .MuiFormControlLabel-label": {
-                                  fontSize: "14px",
+                                  fontSize: "0.875rem",
                                   lineHeight: 1.35,
                                   whiteSpace: "nowrap",
                                 },
@@ -723,8 +772,8 @@ const OtherProductsDrawer = ({
                   </FormGroup>
                 </Box>
               </Popover>
-              <IconButton onClick={onClose}>
-                <IconX />
+              <IconButton size="small" onClick={onClose}>
+                <IconX size={18} />
               </IconButton>
             </Stack>
           </Box>
@@ -742,7 +791,11 @@ const OtherProductsDrawer = ({
                           align="left"
                           sx={{ py: 1.5 }}
                         >
-                          <Typography variant="subtitle2" fontWeight={600}>
+                          <Typography
+                            variant="subtitle2"
+                            fontWeight={500}
+                            component="div"
+                          >
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -828,7 +881,7 @@ const OtherProductsDrawer = ({
             <IconButton
               aria-label="close"
               onClick={() => setFilterOpen(false)}
-              size="large"
+              size="small"
               sx={{
                 position: "absolute",
                 right: 12,
@@ -836,29 +889,20 @@ const OtherProductsDrawer = ({
                 color: (theme) => theme.palette.grey[900],
                 backgroundColor: "transparent",
                 zIndex: 10,
-                width: 50,
-                height: 50,
               }}
             >
-              <IconX size={40} style={{ width: 40, height: 40 }} />
+              <IconX size={18} />
             </IconButton>
           </DialogTitle>
           <DialogContent>
             <Stack spacing={2} mt={1}>
-              <TextField
-                select
+              <FilterSelect
                 label="Project"
+                placeholder="All Projects"
                 value={tempProject}
-                onChange={(e) => setTempProject(e.target.value)}
-                fullWidth
-              >
-                <MenuItem value="">All Projects</MenuItem>
-                {projects.map((proj) => (
-                  <MenuItem key={proj.id} value={proj.id.toString()}>
-                    {proj.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+                options={projectFilterOptions}
+                onChange={(v) => setTempProject(v)}
+              />
             </Stack>
           </DialogContent>
 

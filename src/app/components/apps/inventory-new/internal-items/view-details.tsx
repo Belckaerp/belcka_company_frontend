@@ -4,8 +4,6 @@ import {
   Box,
   Button,
   Divider,
-  Drawer,
-  IconButton,
   Stack,
   Table,
   TableBody,
@@ -16,12 +14,11 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
-  IconArrowLeft,
   IconEdit,
   IconPlus,
   IconStarFilled,
-  IconX,
 } from "@tabler/icons-react";
 import Image from "next/image";
 import { money, qty } from "../shared/useInventoryOptions";
@@ -117,23 +114,16 @@ const InternalItemDetails: React.FC<InternalItemDetailsProps> = ({
       PaperProps={{
         sx: {
           width: { xs: "100%", sm: 600, md: 680 },
-          borderRadius: 0,
-          boxShadow: "none",
+          bgcolor: "#fff",
         },
       }}
     >
-      <Box p={3} pt={2} height="100%" display="flex" flexDirection="column">
-        <Box display="flex" alignItems="center" justifyContent="space-between">
-          <Box display="flex" alignItems="center">
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
-            </IconButton>
-            <Typography variant="h6" fontWeight={700}>
-              Internal Item Details
-            </Typography>
-          </Box>
-          <Box display="flex" alignItems="center" gap={1}>
-            {item && (
+      <Box display="flex" flexDirection="column" height="100%" minHeight={0}>
+        <PopupHeader
+          title="Internal Item Details"
+          onClose={onClose}
+          actions={
+            item && (
               <Button
                 variant="contained"
                 size="small"
@@ -143,15 +133,12 @@ const InternalItemDetails: React.FC<InternalItemDetailsProps> = ({
               >
                 Edit
               </Button>
-            )}
-            <IconButton onClick={onClose}>
-              <IconX />
-            </IconButton>
-          </Box>
-        </Box>
+            )
+          }
+        />
 
         {item && (
-          <Box flex={1} overflow="auto" sx={{ pr: 1, mt: 1 }}>
+          <Box sx={popupBodySx}>
             <Typography
               variant="body2"
               sx={{
@@ -227,7 +214,7 @@ const InternalItemDetails: React.FC<InternalItemDetailsProps> = ({
               mt={2}
               mb={1}
             >
-              <Typography variant="subtitle2" fontWeight={700}>
+              <Typography variant="subtitle2" fontWeight={600}>
                 Supplier items ({supplierItems.length})
               </Typography>
               <Button
@@ -253,7 +240,7 @@ const InternalItemDetails: React.FC<InternalItemDetailsProps> = ({
 
             <Divider />
 
-            <Typography variant="subtitle2" fontWeight={700} mt={2} mb={1}>
+            <Typography variant="subtitle2" fontWeight={600} mt={2} mb={1}>
               Stores ({storeItems.length})
             </Typography>
             {storeItems.length === 0 ? (

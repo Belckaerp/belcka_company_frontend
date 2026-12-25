@@ -30,7 +30,7 @@ export default function AppInfo() {
                             lg: 8
                         }}>
                         <Typography color="primary.main" textTransform="uppercase" fontSize="13px">Contact Details</Typography>
-                        <Typography variant="h1" mb={3} lineHeight={1.4} fontWeight={700} sx={{
+                        <Typography variant="h1" mb={3} lineHeight={1.4} fontWeight={600} sx={{
                             fontSize: {
                                 xs: '34px', sm: '48px', lg: '56px'
                             }

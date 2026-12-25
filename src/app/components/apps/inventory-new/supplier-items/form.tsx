@@ -126,7 +126,6 @@ const SupplierItemDrawer: React.FC<SupplierItemDrawerProps> = ({
             value={formData.supplier_id}
             onChange={(e: any) => set("supplier_id", e.target.value)}
             fullWidth
-            size="small"
             slotProps={{ select: { displayEmpty: true } }}
           >
             <MenuItem value="" disabled>
@@ -209,7 +208,6 @@ const SupplierItemDrawer: React.FC<SupplierItemDrawerProps> = ({
         <Box display="flex" alignItems="center" gap={1}>
           <Autocomplete
             multiple
-            size="small"
             fullWidth
             disableCloseOnSelect
             filterSelectedOptions
@@ -300,7 +298,6 @@ const SupplierItemDrawer: React.FC<SupplierItemDrawerProps> = ({
               value={formData.pack_unit_id}
               onChange={(e: any) => set("pack_unit_id", e.target.value)}
               fullWidth
-              size="small"
               sx={{ minWidth: 160 }}
             >
               <MenuItem value="">-</MenuItem>

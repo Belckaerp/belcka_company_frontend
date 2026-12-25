@@ -71,7 +71,13 @@ const PhotoChecksTab: React.FC<{
                             startIcon={<IconCameraUp size={16} />}
                             onClick={() => setAsking(true)}
                             disabled={!vehicle.driver_id}
-                            title={vehicle.driver_id ? undefined : 'Assign a driver first'}
+                            title={
+                                vehicle.driver_id
+                                    ? undefined
+                                    : vehicle.driver_name
+                                      ? `${vehicle.driver_name} has no account, so the app can't ask them`
+                                      : 'Assign a driver first'
+                            }
                         >
                             Ask for a check now
                         </Button>
@@ -94,7 +100,7 @@ const PhotoChecksTab: React.FC<{
                                     useFlexGap
                                     mb={1}
                                 >
-                                    <Typography fontWeight={700}>{formatDate(c.date)}</Typography>
+                                    <Typography fontWeight={600}>{formatDate(c.date)}</Typography>
                                     <Typography variant="body2" color="textSecondary">
                                         · <PersonInline name={c.created_by} image={c.created_by_image} /> ·{' '}
                                         {formatMiles(c.mileage)}

@@ -25,7 +25,7 @@ import {
   Typography,
   CircularProgress,
 } from "@mui/material";
-import { IconChevronDown, IconChevronUp, IconDownload, IconSignature } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronUp, IconDownload, IconInfoCircle, IconSignature } from "@tabler/icons-react";
 import { alpha } from "@mui/material/styles";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
@@ -154,26 +154,26 @@ const UserContracts = ({ userId, active, canEdit }: Props) => {
   const pendingCount = companies.filter((c) => c.status === "WAITING" || c.status === "DETAILS_MISSING").length;
 
   return (
-    <Stack spacing={2.5} p={2.5}>
+    <Stack spacing={2} p={2}>
       <Box>
-        <Typography variant="h6">Contract status</Typography>
-        <Typography variant="body2" color="textSecondary">
+        <Typography className="f-14" fontWeight={500} color="text.primary">Contract status</Typography>
+        <Typography fontSize="0.8125rem" color="textSecondary">
           A user can have several contracts to sign.
           {pendingCount ? ` ${pendingCount} waiting.` : ""}
         </Typography>
       </Box>
 
-      <Grid container spacing={2}>
+      <Grid container spacing={1.5}>
         {companies.map((c) => {
           const style = STATUS_STYLE[c.status];
           return (
             <Grid key={`${c.company_id}-${c.template_id ?? "none"}`} size={{ xs: 12, md: 6, xl: 4 }}>
               <Stack
-                spacing={1.25}
+                spacing={1}
                 sx={{
                   height: "100%",
-                  p: 2,
-                  borderRadius: 2,
+                  p: 1.5,
+                  borderRadius: "8px",
                   border: 1,
                   borderColor: style.border,
                   bgcolor: (theme) =>
@@ -181,7 +181,7 @@ const UserContracts = ({ userId, active, canEdit }: Props) => {
                 }}
               >
                 <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-                  <Typography fontWeight={700}>
+                  <Typography className="f-14" fontWeight={500}>
                     {c.template_title ?? "No contract"}
                     {c.current_version_no ? ` · v${c.current_version_no}` : ""}
                   </Typography>
@@ -191,11 +191,11 @@ const UserContracts = ({ userId, active, canEdit }: Props) => {
                 <Stack spacing={0.5}>
                   {c.status === "SIGNED" && c.signed && (
                     <>
-                      <Typography variant="body2" color="textSecondary">
+                      <Typography fontSize="0.8125rem" color="textSecondary">
                         Signed {c.signed.signed_at}
                       </Typography>
                       {c.signed.expires_at && (
-                        <Typography variant="body2" color="textSecondary">
+                        <Typography fontSize="0.8125rem" color="textSecondary">
                           Expires {c.signed.expires_at}
                         </Typography>
                       )}
@@ -204,41 +204,41 @@ const UserContracts = ({ userId, active, canEdit }: Props) => {
                   {(c.status === "WAITING" || c.status === "DETAILS_MISSING") && (
                     <>
                       {c.change_note && (
-                        <Typography variant="body2" sx={{ whiteSpace: "pre-line", wordBreak: "break-word" }}>
+                        <Typography fontSize="0.8125rem" sx={{ whiteSpace: "pre-line", wordBreak: "break-word" }}>
                           <b>What changed:</b> {c.change_note}
                         </Typography>
                       )}
                       {c.pending && (
-                        <Typography variant="body2" color="textSecondary">
+                        <Typography fontSize="0.8125rem" color="textSecondary">
                           Asked {c.pending.requested_at}
                           {c.pending.reminder_count ? ` · reminded ${c.pending.reminder_count}×` : ""}
                         </Typography>
                       )}
                       {c.blocks_start_work && (
-                        <Typography variant="body2" color="error.main" fontWeight={600}>
+                        <Typography fontSize="0.8125rem" color="error.main" fontWeight={500}>
                           Start work blocked
                         </Typography>
                       )}
                     </>
                   )}
                   {c.status === "DETAILS_MISSING" && (
-                    <Typography variant="body2">
+                    <Typography fontSize="0.8125rem">
                       <b>Missing:</b> {c.missing_company_fields.join(", ")}
                     </Typography>
                   )}
                   {c.status === "NOT_REQUIRED" && (
-                    <Typography variant="body2" color="textSecondary">
+                    <Typography fontSize="0.8125rem" color="textSecondary">
                       {c.requirement?.reason || "Not selected to sign"}
                       {c.requirement?.valid_until ? ` · until ${c.requirement.valid_until}` : ""}
                     </Typography>
                   )}
                   {c.status === "NO_TEMPLATE" && (
-                    <Typography variant="body2" color="textSecondary">
+                    <Typography fontSize="0.8125rem" color="textSecondary">
                       Publish a contract template for this company first.
                     </Typography>
                   )}
                   {c.status === "NOT_ENABLED" && (
-                    <Typography variant="body2" color="textSecondary">
+                    <Typography fontSize="0.8125rem" color="textSecondary">
                       Contract signing is switched off for this company.
                     </Typography>
                   )}
@@ -300,11 +300,11 @@ const UserContracts = ({ userId, active, canEdit }: Props) => {
       </Grid>
 
       <Box>
-        <Typography variant="h6" mb={1}>
+        <Typography className="f-14" fontWeight={500} color="text.primary" mb={1}>
           Signing history
         </Typography>
-        <TableContainer sx={{ border: 1, borderColor: "divider", borderRadius: 2 }}>
-          <Table size="small">
+        <TableContainer sx={{ border: 1, borderColor: "divider", borderRadius: "8px" }}>
+          <Table size="small" className="keep-column-widths">
             <TableHead>
               <TableRow>
                 <TableCell padding="checkbox" />
@@ -386,7 +386,7 @@ const UserContracts = ({ userId, active, canEdit }: Props) => {
                                 <Typography variant="caption" color="textSecondary">
                                   {label}
                                 </Typography>
-                                <Typography variant="body2" sx={{ wordBreak: "break-all", fontFamily: label === "Document hash" ? "monospace" : undefined }}>
+                                <Typography fontSize="0.8125rem" sx={{ wordBreak: "break-all", fontFamily: label === "Document hash" ? "monospace" : undefined }}>
                                   {value || "—"}
                                 </Typography>
                               </Grid>
@@ -402,7 +402,7 @@ const UserContracts = ({ userId, active, canEdit }: Props) => {
                                       <Typography variant="caption" color="textSecondary">
                                         {a.label}
                                       </Typography>
-                                      <Typography variant="body2" sx={{ wordBreak: "break-word", whiteSpace: "pre-line" }}>
+                                      <Typography fontSize="0.8125rem" sx={{ wordBreak: "break-word", whiteSpace: "pre-line" }}>
                                         {a.display || "—"}
                                       </Typography>
                                     </Grid>
@@ -420,7 +420,7 @@ const UserContracts = ({ userId, active, canEdit }: Props) => {
               {!history.length && (
                 <TableRow>
                   <TableCell colSpan={7}>
-                    <Typography variant="body2" color="textSecondary" py={1}>
+                    <Typography fontSize="0.8125rem" color="textSecondary" py={1}>
                       No signed contracts yet.
                     </Typography>
                   </TableCell>
@@ -429,7 +429,7 @@ const UserContracts = ({ userId, active, canEdit }: Props) => {
             </TableBody>
           </Table>
         </TableContainer>
-        <Alert severity="info" sx={{ mt: 1.5 }}>
+        <Alert severity="info" sx={{ mt: 1.5 }} icon={<IconInfoCircle size={18} />}>
           PDFs are private. Only this user and managers with permission for that company can download them.
         </Alert>
       </Box>

@@ -28,7 +28,6 @@ import {
     DialogTitle,
     DialogContent,
     Dialog,
-    Drawer,
     Autocomplete,
     Menu,
     ListItemIcon,
@@ -39,6 +38,7 @@ import {
     Tooltip,
     Badge,
 } from '@mui/material';
+import Drawer, {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import {
     createColumnHelper} from '@tanstack/react-table';
 import {flexRender} from '@/utils/flexRender';
@@ -48,7 +48,6 @@ import {
     writeListingTableState,
 } from '@/utils/listingTableStateStorage';
 import {
-    IconArrowLeft,
     IconFilter,
     IconSearch,
     IconTrash,
@@ -56,11 +55,15 @@ import {
     IconX,
     IconDotsVertical,
     IconUsersMinus,
-    IconEye,
     IconChevronUp,
     IconChevronDown,
     IconLock,
-    IconSettings,
+    IconCheck,
+    IconFileText,
+    IconPaperclip,
+    IconPhoneCall,
+    IconShieldCheck,
+    IconUserPlus,
 } from '@tabler/icons-react';
 import api from '@/utils/axios';
 import { isHiddenPermission } from '@/lib/permissions';
@@ -70,6 +73,8 @@ import customParseFormat from 'dayjs/plugin/customParseFormat';
 import {Avatar} from '@mui/material';
 import Link from 'next/link';
 import { getUserDetailsHref } from '@/utils/userDetailsRoute';
+import ColumnsButton from '@/app/components/common/ColumnsButton';
+import HrEmployeeDrawer from '@/app/components/apps/hr-employee-drawer';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import toast from 'react-hot-toast';
 import {useSession} from 'next-auth/react';
@@ -84,7 +89,6 @@ import {AxiosResponse} from 'axios';
 import {usePersistentColumnVisibility} from '@/hooks/usePersistentColumnVisibility';
 import Image from 'next/image';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
-import UserSettingDrawer from './user-setting-drawer';
 
 dayjs.extend(customParseFormat);
 
@@ -97,10 +101,15 @@ export interface Permission {
 }
 
 import {useServerTable} from '@/hooks/useServerTable';
-import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
+import TablePaginationFooter, {normalizePageSize} from '@/app/components/common/TablePaginationFooter';
 import {useTranslation} from 'react-i18next';
+import {userFilterOptions} from '@/utils/userSearch';
 
 export interface UserList {
+    // HR > Employees only (filters_for=hr_employees).
+    right_to_work_checked?: boolean;
+    missing_documents?: string[];
+    emergency_contact?: {name: string; phone: string | null} | null;
     group_id?: number | null;
     group_name?: string | null;
     is_working: boolean;
@@ -237,6 +246,10 @@ const USER_COLUMN_TRANSLATION_KEYS: Record<string, string> = {
     ninNumber: 'Nin Number',
     utrNumber: 'Utr Number',
     status: 'Status',
+    rightToWork: 'Right to Work',
+    missingDocuments: 'Missing Documents',
+    emergencyContact: 'Emergency Contact',
+    contact: 'Contact',
 };
 
 const getUserColumnTranslationKey = (columnId: string) =>
@@ -246,7 +259,13 @@ const getUserColumnTranslationKey = (columnId: string) =>
         .replace(/^./, (str) => str.toUpperCase())
         .trim();
 
-const TablePagination = () => {
+// hrMode: the HR > Employees tab (header, quick filters, Right to Work and document columns).
+const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
+    const [hrFilter, setHrFilter] = useState<'' | 'rtw' | 'missing' | 'contact'>('');
+    const [hrCounts, setHrCounts] = useState<{all: number; rtw: number; missing: number; contact: number} | null>(null);
+    const [rtwSaving, setRtwSaving] = useState<number | null>(null);
+    // HR mode: a row opens the employee details bottom sheet instead of the profile page.
+    const [drawerUserId, setDrawerUserId] = useState<number | null>(null);
     const {t} = useTranslation();
     const [data, setData] = useState<UserList[]>([]);
     const [isAdmin, setIsAdmin] = useState<boolean>(false);
@@ -314,6 +333,9 @@ const TablePagination = () => {
     const [lastName, setlastName] = useState('');
     const [selectedTeam, setSelectedTeam] = useState<any>(0);
     const [selectedTrade, setSelectedTrade] = useState<any>(0);
+    // Permission set picked in the invite form (empty = the company's default set).
+    const [inviteSets, setInviteSets] = useState<{ id: number; name: string; type: string; is_default: boolean; web_count: number; app_count: number }[]>([]);
+    const [inviteSetId, setInviteSetId] = useState<number | ''>('');
     const [phone, setPhone] = useState('');
     const [extension, setExtension] = useState('+44');
     const [nationalPhone, setNationalPhone] = useState('');
@@ -328,7 +350,6 @@ const TablePagination = () => {
     const openMenu = Boolean(anchorEl);
     // Permissions drawer state
     const [permissionsDrawerOpen, setPermissionsDrawerOpen] = useState(false);
-    const [userSettingDrawerOpen, setUserSettingDrawerOpen] = useState(false);
     const [selectedUserPermissions, setSelectedUserPermissions] =
         useState<UserList | null>(null);
     const [permissionSearch, setPermissionSearch] = useState('');
@@ -380,7 +401,8 @@ const TablePagination = () => {
         const requestId = ++fetchRequestIdRef.current;
         setFetchUser(true);
         try {
-            let url = `user/get-user-lists?page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}&filters_for=users_list`;
+            let url = `user/get-user-lists?page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}&filters_for=${hrMode ? 'hr_employees' : 'users_list'}`;
+            if (hrMode && hrFilter) url += `&hr_filter=${hrFilter}`;
             const resolveSelectedIds = (
                 selectedValues: string[],
                 options: any[],
@@ -447,6 +469,7 @@ const TablePagination = () => {
                 setPermissionUserType(res.data.permission_user_type || '');
                 setColumnAccessLoaded(true);
 
+                if (res.data.hr_counts) setHrCounts(res.data.hr_counts);
                 if (res.data.total_users !== undefined) {
                     setTotalUsersListCount(res.data.total_users);
                 }
@@ -590,6 +613,18 @@ const TablePagination = () => {
         setSelectedUser(null);
     };
 
+    // Sets offered in the invite form (company admins only; Admin is given with "Make admin").
+    useEffect(() => {
+        if (!inviteUser || !isAuthenticatedUserAdmin) return;
+        api.get('permission-sets/get')
+            .then((res) => {
+                const list = (res.data.info || []).filter((s: any) => s.type !== 'admin');
+                setInviteSets(list);
+                setInviteSetId(list.find((s: any) => s.is_default)?.id ?? '');
+            })
+            .catch(() => setInviteSets([]));
+    }, [inviteUser, isAuthenticatedUserAdmin]);
+
     const formatDate = (date?: Date | string | null) => {
         if (!date) return '-';
         try {
@@ -612,6 +647,7 @@ const TablePagination = () => {
                 trade_id: selectedTrade.id,
                 phone: nationalPhone,
                 extension: extension,
+                permission_set_id: inviteSetId || null,
             };
 
             const response = await api.post('invite-user', payload);
@@ -843,6 +879,144 @@ const TablePagination = () => {
         );
     };
 
+    const toggleRightToWork = async (userIdToSet: number, checked: boolean) => {
+        setRtwSaving(userIdToSet);
+        try {
+            const res = await api.post('user/right-to-work', {user_id: userIdToSet, checked});
+            toast.success(res.data.message);
+            setData((prev) => prev.map((row) => (row.id === userIdToSet ? {...row, right_to_work_checked: checked} : row)));
+            setHrCounts((prev) => (prev ? {...prev, rtw: prev.rtw + (checked ? -1 : 1)} : prev));
+        } catch {
+            // shown by the API interceptor
+        } finally {
+            setRtwSaving(null);
+        }
+    };
+
+    const hrColumns = [
+        columnHelper.accessor((row) => row.right_to_work_checked, {
+            id: 'rightToWork',
+            header: () => (
+                <Typography variant="subtitle2" noWrap>
+                    {t('Right to Work')}
+                </Typography>
+            ),
+            cell: (info) => {
+                const row = info.row.original;
+                const checked = !!row.right_to_work_checked;
+                return (
+                    <Stack direction="row" alignItems="center" gap={0.75}>
+                        <Button
+                            size="small"
+                            disabled={rtwSaving === row.id}
+                            onClick={() => toggleRightToWork(row.id, !checked)}
+                            startIcon={checked ? <IconCheck size={14}/> : <IconShieldCheck size={14}/>}
+                            sx={{
+                                textTransform: 'none',
+                                fontWeight: 600,
+                                fontSize: '0.77rem',
+                                borderRadius: '6px',
+                                px: 1,
+                                py: 0.25,
+                                minWidth: 0,
+                                bgcolor: checked ? '#e3f2e9' : '#fff0d4',
+                                color: checked ? '#30775b' : '#956208',
+                                '&:hover': {bgcolor: checked ? '#d3ebdc' : '#ffe6b8'},
+                            }}
+                        >
+                            {checked ? t('Checked') : t('To check')}
+                        </Button>
+                        <Tooltip title={t('Open documents')}>
+                            <IconButton size="small" onClick={() => setDrawerUserId(row.id)} aria-label={t('Open documents')}>
+                                <IconPaperclip size={15}/>
+                            </IconButton>
+                        </Tooltip>
+                    </Stack>
+                );
+            },
+        }),
+        columnHelper.accessor((row) => (row.missing_documents ?? []).length, {
+            id: 'missingDocuments',
+            header: () => (
+                <Typography variant="subtitle2" noWrap>
+                    {t('Missing Documents')}
+                </Typography>
+            ),
+            cell: (info) => {
+                const missing: string[] = info.row.original.missing_documents ?? [];
+                return (
+                    <Tooltip title={missing.length ? missing.join(', ') : t('No missing document records')}>
+                        <Stack
+                            direction="row"
+                            alignItems="center"
+                            gap={0.6}
+                            sx={{
+                                display: 'inline-flex',
+                                borderRadius: '6px',
+                                px: 1.1,
+                                py: 0.6,
+                                fontSize: '0.79rem',
+                                fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                                bgcolor: missing.length ? '#fff1d9' : '#e6f4ec',
+                                color: missing.length ? '#a6650a' : '#287b50',
+                            }}
+                        >
+                            {missing.length ? <IconFileText size={15}/> : <IconCheck size={15}/>}
+                            {missing.length ? `${missing.length} ${t('missing')}` : t('Complete')}
+                        </Stack>
+                    </Tooltip>
+                );
+            },
+        }),
+        columnHelper.accessor((row) => row.emergency_contact?.name ?? '', {
+            id: 'emergencyContact',
+            header: () => (
+                <Typography variant="subtitle2" noWrap>
+                    {t('Emergency Contact')}
+                </Typography>
+            ),
+            cell: (info) => {
+                const row = info.row.original;
+                const contact = row.emergency_contact;
+                return contact?.name ? (
+                    <Box sx={{minWidth: 0}}>
+                        <Typography className="f-14" noWrap>{contact.name}</Typography>
+                        <Typography variant="caption" color="text.secondary" noWrap>{contact.phone || t('No phone')}</Typography>
+                    </Box>
+                ) : (
+                    <Link
+                        href={getUserDetailsHref(row.id)}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            setDrawerUserId(row.id);
+                        }}
+                        style={{color: '#1e4db7', fontSize: '0.82rem', whiteSpace: 'nowrap'}}
+                    >
+                        + {t('Add contact')}
+                    </Link>
+                );
+            },
+        }),
+        columnHelper.accessor((row) => row.email ?? '', {
+            id: 'contact',
+            header: () => (
+                <Typography variant="subtitle2" noWrap>
+                    {t('Contact')}
+                </Typography>
+            ),
+            cell: (info) => {
+                const row = info.row.original;
+                return (
+                    <Box sx={{minWidth: 0, maxWidth: 220}}>
+                        <Typography className="f-14" noWrap title={row.email ?? ''}>{row.email || '—'}</Typography>
+                        <Typography variant="caption" color="text.secondary" noWrap>{row.phone || '—'}</Typography>
+                    </Box>
+                );
+            },
+        }),
+    ];
+
     const columns = [
         {
             id: 'select',
@@ -916,7 +1090,15 @@ const TablePagination = () => {
 
                 return (
                     <Stack direction="row" alignItems="center" spacing={4}>
-                        <Link href={getUserDetailsHref(user.id)} passHref>
+                        <Link
+                            href={getUserDetailsHref(user.id)}
+                            passHref
+                            onClick={(e) => {
+                                if (!hrMode) return;
+                                e.preventDefault();
+                                setDrawerUserId(user.id);
+                            }}
+                        >
                             <Stack
                                 direction="row"
                                 alignItems="center"
@@ -946,7 +1128,7 @@ const TablePagination = () => {
                                                 : '/images/users/user.png'
                                         }
                                         alt={user?.name}
-                                        sx={{width: 36, height: 36, cursor: 'pointer'}}
+                                        sx={{width: 32, height: 32, cursor: 'pointer'}}
                                     />
                                 </Badge>
                                 <Box>
@@ -956,7 +1138,10 @@ const TablePagination = () => {
                                         sx={{
                                             cursor: 'pointer',
                                             '&:hover': {color: '#173f98'},
-                                            width: 190,
+                                            maxWidth: 190,
+                                            whiteSpace: 'nowrap',
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
                                         }}
                                     >
                                         {user.name ?? '-'}
@@ -977,7 +1162,7 @@ const TablePagination = () => {
                                             overflow: 'hidden',
                                             textOverflow: 'ellipsis',
                                             wordBreak: 'break-word',
-                                        }} color="textSecondary" variant="subtitle1" width={190}>
+                                        }} color="textSecondary" variant="subtitle1" maxWidth={190}>
                                             {user.trade_name ? t(user.trade_name) : '-'}
                                         </Typography>
                                     </Tooltip>
@@ -1065,6 +1250,8 @@ const TablePagination = () => {
                 );
             },
         }),
+
+        ...(hrMode ? hrColumns : []),
 
         columnHelper.accessor((row) => row.date_of_birth, {
             id: 'DOB',
@@ -1477,7 +1664,7 @@ const TablePagination = () => {
                                 variant="caption"
                                 color="error"
                                 display="block"
-                                fontSize={14}
+                                fontSize="0.875rem"
                                 mt={0.5}
                             >
                                 {dayjs(lastWorkedDate).format('DD/MM/YYYY')}
@@ -1489,14 +1676,18 @@ const TablePagination = () => {
         }),
     ];
     const getColumnVisibilityKey = (userId?: number | string) =>
-        userId ? `cv_${userId}_users` : 'cv_users';
+        `cv_${userId ? `${userId}_` : ''}${hrMode ? 'hr_employees' : 'users'}`;
     const columnVisibilityKey = getColumnVisibilityKey(userId);
 
     // Always keep the row-select checkbox column visible. limitedVisibility used to
     // mark every non-limited column (including `select`) as false, so after hide/show
     // or remount the cookie merge hid the checkbox column.
     const alwaysVisibleColumns = useMemo(() => ['select'], []);
-    const limitedColumns = new Set(['name', 'user_code', 'email', 'phone', 'groups']);
+    const limitedColumns = new Set(
+        hrMode
+            ? ['name', 'teamName', 'groups', 'rightToWork', 'missingDocuments', 'emergencyContact', 'contact']
+            : ['name', 'user_code', 'email', 'phone', 'groups'],
+    );
     const limitedVisibility = useMemo(
         () =>
             columns.reduce((acc, col) => {
@@ -1548,6 +1739,7 @@ const TablePagination = () => {
             teams.length,
             trade.length,
             isTableStateReady,
+            hrFilter,
         ],
         state: {columnVisibility},
         onColumnVisibilityChange,
@@ -1589,7 +1781,7 @@ const TablePagination = () => {
         ) {
             setPagination({
                 pageIndex: savedPagination.pageIndex,
-                pageSize: savedPagination.pageSize,
+                pageSize: normalizePageSize(savedPagination.pageSize),
             });
         }
 
@@ -1711,16 +1903,7 @@ const TablePagination = () => {
                     isOptionEqualToValue={(option, selectedOption) =>
                         String(option.id) === String(selectedOption.id)
                     }
-                    filterOptions={(list, state) => {
-                        const query = state.inputValue.trim().toLowerCase();
-                        if (!query) return list;
-
-                        return list.filter((option) =>
-                            `${option.name} ${option.user_code ?? ''}`
-                                .toLowerCase()
-                                .includes(query),
-                        );
-                    }}
+                    filterOptions={userFilterOptions}
                     onChange={(_, selected) => {
                         handleFilterValueChange(
                             key,
@@ -1782,7 +1965,7 @@ const TablePagination = () => {
                                                 undefined
                                             }
                                             alt={option.name}
-                                            sx={{width: 32, height: 32, fontSize: '14px'}}
+                                            sx={{width: 32, height: 32, fontSize: "0.875rem"}}
                                         >
                                             {option.name?.[0]?.toUpperCase()}
                                         </Avatar>
@@ -1896,18 +2079,39 @@ const TablePagination = () => {
         );
     };
 
+    const hrQuickFilters = [
+        {value: '' as const, label: t('All employees'), count: hrCounts?.all, icon: null},
+        {value: 'rtw' as const, label: t('Right to Work to check'), count: hrCounts?.rtw, icon: IconShieldCheck},
+        {value: 'missing' as const, label: t('Missing documents'), count: hrCounts?.missing, icon: IconFileText},
+        {value: 'contact' as const, label: t('Contact missing'), count: hrCounts?.contact, icon: IconPhoneCall},
+    ];
+
     return (
             <Box
                 sx={{
-                    height: 'calc(100vh - 100px)',
+                    height: 'calc(100vh - var(--page-offset, 100px))',
                     display: 'flex',
                     flexDirection: 'column',
                 }}
             >
+                {hrMode && (
+                    <Stack direction={{xs: 'column', sm: 'row'}} alignItems={{sm: 'center'}} gap={1.5} sx={{px: 2, pt: 2, pb: 1.5}}>
+                        <Box sx={{flex: 1}}>
+                            <Typography sx={{fontSize: '1.5rem', fontWeight: 500, letterSpacing: '-0.35px'}}>{t('Employees')}</Typography>
+                            <Typography sx={{fontSize: '0.86rem', color: 'text.secondary', mt: 0.5}}>
+                                {hrCounts?.all ?? totalRows} {t('active employees')}
+                            </Typography>
+                        </Box>
+                        <Button variant="outlined" component={Link} href="/apps/hr/employees/archive" startIcon={<IconUsersMinus size={16}/>}>
+                            {t('Archived employees')}
+                        </Button>
+                        <Button variant="contained" onClick={() => setInviteUser(true)} startIcon={<IconUserPlus size={17}/>}>
+                            {t('Invite employee')}
+                        </Button>
+                    </Stack>
+                )}
                 <Stack
-                    mr={2}
-                    ml={2}
-                    mb={2}
+                    className="list-toolbar"
                     justifyContent="space-between"
                     direction={{xs: 'column', sm: 'row'}}
                     spacing={{xs: 1, sm: 2, md: 4}}
@@ -1947,7 +2151,7 @@ const TablePagination = () => {
                                 setTempFilters(filters);
                                 setOpen(true);
                             }}
-                            sx={{mt: {xs: 1, sm: 0}, ml: 1, minWidth: '40px', px: 1}}
+                            sx={{mt: {xs: 1, sm: 0}, ml: 1, minWidth: 32, px: 0}}
                         >
                             <IconFilter width={18}/>
                         </Button>
@@ -1959,15 +2163,96 @@ const TablePagination = () => {
                                 sx={{
                                     mt: {xs: 1, sm: 0},
                                     ml: 1,
-                                    minHeight: 34,
-                                    height: 34,
-                                    minWidth: 64,
-                                    px: 1.5,
+                                    minWidth: 32,
+                                    px: 0,
                                 }}
                                 aria-label={t('Clear filters')}
                             >
                                 <IconX size={18}/>
                             </Button>
+                        )}
+                        {selectedRowIds.size > 0 && (
+                            <>
+                                <Button
+                                    size="medium"
+                                    variant="contained"
+                                    color="primary"
+                                    sx={{
+                                        px: 2,
+                                        ml: 1,
+                                    }}
+                                    onClick={handleExportClick}
+                                    endIcon={
+                                        openModel ? (
+                                            <IconChevronUp size={20}/>
+                                        ) : (
+                                            <IconChevronDown size={20}/>
+                                        )
+                                    }
+                                >
+                                    <Typography sx={{fontWeight: 600}}>{t('Export')}</Typography>
+                                </Button>
+                                <Menu
+                                    anchorEl={anchorEl3}
+                                    open={openModel}
+                                    onClose={() => handleExportClose('')}
+                                    anchorOrigin={{
+                                        vertical: 'bottom',
+                                        horizontal: 'right',
+                                    }}
+                                    transformOrigin={{
+                                        vertical: 'top',
+                                        horizontal: 'right',
+                                    }}
+                                >
+                                    <MenuItem onClick={() => handleExportClose('excel')}>
+                                        {t('Excel')}
+                                    </MenuItem>
+                                    <MenuItem onClick={() => handleExportClose('pdf')}>
+                                        {t('PDF')}
+                                    </MenuItem>
+                                </Menu>
+                            </>
+                        )}
+                        {hrMode && (
+                            <Stack direction="row" gap={0.75} sx={{ml: 1.5, overflowX: 'auto', scrollbarWidth: 'none'}}>
+                                {hrQuickFilters.map((f) => {
+                                    const active = hrFilter === f.value;
+                                    const Icon = f.icon;
+                                    return (
+                                        <Button
+                                            key={f.value || 'all'}
+                                            size="small"
+                                            onClick={() => {
+                                                skipNextDependencyPageResetRef.current = false;
+                                                setHrFilter(f.value);
+                                                setPagination((prev) => (prev.pageIndex === 0 ? prev : {...prev, pageIndex: 0}));
+                                            }}
+                                            startIcon={Icon ? <Icon size={15}/> : undefined}
+                                            sx={{
+                                                flexShrink: 0,
+                                                textTransform: 'none',
+                                                whiteSpace: 'nowrap',
+                                                borderRadius: '7px',
+                                                px: 1.25,
+                                                fontWeight: active ? 500 : 400,
+                                                color: active ? 'primary.main' : 'text.secondary',
+                                                bgcolor: active ? 'primary.light' : 'transparent',
+                                                border: 1,
+                                                borderColor: active ? 'primary.light' : 'divider',
+                                                '&:hover': {bgcolor: 'primary.light', color: 'primary.main'},
+                                            }}
+                                        >
+                                            {f.label}
+                                            {f.count !== undefined && (
+                                                <Box component="b" sx={{ml: 0.75, px: 0.75, borderRadius: '5px', fontSize: '0.75rem', bgcolor: active ? 'background.paper' : 'action.hover'}}>
+                                                    {f.count}
+                                                </Box>
+                                            )}
+                                        </Button>
+                                    );
+                                })}
+                            </Stack>
                         )}
                     </Grid>
                     <Dialog
@@ -1991,7 +2276,7 @@ const TablePagination = () => {
                             <IconButton
                                 aria-label="close"
                                 onClick={() => setOpen(false)}
-                                size="large"
+                                size="small"
                                 sx={{
                                     position: 'absolute',
                                     right: 12,
@@ -1999,11 +2284,9 @@ const TablePagination = () => {
                                     color: (theme) => theme.palette.grey[900],
                                     backgroundColor: 'transparent',
                                     zIndex: 10,
-                                    width: 50,
-                                    height: 50,
                                 }}
                             >
-                                <IconX size={40} style={{width: 40, height: 40}}/>
+                                <IconX size={18} />
                             </IconButton>
                         </DialogTitle>
 
@@ -2049,7 +2332,7 @@ const TablePagination = () => {
                         </DialogActions>
                     </Dialog>
                     <Stack direction={'row-reverse'} mb={1} mr={1}>
-                        <IconButton
+                        {!hrMode && <IconButton
                             sx={{margin: '0px'}}
                             id="basic-button"
                             aria-controls={openMenu ? 'basic-menu' : undefined}
@@ -2058,25 +2341,10 @@ const TablePagination = () => {
                             onClick={handleClick}
                         >
                             <IconDotsVertical width={18}/>
-                        </IconButton>
+                        </IconButton>}
 
                         {canShowAllColumns && (
-                            <IconButton
-                                onClick={handlePopoverOpen}
-                                sx={{ml: 1}}
-                                color="primary"
-                            >
-                                <IconEye/>
-                            </IconButton>
-                        )}
-                        {isAuthenticatedUserAdmin && (
-                            <IconButton
-                                onClick={() => setUserSettingDrawerOpen(true)}
-                                color="primary"
-                                aria-label={t('Open user permission settings')}
-                            >
-                                <IconSettings/>
-                            </IconButton>
+                            <ColumnsButton onClick={handlePopoverOpen} sx={{ml: 1}}/>
                         )}
                         <Popover
                             open={Boolean(anchorEl2)}
@@ -2138,7 +2406,7 @@ const TablePagination = () => {
                             <Button
                                 variant="outlined"
                                 color="error"
-                                sx={{ml: 2}}
+                                sx={{ml: 1}}
                                 startIcon={<IconTrash width={18}/>}
                                 onClick={() => {
                                     const selectedIds = Array.from(selectedRowIds);
@@ -2150,64 +2418,16 @@ const TablePagination = () => {
                             </Button>
                         )}
 
-                        {selectedRowIds.size > 0 && (
-                            <>
-                                <Button
-                                    size="small"
-                                    variant="outlined"
-                                    color="primary"
-                                    sx={{
-                                        px: 2,
-                                        ml: 2,
-                                        '&:hover': {
-                                            backgroundColor: 'transparent',
-                                            borderColor: 'inherit',
-                                            boxShadow: 'none',
-                                            color: '#1e4db7',
-                                        },
-                                    }}
-                                    onClick={handleExportClick}
-                                    endIcon={
-                                        openModel ? (
-                                            <IconChevronUp size={20}/>
-                                        ) : (
-                                            <IconChevronDown size={20}/>
-                                        )
-                                    }
-                                >
-                                    <Typography sx={{fontWeight: 600}}>{t('Export')}</Typography>
-                                </Button>
-                                <Menu
-                                    anchorEl={anchorEl3}
-                                    open={openModel}
-                                    onClose={() => handleExportClose('')}
-                                    anchorOrigin={{
-                                        vertical: 'bottom',
-                                        horizontal: 'right',
-                                    }}
-                                    transformOrigin={{
-                                        vertical: 'top',
-                                        horizontal: 'right',
-                                    }}
-                                >
-                                    <MenuItem onClick={() => handleExportClose('excel')}>
-                                        {t('Excel')}
-                                    </MenuItem>
-                                    <MenuItem onClick={() => handleExportClose('pdf')}>
-                                        {t('PDF')}
-                                    </MenuItem>
-                                </Menu>
-                            </>
+                        {!hrMode && (
+                            <Button
+                                variant="outlined"
+                                color="primary"
+                                onClick={() => setInviteUser(true)}
+                                startIcon={<IconUserCheck size={18}/>}
+                            >
+                                {t('Invite User')}
+                            </Button>
                         )}
-
-                        <Button
-                            variant="outlined"
-                            color="primary"
-                            onClick={() => setInviteUser(true)}
-                            startIcon={<IconUserCheck size={18}/>}
-                        >
-                            {t('Invite User')}
-                        </Button>
 
                         <Menu
                             id="basic-menu"
@@ -2244,11 +2464,6 @@ const TablePagination = () => {
                 </Stack>
                 <Divider/>
 
-                <UserSettingDrawer
-                    open={isAuthenticatedUserAdmin && userSettingDrawerOpen}
-                    onClose={() => setUserSettingDrawerOpen(false)}
-                />
-
                 {/* Permissions Drawer */}
                 <Drawer
                     anchor="right"
@@ -2259,8 +2474,7 @@ const TablePagination = () => {
                         flexShrink: 0,
                         '& .MuiDrawer-paper': {
                             width: 450,
-                            padding: 2,
-                            backgroundColor: '#f9f9f9',
+                            backgroundColor: '#fff',
                             display: 'flex',
                             flexDirection: 'column',
                         },
@@ -2272,42 +2486,21 @@ const TablePagination = () => {
                         height="100%"
                         sx={{overflow: 'hidden'}}
                     >
-                        {/* Drawer Header */}
-                        <Box
-                            display="flex"
-                            alignContent="center"
-                            alignItems="center"
-                            flexWrap="wrap"
-                            sx={{mb: 2, flexShrink: 0}}
-                        >
-                            <IconButton
-                                onClick={() => setPermissionsDrawerOpen(false)}
-                                sx={{p: 0, mr: 1}}
-                            >
-                                <IconArrowLeft size={24}/>
-                            </IconButton>
-                            <Typography variant="h5" fontWeight={700}>
-                                {t('Manage Permissions')} - {selectedUserPermissions?.name}
-                            </Typography>
-                            <IconButton
-                                aria-label="close"
-                                onClick={() => setPermissionsDrawerOpen(false)}
-                                size="small"
-                                sx={{
-                                    position: 'absolute',
-                                    right: 8,
-                                    top: 8,
-                                    color: (theme) => theme.palette.grey[900],
-                                    backgroundColor: 'transparent',
-                                    zIndex: 10,
-                                    width: 50,
-                                    height: 50,
-                                }}
-                            >
-                                <IconX size={18}/>
-                            </IconButton>
-                        </Box>
+                        <PopupHeader
+                            title={<>{t('Manage Permissions')} - {selectedUserPermissions?.name}</>}
+                            onClose={() => setPermissionsDrawerOpen(false)}
+                        />
 
+                        <Box
+                            sx={{
+                                flex: 1,
+                                minHeight: 0,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                px: '24px',
+                                py: '20px',
+                            }}
+                        >
                         {/* Permission mode indicator */}
                         {!canEditPermissions() && (
                             <Box
@@ -2390,7 +2583,7 @@ const TablePagination = () => {
                                     style={{
                                         position: 'sticky',
                                         top: 0,
-                                        backgroundColor: '#f9f9f9',
+                                        backgroundColor: '#fff',
                                         zIndex: 1,
                                     }}
                                 >
@@ -2414,7 +2607,7 @@ const TablePagination = () => {
                                             'rgba(0,0,0,0.04)')
                                     }
                                     onMouseLeave={(e) =>
-                                        (e.currentTarget.style.backgroundColor = '#f9f9f9')
+                                        (e.currentTarget.style.backgroundColor = '#fff')
                                     }
                                 >
                                     <td style={{padding: '8px 8px'}}>
@@ -2484,42 +2677,27 @@ const TablePagination = () => {
                             </table>
                         </Box>
 
+                        </Box>
+
                         {/* Save/Cancel Buttons */}
                         {canEditPermissions() && (
-                            <Box
-                                mb={1}
-                                display="flex"
-                                justifyContent="flex-start"
-                                gap={2}
-                                sx={{
-                                    flexShrink: 0,
-                                    paddingTop: 2,
-                                }}
-                            >
-                                <Button
-                                    color="primary"
-                                    variant="contained"
-                                    size="large"
-                                    onClick={handleSavePermissions}
-                                    className="drawer_buttons"
-                                    sx={{borderRadius: 3}}
-                                >
-                                    {t('Save')}
-                                </Button>
+                            <PopupFooter>
                                 <Button
                                     color="inherit"
+                                    variant="outlined"
                                     onClick={() => setPermissionsDrawerOpen(false)}
-                                    variant="contained"
-                                    size="large"
-                                    sx={{
-                                        backgroundColor: 'transparent',
-                                        borderRadius: 3,
-                                        color: 'GrayText',
-                                    }}
                                 >
                                     {t('Cancel')}
                                 </Button>
-                            </Box>
+                                <Button
+                                    color="primary"
+                                    variant="contained"
+                                    onClick={handleSavePermissions}
+                                    className="drawer_buttons"
+                                >
+                                    {t('Save')}
+                                </Button>
+                            </PopupFooter>
                         )}
                     </Box>
                 </Drawer>
@@ -2528,7 +2706,7 @@ const TablePagination = () => {
                 <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
                     <DialogTitle>
                         {t('Confirm Deletion')}
-                        <IconButton
+                        <IconButton size="small"
                             aria-label="close"
                             onClick={() => setConfirmOpen(false)}
                             sx={{
@@ -2538,7 +2716,7 @@ const TablePagination = () => {
                                 color: (theme) => theme.palette.grey[500],
                             }}
                         >
-                            <IconX/>
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
 
@@ -2608,7 +2786,7 @@ const TablePagination = () => {
                 >
                     <DialogTitle sx={{m: 0, position: 'relative', overflow: 'visible'}}>
                         {t('Assign New Supervisor')}
-                        <IconButton
+                        <IconButton size="small"
                             aria-label="close"
                             onClick={() => setSupervisorReplacementOpen(false)}
                             sx={{
@@ -2618,7 +2796,7 @@ const TablePagination = () => {
                                 color: (theme) => theme.palette.grey[500],
                             }}
                         >
-                            <IconX/>
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
                     <DialogContent>
@@ -2717,8 +2895,8 @@ const TablePagination = () => {
                                                 key={header.id}
                                                 align="center"
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     width:
                                                         header.column.id === 'actions'
                                                             ? 120
@@ -2809,6 +2987,11 @@ const TablePagination = () => {
                                         key={row.id}
                                         onMouseEnter={() => setHoveredRow(row.original.id)}
                                         onMouseLeave={() => setHoveredRow(null)}
+                                        onClick={(e) => {
+                                            // Clicks on the row's own controls (checkbox, toggles, links) keep their action.
+                                            if (!hrMode || (e.target as HTMLElement).closest('button, a, input, label, [role="combobox"]')) return;
+                                            setDrawerUserId(row.original.id);
+                                        }}
                                     >
                                         {row.getVisibleCells().map((cell) => (
                                             <TableCell key={cell.id} sx={{padding: '10px'}}>
@@ -2853,44 +3036,19 @@ const TablePagination = () => {
                         flexShrink: 0,
                         '& .MuiDrawer-paper': {
                             width: 500,
-                            padding: 2,
-                            backgroundColor: '#f9f9f9',
+                            backgroundColor: '#fff',
                         },
                     }}
                 >
                     <Box display="flex" flexDirection="column" height="100%">
+                        <PopupHeader title={t('Invite User')} onClose={closeInviteDrawer}/>
                         <Box
-                            display={'flex'}
-                            alignContent={'center'}
-                            alignItems={'center'}
-                            flexWrap={'wrap'}
+                            component="form"
+                            onSubmit={handleRegister}
+                            className="address-form"
+                            sx={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}
                         >
-                            <IconButton onClick={closeInviteDrawer} sx={{p: 0}}>
-                                <IconArrowLeft/>
-                            </IconButton>
-                            <Typography variant="h6" fontWeight={700}>
-                                {t('Invite User')}
-                            </Typography>
-                            <IconButton
-                                aria-label="close"
-                                onClick={closeInviteDrawer}
-                                size="small"
-                                sx={{
-                                    position: 'absolute',
-                                    right: 0,
-                                    top: 8,
-                                    color: (theme) => theme.palette.grey[900],
-                                    backgroundColor: 'transparent',
-                                    zIndex: 10,
-                                    width: 50,
-                                    height: 50,
-                                }}
-                            >
-                                <IconX size={18}/>
-                            </IconButton>
-                        </Box>
-                        <Box height={'100%'}>
-                            <form onSubmit={handleRegister} className="address-form">
+                            <Box sx={popupBodySx}>
                                 <Grid container spacing={2} mt={1}>
                                     <Grid size={{lg: 12, xs: 12}}>
                                         <Typography variant="body2" mt={2}>
@@ -3003,40 +3161,58 @@ const TablePagination = () => {
                                                 />
                                             )}
                                         />
+                                        {inviteSets.length > 0 && (
+                                            <>
+                                                <Typography variant="body2" mt={2}>
+                                                    {t('Permission set')}
+                                                </Typography>
+                                                <CustomSelect
+                                                    fullWidth
+                                                    value={inviteSetId}
+                                                    onChange={(e: any) => setInviteSetId(Number(e.target.value))}
+                                                >
+                                                    {inviteSets.map((s) => (
+                                                        <MenuItem key={s.id} value={s.id}>
+                                                            {s.name}
+                                                            {s.is_default ? ` (${t('default')})` : ''} · Web {s.web_count} · App {s.app_count}
+                                                        </MenuItem>
+                                                    ))}
+                                                </CustomSelect>
+                                            </>
+                                        )}
                                     </Grid>
                                 </Grid>
-                                <Box>
-                                    <Box mt={2} display="flex" justifyContent="start" gap={2}>
-                                        <Button
-                                            color="primary"
-                                            variant="contained"
-                                            size="large"
-                                            type="submit"
-                                            sx={{borderRadius: 3}}
-                                            className="drawer_buttons"
-                                            disabled={loading}
-                                        >
-                                            {t('Save')}
-                                        </Button>
-                                        <Button
-                                            color="inherit"
-                                            onClick={() => setInviteUser(false)}
-                                            variant="contained"
-                                            size="large"
-                                            sx={{
-                                                backgroundColor: 'transparent',
-                                                borderRadius: 3,
-                                                color: 'GrayText',
-                                            }}
-                                        >
-                                            {t('Close')}
-                                        </Button>
-                                    </Box>
-                                </Box>
-                            </form>
+                            </Box>
+                            <PopupFooter>
+                                <Button
+                                    color="inherit"
+                                    variant="outlined"
+                                    onClick={() => setInviteUser(false)}
+                                >
+                                    {t('Close')}
+                                </Button>
+                                <Button
+                                    color="primary"
+                                    variant="contained"
+                                    type="submit"
+                                    className="drawer_buttons"
+                                    disabled={loading}
+                                >
+                                    {t('Save')}
+                                </Button>
+                            </PopupFooter>
                         </Box>
                     </Box>
                 </Drawer>
+                {hrMode && (
+                    <HrEmployeeDrawer
+                        userId={drawerUserId}
+                        onClose={() => setDrawerUserId(null)}
+                        onChanged={() => {
+                            setPagination((prev) => ({...prev}));
+                        }}
+                    />
+                )}
             </Box>
     );
 };

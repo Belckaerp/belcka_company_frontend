@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
@@ -20,6 +20,8 @@ import {
   IconButton,
   InputAdornment,
   Stack,
+  Tab,
+  Tabs,
   TextField,
   Tooltip,
   Typography,
@@ -51,6 +53,7 @@ import {
 } from "@tabler/icons-react";
 
 import api from "@/utils/axios";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import EvidenceFilesDrawer, {
   EvidenceFile,
 } from "@/app/components/common/EvidenceFilesDrawer";
@@ -79,6 +82,16 @@ const STATUS_TABS: { key: StatusTab; label: string }[] = [
   { key: "approved", label: "Approved" },
   { key: "rejected", label: "Rejected" },
 ];
+
+// Requests are loaded page by page; scrolling near the end of the list loads the next page.
+const PAGE_SIZE = 50;
+// Request statuses the API filters on (3 pending, 5 approved, 12 rejected).
+const STATUS_PARAM: Record<StatusTab, string | null> = {
+  all: null,
+  pending: "3",
+  approved: "5",
+  rejected: "12",
+};
 
 const defaultFilters = {
   users: "" as string | number,
@@ -119,7 +132,7 @@ function StatusBadge({ work, small }: { work: any; small?: boolean }) {
         borderColor: color,
         color,
         bgcolor: `${color}12`,
-        fontWeight: 600,
+        fontWeight: 500,
         fontSize: small ? "0.6rem" : "0.7rem",
         textTransform: "uppercase",
         whiteSpace: "nowrap",
@@ -150,7 +163,7 @@ function SectionCard({
         mb={1.5}
         gap={1}
       >
-        <Typography variant="subtitle1" fontWeight={700}>
+        <Typography variant="subtitle1" fontWeight={500}>
           {title}
         </Typography>
         {action}
@@ -253,7 +266,7 @@ function SystemInfoRow({
           <Box
             sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: color }}
           />
-          <Typography variant="body2" fontWeight={600} sx={{ color }}>
+          <Typography variant="body2" fontWeight={500} sx={{ color }}>
             {value}
           </Typography>
         </Box>
@@ -359,7 +372,14 @@ function WorklogSystemInfoCard({ requestId }: { requestId: number }) {
   );
 }
 
-export default function RequestsPage() {
+type RequestsPageProps = {
+  // Shown inside a drawer (Bookkeeper's Requests button): fills the drawer instead of the viewport.
+  embedded?: boolean;
+  // After a request is approved or rejected, e.g. so Bookkeeper reloads its timesheets and badge.
+  onMutated?: () => void | Promise<void>;
+};
+
+export default function RequestsPage({ embedded = false, onMutated }: RequestsPageProps = {}) {
   const { t } = useTranslation();
   // List and detail side by side from lg; below that one panel at a time.
   const splitView = useMediaQuery((theme: Theme) => theme.breakpoints.up("md"));
@@ -371,6 +391,12 @@ export default function RequestsPage() {
 
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [pagesLoaded, setPagesLoaded] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [pendingTotal, setPendingTotal] = useState(0);
+  // Only the latest list request may set the list (tab / search changes can overlap).
+  const requestSeqRef = useRef(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusTab, setStatusTab] = useState<StatusTab>("all");
@@ -410,16 +436,27 @@ export default function RequestsPage() {
     }
   };
 
-  // Status is filtered on the client (tabs), so the counts stay right for every tab.
-  // No date range: the page lists every request of the company.
-  const fetchRequests = async (silent = false) => {
+  // The status tab, filters and search are applied by the API. No date range: the page lists
+  // every request of the company. `page` 1 replaces the list; later pages are appended.
+  // `pages` > 1 on page 1 reloads that many pages at once (after an approve / reject).
+  const fetchRequests = async ({
+    page = 1,
+    pages = 1,
+    silent = false,
+  }: { page?: number; pages?: number; silent?: boolean } = {}) => {
     // Without company_id the API lists requests of every company.
     if (!companyId) return;
+    const seq = ++requestSeqRef.current;
     try {
-      if (!silent) setLoading(true);
+      if (page > 1) setLoadingMore(true);
+      else if (!silent) setLoading(true);
       const param: any = {
         company_id: companyId,
+        page,
+        limit: PAGE_SIZE * pages,
       };
+      const status = STATUS_PARAM[statusTab];
+      if (status) param.status = status;
       const filterPayload: { users?: string; types?: string } = {};
       if (filters.users !== "") filterPayload.users = String(filters.users);
       if (filters.types !== "") filterPayload.types = String(filters.types);
@@ -427,12 +464,30 @@ export default function RequestsPage() {
       if (debouncedSearch) param.search = debouncedSearch;
 
       const res = await api.post("requests/get-all-request", param);
-      setData(res.data?.requests || []);
+      if (seq !== requestSeqRef.current) return;
+      const rows: any[] = res.data?.requests || [];
+      const loaded = page === 1 ? pages : page;
+      setData((prev) => {
+        if (page === 1) return rows;
+        const seen = new Set(prev.map((work) => work.id));
+        return [...prev, ...rows.filter((work) => !seen.has(work.id))];
+      });
+      setPagesLoaded(loaded);
+      setHasMore(loaded * PAGE_SIZE < Number(res.data?.data?.totalItems ?? 0));
+      setPendingTotal(Number(res.data?.pending ?? 0));
     } catch (err) {
       console.error("Failed to fetch requests", err);
     } finally {
-      setLoading(false);
+      if (seq === requestSeqRef.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
+  };
+
+  const loadMore = () => {
+    if (loading || loadingMore || !hasMore) return;
+    fetchRequests({ page: pagesLoaded + 1 });
   };
 
   useEffect(() => {
@@ -447,30 +502,13 @@ export default function RequestsPage() {
   useEffect(() => {
     fetchRequests();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [companyId, filters, debouncedSearch]);
+  }, [companyId, filters, debouncedSearch, statusTab]);
 
-  const counts = useMemo(() => {
-    const result: Record<StatusTab, number> = {
-      all: data.length,
-      pending: 0,
-      approved: 0,
-      rejected: 0,
-    };
-    data.forEach((work) => {
-      const key = isPendingRequest(work) ? "pending" : getStatusKey(work);
-      if (key in result && key !== "all") result[key as StatusTab] += 1;
-    });
-    return result;
-  }, [data]);
+  // The pending badge uses the API total, so it is right whichever tab and page is loaded.
+  const counts = { pending: pendingTotal };
 
-  const visibleRequests = useMemo(() => {
-    if (statusTab === "all") return data;
-    return data.filter((work) =>
-      statusTab === "pending"
-        ? isPendingRequest(work)
-        : getStatusKey(work) === statusTab,
-    );
-  }, [data, statusTab]);
+  // The list is already filtered to the open tab by the API.
+  const visibleRequests = data;
 
   // Keep a request selected: the current one while it is still listed, else the first.
   useEffect(() => {
@@ -502,7 +540,9 @@ export default function RequestsPage() {
       if (res.data?.IsSuccess) {
         toast.success(res.data.message);
         setRejectTarget(null);
-        await fetchRequests(true);
+        // Reload the pages already shown, so the list keeps its length and scroll position.
+        await fetchRequests({ pages: Math.max(1, pagesLoaded), silent: true });
+        await onMutated?.();
       }
     } catch (err: any) {
       console.error(err, "error while approving or rejecting this request!");
@@ -528,7 +568,13 @@ export default function RequestsPage() {
         overflow: "hidden",
       }}
     >
-      <Box sx={{ flex: 1, overflowY: "auto", p: 1 }}>
+      <Box
+        sx={{ flex: 1, overflowY: "auto", p: 1 }}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          if (el.scrollHeight - el.scrollTop - el.clientHeight < 200) loadMore();
+        }}
+      >
         {loading ? (
           <Box display="flex" justifyContent="center" py={8}>
             <CircularProgress size={32} />
@@ -541,7 +587,8 @@ export default function RequestsPage() {
             </Typography>
           </Box>
         ) : (
-          visibleRequests.map((work) => {
+          <>
+          {visibleRequests.map((work) => {
             const active = work.id === selectedId;
             return (
               <ButtonBase
@@ -571,7 +618,7 @@ export default function RequestsPage() {
                 <Avatar
                   src={work.user_thumb_image || work.user_image}
                   alt={work.user_name}
-                  sx={{ width: 40, height: 40 }}
+                  sx={{ width: 32, height: 32 }}
                 />
                 <Box flex={1} minWidth={0}>
                   <Box
@@ -582,7 +629,7 @@ export default function RequestsPage() {
                   >
                     <Typography
                       variant="subtitle2"
-                      fontWeight={700}
+                      fontWeight={500}
                       noWrap
                       title={work.user_name}
                     >
@@ -604,7 +651,7 @@ export default function RequestsPage() {
                   >
                     <Typography
                       variant="caption"
-                      fontWeight={600}
+                      fontWeight={500}
                       sx={{ color: getTypeColor(work) }}
                       noWrap
                     >
@@ -653,7 +700,7 @@ export default function RequestsPage() {
                           color="primary.main"
                         >
                           <IconPaperclip size={12} />
-                          <Typography variant="caption" fontWeight={600}>
+                          <Typography variant="caption" fontWeight={500}>
                             {work.files.length}
                           </Typography>
                         </Box>
@@ -664,7 +711,19 @@ export default function RequestsPage() {
                 </Box>
               </ButtonBase>
             );
-          })
+          })}
+          {hasMore && (
+            <Box display="flex" justifyContent="center" py={1.5}>
+              {loadingMore ? (
+                <CircularProgress size={20} />
+              ) : (
+                <Button size="small" onClick={loadMore}>
+                  {t("Load more")}
+                </Button>
+              )}
+            </Box>
+          )}
+          </>
         )}
       </Box>
     </Box>
@@ -720,7 +779,7 @@ export default function RequestsPage() {
           <Box flex={1} minWidth={0}>
             <Typography
               variant="h5"
-              fontWeight={700}
+              fontWeight={500}
               noWrap
               sx={{ fontSize: { xs: "1rem", sm: undefined } }}
             >
@@ -764,7 +823,7 @@ export default function RequestsPage() {
                       bgcolor: getTypeColor(work),
                       color: "#fff",
                       fontSize: 11,
-                      fontWeight: 700,
+                      fontWeight: 500,
                       textTransform: "uppercase",
                       letterSpacing: 0.5,
                     }}
@@ -827,7 +886,7 @@ export default function RequestsPage() {
                   >
                     <Typography
                       variant="caption"
-                      fontWeight={700}
+                      fontWeight={500}
                       color={getStatusColor(work)}
                       display="block"
                     >
@@ -861,11 +920,11 @@ export default function RequestsPage() {
                       gridTemplateColumns="minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr)"
                       sx={{ bgcolor: "grey.100", px: 1.5, py: 1 }}
                     >
-                      <Typography variant="caption" fontWeight={700} />
-                      <Typography variant="caption" fontWeight={700}>
+                      <Typography variant="caption" fontWeight={500} />
+                      <Typography variant="caption" fontWeight={500}>
                         {t("Current")}
                       </Typography>
-                      <Typography variant="caption" fontWeight={700}>
+                      <Typography variant="caption" fontWeight={500}>
                         {t("Requested")}
                       </Typography>
                     </Box>
@@ -893,7 +952,7 @@ export default function RequestsPage() {
                           {diff.old != null ? (
                             <Typography
                               variant="body2"
-                              fontWeight={600}
+                              fontWeight={500}
                               sx={{
                                 color: changed ? "#C62828" : "text.primary",
                                 wordBreak: "break-word",
@@ -915,7 +974,7 @@ export default function RequestsPage() {
                             <Typography
                               component="span"
                               variant="body2"
-                              fontWeight={700}
+                              fontWeight={500}
                               sx={{
                                 px: changed ? 1 : 0,
                                 py: 0.25,
@@ -1013,7 +1072,7 @@ export default function RequestsPage() {
                   <Chip
                     size="small"
                     label={t("Coming soon")}
-                    sx={{ height: 22, fontSize: 11, fontWeight: 600 }}
+                    sx={{ height: 22, fontSize: 11, fontWeight: 500 }}
                   />
                 }
                 sx={{
@@ -1077,7 +1136,7 @@ export default function RequestsPage() {
                 )
               }
               onClick={() => handleRequestAction(work, "reject")}
-              sx={{ minWidth: 130, fontWeight: 600 }}
+              sx={{ minWidth: 130, fontWeight: 500 }}
             >
               {t("Reject")}
             </Button>
@@ -1093,7 +1152,7 @@ export default function RequestsPage() {
                 )
               }
               onClick={() => handleRequestAction(work, "approve")}
-              sx={{ minWidth: 130, fontWeight: 600, color: "#fff" }}
+              sx={{ minWidth: 130, fontWeight: 500, color: "#fff" }}
             >
               {t("Approve")}
             </Button>
@@ -1132,90 +1191,63 @@ export default function RequestsPage() {
         display: "flex",
         flexDirection: "column",
         gap: 2,
-        height: { md: "calc(100vh - 140px)" },
-        minHeight: { md: 560 },
+        height: embedded ? "100%" : { md: "calc(100vh - 140px)" },
+        minHeight: embedded ? 0 : { md: 560 },
       }}
     >
-      {/* Toolbar: tabs on the left, search / dates / filters on the right, on one line; on phones tabs on top, search / dates / filters below. */}
+      {/* Toolbar: status tabs on the left, search and filters on the right; on phones they wrap. */}
       <Box
         display="flex"
         flexWrap={{ xs: "wrap", md: "nowrap" }}
         alignItems="center"
         justifyContent="space-between"
         columnGap={2}
-        rowGap={1.5}
+        sx={{
+          ...cardSx,
+          boxShadow: "none",
+          borderRadius: "12px",
+          px: 2,
+          minWidth: 0,
+        }}
       >
-        <Box
-          display="flex"
-          alignItems="center"
-          columnGap={2}
-          rowGap={1}
-          flexWrap="wrap"
-          minWidth={0}
-          sx={{ flex: { xs: "1 1 100%", md: "0 0 auto" } }}
+        <Tabs
+          value={statusTab}
+          onChange={(_, value: StatusTab) => setStatusTab(value)}
+          variant="scrollable"
+          scrollButtons={false}
+          sx={[pageTabsSx, { px: 0, flex: { xs: "1 1 100%", md: "0 1 auto" }, minWidth: 0 }]}
         >
-          {/* Tabs stay on one line and scroll sideways when there is no room. */}
-          <Box
-            display="flex"
-            gap={1}
-            minWidth={0}
-            sx={{
-              overflowX: "auto",
-              maxWidth: "100%",
-              pb: 0.25,
-              scrollbarWidth: "none",
-              "&::-webkit-scrollbar": { display: "none" },
-            }}
-          >
-            {STATUS_TABS.map((tab) => {
-              const active = statusTab === tab.key;
-              return (
-                <Button
-                  key={tab.key}
-                  size="small"
-                  variant={active ? "contained" : "outlined"}
-                  color="primary"
-                  onClick={() => setStatusTab(tab.key)}
-                  sx={{
-                    flexShrink: 0,
-                    whiteSpace: "nowrap",
-                    borderRadius: "10px",
-                    fontWeight: 600,
-                    px: 1.5,
-                    ...(!active && {
-                      borderColor: "#eaeaea",
-                      color: "text.primary",
-                      bgcolor: "background.paper",
-                    }),
-                    // Hover turns the button primary, so lighten the count to keep it readable.
-                    "&:hover .pending-count": {
-                      bgcolor: "rgba(255,255,255,0.25)",
-                    },
-                  }}
-                >
-                  {t(tab.label)}
+          {STATUS_TABS.map((tab) => (
+            <Tab
+              key={tab.key}
+              value={tab.key}
+              label={
+                <Stack direction="row" alignItems="center" spacing={0.75}>
+                  <span>{t(tab.label)}</span>
                   {/* Only Pending shows how many are waiting. */}
-                  {tab.key === "pending" && (
+                  {tab.key === "pending" && counts.pending > 0 && (
                     <Box
                       component="span"
-                      className="pending-count"
                       sx={{
-                        ml: 1,
+                        minWidth: 18,
+                        height: 18,
                         px: 0.75,
-                        borderRadius: "8px",
-                        fontSize: 11,
+                        borderRadius: "9px",
+                        fontSize: "0.75rem",
                         lineHeight: "18px",
-                        bgcolor: active ? "rgba(255,255,255,0.25)" : "grey.100",
+                        textAlign: "center",
+                        bgcolor: statusTab === "pending" ? "primary.main" : "grey.200",
+                        color: statusTab === "pending" ? "#fff" : "text.secondary",
                       }}
                     >
                       {counts.pending}
                     </Box>
                   )}
-                </Button>
-              );
-            })}
-          </Box>
-        </Box>
+                </Stack>
+              }
+            />
+          ))}
+        </Tabs>
 
         <Box
           display="flex"
@@ -1223,7 +1255,7 @@ export default function RequestsPage() {
           justifyContent="flex-end"
           gap={1}
           minWidth={0}
-          sx={{ flex: { xs: "1 1 100%", md: "1 1 0" } }}
+          sx={{ flex: { xs: "1 1 100%", md: "1 1 0" }, py: 1 }}
         >
           <TextField
             placeholder={t("Search...")}
@@ -1252,7 +1284,7 @@ export default function RequestsPage() {
             }}
             aria-label={t("Filters")}
             title={t("Filters")}
-            sx={{ flexShrink: 0, minWidth: 40, width: 40, height: 40, p: 0 }}
+            sx={{ flexShrink: 0, minWidth: 32, width: 32, height: 32, p: 0 }}
           >
             <IconFilter size={18} />
           </Button>
@@ -1332,7 +1364,7 @@ export default function RequestsPage() {
             onClick={() => setFilterOpen(false)}
             sx={{ position: "absolute", right: 12, top: 8 }}
           >
-            <IconX size={24} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>

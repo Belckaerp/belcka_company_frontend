@@ -44,21 +44,13 @@ import {useRouter} from 'next/navigation';
 import {useSession} from 'next-auth/react';
 import {User} from 'next-auth';
 import api from '@/utils/axios';
-import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import DateInput from '../shared/date-input';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
 import {GOOGLE_MAPS_SHARED_LOADER_OPTIONS} from '@/utils/googleMaps';
 import ChecklistDialog from '../shared/checklist-dialog';
-import FleetNav, {FLEET_PAGE_SX} from '../shared/fleet-nav';
+import FleetNav, {FLEET_FILL, FLEET_PAGE_SX} from '../shared/fleet-nav';
 import {DriverName, NoCompany, PersonInline, RegPlate} from '../shared';
-import {
-    DailyChecklist,
-    DriverLocation,
-    FleetPlace,
-    LOCATION_TYPE,
-    LocationType,
-    PLACE_TYPE,
-} from '../lib/types';
+import {DailyChecklist, DriverLocation, FleetPlace, LOCATION_TYPE, LocationType, PLACE_TYPE} from '../lib/types';
 import {PlaceBadge, PlaceDialog, PlaceDraft, PlacePin} from './places';
 import ConfirmDialog from '../../inventory-new/shared/ConfirmDialog';
 import toast from 'react-hot-toast';
@@ -153,7 +145,7 @@ const MapPin: React.FC<{point: DriverLocation; label: string; active: boolean; o
             }}
         >
             <TypeBadge point={point} size={24} />
-            <Typography variant="caption" fontWeight={700} color="#111">
+            <Typography variant="caption" fontWeight={600} color="#111">
                 {label}
             </Typography>
         </ButtonBase>
@@ -347,7 +339,7 @@ const MapPage: React.FC = () => {
                 pt={2}
             >
                 <Box>
-                    <Typography variant="h5" fontWeight={700}>
+                    <Typography variant="h5" fontWeight={600}>
                         Map
                     </Typography>
                     <Typography variant="body2" color="textSecondary">
@@ -381,7 +373,7 @@ const MapPage: React.FC = () => {
                 </Stack>
             </Stack>
 
-            <Grid container spacing={2} sx={{p: 2, flex: 1}}>
+            <Grid container spacing={2} className={FLEET_FILL} sx={{p: 2, flex: 1}}>
                 <Grid size={{xs: 12, md: 4}} sx={{display: showList ? undefined : 'none'}}>
                     <Paper
                         variant="outlined"
@@ -407,7 +399,7 @@ const MapPage: React.FC = () => {
                                 }}
                             >
                                 <Box>
-                                    <Typography fontWeight={700}>All drivers</Typography>
+                                    <Typography fontWeight={600}>All drivers</Typography>
                                     <Typography variant="caption" color="textSecondary">
                                         Last place of each driver
                                     </Typography>
@@ -451,9 +443,7 @@ const MapPage: React.FC = () => {
                                         <Stack spacing={0.75} width="100%">
                                             <Stack direction="row" justifyContent="space-between" alignItems="center">
                                                 <DriverName name={p.driver_name} image={p.driver_image} />
-                                                {plate(p) && (
-                                                    <RegPlate registration={plate(p) as string} />
-                                                )}
+                                                {plate(p) && <RegPlate registration={plate(p) as string} />}
                                             </Stack>
                                             <Stack direction="row" spacing={1} alignItems="center">
                                                 <TypeBadge point={p} size={20} />
@@ -471,7 +461,7 @@ const MapPage: React.FC = () => {
                         {selected && (
                             <Box p={2}>
                                 <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1.5}>
-                                    <Typography fontWeight={700}>Stops</Typography>
+                                    <Typography fontWeight={600}>Stops</Typography>
                                     <DateInput
                                         size="small"
                                         value={day}
@@ -501,7 +491,7 @@ const MapPage: React.FC = () => {
                                                 <Stack direction="row" spacing={1.5} alignItems="center">
                                                     <Typography
                                                         variant="caption"
-                                                        fontWeight={700}
+                                                        fontWeight={600}
                                                         color="textSecondary"
                                                         width={14}
                                                         textAlign="right"
@@ -600,7 +590,7 @@ const MapPage: React.FC = () => {
                                                 <Box sx={{minWidth: 210, maxWidth: 260}}>
                                                     <Stack direction="row" spacing={1} alignItems="center" mb={0.75}>
                                                         <PlaceBadge type={pl.type} size={22} />
-                                                        <Typography variant="body2" fontWeight={700} flex={1}>
+                                                        <Typography variant="body2" fontWeight={600} flex={1}>
                                                             {pl.name}
                                                         </Typography>
                                                         <IconButton
@@ -667,11 +657,7 @@ const MapPage: React.FC = () => {
                                     >
                                         <MapPin
                                             point={p}
-                                            label={
-                                                driverId === null
-                                                    ? (plate(p) ?? p.driver_name)
-                                                    : String(i + 1)
-                                            }
+                                            label={driverId === null ? (plate(p) ?? p.driver_name) : String(i + 1)}
                                             active={openPoint === p.id}
                                             onClick={() => {
                                                 setOpenPlace(null);
@@ -693,7 +679,7 @@ const MapPage: React.FC = () => {
                                             <Box sx={{minWidth: 210, maxWidth: 260}}>
                                                 <Stack direction="row" spacing={1} alignItems="center" mb={0.75}>
                                                     <TypeBadge point={p} size={22} />
-                                                    <Typography variant="body2" fontWeight={700} flex={1}>
+                                                    <Typography variant="body2" fontWeight={600} flex={1}>
                                                         {LOCATION_TYPE[p.type].label}
                                                     </Typography>
                                                     <IconButton
@@ -750,7 +736,7 @@ const MapPage: React.FC = () => {
                                     }}
                                 >
                                     <Stack direction="row" alignItems="center" justifyContent="space-between" mb={1}>
-                                        <Typography variant="subtitle2" fontWeight={700}>
+                                        <Typography variant="subtitle2" fontWeight={600}>
                                             What the icons mean
                                         </Typography>
                                         <Tooltip title="Hide">

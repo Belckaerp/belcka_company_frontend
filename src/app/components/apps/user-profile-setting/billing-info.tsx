@@ -12,10 +12,9 @@ import {
   Alert,
   MenuItem,
   Autocomplete,
-  Drawer,
-  IconButton,
   Chip,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import PhoneInput from "react-phone-input-2";
@@ -26,7 +25,6 @@ import {
   IconCheck,
   IconX,
   IconAlertCircle,
-  IconArrowLeft,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import RejectReasonDialog from "@/app/components/common/RejectReasonDialog";
@@ -391,7 +389,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
         mb={2}
         justifyContent={"space-between"}
       >
-        <Typography component="div" color="#487bb3ff" fontSize="16px !important">
+        <Typography component="div" color="text.primary" fontSize="1rem" fontWeight={500}>
           General Information
           {billingInfo?.supervisor_name && (
             <Chip
@@ -408,7 +406,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
             variant="contained"
             color="error"
             onClick={() => setDrawerOpen(true)}
-            sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+            sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
           >
             <IconAlertCircle size={24} />
           </Button>
@@ -429,27 +427,22 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
         onClose={() => setDrawerOpen(false)}
       >
         <Box
-          p={2}
           width={600}
+          maxWidth="100%"
           sx={{ display: "flex", flexDirection: "column", height: "100%" }}
         >
-          <Box display={"flex"} alignItems={"center"} gap={1}>
-            <IconButton onClick={() => setDrawerOpen(false)}>
-              <IconArrowLeft />
-            </IconButton>
-            <Typography variant="h6" fontWeight={600}>
-              Pending Request
-            </Typography>
-          </Box>
+          <PopupHeader
+            title="Pending Request"
+            onClose={() => setDrawerOpen(false)}
+          />
 
           {user.user_role_id == 1 || actionUsers.includes(user.id) ? (
+            <>
             <Box
               sx={{
+                ...popupBodySx,
                 display: "flex",
                 flexDirection: "column",
-                flexGrow: 1,
-                padding: 2,
-                overflow: "hidden",
               }}
             >
               <Typography
@@ -463,7 +456,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
 
               {requestedChanges.length > 0 && (
                   <Box sx={{ mb: 2, flexGrow: 1, overflowY: "auto", pr: 1 }}>
-                    <Typography variant="subtitle1" fontWeight={600} mb={1.5}>
+                    <Typography variant="subtitle1" fontWeight={500} mb={1.5}>
                       Requested Changes:
                     </Typography>
                     {requestedChanges.map(([key, value]) => (
@@ -480,7 +473,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                         >
                           <Typography
                             variant="body2"
-                            fontWeight={600}
+                            fontWeight={500}
                             color="primary"
                             sx={{ mb: 1, textTransform: "capitalize" }}
                           >
@@ -494,7 +487,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                                 <Typography
                                   variant="caption"
                                   color="success.main"
-                                  fontWeight={600}
+                                  fontWeight={500}
                                   display="block"
                                 >
                                   Added
@@ -517,7 +510,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                                 <Typography
                                   variant="caption"
                                   color="error.main"
-                                  fontWeight={600}
+                                  fontWeight={500}
                                   display="block"
                                 >
                                   Removed
@@ -581,47 +574,35 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                   </Box>
                 )}
 
-              <Box
-                sx={{
-                  mt: "auto",
-                  display: "flex",
-                  justifyContent: "start",
-                  gap: 2,
-                }}
-              >
-                <Button
-                  color="success"
-                  variant="contained"
-                  onClick={() => {
-                    handleApprove(billingInfo?.request_log_id);
-                    setDrawerOpen(false);
-                  }}
-                  sx={{ borderRadius: 3 }}
-                  className="drawer_buttons"
-                >
-                  Approve
-                </Button>
-                <Button
-                  color="error"
-                  onClick={() => setRejectDialogOpen(true)}
-                  variant="contained"
-                  className="drawer_buttons"
-                  sx={{
-                    borderRadius: 3,
-                  }}
-                >
-                  Reject
-                </Button>
-              </Box>
             </Box>
+            <PopupFooter>
+              <Button
+                color="error"
+                onClick={() => setRejectDialogOpen(true)}
+                variant="contained"
+                className="drawer_buttons"
+              >
+                Reject
+              </Button>
+              <Button
+                color="success"
+                variant="contained"
+                onClick={() => {
+                  handleApprove(billingInfo?.request_log_id);
+                  setDrawerOpen(false);
+                }}
+                className="drawer_buttons"
+              >
+                Approve
+              </Button>
+            </PopupFooter>
+            </>
           ) : (
             <Box
               sx={{
+                ...popupBodySx,
                 display: "flex",
                 flexDirection: "column",
-                flexGrow: 1,
-                padding: 2,
-                overflow: "hidden",
               }}
             >
               <Box
@@ -646,7 +627,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
 
               {requestedChanges.length > 0 && (
                   <Box sx={{ flexGrow: 1, overflowY: "auto", pr: 1 }}>
-                    <Typography variant="subtitle1" fontWeight={600} mb={1.5}>
+                    <Typography variant="subtitle1" fontWeight={500} mb={1.5}>
                       Requested Changes:
                     </Typography>
                     {requestedChanges.map(([key, value]) => (
@@ -663,7 +644,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                         >
                           <Typography
                             variant="body2"
-                            fontWeight={600}
+                            fontWeight={500}
                             color="primary"
                             sx={{ mb: 1, textTransform: "capitalize" }}
                           >
@@ -677,7 +658,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                                 <Typography
                                   variant="caption"
                                   color="success.main"
-                                  fontWeight={600}
+                                  fontWeight={500}
                                   display="block"
                                 >
                                   Added
@@ -700,7 +681,7 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
                                 <Typography
                                   variant="caption"
                                   color="error.main"
-                                  fontWeight={600}
+                                  fontWeight={500}
                                   display="block"
                                 >
                                   Removed
@@ -916,8 +897,9 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
 
       {/* Tax Info */}
       <Typography
-        color="#487bb3ff"
-        fontSize="16px !important"
+        color="text.primary"
+        fontSize="1rem"
+        fontWeight={500}
         sx={{ mt: 3, mb: 1 }}
       >
         {t("Tax Information")}
@@ -996,8 +978,9 @@ const BillingInfo: React.FC<ProjectListingProps> = ({
 
       {/* Bank Info */}
       <Typography
-        color="#487bb3ff"
-        fontSize="16px !important"
+        color="text.primary"
+        fontSize="1rem"
+        fontWeight={500}
         sx={{ mt: 3, mb: 1 }}
       >
         Bank Information

@@ -2,14 +2,12 @@ import React, {useContext, useState} from 'react';
 import {
     Avatar,
     Box,
-    IconButton,
     ListItemText,
     Menu,
     MenuItem,
     Tooltip,
     Typography,
 } from '@mui/material';
-import {IconChevronDown} from '@tabler/icons-react';
 import {useTranslation} from 'react-i18next';
 import {CustomizerContext} from '@/app/context/customizerContext';
 
@@ -44,10 +42,12 @@ const FlagAvatar = ({
     flag,
     label,
     size = 26,
+    bordered = true,
 }: {
     flag: string;
     label: string;
     size?: number;
+    bordered?: boolean;
 }) => (
     <Avatar
         src={flag}
@@ -61,7 +61,7 @@ const FlagAvatar = ({
             width: size,
             height: size,
             bgcolor: 'transparent',
-            border: '1px solid',
+            border: bordered ? '1px solid' : 'none',
             borderColor: 'divider',
             '& img': {
                 objectFit: 'cover',
@@ -88,18 +88,18 @@ const Language = () => {
     return (
         <Box>
             <Tooltip title={t('Language')}>
-                <IconButton
-                    color="inherit"
+                <Box
+                    className="header-icons"
                     onClick={(event) => setAnchorEl(event.currentTarget)}
-                    sx={{gap: 0.5}}
+                    sx={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}
                 >
                     <FlagAvatar
                         flag={selectedLanguage.flag}
                         label={selectedLanguage.label}
-                        size={30}
+                        size={22}
+                        bordered={false}
                     />
-                    <IconChevronDown size="16"/>
-                </IconButton>
+                </Box>
             </Tooltip>
 
             <Menu

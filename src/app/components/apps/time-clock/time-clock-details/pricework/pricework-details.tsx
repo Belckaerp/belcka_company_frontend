@@ -33,6 +33,7 @@ import {
 } from '@tabler/icons-react';
 import {Stack} from '@mui/system';
 import api from '@/utils/axios';
+import {PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 
 type Attachment = {
     id: number;
@@ -93,6 +94,7 @@ const timesheetStatusText: Record<string, string> = {
     '7': 'Unlocked',
     '8': 'To be paid',
     '9': 'Paid',
+    '16': 'Paid by Invoice',
     '10': 'Hold',
     '11': 'Reject',
     '12': 'Scheduled to pay',
@@ -123,7 +125,7 @@ const shouldShowStatus = (priceworkDetails: any) => {
         '',
     );
 
-    return ['6', '7', '9'].includes(status);
+    return ['6', '7', '9', '16'].includes(status);
 };
 
 const isLockedOrPaid = (priceworkDetails: any) => {
@@ -134,7 +136,7 @@ const isLockedOrPaid = (priceworkDetails: any) => {
         '',
     );
 
-    return status === '6' || status === '9';
+    return ['6', '9', '16'].includes(status);
 };
 
 const PriceworkDetails: React.FC<PriceworkDetailsProps> = ({
@@ -349,20 +351,15 @@ const PriceworkDetails: React.FC<PriceworkDetailsProps> = ({
         <Box
             sx={{
                 height: '100%',
-                overflowY: 'auto',
-                p: 2,
+                display: 'flex',
+                flexDirection: 'column',
+                bgcolor: '#fff',
             }}
         >
-            <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
-                <Box display="flex" alignItems="center">
-                    <IconButton onClick={onClose}>
-                        <IconArrowLeft/>
-                    </IconButton>
-                    <Typography variant="h6" fontWeight={700} ml={1}>
-                        Pricework Details
-                    </Typography>
-                </Box>
-                {!hideEditAction && (
+            <PopupHeader
+                title="Pricework Details"
+                onClose={onClose}
+                actions={!hideEditAction && (
                     <Button
                         variant="contained"
                         size="small"
@@ -373,8 +370,9 @@ const PriceworkDetails: React.FC<PriceworkDetailsProps> = ({
                         Edit
                     </Button>
                 )}
-            </Box>
+            />
 
+            <Box sx={popupBodySx}>
             {error && <Alert severity="error" sx={{mb: 2}}>{error}</Alert>}
 
             {loading ? (
@@ -390,7 +388,7 @@ const PriceworkDetails: React.FC<PriceworkDetailsProps> = ({
             ) : (
                 <>
                     <Box mb={3}>
-                        <Typography variant="h4" fontWeight={700} color="primary">
+                        <Typography variant="h4" fontWeight={600} color="primary">
                             {formatCurrencyValue(currency, details?.pricework_amount || details?.pricework_total_amount)}
                         </Typography>
                     </Box>
@@ -635,6 +633,7 @@ const PriceworkDetails: React.FC<PriceworkDetailsProps> = ({
                     </Dialog>
                 </>
             )}
+            </Box>
         </Box>
     );
 };

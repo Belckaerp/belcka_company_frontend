@@ -1,8 +1,8 @@
 'use client';
 import React, {useState} from 'react';
-import {Autocomplete, Avatar, Box, Chip, MenuItem, Stack, Typography} from '@mui/material';
+import {Autocomplete, Avatar, Box, Chip, createFilterOptions, MenuItem, Stack, Typography} from '@mui/material';
 import PhotoViewer, {fileNameOf, SafeImage} from './photo-viewer';
-import {IconCamera} from '@tabler/icons-react';
+import {IconCamera, IconUserPlus} from '@tabler/icons-react';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import {DriverOption, DUE_CHIP, DueItem, formatDate} from '../lib/types';
 
@@ -49,7 +49,7 @@ export const RegPlate: React.FC<{registration: string; size?: 'small' | 'medium'
                 px: size === 'small' ? 1 : 1.5,
                 py: size === 'small' ? 0.25 : 0.5,
                 color: 'text.primary',
-                fontWeight: 700,
+                fontWeight: 600,
                 fontSize: size === 'small' ? 13 : 16,
                 letterSpacing: 1,
                 lineHeight: 1.4,
@@ -123,46 +123,119 @@ export const DueCell: React.FC<{item: DueItem | null}> = ({item}) => {
     );
 };
 
+// A name typed for a driver without an account (id 0: never an employee id).
+type PickerOption = DriverOption & {typed?: boolean};
+
+const filterDrivers = createFilterOptions<PickerOption>();
+
+// Employees of the company. With onName, a name can be typed for a driver without an account:
+// the list then offers 'Use "<name>"' after the employees that match. Each pick calls one of onChange
+// (an employee, or null when cleared) or onName; the parent clears the other.
+// A typed name is kept as it is typed (Enter, leaving the field or Save keep it, no pick from the list needed);
+// typing an employee's exact name picks the employee. The name is sent as typed: the parent trims it.
 export const DriverPicker: React.FC<{
     drivers: DriverOption[];
     value: number | null;
     onChange: (driver: DriverOption | null) => void;
+    // the typed name (value is then null)
+    name?: string;
+    onName?: (name: string) => void;
     busyDriverIds?: Map<number, string>;
     error?: string;
     disabled?: boolean;
-}> = ({drivers, value, onChange, busyDriverIds, error, disabled}) => (
-    <Autocomplete
-        size="small"
-        disabled={disabled}
-        options={drivers}
-        value={drivers.find((d) => d.id === value) ?? null}
-        onChange={(_, driver) => onChange(driver)}
-        getOptionLabel={(o) => o.name}
-        isOptionEqualToValue={(o, v) => o.id === v.id}
-        // one vehicle per driver: anyone already driving another vehicle can't be picked
-        getOptionDisabled={(o) => !!busyDriverIds?.has(o.id)}
-        noOptionsText="No employees found"
-        renderOption={(props, option) => {
-            const {key, ...rest} = props as any;
-            const busy = busyDriverIds?.get(option.id);
-            return (
-                <Box component="li" key={key} {...rest}>
-                    <Stack direction="row" justifyContent="space-between" width="100%" spacing={1}>
-                        <DriverName name={option.name} image={option.image} />
-                        {busy && (
-                            <Typography variant="caption" color="textSecondary" noWrap>
-                                Drives {busy}
-                            </Typography>
-                        )}
-                    </Stack>
-                </Box>
-            );
-        }}
-        renderInput={(params) => (
-            <CustomTextField {...params} placeholder="Select employee" error={!!error} helperText={error} />
-        )}
-    />
-);
+}> = ({drivers, value, onChange, name, onName, busyDriverIds, error, disabled}) => {
+    const typed: PickerOption | null = !value && name ? {id: 0, name, typed: true} : null;
+    // the typed name is an option too, so the field can show it
+    const options: PickerOption[] = typed ? [...drivers, typed] : drivers;
+
+    // The text in the field as the driver: an employee with exactly that name, else the name itself ('' for none).
+    const typeName = (text: string) => {
+        if (!onName) return;
+        const raw = text.slice(0, 100);
+        const clean = raw.trim().replace(/\s+/g, ' ').toLowerCase();
+        const employee = clean ? drivers.find((d) => d.name.trim().replace(/\s+/g, ' ').toLowerCase() === clean) : null;
+        if (employee) {
+            if (employee.id !== value) onChange(employee);
+        } else {
+            onName(clean ? raw : '');
+        }
+    };
+
+    return (
+        <Autocomplete<PickerOption, false, false, boolean>
+            size="small"
+            disabled={disabled}
+            options={options}
+            value={drivers.find((d) => d.id === value) ?? typed}
+            // with onName, any text is a driver; the list arrow stays
+            freeSolo={!!onName}
+            forcePopupIcon
+            onChange={(_, option) =>
+                typeof option === 'string'
+                    ? typeName(option)
+                    : option?.typed
+                      ? onName?.(option.name)
+                      : onChange(option)
+            }
+            onInputChange={(_, text, reason) => {
+                if (reason === 'input') typeName(text);
+            }}
+            filterOptions={(list, state) => {
+                const shown = filterDrivers(list, state);
+                const text = state.inputValue.trim().replace(/\s+/g, ' ').slice(0, 100);
+                const known = list.some((o) => o.name.trim().toLowerCase() === text.toLowerCase());
+                if (onName && text && !known) shown.push({id: 0, name: text, typed: true});
+                return shown;
+            }}
+            getOptionLabel={(o) => (typeof o === 'string' ? o : o.name)}
+            isOptionEqualToValue={(o, v) =>
+                o.typed || v.typed ? !!o.typed && !!v.typed && o.name === v.name : o.id === v.id
+            }
+            noOptionsText={onName ? 'Type the name of a driver without an account' : 'No employees found'}
+            renderOption={(props, option) => {
+                const {key, ...rest} = props as any;
+                if (option.typed) {
+                    return (
+                        <Box component="li" key={`typed-${option.name}`} {...rest}>
+                            <Stack direction="row" spacing={1} alignItems="center" width="100%">
+                                <IconUserPlus size={18} />
+                                <Box minWidth={0}>
+                                    <Typography variant="body2" noWrap>
+                                        Use &quot;{option.name}&quot;
+                                    </Typography>
+                                    <Typography variant="caption" color="textSecondary">
+                                        Not an employee: no account or driver app
+                                    </Typography>
+                                </Box>
+                            </Stack>
+                        </Box>
+                    );
+                }
+                const busy = busyDriverIds?.get(option.id);
+                return (
+                    <Box component="li" key={key} {...rest}>
+                        <Stack direction="row" justifyContent="space-between" width="100%" spacing={1}>
+                            <DriverName name={option.name} image={option.image} />
+                            {busy && (
+                                <Typography variant="caption" color="textSecondary" noWrap>
+                                    Drives {busy}
+                                </Typography>
+                            )}
+                        </Stack>
+                    </Box>
+                );
+            }}
+            renderInput={(params) => (
+                <CustomTextField
+                    {...params}
+                    placeholder={onName ? 'Select an employee or type a name' : 'Select employee'}
+                    error={!!error}
+                    helperText={error}
+                />
+            )}
+        />
+    );
+};
 
 export const NoCompany: React.FC = () => (
     <Box sx={{py: 8, px: 2, textAlign: 'center'}}>

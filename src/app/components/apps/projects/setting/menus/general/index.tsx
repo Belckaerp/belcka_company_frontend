@@ -1,29 +1,34 @@
 import React, { useState, useEffect } from "react";
-import {
-  Box,
-  Typography,
-  TextField,
-  Button,
-  CircularProgress,
-} from "@mui/material";
+import { Box, CircularProgress, InputAdornment, TextField, Typography } from "@mui/material";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
+import PolicyCard, { policyInputSx, policyLabelSx } from "@/app/components/common/PolicyCard";
+
+// Location radius (System Administration › General, and Project settings › General) in the client's settings card.
+// Same API as before: setting/general-settings to read, setting/save-general-setting to save; 1 to 200 meters.
 
 interface GeneralSettingsProps {
   onSaveSuccess: () => void;
 }
 
+const MAX_RADIUS = 200;
+
 const GeneralSettings: React.FC<GeneralSettingsProps> = ({ onSaveSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [locationRadius, setLocationRadius] = useState<number | string>(1200);
+  const [locationRadius, setLocationRadius] = useState<number | string>(200);
+  // value as saved: Save stays off until the field differs from it
+  const [savedRadius, setSavedRadius] = useState<string | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
 
   const fetchSettings = async () => {
     setLoading(true);
     try {
       const res = await api.get("setting/general-settings");
       if (res.data?.IsSuccess) {
-        setLocationRadius(res.data.data?.location_radius ?? 200);
+        const value = res.data.data?.location_radius ?? 200;
+        setLocationRadius(value);
+        setSavedRadius(String(value));
       }
     } catch (err) {
       console.error("Failed to fetch settings", err);
@@ -38,8 +43,8 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ onSaveSuccess }) => {
 
   const handleSave = async () => {
     const radiusNum = Number(locationRadius);
-    if (isNaN(radiusNum) || radiusNum < 1 || radiusNum > 200) {
-      toast.error("Location radius must be between 1 and 150 meters.");
+    if (isNaN(radiusNum) || radiusNum < 1 || radiusNum > MAX_RADIUS) {
+      toast.error(`Location radius must be between 1 and ${MAX_RADIUS} meters.`);
       return;
     }
 
@@ -51,7 +56,8 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ onSaveSuccess }) => {
       if (res.data?.IsSuccess) {
         onSaveSuccess();
         toast.success("Location radius added successfully");
-      } else {
+        setSavedRadius(String(radiusNum));
+        setJustSaved(true);
       }
     } catch (err) {
       console.error("Failed to save settings", err);
@@ -60,55 +66,42 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ onSaveSuccess }) => {
     }
   };
 
-  return (
-    <Box
-      sx={{ p: 3, height: "100%", display: "flex", flexDirection: "column" }}
-    >
-      <Typography variant="h6" mb={3}>
-        General Settings
-      </Typography>
+  const dirty = savedRadius !== null && String(locationRadius) !== savedRadius;
+  const outOfRange = locationRadius !== "" && (Number(locationRadius) < 1 || Number(locationRadius) > MAX_RADIUS);
 
+  return (
+    <PolicyCard
+      title="Location radius"
+      description={`How far from a project's address, in meters, still counts as on site (1 to ${MAX_RADIUS}).`}
+      dirty={dirty}
+      saving={saving}
+      justSaved={justSaved}
+      onSave={handleSave}
+    >
       {loading ? (
-        <CircularProgress />
+        <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
+          <CircularProgress size={26} />
+        </Box>
       ) : (
-        <Box display="flex" flexDirection="column" gap={2}>
+        <Box component="label" sx={policyLabelSx}>
+          Location radius
           <TextField
-            sx={{ width: "11%" }}
-            label="Location Radius (Meters)"
             type="number"
             value={locationRadius}
             onChange={(e) => setLocationRadius(e.target.value)}
-            fullWidth
-            inputProps={{ min: 1, max: 200 }}
-            helperText="Maximum 200 meters"
+            error={outOfRange}
+            sx={[policyInputSx, { width: { xs: "100%", sm: 220 } }]}
+            slotProps={{
+              htmlInput: { min: 1, max: MAX_RADIUS },
+              input: { endAdornment: <InputAdornment position="end" sx={{ "& .MuiTypography-root": { fontSize: ".8rem", color: "#777e89" } }}>meters</InputAdornment> },
+            }}
           />
+          <Typography component="small" sx={{ fontSize: ".74rem", fontWeight: 400, lineHeight: 1.4, color: outOfRange ? "error.main" : "#777e89" }}>
+            Maximum {MAX_RADIUS} meters
+          </Typography>
         </Box>
       )}
-      <Box
-        sx={{
-          position: "sticky",
-          bottom: 0,
-          pt: 2,
-          pb: 1,
-          bgcolor: "background.paper",
-          zIndex: 10,
-          display: "flex",
-          justifyContent: "flex-start",
-          mt: "auto",
-        }}
-      >
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={handleSave}
-          disabled={saving}
-          sx={{ borderRadius: 3, width: "10% !important" }}
-          className="drawer_buttons"
-        >
-          {saving ? "Saving..." : "Save"}
-        </Button>
-      </Box>
-    </Box>
+    </PolicyCard>
   );
 };
 

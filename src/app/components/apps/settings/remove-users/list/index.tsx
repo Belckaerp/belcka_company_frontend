@@ -31,7 +31,8 @@ import {
 } from "@mui/material";
 import { createColumnHelper} from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import { IconEye, IconSearch, IconUserPlus } from "@tabler/icons-react";
+import { IconSearch, IconUserPlus } from "@tabler/icons-react";
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -308,7 +309,7 @@ const RemoveUsersList = () => {
                 <Avatar
                   src={user.user_image ?? ""}
                   alt={user.name}
-                  sx={{ width: 36, height: 36 }}
+                  sx={{ width: 32, height: 32 }}
                 />
                 <Box>
                   <Typography
@@ -317,7 +318,10 @@ const RemoveUsersList = () => {
                     sx={{
                       cursor: "pointer",
                       "&:hover": { color: "#173f98" },
-                      width: 190,
+                      maxWidth: 190,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
                     }}
                   >
                     {user.name ?? "-"}
@@ -334,7 +338,7 @@ const RemoveUsersList = () => {
                       }}
                       color="textSecondary"
                       variant="subtitle1"
-                      width={190}
+                      maxWidth={190}
                     >
                       {user.trade_name}
                     </Typography>
@@ -357,7 +361,6 @@ const RemoveUsersList = () => {
         <Typography
           className="f-14"
           color="textPrimary"
-          sx={{ width: 100, ml: 2 }}
         >
           {info.getValue() ?? "-"}
         </Typography>
@@ -381,9 +384,8 @@ const RemoveUsersList = () => {
               WebkitLineClamp: 1,
               overflow: "hidden",
               textOverflow: "ellipsis",
-              wordBreak: "break-word",
-              width: 100,
-              ml: 2,
+              wordBreak: "break-all",
+              maxWidth: 280,
             }}
           >
             {info.getValue() ?? "-"}
@@ -410,8 +412,6 @@ const RemoveUsersList = () => {
               overflow: "hidden",
               textOverflow: "ellipsis",
               wordBreak: "break-word",
-              width: 100,
-              ml: 2,
             }}
           >
             {info.getValue() ?? "-"}
@@ -547,15 +547,13 @@ const RemoveUsersList = () => {
     <PermissionGuard permission="Users">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
       >
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -613,9 +611,7 @@ const RemoveUsersList = () => {
             {/*    </Button>*/}
             {/*)}*/}
 
-            <IconButton onClick={handlePopoverOpen} color="primary">
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -711,7 +707,7 @@ const RemoveUsersList = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                               fontWeight: 600,
@@ -750,7 +746,7 @@ const RemoveUsersList = () => {
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "0.875rem",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                               },
@@ -798,8 +794,8 @@ const RemoveUsersList = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -883,7 +879,7 @@ const RemoveUsersList = () => {
                     onMouseLeave={() => setHoveredRow(null)}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),

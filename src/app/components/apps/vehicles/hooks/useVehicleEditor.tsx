@@ -31,6 +31,7 @@ export const toForm = (v: Vehicle): VehicleForm => ({
     mileage: String(v.mileage ?? ''),
     status: v.status === 'archived' ? 'inactive' : v.status,
     driver_id: v.driver_id,
+    driver_name: v.driver_id ? '' : (v.driver_name ?? ''),
     mot_due: v.mot_due,
     insurance_due: v.insurance_due,
     tax_due: v.tax_due,
@@ -39,9 +40,24 @@ export const toForm = (v: Vehicle): VehicleForm => ({
     notes: v.notes,
 });
 
-// The busy list without the vehicle being edited, so its own driver stays selectable.
+// The busy list without the vehicle being edited, so its own driver shows only their other vehicles.
 export const busyExcept = (busy: Map<number, string>, registration?: string) =>
-    registration ? new Map([...busy].filter(([, reg]) => reg !== registration)) : busy;
+    registration
+        ? new Map(
+              [...busy]
+                  .map(
+                      ([id, regs]) =>
+                          [
+                              id,
+                              regs
+                                  .split(', ')
+                                  .filter((reg) => reg !== registration)
+                                  .join(', '),
+                          ] as const,
+                  )
+                  .filter(([, regs]) => regs),
+          )
+        : busy;
 
 const sameRegistration = (a: string, b: string) => a.replace(/\s/g, '') === b.replace(/\s/g, '');
 
@@ -99,9 +115,6 @@ export function useVehicleEditor({vehicles, onSaved}: Options) {
 
         if (showMissing && isPrivate && !f.driver_id) e.driver_id = 'Choose the employee who owns this car.';
 
-        // if (showMissing && !f.mot_due) e.mot_due = 'Enter the MOT date.';
-        // if (showMissing && !f.insurance_due) e.insurance_due = 'Enter the insurance date.';
-        // if (showMissing && !isPrivate && !f.tax_due) e.tax_due = 'Enter the road tax date.';
         return e;
     };
 

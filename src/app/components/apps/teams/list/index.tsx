@@ -1,4 +1,6 @@
 "use client";
+import FilterSelect from "@/app/components/common/FilterSelect";
+import { useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 import React, {
   useEffect,
   useState,
@@ -41,9 +43,8 @@ import {
   Checkbox,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import {
-  IconEye,
   IconFilter,
   IconNotes,
   IconRotate,
@@ -99,7 +100,7 @@ export type TeamList = {
   is_active?: boolean;
   trade_id?: number;
   trade_name?: string;
-  projects?: { id: number; name: string }[];
+  projects?: { id: number; name: string; working_count?: number }[];
   users: any;
 };
 
@@ -109,9 +110,12 @@ export type UserList = {
 };
 
 import { useServerTable } from "@/hooks/useServerTable";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {
+  normalizePageSize,
+} from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type TeamFilters = {
   team: string;
   supervisor: string;
@@ -362,7 +366,12 @@ const TablePagination = () => {
     setSelectedTeamId(null);
   };
 
-  const uniqueTrades = useMemo(() => {
+  // While a filter narrows the rows, keep the options seen before it.
+  const teamFiltersActive = [filters.team, filters.supervisor, filters.project].some(
+    (v) => !!normalizeTeamFilterValue(v),
+  );
+
+  const uniqueTrades = useVisibleFilterOptions(useMemo(() => {
     const map = new Map();
     data.forEach((item) => {
       if (item.name && item.team_id) {
@@ -370,9 +379,9 @@ const TablePagination = () => {
       }
     });
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [data]);
+  }, [data]), teamFiltersActive);
 
-  const uniqueSupervisors = useMemo(() => {
+  const uniqueSupervisors = useVisibleFilterOptions(useMemo(() => {
     const map = new Map();
     data.forEach((item) => {
       if (item.supervisor_name && item.supervisor_id) {
@@ -380,9 +389,9 @@ const TablePagination = () => {
       }
     });
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [data]);
+  }, [data]), teamFiltersActive);
 
-  const projects = useMemo(() => {
+  const projects = useVisibleFilterOptions(useMemo(() => {
     const map = new Map<number, string>();
     data.forEach((item) => {
       (item.projects ?? []).forEach((project) => {
@@ -393,7 +402,7 @@ const TablePagination = () => {
       });
     });
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [data]);
+  }, [data]), teamFiltersActive);
 
   const tableContainerRef = React.useRef<HTMLDivElement>(null);
   const [isScrollable, setIsScrollable] = React.useState(false);
@@ -528,7 +537,7 @@ const TablePagination = () => {
       header: () => "Company",
       cell: (info) => {
         return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {info.getValue() ?? "-"}
           </Typography>
         );
@@ -549,9 +558,9 @@ const TablePagination = () => {
             <Avatar
               src={image ? image : ""}
               alt={name}
-              sx={{ width: 36, height: 36 }}
+              sx={{ width: 32, height: 32 }}
             />
-            <Box sx={{ px: 1.5 }}>
+            <Box>
               <Typography className="f-14" color="textPrimary">
                 {name ?? "-"}
               </Typography>
@@ -561,12 +570,47 @@ const TablePagination = () => {
       },
     }),
 
+    columnHelper.accessor(
+      (row) => (row.projects ?? []).map((project) => project.name).join(", "),
+      {
+        id: "projects",
+        header: () => "Projects",
+        cell: ({ row }) => {
+          const list = row.original.projects ?? [];
+          if (!list.length) {
+            return (
+              <Typography className="f-14" color="textPrimary">
+                -
+              </Typography>
+            );
+          }
+          const more = list.length - 2;
+          return (
+            <Tooltip title={list.map((project) => project.name).join(", ")}>
+              <Typography
+                className="f-14"
+                color="textPrimary"
+                noWrap
+                sx={{ maxWidth: 260 }}
+              >
+                {list
+                  .slice(0, 2)
+                  .map((project) => project.name)
+                  .join(", ")}
+                {more > 0 ? ` +${more}` : ""}
+              </Typography>
+            </Tooltip>
+          );
+        },
+      },
+    ),
+
     columnHelper.accessor((row) => row?.max_members, {
       id: "teamMemberLimit",
       header: () => "Member Limit",
       cell: (info) => {
         return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {info.getValue()}
           </Typography>
         );
@@ -581,7 +625,7 @@ const TablePagination = () => {
         const users = row.working_member_count;
 
         return (
-          <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+          <Typography className="f-14" color="textPrimary">
             {users + `/` + info.getValue()}
           </Typography>
         );
@@ -648,12 +692,7 @@ const TablePagination = () => {
     data,
     columns,
     fetchData: fetchTeams,
-    debounceDependencies: [
-      searchTerm,
-      filters,
-      projectId,
-      isTableStateReady,
-    ],
+    debounceDependencies: [searchTerm, filters, projectId, isTableStateReady],
     state: { columnVisibility },
     onColumnVisibilityChange,
     shouldResetPageOnDebounce: () => {
@@ -673,7 +712,9 @@ const TablePagination = () => {
       if (!projectId) return;
       const urlProjectId = String(projectId);
       setFilters((prev) =>
-        prev.project === urlProjectId ? prev : { ...prev, project: urlProjectId },
+        prev.project === urlProjectId
+          ? prev
+          : { ...prev, project: urlProjectId },
       );
       setTempFilters((prev) =>
         prev.project === urlProjectId
@@ -709,7 +750,7 @@ const TablePagination = () => {
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 
@@ -777,21 +818,19 @@ const TablePagination = () => {
     <PermissionGuard permission="Teams">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
       >
         {/* Render the search and table */}
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
         >
-          <Grid display="flex" alignItems={"center"}>
+          <Grid display="flex" gap={1} alignItems={"center"}>
             <TextField
               id="search"
               type="text"
@@ -803,9 +842,7 @@ const TablePagination = () => {
                 skipNextDependencyPageResetRef.current = false;
                 setSearchTerm(e.target.value);
                 setPagination((prev) =>
-                  prev.pageIndex === 0
-                    ? prev
-                    : { ...prev, pageIndex: 0 },
+                  prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
                 );
               }}
               slotProps={{
@@ -824,7 +861,7 @@ const TablePagination = () => {
                 setTempFilters(filters);
                 setOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, ml: 1, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, ml: 1, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -836,10 +873,8 @@ const TablePagination = () => {
                 sx={{
                   mt: { xs: 1, sm: 0 },
                   ml: 1,
-                  minHeight: 34,
-                  height: 34,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
                 aria-label="Clear filters"
               >
@@ -859,7 +894,7 @@ const TablePagination = () => {
                 <IconButton
                   aria-label="close"
                   onClick={() => setOpen(false)}
-                  size="large"
+                  size="small"
                   sx={{
                     position: "absolute",
                     right: 12,
@@ -867,107 +902,57 @@ const TablePagination = () => {
                     color: (theme) => theme.palette.grey[900],
                     backgroundColor: "transparent",
                     zIndex: 10,
-                    width: 50,
-                    height: 50,
                   }}
                 >
-                  <IconX size={40} style={{ width: 40, height: 40 }} />
+                  <IconX size={18} />
                 </IconButton>
               </DialogTitle>
               <DialogContent>
                 <Stack spacing={2} mt={1}>
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Project"
-                    value={tempFilters.project || "All"}
-                    onChange={(e) =>
+                    value={normalizeTeamFilterValue(tempFilters.project)}
+                    options={projects.map((project) => ({
+                      value: String(project.id),
+                      label: project.name,
+                    }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        project: normalizeTeamFilterValue(e.target.value),
+                        project: normalizeTeamFilterValue(v),
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {tempFilters.project &&
-                      tempFilters.project !== "All" &&
-                      !projects.some(
-                        (project) =>
-                          String(project.id) === String(tempFilters.project),
-                      ) && (
-                        <MenuItem value={tempFilters.project}>
-                          {tempFilters.project}
-                        </MenuItem>
-                      )}
-                    {projects.map((project) => (
-                      <MenuItem key={project.id} value={String(project.id)}>
-                        {project.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
 
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Team"
-                    value={tempFilters.team || "All"}
-                    onChange={(e) =>
+                    value={normalizeTeamFilterValue(tempFilters.team)}
+                    options={uniqueTrades.map((trade) => ({
+                      value: String(trade.id),
+                      label: trade.name,
+                    }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        team: normalizeTeamFilterValue(e.target.value),
+                        team: normalizeTeamFilterValue(v),
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {tempFilters.team &&
-                      tempFilters.team !== "All" &&
-                      !uniqueTrades.some(
-                        (trade) => String(trade.id) === String(tempFilters.team),
-                      ) && (
-                        <MenuItem value={tempFilters.team}>
-                          {tempFilters.team}
-                        </MenuItem>
-                      )}
-                    {uniqueTrades.map((trade) => (
-                      <MenuItem key={trade.id} value={String(trade.id)}>
-                        {trade.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
 
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Supervisor"
-                    value={tempFilters.supervisor || "All"}
-                    onChange={(e) =>
+                    value={normalizeTeamFilterValue(tempFilters.supervisor)}
+                    options={uniqueSupervisors.map((supervisor) => ({
+                      value: String(supervisor.id),
+                      label: supervisor.name,
+                    }))}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        supervisor: normalizeTeamFilterValue(e.target.value),
+                        supervisor: normalizeTeamFilterValue(v),
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {tempFilters.supervisor &&
-                      tempFilters.supervisor !== "All" &&
-                      !uniqueSupervisors.some(
-                        (supervisor) =>
-                          String(supervisor.id) ===
-                          String(tempFilters.supervisor),
-                      ) && (
-                        <MenuItem value={tempFilters.supervisor}>
-                          {tempFilters.supervisor}
-                        </MenuItem>
-                      )}
-                    {uniqueSupervisors.map((supervisor) => (
-                      <MenuItem
-                        key={supervisor.id}
-                        value={String(supervisor.id)}
-                      >
-                        {supervisor.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 </Stack>
               </DialogContent>
 
@@ -979,9 +964,7 @@ const TablePagination = () => {
                     setFilters(DEFAULT_TEAM_FILTERS);
                     syncProjectQuery("");
                     setPagination((prev) =>
-                      prev.pageIndex === 0
-                        ? prev
-                        : { ...prev, pageIndex: 0 },
+                      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
                     );
                     setOpen(false);
                   }}
@@ -998,9 +981,7 @@ const TablePagination = () => {
                     setFilters(nextFilters);
                     syncProjectQuery(nextFilters.project);
                     setPagination((prev) =>
-                      prev.pageIndex === 0
-                        ? prev
-                        : { ...prev, pageIndex: 0 },
+                      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
                     );
                     setOpen(false);
                   }}
@@ -1030,13 +1011,7 @@ const TablePagination = () => {
               </Button>
             )}
 
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -1132,7 +1107,7 @@ const TablePagination = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                               fontWeight: 600,
@@ -1171,7 +1146,7 @@ const TablePagination = () => {
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "0.875rem",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                               },
@@ -1227,7 +1202,7 @@ const TablePagination = () => {
                       setSelectedRowIds(new Set());
                       await fetchTeams();
                     } catch (error: any) {
-                     console.log(error)
+                      console.log(error);
                     } finally {
                       setConfirmOpen(false);
                     }
@@ -1258,7 +1233,14 @@ const TablePagination = () => {
                 </Button>
               </DialogActions>
             </Dialog>
-
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={16} />}
+              onClick={() => setCreateDrawer(true)}
+              sx={{ ml: 1 }}
+            >
+              Add Team
+            </Button>
             <IconButton
               sx={{ margin: "0px" }}
               id="basic-button"
@@ -1280,29 +1262,6 @@ const TablePagination = () => {
                 },
               }}
             >
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setCreateDrawer(true);
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Team
-                </Link>
-              </MenuItem>
               <MenuItem onClick={handleClose}>
                 <Link
                   color="body1"
@@ -1428,8 +1387,8 @@ const TablePagination = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions"
                               ? 120
@@ -1461,7 +1420,7 @@ const TablePagination = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1546,7 +1505,7 @@ const TablePagination = () => {
                           <TableCell
                             key={cell.id}
                             sx={{
-                              padding: "10px",
+                              padding: "8px 10px",
                               ...(cell.column.id === "actions" && {
                                 position: "sticky",
                                 right: 0,

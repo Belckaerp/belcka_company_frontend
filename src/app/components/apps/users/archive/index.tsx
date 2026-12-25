@@ -1,5 +1,10 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
+import {
+    uniqueOptionsFromRows,
+    useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import {
     TableContainer,
     Table,
@@ -28,6 +33,7 @@ import {
 import {flexRender} from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
 import {
+    IconArrowLeft,
     IconChevronLeft,
     IconChevronRight,
     IconFilter,
@@ -54,6 +60,7 @@ import Image from "next/image";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Link from 'next/link';
 import { getUserDetailsHref } from '@/utils/userDetailsRoute';
+import HrEmployeeDrawer from '@/app/components/apps/hr-employee-drawer';
 
 dayjs.extend(customParseFormat);
 
@@ -71,6 +78,7 @@ export interface UserList {
     supervisor_name: string;
     user_image: string;
     trade_name: string;
+    team_id?: number | null;
     team_name: string;
     shifts: string;
     status: number;
@@ -91,7 +99,9 @@ export interface TradeList {
 
 type DialogAction = "unarchive" | "remove" | null;
 
-const ArchiveUserList = () => {
+// hrMode: HR > Employees > Archived employees (back to HR, rows open the employee drawer).
+const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
+    const [drawerUserId, setDrawerUserId] = useState<number | null>(null);
     const [data, setData] = useState<UserList[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
@@ -113,9 +123,8 @@ const ArchiveUserList = () => {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [dialogAction, setDialogAction] = useState<DialogAction>(null);
     const session = useSession();
-    const user = session.data?.user as User & { company_id?: string | null };
-    const [trade, setTrade] = useState<TradeList[]>([]);
-    const [teams, setTeams] = useState<any[]>([]);
+    const user = session.data?.user as User & { company_id?: string | null; user_role_id?: number | null };
+    const isCompanyAdmin = Number(user?.user_role_id) === 1;
     const [fetchUser, setFetchUser] = useState<boolean>(false);
     const [supervisorReplacementOpen, setSupervisorReplacementOpen] = useState(false);
     const [newSupervisorId, setNewSupervisorId] = useState<number | ''>('');
@@ -179,37 +188,11 @@ const ArchiveUserList = () => {
         }
     };
 
-    useEffect(() => {
-        const fetchTrades = async () => {
-            try {
-                const res = await api.get(
-                    `get-company-resources?flag=tradeList&company_id=${user.company_id}`,
-                );
-                if (res.data) setTrade(res.data.info);
-            } catch (err) {
-                console.error("Failed to fetch trades", err);
-            }
-        };
-        fetchTrades();
-    }, [user?.company_id]);
-
-    useEffect(() => {
-        const fetchTeams = async () => {
-            try {
-                const res = await api.get(
-                    `get-company-resources?flag=teamList&company_id=${user.company_id}`,
-                );
-                if (res.data) setTeams(res.data.info);
-            } catch (err) {
-                console.error("Failed to fetch teams", err);
-            }
-        };
-        fetchTeams();
-    }, [user?.company_id]);
-
-    const uniqueTeams = useMemo(
-        () => [...new Set(teams.map((item) => item.name).filter(Boolean))],
-        [data, teams],
+    // Team filter options only from the loaded archived users (the server filters by team_ids).
+    const teamFilterActive = !!filters.team && filters.team !== "All";
+    const uniqueTeams = useVisibleFilterOptions(
+        useMemo(() => uniqueOptionsFromRows(data, "team_id", "team_name"), [data]),
+        teamFilterActive,
     );
 
     const uniqueSupervisors = useMemo(
@@ -228,9 +211,8 @@ const ArchiveUserList = () => {
         }
     };
 
-    const filteredData = data;
-
     const handleOpenConfirm = (action: DialogAction) => {
+        if (!isCompanyAdmin) return;
         const selectedIds = Array.from(selectedRowIds).filter(Boolean);
         setUsersToAction(selectedIds);
         setDialogAction(action);
@@ -298,8 +280,8 @@ const ArchiveUserList = () => {
                     <CustomCheckbox
                         className="header-checkbox"
                         checked={
-                            selectedRowIds.size === filteredData.length &&
-                            filteredData.length > 0
+                            selectedRowIds.size === data.length &&
+                            data.length > 0
                         }
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) => { e.stopPropagation(); e.preventDefault(); handleSelectAllRows(e.target.checked); }}
@@ -332,7 +314,15 @@ const ArchiveUserList = () => {
                             }}
                         />
                         <Stack direction="row" alignItems="center" spacing={4}>
-                            <Link href={getUserDetailsHref(rowUser.id, { is_archived_user: true })} passHref>
+                            <Link
+                                href={getUserDetailsHref(rowUser.id, { is_archived_user: true })}
+                                passHref
+                                onClick={(e) => {
+                                    if (!hrMode || e.metaKey || e.ctrlKey) return;
+                                    e.preventDefault();
+                                    setDrawerUserId(rowUser.id);
+                                }}
+                            >
                                 <Stack
                                     direction="row"
                                     alignItems="center"
@@ -346,7 +336,7 @@ const ArchiveUserList = () => {
                                                 : '/images/users/user.png'
                                         }
                                         alt={rowUser?.name}
-                                        sx={{ width: 36, height: 36, cursor: 'pointer' }}
+                                        sx={{ width: 32, height: 32, cursor: 'pointer' }}
                                     />
                                     <Box>
                                         <Typography
@@ -355,7 +345,10 @@ const ArchiveUserList = () => {
                                             sx={{
                                                 cursor: 'pointer',
                                                 '&:hover': { color: '#173f98' },
-                                                width: 190,
+                                                maxWidth: 190,
+                                                whiteSpace: 'nowrap',
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis',
                                             }}
                                         >
                                             {rowUser.name ?? '-'}
@@ -364,7 +357,7 @@ const ArchiveUserList = () => {
                                             <Typography
                                                 color="textSecondary"
                                                 variant="subtitle1"
-                                                width={190}
+                                                maxWidth={190}
                                                 noWrap
                                             >
                                                 {rowUser.trade_name}
@@ -428,7 +421,7 @@ const ArchiveUserList = () => {
         columnFilters,
         setColumnFilters,
       } = useServerTable({
-        data: filteredData,
+        data,
         columns,
         fetchData: fetchUsers,
         debounceDependencies: [searchTerm, filters],
@@ -462,22 +455,33 @@ const ArchiveUserList = () => {
         <PermissionGuard permission="Users">
             <Box
                 sx={{
-                    height: "calc(100vh - 100px)",
+                    height: "calc(100vh - var(--page-offset, 100px))",
                     display: "flex",
                     flexDirection: "column",
                 }}
             >
                 {/* ── Toolbar ── */}
                 <Stack
-                    mr={2}
-                    ml={2}
-                    mb={2}
+                    className="list-toolbar"
                     justifyContent="space-between"
                     direction={{ xs: "column", sm: "row" }}
                     spacing={{ xs: 1, sm: 2, md: 4 }}
                 >
-                    {/* Left: search + filter */}
+                    {/* Left: back to Users, title, search + filter */}
                     <Grid display="flex" gap={1} alignItems={"center"}>
+                        <Tooltip title={hrMode ? "Back to employees" : "Back to users"} arrow>
+                            <IconButton
+                                component={Link}
+                                href={hrMode ? "/apps/hr/employees" : "/apps/users/list"}
+                                size="small"
+                                aria-label={hrMode ? "Back to employees" : "Back to users"}
+                            >
+                                <IconArrowLeft size={18} />
+                            </IconButton>
+                        </Tooltip>
+                        <Typography className="f-14" fontWeight={500} mr={1} noWrap>
+                            {hrMode ? "Archived employees" : "Archived users"}
+                        </Typography>
                         <TextField
                             id="search"
                             type="text"
@@ -496,7 +500,7 @@ const ArchiveUserList = () => {
                                 },
                             }}
                         />
-                        <Button variant="contained" onClick={() => setOpen(true)}  sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}>
+                        <Button variant="contained" onClick={() => setOpen(true)}  sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}>
                             <IconFilter width={18} />
                         </Button>
                     </Grid>
@@ -505,26 +509,30 @@ const ArchiveUserList = () => {
                     {selectedRowIds.size > 0 && (
                         <Stack direction="row" alignItems="center" spacing={1} mb={1} mr={1}>
                             {/* Unarchive */}
-                            <Button
-                                variant="outlined"
-                                color="primary"
-                                startIcon={<IconUsersPlus width={18} />}
-                                onClick={() => handleOpenConfirm("unarchive")}
-                            >
-                                Unarchive User{selectedRowIds.size > 1 ? "s" : ""} (
-                                {selectedRowIds.size})
-                            </Button>
+                            {isCompanyAdmin && (
+                                <Button
+                                    variant="outlined"
+                                    color="primary"
+                                    startIcon={<IconUsersPlus width={18} />}
+                                    onClick={() => handleOpenConfirm("unarchive")}
+                                >
+                                    Unarchive User{selectedRowIds.size > 1 ? "s" : ""} (
+                                    {selectedRowIds.size})
+                                </Button>
+                            )}
 
                             {/* Remove */}
-                            <Button
-                                variant="outlined"
-                                color="error"
-                                startIcon={<IconTrash width={18} />}
-                                onClick={() => handleOpenConfirm("remove")}
-                            >
-                                Remove User{selectedRowIds.size > 1 ? "s" : ""} (
-                                {selectedRowIds.size})
-                            </Button>
+                            {isCompanyAdmin && (
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    startIcon={<IconTrash width={18} />}
+                                    onClick={() => handleOpenConfirm("remove")}
+                                >
+                                    Remove User{selectedRowIds.size > 1 ? "s" : ""} (
+                                    {selectedRowIds.size})
+                                </Button>
+                            )}
                         </Stack>
                     )}
                 </Stack>
@@ -541,7 +549,7 @@ const ArchiveUserList = () => {
                         <IconButton
                             aria-label="close"
                             onClick={() => setOpen(false)}
-                            size="large"
+                            size="small"
                             sx={{
                                 position: "absolute",
                                 right: 12,
@@ -549,50 +557,33 @@ const ArchiveUserList = () => {
                                 color: (theme) => theme.palette.grey[900],
                                 backgroundColor: "transparent",
                                 zIndex: 10,
-                                width: 50,
-                                height: 50,
                             }}
                         >
-                            <IconX size={40} style={{ width: 40, height: 40 }} />
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
                     <DialogContent>
                         <Stack spacing={2} mt={1}>
-                            <TextField
-                                select
+                            <FilterSelect
                                 label="Team"
-                                value={tempFilters.team}
-                                onChange={(e) =>
-                                    setTempFilters({ ...tempFilters, team: e.target.value })
+                                value={tempFilters.team === "All" ? "" : tempFilters.team}
+                                options={uniqueTeams.map((team) => ({ value: String(team.id), label: team.name }))}
+                                onChange={(v) =>
+                                    setTempFilters({ ...tempFilters, team: v })
                                 }
-                            >
-                                <MenuItem value="All">All</MenuItem>
-                                {uniqueTeams.map((team) => (
-                                    <MenuItem key={team} value={team}>
-                                        {team}
-                                    </MenuItem>
-                                ))}
-                            </TextField>
+                            />
                             {uniqueSupervisors.length > 0 && (
-                                <TextField
-                                    select
+                                <FilterSelect
                                     label="Supervisor"
-                                    value={tempFilters.supervisor}
-                                    onChange={(e) =>
+                                    value={tempFilters.supervisor === "All" ? "" : tempFilters.supervisor}
+                                    options={uniqueSupervisors.map((supervisor) => ({ value: String(supervisor), label: String(supervisor) }))}
+                                    onChange={(v) =>
                                         setTempFilters({
                                             ...tempFilters,
-                                            supervisor: e.target.value,
+                                            supervisor: v,
                                         })
                                     }
-                                    fullWidth
-                                >
-                                    <MenuItem value="All">All</MenuItem>
-                                    {uniqueSupervisors.map((supervisor, i) => (
-                                        <MenuItem key={i} value={supervisor}>
-                                            {supervisor}
-                                        </MenuItem>
-                                    ))}
-                                </TextField>
+                                />
                             )}
                         </Stack>
                     </DialogContent>
@@ -623,7 +614,7 @@ const ArchiveUserList = () => {
                 <Dialog open={confirmOpen} onClose={handleCloseConfirm}>
                     <DialogTitle>
                         {activeDialog?.title ?? "Confirm"}
-                        <IconButton
+                        <IconButton size="small"
                             aria-label="close"
                             onClick={handleCloseConfirm}
                             sx={{
@@ -633,7 +624,7 @@ const ArchiveUserList = () => {
                                 color: (theme) => theme.palette.grey[500],
                             }}
                         >
-                            <IconX />
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
 
@@ -666,7 +657,7 @@ const ArchiveUserList = () => {
                 >
                     <DialogTitle sx={{ m: 0, position: 'relative', overflow: 'visible' }}>
                         Assign New Supervisor
-                        <IconButton
+                        <IconButton size="small"
                             aria-label="close"
                             onClick={() => setSupervisorReplacementOpen(false)}
                             sx={{
@@ -676,7 +667,7 @@ const ArchiveUserList = () => {
                                 color: (theme) => theme.palette.grey[500],
                             }}
                         >
-                            <IconX />
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
                     <DialogContent>
@@ -779,7 +770,7 @@ const ArchiveUserList = () => {
                                                             "&:hover .hoverIcon": { opacity: 1 },
                                                         }}
                                                     >
-                                                        <Typography variant="subtitle2">
+                                                        <Typography variant="subtitle2" component="div">
                                                             {flexRender(
                                                                 header.column.columnDef.header,
                                                                 header.getContext(),
@@ -841,7 +832,7 @@ const ArchiveUserList = () => {
                                     table.getRowModel().rows.map((row) => (
                                         <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                                             {row.getVisibleCells().map((cell) => (
-                                                <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                                                <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                                                     {flexRender(
                                                         cell.column.columnDef.cell,
                                                         cell.getContext(),
@@ -864,6 +855,7 @@ const ArchiveUserList = () => {
                     totalRows={table.getPrePaginationRowModel().rows.length}
                 />
             </Box>
+            {hrMode && <HrEmployeeDrawer userId={drawerUserId} onClose={() => setDrawerUserId(null)} />}
         </PermissionGuard>
     );
 };

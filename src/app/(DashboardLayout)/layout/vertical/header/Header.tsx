@@ -13,6 +13,7 @@ import Profile from "./Profile";
 import Search from "./Search";
 import Company from "./Company";
 import Language from "./Language";
+import TimeTracking from "./TimeTracking";
 import { useContext } from "react";
 import config from "@/app/context/config";
 import {
@@ -26,6 +27,7 @@ import { CustomizerContext } from "@/app/context/customizerContext";
 import { useTheme } from "@mui/material/styles";
 import { useState } from "react";
 import Navigation from "./Navigation";
+import SectionTabs from "../../shared/section-tabs/SectionTabs";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import Cookies from "js-cookie";
@@ -41,10 +43,20 @@ const AppBarStyled = styled(AppBar)(({ theme }) => ({
   [theme.breakpoints.up("lg")]: {
     minHeight: config.topbarHeight,
   },
+  // Notification / announcement counts (client's design): small pink pill.
+  "& .MuiBadge-colorError": {
+    backgroundColor: "#fc4b6c",
+    fontSize: 10,
+    lineHeight: "16px",
+    height: 18,
+    minWidth: 18,
+    padding: "1px 5px",
+  },
 }));
 
 const ToolbarStyled = styled(Toolbar)(({ theme }) => ({
   width: "100%",
+  minHeight: "56px !important",
   color: theme.palette.text.primary,
   paddingLeft: "16px !important",
   paddingRight: "16px !important",
@@ -115,8 +127,9 @@ const Header = () => {
 
         <Box flexGrow={1} />
         <Stack direction="row" alignItems="center">
-          <Language />
+          <TimeTracking />
           <Company />
+          <Language />
 
           {/* <IconButton color="inherit">
             {activeMode === "light" ? (
@@ -142,11 +155,12 @@ const Header = () => {
           {/* ------------------------------------------- */}
 
           <Box
-            mx={1}
             sx={{
               width: "1px",
-              backgroundColor: "rgba(0,0,0,0.1)",
-              height: "25px",
+              backgroundColor: "divider",
+              height: "27px",
+              ml: "5px",
+              mr: 2,
             }}
           />
 
@@ -170,6 +184,8 @@ const Header = () => {
           )}
         </Stack>
       </ToolbarStyled>
+      {/* The current menu's screens as tabs, in their own row right under the top bar. */}
+      <SectionTabs />
     </AppBarStyled>
   );
 };

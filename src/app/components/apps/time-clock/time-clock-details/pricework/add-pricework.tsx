@@ -15,9 +15,10 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import {IconCalendar, IconPhotoPlus, IconTrash, IconX} from '@tabler/icons-react';
+import {IconCalendar, IconPhotoPlus, IconTrash} from '@tabler/icons-react';
 import api from '@/utils/axios';
 import toast from 'react-hot-toast';
+import {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 
 type Resource = { id: number; name: string };
 type ProjectResource = Resource & { team_ids?: number[] };
@@ -465,20 +466,10 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
     };
 
     return (
-        <Box sx={{height: '100%', display: 'flex', flexDirection: 'column'}}>
-            <Box sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                px: 3,
-                py: 2,
-                borderBottom: '1px solid #e5e7eb'
-            }}>
-                <Typography variant="h6" sx={{fontWeight: 700}}>{isEditMode ? 'Edit Pricework' : 'Add Pricework'}</Typography>
-                <IconButton onClick={onClose}><IconX size={20}/></IconButton>
-            </Box>
+        <Box sx={{height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#fff'}}>
+            <PopupHeader title={isEditMode ? 'Edit Pricework' : 'Add Pricework'} onClose={onClose}/>
 
-            <Box sx={{flex: 1, overflowY: 'auto', p: 3}}>
+            <Box sx={popupBodySx}>
                 {error && <Alert severity="error" sx={{mb: 2}}>{error}</Alert>}
                 {resourcesLoading ? (
                     <Box sx={{display: 'flex', justifyContent: 'center', py: 5}}><CircularProgress/></Box>
@@ -488,7 +479,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                             <FormControl fullWidth>
                                 {fieldLabel('User')}
                                 <Select
-                                    size="small" 
                                     value={selectedUser}
                                     onChange={(event) => setSelectedUser(event.target.value)} 
                                     displayEmpty
@@ -508,7 +498,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                         <FormControl fullWidth>
                             {fieldLabel('Trade')}
                             <Select
-                                size="small"
                                 value={tradeId}
                                 onChange={(event) => setTradeId(event.target.value)}
                                 displayEmpty
@@ -526,8 +515,7 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
 
                         <FormControl fullWidth>
                             {fieldLabel('Project')}
-                            <Select 
-                                size="small" 
+                            <Select
                                 value={projectId} 
                                 onChange={(event) => {
                                     setProjectId(event.target.value);
@@ -549,8 +537,7 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
 
                         <FormControl fullWidth disabled={!projectId}>
                             {fieldLabel('Address')}
-                            <Select 
-                                size="small"
+                            <Select
                                 value={addressId}
                                 onChange={(event) => setAddressId(event.target.value)} displayEmpty sx={selectSx}
                                 MenuProps={selectMenuProps}
@@ -567,7 +554,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                         <FormControl fullWidth>
                             {fieldLabel('Team')}
                             <Select
-                                size="small" 
                                 value={teamId} 
                                 onChange={(event) => setTeamId(event.target.value)}
                                 displayEmpty 
@@ -584,7 +570,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                         <FormControl fullWidth>
                             {fieldLabel('Category')}
                             <Select
-                                size="small"
                                 value={categoryId}
                                 onChange={(event) => {
                                     setCategoryId(event.target.value);
@@ -609,7 +594,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                         <FormControl fullWidth disabled={!selectedCategory || !selectedCategory.sub_categories?.length}>
                             {fieldLabel('Sub Category')}
                             <Select
-                                size="small"
                                 value={subCategoryId}
                                 onChange={(event) => setSubCategoryId(event.target.value)}
                                 displayEmpty
@@ -641,7 +625,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                             />
                             <TextField
                                 fullWidth
-                                size="small"
                                 value={priceworkDate}
                                 onClick={openPriceworkDatePicker}
                                 onFocus={openPriceworkDatePicker}
@@ -678,7 +661,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                         <FormControl fullWidth>
                             {fieldLabel('Unit')}
                             <Select
-                                size="small" 
                                 value={unitId} 
                                 onChange={(event) => setUnitId(event.target.value)}
                                 displayEmpty 
@@ -705,7 +687,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                                 </Box>
                                 <TextField
                                     fullWidth
-                                    size="small"
                                     value={amountPerUnit}
                                     onChange={(event) => updateDecimalValue(event.target.value, setAmountPerUnit)}
                                     placeholder="0.00"
@@ -736,7 +717,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                                 </Box>
                                 <TextField
                                     fullWidth
-                                    size="small"
                                     value={workComplete}
                                     onChange={(event) => updateDecimalValue(event.target.value, setWorkComplete)}
                                     placeholder="00"
@@ -760,7 +740,6 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                             {fieldLabel('Pricework Amount')}
                             <TextField
                                 fullWidth
-                                size="small"
                                 value={totalAmount.toFixed(2)}
                                 placeholder="00"
                                 inputProps={{
@@ -825,15 +804,15 @@ const AddPricework: React.FC<AddPriceworkProps> = ({
                 )}
             </Box>
 
-            <Box sx={{display: 'flex', justifyContent: 'flex-end', gap: 1.5, p: 2.5, borderTop: '1px solid #e5e7eb'}}>
-                <Button variant="outlined" onClick={onClose} disabled={loading}>Cancel</Button>
-                <Button variant="contained" onClick={handleSubmit} disabled={loading || resourcesLoading}>
-                    {loading 
-                        ? <CircularProgress size={22} color="inherit"/> 
+            <PopupFooter>
+                <Button color="inherit" variant="outlined" onClick={onClose} disabled={loading}>Cancel</Button>
+                <Button variant="contained" color="primary" onClick={handleSubmit} disabled={loading || resourcesLoading}>
+                    {loading
+                        ? <CircularProgress size={22} color="inherit"/>
                         : isEditMode ? 'Update Pricework' : 'Add Pricework'
                     }
                 </Button>
-            </Box>
+            </PopupFooter>
         </Box>
     );
 };

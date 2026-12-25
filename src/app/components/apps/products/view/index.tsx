@@ -1,8 +1,9 @@
 "use client";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import React, { useEffect, useState } from "react";
 import { Drawer, Box, IconButton, Typography, Tabs, Tab } from "@mui/material";
 import { Grid, Stack } from "@mui/system";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import BlankCard from "@/app/components/shared/BlankCard";
 import ProductInformation from "../information";
@@ -159,10 +160,10 @@ const ProductView: React.FC<ProductViewProps> = ({
     >
       <Box display="flex" justifyContent="space-between" alignItems="center">
         <Box display={"flex"} alignItems={"center"}>
-          <IconButton onClick={onClose} disabled={isSaving}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose} disabled={isSaving}>
+            <ArrowBackIcon size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" fontWeight={500}>
             {product?.short_name || product?.name || "-"}
           </Typography>
         </Box>
@@ -184,7 +185,7 @@ const ProductView: React.FC<ProductViewProps> = ({
           >
             <BlankCard className="tab-balnkcard">
               <Stack direction="row" mt={1} ml={2} mb={3} mr={2}>
-                <Tabs
+                <Tabs sx={pageTabsSx}
                   className="admin-settings-tabs"
                   orientation="vertical"
                   variant="scrollable"

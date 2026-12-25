@@ -23,6 +23,7 @@ import {User} from 'next-auth';
 import {useSession} from 'next-auth/react';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import UserProfileLink from '@/app/components/common/UserProfileLink';
+import {PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 
 export interface ConflictItem {
     user_id: number;
@@ -228,7 +229,7 @@ const ConflictItemDisplay = React.memo(
                         {item.message && (
                             <Typography
                                 variant="body2"
-                                fontWeight={700}
+                                fontWeight={600}
                                 sx={{mb: 1, color: '#1F2A37', textAlign: 'center'}}
                             >
                                 {item.message}
@@ -265,7 +266,7 @@ const ConflictItemDisplay = React.memo(
                                         width: '100%',
                                     }}
                                 >
-                                    <Typography fontWeight={700} sx={{color: '#1F2A37'}}>
+                                    <Typography fontWeight={600} sx={{color: '#1F2A37'}}>
                                         {formatFieldLabel(key)}
                                     </Typography>
 
@@ -675,31 +676,14 @@ export default function Conflicts({
             sx={{
                 display: 'flex',
                 flexDirection: 'column',
-                height: '100vh',
+                height: '100%',
                 backgroundColor: '#fff',
-                borderLeft: '1px solid #e0e0e0',
             }}
         >
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    px: 2,
-                    py: 1.5,
-                    borderBottom: '1px solid #e0e0e0',
-                    backgroundColor: '#fafafa',
-                }}
-            >
-                <IconButton onClick={onClose} sx={{mr: 1, p: 0.5}}>
-                    <IconX size={18}/>
-                </IconButton>
-                <Typography variant="h6" sx={{fontSize: '1rem', fontWeight: 600}}>
-                    Conflicts ({displayConflictCount})
-                </Typography>
-            </Box>
+            <PopupHeader title={`Conflicts (${displayConflictCount})`} onClose={onClose}/>
 
-            <Box sx={{flex: 1, overflow: 'hidden'}}>
-                <Box sx={{p: 2, overflowY: 'auto', height: '100%'}}>
+            <Box sx={popupBodySx}>
+                <Box>
                     {filteredConflicts.map((conflict, idx) => {
                         const userName = conflict.user_name ?? '';
                         const userThumbImage = conflict.user_thumb_image ?? '';
@@ -744,7 +728,7 @@ export default function Conflicts({
                                                             <Avatar
                                                                 src={userThumbImage || ''}
                                                                 alt={userName}
-                                                                sx={{width: 36, height: 36}}
+                                                                sx={{width: 32, height: 32}}
                                                             />
 
                                                             <Typography

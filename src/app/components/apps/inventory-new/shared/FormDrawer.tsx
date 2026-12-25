@@ -1,6 +1,7 @@
 import React from "react";
-import { Drawer, Box, IconButton, Typography, Button } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { Box, Button, Dialog } from "@mui/material";
+import { POPUP_MIN_WIDTH, PopupFooter, PopupHeader } from "@/app/components/common/CenterDrawer";
+import { modalBackdropSx, modalPaperSx } from "@/app/components/apps/surveys/shared/FormModal";
 
 interface FormDrawerProps {
   open: boolean;
@@ -15,7 +16,8 @@ interface FormDrawerProps {
   secondaryAction?: { label: string; onClick: () => void };
 }
 
-// Right-hand drawer used by every Inventory New add / edit form, styled like the other inventory drawers.
+// Centred popup used by every Inventory New add / edit form:
+// title with a round ✕ above a line, fields scrolling between, Close + Save at the bottom right.
 const FormDrawer: React.FC<FormDrawerProps> = ({
   open,
   title,
@@ -27,96 +29,41 @@ const FormDrawer: React.FC<FormDrawerProps> = ({
   submitLabel = "Save",
   secondaryAction,
 }) => (
-  <Drawer
-    anchor="right"
+  <Dialog
     open={open}
-    onClose={onClose}
-    sx={{
-      width,
-      flexShrink: 0,
-      // Same level as dialogs, so a drawer opened from a dialog shows on top of it.
-      zIndex: (theme) => theme.zIndex.modal,
-      "& .MuiDrawer-paper": {
-        width: { xs: "100%", sm: width },
-        backgroundColor: "#f9f9f9",
-      },
+    onClose={isSaving ? undefined : onClose}
+    maxWidth={false}
+    slotProps={{
+      backdrop: { sx: modalBackdropSx },
+      paper: { sx: { ...modalPaperSx, width: Math.max(width, POPUP_MIN_WIDTH), maxWidth: "calc(100vw - 32px)", m: "16px", bgcolor: "#fff" } },
     }}
   >
-    <Box display="flex" flexDirection="column" height="100%">
-      <Box display="flex" alignItems="center" flexWrap="wrap" p={1}>
-        <IconButton onClick={onClose} aria-label="close drawer">
-          <ArrowBackIcon />
-        </IconButton>
-        <Typography variant="h6" fontWeight={700}>
-          {title}
-        </Typography>
+    <Box
+      component="form"
+      onSubmit={onSubmit}
+      sx={{ display: "flex", flexDirection: "column", minHeight: 0, maxHeight: "calc(100vh - 32px)" }}
+    >
+      <PopupHeader title={title} onClose={onClose} disabled={isSaving} />
+
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: 2, px: "24px", py: "20px" }}>
+        {children}
       </Box>
 
-      <Box
-        component="form"
-        onSubmit={onSubmit}
-        className="address-form"
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          flex: 1,
-          minHeight: 0,
-          p: 2,
-        }}
-      >
-        <Box
-          sx={{
-            flex: 1,
-            overflowY: "auto",
-            display: "flex",
-            flexDirection: "column",
-            gap: 2,
-          }}
-        >
-          {children}
-        </Box>
-
-        <Box sx={{ display: "flex", justifyContent: "start", gap: 2, pt: 2 }}>
-          <Button
-            color="primary"
-            variant="contained"
-            size="large"
-            type="submit"
-            disabled={isSaving}
-            sx={{ borderRadius: 3 }}
-            className="drawer_buttons"
-          >
-            {isSaving ? "Saving..." : submitLabel}
+      <PopupFooter>
+        <Button color="inherit" variant="outlined" onClick={onClose} disabled={isSaving}>
+          Close
+        </Button>
+        {secondaryAction && (
+          <Button color="primary" variant="outlined" onClick={secondaryAction.onClick} disabled={isSaving}>
+            {secondaryAction.label}
           </Button>
-          {secondaryAction && (
-            <Button
-              color="primary"
-              variant="outlined"
-              size="large"
-              disabled={isSaving}
-              onClick={secondaryAction.onClick}
-              sx={{ borderRadius: 3 }}
-            >
-              {secondaryAction.label}
-            </Button>
-          )}
-          <Button
-            color="inherit"
-            onClick={onClose}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
-          >
-            Close
-          </Button>
-        </Box>
-      </Box>
+        )}
+        <Button color="primary" variant="contained" type="submit" disabled={isSaving} className="drawer_buttons">
+          {isSaving ? "Saving..." : submitLabel}
+        </Button>
+      </PopupFooter>
     </Box>
-  </Drawer>
+  </Dialog>
 );
 
 export default FormDrawer;

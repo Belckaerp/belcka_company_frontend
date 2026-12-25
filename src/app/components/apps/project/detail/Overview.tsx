@@ -250,7 +250,7 @@ const Widget = ({
         mb={1.5}
       >
         {title ? (
-          <Typography fontWeight={700} fontSize={13} letterSpacing={0.4}>
+          <Typography fontWeight={600} fontSize={13} letterSpacing={0.4}>
             {title}
           </Typography>
         ) : (
@@ -328,7 +328,7 @@ const chartBoxSx = {
   },
   "& .overview-chart-tooltip__value": {
     fontSize: 12,
-    fontWeight: 700,
+    fontWeight: 600,
     color: "#0F172A",
   },
 };
@@ -355,7 +355,7 @@ const donutTooltip = (
         <span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0;"></span>
         <strong>${escapeHtml(label)}</strong>
       </div>
-      <div style="font-size:12px;font-weight:700;color:#0F172A;">${percent}% · ${escapeHtml(
+      <div style="font-size:12px;font-weight:600;color:#0F172A;">${percent}% · ${escapeHtml(
         formatValue(value),
       )}</div>
     </div>`;
@@ -417,7 +417,7 @@ const DateMetaCard = ({
         {label}
       </Typography>
     </Stack>
-    <Typography fontSize={13} fontWeight={700}>
+    <Typography fontSize={13} fontWeight={600}>
       {value}
     </Typography>
   </Box>
@@ -858,7 +858,6 @@ const Overview = ({
           }}
           sx={{
             whiteSpace: "nowrap",
-            minHeight: 40,
             minWidth: 40,
             px: 1.5,
           }}
@@ -963,7 +962,7 @@ const Overview = ({
                   </Typography>
                   <Typography
                     fontSize={{ xs: 22, md: 26 }}
-                    fontWeight={800}
+                    fontWeight={600}
                     lineHeight={1.15}
                   >
                     {mainValue}
@@ -1284,14 +1283,14 @@ const Overview = ({
                   variant="outlined"
                   startIcon={<IconFilter size={16} />}
                   onClick={openFilters}
-                  sx={{ whiteSpace: "nowrap", minHeight: 40 }}
+                  sx={{ whiteSpace: "nowrap" }}
                 >
                   Filters
                 </Button>
                 {/* <Button
                   variant="outlined"
                   onClick={() => setActivityOpen(true)}
-                  sx={{ whiteSpace: "nowrap", minHeight: 40 }}
+                  sx={{ whiteSpace: "nowrap" }}
                 >
                   Activity
                 </Button> */}
@@ -1302,7 +1301,6 @@ const Overview = ({
                     onClick={handleClearOverviewToolbarFilters}
                     sx={{
                       whiteSpace: "nowrap",
-                      minHeight: 40,
                       minWidth: 40,
                       px: 1.5,
                     }}
@@ -1443,7 +1441,7 @@ const Overview = ({
                     </Stack>
                     <Typography
                       fontSize={12}
-                      fontWeight={700}
+                      fontWeight={600}
                       whiteSpace="nowrap"
                     >
                       {row.value ?? 0}
@@ -1604,7 +1602,7 @@ const Overview = ({
             onClick={() => setFilterOpen(false)}
             sx={{ position: "absolute", right: 12, top: 8 }}
           >
-            <IconX size={24} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>

@@ -6,7 +6,6 @@ import {
   Box,
   Button,
   Chip,
-  Drawer,
   IconButton,
   Stack,
   Table,
@@ -17,13 +16,14 @@ import {
   TableRow,
   TextField,
   Typography,
+  Dialog,
 } from "@mui/material";
 import {
   getCoreRowModel,
   useReactTable,
   createColumnHelper} from "@tanstack/react-table";
 import {flexRender} from "@/utils/flexRender";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { IconX } from "@tabler/icons-react";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import api from "@/utils/axios";
@@ -31,6 +31,7 @@ import CustomTextField from "@/app/components/forms/theme-elements/CustomTextFie
 import Image from "next/image";
 import { useSession } from "next-auth/react";
 import Cookies from "js-cookie";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface Product {
   id: number;
@@ -365,7 +366,7 @@ const PurchaseOrder: React.FC<Props> = ({
       columnHelper.accessor("supplier_name", {
         header: "SUPPLIER",
         cell: (info) => (
-          <Typography ml={1}>{info.getValue() ?? "-"}</Typography>
+          <Typography className="f-14" ml={1}>{info.getValue() ?? "-"}</Typography>
         ),
       }),
 
@@ -439,17 +440,15 @@ const PurchaseOrder: React.FC<Props> = ({
   });
 
   return (
-    <Drawer
-      anchor="bottom"
+    <Dialog
       open={open}
       onClose={onClose}
+      fullWidth
+      maxWidth="lg"
       PaperProps={{
         sx: {
-          borderRadius: 0,
-          height: "95vh",
-          boxShadow: "none",
-          borderTopLeftRadius: 12,
-          borderTopRightRadius: 12,
+          height: "calc(100% - 64px)",
+          borderRadius: 3,
           overflow: "hidden",
         },
       }}
@@ -461,15 +460,15 @@ const PurchaseOrder: React.FC<Props> = ({
         justifyContent={"space-between"}
       >
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose}>
+            <ArrowBackIcon size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={600}>
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
             {mode === "edit" ? "Edit Purchase Order" : "Add Purchase Order"}
           </Typography>
         </Box>
-        <IconButton onClick={onClose}>
-          <IconX />
+        <IconButton size="small" onClick={onClose}>
+          <IconX size={18} />
         </IconButton>
       </Box>
       <Box
@@ -699,74 +698,30 @@ const PurchaseOrder: React.FC<Props> = ({
           Implement the rate adjustments for products in the catalogue
         </Typography>
       </Box>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 2,
-          p: 2,
-          mt: "auto",
-        }}
-      >
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "start",
-            gap: 2,
-            flexWrap: "wrap",
-          }}
-        >
-          <Button
-            color="primary"
-            variant="contained"
-            size="large"
-            type="submit"
-            onClick={(e) => handleSubmit(e, false)}
-            disabled={isSaving || isDisable}
-            sx={{ borderRadius: 3, minWidth: 100 }}
-          >
-            {mode === "edit" ? "Update" : "Save"}
-          </Button>
-
-          <Button
-            color="inherit"
-            onClick={onClose}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-              minWidth: 100,
-            }}
-          >
-            Close
-          </Button>
-        </Box>
+      <Box sx={modalFooterSx}>
+        <Button variant="outlined" onClick={onClose}>
+          Close
+        </Button>
         {mode !== "edit" && (
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "end",
-            }}
+          <Button
+            variant="outlined"
+            type="submit"
+            onClick={(e) => handleSubmit(e, true)}
+            disabled={isSaving || isDisable}
           >
-            <Button
-              color="error"
-              variant="contained"
-              size="large"
-              type="submit"
-              onClick={(e) => handleSubmit(e, true)}
-              disabled={isSaving || isDisable}
-              sx={{ borderRadius: 3 }}
-            >
-              Save as Draft
-            </Button>
-          </Box>
+            Save as Draft
+          </Button>
         )}
+        <Button
+          variant="contained"
+          type="submit"
+          onClick={(e) => handleSubmit(e, false)}
+          disabled={isSaving || isDisable}
+        >
+          {mode === "edit" ? "Update" : "Save"}
+        </Button>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

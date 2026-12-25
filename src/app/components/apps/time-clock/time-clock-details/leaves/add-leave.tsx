@@ -4,7 +4,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import {
     Box,
     CircularProgress,
-    IconButton,
     Typography,
     Select,
     MenuItem,
@@ -20,7 +19,6 @@ import {
     Popover,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { IconX } from '@tabler/icons-react';
 import SearchIcon from '@mui/icons-material/Search';
 import { debounce } from 'lodash';
 import {format, parseISO, differenceInDays, parse, differenceInCalendarDays} from 'date-fns';
@@ -29,6 +27,8 @@ import 'react-day-picker/dist/style.css';
 import api from '@/utils/axios';
 import { AxiosResponse } from 'axios';
 import toast from 'react-hot-toast';
+import { userMatchesSearch } from '@/utils/userSearch';
+import { PopupFooter, PopupHeader } from '@/app/components/common/CenterDrawer';
 
 interface User {
     id: number;
@@ -145,7 +145,7 @@ const StyledDayPicker = styled(Box)(({ theme }) => ({
         '--rdp-selected-color': '#fff',
         '--rdp-selected-background': '#50ABFF',
         '--rdp-today-background': '#f0f0f0',
-        fontSize: '14px',
+        fontSize: "0.875rem",
         padding: theme.spacing(1),
         backgroundColor: '#fff',
     },
@@ -456,14 +456,11 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
         }
     };
 
-    const filteredUsers = users.filter((user) =>
-        (user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Unknown User')
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase())
-    );
-
     const getUserName = (user: User) =>
         user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Unknown User';
+
+    // Name, trade name or user code.
+    const filteredUsers = users.filter((user) => userMatchesSearch(user, searchTerm, getUserName(user)));
 
     const open = Boolean(anchorEl);
 
@@ -479,55 +476,34 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
         <Box
             sx={{
                 bgcolor: 'white',
-                borderRadius: '12px',
                 width: '100%',
-                maxWidth: '550px',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
                 display: 'flex',
                 flexDirection: 'column',
                 height: '100%',
             }}
         >
-            <Box
-                display="flex"
-                alignItems="center"
-                gap={1.5}
-                px={3}
-                py={2}
-                borderBottom="1px solid #f0f0f0"
-            >
-                <IconButton onClick={onClose} size="small" sx={{ p: 0.5, color: '#666' }}>
-                    <IconX size={20} />
-                </IconButton>
-                <Typography
-                    variant="h6"
-                    fontWeight={600}
-                    sx={{ fontSize: '18px', color: '#1a1a1a' }}
-                    component="div"
-                >
-                    {isEditMode ? 'Edit Leave' : 'Add Leave'}
-                </Typography>
-            </Box>
+            <PopupHeader title={isEditMode ? 'Edit leave' : 'Add leave'} onClose={onClose} />
 
             <Box
                 component="form"
                 onSubmit={handleSubmit}
                 sx={{
                     flex: 1,
+                    minHeight: 0,
                     overflowY: 'auto',
                     display: 'flex',
                     flexDirection: 'column',
                 }}
             >
                 {error && (
-                    <Box px={3} pt={2}>
+                    <Box px="24px" pt={2}>
                         <Alert severity="error" onClose={() => setError(null)}>
                             {error}
                         </Alert>
                     </Box>
                 )}
 
-                <Box px={3} py={2.5}>
+                <Box px="24px" py={2}>
                     <Box
                         display="grid"
                         gridTemplateColumns="140px 1fr"
@@ -537,8 +513,8 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                     >
                         <Typography
                             variant="body2"
-                            fontWeight={600}
-                            color="#1a1a1a"
+                            fontWeight={500}
+                            color="text.primary"
                             component="div"
                         >
                             Select User
@@ -549,7 +525,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                 value={formData.userId}
                                 onChange={handleChange('userId')}
                                 displayEmpty
-                                size="small"
                                 disabled={isEditMode}
                                 sx={{
                                     '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
@@ -643,7 +618,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                             <Box display="flex" alignItems="center" gap={1.5}>
                                                 <Avatar
                                                     src={user.user_image || user.image}
-                                                    sx={{ width: 32, height: 32, fontSize: '14px' }}
+                                                    sx={{ width: 32, height: 32, fontSize: "0.875rem" }}
                                                 >
                                                     {user.first_name?.[0]?.toUpperCase()}
                                                 </Avatar>
@@ -682,8 +657,8 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                     >
                         <Typography
                             variant="body2"
-                            fontWeight={600}
-                            color="#1a1a1a"
+                            fontWeight={500}
+                            color="text.primary"
                             component="div"
                         >
                             Leave Type
@@ -694,7 +669,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                 value={formData.leaveId}
                                 onChange={handleChange('leaveId')}
                                 displayEmpty
-                                size="small"
                                 sx={{
                                     '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e0e0' },
                                     '&:hover .MuiOutlinedInput-notchedOutline': {
@@ -718,7 +692,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                     const leave = leaves.find((u) => u.id === Number(selected));
                                     return (
                                         <Box display="flex" alignItems="center" gap={1}>
-                                            <Typography sx={{ fontSize: '14px' }} component="span">
+                                            <Typography sx={{ fontSize: "0.875rem" }} component="span">
                                                 {leave?.name} {leave?.type ?`(${leave.type?.charAt(0).toUpperCase() + leave.type?.slice(1).toLowerCase() || ""})`: ""}
                                             </Typography>
                                         </Box>
@@ -772,8 +746,8 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                             >
                                 <Typography
                                     variant="body2"
-                                    fontWeight={600}
-                                    color="#1a1a1a"
+                                    fontWeight={500}
+                                    color="text.primary"
                                     component="div"
                                 >
                                     All day time off
@@ -797,8 +771,8 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                             >
                                 <Typography
                                     variant="body2"
-                                    fontWeight={600}
-                                    color="#1a1a1a"
+                                    fontWeight={500}
+                                    color="text.primary"
                                     component="div"
                                 >
                                     Date and time of time off
@@ -819,7 +793,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                                 bgcolor: 'white',
                                                 color: '#1a1a1a',
                                             },
-                                            fontSize: '14px',
+                                            fontSize: "0.875rem",
                                             fontWeight: 400,
                                         }}
                                     >
@@ -893,7 +867,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                         type="text"
                                         value={startTime}
                                         placeholder="HH:MM"
-                                        size="small"
                                         onChange={(e) => {
                                             const cleanValue = e.target.value.replace(/[^0-9:]/g, '');
                                             setStartTime(cleanValue);
@@ -930,7 +903,7 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                         }}
                                     />
 
-                                    <Typography color="#666" sx={{ fontSize: '14px' }}>
+                                    <Typography color="#666" sx={{ fontSize: "0.875rem" }}>
                                         to
                                     </Typography>
 
@@ -939,7 +912,6 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                                         type="text"
                                         value={endTime}
                                         placeholder="HH:MM"
-                                        size="small"
                                         onChange={(e) => {
                                             const cleanValue = e.target.value.replace(/[^0-9:]/g, '');
                                             setEndTime(cleanValue);
@@ -992,21 +964,21 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                             borderTop: '1px solid #e0e0e0',
                             borderBottom: '1px solid #e0e0e0',
                             paddingX: '24px',
-                            paddingY: '16px',
+                            paddingY: '12px',
                         }}
                     >
                         <Typography
                             variant="body2"
-                            fontWeight={600}
-                            color="#1a1a1a"
+                            fontWeight={500}
+                            color="text.primary"
                             component="div"
                         >
                             Total time off days
                         </Typography>
                         <Box textAlign="right">
                             <Typography
-                                sx={{ fontSize: '14px', color: '#1a1a1a' }}
-                                fontWeight={600}
+                                sx={{ fontSize: "0.875rem", color: 'text.primary' }}
+                                fontWeight={500}
                                 component="span"
                             >
                                 {calculateTotalDays()} days
@@ -1021,10 +993,13 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                         paddingY: '16px',
                     }}
                 >
+                    <Typography className="field-label" color="textSecondary" mb={0.5}>
+                        Manager note
+                    </Typography>
                     <TextField
                         fullWidth
                         multiline
-                        rows={4}
+                        rows={3}
                         name="managerNote"
                         placeholder="Add manager note"
                         value={formData.managerNote}
@@ -1040,51 +1015,21 @@ const AddLeave: React.FC<AddLeaveProps> = ({ onClose, userId, companyId, leaveDa
                 </Box>
             </Box>
 
-            <Box
-                display="flex"
-                gap={2}
-                px={3}
-                py={2.5}
-                borderTop="1px solid #f0f0f0"
-                sx={{
-                    bgcolor: '#fafafa',
-                    paddingX: '24px',
-                    paddingY: '16px',
-                    boxShadow: '0 -2px 8px rgba(0,0,0,0.05)',
-                }}
-            >
-                <Button
-                    variant="contained"
-                    onClick={handleSubmit}
-                    disabled={!formData.userId || !formData.leaveId || loading || isInvalidRange}
-                    sx={{
-                        textTransform: 'none',
-                        fontWeight: 500,
-                        bgcolor: !formData.userId || !formData.leaveId ? '#e0e0e0' : '#1e4db7',
-                        color: 'white',
-                        boxShadow: 'none',
-                        px: 3,
-                        '&:hover': {
-                            bgcolor: !formData.userId || !formData.leaveId ? '#e0e0e0' : '#1e4db7',
-                            boxShadow: 'none',
-                        },
-                        '&:disabled': {
-                            bgcolor: '#e0e0e0',
-                            color: '#999',
-                        },
-                    }}
-                >
-                    {loading ? <CircularProgress size={24} /> : isEditMode ? 'Update Leave' : 'Add Leave'}
-                </Button>
-                <Button
-                    variant="outlined"
-                    color="error"
-                    onClick={onClose}
-                    disabled={loading}
-                >
+            <PopupFooter>
+                <Button color="inherit" variant="outlined" onClick={onClose} disabled={loading}>
                     Cancel
                 </Button>
-            </Box>
+                <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={handleSubmit}
+                    disabled={!formData.userId || !formData.leaveId || loading || isInvalidRange}
+                    startIcon={loading ? <CircularProgress size={14} color="inherit" /> : undefined}
+                    sx={{ boxShadow: 'none', '&:hover': { boxShadow: 'none' } }}
+                >
+                    {isEditMode ? 'Update leave' : 'Add leave'}
+                </Button>
+            </PopupFooter>
         </Box>
     );
 };

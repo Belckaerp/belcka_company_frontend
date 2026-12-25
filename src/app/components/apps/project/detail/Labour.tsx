@@ -30,7 +30,7 @@ import {
     createColumnHelper,
     SortingState} from '@tanstack/react-table';
 import {flexRender} from '@/utils/flexRender';
-import {IconEye, IconFileExport, IconFilter, IconSearch, IconX} from '@tabler/icons-react';
+import {IconFileExport, IconFilter, IconSearch, IconX} from '@tabler/icons-react';
 import {useSession} from 'next-auth/react';
 import {User} from 'next-auth';
 import dayjs from 'dayjs';
@@ -45,8 +45,9 @@ import SkeletonLoader from '@/app/components/SkeletonLoader';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import IOSSwitch from '@/app/components/common/IOSSwitch';
 import {usePersistentColumnVisibility} from '@/hooks/usePersistentColumnVisibility';
-import {tableFilterOptions} from '@/utils/uniqueFilterOptions';
+import {mergeFilterOptions, tableFilterOptions, uniqueOptionsFromRows} from '@/utils/uniqueFilterOptions';
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type LabourRow = {
     row_id?: number;
     row_key?: string;
@@ -81,6 +82,7 @@ type FilterOption = {
     id: number | string;
     name: string;
     user_code?: string | null;
+    trade_name?: string | null;
 };
 
 type LabourFilterState = {
@@ -624,13 +626,13 @@ const Labour = ({projectId}: { projectId: number }) => {
                     'team_name',
                     prev.teams,
                 ),
-                users: tableFilterOptions(
-                    apiFilterOptions.users,
-                    responseData,
-                    'user_id',
-                    'user_name',
-                    prev.users,
-                ),
+                // Users keep their trade so the filter can be searched by trade.
+                users: Array.isArray(apiFilterOptions.users)
+                    ? mergeFilterOptions(apiFilterOptions.users)
+                    : mergeFilterOptions(
+                        prev.users,
+                        uniqueOptionsFromRows(responseData, 'user_id', 'user_name', {trade_name: 'trade_name'}),
+                    ),
                 types: tableFilterOptions(
                     apiFilterOptions.types,
                     responseData,
@@ -916,13 +918,11 @@ const Labour = ({projectId}: { projectId: number }) => {
                             onClick={handleOpenFilters}
                             aria-label="Open filters"
                             sx={{
-                                minHeight: 34,
-                                height: 34,
                                 whiteSpace: 'nowrap',
                                 textTransform: 'none',
                                 fontWeight: 600,
-                                minWidth: 40,
-                                px: 1.5,
+                                minWidth: 32,
+                                px: 0,
                                 mt: { xs: 1, sm: 0 }
                             }}
                         >
@@ -936,19 +936,26 @@ const Labour = ({projectId}: { projectId: number }) => {
                                 onClick={handleClearAppliedFilters}
                                 aria-label="Clear filters"
                                 sx={{
-                                    minHeight: 34,
-                                    height: 34,
                                     whiteSpace: 'nowrap',
                                     textTransform: 'none',
                                     fontWeight: 600,
-                                    minWidth: 64,
-                                    px: 1.5,
+                                    minWidth: 32,
+                                    px: 0,
                                 }}
                             >
                                 <IconX size={18}/>
                             </Button>
                         )}
-                        
+                         <Button
+                            variant="contained"
+                            size="small"
+                            onClick={exportLabour}
+                            disabled={exporting || totalRows === 0}
+                            startIcon={<IconFileExport size={18}/>}
+                            sx={{whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 600}}
+                        >
+                            {exporting ? 'Exporting...' : 'Export'}
+                        </Button>
                     </Box>
                     <Box display="flex" justifyContent="flex-end" alignItems="center" gap={0.75} flexWrap="wrap">
                         <FormControlLabel
@@ -987,30 +994,12 @@ const Labour = ({projectId}: { projectId: number }) => {
                                 <Typography variant="caption" color="text.secondary" noWrap>
                                     {label}
                                 </Typography>
-                                <Typography variant="subtitle2" fontWeight={700} noWrap>
+                                <Typography variant="subtitle2" fontWeight={600} noWrap>
                                     {formatAmount(currency, amount)}
                                 </Typography>
                             </Box>
                         ))}
-                        <Button
-                            variant="contained"
-                            size="small"
-                            onClick={exportLabour}
-                            disabled={exporting || totalRows === 0}
-                            startIcon={<IconFileExport size={18}/>}
-                            sx={{minHeight: 34, height: 34, whiteSpace: 'nowrap', textTransform: 'none', fontWeight: 600}}
-                        >
-                            {exporting ? 'Exporting...' : 'Export'}
-                        </Button>
-                        <Tooltip title="Column visibility">
-                            <IconButton
-                                onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
-                                color="primary"
-                                size="small"
-                            >
-                                <IconEye size={20}/>
-                            </IconButton>
-                        </Tooltip>
+                        <ColumnsButton onClick={(e) => setColumnMenuAnchor(e.currentTarget)} />
                     </Box>
                 </Stack>
 
@@ -1033,7 +1022,7 @@ const Labour = ({projectId}: { projectId: number }) => {
                         <IconButton
                             aria-label="Close"
                             onClick={handleCloseFilters}
-                            size="large"
+                            size="small"
                             sx={{
                                 position: 'absolute',
                                 right: 12,
@@ -1041,11 +1030,9 @@ const Labour = ({projectId}: { projectId: number }) => {
                                 color: (theme) => theme.palette.grey[900],
                                 backgroundColor: 'transparent',
                                 zIndex: 10,
-                                width: 50,
-                                height: 50,
                             }}
                         >
-                            <IconX size={40} style={{width: 40, height: 40}}/>
+                            <IconX size={18} />
                         </IconButton>
                     </DialogTitle>
                     <DialogContent sx={{overflowX: 'hidden'}}>
@@ -1138,7 +1125,7 @@ const Labour = ({projectId}: { projectId: number }) => {
                                     mb: 0.25,
                                     '&:hover': {backgroundColor: '#f8fafc'},
                                     '& .MuiFormControlLabel-label': {
-                                        fontSize: '14px',
+                                        fontSize: "0.875rem",
                                         lineHeight: 1.35,
                                         whiteSpace: 'nowrap',
                                         fontWeight: 600,
@@ -1172,7 +1159,7 @@ const Labour = ({projectId}: { projectId: number }) => {
                                         textTransform: 'none',
                                         '&:hover': {backgroundColor: '#f8fafc'},
                                         '& .MuiFormControlLabel-label': {
-                                            fontSize: '14px',
+                                            fontSize: "0.875rem",
                                             lineHeight: 1.35,
                                             whiteSpace: 'nowrap',
                                         },
@@ -1214,8 +1201,8 @@ const Labour = ({projectId}: { projectId: number }) => {
                                                     header.column.id === 'select' ? 'checkbox' : 'normal'
                                                 }
                                                 sx={{
-                                                    paddingTop: '10px',
-                                                    paddingBottom: '10px',
+                                                    paddingTop: '8px',
+                                                    paddingBottom: '8px',
                                                     whiteSpace: 'nowrap',
                                                     bgcolor: 'background.paper',
                                                     width: header.column.id === 'select' ? 42 : 'auto',

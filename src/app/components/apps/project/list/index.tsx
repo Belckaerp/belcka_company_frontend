@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   Box,
   Button,
@@ -10,11 +11,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   Drawer,
   FormControlLabel,
   FormGroup,
   IconButton,
-  InputAdornment,
   MenuItem,
   Popover,
   Stack,
@@ -29,15 +30,15 @@ import {
   Typography,
 } from "@mui/material";
 import {
-  IconEye,
   IconFileExport,
   IconFilter,
   IconArrowDown,
   IconArrowUp,
   IconChevronDown,
   IconChevronRight,
+  IconEye,
+  IconGripVertical,
   IconPlus,
-  IconSearch,
   IconX,
 } from "@tabler/icons-react";
 import { createColumnHelper } from "@tanstack/react-table";
@@ -72,24 +73,29 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
+import IOSSwitch from "@/app/components/common/IOSSwitch";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { IconSettings } from "@tabler/icons-react";
 import { Grid } from "@mui/system";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import type { SystemStyleObject } from "@mui/system";
+import type { Theme } from "@mui/material/styles";
+import { primaryTint, modalFooterSx } from "@/utils/theme/compactTokens";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
+import { IconArrowLeft } from "@tabler/icons-react";
 import { usePermissions } from "@/hooks/usePermissions";
 import { hasPermission } from "@/lib/permissions";
 import dynamic from "next/dynamic";
-import { useHasOpened } from "@/hooks/useHasOpened";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
+import CenterDrawer, { PopupHeader } from "@/app/components/common/CenterDrawer";
 // Settings and module panels only render after a click, so load them on demand.
-const Setting = dynamic(() => import("@/app/components/apps/projects/setting"), { ssr: false });
 const AddressWorkspace = dynamic(() => import("@/app/components/apps/addresses/list/address-workspace"), { ssr: false });
 const CasesList = dynamic(() => import("@/app/components/apps/cases/list"), { ssr: false });
+const ProjectAccessSettings = dynamic(() => import("@/app/components/apps/settings/store-settings"), { ssr: false });
 const CheckinsList = dynamic(() => import("@/app/components/apps/checkins"), { ssr: false });
 
 dayjs.extend(customParseFormat);
@@ -170,19 +176,6 @@ type ProjectDashboardCookieState = {
 };
 
 const DEFAULT_PROJECT_FILTERS: ProjectDashboardFilters = { status: "all" };
-
-type ProjectModuleKey = "addresses" | "cases" | "checkins";
-
-const PROJECT_MODULE_BUTTONS: {
-  key: ProjectModuleKey;
-  label: string;
-  permission: string;
-}[] = [
-  // All three come with the Commercial permission (slug "project"); without it none show.
-  { key: "addresses", label: "Addresses", permission: "project" },
-  { key: "cases", label: "Cases", permission: "project" },
-  { key: "checkins", label: "Check ins", permission: "project" },
-];
 
 const getProjectDashboardStateKey = (
   userId?: number | string,
@@ -331,7 +324,7 @@ const getExportPreviewColumns = (extraColumns: string[] = []) => [
 const toCount = (value: unknown) => parseInt(String(value ?? 0), 10) || 0;
 
 const NumberCell = ({ value }: { value: number | string }) => (
-  <Typography className="f-14" color="textPrimary" sx={{ px: 1.5 }}>
+  <Typography className="f-14" color="textPrimary" sx={{ whiteSpace: "nowrap" }}>
     {value ?? 0}
   </Typography>
 );
@@ -377,6 +370,43 @@ type ProjectSectionGroup = {
 const sectionKey = (sectionId: number | null) =>
   sectionId == null ? "none" : String(sectionId);
 
+// Columns before Name, sized as in the client's design playground: checkbox 50px, move handle 50px,
+const CONTROL_COLUMN_SX: Record<string, SystemStyleObject<Theme>> = {
+  select: { width: 50, minWidth: "50px !important", px: 0 },
+  drag: { width: 50, minWidth: "50px !important", px: 0, "&::after": { display: "none !important" } },
+  order: { width: 100, minWidth: "100px !important" },
+  section: { width: 144, minWidth: 144 },
+};
+const cellPadding = (columnId: string) =>
+  columnId === "select" || columnId === "drag" ? 0 : "8px 12px";
+const checkboxCentredSx: SystemStyleObject<Theme> = {
+  display: "flex",
+  width: "fit-content",
+  mx: "auto",
+  "& span": { ml: 0 },
+};
+
+const gripSx: SystemStyleObject<Theme> = {
+  display: "flex",
+  width: "100%",
+  height: 32,
+  color: "primary.main",
+  "& svg": { m: "auto" },
+};
+
+const orderButtonSx: SystemStyleObject<Theme> = {
+  width: 32,
+  height: 32,
+  borderRadius: "6px",
+  color: "#7b828b",
+  "&:hover": { bgcolor: primaryTint, color: "primary.main" },
+  "&.Mui-disabled": { color: "#7b828b", opacity: 0.35 },
+};
+
+const SectionSelectIcon = (props: { className?: string }) => (
+  <IconChevronDown size={13} {...props} />
+);
+
 function ProjectDragHandle({ id }: { id: number }) {
   const { attributes, listeners } = useSortable({ id });
 
@@ -384,10 +414,16 @@ function ProjectDragHandle({ id }: { id: number }) {
     <Box
       {...attributes}
       {...listeners}
+      title="Drag to reorder project"
       onClick={(event) => event.stopPropagation()}
-      sx={{ cursor: "grab", display: "inline-flex", touchAction: "none" }}
+      sx={{
+        ...gripSx,
+        cursor: "grab",
+        touchAction: "none",
+        "&:active": { cursor: "grabbing" },
+      }}
     >
-      <Typography textAlign="center">⋮⋮</Typography>
+      <IconGripVertical size={15} />
     </Box>
   );
 }
@@ -451,11 +487,18 @@ function SectionHeaderRow({
   );
 
   return (
-    <TableRow ref={setNodeRef}>
+    <TableRow
+      ref={setNodeRef}
+      sx={{
+        "--table-row-height": "49px",
+        "& .MuiTableCell-body .section-name": { fontWeight: "500 !important" },
+      }}
+    >
       <TableCell
         sx={{
-          width: 46,
-          py: 0.75,
+          width: 50,
+          px: 0,
+          py: "5px",
           backgroundColor: isOver ? "action.hover" : "grey.100",
           borderTop: "1px solid",
           borderColor: "divider",
@@ -472,12 +515,14 @@ function SectionHeaderRow({
             onCheck(event.target.checked);
           }}
           inputProps={{ "aria-label": `Select projects in ${section.name}` }}
+          sx={checkboxCentredSx}
         />
       </TableCell>
       <TableCell
         colSpan={Math.max(colSpan - 1, 1)}
         sx={{
-          py: 0.75,
+          py: "5px",
+          pl: "7px",
           backgroundColor: isOver ? "action.hover" : "grey.100",
           borderTop: "1px solid",
           borderColor: "divider",
@@ -494,26 +539,36 @@ function SectionHeaderRow({
               onToggle();
             }}
             sx={{
-              border: "1px solid",
-              borderColor: "divider",
+              width: 36,
+              height: 36,
+              border: "1px solid #e2e6e7",
               bgcolor: "background.paper",
+              color: "#747d86",
+              "&:hover": { bgcolor: "background.paper", color: "primary.main" },
             }}
           >
             {collapsed ? (
-              <IconChevronRight size={18} />
+              <IconChevronRight size={16} />
             ) : (
-              <IconChevronDown size={18} />
+              <IconChevronDown size={16} />
             )}
           </IconButton>
-          <Typography fontWeight={700} fontSize={14}>
+          <Typography className="section-name f-14">
             {section.name}
           </Typography>
           <Chip
             size="small"
             label={section.projects.length}
-            sx={{ height: 22, fontWeight: 700 }}
+            sx={{
+              height: 21,
+              minWidth: 21,
+              bgcolor: "#d9dddf",
+              color: "#374151",
+              fontSize: 11,
+              "& .MuiChip-label": { px: "4px" },
+            }}
           />
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="#7c8794">
             {onSite} on site
           </Typography>
         </Stack>
@@ -567,26 +622,54 @@ const ProjectDashboard = () => {
   const [exportEndDate, setExportEndDate] = useState<Date | null>(null);
   const exportPreviewRequestId = useRef(0);
 
-  const [settingOpen, setSettingOpen] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [moduleDrawer, setModuleDrawer] = useState<ProjectModuleKey | null>(
-    null,
-  );
-
   const session = useSession();
   const user = session.data?.user as User & { company_id?: number | null } & {
     id: number;
   } & { user_role_id: number };
   const { permissions } = usePermissions();
   const isAdmin = Number(user?.user_role_id) === 1;
-  const moduleButtons = PROJECT_MODULE_BUTTONS.filter(
-    (item) => isAdmin || hasPermission(permissions, item.permission),
-  );
-  const activeModule = PROJECT_MODULE_BUTTONS.find(
-    (item) => item.key === moduleDrawer,
+  const [projectAccessOpen, setProjectAccessOpen] = useState(false);
+  const [statusLoadingIds, setStatusLoadingIds] = useState<Set<number>>(new Set());
+
+  const changeStatus = useCallback(
+    async (project: ProjectDashboardRow, checked: boolean) => {
+      setStatusLoadingIds((current) => new Set(current).add(project.id));
+      try {
+        const result = await api.post("project/change-status", {
+          id: project.id,
+          company_id: user?.company_id,
+          status: checked,
+        });
+        if (result.data?.IsSuccess) {
+          const update = (row: ProjectDashboardRow) =>
+            row.id === project.id
+              ? { ...row, status: checked ? 1 : 0, status_text: checked ? "Active" : "Closed" }
+              : row;
+          setData((current) => current.map(update));
+          setSections((current) =>
+            current.map((section) => ({ ...section, projects: section.projects.map(update) })),
+          );
+          toast.success(
+            result.data.message ||
+              (checked ? "Project marked as active!" : "Project marked as closed!"),
+          );
+        } else {
+          toast.error(result.data?.message || "Failed to change status");
+        }
+      } catch (error) {
+        console.error(error);
+        toast.error("Failed to change status");
+      } finally {
+        setStatusLoadingIds((current) => {
+          const next = new Set(current);
+          next.delete(project.id);
+          return next;
+        });
+      }
+    },
+    [user?.company_id],
   );
 
-  const settingMounted = useHasOpened(settingOpen);
   const handleSelectAllRows = (checked: boolean) => {
     if (checked) {
       setSelectedRowIds(new Set(data.map((item) => item.id)));
@@ -609,7 +692,7 @@ const ProjectDashboard = () => {
       typeof saved?.pageSize === "number" &&
       saved.pageSize > 0
     ) {
-      return { pageIndex: saved.pageIndex, pageSize: saved.pageSize };
+      return { pageIndex: saved.pageIndex, pageSize: normalizePageSize(saved.pageSize) };
     }
     return undefined;
   });
@@ -987,7 +1070,9 @@ const ProjectDashboard = () => {
         enableSorting: false,
         enableHiding: false,
         header: () => (
-          <Stack direction="row" alignItems="center">
+          // As wide as the column (50px less the header box's 2px borders), so the checkbox sits
+          // centred above the row checkboxes.
+          <Stack direction="row" alignItems="center" sx={{ width: 46 }}>
             <CustomCheckbox
               className="header-checkbox"
               checked={data.length > 0 && selectedRowIds.size === data.length}
@@ -1000,6 +1085,7 @@ const ProjectDashboard = () => {
                 e.preventDefault();
                 handleSelectAllRows(e.target.checked);
               }}
+              sx={checkboxCentredSx}
             />
           </Stack>
         ),
@@ -1015,7 +1101,6 @@ const ProjectDashboard = () => {
               alignItems="center"
               onMouseEnter={() => setHoveredRow(item.id)}
               onMouseLeave={() => setHoveredRow(null)}
-              sx={{ pl: 1 }}
             >
               <CustomCheckbox
                 checked={isChecked}
@@ -1032,6 +1117,7 @@ const ProjectDashboard = () => {
                   setSelectedRowIds(newSelected);
                 }}
                 sx={{
+                  ...checkboxCentredSx,
                   opacity: showCheckbox ? 1 : 0,
                   pointerEvents: showCheckbox ? "auto" : "none",
                   transition: "opacity 0.2s ease",
@@ -1049,9 +1135,9 @@ const ProjectDashboard = () => {
         cell: ({ row }: { row: { original: ProjectDashboardRow } }) =>
           sectionActionsRef.current.locked ||
           sectionActionsRef.current.sorting ? (
-            <Typography color="text.disabled" textAlign="center">
-              ⋮⋮
-            </Typography>
+            <Box sx={{ ...gripSx, color: "text.disabled" }}>
+              <IconGripVertical size={15} />
+            </Box>
           ) : (
             <ProjectDragHandle id={row.original.id} />
           ),
@@ -1075,21 +1161,23 @@ const ProjectDashboard = () => {
           return (
             <Stack
               direction="row"
-              spacing={0.25}
+              sx={{ gap: "12px" }}
               onClick={(event) => event.stopPropagation()}
             >
               <IconButton
                 size="small"
+                sx={orderButtonSx}
                 aria-label={`Move ${row.original.name} up`}
                 disabled={locked || index <= 0}
                 onClick={() =>
                   sectionActionsRef.current.move(row.original.id, -1)
                 }
               >
-                <IconArrowUp size={16} />
+                <IconArrowUp size={14} />
               </IconButton>
               <IconButton
                 size="small"
+                sx={orderButtonSx}
                 aria-label={`Move ${row.original.name} down`}
                 disabled={
                   locked ||
@@ -1101,7 +1189,7 @@ const ProjectDashboard = () => {
                   sectionActionsRef.current.move(row.original.id, 1)
                 }
               >
-                <IconArrowDown size={16} />
+                <IconArrowDown size={14} />
               </IconButton>
             </Stack>
           );
@@ -1135,7 +1223,20 @@ const ProjectDashboard = () => {
                   value === "none" ? null : Number(value),
                 );
               }}
-              sx={{ minWidth: 140, maxWidth: 180 }}
+              slotProps={{ select: { IconComponent: SectionSelectIcon } }}
+              sx={{
+                width: 120,
+                "& .MuiInputBase-root.MuiOutlinedInput-root": {
+                  height: 34,
+                  borderRadius: "7px",
+                  fontSize: "0.875rem",
+                },
+                "& .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "#d9e0ee",
+                },
+                "& .MuiSelect-select": { pl: "11px", pr: "26px !important" },
+                "& .MuiSelect-icon": { color: "#80848a", right: 9 },
+              }}
             >
               <MenuItem value="none">Unsectioned</MenuItem>
               {sectionActionsRef.current.sections
@@ -1156,7 +1257,7 @@ const ProjectDashboard = () => {
           <Typography
             className="f-14"
             fontWeight={500}
-            sx={{ px: 1.5, whiteSpace: "nowrap" }}
+            sx={{ whiteSpace: "nowrap" }}
           >
             {getValue() || "-"}
           </Typography>
@@ -1169,11 +1270,51 @@ const ProjectDashboard = () => {
           <Typography
             className="f-14"
             color="textPrimary"
-            sx={{ px: 1.5, whiteSpace: "nowrap" }}
+            sx={{ whiteSpace: "nowrap" }}
           >
             {getValue() || "-"}
           </Typography>
         ),
+      }),
+      columnHelper.accessor("status", {
+        header: () => <HeaderLabel>Status</HeaderLabel>,
+        meta: { label: "Status" },
+        cell: ({ row }) => {
+          const active = Number(row.original.status) === 1;
+          return (
+            <Tooltip
+              title={
+                isAdmin
+                  ? active
+                    ? "Running"
+                    : "Closed"
+                  : active
+                    ? "Active"
+                    : "Closed"
+              }
+            >
+              <span
+                style={{ display: "inline-flex" }}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <IOSSwitch
+                  checked={active}
+                  disabled={!isAdmin || statusLoadingIds.has(row.original.id)}
+                  sx={{
+                    "&&": {
+                      "& .MuiSwitch-track": { backgroundColor: "success.main" },
+                      "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
+                        backgroundColor: "warning.main",
+                      },
+                    },
+                  }}
+                  onChange={(event) => void changeStatus(row.original, event.target.checked)}
+                  inputProps={{ "aria-label": `${row.original.name} active` }}
+                />
+              </span>
+            </Tooltip>
+          );
+        },
       }),
       columnHelper.accessor("working_teams", {
         header: () => <HeaderLabel>Teams</HeaderLabel>,
@@ -1245,7 +1386,7 @@ const ProjectDashboard = () => {
         cell: ({ row }) => (
           <Typography
             className="f-14"
-            sx={{ px: 1.5, whiteSpace: "nowrap", fontWeight: 600 }}
+            sx={{ whiteSpace: "nowrap", fontWeight: 600 }}
             color={
               row.original.risk < 0
                 ? "error.main"
@@ -1266,7 +1407,7 @@ const ProjectDashboard = () => {
           <Typography
             className="f-14"
             color="textPrimary"
-            sx={{ px: 1.5, whiteSpace: "nowrap" }}
+            sx={{ whiteSpace: "nowrap" }}
           >
             {formatActivityDate(getValue())}
           </Typography>
@@ -1292,7 +1433,7 @@ const ProjectDashboard = () => {
         header: () => <HeaderLabel>{`In (${currency})`}</HeaderLabel>,
         meta: { label: `In ${currency}` },
         cell: ({ row }) => (
-          <Typography className="f-14" sx={{ px: 1.5, whiteSpace: "nowrap" }}>
+          <Typography className="f-14" sx={{ whiteSpace: "nowrap" }}>
             {row.original.in_amount_formatted}
           </Typography>
         ),
@@ -1302,13 +1443,13 @@ const ProjectDashboard = () => {
         header: () => <HeaderLabel>{`Out (${currency})`}</HeaderLabel>,
         meta: { label: `Out ${currency}` },
         cell: ({ row }) => (
-          <Typography className="f-14" sx={{ px: 1.5, whiteSpace: "nowrap" }}>
+          <Typography className="f-14" sx={{ whiteSpace: "nowrap" }}>
             {row.original.out_amount_formatted}
           </Typography>
         ),
       }),
     ],
-    [currency, data, hoveredRow, selectedRowIds, user?.company_id],
+    [changeStatus, currency, data, hoveredRow, isAdmin, selectedRowIds, statusLoadingIds, user?.company_id],
   );
 
   const {
@@ -1368,7 +1509,7 @@ const ProjectDashboard = () => {
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 
@@ -1479,7 +1620,7 @@ const ProjectDashboard = () => {
   return (
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
@@ -1487,26 +1628,20 @@ const ProjectDashboard = () => {
         <Stack
           mr={2}
           ml={2}
-          mb={2}
+          mb={1.5}
           justifyContent="space-between"
+          alignItems={{ xs: "stretch", sm: "center" }}
           direction={{ xs: "column", sm: "row" }}
-          spacing={{ xs: 1, sm: 2, md: 4 }}
+          spacing={{ xs: 1, sm: 2 }}
         >
           <Box display="flex" alignItems="center">
-            <TextField
-              size="small"
+            {/* Same search box as the Survey list. */}
+            <SearchField
               placeholder="Search..."
               value={searchTerm}
-              onChange={(e) => {
+              onChange={(value) => {
                 skipNextDependencyPageResetRef.current = false;
-                setSearchTerm(e.target.value);
-              }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <IconSearch size={20} />
-                  </InputAdornment>
-                ),
+                setSearchTerm(value);
               }}
               sx={{ width: { xs: "100%", sm: 300 } }}
             />
@@ -1516,7 +1651,8 @@ const ProjectDashboard = () => {
                 setTempFilters(filters);
                 setFilterOpen(true);
               }}
-              sx={{ ml: 1, minWidth: "40px", px: 1 }}
+              aria-label="Filters"
+              sx={{ ml: 1, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -1528,74 +1664,25 @@ const ProjectDashboard = () => {
                 aria-label="Clear filters"
                 sx={{
                   ml: 1,
-                  minHeight: 34,
-                  height: 34,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
               >
                 <IconX size={18} />
               </Button>
             )}
-
-            {moduleButtons.map((item) => (
-              <Button
-                key={item.key}
-                variant="outlined"
-                onClick={() => setModuleDrawer(item.key)}
-                sx={{
-                  ml: 1,
-                  minHeight: 34,
-                  height: 34,
-                  textTransform: "none",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {item.label}
-              </Button>
-            ))}
+             <Button
+              variant="contained"
+              onClick={openExportPreview}
+              startIcon={<IconFileExport size={16} />}
+              sx={{ ml: 1 }}
+            >
+              Export
+            </Button>
           </Box>
 
           <Box display="flex" alignItems="center">
-            <Button
-              variant="contained"
-              startIcon={<IconPlus width={18} />}
-              onClick={() => {
-                setSectionName("");
-                setSectionError("");
-                setSectionDialogOpen(true);
-              }}
-              sx={{ ml: 1, textTransform: "none" }}
-            >
-              Add section
-            </Button>
-            <Button
-              variant="contained"
-              onClick={openExportPreview}
-              sx={{ ml: 1 }}
-            >
-              <IconFileExport width={18} /> Export
-            </Button>
-
-            {Number(user?.user_role_id) === 1 && (
-              <Tooltip title="Settings">
-                <IconButton
-                  color="primary"
-                  sx={{ ml: 1 }}
-                  onClick={() => setSettingOpen(true)}
-                >
-                  <IconSettings />
-                </IconButton>
-              </Tooltip>
-            )}
-
-            <IconButton
-              onClick={(e) => setAnchorEl(e.currentTarget)}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <ColumnsButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ ml: 1 }} />
 
             <Popover
               open={Boolean(anchorEl)}
@@ -1676,7 +1763,7 @@ const ProjectDashboard = () => {
                             py: 0.375,
                             borderBottom: "1px solid #eef2f7",
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               fontWeight: 600,
                             },
                           }}
@@ -1708,7 +1795,7 @@ const ProjectDashboard = () => {
                               px: 0.75,
                               py: 0.375,
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "0.875rem",
                               },
                             }}
                           />
@@ -1719,76 +1806,53 @@ const ProjectDashboard = () => {
                 </FormGroup>
               </Box>
             </Popover>
+            {isAdmin && (
+              <Button
+                variant="contained"
+                startIcon={<IconEye size={16} />}
+                onClick={() => setProjectAccessOpen(true)}
+                sx={{ ml: 1, textTransform: "none" }}
+              >
+                Project access
+              </Button>
+            )}
+            <Button
+              variant="contained"
+              startIcon={<IconPlus width={18} />}
+              onClick={() => {
+                setSectionName("");
+                setSectionError("");
+                setSectionDialogOpen(true);
+              }}
+              sx={{ ml: 1, textTransform: "none" }}
+            >
+              Add section
+            </Button>
           </Box>
         </Stack>
 
-        {settingMounted && (
-          <Setting
-            settingOpen={settingOpen}
-            onClose={() => setSettingOpen(false)}
-          />
+        {isAdmin && (
+          <CenterDrawer
+            anchor="right"
+            fullHeight
+            open={projectAccessOpen}
+            onClose={() => setProjectAccessOpen(false)}
+            PaperProps={{ sx: { width: 960, backgroundColor: "#fff" } }}
+          >
+            <PopupHeader
+              title="Project access"
+              subtitle="Turn on the users who can see all projects. Admins always see all projects."
+              onClose={() => setProjectAccessOpen(false)}
+            />
+            <ProjectAccessSettings
+              field="is_view_all_projects"
+              saveUrl="setting/change-bulk-user-project-access"
+              title="Project access"
+              adminsAlwaysOn
+              hideTitle
+            />
+          </CenterDrawer>
         )}
-
-        <Drawer
-          anchor="bottom"
-          open={Boolean(moduleDrawer)}
-          onClose={() => setModuleDrawer(null)}
-          ModalProps={{ disableEnforceFocus: true }}
-          PaperProps={{
-            sx: {
-              height: "95vh",
-              boxShadow: "none",
-              borderTopLeftRadius: 12,
-              borderTopRightRadius: 12,
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-            },
-          }}
-        >
-          <Box
-            display={"flex"}
-            alignContent={"space-between"}
-            gap={1}
-            px={2}
-            py={1.25}
-          >
-            <Box width={"100%"} display={"flex"} alignItems={"center"}>
-              <IconButton
-                onClick={() => setModuleDrawer(null)}
-                size="small"
-                aria-label="Back"
-              >
-                <IconArrowLeft />
-              </IconButton>
-              <Typography fontWeight={700} fontSize={16} noWrap>
-                {activeModule?.label || ""}
-              </Typography>
-            </Box>
-            <IconButton
-              onClick={() => setModuleDrawer(null)}
-              size="small"
-              aria-label="Back"
-            >
-              <IconX />
-            </IconButton>
-          </Box>
-          <Box
-            sx={{
-              flex: 1,
-              minHeight: 0,
-              display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
-            }}
-          >
-            {moduleDrawer === "addresses" ? (
-              <AddressWorkspace embedded />
-            ) : null}
-            {moduleDrawer === "cases" ? <CasesList embedded /> : null}
-            {moduleDrawer === "checkins" ? <CheckinsList embedded /> : null}
-          </Box>
-        </Drawer>
 
         <Dialog
           open={filterOpen}
@@ -1798,32 +1862,35 @@ const ProjectDashboard = () => {
         >
           <DialogTitle sx={{ m: 0, position: "relative" }}>
             Filters
-            <IconButton
+            <IconButton size="small"
               aria-label="close"
               onClick={() => setFilterOpen(false)}
               sx={{ position: "absolute", right: 12, top: 8 }}
             >
-              <IconX />
+              <IconX size={18} />
             </IconButton>
           </DialogTitle>
           <DialogContent>
             <Stack spacing={2} mt={1}>
-              <TextField
-                select
+              <FilterSelect
                 label="Status"
-                value={normalizeProjectStatus(tempFilters.status)}
-                onChange={(e) =>
+                value={
+                  normalizeProjectStatus(tempFilters.status) === "all"
+                    ? ""
+                    : normalizeProjectStatus(tempFilters.status)
+                }
+                options={[
+                  { value: "1", label: "Active" },
+                  { value: "0", label: "Closed" },
+                ]}
+                emptyValue="all"
+                onChange={(v) =>
                   setTempFilters({
                     ...tempFilters,
-                    status: normalizeProjectStatus(e.target.value),
+                    status: normalizeProjectStatus(v),
                   })
                 }
-                fullWidth
-              >
-                <MenuItem value="all">All</MenuItem>
-                <MenuItem value="1">Active</MenuItem>
-                <MenuItem value="0">Closed</MenuItem>
-              </TextField>
+              />
             </Stack>
           </DialogContent>
           <DialogActions>
@@ -1866,7 +1933,7 @@ const ProjectDashboard = () => {
               spacing={1.5}
               pr={4}
             >
-              <Typography variant="h6" component="span">
+              <Typography component="span" fontSize="1rem" fontWeight={500}>
                 Export Preview
               </Typography>
               <Stack direction="row" alignItems="center" spacing={1}>
@@ -1895,13 +1962,11 @@ const ProjectDashboard = () => {
                     disabled={exportPreviewLoading || exportDownloading}
                     aria-label="Clear date range"
                     sx={{
-                      minHeight: 34,
-                      height: 34,
                       whiteSpace: "nowrap",
                       textTransform: "none",
                       fontWeight: 600,
-                      minWidth: 64,
-                      px: 1.5,
+                      minWidth: 32,
+                      px: 0,
                     }}
                   >
                     <IconX size={18} />
@@ -1909,13 +1974,13 @@ const ProjectDashboard = () => {
                 )}
               </Stack>
             </Stack>
-            <IconButton
+            <IconButton size="small"
               aria-label="close"
               onClick={closeExportPreview}
               disabled={exportDownloading}
               sx={{ position: "absolute", right: 12, top: 8 }}
             >
-              <IconX />
+              <IconX size={18} />
             </IconButton>
           </DialogTitle>
           <DialogContent>
@@ -1981,7 +2046,7 @@ const ProjectDashboard = () => {
                           sx={{
                             backgroundColor: "#E8F1FB",
                             "& td": {
-                              fontWeight: 700,
+                              fontWeight: 600,
                               color: "#1E4E8C",
                               borderTop: "1px solid #B7D0EA",
                             },
@@ -2003,7 +2068,7 @@ const ProjectDashboard = () => {
                         <TableRow
                           sx={{
                             "& td": {
-                              fontWeight: 700,
+                              fontWeight: 600,
                             },
                           }}
                         >
@@ -2080,13 +2145,13 @@ const ProjectDashboard = () => {
               helperText={sectionError || " "}
             />
           </DialogContent>
-          <DialogActions>
+          <DialogActions disableSpacing sx={modalFooterSx}>
             <Button
-              color="inherit"
+              variant="outlined"
               disabled={sectionSaving}
               onClick={() => setSectionDialogOpen(false)}
             >
-              Cancel
+              Close
             </Button>
             <Button
               variant="contained"
@@ -2112,7 +2177,7 @@ const ProjectDashboard = () => {
             collisionDetection={closestCenter}
             onDragEnd={handleSectionDragEnd}
           >
-          <Table stickyHeader>
+          <Table stickyHeader sx={{ "--table-row-height": "55px" }}>
             <TableHead>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
@@ -2126,9 +2191,9 @@ const ProjectDashboard = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
-                          width: header.column.id === "select" ? 30 : "auto",
+                          py: "8px",
+                          px: "12px",
+                          ...CONTROL_COLUMN_SX[header.column.id],
                         }}
                       >
                         <Box
@@ -2139,6 +2204,7 @@ const ProjectDashboard = () => {
                             border: "2px solid transparent",
                             borderRadius: "6px",
                             display: "flex",
+                            alignItems: "center",
                             justifyContent: "flex-start",
                             "&:hover": { color: "#888" },
                             "&:hover .hoverIcon": { opacity: 1 },
@@ -2281,9 +2347,7 @@ const ProjectDashboard = () => {
                                 {row.getVisibleCells().map((cell) => (
                                   <TableCell
                                     key={cell.id}
-                                    sx={{
-                                      padding: "10px",
-                                    }}
+                                    sx={{ padding: cellPadding(cell.column.id) }}
                                   >
                                     {flexRender(
                                       cell.column.columnDef.cell,
@@ -2311,9 +2375,7 @@ const ProjectDashboard = () => {
                       {row.getVisibleCells().map((cell) => (
                         <TableCell
                           key={cell.id}
-                          sx={{
-                            padding: "10px",
-                          }}
+                          sx={{ padding: cellPadding(cell.column.id) }}
                         >
                           {flexRender(
                             cell.column.columnDef.cell,
@@ -2329,6 +2391,7 @@ const ProjectDashboard = () => {
           </DndContext>
         </TableContainer>
 
+        <Divider />
         <TablePaginationFooter
           table={table}
           totalRows={totalRows}

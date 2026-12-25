@@ -9,7 +9,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Drawer,
   Fab,
   IconButton,
   Stack,
@@ -27,7 +26,7 @@ import {
   Tooltip,
   Chip,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   IconArrowLeft,
   IconDownload,
@@ -76,7 +75,7 @@ const StyledDayPicker = styled(Box)(({ theme }) => ({
     "--rdp-selected-color": "#fff",
     "--rdp-selected-background": "#50ABFF",
     "--rdp-today-background": "#f0f0f0",
-    fontSize: "14px",
+    fontSize: "0.875rem",
     padding: theme.spacing(1),
     backgroundColor: "#fff",
   },
@@ -92,10 +91,25 @@ const StyledDayPicker = styled(Box)(({ theme }) => ({
   },
 }));
 
-const ReceivePurchaseOrder = () => {
+type ReceivePurchaseOrderProps = {
+  /** Order to receive. Given when the screen opens on top of the Purchasing list (no page change). */
+  orderId?: number;
+  /** Called when the drawer closes (list mode). */
+  onClose?: () => void;
+  /** Called after the order was received or cancelled, so the list can reload. */
+  onUpdated?: () => void;
+};
+
+const ReceivePurchaseOrder = ({
+  orderId: orderIdProp,
+  onClose: onCloseProp,
+  onUpdated,
+}: ReceivePurchaseOrderProps = {}) => {
   const params = useParams();
   const router = useRouter();
-  const orderId = params ? Number(params.id) : "";
+  // List mode: opened from the Purchasing list. Page mode: /apps/receive-orders/[id].
+  const embedded = orderIdProp !== undefined;
+  const orderId = embedded ? orderIdProp : params?.id ? Number(params.id) : "";
   const [isSaving, setIsSaving] = useState(false);
   const [loading, setLoading] = useState(false);
   const [menuPos, setMenuPos] = useState<{
@@ -226,20 +240,20 @@ const ReceivePurchaseOrder = () => {
       setProducts(mapped);
     } catch (error: any) {
       if (error.response?.status === 404) {
-        router.replace("/apps/purchase-orders/list");
+        leave(false);
         return;
       }
     } finally {
       setFetchOrders(false);
     }
   };
+  // Open the drawer for this order and load it. Closing does not re-open it.
   useEffect(() => {
-    if (!orderId) return;
+    if (!orderId || !user?.company_id) return; // wait for the session (company id)
     setOpen(true);
-    if (open == true) {
-      fetchOrder();
-    }
-  }, [open, orderId]);
+    fetchOrder();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderId, user?.company_id]);
 
   const filteredProducts = products.filter((item) => {
     const searchText = search.toLowerCase();
@@ -255,10 +269,18 @@ const ReceivePurchaseOrder = () => {
   const supplierIdsFromPO = [
     ...new Set(order?.purchase_orders.map((po: any) => po.supplier_name)),
   ];
-  const onClose = () => {
+  // Back to the list: close the drawer in list mode, go to the list page in page mode.
+  function leave(updated: boolean) {
     setOpen(false);
-    router.push("/apps/purchase-orders/list");
-  };
+    if (embedded) {
+      if (updated) onUpdated?.();
+      onCloseProp?.();
+      return;
+    }
+    router.replace("/apps/purchase-orders/list");
+  }
+
+  const onClose = () => leave(false);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -357,7 +379,7 @@ const ReceivePurchaseOrder = () => {
 
       if (response.data.IsSuccess) {
         toast.success(response.data.message);
-        router.replace("/apps/purchase-orders/list");
+        leave(true);
       }
     } catch (error) {
       console.error(error);
@@ -413,7 +435,7 @@ const ReceivePurchaseOrder = () => {
 
       if (response.data.IsSuccess) {
         toast.success(response.data.message);
-        router.replace("/apps/purchase-orders/list");
+        leave(true);
       }
     } catch (error) {
       console.error(error);
@@ -466,7 +488,7 @@ const ReceivePurchaseOrder = () => {
                   height={50}
                 />
                 <Box display={"block"}>
-                  <Typography>{item.short_name}</Typography>
+                  <Typography className="f-14">{item.short_name}</Typography>
                   <Typography color="text.secondary" variant="caption">
                     {item.description ? item.description : ""}
                   </Typography>
@@ -509,7 +531,7 @@ const ReceivePurchaseOrder = () => {
                 <Typography
                   variant="subtitle2"
                   sx={{
-                    fontSize: 14,
+                    fontSize: "0.875rem",
                     textAlign: "center",
                     color: item.date ? "inherit" : "text.secondary",
                   }}
@@ -625,7 +647,7 @@ const ReceivePurchaseOrder = () => {
     getPaginationRowModel: getPaginationRowModel(),
     initialState: {
       pagination: {
-        pageSize: 50,
+        pageSize: 500,
       },
     },
   });
@@ -654,17 +676,17 @@ const ReceivePurchaseOrder = () => {
       }}
     >
       {/* HEADER */}
-      <Box p={2} display="flex" justifyContent="space-between">
+      <Box px={2} py={1.5} display="flex" justifyContent="space-between" alignItems="center">
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <ArrowBackIcon />
+          <IconButton size="small" onClick={onClose} aria-label="Back">
+            <IconArrowLeft size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={600}>
-            Receive Purchase Order
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
+            Receive purchase order
           </Typography>
         </Box>
-        <IconButton onClick={onClose}>
-          <IconX />
+        <IconButton size="small" onClick={onClose} aria-label="Close">
+          <IconX size={18} />
         </IconButton>
       </Box>
 
@@ -1013,8 +1035,8 @@ const ReceivePurchaseOrder = () => {
                         key={header.id}
                         align="center"
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "item"
                               ? "50% !important"
@@ -1034,7 +1056,7 @@ const ReceivePurchaseOrder = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2" fontWeight={500}>
+                          <Typography variant="subtitle2" fontWeight={500} component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1096,7 +1118,7 @@ const ReceivePurchaseOrder = () => {
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id} hover sx={{ cursor: "pointer" }}>
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} sx={{ padding: "10px" }}>
+                      <TableCell key={cell.id} sx={{ padding: "8px 10px" }}>
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext(),
@@ -1164,22 +1186,18 @@ const ReceivePurchaseOrder = () => {
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 500,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
         }}
       >
-        <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
-          <Box mb={2} display="flex" alignItems="center" gap={1}>
-            <IconButton onClick={onClose}>
-              <IconArrowLeft />
-            </IconButton>
-            <Typography variant="h4" fontWeight={500}>
-              Order {order?.order_id || ""}
-            </Typography>
-          </Box>
+        <PopupHeader
+          title={`Order ${order?.order_id || ""}`}
+          onClose={() => setCancelModalOpen(false)}
+        />
+
+        <Box sx={popupBodySx}>
 
           <Stack spacing={2}>
             <Card
@@ -1201,13 +1219,12 @@ const ReceivePurchaseOrder = () => {
                   alignItems={"center"}
                   justifyContent={"space-between"}
                 >
-                  <Typography display={"flex"} gap={1}>
+                  <Typography display={"flex"} gap={1} component="span">
                     Status:
                     <Typography
                       color={order?.status_color}
                       variant="h5"
-                      fontWeight={600}
-                    >
+                      fontWeight={600} component="span">
                       {order?.status_text}{" "}
                     </Typography>
                   </Typography>
@@ -1426,7 +1443,6 @@ const ReceivePurchaseOrder = () => {
                 <Box mt={2} pt={2} borderTop="1px dashed #eee">
                   <TextField
                     fullWidth
-                    size="small"
                     placeholder="Enter note..."
                     inputProps={{ maxLength: 50 }}
                     value={item.note || ""}
@@ -1489,12 +1505,11 @@ const ReceivePurchaseOrder = () => {
         </Box>
 
         {/* Buttons */}
-        <Box mt={2} display="flex" gap={2}>
-          {order?.status !== 5 && (
+        {order?.status !== 5 && (
+          <PopupFooter>
             <Button
               color="error"
               variant="contained"
-              sx={{ borderRadius: 3 }}
               className="drawer_buttons"
               onClick={async () => {
                 setCancelModalOpen(false);
@@ -1504,8 +1519,8 @@ const ReceivePurchaseOrder = () => {
             >
               {isSaving ? "Saving..." : "Cancel"}
             </Button>
-          )}
-        </Box>
+          </PopupFooter>
+        )}
       </Drawer>
 
       {/* order receive */}
@@ -1518,32 +1533,19 @@ const ReceivePurchaseOrder = () => {
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 550,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
         }}
       >
-        <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
-          <Box
-            mb={2}
-            display="flex"
-            justifyContent="space-between"
-            alignItems="center"
-          >
-            <Box display="flex" alignItems="center" gap={1}>
-              <IconButton onClick={() => setReceiveModalOpen(false)}>
-                <IconArrowLeft />
-              </IconButton>
-              <Typography variant="h4" fontWeight={500} color="textSecondary">
-                {supplierIdsFromPO.join(", ")}
-              </Typography>
-            </Box>
-            <Typography variant="h4" fontWeight={500}>
-              Order ID: {order?.order_id || ""}
-            </Typography>
-          </Box>
+        <PopupHeader
+          title={`Order ID: ${order?.order_id || ""}`}
+          subtitle={supplierIdsFromPO.join(", ")}
+          onClose={() => setReceiveModalOpen(false)}
+        />
+
+        <Box sx={popupBodySx}>
           <TextField
             fullWidth
             size="small"
@@ -1796,12 +1798,11 @@ const ReceivePurchaseOrder = () => {
         </Box>
 
         {/* Buttons */}
-        <Box mt={2} display="flex" gap={2}>
-          {order?.status !== 5 && (
+        {order?.status !== 5 && (
+          <PopupFooter>
             <Button
               color="primary"
               variant="contained"
-              sx={{ borderRadius: 3 }}
               onClick={async () => {
                 setReceiveModalOpen(false);
                 await handleReceive();
@@ -1810,8 +1811,8 @@ const ReceivePurchaseOrder = () => {
             >
               {isSaving ? "Saving..." : "Mark as Receive"}
             </Button>
-          )}
-        </Box>
+          </PopupFooter>
+        )}
       </Drawer>
 
       {/* note and image history */}
@@ -1824,39 +1825,17 @@ const ReceivePurchaseOrder = () => {
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 550,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
         }}
       >
-        <Box display="flex" justifyContent="space-between">
-          <Box display="flex" alignItems="center" gap={1}>
-            <IconButton onClick={() => setHistoryReceiveModalOpen(false)}>
-              <ArrowBackIcon />
-            </IconButton>
-            <Box>
-              {/* <Typography variant="h6" fontWeight={600} lineHeight={1.2}>
-                History
-              </Typography> */}
-              {selectedProduct?.short_name && (
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  fontWeight={600}
-                  lineHeight={1.2}
-                >
-                  {selectedProduct.short_name}
-                </Typography>
-              )}
-            </Box>
-          </Box>
-          <IconButton onClick={() => setHistoryReceiveModalOpen(false)}>
-            <IconX />
-          </IconButton>
-        </Box>
-        <Box sx={{ flex: 1, overflowY: "auto", p: 1 }}>
+        <PopupHeader
+          title={selectedProduct?.short_name}
+          onClose={() => setHistoryReceiveModalOpen(false)}
+        />
+        <Box sx={popupBodySx}>
           <Box display="flex" flexDirection="column" gap={2} mb={3}>
             <Box
               flex={1}
@@ -1896,7 +1875,7 @@ const ReceivePurchaseOrder = () => {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      fontWeight: "bold",
+                      fontWeight: 600,
                     }}
                   >
                     {order?.order_by_name?.charAt(0) || "U"}
@@ -1943,7 +1922,7 @@ const ReceivePurchaseOrder = () => {
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        fontWeight: "bold",
+                        fontWeight: 600,
                       }}
                     >
                       {order?.receive_by_user_name?.charAt(0) || "U"}
@@ -2012,7 +1991,7 @@ const ReceivePurchaseOrder = () => {
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
-                            fontWeight: "bold",
+                            fontWeight: 600,
                           }}
                         >
                           {receive.user_name?.charAt(0) || "U"}
@@ -2086,7 +2065,7 @@ const ReceivePurchaseOrder = () => {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          fontWeight: "bold",
+                          fontWeight: 600,
                         }}
                       >
                         {cancel.user_name?.charAt(0) || "U"}
@@ -2137,21 +2116,15 @@ const ReceivePurchaseOrder = () => {
           </Box>
         </Box>
 
-        <Box mt={2} display="flex" justifyContent="flex-start">
+        <PopupFooter>
           <Button
-            variant="contained"
             color="inherit"
-            size="large"
+            variant="outlined"
             onClick={() => setHistoryReceiveModalOpen(false)}
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
           >
             Close
           </Button>
-        </Box>
+        </PopupFooter>
       </Drawer>
     </Drawer>
   );

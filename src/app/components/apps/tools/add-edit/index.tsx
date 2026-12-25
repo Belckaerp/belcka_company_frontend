@@ -1,18 +1,19 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
   Button,
   Autocomplete,
+  Dialog,
 } from "@mui/material";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 interface AddEditToolProps {
   open: boolean;
@@ -35,7 +36,6 @@ const AddEditTool: React.FC<AddEditToolProps> = ({
   const [productId, setProductId] = useState("");
   const [storeId, setStoreId] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [selectAll, setSelectAll] = useState(false);
   const [trades, setTrades] = useState<any[]>([]);
 
   // trades
@@ -80,12 +80,11 @@ const AddEditTool: React.FC<AddEditToolProps> = ({
         const preSelected = setData.trades.map((t: any) => t.trade_id);
 
         setSelectedIds(preSelected);
-        setSelectAll(preSelected.length === trades.length);
       }
     } catch (err) {
       console.error("Failed to fetch set data", err);
     }
-  }, [companyId, setId, trades.length]);
+  }, [companyId, setId]);
 
   useEffect(() => {
     if (open) {
@@ -104,7 +103,6 @@ const AddEditTool: React.FC<AddEditToolProps> = ({
     if (open && !setId) {
       setSelectedIds([]);
       setProductId("");
-      setSelectAll(false);
     }
   }, [open, setId]);
 
@@ -114,13 +112,11 @@ const AddEditTool: React.FC<AddEditToolProps> = ({
     );
   };
 
+  const allSelected =
+    trades.length > 0 && trades.every((t) => selectedIds.includes(t.id));
+
   const handleSelectAll = () => {
-    if (selectAll) {
-      setSelectedIds([]);
-    } else {
-      setSelectedIds(trades.map((t) => t.id));
-    }
-    setSelectAll(!selectAll);
+    setSelectedIds(allSelected ? [] : trades.map((t) => t.id));
   };
   const handleSave = async () => {
     if (!companyId) return;
@@ -164,47 +160,49 @@ const AddEditTool: React.FC<AddEditToolProps> = ({
   };
 
   return (
-    <Drawer
-      anchor="right"
+    <Dialog
       open={open}
       onClose={onClose}
-      sx={{
-        width: 550,
-        flexShrink: 0,
-        "& .MuiDrawer-paper": {
-          width: 550,
-          padding: 2,
-          backgroundColor: "#f9f9f9",
-          display: "flex",
-          flexDirection: "column",
+      maxWidth={false}
+      PaperProps={{
+        sx: {
+          width: 460,
+          maxWidth: "calc(100% - 32px)",
+          borderRadius: 3,
         },
       }}
     >
-      <Box sx={{ flex: 1, overflowY: "auto", paddingRight: 1 }}>
+      <Box
+        display="flex"
+        alignItems="center"
+        justifyContent="space-between"
+        gap={1}
+        px={2.5}
+        py={1.5}
+        borderBottom="1px solid"
+        borderColor="divider"
+      >
         <Box display="flex" alignItems="center" gap={1}>
-          <IconButton onClick={onClose}>
-            <IconArrowLeft />
+          <IconButton size="small" onClick={onClose} aria-label="Back">
+            <IconArrowLeft size={18} />
           </IconButton>
-          <Typography variant="h6" fontWeight={700}>
-            {setId ? "Edit Tools" : "Add Tools"}
+          <Typography fontSize="1rem" fontWeight={500} color="text.primary">
+            {setId ? "Edit tools" : "Add tools"}
           </Typography>
         </Box>
+        <IconButton size="small" onClick={onClose} aria-label="Close">
+          <IconX size={18} />
+        </IconButton>
+      </Box>
 
-        {/* Select/Deselect All */}
-        {products.length > 0 && (
-          <Box textAlign={"end"}>
-            <Button variant="outlined" size="small" onClick={handleSelectAll}>
-              {selectAll ? "Deselect All" : "Select All"}
-            </Button>
-          </Box>
-        )}
-
-        <Box mb={2}>
-          <Typography variant="body2" gutterBottom>
+      <Box sx={{ flex: 1, overflowY: "auto", px: 2.5, py: 2 }}>
+        <Box mb={1.5}>
+          <Typography variant="body2" fontWeight={500} mb={0.75}>
             Store
           </Typography>
           <Autocomplete
             fullWidth
+            size="small"
             options={stores}
             disabled={setId ? true : false}
             value={stores.find((p) => p.id === storeId) || null}
@@ -218,8 +216,8 @@ const AddEditTool: React.FC<AddEditToolProps> = ({
         </Box>
 
         <Box mb={2}>
-          <Typography variant="body2" mb={1}>
-            Select Product
+          <Typography variant="body2" fontWeight={500} mb={0.75}>
+            Product
           </Typography>
           <Autocomplete
             fullWidth
@@ -239,60 +237,70 @@ const AddEditTool: React.FC<AddEditToolProps> = ({
         </Box>
 
         {/* Trades List */}
-        <Typography variant="body2" gutterBottom>
-          Select Trades
-        </Typography>
-        {trades.map((trade) => (
-          <Box
-            key={trade.id}
-            mt={1}
-            p={1}
-            display="flex"
-            alignItems="center"
-            justifyContent="space-between"
-            sx={{
-              border: "1px solid #e7e3e3ff",
-              borderRadius: "10px",
-            }}
-          >
-            <Box display="flex" alignItems="center" gap={1}>
+        <Box
+          display="flex"
+          alignItems="center"
+          justifyContent="space-between"
+          mb={0.75}
+        >
+          <Typography variant="body2" fontWeight={500}>
+            Trades
+            <Typography component="span" fontSize="0.75rem" color="text.secondary" ml={0.75}>
+              {selectedIds.length} of {trades.length} selected
+            </Typography>
+          </Typography>
+          {trades.length > 0 && (
+            <Button size="small" onClick={handleSelectAll}>
+              {allSelected ? "Deselect all" : "Select all"}
+            </Button>
+          )}
+        </Box>
+        <Box
+          sx={{
+            border: "1px solid",
+            borderColor: "divider",
+            borderRadius: "8px",
+            bgcolor: "background.paper",
+            overflow: "hidden",
+          }}
+        >
+          {trades.map((trade, i) => (
+            <Box
+              key={trade.id}
+              component="label"
+              display="flex"
+              alignItems="center"
+              gap={0.5}
+              pl={0.5}
+              pr={1.5}
+              sx={{
+                minHeight: 36,
+                cursor: "pointer",
+                borderTop: i === 0 ? "none" : "1px solid",
+                borderColor: "divider",
+                "&:hover": { bgcolor: "action.hover" },
+              }}
+            >
               <CustomCheckbox
+                size="small"
                 checked={selectedIds.includes(trade.id)}
                 onChange={() => handleCheckboxChange(trade.id)}
               />
-              <Typography variant="body2">{trade.name} </Typography>
+              <Typography fontSize="0.875rem">{trade.name}</Typography>
             </Box>
-          </Box>
-        ))}
+          ))}
+        </Box>
       </Box>
 
-      {/* Buttons */}
-      <Box mt={2} display="flex" gap={2}>
-        <Button
-          color="primary"
-          variant="contained"
-          sx={{ borderRadius: 3 }}
-          className="drawer_buttons"
-          onClick={handleSave}
-          disabled={isSaving}
-        >
-          {isSaving ? "Saving..." : "Save"}
-        </Button>
-        <Button
-          color="inherit"
-          onClick={onClose}
-          variant="contained"
-          size="large"
-          sx={{
-            backgroundColor: "transparent",
-            borderRadius: 3,
-            color: "GrayText",
-          }}
-        >
+      <Box sx={modalFooterSx}>
+        <Button variant="outlined" onClick={onClose}>
           Close
         </Button>
+        <Button variant="contained" onClick={handleSave} disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save"}
+        </Button>
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

@@ -546,7 +546,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                 height: '100%',
                 overflow: 'auto',
             }}>
-                <Table size="small" stickyHeader sx={{ tableLayout: 'fixed', width: '100%', paddingBottom: '2rem' }}>
+                <Table size="small" stickyHeader className="keep-column-widths" sx={{ tableLayout: 'fixed', width: '100%', paddingBottom: '2rem' }}>
                     <TableHead>
                         {table.getHeaderGroups().map((hg: any) => (
                             <TableRow key={hg.id}>
@@ -1427,7 +1427,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                                 label: statusText,
                                                                 size: 'small' as const,
                                                                 sx: {
-                                                                    width: 80,
+                                                                    minWidth: 80,
                                                                     height: 28,
                                                                     fontWeight: 600,
                                                                     fontSize: '0.75rem',
@@ -1565,7 +1565,7 @@ const TimeClockTable: React.FC<TimeClockTableProps> = ({
                                                         fontSize: '0.875rem',
                                                         height: '45px',
                                                         verticalAlign: 'middle',
-                                                        fontWeight: '700'
+                                                        fontWeight: 600
                                                     }}>
                                                         {rowData.payableAmount}
                                                     </TableCell>

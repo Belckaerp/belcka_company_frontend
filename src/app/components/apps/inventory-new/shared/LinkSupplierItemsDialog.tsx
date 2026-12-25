@@ -118,7 +118,6 @@ const LinkSupplierItemsDialog: React.FC<LinkSupplierItemsDialogProps> = ({
         <Stack spacing={2} mt={1}>
           <FormField label="Internal item">
             <Autocomplete
-              size="small"
               options={options.internal_items}
               value={internalItem}
               disabled={internalLocked}
@@ -140,7 +139,6 @@ const LinkSupplierItemsDialog: React.FC<LinkSupplierItemsDialogProps> = ({
           >
             <Autocomplete
               multiple
-              size="small"
               disableCloseOnSelect
               loading={loading}
               options={supplierItems}

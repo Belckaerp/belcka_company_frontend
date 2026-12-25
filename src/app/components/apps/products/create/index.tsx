@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import {
-  Drawer,
   Box,
   IconButton,
   Typography,
@@ -24,7 +23,7 @@ import {
 import { flexRender } from "@/utils/flexRender";
 import { Grid, Stack } from "@mui/system";
 import { IconPlus, IconTrash, IconX } from "@tabler/icons-react";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { IconArrowLeft as ArrowBackIcon } from "@tabler/icons-react";
 import { useDropzone } from "react-dropzone";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import api from "@/utils/axios";
@@ -37,6 +36,7 @@ import CreateSupplier from "../../suppliers/create";
 import ToolCategoriesDrawer from "../../tools/categories";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 
 export interface ProductFormData {
   id: number;
@@ -475,7 +475,15 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
   const galleryDropzone = useDropzone({
     accept: { "image/*": [] },
     multiple: true,
-    onDrop: (files) => {
+    onDrop: (dropped) => {
+      let files = dropped;
+      if (!mainPreview && files[0]) {
+        const [first, ...rest] = files;
+        setFormData((p) => ({ ...p, image: first }));
+        setMainFile(first);
+        setMainPreview(URL.createObjectURL(first));
+        files = rest;
+      }
       setGalleryFiles((p) => [...p, ...files]);
       setGalleryPreview((p) => [
         ...p,
@@ -618,7 +626,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
     getPaginationRowModel: getPaginationRowModel(),
     initialState: {
       pagination: {
-        pageSize: 50,
+        pageSize: 500,
       },
     },
   });
@@ -634,22 +642,18 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
   }));
 
   return (
-    <Drawer
-      anchor="bottom"
+    <Dialog
       open={open}
       onClose={onClose}
+      fullWidth
+      maxWidth="lg"
+      disableEscapeKeyDown={isSaving}
       PaperProps={{
         sx: {
-          borderRadius: 0,
-          height: "95vh",
-          boxShadow: "none",
-          borderTopLeftRadius: 12,
-          borderTopRightRadius: 12,
+          height: "calc(100% - 64px)",
+          borderRadius: 3,
           overflow: "hidden",
         },
-      }}
-      ModalProps={{
-        disableEscapeKeyDown: isSaving,
       }}
     >
       <Box
@@ -669,15 +673,15 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
           mb={1}
         >
           <Box display={"flex"} alignItems={"center"}>
-            <IconButton onClick={onClose} disabled={isSaving}>
-              <ArrowBackIcon />
+            <IconButton size="small" onClick={onClose} disabled={isSaving}>
+              <ArrowBackIcon size={18} />
             </IconButton>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" fontWeight={500}>
               {isEdit ? "Edit Product" : "Add Product"}
             </Typography>
           </Box>
-          <IconButton onClick={onClose}>
-            <IconX />
+          <IconButton size="small" onClick={onClose}>
+            <IconX size={18} />
           </IconButton>
         </Box>
         <Box
@@ -699,7 +703,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
             <Grid container spacing={3}>
               <Grid size={{ xs: 3 }} display={"flex"} justifyContent={"start"}>
                 {/* sub quantity */}
-                <Typography sx={{ mr:2, fontWeight: 700}}>Is Show</Typography> 
+                <Typography className="f-14" sx={{ mr:2, fontWeight: 600}}>Is Show</Typography> 
                 <IOSSwitch
                   checked={formData.status}
                   onChange={(e, value) =>
@@ -1616,8 +1620,8 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
                                       key={header.id}
                                       align="center"
                                       sx={{
-                                        paddingTop: "10px",
-                                        paddingBottom: "10px",
+                                        paddingTop: "8px",
+                                        paddingBottom: "8px",
                                         width:
                                           header.column.id === "actions"
                                             ? 210
@@ -1639,7 +1643,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
                                           "&:hover .hoverIcon": { opacity: 1 },
                                         }}
                                       >
-                                        <Typography variant="subtitle2">
+                                        <Typography variant="subtitle2" component="div">
                                           {flexRender(
                                             header.column.columnDef.header,
                                             header.getContext(),
@@ -1714,7 +1718,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
                                   {row.getVisibleCells().map((cell) => (
                                     <TableCell
                                       key={cell.id}
-                                      sx={{ padding: "10px" }}
+                                      sx={{ padding: "8px 10px" }}
                                     >
                                       {flexRender(
                                         cell.column.columnDef.cell,
@@ -1832,7 +1836,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
             },
           }}
         >
-          <IconButton
+          <IconButton size="small"
             onClick={() => setOpenPreview(false)}
             color="primary"
             sx={{
@@ -1847,7 +1851,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
               },
             }}
           >
-            <IconX />
+            <IconX size={18} />
           </IconButton>
 
           <Box
@@ -1874,24 +1878,17 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
         </Dialog>
 
         {/* Action Buttons */}
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "start",
-            gap: 2,
-            marginTop: 1,
-          }}
-        >
+        <Box sx={{ ...modalFooterSx, mx: -3, mb: -3, mt: 2 }}>
+          <Button variant="outlined" onClick={onClose}>
+            Close
+          </Button>
           <Button
-            color="primary"
             variant="contained"
-            size="large"
             type="submit"
             onClick={(e) =>
               handleSubmit(e, galleryFiles, barcodes, removedImageIds)
             }
             disabled={isSaving}
-            sx={{ borderRadius: 3, width: "10%" }}
           >
             {isSaving
               ? isEdit
@@ -1900,20 +1897,6 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
               : isEdit
                 ? "Update"
                 : "Save"}
-          </Button>
-
-          <Button
-            color="inherit"
-            onClick={onClose}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
-          >
-            Close
           </Button>
         </Box>
 
@@ -1948,7 +1931,7 @@ const ProductAddEdit: React.FC<ProductAddEditProps> = ({
           companyId={companyId ?? null}
         />
       </Box>
-    </Drawer>
+    </Dialog>
   );
 };
 

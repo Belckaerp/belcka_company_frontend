@@ -342,10 +342,10 @@ export const ApproveDialog: React.FC<Common> = ({ d, onClose, onDone }) => {
   const photos = d.items.reduce((a, i) => a + i.photos.length, 0);
   const row = (l: string, v: React.ReactNode, strong = false) => (
     <Stack direction="row" justifyContent="space-between" sx={{ py: 0.75, borderBottom: 1, borderColor: "divider" }}>
-      <Typography className="f-14" fontWeight={strong ? 700 : 400}>
+      <Typography className="f-14" fontWeight={strong ? 600 : 400}>
         {l}
       </Typography>
-      <Typography className="f-14" fontWeight={700}>
+      <Typography className="f-14" fontWeight={600}>
         {v}
       </Typography>
     </Stack>

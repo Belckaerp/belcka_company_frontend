@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
 import {
   Box,
   Button,
@@ -12,7 +13,6 @@ import {
   FormGroup,
   IconButton,
   InputAdornment,
-  MenuItem,
   Popover,
   Stack,
   Table,
@@ -28,7 +28,6 @@ import {
 import { createColumnHelper, SortingState } from "@tanstack/react-table";
 import { flexRender } from "@/utils/flexRender";
 import {
-  IconEye,
   IconFilter,
   IconSearch,
   IconX,
@@ -49,6 +48,7 @@ import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPop
 import InternalOrderDetailDrawer from "./InternalOrderDetailDrawer";
 import AttachmentLightbox from "@/app/components/common/AttachmentLightbox";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 // Thumbnails shown in the File column; the rest are behind a "+N" tile.
 const MAX_FILE_THUMBS = 3;
 
@@ -326,7 +326,7 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
                       {pdf ? (
                         <Typography
                           fontSize={9}
-                          fontWeight={700}
+                          fontWeight={600}
                           color="text.secondary"
                         >
                           PDF
@@ -370,7 +370,7 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
                   >
                     <Typography
                       fontSize={12}
-                      fontWeight={700}
+                      fontWeight={600}
                       color="primary.main"
                     >
                       +{hidden.length}
@@ -586,7 +586,7 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
                 setTempFilters(filters);
                 setFilterOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -596,7 +596,7 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
                 variant="outlined"
                 onClick={handleClearAppliedFilters}
                 aria-label="Clear filters"
-                sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+                sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
               >
                 <IconX width={18} />
               </Button>
@@ -620,20 +620,12 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
               <Typography variant="caption" color="text.secondary" noWrap>
                 Total
               </Typography>
-              <Typography variant="subtitle2" fontWeight={700} noWrap>
+              <Typography variant="subtitle2" fontWeight={600} noWrap>
                 {recordsCurrency}
                 {recordsTotal}
               </Typography>
             </Box>
-            <Tooltip title="Column visibility">
-              <IconButton
-                onClick={(e) => setColumnMenuAnchor(e.currentTarget)}
-                color="primary"
-                size="small"
-              >
-                <IconEye size={20} />
-              </IconButton>
-            </Tooltip>
+            <ColumnsButton onClick={(e) => setColumnMenuAnchor(e.currentTarget)} />
           </Box>
         </Stack>
         <ColumnVisibilityPopover
@@ -779,30 +771,26 @@ const InternalOrders = ({ projectId }: { projectId: number }) => {
             onClick={() => setFilterOpen(false)}
             sx={{ position: "absolute", right: 12, top: 8 }}
           >
-            <IconX size={24} />
+            <IconX size={18} />
           </IconButton>
         </DialogTitle>
         <DialogContent>
           <Stack spacing={2} mt={1}>
-            <TextField
-              select
+            <FilterSelect
               label="Type"
-              value={tempFilters.type}
-              onChange={(e) =>
+              value={tempFilters.type === "all" ? "" : tempFilters.type}
+              emptyValue="all"
+              options={typeOptions.map((option) => ({
+                value: String(option.id),
+                label: String(option.name),
+              }))}
+              onChange={(v) =>
                 setTempFilters({
                   ...tempFilters,
-                  type: e.target.value as "all" | "store" | "collect" | "po",
+                  type: v as "all" | "store" | "collect" | "po",
                 })
               }
-              fullWidth
-            >
-              <MenuItem value="all">All</MenuItem>
-              {typeOptions.map((option) => (
-                <MenuItem key={String(option.id)} value={String(option.id)}>
-                  {option.name}
-                </MenuItem>
-              ))}
-            </TextField>
+            />
           </Stack>
         </DialogContent>
         <DialogActions>

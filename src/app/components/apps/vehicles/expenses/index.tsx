@@ -1,4 +1,5 @@
 'use client';
+import {pageTabsSx} from '@/utils/theme/compactTokens';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
     Alert,
@@ -102,7 +103,10 @@ const fromCompanyExpense = (x: CompanyExpense): Row => {
         decided_by_image: x.decided_by_image,
         decided_at: x.decided_at ?? undefined,
         photos: images,
-        ...(file && {file_url: file.url, file_name: decodeURIComponent(file.url.split('?')[0].split('/').pop() || 'Receipt')}),
+        ...(file && {
+            file_url: file.url,
+            file_name: decodeURIComponent(file.url.split('?')[0].split('/').pop() || 'Receipt'),
+        }),
         attachment_count: x.attachments.length,
         created_by: '',
         created_at: '',
@@ -130,7 +134,7 @@ const Expenses: React.FC = () => {
     const [filters, setFilters] = useState({vehicle: '', category: ''});
     const [dates, setDates] = useState<DateRange>(NO_DATES);
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     const [selected, setSelected] = useState<Set<number>>(new Set());
     const [openId, setOpenId] = useState<number | null>(null);
     const [toReject, setToReject] = useState<number[]>([]);
@@ -211,14 +215,7 @@ const Expenses: React.FC = () => {
             if (filters.category && String(e.category_id ?? '') !== filters.category) return false;
             if (!inDateRange(e.date, dates)) return false;
             if (!term) return true;
-            return [
-                e.registration ?? '',
-                e.submitted_by ?? '',
-                e.supplier,
-                e.note,
-                e.project ?? '',
-                e.category ?? '',
-            ]
+            return [e.registration ?? '', e.submitted_by ?? '', e.supplier, e.note, e.project ?? '', e.category ?? '']
                 .join(' ')
                 .toLowerCase()
                 .includes(term);
@@ -350,7 +347,7 @@ const Expenses: React.FC = () => {
         columnHelper.accessor('cost', {
             header: 'Amount',
             cell: ({row}) => (
-                <Typography className="f-14" fontWeight={700} sx={{pl: 1, fontVariantNumeric: 'tabular-nums'}}>
+                <Typography className="f-14" fontWeight={600} sx={{pl: 1, fontVariantNumeric: 'tabular-nums'}}>
                     {money(row.original.cost)}
                 </Typography>
             ),
@@ -425,13 +422,12 @@ const Expenses: React.FC = () => {
         value: registration,
         label: registration,
     }));
-    
+
     const categoryOptions = [
         ...new Map(all.filter((e) => e.category_id).map((e) => [String(e.category_id), e.category ?? ''])).entries(),
     ]
         .map(([value, label]) => ({value, label}))
         .sort((a, b) => a.label.localeCompare(b.label));
-
 
     if (companyId === null) return <NoCompany />;
 
@@ -440,7 +436,7 @@ const Expenses: React.FC = () => {
             <FleetNav refresh={navRefresh} />
 
             <Box px={2} pt={2}>
-                <Typography variant="h5" fontWeight={700}>
+                <Typography variant="h5" fontWeight={600}>
                     Expenses
                 </Typography>
                 <Typography variant="body2" color="textSecondary">
@@ -486,7 +482,7 @@ const Expenses: React.FC = () => {
                     setView(v);
                     setSelected(new Set());
                 }}
-                sx={{px: 2, mt: 1}}
+                sx={[pageTabsSx, {mt: 1}]}
             >
                 <Tab value="pending" label={`Waiting (${pending.length})`} />
                 <Tab value="approved" label="Approved" />
@@ -515,9 +511,7 @@ const Expenses: React.FC = () => {
                     />
                     <FilterButton
                         value={filters}
-                        onApply={(v) =>
-                            setFilters({vehicle: v.vehicle ?? '', category: v.category ?? ''})
-                        }
+                        onApply={(v) => setFilters({vehicle: v.vehicle ?? '', category: v.category ?? ''})}
                         fields={[
                             {key: 'vehicle', label: 'Vehicle', options: vehicleOptions, searchable: true},
                             {key: 'category', label: 'Category', options: categoryOptions},
@@ -555,7 +549,12 @@ const Expenses: React.FC = () => {
                 <Stack alignItems="center" spacing={1} py={6}>
                     <Typography variant="h6">{view === 'pending' ? 'All caught up' : 'Nothing here'}</Typography>
                     <Typography color="textSecondary">
-                        {view === 'pending' && !search && !filters.vehicle && !filters.category && !dates.start && !dates.end
+                        {view === 'pending' &&
+                        !search &&
+                        !filters.vehicle &&
+                        !filters.category &&
+                        !dates.start &&
+                        !dates.end
                             ? 'No expenses are waiting for approval.'
                             : 'No expenses match this view.'}
                     </Typography>
@@ -586,7 +585,7 @@ const Expenses: React.FC = () => {
                         </Stack>
                     </DialogTitle>
                     <DialogContent>
-                        <Typography variant="h4" fontWeight={700} mb={1}>
+                        <Typography variant="h4" fontWeight={600} mb={1}>
                             {money(open.cost)}
                         </Typography>
                         <Stack spacing={0.75}>

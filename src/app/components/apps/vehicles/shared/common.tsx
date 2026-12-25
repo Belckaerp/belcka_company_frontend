@@ -53,7 +53,7 @@ export const StatTile: React.FC<{
             {label}
         </Typography>
         {/* divs, not <h6>/<span>: value and sub can hold chips or progress bars */}
-        <Typography component="div" variant="h6" fontWeight={700} sx={{fontVariantNumeric: 'tabular-nums'}}>
+        <Typography component="div" variant="h6" fontWeight={500} sx={{fontVariantNumeric: 'tabular-nums'}}>
             {value}
         </Typography>
         {sub && (
@@ -95,7 +95,7 @@ export const Section: React.FC<{
             mb={1.5}
         >
             <Box>
-                <Typography variant="h6" fontWeight={700}>
+                <Typography variant="h6" fontWeight={500}>
                     {title}
                 </Typography>
                 {subtitle && (
@@ -226,7 +226,7 @@ export const StatCard: React.FC<{
         <Box minWidth={0}>
             <Typography
                 variant="h5"
-                fontWeight={700}
+                fontWeight={600}
                 lineHeight={1.1}
                 color={alert ? TONES[tone].fg : undefined}
                 sx={{fontVariantNumeric: 'tabular-nums'}}

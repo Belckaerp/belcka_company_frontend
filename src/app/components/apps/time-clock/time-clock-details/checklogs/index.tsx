@@ -9,10 +9,11 @@ import {
     IconButton,
     TextField, InputAdornment, Button, Dialog, DialogTitle, DialogContent, Autocomplete, DialogActions, Tooltip,
 } from '@mui/material';
-import {IconArrowLeft, IconFilter, IconSearch, IconTrash, IconX} from '@tabler/icons-react';
+import {IconFilter, IconSearch, IconTrash, IconX} from '@tabler/icons-react';
 import {Stack} from '@mui/system';
 import ChecklogDetailPage from './checklog-details';
 import toast from 'react-hot-toast';
+import {PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 
 interface ChecklogsPageProps {
     worklogId: number;
@@ -147,7 +148,7 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
         return ![
             checklog.status,
             checklog.timesheet_status,
-        ].some((status) => ['6', '9'].includes(String(status ?? '')));
+        ].some((status) => ['6', '9', '16'].includes(String(status ?? '')));
     };
 
     const handleChecklogDelete = async () => {
@@ -196,31 +197,15 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
 
     return (
         <Box
-            p={2}
-            sx={{ height: "100%", display: "flex", flexDirection: "column", minHeight: 0 }}
+            sx={{ height: "100%", display: "flex", flexDirection: "column", minHeight: 0, bgcolor: "#fff" }}
         >
-            <Box
-                display={"flex"}
-                alignContent={"center"}
-                alignItems={"center"}
-                flexWrap={"wrap"}
-                mb={2}
-                flexShrink={0}
-            >
-                <IconButton onClick={() => onClose()}>
-                    <IconArrowLeft />
-                </IconButton>
-                <Typography variant="h6" fontWeight={700}>
-                    {date} {day}
-                </Typography>
-            </Box>
+            <PopupHeader title={`${date} ${day}`} onClose={() => onClose()} />
 
             <Stack
                 direction="row"
                 alignItems="center"
                 justifyContent="space-between"
-                mb={2}
-                sx={{ flexWrap: "wrap", flexShrink: 0 }}
+                sx={{ flexWrap: "wrap", flexShrink: 0, px: "24px", pt: "20px" }}
             >
                 <TextField
                     placeholder="Search..."
@@ -236,7 +221,7 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
                     }}
                     sx={{ width: { xs: "100%", sm: "80%" }, mb: { xs: 2, sm: 0 } }}
                 />
-                <Button variant="contained" onClick={() => setOpen(true)} sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}>
+                <Button variant="contained" onClick={() => setOpen(true)} sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}>
                     <IconFilter width={18} />
                 </Button>
             </Stack>
@@ -252,7 +237,7 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
                     <IconButton
                         aria-label="close"
                         onClick={() => setOpen(false)}
-                        size="large"
+                        size="small"
                         sx={{
                             position: "absolute",
                             right: 12,
@@ -260,11 +245,9 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
                             color: (theme) => theme.palette.grey[900],
                             backgroundColor: "transparent",
                             zIndex: 10,
-                            width: 50,
-                            height: 50,
                         }}
                     >
-                        <IconX size={40} style={{ width: 40, height: 40 }} />
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
 
@@ -340,12 +323,8 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
             {/* List of works */}
             <Box
                 sx={{
-                    flex: 1,
-                    minHeight: 0,
-                    overflowY: "auto",
+                    ...popupBodySx,
                     overflowX: "hidden",
-                    pt: 1.5,
-                    pr: 0.5,
                 }}
             >
             {filteredData.length > 0 ? (
@@ -419,7 +398,7 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
                             >
                                 <Box sx={{ flex: 1, minWidth: 0, wordBreak: "break-word" }}>
                                     <Typography
-                                        fontWeight="bold"
+                                        fontWeight={600}
                                         sx={{ fontSize: { xs: "1rem", sm: "1.125rem" } }}
                                     >
                                         {record.address_name || "N/A"}
@@ -436,7 +415,7 @@ export default function Checklogs({worklogId, onClose, onMutated}: ChecklogsPage
                                     <Box width={"100%"} alignContent={"center"}>
                                         {record?.checkout_time &&(
                                             <Box width={"100%"} alignContent={"center"}>
-                                                <Typography fontWeight="bold" fontSize="1.25rem">
+                                                <Typography fontWeight={600} fontSize="1.25rem">
                                                     {formatHour(record.total_hours)} H
                                                 </Typography>
                                                 <Typography

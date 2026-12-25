@@ -23,8 +23,8 @@ import {
   FormControlLabel,
   Checkbox,
   Avatar,
-  Drawer,
 } from "@mui/material";
+import Drawer, { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   getCoreRowModel,
   createColumnHelper,
@@ -45,10 +45,9 @@ import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Image from "next/image";
-import { IconEye } from "@tabler/icons-react";
-import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
+import { IconChevronDown, IconEye, IconLayoutGrid } from "@tabler/icons-react";
+import DateRangePickerBox, {TOOLBAR_DATE_FIELD_SX} from "@/app/components/common/DateRangePickerBox";
 import { format } from "date-fns";
-import IconArrowLeft from "@mui/icons-material/ArrowBack";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
@@ -360,14 +359,17 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
             <Avatar
               src={user.user_image ? user.user_image : ""}
               alt={user.name}
-              sx={{ width: 36, height: 36 }}
+              sx={{ width: 32, height: 32 }}
             />
             <Box>
               <Typography
                 className="f-14"
                 color="textPrimary"
                 sx={{
-                  width: 190,
+                  maxWidth: 190,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
                 }}
               >
                 {user.user_name ?? "-"}
@@ -454,7 +456,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
     const formatAmount = (value: any): string => {
         const num = parseFloat(value);
         if (isNaN(num)) return "0.00";
-        return num.toFixed(2);
+        return num.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     };
 
   return (
@@ -467,14 +469,14 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
     >
       {/* Render the search and table */}
       <Stack
-        mx={2}
-        mb={2}
+        px="17px"
+        py="10px"
         direction={{ xs: "column", md: "row" }}
         alignItems={{ xs: "stretch", md: "center" }}
       >
         <Stack
           direction={{ xs: "column", sm: "row" }}
-          spacing={1.5}
+          spacing={1}
           alignItems={{ xs: "stretch", sm: "center" }}
           sx={{ flex: 1, minWidth: 0 }}
         >
@@ -484,7 +486,8 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
               to={endDate}
               onChange={handleDateRangeChange}
               buttonLabelAlign="left"
-              buttonMinWidth={210}
+              buttonMinWidth={0}
+              buttonSx={TOOLBAR_DATE_FIELD_SX}
             />
           </Box>
 
@@ -496,12 +499,12 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
             placeholder="Search..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            sx={{ width: { xs: "100%", sm: 220 } }}
+            sx={{width: {xs: "100%", sm: 225}, '& .MuiOutlinedInput-root': {borderRadius: '9px'}, '& .MuiOutlinedInput-notchedOutline': {borderColor: '#e0e3e6'}}}
             slotProps={{
               input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconSearch size={"16"} />
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <IconSearch size={17} color="#777e89"/>
                   </InputAdornment>
                 ),
               },
@@ -515,13 +518,18 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
           alignItems="center"
           sx={{ flexShrink: 0 }}
         >
-          <IconButton
-            onClick={handlePopoverOpen}
-            sx={{ ml: 1 }}
+          <Button
+            variant="outlined"
             color="primary"
+            size="medium"
+            onClick={handlePopoverOpen}
+            startIcon={<IconLayoutGrid size={15} />}
+            endIcon={<IconChevronDown size={13} />}
+            aria-label="Column visibility"
+            sx={{ ml: 1, whiteSpace: "nowrap", textTransform: "none", fontWeight: 500 }}
           >
-            <IconEye />
-          </IconButton>
+            Columns
+          </Button>
           <Popover
             open={Boolean(anchorEl2)}
             anchorEl={anchorEl2}
@@ -609,10 +617,10 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                               backgroundColor: '#f8fafc',
                                           },
                                           '& .MuiFormControlLabel-label': {
-                                              fontSize: '14px',
+                                              fontSize: "0.875rem",
                                               lineHeight: 1.35,
                                               whiteSpace: 'nowrap',
-                                              fontWeight: 600,
+                                              fontWeight: 500,
                                           },
                                       }}
                                       onClick={(e) => e.stopPropagation()}
@@ -648,7 +656,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                                   backgroundColor: '#f8fafc',
                                               },
                                               '& .MuiFormControlLabel-label': {
-                                                  fontSize: '14px',
+                                                  fontSize: "0.875rem",
                                                   lineHeight: 1.35,
                                                   whiteSpace: 'nowrap',
                                               },
@@ -696,8 +704,8 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                       <TableCell
                         key={header.id}
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions" ||
                             header.column.id === "price" ||
@@ -732,7 +740,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -838,33 +846,18 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 400,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
         }}
       >
-        <Box
-          sx={{
-            flex: 1,
-            overflowY: "auto",
-            paddingRight: 1,
-          }}
-        >
+        <PopupHeader title={payment?.week_range} onClose={() => handleCloseDrawer()} />
+
+        <Box sx={popupBodySx}>
             <Box className="task-form">
                 <Grid container spacing={2}>
                     <Grid size={{ xs: 12 }}>
-
-                        {/* Header */}
-                        <Box display="flex" alignItems="center" mb={2} gap={1}>
-                            <IconButton onClick={() => handleCloseDrawer()} size="small">
-                                <IconArrowLeft />
-                            </IconButton>
-                            <Typography variant="h6" fontWeight={700}>
-                                {payment?.week_range}
-                            </Typography>
-                        </Box>
 
                         {/* ── Net Amounts ── */}
                         <Box
@@ -884,7 +877,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                                 (Leave including)
                                             </Typography>
                                         </Box>
-                                        <Typography color="success" variant="subtitle1" fontWeight={600}>
+                                        <Typography color="success" variant="subtitle1" fontWeight={500}>
                                             {payment.currency}{formatAmount(parseFloat(payment.net_timeclock_amount || 0) + parseFloat(payment.net_paid_leave_amount || 0))}
                                         </Typography>
                                     </Box>
@@ -897,7 +890,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                         <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
                                             Penalty
                                         </Typography>
-                                        <Typography color="error" variant="subtitle1" fontWeight={600}>
+                                        <Typography color="error" variant="subtitle1" fontWeight={500}>
                                             -{payment.currency}{formatAmount(payment.net_penalty_amount)}
                                         </Typography>
                                     </Box>
@@ -910,7 +903,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                         <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
                                             Price Work
                                         </Typography>
-                                        <Typography color="success" variant="subtitle1" fontWeight={600}>
+                                        <Typography color="success" variant="subtitle1" fontWeight={500}>
                                             {payment.currency}{formatAmount(payment.net_pricework_amount)}
                                         </Typography>
                                     </Box>
@@ -923,7 +916,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                         <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
                                             Expense
                                         </Typography>
-                                        <Typography color="success" variant="subtitle1" fontWeight={600}>
+                                        <Typography color="success" variant="subtitle1" fontWeight={500}>
                                             {payment.currency}{formatAmount(payment.net_expense_amount)}
                                         </Typography>
                                     </Box>
@@ -942,7 +935,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                     <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
                                         Gross Total
                                     </Typography>
-                                    <Typography variant="subtitle1" fontWeight={600}>
+                                    <Typography variant="subtitle1" fontWeight={500}>
                                         {payment.currency}{formatAmount(payment.gross_amount) ?? "0"}
                                     </Typography>
                                 </Box>
@@ -955,7 +948,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                         <Typography variant="subtitle1" color="textSecondary" fontWeight={500}>
                                             CIS
                                         </Typography>
-                                        <Typography variant="subtitle1" fontWeight={600}>
+                                        <Typography variant="subtitle1" fontWeight={500}>
                                             {payment.currency}{formatAmount(payment.cis_amount)}
                                         </Typography>
                                     </Box>
@@ -968,7 +961,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                         Net Payable
                                     </Typography>
                                 </Box>
-                                <Typography color={Number(payment.net_payable_amount) >= 0 ? "success" : "error"} variant="subtitle1" fontWeight={600}>
+                                <Typography color={Number(payment.net_payable_amount) >= 0 ? "success" : "error"} variant="subtitle1" fontWeight={500}>
                                     {payment.currency}{formatAmount(payment.net_payable_amount)}
                                 </Typography>
                             </Box>
@@ -983,7 +976,7 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                     <Typography
                                         color={payment.net_adjustment_amount >= 0 ? 'success' : 'error'}
                                         variant="subtitle1"
-                                        fontWeight={600}
+                                        fontWeight={500}
                                     >
                                         {payment.net_adjustment_amount >= 0
                                             ? `${payment.currency}${formatAmount(payment.net_adjustment_amount)}`
@@ -1001,11 +994,11 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
                                 sx={{ backgroundColor: "rgb(238,238,238)", borderRadius: "5px" }}
                             >
                                 <Box>
-                                    <Typography variant="subtitle1" fontWeight={700}>
+                                    <Typography variant="subtitle1" fontWeight={500}>
                                         Total Payable
                                     </Typography>
                                 </Box>
-                                <Typography color="success" variant="h6" fontWeight={700}>
+                                <Typography color="success" variant="h6" fontWeight={500}>
                                     {payment.currency}{formatAmount(payment.total_payable_amount)}
                                 </Typography>
                             </Box>
@@ -1015,21 +1008,15 @@ const PaymentsList: React.FC<Props> = ({ userId, isShow, disableDateFilter = fal
             </Box>
         </Box>
 
-        <Box mt={2}>
+        <PopupFooter>
           <Button
             color="inherit"
+            variant="outlined"
             onClick={() => handleCloseDrawer()}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "GrayText",
-            }}
           >
             Close
           </Button>
-        </Box>
+        </PopupFooter>
       </Drawer>
     </Box>
   );

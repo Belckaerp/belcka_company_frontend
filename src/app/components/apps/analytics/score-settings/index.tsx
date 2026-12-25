@@ -212,11 +212,11 @@ const AnalyticsScore = () => {
     }));
 
     return (
-        <Box sx={{ height: "calc(100vh - 100px)", display: "flex", flexDirection: "column" }}>
+        <Box sx={{ height: "calc(100vh - var(--page-offset, 100px))", display: "flex", flexDirection: "column" }}>
 
             {/* Top toolbar */}
             <Stack
-                mr={2} ml={2} mb={2} mt={1}
+                className="list-toolbar"
                 justifyContent="space-between"
                 direction={{ xs: "column", sm: "row" }}
                 spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -245,7 +245,7 @@ const AnalyticsScore = () => {
                         <TableHead>
                             <TableRow>
                                 {columns.map((col) => (
-                                    <TableCell key={col.id} sx={{ paddingTop: "10px", paddingBottom: "10px" }}>
+                                    <TableCell key={col.id} sx={{ paddingTop: "8px", paddingBottom: "8px" }}>
                                         {typeof col.header === 'function'
                                             ? col.header({} as any)
                                             : <Typography variant="subtitle2">{col.id}</Typography>}
@@ -280,7 +280,7 @@ const AnalyticsScore = () => {
                                 row.ranges.map((range) => (
                                     <TableRow key={range.key} hover sx={{ cursor: "pointer" }}>
                                         {columns.map((col) => (
-                                            <TableCell key={col.id} sx={{ padding: "10px" }}>
+                                            <TableCell key={col.id} sx={{ padding: "8px 10px" }}>
                                                 {typeof col.cell === 'function'
                                                     ? col.cell({ row: { original: range } } as any)
                                                     : null}
@@ -332,14 +332,14 @@ const AnalyticsScore = () => {
                 )}
 
                 <DialogTitle>
-                    <Typography color="GrayText" fontWeight={700}>
+                    <Typography color="text.primary" fontWeight={500} fontSize="1rem">
                         Score Range Setting
                     </Typography>
                     <IconButton
                         onClick={handleCloseDialog}
                         sx={{ position: "absolute", right: 12, top: 8, backgroundColor: "transparent" }}
                     >
-                        <IconX size={40} />
+                        <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
 

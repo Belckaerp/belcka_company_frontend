@@ -15,18 +15,7 @@ import {
 } from "@mui/material";
 import {
   IconArrowLeft,
-  IconBookmark,
-  IconBriefcase,
-  IconChartPie,
   IconCheck,
-  IconCoinRupee,
-  IconPackage,
-  IconReceipt,
-  IconReorder,
-  IconDoorExit,
-  IconList,
-  IconSettings,
-  IconUsers,
   IconX,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -34,6 +23,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import api from "@/utils/axios";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
 import Overview from "./Overview";
 import Materials from "./Materials";
 import Labour from "./Labour";
@@ -49,19 +39,19 @@ import AssigneeRoleChips, {
   ProjectRoleOption,
 } from "./AssigneeRoleChips";
 import { ProjectDetailFiltersProvider } from "./ProjectDetailFiltersContext";
-import FavoriteProductsDrawer from "../FavoriteProductsDrawer";
+import FavoriteProducts from "../FavoriteProductsDrawer";
 import RejectReasonDialog from "@/app/components/common/RejectReasonDialog";
 import MapGantt from "../../projects/zone-map/MapGantt";
-import { IconMapPin } from "@tabler/icons-react";
 
 const TABS = [
-  { key: "overview", label: "Overview", icon: IconChartPie },
-  { key: "cases", label: "Cases", icon: IconBriefcase },
-  { key: "expenses", label: "Expenses", icon: IconReceipt },
-  { key: "pricework", label: "Pricework", icon: IconCoinRupee },
-  { key: "materials", label: "Materials", icon: IconPackage },
-  { key: "labour", label: "Labour", icon: IconUsers },
-  { key: "internal-orders", label: "Internal Orders", icon: IconReorder },
+  { key: "overview", label: "Overview" },
+  { key: "cases", label: "Cases" },
+  { key: "expenses", label: "Expenses" },
+  { key: "pricework", label: "Pricework" },
+  { key: "materials", label: "Materials" },
+  { key: "labour", label: "Labour" },
+  { key: "internal-orders", label: "Internal Orders" },
+  { key: "favorite", label: "Favorite" },
   // {
   //   key: "assigned-materials",
   //   label: "Assigned Materials",
@@ -70,10 +60,10 @@ const TABS = [
   // { key: "client-invoice", label: "Client Invoice", icon: IconFileInvoice },
   // { key: "subcon-inv", label: "Subcon Inv", icon: IconFileInvoice },
   // { key: "supplier-inv", label: "Supplier Inv", icon: IconTruck },
-  { key: "map", label: "Map", icon: IconMapPin },
-  { key: "leave", label: "Leave", icon: IconDoorExit },
-  { key: "requests", label: "Request", icon: IconList },
-  { key: "settings", label: "Settings", icon: IconSettings },
+  { key: "map", label: "Map" },
+  { key: "leave", label: "Leave" },
+  { key: "requests", label: "Request" },
+  { key: "settings", label: "Settings" },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
@@ -92,7 +82,6 @@ const ProjectDetail = () => {
   const [tab, setTab] = useState<TabKey>(
     TABS.some((item) => item.key === requestedTab) ? requestedTab : "overview",
   );
-  const [favoriteOpen, setFavoriteOpen] = useState(false);
   const [projectName, setProjectName] = useState("Project");
   const [projectCode, setProjectCode] = useState("");
   const [assignedUsers, setAssignedUsers] = useState<AssignedProjectUser[]>([]);
@@ -262,6 +251,13 @@ const ProjectDetail = () => {
         return <Labour projectId={projectId} />;
       case "internal-orders":
         return <InternalOrders projectId={projectId} />;
+      case "favorite":
+        return (
+          <FavoriteProducts
+            projectId={projectId}
+            companyId={user?.company_id}
+          />
+        );
       case "map":
         return (
           <MapGantt
@@ -307,6 +303,7 @@ const ProjectDetail = () => {
     tab === "materials" ||
     tab === "labour" ||
     tab === "internal-orders" ||
+    tab === "favorite" ||
     tab === "leave" ||
     tab === "requests";
 
@@ -318,7 +315,7 @@ const ProjectDetail = () => {
     <ProjectDetailFiltersProvider projectId={projectId}>
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
           minWidth: 0,
@@ -338,7 +335,7 @@ const ProjectDetail = () => {
             <IconArrowLeft size={20} />
           </IconButton>
           <Typography
-            fontWeight={700}
+            fontWeight={600}
             noWrap
             sx={{
               flexShrink: 0,
@@ -362,63 +359,26 @@ const ProjectDetail = () => {
           sx={{
             borderBottom: "1px solid",
             borderColor: "divider",
-            px: { xs: 0.5, md: 1 },
             flexShrink: 0,
           }}
         >
           <Tabs
             value={tabValue}
-            onChange={(_, value: TabKey | "favorite-products") => {
-              if (value === "favorite-products") return;
-              setTab(value);
-            }}
+            onChange={(_, value: TabKey) => setTab(value)}
             variant="scrollable"
             scrollButtons="auto"
             allowScrollButtonsMobile
-            sx={{
-              minHeight: { xs: 56, md: 64 },
-              "& .MuiTabs-flexContainer": { gap: { xs: 0, md: 0.5 } },
-              "& .MuiTabs-indicator": { height: 3, bgcolor: "primary.main" },
-              "& .MuiTab-root": {
-                minHeight: { xs: 56, md: 64 },
-                minWidth: { xs: 72, sm: 88 },
-                px: { xs: 1, sm: 1.5 },
-                textTransform: "none",
-                fontSize: { xs: 11, sm: 12 },
-                fontWeight: 500,
-                color: "text.secondary",
-                "&.Mui-selected": { color: "primary.main", fontWeight: 700 },
-              },
-            }}
+            // Text-only tabs, same look as the Payslips / Payments / Invoices tabs.
+            sx={pageTabsSx}
           >
-            {visibleTabs.flatMap((item) => {
-              const Icon = item.icon;
-              const tab = (
-                <Tab
-                  key={item.key}
-                  value={item.key}
-                  icon={<Icon size={18} />}
-                  iconPosition="top"
-                  label={item.label}
-                  disableRipple
-                />
-              );
-              if (item.key !== "internal-orders") return [tab];
-              return [
-                tab,
-                <Tab
-                  key="favorite-products"
-                  value="favorite-products"
-                  icon={<IconBookmark size={18} />}
-                  iconPosition="top"
-                  label="Favorite"
-                  title="Favorite Products"
-                  disableRipple
-                  aria-label="Favorite Products"
-                  onClick={() => setFavoriteOpen(true)}
-                />,
-              ];
-            })}
+            {visibleTabs.map((item) => (
+              <Tab
+                key={item.key}
+                value={item.key}
+                label={item.label}
+                disableRipple
+              />
+            ))}
           </Tabs>
         </Box>
 
@@ -462,12 +422,6 @@ const ProjectDetail = () => {
             </Box>
           ) : null}
         </Box>
-        <FavoriteProductsDrawer
-          open={favoriteOpen}
-          projectId={projectId || null}
-          companyId={user?.company_id}
-          onClose={() => setFavoriteOpen(false)}
-        />
         <RejectReasonDialog
           open={rejectDialogOpen}
           onClose={() => setRejectDialogOpen(false)}

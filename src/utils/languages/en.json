@@ -57,7 +57,6 @@
     "Confirm Archive": "Confirm Archive",
     "Confirm Delete": "Confirm Delete",
     "Confirm Deletion": "Confirm Deletion",
-    "Daily limit": "Daily limit",
     "Daily total": "Daily total",
     "Dashboard (Buyer)": "Dashboard (Buyer)",
     "Date": "Date",
@@ -199,7 +198,6 @@
     "Web": "Web",
     "Week Total:": "Week Total:",
     "Working": "Working",
-    "You'll be notified when a limit is exceeded": "You'll be notified when a limit is exceeded",
     "Zone": "Zone",
     "Zone Color": "Zone Color",
     "Zoom in": "Zoom in",
@@ -319,10 +317,14 @@
     "Clear all": "Clear all",
     "Delete removes all hours, pricework, expenses and penalties in the selected date range": "Delete removes all hours, pricework, expenses and penalties in the selected date range",
     "Paid records can't be deleted, and there is no undo": "Paid records can't be deleted, and there is no undo",
-    "No users added, only Admins can edit hours, lock, unlock, mark as paid or delete timesheets": "No users added, only Admins can edit hours, lock, unlock, mark as paid or delete timesheets",
+    "No users added, only Admins can edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets": "No users added, only Admins can edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets",
     "Unsaved changes — click Save changes to apply them": "Unsaved changes — click Save changes to apply them",
     "Timesheet actions": "Timesheet actions",
-    "Choose who can lock, unlock, mark as paid and delete timesheets in Time Clock": "Choose who can lock, unlock, mark as paid and delete timesheets in Time Clock",
+    "Choose who can lock, unlock, mark as paid, mark as paid by invoice and delete timesheets in Time Clock": "Choose who can lock, unlock, mark as paid, mark as paid by invoice and delete timesheets in Time Clock",
+    "Choose who can edit hours, lock, unlock, mark as paid, mark as paid by invoice and delete timesheets in Time Clock": "Choose who can edit hours, lock, unlock, mark as paid, mark as paid by invoice and delete timesheets in Time Clock",
+    "They will no longer be able to edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets.": "They will no longer be able to edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets.",
+    "will no longer be able to edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets.": "will no longer be able to edit hours, lock, unlock, mark as paid, mark as paid by invoice or delete timesheets.",
+    "New users can edit hours, lock, unlock, mark as paid and mark as paid by invoice. Tick Delete for them on the list if needed.": "New users can edit hours, lock, unlock, mark as paid and mark as paid by invoice. Tick Delete for them on the list if needed.",
     "Search and add users": "Search and add users",
     "No users found": "No users found",
     "Retry": "Retry",
@@ -330,6 +332,8 @@
     "You don't have permission to lock timesheets": "You don't have permission to lock timesheets",
     "You don't have permission to unlock timesheets": "You don't have permission to unlock timesheets",
     "You don't have permission to mark timesheets as paid": "You don't have permission to mark timesheets as paid",
+    "Paid by Invoice": "Paid by Invoice",
+    "You don't have permission to mark timesheets as paid by invoice": "You don't have permission to mark timesheets as paid by invoice",
     "You don't have permission to delete timesheets": "You don't have permission to delete timesheets"
   },
   "navigation": {
@@ -345,6 +349,7 @@
     "Forms": "Forms",
     "Health & Safety": "Health & Safety",
     "Home": "Home",
+    "Overview": "Overview",
     "Inventory": "Inventory",
     "Knowledge Base": "Knowledge Base",
     "Leaves": "Leaves",
@@ -358,6 +363,10 @@
     "Starter": "Starter",
     "Stock": "Stock",
     "Stores": "Stores",
+    "Store access": "Store access",
+    "Store limit": "Store limit",
+    "Units of measure": "Units of measure",
+    "Procurement settings": "Procurement settings",
     "Suppliers": "Suppliers",
     "Time Tracking": "Time Tracking",
     "Timesheet": "Timesheet",
@@ -370,7 +379,8 @@
     "selected": {
       "count": "{{count}} Selected"
     },
-    "selectedFrom": "{{selected}} selected from {{visible}} out of {{total}}"
+    "selectedFrom": "{{selected}} selected from {{visible}} out of {{total}}",
+    "showingEntries": "Showing {{from}} to {{to}} of {{total}} entries"
   },
   "users": {
     "Admin Permissions": "Admin Permissions",
@@ -633,7 +643,6 @@
     "Email Address": "Email Address",
     "Enter leave limit": "Enter leave limit",
     "expenseCategory.archiveConfirm": "Are you sure you want to archive {{count}} expense category from the expense categories?",
-    "HR Contact Information": "HR Contact Information",
     "Timesheet lock & payment access": "Timesheet lock & payment access",
     "Choose who can lock, unlock and mark timesheets as paid in Time Clock — they can also edit locked timesheet entries": "Choose who can lock, unlock and mark timesheets as paid in Time Clock — they can also edit locked timesheet entries",
     "No users found": "No users found",

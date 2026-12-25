@@ -7,13 +7,13 @@ import {
     Button,
     CircularProgress,
     Divider,
-    Drawer,
     IconButton,
     InputAdornment,
     Stack,
     TextField,
     Typography,
 } from '@mui/material';
+import Drawer, {PopupFooter, PopupHeader, popupBodySx} from '@/app/components/common/CenterDrawer';
 import {
     IconBuilding,
     IconCalendar,
@@ -23,7 +23,6 @@ import {
     IconPencil,
     IconTag,
     IconUser,
-    IconX,
 } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
@@ -78,7 +77,7 @@ const ActivityLogItem = ({item}: {item: PriceworkActivityLog}) => {
                 item.pricework_user_thumb_image || item.pricework_user_image,
             )}
             <Box minWidth={0} flex={1}>
-                <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                     {item.action || item.title || 'Pricework updated'}
                 </Typography>
                 <Typography sx={{fontSize: 12, color: 'text.secondary'}}>
@@ -120,8 +119,8 @@ const InfoBlock = ({
 );
 
 const editableValueSx = (canEdit: boolean) => ({
-    fontSize: 14,
-    fontWeight: 700,
+    fontSize: "0.875rem",
+    fontWeight: 600,
     px: 0.75,
     py: 0.25,
     borderRadius: 1,
@@ -337,7 +336,7 @@ const PriceworkDetailsDrawer = ({
                             ? {
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <Typography sx={{fontSize: 14, fontWeight: 700}}>
+                                        <Typography sx={{fontSize: "0.875rem", fontWeight: 600}}>
                                             {currency}
                                         </Typography>
                                     </InputAdornment>
@@ -377,23 +376,11 @@ const PriceworkDetailsDrawer = ({
         >
             {!pricework ? null : (
                 <>
-                    <Box
-                        sx={{
-                            px: 2.5,
-                            py: 2,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            borderBottom: '1px solid',
-                            borderColor: 'divider',
-                        }}
-                    >
-                        <Typography sx={{fontSize: 18, fontWeight: 700}}>
-                            Pricework Details
-                        </Typography>
-
-                        <Stack direction="row" spacing={1}>
-                            {showEditButton && (
+                    <PopupHeader
+                        title="Pricework Details"
+                        onClose={onClose}
+                        actions={
+                            showEditButton ? (
                                 <IconButton
                                     size="small"
                                     onClick={() =>
@@ -406,12 +393,9 @@ const PriceworkDetailsDrawer = ({
                                 >
                                     <IconPencil size={20}/>
                                 </IconButton>
-                            )}
-                            <IconButton size="small" onClick={onClose} aria-label="Close">
-                                <IconX size={20} />
-                            </IconButton>
-                        </Stack>
-                    </Box>
+                            ) : undefined
+                        }
+                    />
 
                     {loading ? (
                         <Box
@@ -425,14 +409,14 @@ const PriceworkDetailsDrawer = ({
                             <CircularProgress size={26} />
                         </Box>
                     ) : (
-                        <Box sx={{flex: 1, overflow: 'auto', px: 2.5, py: 2.5}}>
+                        <Box sx={popupBodySx}>
                             <Stack
                                 direction="row"
                                 alignItems="center"
                                 justifyContent="space-between"
                                 mb={3}
                             >
-                                <Typography variant="h4" fontWeight={700} color="primary">
+                                <Typography variant="h4" fontWeight={600} color="primary">
                                     {formatAmount(currency, amount)}
                                 </Typography>
                                 <PriceworkStatusBadge
@@ -571,7 +555,7 @@ const PriceworkDetailsDrawer = ({
                                             p: 0,
                                             cursor: 'pointer',
                                             color: 'primary.main',
-                                            fontSize: 14,
+                                            fontSize: "0.875rem",
                                             fontWeight: 500,
                                             fontFamily: 'inherit',
                                             '&:hover': {textDecoration: 'underline'},
@@ -583,7 +567,7 @@ const PriceworkDetailsDrawer = ({
                                         <IconExternalLink size={14} />
                                     </Box>
                                 ) : (
-                                    <Typography sx={{fontSize: 14, color: 'text.secondary'}}>
+                                    <Typography sx={{fontSize: "0.875rem", color: 'text.secondary'}}>
                                         No attachments
                                     </Typography>
                                 )}
@@ -591,7 +575,7 @@ const PriceworkDetailsDrawer = ({
 
                             <Divider sx={{my: 2.5}} />
 
-                            <Typography sx={{fontSize: 15, fontWeight: 700, mb: 2}}>
+                            <Typography sx={{fontSize: 15, fontWeight: 600, mb: 2}}>
                                 Activity Log
                             </Typography>
                             <Stack spacing={2.25}>
@@ -600,7 +584,7 @@ const PriceworkDetailsDrawer = ({
                                         <ActivityLogItem key={item.id} item={item} />
                                     ))
                                 ) : (
-                                    <Typography sx={{fontSize: 14, color: 'text.secondary'}}>
+                                    <Typography sx={{fontSize: "0.875rem", color: 'text.secondary'}}>
                                         No activity found
                                     </Typography>
                                 )}
@@ -609,37 +593,26 @@ const PriceworkDetailsDrawer = ({
                     )}
 
                     {(showApproveButton || showRejectButton) && (
-                        <Box
-                            sx={{
-                                p: 2,
-                                borderTop: '1px solid',
-                                borderColor: 'divider',
-                                bgcolor: '#fff',
-                            }}
-                        >
-                            <Stack direction="row" spacing={1.5} justifyContent="flex-end">
-                                {showApproveButton && (
-                                    <Button
-                                        variant="contained"
-                                        color="success"
-                                        size="small"
-                                        onClick={() => onApprove?.(pricework.id)}
-                                    >
-                                        Approve
-                                    </Button>
-                                )}
-                                {showRejectButton && (
-                                    <Button
-                                        variant="outlined"
-                                        color="error"
-                                        size="small"
-                                        onClick={() => onReject?.(pricework.id)}
-                                    >
-                                        Reject
-                                    </Button>
-                                )}
-                            </Stack>
-                        </Box>
+                        <PopupFooter>
+                            {showRejectButton && (
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    onClick={() => onReject?.(pricework.id)}
+                                >
+                                    Reject
+                                </Button>
+                            )}
+                            {showApproveButton && (
+                                <Button
+                                    variant="contained"
+                                    color="success"
+                                    onClick={() => onApprove?.(pricework.id)}
+                                >
+                                    Approve
+                                </Button>
+                            )}
+                        </PopupFooter>
                     )}
                 </>
             )}

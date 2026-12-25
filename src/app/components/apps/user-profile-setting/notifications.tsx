@@ -163,27 +163,21 @@ const Notifications: React.FC<ProjectListingProps> = ({
             <TableRow sx={{ background: "#e5e8ed" }}>
               <TableCell>
                 <Typography
-                  variant="subtitle1"
-                  fontWeight="bold"
-                  color="#487bb3ff"
+                  className="f-14"
                 >
                   {t("Titles")}
                 </Typography>
               </TableCell>
               <TableCell align="center">
                 <Typography
-                  variant="subtitle1"
-                  fontWeight="bold"
-                  color="#487bb3ff"
+                  className="f-14"
                 >
                   {t("Push")}
                 </Typography>
               </TableCell>
               <TableCell align="center">
                 <Typography
-                  variant="subtitle1"
-                  fontWeight="bold"
-                  color="#487bb3ff"
+                  className="f-14"
                 >
                   {t("Feed")}
                 </Typography>
@@ -227,12 +221,12 @@ const Notifications: React.FC<ProjectListingProps> = ({
                 {categories.map((category) => (
                   <React.Fragment key={category.id}>
                     <TableRow sx={{ background: "#f8f9fa" }}>
-                      <TableCell colSpan={1} sx={{ padding: "10px" }}>
-                        <Typography fontWeight="bold" color="#7D92A9">
+                      <TableCell colSpan={1} sx={{ padding: "8px 10px" }}>
+                        <Typography fontWeight={500} color="#7D92A9">
                           {t(category.name)}
                         </Typography>
                       </TableCell>
-                      <TableCell align="center" sx={{ padding: "10px" }}>
+                      <TableCell align="center" sx={{ padding: "8px 10px" }}>
                         <IOSSwitch
                           checked={
                             getCategorySwitchState(category, "is_push") === "on"
@@ -247,7 +241,7 @@ const Notifications: React.FC<ProjectListingProps> = ({
                           }
                         />
                       </TableCell>
-                      <TableCell align="center" sx={{ padding: "10px" }}>
+                      <TableCell align="center" sx={{ padding: "8px 10px" }}>
                         <IOSSwitch
                           checked={
                             getCategorySwitchState(category, "is_feed") === "on"
@@ -266,12 +260,12 @@ const Notifications: React.FC<ProjectListingProps> = ({
 
                     {category.notifications.map((notification) => (
                       <TableRow key={notification.id}>
-                        <TableCell sx={{ padding: "10px" }}>
+                        <TableCell sx={{ padding: "8px 10px" }}>
                           <Typography color="textSecondary">
                             {t(notification.name)}
                           </Typography>
                         </TableCell>
-                        <TableCell align="center" sx={{ padding: "10px" }}>
+                        <TableCell align="center" sx={{ padding: "8px 10px" }}>
                           <IOSSwitch
                             checked={notification.is_push}
                             onChange={(e) =>
@@ -284,7 +278,7 @@ const Notifications: React.FC<ProjectListingProps> = ({
                             }
                           />
                         </TableCell>
-                        <TableCell align="center" sx={{ padding: "10px" }}>
+                        <TableCell align="center" sx={{ padding: "8px 10px" }}>
                           <IOSSwitch
                             checked={notification.is_feed}
                             onChange={(e) =>

@@ -6,7 +6,6 @@ import {
   ListItemText,
   Button,
   Typography,
-  Drawer,
   Divider,
   Avatar,
   CircularProgress,
@@ -17,9 +16,9 @@ import {
   TextField,
   Tooltip,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import {
   IconArrowBackUp,
-  IconArrowLeft,
   IconDotsVertical,
   IconEye,
   IconFile,
@@ -103,10 +102,10 @@ function CommentRow({
       <Avatar
         src={image}
         alt={name}
-        sx={{ width: 36, height: 36, flexShrink: 0 }}
+        sx={{ width: 32, height: 32, flexShrink: 0 }}
       />
       <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography variant="body2" fontWeight={700} sx={wrappedText}>
+        <Typography variant="body2" fontWeight={600} sx={wrappedText}>
           {name}
         </Typography>
         <Typography variant="body2" sx={{ ...wrappedText, mt: 0.25 }}>
@@ -1092,8 +1091,7 @@ export default function AnnouncementsList({
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 500,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
@@ -1114,8 +1112,7 @@ export default function AnnouncementsList({
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 500,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
@@ -1123,55 +1120,49 @@ export default function AnnouncementsList({
         open={emojiDrawerOpen}
         onClose={handleCloseEmojiDrawer}
       >
-        <Grid container>
-          <Grid size={{ xs: 12, lg: 12 }}>
-            <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-              <IconButton onClick={handleCloseEmojiDrawer}>
-                <IconArrowLeft />
-              </IconButton>
-              <Typography variant="h6" color="inherit" fontWeight={700}>
-                {t("Feed Emoji Details")}
-              </Typography>
-            </Box>
-
-            {emojiDetails.length === 0 ? (
-              <Typography color="textSecondary">
-                {t("No reactions yet.")}
-              </Typography>
-            ) : (
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                {emojiDetails.map((feed: any) => (
-                  <Box
-                    key={feed.id}
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 2,
-                      p: 1,
-                      borderRadius: 2,
-                      backgroundColor: "#f9f9f9",
-                    }}
-                  >
-                    <Avatar src={feed.user_image} alt={feed.user_name} />
+        <PopupHeader title={t("Feed Emoji Details")} onClose={handleCloseEmojiDrawer} />
+        <Box sx={popupBodySx}>
+          <Grid container>
+            <Grid size={{ xs: 12, lg: 12 }}>
+              {emojiDetails.length === 0 ? (
+                <Typography color="textSecondary">
+                  {t("No reactions yet.")}
+                </Typography>
+              ) : (
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                  {emojiDetails.map((feed: any) => (
                     <Box
-                      display={"flex"}
-                      justifyContent={"space-between"}
-                      alignItems={"center"}
-                      width={"80%"}
+                      key={feed.id}
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 2,
+                        p: 1,
+                        borderRadius: 2,
+                        backgroundColor: "#f9f9f9",
+                      }}
                     >
-                      <Typography>
-                        <strong>{feed.user_name}</strong>
-                      </Typography>
-                      <IconButton sx={{ color: "white" }}>
-                        <span>{feed.emoji}</span>
-                      </IconButton>
+                      <Avatar src={feed.user_image} alt={feed.user_name} />
+                      <Box
+                        display={"flex"}
+                        justifyContent={"space-between"}
+                        alignItems={"center"}
+                        width={"80%"}
+                      >
+                        <Typography>
+                          <strong>{feed.user_name}</strong>
+                        </Typography>
+                        <IconButton sx={{ color: "white" }}>
+                          <span>{feed.emoji}</span>
+                        </IconButton>
+                      </Box>
                     </Box>
-                  </Box>
-                ))}
-              </Box>
-            )}
+                  ))}
+                </Box>
+              )}
+            </Grid>
           </Grid>
-        </Grid>
+        </Box>
       </Drawer>
 
       {/* open read details */}
@@ -1182,8 +1173,7 @@ export default function AnnouncementsList({
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 400,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
@@ -1191,55 +1181,49 @@ export default function AnnouncementsList({
         open={readDrawerOpen}
         onClose={handleCloseReadDrawer}
       >
-        <Grid container>
-          <Grid size={{ xs: 12, lg: 12 }}>
-            <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-              <IconButton onClick={handleCloseReadDrawer}>
-                <IconArrowLeft />
-              </IconButton>
-              <Typography variant="h6" color="inherit" fontWeight={700}>
-                {t("Read by")}
-              </Typography>
-            </Box>
-
-            {readDetails.length === 0 ? (
-              <Typography color="textSecondary">
-                {t("No user read yet.")}
-              </Typography>
-            ) : (
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                {readDetails.map((feed: any) => (
-                  <Box
-                    key={feed.id}
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 2,
-                      p: 1,
-                      borderRadius: 2,
-                      backgroundColor: "#f9f9f9",
-                    }}
-                  >
-                    <Avatar src={feed.user_image} alt={feed.user_name} />
+        <PopupHeader title={t("Read by")} onClose={handleCloseReadDrawer} />
+        <Box sx={popupBodySx}>
+          <Grid container>
+            <Grid size={{ xs: 12, lg: 12 }}>
+              {readDetails.length === 0 ? (
+                <Typography color="textSecondary">
+                  {t("No user read yet.")}
+                </Typography>
+              ) : (
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                  {readDetails.map((feed: any) => (
                     <Box
-                      display={"flex"}
-                      justifyContent={"space-between"}
-                      alignItems={"center"}
-                      width={"80%"}
+                      key={feed.id}
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 2,
+                        p: 1,
+                        borderRadius: 2,
+                        backgroundColor: "#f9f9f9",
+                      }}
                     >
-                      <Typography>
-                        <strong>{feed.user_name}</strong>
-                      </Typography>
-                      <Typography color="textSecondary">
-                        {feed.read_at}
-                      </Typography>
+                      <Avatar src={feed.user_image} alt={feed.user_name} />
+                      <Box
+                        display={"flex"}
+                        justifyContent={"space-between"}
+                        alignItems={"center"}
+                        width={"80%"}
+                      >
+                        <Typography>
+                          <strong>{feed.user_name}</strong>
+                        </Typography>
+                        <Typography color="textSecondary">
+                          {feed.read_at}
+                        </Typography>
+                      </Box>
                     </Box>
-                  </Box>
-                ))}
-              </Box>
-            )}
+                  ))}
+                </Box>
+              )}
+            </Grid>
           </Grid>
-        </Grid>
+        </Box>
       </Drawer>
 
       {/* open announcement details */}
@@ -1251,8 +1235,7 @@ export default function AnnouncementsList({
           "& .MuiDrawer-paper": {
             width: 500,
             maxWidth: "100%",
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
             overflowX: "hidden",
@@ -1261,15 +1244,11 @@ export default function AnnouncementsList({
         open={announcementDrawerOpen}
         onClose={() => setAnnouncementDrawerOpen(false)}
       >
-        <Grid container>
-          <Grid size={{ xs: 12, lg: 12 }}>
-            <Box display="flex" alignItems="center" flexWrap="wrap" mb={1}>
-              <IconButton onClick={() => setAnnouncementDrawerOpen(false)}>
-                <IconArrowLeft />
-              </IconButton>
-              <Typography variant="h6" color="inherit" fontWeight={700} sx={{ flex: 1 }}>
-                {t("Announcement Details")}
-              </Typography>
+        <PopupHeader
+          title={t("Announcement Details")}
+          onClose={() => setAnnouncementDrawerOpen(false)}
+          actions={
+            <>
               {announcementDetails?.id && Number(roleId) === 1 ? (
                 <Tooltip
                   arrow
@@ -1309,434 +1288,440 @@ export default function AnnouncementsList({
                   <IconDotsVertical size={18} />
                 </IconButton>
               )}
-            </Box>
-            <Popover
-              open={Boolean(settingsAnchor)}
-              anchorEl={settingsAnchor}
-              onClose={() => setSettingsAnchor(null)}
-              anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-              transformOrigin={{ vertical: "top", horizontal: "right" }}
-            >
-              <Stack spacing={1.25} sx={{ p: 2, minWidth: 280 }}>
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  justifyContent="space-between"
-                  spacing={2}
-                >
-                  <Stack direction="row" spacing={1.25} alignItems="center">
-                    <ThumbUpAltIcon sx={{ fontSize: 22, color: "#1e4db7" }} />
-                    <Typography fontSize={15}>{t("Allow reactions")}</Typography>
+            </>
+          }
+        />
+        <Box sx={popupBodySx}>
+          <Grid container>
+            <Grid size={{ xs: 12, lg: 12 }}>
+              <Popover
+                open={Boolean(settingsAnchor)}
+                anchorEl={settingsAnchor}
+                onClose={() => setSettingsAnchor(null)}
+                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                transformOrigin={{ vertical: "top", horizontal: "right" }}
+              >
+                <Stack spacing={1.25} sx={{ p: 2, minWidth: 280 }}>
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    spacing={2}
+                  >
+                    <Stack direction="row" spacing={1.25} alignItems="center">
+                      <ThumbUpAltIcon sx={{ fontSize: 22, color: "#1e4db7" }} />
+                      <Typography fontSize={15}>{t("Allow reactions")}</Typography>
+                    </Stack>
+                    <IOSSwitch
+                      checked={announcementDetails?.allow_reactions !== false}
+                      onChange={(_event, checked) =>
+                        saveAnnouncementSettings({ allow_reactions: checked })
+                      }
+                    />
                   </Stack>
-                  <IOSSwitch
-                    checked={announcementDetails?.allow_reactions !== false}
-                    onChange={(_event, checked) =>
-                      saveAnnouncementSettings({ allow_reactions: checked })
-                    }
-                  />
-                </Stack>
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  justifyContent="space-between"
-                  spacing={2}
-                >
-                  <Stack direction="row" spacing={1.25} alignItems="center">
-                    <IconMessage size={22} color="#1e4db7" stroke={1.75} />
-                    <Typography fontSize={15}>{t("Allow comments")}</Typography>
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    spacing={2}
+                  >
+                    <Stack direction="row" spacing={1.25} alignItems="center">
+                      <IconMessage size={22} color="#1e4db7" stroke={1.75} />
+                      <Typography fontSize={15}>{t("Allow comments")}</Typography>
+                    </Stack>
+                    <IOSSwitch
+                      checked={announcementDetails?.allow_comments !== false}
+                      onChange={(_event, checked) =>
+                        saveAnnouncementSettings({ allow_comments: checked })
+                      }
+                    />
                   </Stack>
-                  <IOSSwitch
-                    checked={announcementDetails?.allow_comments !== false}
-                    onChange={(_event, checked) =>
-                      saveAnnouncementSettings({ allow_comments: checked })
-                    }
-                  />
                 </Stack>
-              </Stack>
-            </Popover>
+              </Popover>
 
-            {announcementDetails.length === 0 ? (
-              <Typography color="textSecondary">
-                {t("No reactions yet.")}
-              </Typography>
-            ) : (
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                <Box
-                  key={announcementDetails.id}
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 2,
-                    borderRadius: 2,
-                    backgroundColor: "#f9f9f9",
-                  }}
-                >
-                  <Avatar
-                    alt={announcementDetails.sender_name}
-                    src={announcementDetails.sender_image}
-                    sx={{ height: 50, width: 50 }}
-                  />
-                  <Box>
-                    <Typography variant="h6" color="inherit">
-                      {t("Announcement from")} {announcementDetails.sender_name}{" "}
-                      • {t(announcementDetails.type)}
-                    </Typography>
-                    <Typography
-                      color="textSecondary"
-                      variant="h6"
-                      className="f-14"
-                      sx={{
-                        display: "-webkit-box",
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        wordBreak: "break-word",
-                      }}
-                    >
-                      {announcementDetails.name || announcementDetails.title}
-                    </Typography>
-                    <Typography
-                      mt={1}
-                      variant="body1"
-                      color="textSecondary"
-                      sx={{ fontSize: "12px !important" }}
-                    >
-                      {announcementDetails.date}
-                    </Typography>
+              {announcementDetails.length === 0 ? (
+                <Typography color="textSecondary">
+                  {t("No reactions yet.")}
+                </Typography>
+              ) : (
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                  <Box
+                    key={announcementDetails.id}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 2,
+                      borderRadius: 2,
+                      backgroundColor: "#f9f9f9",
+                    }}
+                  >
+                    <Avatar
+                      alt={announcementDetails.sender_name}
+                      src={announcementDetails.sender_image}
+                      sx={{ height: 50, width: 50 }}
+                    />
+                    <Box>
+                      <Typography variant="h6" color="inherit">
+                        {t("Announcement from")} {announcementDetails.sender_name}{" "}
+                        • {t(announcementDetails.type)}
+                      </Typography>
+                      <Typography
+                        color="textSecondary"
+                        variant="h6"
+                        className="f-14"
+                        sx={{
+                          display: "-webkit-box",
+                          WebkitBoxOrient: "vertical",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          wordBreak: "break-word",
+                        }}
+                      >
+                        {announcementDetails.name || announcementDetails.title}
+                      </Typography>
+                      <Typography
+                        mt={1}
+                        variant="body1"
+                        color="textSecondary"
+                        sx={{ fontSize: "12px !important" }}
+                      >
+                        {announcementDetails.date}
+                      </Typography>
+                    </Box>
                   </Box>
-                </Box>
-                <Divider />
-                <Box my={1}>
-                  <Typography variant="body1" color="textSecondary">
-                    {t("Send notification as:")}
-                  </Typography>
-                  {announcementDetails.type}
-                </Box>
-                <Divider />
-                <Box>
-                  {announcementDetails.documents &&
-                    announcementDetails.documents.length > 0 && (
-                      <Box my={1}>
-                        {t("Attachments")}
+                  <Divider />
+                  <Box my={1}>
+                    <Typography variant="body1" color="textSecondary">
+                      {t("Send notification as:")}
+                    </Typography>
+                    {announcementDetails.type}
+                  </Box>
+                  <Divider />
+                  <Box>
+                    {announcementDetails.documents &&
+                      announcementDetails.documents.length > 0 && (
+                        <Box my={1}>
+                          {t("Attachments")}
+                          <Box
+                            sx={{
+                              display: "flex",
+                              flexWrap: "wrap",
+                              gap: 1.5,
+                              mt: 1,
+                            }}
+                          >
+                            {announcementDetails.documents.map(
+                              (doc: any, idx: number) => {
+                                const url = doc.image_url || doc.thumb_url || "";
+                                const isImage =
+                                  /\.(jpg|jpeg|png|gif|webp)$/i.test(url);
+                                const isVideo = /\.(mp4|mov|webm|avi)$/i.test(
+                                  url,
+                                );
+                                const isPDF = /\.pdf$/i.test(url);
+
+                                return (
+                                  <Box
+                                    key={doc.id ?? idx}
+                                    sx={{
+                                      borderRadius: 1,
+                                      overflow: "hidden",
+                                      cursor: "pointer",
+                                      transition: "transform 0.2s ease-in-out",
+                                      "&:hover": { transform: "scale(1.05)" },
+                                      width: isVideo ? 200 : 100,
+                                    }}
+                                  >
+                                    {isImage ? (
+                                      <Image
+                                        src={doc.thumb_url || doc.image_url}
+                                        alt={`announcement-image-${idx}`}
+                                        height={100}
+                                        width={100}
+                                        style={{
+                                          objectFit: "cover",
+                                          borderRadius: "8px",
+                                        }}
+                                      />
+                                    ) : isVideo ? (
+                                      <video
+                                        src={url}
+                                        width="200"
+                                        height="120"
+                                        controls
+                                        style={{
+                                          objectFit: "cover",
+                                          borderRadius: "8px",
+                                        }}
+                                      />
+                                    ) : isPDF ? (
+                                      <Button
+                                        href={url}
+                                        target="_blank"
+                                        variant="outlined"
+                                        size="small"
+                                        startIcon={<IconFile />}
+                                      >
+                                        <IconPdf />
+                                      </Button>
+                                    ) : (
+                                      <Button
+                                        href={url}
+                                        target="_blank"
+                                        variant="outlined"
+                                        size="small"
+                                        startIcon={<IconFileDownload />}
+                                      ></Button>
+                                    )}
+                                  </Box>
+                                );
+                              },
+                            )}
+                          </Box>
+                        </Box>
+                      )}
+                  </Box>
+                  {announcementDetails.documents.length ? (
+                    <>
+                      <Divider />
+                    </>
+                  ) : (
+                    <></>
+                  )}
+                  {announcementDetails?.allow_comments !== false && (
+                    <Box mt={2} sx={{ minWidth: 0, maxWidth: "100%" }}>
+                      <Typography fontWeight={600} fontSize={16} sx={{ mb: 1.5 }}>
+                        {t("Comments")} (
+                        {comments.reduce(
+                          (total, comment) =>
+                            total + 1 + (comment.replies?.length ?? 0),
+                          0,
+                        )}
+                        )
+                      </Typography>
+                      <Stack spacing={2} sx={{ minWidth: 0 }}>
+                        {comments.length === 0 ? (
+                          <Typography variant="body2" color="text.secondary">
+                            {t("No comments yet.")}
+                          </Typography>
+                        ) : (
+                          comments.map((comment) => (
+                            <Box key={comment.id} sx={{ minWidth: 0 }}>
+                              <CommentRow
+                                name={comment.user_name}
+                                image={
+                                  comment.user_thumb_image || comment.user_image
+                                }
+                                text={comment.comment}
+                                date={comment.date}
+                                onReply={() =>
+                                  setReplyTo({
+                                    id: comment.id,
+                                    name: comment.user_name,
+                                  })
+                                }
+                                replyLabel={t("Reply")}
+                                liked={Boolean(comment.is_like)}
+                                likeCount={Number(comment.like_count || 0)}
+                                likedBy={
+                                  Array.isArray(comment.liked_by)
+                                    ? comment.liked_by
+                                    : []
+                                }
+                                onLike={() => handleCommentLike(comment)}
+                                onDelete={
+                                  canDeleteComment(comment)
+                                    ? () => handleCommentDelete(comment)
+                                    : undefined
+                                }
+                                deleteLabel={t("Delete")}
+                              />
+                              {(comment.replies ?? []).length > 0 && (
+                                <Stack
+                                  spacing={1.5}
+                                  sx={{
+                                    mt: 1.25,
+                                    ml: 5,
+                                    pl: 1.5,
+                                    borderLeft: "2px solid",
+                                    borderColor: "divider",
+                                    minWidth: 0,
+                                  }}
+                                >
+                                  {(comment.replies ?? []).map((reply: any) => (
+                                    <CommentRow
+                                      key={reply.id}
+                                      name={reply.user_name}
+                                      image={
+                                        reply.user_thumb_image || reply.user_image
+                                      }
+                                      text={reply.comment}
+                                      date={reply.date}
+                                      liked={Boolean(reply.is_like)}
+                                      likeCount={Number(reply.like_count || 0)}
+                                      likedBy={
+                                        Array.isArray(reply.liked_by)
+                                          ? reply.liked_by
+                                          : []
+                                      }
+                                      onLike={() => handleCommentLike(reply)}
+                                      onDelete={
+                                        canDeleteComment(reply)
+                                          ? () => handleCommentDelete(reply)
+                                          : undefined
+                                      }
+                                      deleteLabel={t("Delete")}
+                                    />
+                                  ))}
+                                </Stack>
+                              )}
+                            </Box>
+                          ))
+                        )}
+                      </Stack>
+                      {replyTo && (
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          sx={wrappedText}
+                        >
+                          {t("Replying to")} {replyTo.name}
+                          <Button
+                            size="small"
+                            onClick={() => setReplyTo(null)}
+                            sx={{ ml: 1 }}
+                          >
+                            {t("Cancel")}
+                          </Button>
+                        </Typography>
+                      )}
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        mt={1.5}
+                        alignItems="flex-end"
+                        sx={{ minWidth: 0, maxWidth: "100%" }}
+                      >
+                        <TextField
+                          fullWidth
+                          size="small"
+                          multiline
+                          minRows={1}
+                          maxRows={4}
+                          placeholder={t("Write a comment...")}
+                          value={commentText}
+                          onChange={(event) => setCommentText(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" && !event.shiftKey) {
+                              event.preventDefault();
+                              submitComment();
+                            }
+                          }}
+                          sx={{
+                            minWidth: 0,
+                            flex: 1,
+                            "& .MuiOutlinedInput-root": {
+                              alignItems: "flex-end",
+                              overflow: "hidden",
+                            },
+                            "& textarea": {
+                              overflowX: "hidden",
+                              overflowY: "auto",
+                              whiteSpace: "pre-wrap",
+                              overflowWrap: "anywhere",
+                              wordBreak: "break-word",
+                            },
+                          }}
+                        />
+                        <Button
+                          variant="contained"
+                          disabled={commentSaving || !commentText.trim()}
+                          onClick={submitComment}
+                          sx={{ flexShrink: 0, mb: 0.25 }}
+                        >
+                          {t("Send")}
+                        </Button>
+                      </Stack>
+                    </Box>
+                  )}
+                  <Divider sx={{ mt: 1 }} />
+                  <Box>
+                    {announcementDetails?.allow_reactions !== false &&
+                      announcementDetails.feeds &&
+                      announcementDetails.feeds.length > 0 && (
                         <Box
                           sx={{
                             display: "flex",
-                            flexWrap: "wrap",
+                            flexDirection: "column",
+                            alignItems: "start",
                             gap: 1.5,
                             mt: 1,
+                            flexWrap: "wrap",
                           }}
                         >
-                          {announcementDetails.documents.map(
-                            (doc: any, idx: number) => {
-                              const url = doc.image_url || doc.thumb_url || "";
-                              const isImage =
-                                /\.(jpg|jpeg|png|gif|webp)$/i.test(url);
-                              const isVideo = /\.(mp4|mov|webm|avi)$/i.test(
-                                url,
-                              );
-                              const isPDF = /\.pdf$/i.test(url);
-
-                              return (
-                                <Box
-                                  key={doc.id ?? idx}
-                                  sx={{
-                                    borderRadius: 1,
-                                    overflow: "hidden",
-                                    cursor: "pointer",
-                                    transition: "transform 0.2s ease-in-out",
-                                    "&:hover": { transform: "scale(1.05)" },
-                                    width: isVideo ? 200 : 100,
-                                  }}
-                                >
-                                  {isImage ? (
-                                    <Image
-                                      src={doc.thumb_url || doc.image_url}
-                                      alt={`announcement-image-${idx}`}
-                                      height={100}
-                                      width={100}
-                                      style={{
-                                        objectFit: "cover",
-                                        borderRadius: "8px",
-                                      }}
-                                    />
-                                  ) : isVideo ? (
-                                    <video
-                                      src={url}
-                                      width="200"
-                                      height="120"
-                                      controls
-                                      style={{
-                                        objectFit: "cover",
-                                        borderRadius: "8px",
-                                      }}
-                                    />
-                                  ) : isPDF ? (
-                                    <Button
-                                      href={url}
-                                      target="_blank"
-                                      variant="outlined"
-                                      size="small"
-                                      startIcon={<IconFile />}
-                                    >
-                                      <IconPdf />
-                                    </Button>
-                                  ) : (
-                                    <Button
-                                      href={url}
-                                      target="_blank"
-                                      variant="outlined"
-                                      size="small"
-                                      startIcon={<IconFileDownload />}
-                                    ></Button>
-                                  )}
-                                </Box>
-                              );
-                            },
-                          )}
-                        </Box>
-                      </Box>
-                    )}
-                </Box>
-                {announcementDetails.documents.length ? (
-                  <>
-                    <Divider />
-                  </>
-                ) : (
-                  <></>
-                )}
-                {announcementDetails?.allow_comments !== false && (
-                  <Box mt={2} sx={{ minWidth: 0, maxWidth: "100%" }}>
-                    <Typography fontWeight={700} fontSize={16} sx={{ mb: 1.5 }}>
-                      {t("Comments")} (
-                      {comments.reduce(
-                        (total, comment) =>
-                          total + 1 + (comment.replies?.length ?? 0),
-                        0,
-                      )}
-                      )
-                    </Typography>
-                    <Stack spacing={2} sx={{ minWidth: 0 }}>
-                      {comments.length === 0 ? (
-                        <Typography variant="body2" color="text.secondary">
-                          {t("No comments yet.")}
-                        </Typography>
-                      ) : (
-                        comments.map((comment) => (
-                          <Box key={comment.id} sx={{ minWidth: 0 }}>
-                            <CommentRow
-                              name={comment.user_name}
-                              image={
-                                comment.user_thumb_image || comment.user_image
-                              }
-                              text={comment.comment}
-                              date={comment.date}
-                              onReply={() =>
-                                setReplyTo({
-                                  id: comment.id,
-                                  name: comment.user_name,
-                                })
-                              }
-                              replyLabel={t("Reply")}
-                              liked={Boolean(comment.is_like)}
-                              likeCount={Number(comment.like_count || 0)}
-                              likedBy={
-                                Array.isArray(comment.liked_by)
-                                  ? comment.liked_by
-                                  : []
-                              }
-                              onLike={() => handleCommentLike(comment)}
-                              onDelete={
-                                canDeleteComment(comment)
-                                  ? () => handleCommentDelete(comment)
-                                  : undefined
-                              }
-                              deleteLabel={t("Delete")}
-                            />
-                            {(comment.replies ?? []).length > 0 && (
-                              <Stack
-                                spacing={1.5}
+                          {t("Feeds")}
+                          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                            {Object.entries(
+                              announcementDetails.feeds.reduce(
+                                (acc: any, feed: any) => {
+                                  acc[feed.action] = (acc[feed.action] || 0) + 1;
+                                  return acc;
+                                },
+                                {},
+                              ),
+                            ).map(([emoji, count]: any) => (
+                              <Box
+                                key={emoji}
                                 sx={{
-                                  mt: 1.25,
-                                  ml: 5,
-                                  pl: 1.5,
-                                  borderLeft: "2px solid",
-                                  borderColor: "divider",
-                                  minWidth: 0,
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 0.5,
+                                  backgroundColor: "#e0e0e0",
+                                  borderRadius: "20px",
+                                  px: 1.5,
+                                  py: 0.5,
+                                  cursor: "pointer",
+                                }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenEmojiDrawer(announcementDetails.id);
                                 }}
                               >
-                                {(comment.replies ?? []).map((reply: any) => (
-                                  <CommentRow
-                                    key={reply.id}
-                                    name={reply.user_name}
-                                    image={
-                                      reply.user_thumb_image || reply.user_image
-                                    }
-                                    text={reply.comment}
-                                    date={reply.date}
-                                    liked={Boolean(reply.is_like)}
-                                    likeCount={Number(reply.like_count || 0)}
-                                    likedBy={
-                                      Array.isArray(reply.liked_by)
-                                        ? reply.liked_by
-                                        : []
-                                    }
-                                    onLike={() => handleCommentLike(reply)}
-                                    onDelete={
-                                      canDeleteComment(reply)
-                                        ? () => handleCommentDelete(reply)
-                                        : undefined
-                                    }
-                                    deleteLabel={t("Delete")}
-                                  />
-                                ))}
+                                <Typography>{emoji}</Typography>
+                                <Typography variant="body2" color="textSecondary">
+                                  {count}
+                                </Typography>
+                              </Box>
+                            ))}
+                          </Stack>
+                          <Stack spacing={1} sx={{ width: "100%" }}>
+                            {announcementDetails.feeds.map((feed: any) => (
+                              <Stack
+                                key={feed.id}
+                                direction="row"
+                                spacing={1.25}
+                                alignItems="center"
+                              >
+                                <Avatar
+                                  src={feed.user_thumb_image || feed.user_image}
+                                  alt={feed.user_name}
+                                  sx={{ width: 32, height: 32 }}
+                                />
+                                <Typography fontSize="0.875rem" sx={{ flex: 1 }}>
+                                  {feed.user_name}
+                                </Typography>
+                                <Typography fontSize={18}>{feed.action}</Typography>
                               </Stack>
-                            )}
-                          </Box>
-                        ))
+                            ))}
+                          </Stack>
+                        </Box>
                       )}
-                    </Stack>
-                    {replyTo && (
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        sx={wrappedText}
-                      >
-                        {t("Replying to")} {replyTo.name}
-                        <Button
-                          size="small"
-                          onClick={() => setReplyTo(null)}
-                          sx={{ ml: 1 }}
-                        >
-                          {t("Cancel")}
-                        </Button>
-                      </Typography>
-                    )}
-                    <Stack
-                      direction="row"
-                      spacing={1}
-                      mt={1.5}
-                      alignItems="flex-end"
-                      sx={{ minWidth: 0, maxWidth: "100%" }}
-                    >
-                      <TextField
-                        fullWidth
-                        size="small"
-                        multiline
-                        minRows={1}
-                        maxRows={4}
-                        placeholder={t("Write a comment...")}
-                        value={commentText}
-                        onChange={(event) => setCommentText(event.target.value)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" && !event.shiftKey) {
-                            event.preventDefault();
-                            submitComment();
-                          }
-                        }}
-                        sx={{
-                          minWidth: 0,
-                          flex: 1,
-                          "& .MuiOutlinedInput-root": {
-                            alignItems: "flex-end",
-                            overflow: "hidden",
-                          },
-                          "& textarea": {
-                            overflowX: "hidden",
-                            overflowY: "auto",
-                            whiteSpace: "pre-wrap",
-                            overflowWrap: "anywhere",
-                            wordBreak: "break-word",
-                          },
-                        }}
-                      />
-                      <Button
-                        variant="contained"
-                        disabled={commentSaving || !commentText.trim()}
-                        onClick={submitComment}
-                        sx={{ flexShrink: 0, height: 40, mb: 0.25 }}
-                      >
-                        {t("Send")}
-                      </Button>
-                    </Stack>
                   </Box>
-                )}
-                <Divider sx={{ mt: 1 }} />
-                <Box>
-                  {announcementDetails?.allow_reactions !== false &&
-                    announcementDetails.feeds &&
-                    announcementDetails.feeds.length > 0 && (
-                      <Box
-                        sx={{
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "start",
-                          gap: 1.5,
-                          mt: 1,
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        {t("Feeds")}
-                        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                          {Object.entries(
-                            announcementDetails.feeds.reduce(
-                              (acc: any, feed: any) => {
-                                acc[feed.action] = (acc[feed.action] || 0) + 1;
-                                return acc;
-                              },
-                              {},
-                            ),
-                          ).map(([emoji, count]: any) => (
-                            <Box
-                              key={emoji}
-                              sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 0.5,
-                                backgroundColor: "#e0e0e0",
-                                borderRadius: "20px",
-                                px: 1.5,
-                                py: 0.5,
-                                cursor: "pointer",
-                              }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleOpenEmojiDrawer(announcementDetails.id);
-                              }}
-                            >
-                              <Typography>{emoji}</Typography>
-                              <Typography variant="body2" color="textSecondary">
-                                {count}
-                              </Typography>
-                            </Box>
-                          ))}
-                        </Stack>
-                        <Stack spacing={1} sx={{ width: "100%" }}>
-                          {announcementDetails.feeds.map((feed: any) => (
-                            <Stack
-                              key={feed.id}
-                              direction="row"
-                              spacing={1.25}
-                              alignItems="center"
-                            >
-                              <Avatar
-                                src={feed.user_thumb_image || feed.user_image}
-                                alt={feed.user_name}
-                                sx={{ width: 32, height: 32 }}
-                              />
-                              <Typography fontSize={14} sx={{ flex: 1 }}>
-                                {feed.user_name}
-                              </Typography>
-                              <Typography fontSize={18}>{feed.action}</Typography>
-                            </Stack>
-                          ))}
-                        </Stack>
-                      </Box>
-                    )}
                 </Box>
-              </Box>
-            )}
+              )}
+            </Grid>
           </Grid>
-        </Grid>
+        </Box>
       </Drawer>
     </Box>
   );

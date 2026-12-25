@@ -4,7 +4,6 @@ import React, { useEffect, useState, useCallback } from "react";
 import {
     Box,
     CircularProgress,
-    IconButton,
     Typography,
     Select,
     MenuItem,
@@ -16,7 +15,6 @@ import {
     SelectChangeEvent,
     Popover,
 } from "@mui/material";
-import { IconX } from "@tabler/icons-react";
 import SearchIcon from "@mui/icons-material/Search";
 import { debounce } from "lodash";
 import "react-day-picker/dist/style.css";
@@ -28,6 +26,8 @@ import { styled } from "@mui/material/styles";
 import { AxiosResponse } from "axios";
 import { useSession } from "next-auth/react";
 import EvidenceFilePicker from "@/app/components/common/EvidenceFilePicker";
+import { userMatchesSearch } from "@/utils/userSearch";
+import { PopupFooter, PopupHeader } from "@/app/components/common/CenterDrawer";
 
 interface User {
     id: number;
@@ -75,7 +75,7 @@ const StyledDayPicker = styled(Box)(({ theme }) => ({
         "--rdp-selected-color": "#fff",
         "--rdp-selected-background": "#50ABFF",
         "--rdp-today-background": "#f0f0f0",
-        fontSize: "14px",
+        fontSize: "0.875rem",
         padding: theme.spacing(1),
         backgroundColor: "#fff",
     },
@@ -95,7 +95,7 @@ const PAID_OR_LOCKED_WEEK_MESSAGE =
     "This week already has a Paid or Locked timesheet.";
 
 const isPaidOrLockedStatus = (status: any): boolean =>
-    status === 6 || status === "6" || status === 9 || status === "9";
+    ["6", "9", "16"].includes(String(status ?? ""));
 
 const AddWorklog: React.FC<AddWorklogProps> = ({
                                                    onClose,
@@ -394,14 +394,14 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
         }
     };
 
+    const getUserName = (user: User) =>
+        user.name ||
+        `${user.first_name || ""} ${user.last_name || ""}`.trim() ||
+        "Unknown User";
+
+    // Name, trade name or user code.
     const filteredUsers = users.filter((user) =>
-        (
-            user.name ||
-            `${user.first_name || ""} ${user.last_name || ""}`.trim() ||
-            "Unknown User"
-        )
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase()),
+        userMatchesSearch(user, searchTerm, getUserName(user)),
     );
 
     const filteredProject = projects.filter((user) =>
@@ -411,11 +411,6 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
     const filteredShifts = shifts.filter((user) =>
         user.name.toLowerCase().includes(searchTerm.toLowerCase()),
     );
-
-    const getUserName = (user: User) =>
-        user.name ||
-        `${user.first_name || ""} ${user.last_name || ""}`.trim() ||
-        "Unknown User";
 
     if (loading) {
         return (
@@ -434,45 +429,20 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
         <Box
             sx={{
                 bgcolor: "white",
-                borderRadius: "12px",
                 width: "100%",
-                maxWidth: "550px",
-                boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
                 display: "flex",
                 flexDirection: "column",
                 height: "100%",
             }}
         >
-            <Box
-                display="flex"
-                alignItems="center"
-                gap={1.5}
-                px={3}
-                py={2}
-                borderBottom="1px solid #f0f0f0"
-            >
-                <IconButton
-                    onClick={onClose}
-                    size="small"
-                    sx={{ p: 0.5, color: "#666" }}
-                >
-                    <IconX size={20} />
-                </IconButton>
-                <Typography
-                    variant="h6"
-                    fontWeight={600}
-                    sx={{ fontSize: "18px", color: "#1a1a1a" }}
-                    component="div"
-                >
-                    {"Add Worklog"}
-                </Typography>
-            </Box>
+            <PopupHeader title="Add Worklog" onClose={onClose} />
 
             <Box
                 component="form"
                 onSubmit={handleSubmit}
                 sx={{
                     flex: 1,
+                    minHeight: 0,
                     overflowY: "auto",
                     display: "flex",
                     flexDirection: "column",
@@ -597,7 +567,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                                     <Box display="flex" alignItems="center" gap={1.5}>
                                                         <Avatar
                                                             src={user.user_image || user.image}
-                                                            sx={{ width: 32, height: 32, fontSize: "14px" }}
+                                                            sx={{ width: 32, height: 32, fontSize: "0.875rem" }}
                                                         >
                                                             {user.first_name?.[0]?.toUpperCase()}
                                                         </Avatar>
@@ -900,7 +870,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                         bgcolor: "white",
                                         color: "#1a1a1a",
                                     },
-                                    fontSize: "14px",
+                                    fontSize: "0.875rem",
                                     fontWeight: 400,
                                 }}
                             >
@@ -935,6 +905,7 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                                 selected={singleDate}
                                 onSelect={handleSingleDateChange}
                                 showOutsideDays
+                                weekStartsOn={1}
                                 defaultMonth={singleDate || new Date()}
                                 disabled={{ after: new Date() }}
                                 modifiersClassNames={{
@@ -1047,51 +1018,19 @@ const AddWorklog: React.FC<AddWorklogProps> = ({
                 </Box>
             </Box>
 
-            <Box
-                display="flex"
-                gap={2}
-                px={3}
-                py={2.5}
-                borderTop="1px solid #f0f0f0"
-                sx={{
-                    bgcolor: "#fafafa",
-                    paddingX: "24px",
-                    paddingY: "16px",
-                    boxShadow: "0 -2px 8px rgba(0,0,0,0.05)",
-                }}
-            >
+            <PopupFooter>
+                <Button color="inherit" variant="outlined" onClick={onClose} disabled={loading}>
+                    Cancel
+                </Button>
                 <Button
                     variant="contained"
+                    color="primary"
                     onClick={handleSubmit}
                     disabled={!newRecord.userId || loading}
-                    sx={{
-                        textTransform: "none",
-                        fontWeight: 500,
-                        bgcolor: !newRecord.userId ? "#e0e0e0" : "#1e4db7",
-                        color: "white",
-                        boxShadow: "none",
-                        px: 3,
-                        "&:hover": {
-                            bgcolor: !newRecord.userId ? "#e0e0e0" : "#1e4db7",
-                            boxShadow: "none",
-                        },
-                        "&:disabled": {
-                            bgcolor: "#e0e0e0",
-                            color: "#999",
-                        },
-                    }}
                 >
                     {loading ? <CircularProgress size={24} /> : "Add Worklog"}
                 </Button>
-                <Button
-                    variant="outlined"
-                    color="error"
-                    onClick={onClose}
-                    disabled={loading}
-                >
-                    Cancel
-                </Button>
-            </Box>
+            </PopupFooter>
         </Box>
     );
 };

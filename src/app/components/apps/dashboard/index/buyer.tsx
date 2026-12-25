@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Card,
   Typography,
   Box,
   IconButton,
@@ -29,9 +28,9 @@ import { User } from "next-auth";
 import api from "@/utils/axios";
 import { Grid, useTheme } from "@mui/system";
 import {
-  IconReportAnalytics,
   IconFileInvoice,
   IconFileDescription,
+  IconFileText,
   IconRefresh,
   IconCurrencyPound,
   IconClock,
@@ -40,9 +39,8 @@ import {
   IconCircleCheck,
   IconX,
   IconAlertTriangle,
-  IconFileDelta,
-  IconChevronRight,
 } from "@tabler/icons-react";
+import dayjs from "dayjs";
 import Link from "next/link";
 import DateRangePickerBox from "@/app/components/common/DateRangePickerBox";
 import { IconDotsVertical } from "@tabler/icons-react";
@@ -50,6 +48,51 @@ import Image from "next/image";
 import toast from "react-hot-toast";
 import CustomTextField from "@/app/components/forms/theme-elements/CustomTextField";
 import PurchaseProductList from "../../purchase-orders/products";
+import {
+  BarChart,
+  ChartCard,
+  ChartGrid,
+  LinkTile,
+  MetricBox,
+  MetricGrid,
+  TileGrid,
+  ToolbarRow,
+} from "@/app/components/shared/page-blocks";
+import { moreButtonSx } from "@/utils/theme/compactTokens";
+
+// buyer-dashboard-detailed activity: orders placed each day of the period ("YYYY-MM-DD")
+type ActivityDay = {
+  date: string;
+  purchase_orders: number;
+  internal_orders: number;
+};
+
+// Recent activity bars: a bar a day up to a month, else a week, else a month.
+const activityBars = (days: ActivityDay[]) => {
+  const unit =
+    days.length <= 31 ? "day" : days.length <= 120 ? "week" : "month";
+  const bars: { label: string; count: number }[] = [];
+  let key = "";
+  for (const day of days) {
+    const d = dayjs(day.date);
+    const start =
+      unit === "day"
+        ? d
+        : unit === "week"
+          ? d.subtract((d.day() + 6) % 7, "day")
+          : d.startOf("month");
+    const startKey = start.format("YYYY-MM-DD");
+    if (startKey !== key) {
+      key = startKey;
+      bars.push({
+        label: start.format(unit === "month" ? "MMM YY" : "D MMM"),
+        count: 0,
+      });
+    }
+    bars[bars.length - 1].count += day.purchase_orders + day.internal_orders;
+  }
+  return bars;
+};
 
 const BuyerDashboard = () => {
   const session = useSession();
@@ -119,6 +162,8 @@ const BuyerDashboard = () => {
   const [items, setItems] = useState<any[]>([]);
   const [selectedItems, setSelectedItems] = useState<any[]>([]);
   const [selectedReportType, setSelectedReportType] = useState("");
+  // the tile whose part of the dashboard is open in the pop-up
+  const [section, setSection] = useState<string | null>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -285,6 +330,8 @@ const BuyerDashboard = () => {
     try {
       const queryParams = new URLSearchParams({
         company_id: String(user?.company_id || ""),
+        page: "1",
+        limit: "5",
       });
       if (startDate && endDate) {
         const start = `${String(startDate.getDate()).padStart(2, "0")}/${String(
@@ -432,11 +479,542 @@ const BuyerDashboard = () => {
     );
   }
 
+  // Overview (client's design playground): number boxes, the dates, tiles and two charts.
+  // Each tile opens its part of the dashboard in a pop-up, so every list and action is still here.
+  const money = (value?: number) =>
+    `${data?.currency ?? ""}${Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+
+  // Order Status Overview as bars (same counts as its pop-up)
+  const statusBars = [
+    { label: "Pending Approval", count: data?.status_overview?.placed },
+    { label: "Approved", count: data?.status_overview?.collected },
+    { label: "Ordered", count: data?.status_overview?.new },
+    { label: "Completed", count: data?.status_overview?.delivered },
+    { label: "Cancelled", count: data?.status_overview?.canceled },
+    { label: "Damaged", count: data?.status_overview?.returned },
+  ];
+  const activity = activityBars(data?.activity ?? []);
+
+  const tileIcon = <IconFileText size={23} stroke={1.5} />;
+  const SECTION_ACTIONS: Record<string, React.ReactNode> = {
+    "Purchase Orders": (
+      <Link
+        href="/apps/purchase-orders/list"
+        style={{
+          color: "#4A8BFA",
+          fontSize: "0.875rem",
+          textDecoration: "none",
+        }}
+      >
+        View all orders
+      </Link>
+    ),
+    Invoices: (
+      <Link
+        href="/apps/invoices/list"
+        style={{
+          color: "#4A8BFA",
+          fontSize: "0.875rem",
+          textDecoration: "none",
+        }}
+      >
+        View all invoices
+      </Link>
+    ),
+  };
+  const SECTION_CONTENT: Record<string, React.ReactNode> = {
+    "Orders Summary": (
+      <Grid container spacing={2}>
+        <Grid size={{ xs: 6, sm: 3 }}>
+          <Box
+            display="flex"
+            flexDirection="column"
+            alignItems="center"
+            textAlign="center"
+          >
+            <Box bgcolor="#E8F1FD" p={1} borderRadius={1} mb={1}>
+              <IconFileInvoice color="#4A8BFA" size={20} />
+            </Box>
+            <Typography variant="caption" color="textSecondary">
+              Purchase Orders
+            </Typography>
+            <Typography variant="h4" fontWeight={600}>
+              {data?.summary?.purchase_orders?.count || 0}
+            </Typography>
+            <Typography variant="caption" color="textSecondary">
+              Total
+            </Typography>
+          </Box>
+        </Grid>
+        <Grid size={{ xs: 6, sm: 3 }}>
+          <Box
+            display="flex"
+            flexDirection="column"
+            alignItems="center"
+            textAlign="center"
+          >
+            <Box bgcolor="#F4E8FD" p={1} borderRadius={1} mb={1}>
+              <IconFileDescription color="#9C27B0" size={20} />
+            </Box>
+            <Typography variant="caption" color="textSecondary">
+              Internal Orders
+            </Typography>
+            <Typography variant="h4" fontWeight={600}>
+              {data?.summary?.internal_orders?.count || 0}
+            </Typography>
+            <Typography variant="caption" color="textSecondary">
+              Total
+            </Typography>
+          </Box>
+        </Grid>
+        <Grid size={{ xs: 6, sm: 3 }}>
+          <Box
+            display="flex"
+            flexDirection="column"
+            alignItems="center"
+            textAlign="center"
+          >
+            <Box bgcolor="#E5F9E6" p={1} borderRadius={1} mb={1}>
+              <IconRefresh color="#2E7D32" size={20} />
+            </Box>
+            <Typography variant="caption" color="textSecondary">
+              Total Orders
+            </Typography>
+            <Typography variant="h4" fontWeight={600}>
+              {data?.summary?.total_orders?.count || 0}
+            </Typography>
+            <Typography variant="caption" color="textSecondary">
+              Total
+            </Typography>
+          </Box>
+        </Grid>
+        <Grid size={{ xs: 6, sm: 3 }}>
+          <Box
+            display="flex"
+            flexDirection="column"
+            alignItems="center"
+            textAlign="center"
+          >
+            <Box bgcolor="#FFF4E5" p={1} borderRadius={1} mb={1}>
+              <IconCurrencyPound color="#E65100" size={20} />
+            </Box>
+            <Typography variant="caption" color="textSecondary">
+              Total Order Value
+            </Typography>
+            <Typography variant="h4" fontWeight={600}>
+              {data?.currency}
+              {data?.summary?.total_orders?.value?.toLocaleString() || "0.00"}
+            </Typography>
+            <Typography variant="caption" color="textSecondary">
+              This Period
+            </Typography>
+          </Box>
+        </Grid>
+      </Grid>
+    ),
+    "Order Status Overview": (
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        flexWrap="nowrap"
+        gap={1}
+        overflow="auto"
+      >
+        {/* <StatusItem
+          icon={<IconFileDelta />}
+          color="#607D8B"
+          label="Draft"
+          count={data?.status_overview?.preparing || 0}
+        /> */}
+        <StatusItem
+          icon={<IconClock />}
+          color="#FFC107"
+          label="Pending Approval"
+          count={data?.status_overview?.placed || 0}
+        />
+        <StatusItem
+          icon={<IconCheck />}
+          color="#4CAF50"
+          label="Approved"
+          count={data?.status_overview?.collected || 0}
+        />
+        <StatusItem
+          icon={<IconTruckDelivery />}
+          color="#2196F3"
+          label="Ordered"
+          count={data?.status_overview?.new || 0}
+        />
+        <StatusItem
+          icon={<IconCircleCheck />}
+          color="#388E3C"
+          label="Completed"
+          count={data?.status_overview?.delivered || 0}
+        />
+        <StatusItem
+          icon={<IconX size={18} />}
+          color="#F44336"
+          label="Cancelled"
+          count={data?.status_overview?.canceled || 0}
+        />
+        <StatusItem
+          icon={<IconAlertTriangle />}
+          color="#9C27B0"
+          label="Damaged"
+          count={data?.status_overview?.returned || 0}
+        />
+      </Box>
+    ),
+    "Purchase Orders": (
+      <TableContainer>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>PO Number</TableCell>
+              <TableCell>Supplier</TableCell>
+              <TableCell>Order Date</TableCell>
+              <TableCell>Status</TableCell>
+              <TableCell>Total</TableCell>
+              {/* <TableCell>Actions</TableCell> */}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {poOrder?.map((row: any, index: number) => (
+              <TableRow key={index} hover>
+                <TableCell>
+                  <Tooltip title={row.order_id ?? ""}>
+                    <Typography
+                      color="textSecondary"
+                      variant="caption"
+                      className="f-14"
+                      sx={{
+                        maxWidth: "120px",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {row.order_id ?? "-"}
+                    </Typography>
+                  </Tooltip>
+                </TableCell>
+                <TableCell
+                  sx={{
+                    maxWidth: "120px",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  <Tooltip title={row.supplier_name ?? ""}>
+                    {row.supplier_name ?? "-"}
+                  </Tooltip>
+                </TableCell>
+                <TableCell>{row.date}</TableCell>
+                <TableCell>
+                  <Chip
+                    size="small"
+                    sx={{
+                      bgcolor: row.status_color
+                        ? `${row.status_color}20`
+                        : "#F5F5F5",
+                      color: row.status_color || "#9E9E9E",
+                      fontWeight: 600,
+                      fontSize: "0.75rem",
+                    }}
+                    label={row.status_text}
+                  />
+                </TableCell>
+                <TableCell>
+                  {data?.currency}
+                  {Number(row.total_amount).toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                  })}
+                </TableCell>
+                {/* <TableCell>
+                    <Box display="flex" gap={1}>
+                      <IconEye
+                        size={18}
+                        color="#9E9E9E"
+                        style={{ cursor: "pointer" }}
+                      />
+                      <IconDownload
+                        size={18}
+                        color="#9E9E9E"
+                        style={{ cursor: "pointer" }}
+                      />
+                      <IconDots
+                        size={18}
+                        color="#9E9E9E"
+                        style={{ cursor: "pointer" }}
+                      />
+                    </Box>
+                  </TableCell> */}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    ),
+    Invoices: (
+      <TableContainer>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Invoice No.</TableCell>
+              <TableCell>User</TableCell>
+              <TableCell>Supplier</TableCell>
+              <TableCell>Invoice Date</TableCell>
+              <TableCell>Status</TableCell>
+              <TableCell>Amount</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {invoices?.map((row: any, index: number) => {
+              const colors = getStatusColor(row.status);
+              return (
+                <TableRow key={index} hover>
+                  <TableCell>
+                    <Typography
+                      color="textSecondary"
+                      variant="caption"
+                      className="f-14"
+                    >
+                      <Tooltip title={row.invoice_id ?? ""}>
+                        {row.invoice_id ?? "-"}
+                      </Tooltip>
+                    </Typography>
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      maxWidth: "120px",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    <Tooltip title={row.ordered_by_name ?? ""}>
+                      {row.ordered_by_name ?? "-"}
+                    </Tooltip>
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      maxWidth: "120px",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    <Tooltip title={row.supplier ?? ""}>
+                      {row.supplier ?? "-"}
+                    </Tooltip>
+                  </TableCell>
+                  <TableCell>{row.expected_delivery_date}</TableCell>
+                  <TableCell>
+                    <Chip
+                      label={row.status}
+                      size="small"
+                      sx={{
+                        bgcolor: colors.bg,
+                        color: colors.color,
+                        fontWeight: 600,
+                        fontSize: "0.75rem",
+                        height: "24px",
+                        textTransform: "capitalize",
+                      }}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    {data?.currency}
+                    {Number(row.total_incl_vat).toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                    })}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    ),
+    "Recent Internal Orders": (
+      <TableContainer>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Order No.</TableCell>
+              <TableCell>Project</TableCell>
+              <TableCell>Address</TableCell>
+              <TableCell>Order Date</TableCell>
+              <TableCell>Status</TableCell>
+              <TableCell>Total</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {order?.slice(0, 5).map((row: any, index: number) => (
+              <TableRow key={index} hover>
+                <TableCell>
+                  <Typography
+                    color="textSecondary"
+                    variant="caption"
+                    className="f-14"
+                  >
+                    {row.order_id}
+                  </Typography>
+                </TableCell>
+                <TableCell
+                  sx={{
+                    maxWidth: "120px",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  <Tooltip title={row.project_name ?? ""}>
+                    {row.project_name ?? "-"}
+                  </Tooltip>
+                </TableCell>
+                <TableCell
+                  sx={{
+                    maxWidth: "150px",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  <Tooltip title={row.address_name ?? ""}>
+                    {row.address_name ?? "-"}
+                  </Tooltip>
+                </TableCell>
+                <TableCell>{row.created_at}</TableCell>
+                <TableCell>
+                  <Chip
+                    size="small"
+                    sx={{
+                      bgcolor: row.status_color
+                        ? `${row.status_color}20`
+                        : "#F5F5F5",
+                      color: row.status_color || "#9E9E9E",
+                      fontWeight: 600,
+                      fontSize: "0.75rem",
+                    }}
+                    label={row.status_text}
+                  />
+                </TableCell>
+                <TableCell>
+                  {data?.currency}
+                  {Number(row.total_amount).toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                  })}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    ),
+    "Top Suppliers": (
+      <TableContainer>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Supplier</TableCell>
+              <TableCell sx={{ textAlign: "center" }}>Orders</TableCell>
+              <TableCell sx={{ textAlign: "right" }}>Total Value</TableCell>
+              <TableCell sx={{ textAlign: "center" }}>% of Spend</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {data?.top_suppliers?.map((row: any, index: number) => (
+              <TableRow key={index} hover>
+                <TableCell
+                  sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                >
+                  <Box
+                    sx={{
+                      borderRadius: "50%",
+                    }}
+                  >
+                    <Image
+                      src={row.image_url || "/images/products/product.svg"}
+                      alt="Supplier"
+                      width={15}
+                      height={15}
+                    />
+                  </Box>
+                  <Typography
+                    color="textSecondary"
+                    variant="caption"
+                    className="f-14"
+                  >
+                    {row.supplier_name}
+                  </Typography>
+                </TableCell>
+                <TableCell sx={{ textAlign: "center" }}>
+                  {row.orders_count}
+                </TableCell>
+                <TableCell sx={{ textAlign: "right" }}>
+                  {data?.currency}
+                  {Number(row.total_value).toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                  })}
+                </TableCell>
+                <TableCell>
+                  <Box display="flex" alignItems="center" gap={1}>
+                    <Box width="100%" mr={1}>
+                      <LinearProgress
+                        variant="determinate"
+                        value={Number(row.percent_of_spend)}
+                        sx={{
+                          height: 6,
+                          borderRadius: 5,
+                          bgcolor: "#E3F2FD",
+                          "& .MuiLinearProgress-bar": {
+                            borderRadius: 5,
+                            bgcolor: "#4A8BFA",
+                          },
+                        }}
+                      />
+                    </Box>
+                    <Typography variant="caption" minWidth="35px">
+                      {row.percent_of_spend}%
+                    </Typography>
+                  </Box>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    ),
+  };
+
   return (
-    <Box mt={0}>
-      <Box display="flex" justifyContent="end" alignItems="center" mb={2}>
-        {/* <Typography variant="h3" color="textSecondary">Buyer Dashboard</Typography> */}
-        <Box display="flex" alignItems="center">
+    <Box>
+      <MetricGrid columns={4}>
+        <MetricBox
+          label="Orders"
+          value={data?.summary?.total_orders?.count ?? 0}
+          onClick={() => setSection("Orders Summary")}
+        />
+        <MetricBox
+          label="Purchase orders"
+          value={data?.summary?.purchase_orders?.count ?? 0}
+          onClick={() => setSection("Purchase Orders")}
+        />
+        <MetricBox
+          label="Internal orders"
+          value={data?.summary?.internal_orders?.count ?? 0}
+          onClick={() => setSection("Recent Internal Orders")}
+        />
+        <MetricBox
+          label="Total value"
+          value={money(data?.summary?.total_orders?.value)}
+          onClick={() => setSection("Orders Summary")}
+        />
+      </MetricGrid>
+
+      <ToolbarRow
+        left={
           <Box width="250px">
             <DateRangePickerBox
               from={startDate}
@@ -445,981 +1023,195 @@ const BuyerDashboard = () => {
               payrollCycle={"2_week"}
             />
           </Box>
-          {/* <IconButton onClick={handleClick}>
-            <IconReportAnalytics size={30} stroke={1.5} color="#629FF4" />
-          </IconButton> */}
-          <Menu
-            id="basic-menu"
-            anchorEl={anchorEl}
-            open={openMenu}
-            onClose={handleClose}
-            slotProps={{
-              list: {
-                "aria-labelledby": "basic-button",
-              },
-            }}
-          >
-            {REPORT_TYPES.map((report) => (
-              <MenuItem
-                key={report.value}
-                onClick={() => handleMenuClick(report)}
-              >
-                <Link
-                  href="#"
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  {report.label}
-                </Link>
-              </MenuItem>
-            ))}
-          </Menu>
-
-          <Dialog
-            open={openDialog}
-            onClose={() => setOpenDialog(false)}
-            fullWidth
-            maxWidth="sm"
-            PaperProps={{ sx: { position: "fixed", top: "20%", m: 0 } }}
-          >
-            <DialogTitle>{dialogTitle}</DialogTitle>
-
-            <DialogContent
-              sx={{
-                display: "block",
-                justifyContent: "space-between",
-                alignContent: "center",
-                alignItems: "flex-end",
-              }}
-            >
-              <Box className="report_range">
-                <DateRangePickerBox
-                  from={startDate}
-                  to={endDate}
-                  onChange={handleDateRangeChange}
-                  payrollCycle={"2_week"}
-                />
-              </Box>
-
-              <Autocomplete
-                fullWidth
-                multiple
-                className="report_selection"
-                options={optionsWithAll}
-                value={selectedItems}
-                onChange={handleChange}
-                sx={{ mt: 2 }}
-                getOptionLabel={(option) => option?.name || ""}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                renderInput={(params) => (
-                  <CustomTextField
-                    {...params}
-                    placeholder={
-                      selectedItems.length > 0
-                        ? ""
-                        : `Select ${selectedReportType}`
-                    }
-                  />
-                )}
-              />
-            </DialogContent>
-
-            <DialogActions>
-              <Button color="error" onClick={() => setOpenDialog(false)}>
-                Cancel
-              </Button>
-              <Button
-                variant="contained"
-                onClick={() => {
-                  handleExport();
-                  setOpenDialog(false);
-                }}
-              >
-                Export
-              </Button>
-            </DialogActions>
-          </Dialog>
-
-          <IconButton
-            sx={{ margin: "0px" }}
-            id="basic-button"
-            aria-controls={openMenu2 ? "basic-menu" : undefined}
-            aria-haspopup="true"
-            aria-expanded={openMenu2 ? "true" : undefined}
-            onClick={(e) => {
-              handleClick2(e);
-            }}
-          >
-            <IconDotsVertical width={18} />
-          </IconButton>
-          <Menu
-            id="basic-menu"
-            anchorEl={anchorEl2}
-            open={openMenu2}
-            onClose={handleClose2}
-            slotProps={{
-              list: {
-                "aria-labelledby": "basic-button",
-              },
-            }}
-          >
-            <MenuItem onClick={handleClose2}>
-              <Link
-                color="body1"
-                href="/apps/invoices/list"
-                style={{
-                  width: "100%",
-                  color: "#11142D",
-                  textTransform: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyItems: "center",
-                }}
-              >
-                <ListItemIcon>
-                  <IconFileInvoice width={18} />
-                </ListItemIcon>
-                Invoices
-              </Link>
-            </MenuItem>
-          </Menu>
-        </Box>
-      </Box>
-
-      {/* Quick Actions */}
-      <Box mb={3}>
-        {/* <Typography variant="h3" fontWeight={700} mb={3} color="#11142D">
-          Here's What's Happening With your purchasing today.
-        </Typography> */}
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Card
-              onClick={() => setProductDrawerOpen(true)}
-              sx={{
-                borderRadius: "15px",
-                boxShadow: "0 4px 20px rgba(0,0,0,0.02)",
-                border: "1px solid #F0F0F0",
-                p: 2.5,
-                display: "flex",
-                alignItems: "center",
-                textDecoration: "none",
-                cursor: "pointer",
-                "&:hover": { boxShadow: "0 4px 20px rgba(0,0,0,0.08)" },
-              }}
-            >
-              <Box
-                bgcolor="#F4F7FE"
-                p={1.5}
-                borderRadius={2}
-                mr={2}
-                display="flex"
-              >
-                <IconFileInvoice color="#4A8BFA" size={24} />
-              </Box>
-              <Box flex={1}>
-                <Typography
-                  variant="subtitle2"
-                  fontWeight={700}
-                  color="#11142D"
-                >
-                  Create Purchase Order
-                </Typography>
-                <Typography variant="caption" color="textSecondary">
-                  Order from supplier
-                </Typography>
-              </Box>
-              <IconChevronRight color="#9E9E9E" size={20} />
-            </Card>
-
-            <PurchaseProductList
-              open={productDrawerOpen}
-              onClose={() => setProductDrawerOpen(false)}
-              ids={selectedProductsWithQty}
-              formData={formData}
-              setFormData={setFormData}
-              handleSubmit={handleSubmit}
-              isSaving={isSaving}
-              companyId={user.company_id ?? null}
-              mode="create"
-              onDraftSaved={fetchOrders}
-            />
-          </Grid>
-
-          {/* <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Card
-              component={Link}
-              href="/apps/employee-orders/create"
-              sx={{
-                borderRadius: "15px",
-                boxShadow: "0 4px 20px rgba(0,0,0,0.02)",
-                border: "1px solid #F0F0F0",
-                p: 2.5,
-                display: "flex",
-                alignItems: "center",
-                textDecoration: "none",
-                "&:hover": { boxShadow: "0 4px 20px rgba(0,0,0,0.08)" },
-              }}
-            >
-              <Box
-                bgcolor="#F4E8FD"
-                p={1.5}
-                borderRadius={2}
-                mr={2}
-                display="flex"
-              >
-                <IconFileDescription color="#9C27B0" size={24} />
-              </Box>
-              <Box flex={1}>
-                <Typography
-                  variant="subtitle2"
-                  fontWeight={700}
-                  color="#11142D"
-                >
-                  Create Internal Order
-                </Typography>
-                <Typography variant="caption" color="textSecondary">
-                  One-time / special order for project
-                </Typography>
-              </Box>
-              <IconChevronRight color="#9E9E9E" size={20} />
-            </Card>
-          </Grid> */}
-
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Card
+        }
+        right={
+          <>
+            <Button
               component={Link}
               href="/apps/invoices/list"
-              sx={{
-                borderRadius: "15px",
-                boxShadow: "0 4px 20px rgba(0,0,0,0.02)",
-                border: "1px solid #F0F0F0",
-                p: 2.5,
+              variant="contained"
+              startIcon={<IconFileInvoice width={18} />}
+              sx={{ ml: 1, textTransform: "none" }}
+            >
+              Invoices
+            </Button>
+          </>
+        }
+      />
+      <Menu
+        id="basic-menu"
+        anchorEl={anchorEl}
+        open={openMenu}
+        onClose={handleClose}
+        slotProps={{
+          list: {
+            "aria-labelledby": "basic-button",
+          },
+        }}
+      >
+        {REPORT_TYPES.map((report) => (
+          <MenuItem key={report.value} onClick={() => handleMenuClick(report)}>
+            <Link
+              href="#"
+              style={{
+                width: "100%",
+                color: "#11142D",
                 display: "flex",
                 alignItems: "center",
-                textDecoration: "none",
-                "&:hover": { boxShadow: "0 4px 20px rgba(0,0,0,0.08)" },
               }}
             >
-              <Box
-                bgcolor="#E8F5E9"
-                p={1.5}
-                borderRadius={2}
-                mr={2}
-                display="flex"
-              >
-                <IconFileInvoice color="#4CAF50" size={24} />
-              </Box>
-              <Box
-                flex={1}
-                display="flex"
-                alignItems="center"
-                justifyContent="space-between"
-                pr={1}
-              >
-                <Box>
-                  <Typography
-                    variant="subtitle2"
-                    fontWeight={700}
-                    color="#11142D"
-                  >
-                    Invoices
-                  </Typography>
-                  <Typography variant="caption" color="textSecondary">
-                    View & manage invoices
-                  </Typography>
-                </Box>
-                <Chip
-                  label="New"
-                  size="small"
-                  sx={{
-                    bgcolor: "#673AB7",
-                    color: "white",
-                    height: 20,
-                    fontSize: "0.65rem",
-                    fontWeight: 700,
-                  }}
-                />
-              </Box>
-              <IconChevronRight color="#9E9E9E" size={20} />
-            </Card>
-          </Grid>
+              {report.label}
+            </Link>
+          </MenuItem>
+        ))}
+      </Menu>
 
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Card
-              color="inherit"
-              sx={{
-                borderRadius: "15px",
-                boxShadow: "0 4px 20px rgba(0,0,0,0.02)",
-                border: "1px solid #F0F0F0",
-                p: 2.5,
-                display: "flex",
-                alignItems: "center",
-                cursor: "pointer",
-                "&:hover": { boxShadow: "0 4px 20px rgba(0,0,0,0.08)" },
-              }}
-            >
-              <Box
-                bgcolor="#F4E8FD"
-                p={1.5}
-                borderRadius={2}
-                mr={2}
-                display="flex"
-              >
-                <IconReportAnalytics color="#9C27B0" size={24} />
-              </Box>
-              <Box flex={1}>
-                <Typography
-                  variant="subtitle2"
-                  fontWeight={700}
-                  color="#11142D"
-                >
-                  Reports
-                </Typography>
-                <Typography variant="caption" color="textSecondary">
-                  View detailed reports
-                </Typography>
-              </Box>
-              <IconButton onClick={handleClick}>
-                <IconChevronRight color="#9E9E9E" size={20} />
-              </IconButton>
-            </Card>
-          </Grid>
-        </Grid>
-      </Box>
+      <Dialog
+        open={openDialog}
+        onClose={() => setOpenDialog(false)}
+        fullWidth
+        maxWidth="sm"
+        PaperProps={{ sx: { position: "fixed", top: "20%", m: 0 } }}
+      >
+        <DialogTitle>{dialogTitle}</DialogTitle>
 
-      {/* Top Row: Summary & Status Overview */}
-      <Grid container spacing={3} mb={3}>
-        {/* Orders Summary */}
-        <Grid size={{ xs: 12, md: 5 }}>
-          <Card
-            sx={{
-              borderRadius: "15px",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.05)",
-              height: "100%",
+        <DialogContent
+          sx={{
+            display: "block",
+            justifyContent: "space-between",
+            alignContent: "center",
+            alignItems: "flex-end",
+          }}
+        >
+          <Box className="report_range">
+            <DateRangePickerBox
+              from={startDate}
+              to={endDate}
+              onChange={handleDateRangeChange}
+              payrollCycle={"2_week"}
+            />
+          </Box>
+
+          <Autocomplete
+            fullWidth
+            multiple
+            className="report_selection"
+            options={optionsWithAll}
+            value={selectedItems}
+            onChange={handleChange}
+            sx={{ mt: 2 }}
+            getOptionLabel={(option) => option?.name || ""}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            renderInput={(params) => (
+              <CustomTextField
+                {...params}
+                placeholder={
+                  selectedItems.length > 0 ? "" : `Select ${selectedReportType}`
+                }
+              />
+            )}
+          />
+        </DialogContent>
+
+        <DialogActions>
+          <Button color="error" onClick={() => setOpenDialog(false)}>
+            Cancel
+          </Button>
+          <Button
+            variant="outlined"
+            onClick={() => {
+              handleExport();
+              setOpenDialog(false);
             }}
           >
-            <Box p={3}>
-              <Typography variant="h4" fontWeight={700} mb={3}>
-                Orders Summary
-              </Typography>
-              <Grid container spacing={2}>
-                <Grid size={{ xs: 6, sm: 3 }}>
-                  <Box
-                    display="flex"
-                    flexDirection="column"
-                    alignItems="center"
-                    textAlign="center"
-                  >
-                    <Box bgcolor="#E8F1FD" p={1} borderRadius={1} mb={1}>
-                      <IconFileInvoice color="#4A8BFA" size={20} />
-                    </Box>
-                    <Typography variant="caption" color="textSecondary">
-                      Purchase Orders
-                    </Typography>
-                    <Typography variant="h4" fontWeight={600}>
-                      {data?.summary?.purchase_orders?.count || 0}
-                    </Typography>
-                    <Typography variant="caption" color="textSecondary">
-                      Total
-                    </Typography>
-                  </Box>
-                </Grid>
-                <Grid size={{ xs: 6, sm: 3 }}>
-                  <Box
-                    display="flex"
-                    flexDirection="column"
-                    alignItems="center"
-                    textAlign="center"
-                  >
-                    <Box bgcolor="#F4E8FD" p={1} borderRadius={1} mb={1}>
-                      <IconFileDescription color="#9C27B0" size={20} />
-                    </Box>
-                    <Typography variant="caption" color="textSecondary">
-                      Internal Orders
-                    </Typography>
-                    <Typography variant="h4" fontWeight={600}>
-                      {data?.summary?.internal_orders?.count || 0}
-                    </Typography>
-                    <Typography variant="caption" color="textSecondary">
-                      Total
-                    </Typography>
-                  </Box>
-                </Grid>
-                <Grid size={{ xs: 6, sm: 3 }}>
-                  <Box
-                    display="flex"
-                    flexDirection="column"
-                    alignItems="center"
-                    textAlign="center"
-                  >
-                    <Box bgcolor="#E5F9E6" p={1} borderRadius={1} mb={1}>
-                      <IconRefresh color="#2E7D32" size={20} />
-                    </Box>
-                    <Typography variant="caption" color="textSecondary">
-                      Total Orders
-                    </Typography>
-                    <Typography variant="h4" fontWeight={600}>
-                      {data?.summary?.total_orders?.count || 0}
-                    </Typography>
-                    <Typography variant="caption" color="textSecondary">
-                      Total
-                    </Typography>
-                  </Box>
-                </Grid>
-                <Grid size={{ xs: 6, sm: 3 }}>
-                  <Box
-                    display="flex"
-                    flexDirection="column"
-                    alignItems="center"
-                    textAlign="center"
-                  >
-                    <Box bgcolor="#FFF4E5" p={1} borderRadius={1} mb={1}>
-                      <IconCurrencyPound color="#E65100" size={20} />
-                    </Box>
-                    <Typography variant="caption" color="textSecondary">
-                      Total Order Value
-                    </Typography>
-                    <Typography variant="h4" fontWeight={600}>
-                      {data?.currency}
-                      {data?.summary?.total_orders?.value?.toLocaleString() ||
-                        "0.00"}
-                    </Typography>
-                    <Typography variant="caption" color="textSecondary">
-                      This Period
-                    </Typography>
-                  </Box>
-                </Grid>
-              </Grid>
-            </Box>
-          </Card>
-        </Grid>
+            Export
+          </Button>
+        </DialogActions>
+      </Dialog>
 
-        {/* Order Status Overview */}
-        <Grid size={{ xs: 12, md: 7 }}>
-          <Card
-            sx={{
-              borderRadius: "15px",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.05)",
-              height: "100%",
-            }}
-          >
-            <Box p={3} display="flex" flexDirection="column" height="100%">
-              <Box display="flex" justifyContent="space-between" mb={3}>
-                <Typography variant="h4" fontWeight={600}>
-                  Order Status Overview
-                </Typography>
-                {/* <Link
-                  href="#"
-                  style={{
-                    color: "#4A8BFA",
-                    fontSize: "0.875rem",
-                    textDecoration: "none",
-                  }}
-                >
-                  View report
-                </Link> */}
-              </Box>
+      <TileGrid>
+        <LinkTile
+          label="Create Purchase Order"
+          icon={tileIcon}
+          onClick={() => setProductDrawerOpen(true)}
+        />
+        <LinkTile
+          label="Invoices"
+          icon={tileIcon}
+          onClick={() => setSection("Invoices")}
+        />
+        <LinkTile label="Reports" icon={tileIcon} onClick={handleClick} />
+        <LinkTile
+          label="Orders Summary"
+          icon={tileIcon}
+          onClick={() => setSection("Orders Summary")}
+        />
+        <LinkTile
+          label="Order Status Overview"
+          icon={tileIcon}
+          onClick={() => setSection("Order Status Overview")}
+        />
+        <LinkTile
+          label="Purchase Orders"
+          icon={tileIcon}
+          onClick={() => setSection("Purchase Orders")}
+        />
+        <LinkTile
+          label="Recent Internal Orders"
+          icon={tileIcon}
+          onClick={() => setSection("Recent Internal Orders")}
+        />
+        <LinkTile
+          label="Top Suppliers"
+          icon={tileIcon}
+          onClick={() => setSection("Top Suppliers")}
+        />
+      </TileGrid>
+      <PurchaseProductList
+        open={productDrawerOpen}
+        onClose={() => setProductDrawerOpen(false)}
+        ids={selectedProductsWithQty}
+        formData={formData}
+        setFormData={setFormData}
+        handleSubmit={handleSubmit}
+        isSaving={isSaving}
+        companyId={user.company_id ?? null}
+        mode="create"
+        onDraftSaved={fetchOrders}
+      />
 
-              <Box
-                display="flex"
-                justifyContent="space-between"
-                flexWrap="nowrap"
-                gap={1}
-                overflow="auto"
-              >
-                {/* <StatusItem
-                  icon={<IconFileDelta />}
-                  color="#607D8B"
-                  label="Draft"
-                  count={data?.status_overview?.preparing || 0}
-                /> */}
-                <StatusItem
-                  icon={<IconClock />}
-                  color="#FFC107"
-                  label="Pending Approval"
-                  count={data?.status_overview?.placed || 0}
-                />
-                <StatusItem
-                  icon={<IconCheck />}
-                  color="#4CAF50"
-                  label="Approved"
-                  count={data?.status_overview?.collected || 0}
-                />
-                <StatusItem
-                  icon={<IconTruckDelivery />}
-                  color="#2196F3"
-                  label="Ordered"
-                  count={data?.status_overview?.new || 0}
-                />
-                <StatusItem
-                  icon={<IconCircleCheck />}
-                  color="#388E3C"
-                  label="Completed"
-                  count={data?.status_overview?.delivered || 0}
-                />
-                <StatusItem
-                  icon={<IconX />}
-                  color="#F44336"
-                  label="Cancelled"
-                  count={data?.status_overview?.canceled || 0}
-                />
-                <StatusItem
-                  icon={<IconAlertTriangle />}
-                  color="#9C27B0"
-                  label="Damaged"
-                  count={data?.status_overview?.returned || 0}
-                />
-              </Box>
-            </Box>
-          </Card>
-        </Grid>
-      </Grid>
+      <ChartGrid>
+        <ChartCard title="Overview">
+          <BarChart
+            name="Orders"
+            categories={statusBars.map((s) => s.label)}
+            values={statusBars.map((s) => s.count || 0)}
+          />
+        </ChartCard>
+        <ChartCard title="Recent activity">
+          <BarChart
+            name="Orders"
+            categories={activity.map((a) => a.label)}
+            values={activity.map((a) => a.count)}
+          />
+        </ChartCard>
+      </ChartGrid>
 
-      {/* Middle Row: Purchase Orders & Invoices */}
-      <Grid container spacing={3} mb={3}>
-        {/* Purchase Orders */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Card
-            sx={{
-              borderRadius: "15px",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.05)",
-              height: "100%",
-            }}
-          >
-            <Box p={3}>
-              <Box display="flex" justifyContent="space-between" mb={2}>
-                <Typography variant="h4" fontWeight={600}>
-                  Purchase Orders
-                </Typography>
-                <Link
-                  href="/apps/purchase-orders/list"
-                  style={{
-                    color: "#4A8BFA",
-                    fontSize: "0.875rem",
-                    textDecoration: "none",
-                  }}
-                >
-                  View all orders
-                </Link>
-              </Box>
-              <TableContainer>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>PO Number</TableCell>
-                      <TableCell>Supplier</TableCell>
-                      <TableCell>Order Date</TableCell>
-                      <TableCell>Status</TableCell>
-                      <TableCell>Total</TableCell>
-                      {/* <TableCell>Actions</TableCell> */}
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {poOrder?.map((row: any, index: number) => (
-                      <TableRow key={index} hover>
-                        <TableCell>
-                          <Tooltip title={row.order_id ?? ""}>
-                            <Typography
-                              color="textSecondary"
-                              variant="caption"
-                              className="f-14"
-                              sx={{
-                                maxWidth: "120px",
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                              }}
-                            >
-                              {row.order_id ?? "-"}
-                            </Typography>
-                          </Tooltip>
-                        </TableCell>
-                        <TableCell
-                          sx={{
-                            maxWidth: "120px",
-                            whiteSpace: "nowrap",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                          }}
-                        >
-                          <Tooltip title={row.supplier_name ?? ""}>
-                            {row.supplier_name ?? "-"}
-                          </Tooltip>
-                        </TableCell>
-                        <TableCell>{row.date}</TableCell>
-                        <TableCell>
-                          <Chip
-                            size="small"
-                            sx={{
-                              bgcolor: row.status_color
-                                ? `${row.status_color}20`
-                                : "#F5F5F5",
-                              color: row.status_color || "#9E9E9E",
-                              fontWeight: 600,
-                              fontSize: "0.75rem",
-                            }}
-                            label={row.status_text}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          {data?.currency}
-                          {Number(row.total_amount).toLocaleString(undefined, {
-                            minimumFractionDigits: 2,
-                          })}
-                        </TableCell>
-                        {/* <TableCell>
-                            <Box display="flex" gap={1}>
-                              <IconEye
-                                size={18}
-                                color="#9E9E9E"
-                                style={{ cursor: "pointer" }}
-                              />
-                              <IconDownload
-                                size={18}
-                                color="#9E9E9E"
-                                style={{ cursor: "pointer" }}
-                              />
-                              <IconDots
-                                size={18}
-                                color="#9E9E9E"
-                                style={{ cursor: "pointer" }}
-                              />
-                            </Box>
-                          </TableCell> */}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Box>
-          </Card>
-        </Grid>
-
-        {/* Invoices */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Card
-            sx={{
-              borderRadius: "15px",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.05)",
-              height: "100%",
-            }}
-          >
-            <Box p={3}>
-              <Box display="flex" justifyContent="space-between" mb={2}>
-                <Typography variant="h4" fontWeight={600}>
-                  Invoices
-                </Typography>
-                <Link
-                  href="/apps/invoices/list"
-                  style={{
-                    color: "#4A8BFA",
-                    fontSize: "0.875rem",
-                    textDecoration: "none",
-                  }}
-                >
-                  View all invoices
-                </Link>
-              </Box>
-              <TableContainer>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Invoice No.</TableCell>
-                      <TableCell>User</TableCell>
-                      <TableCell>Supplier</TableCell>
-                      <TableCell>Invoice Date</TableCell>
-                      <TableCell>Status</TableCell>
-                      <TableCell>Amount</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {invoices?.map((row: any, index: number) => {
-                      const colors = getStatusColor(row.status);
-                      return (
-                        <TableRow key={index} hover>
-                          <TableCell>
-                            <Typography
-                              color="textSecondary"
-                              variant="caption"
-                              className="f-14"
-                            >
-                              <Tooltip title={row.invoice_id ?? ""}>
-                                {row.invoice_id ?? "-"}
-                              </Tooltip>
-                            </Typography>
-                          </TableCell>
-                          <TableCell
-                            sx={{
-                              maxWidth: "120px",
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
-                            <Tooltip title={row.ordered_by_name ?? ""}>
-                              {row.ordered_by_name ?? "-"}
-                            </Tooltip>
-                          </TableCell>
-                          <TableCell
-                            sx={{
-                              maxWidth: "120px",
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
-                            <Tooltip title={row.supplier ?? ""}>
-                              {row.supplier ?? "-"}
-                            </Tooltip>
-                          </TableCell>
-                          <TableCell>{row.expected_delivery_date}</TableCell>
-                          <TableCell>
-                            <Chip
-                              label={row.status}
-                              size="small"
-                              sx={{
-                                bgcolor: colors.bg,
-                                color: colors.color,
-                                fontWeight: 600,
-                                fontSize: "0.75rem",
-                                height: "24px",
-                                textTransform: "capitalize"
-                              }}
-                            />
-                          </TableCell>
-                          <TableCell>
-                            {data?.currency}
-                            {Number(row.total_incl_vat).toLocaleString(
-                              undefined,
-                              {
-                                minimumFractionDigits: 2,
-                              },
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Box>
-          </Card>
-        </Grid>
-      </Grid>
-
-      {/* Bottom Row: Recent Internal Orders & Top Suppliers */}
-      <Grid container spacing={3}>
-        {/* Recent Internal Orders */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Card
-            sx={{
-              borderRadius: "15px",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.05)",
-              height: "100%",
-            }}
-          >
-            <Box p={3}>
-              <Box display="flex" justifyContent="space-between" mb={2}>
-                <Typography variant="h4" fontWeight={600}>
-                  Recent Internal Orders
-                </Typography>
-                {/* <Link
-                  href="#"
-                  style={{
-                    color: "#4A8BFA",
-                    fontSize: "0.875rem",
-                    textDecoration: "none",
-                  }}
-                >
-                  View all
-                </Link> */}
-              </Box>
-              <TableContainer>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Order No.</TableCell>
-                      <TableCell>Project</TableCell>
-                      <TableCell>Address</TableCell>
-                      <TableCell>Order Date</TableCell>
-                      <TableCell>Status</TableCell>
-                      <TableCell>Total</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {order?.slice(0, 5).map((row: any, index: number) => (
-                      <TableRow key={index} hover>
-                        <TableCell>
-                          <Typography
-                            color="textSecondary"
-                            variant="caption"
-                            className="f-14"
-                          >
-                            {row.order_id}
-                          </Typography>
-                        </TableCell>
-                        <TableCell
-                          sx={{
-                            maxWidth: "120px",
-                            whiteSpace: "nowrap",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                          }}
-                        >
-                          <Tooltip title={row.project_name ?? ""}>
-                            {row.project_name ?? "-"}
-                          </Tooltip>
-                        </TableCell>
-                        <TableCell
-                          sx={{
-                            maxWidth: "150px",
-                            whiteSpace: "nowrap",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                          }}
-                        >
-                          <Tooltip title={row.address_name ?? ""}>
-                            {row.address_name ?? "-"}
-                          </Tooltip>
-                        </TableCell>
-                        <TableCell>{row.created_at}</TableCell>
-                        <TableCell>
-                          <Chip
-                            size="small"
-                            sx={{
-                              bgcolor: row.status_color
-                                ? `${row.status_color}20`
-                                : "#F5F5F5",
-                              color: row.status_color || "#9E9E9E",
-                              fontWeight: 600,
-                              fontSize: "0.75rem",
-                            }}
-                            label={row.status_text}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          {data?.currency}
-                          {Number(row.total_amount).toLocaleString(undefined, {
-                            minimumFractionDigits: 2,
-                          })}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Box>
-          </Card>
-        </Grid>
-
-        {/* Top Suppliers */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Card
-            sx={{
-              borderRadius: "15px",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.05)",
-              height: "100%",
-            }}
-          >
-            <Box p={3}>
-              <Box display="flex" justifyContent="space-between" mb={2}>
-                <Typography variant="h4" fontWeight={600}>
-                  Top Suppliers
-                </Typography>
-                {/* <Typography
-                  variant="body2"
-                  color="textSecondary"
-                  sx={{ cursor: "pointer" }}
-                >
-                  This Period ▾
-                </Typography> */}
-              </Box>
-              <TableContainer>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Supplier</TableCell>
-                      <TableCell sx={{ textAlign: "center" }}>Orders</TableCell>
-                      <TableCell sx={{ textAlign: "right" }}>
-                        Total Value
-                      </TableCell>
-                      <TableCell sx={{ textAlign: "center" }}>
-                        % of Spend
-                      </TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {data?.top_suppliers?.map((row: any, index: number) => (
-                      <TableRow key={index} hover>
-                        <TableCell
-                          sx={{ display: "flex", alignItems: "center", gap: 1 }}
-                        >
-                          <Box
-                            sx={{
-                              borderRadius: "50%",
-                            }}
-                          >
-                            <Image
-                              src={
-                                row.image_url || "/images/products/product.svg"
-                              }
-                              alt="Supplier"
-                              width={15}
-                              height={15}
-                            />
-                          </Box>
-                          <Typography
-                            color="textSecondary"
-                            variant="caption"
-                            className="f-14"
-                          >
-                            {row.supplier_name}
-                          </Typography>
-                        </TableCell>
-                        <TableCell sx={{ textAlign: "center" }}>
-                          {row.orders_count}
-                        </TableCell>
-                        <TableCell sx={{ textAlign: "right" }}>
-                          {data?.currency}
-                          {Number(row.total_value).toLocaleString(undefined, {
-                            minimumFractionDigits: 2,
-                          })}
-                        </TableCell>
-                        <TableCell>
-                          <Box display="flex" alignItems="center" gap={1}>
-                            <Box width="100%" mr={1}>
-                              <LinearProgress
-                                variant="determinate"
-                                value={Number(row.percent_of_spend)}
-                                sx={{
-                                  height: 6,
-                                  borderRadius: 5,
-                                  bgcolor: "#E3F2FD",
-                                  "& .MuiLinearProgress-bar": {
-                                    borderRadius: 5,
-                                    bgcolor: "#4A8BFA",
-                                  },
-                                }}
-                              />
-                            </Box>
-                            <Typography variant="caption" minWidth="35px">
-                              {row.percent_of_spend}%
-                            </Typography>
-                          </Box>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Box>
-          </Card>
-        </Grid>
-      </Grid>
+      <Dialog
+        open={!!section}
+        onClose={() => setSection(null)}
+        fullWidth
+        maxWidth="md"
+      >
+        <DialogTitle>{section}</DialogTitle>
+        <DialogContent>{section && SECTION_CONTENT[section]}</DialogContent>
+        <DialogActions>
+          <Box sx={{ mr: "auto", pl: 1 }}>
+            {section && SECTION_ACTIONS[section]}
+          </Box>
+          <Button onClick={() => setSection(null)}>Close</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

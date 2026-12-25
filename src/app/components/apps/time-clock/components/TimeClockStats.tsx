@@ -4,6 +4,7 @@ import { IconEye } from '@tabler/icons-react';
 import {TimeClockDetailResponse} from '@/app/components/apps/time-clock/types/timeClock';
 import { useTranslation } from 'react-i18next';
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 interface TimeClockStatsProps {
     headerDetail: TimeClockDetailResponse | null;
     currency: string;
@@ -63,7 +64,7 @@ const TimeClockStats: React.FC<TimeClockStatsProps> = ({
                 <Stack direction="row" spacing={6} alignItems="center">
                     {headerDetails.map((stat, index) => (
                         <Box key={index} textAlign="center">
-                            <Typography variant="h6" fontWeight={700} color="#000000">
+                            <Typography variant="h6" fontWeight={500} color="#000000">
                                 {stat.value}
                             </Typography>
                             <Typography variant="caption" color="#000000">
@@ -74,9 +75,7 @@ const TimeClockStats: React.FC<TimeClockStatsProps> = ({
                 </Stack>
 
                 <Box sx={{ position: 'relative' }}>
-                    <IconButton onClick={handlePopoverOpen} color='primary'>
-                        <IconEye />
-                    </IconButton>
+                    <ColumnsButton onClick={handlePopoverOpen} />
 
                     <Popover
                         open={Boolean(anchorEl)}
@@ -153,7 +152,7 @@ const TimeClockStats: React.FC<TimeClockStatsProps> = ({
                                             backgroundColor: '#f8fafc',
                                         },
                                         '& .MuiFormControlLabel-label': {
-                                            fontSize: '14px',
+                                            fontSize: "0.875rem",
                                             lineHeight: 1.35,
                                             whiteSpace: 'nowrap',
                                             fontWeight: 600,
@@ -197,7 +196,7 @@ const TimeClockStats: React.FC<TimeClockStatsProps> = ({
                                                     backgroundColor: '#f8fafc',
                                                 },
                                                 '& .MuiFormControlLabel-label': {
-                                                    fontSize: '14px',
+                                                    fontSize: "0.875rem",
                                                     lineHeight: 1.35,
                                                     whiteSpace: 'nowrap',
                                                 },

@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import { pageTabsSx } from "@/utils/theme/compactTokens";
+import React, { useRef, useState } from "react";
 import {
   Box,
   Divider,
@@ -29,6 +30,11 @@ import PermissionGuard from "@/app/auth/PermissionGuard";
 import InventoryTable from "../shared/InventoryTable";
 import ColumnVisibilityButton from "../shared/ColumnVisibilityButton";
 import FilterButton from "../shared/FilterButton";
+import {
+  presentOptions,
+  uniqueOptionsFromRows,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import { money, qty, useInventoryOptions } from "../shared/useInventoryOptions";
 import { packsText, STOCK_LEVEL, StatusText } from "../shared/orderUtils";
 import AdjustDialog from "./adjust-dialog";
@@ -53,7 +59,7 @@ const SummaryTile: React.FC<{
     <Typography variant="caption" color="textSecondary">
       {label}
     </Typography>
-    <Typography variant="h6" fontWeight={700} color={tone}>
+    <Typography variant="h6" fontWeight={500} color={tone}>
       {value}
     </Typography>
   </Box>
@@ -83,20 +89,42 @@ const StockList: React.FC = () => {
   const [adjusting, setAdjusting] = useState<any | null>(null);
   const [history, setHistory] = useState<any | null>(null);
 
+  // Filter options only offer stores/levels present in the loaded stock rows.
+  const stockFiltersActive = Boolean(filters.store_id || filters.level);
+  const storeFilterOptions = useVisibleFilterOptions(
+    uniqueOptionsFromRows(data, "store_id", "store_name"),
+    stockFiltersActive,
+  );
+  const levelFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      Object.entries(STOCK_LEVEL),
+      data,
+      ([value]) => value,
+      (r: any) => r.level,
+    ),
+    stockFiltersActive,
+    ([value]) => value,
+  );
+
+  // The summary cards only change with the search, filters or stock, not with the page.
+  const summaryKeyRef = useRef("");
   const fetchStock = async () => {
     if (!companyId) return;
     setLoading(true);
     try {
+      const summaryKey = [companyId, searchTerm, filters.store_id, filters.level].join("|");
       let url = `inventory-new/stock/get?company_id=${companyId}&page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}`;
       if (searchTerm) url += `&search=${encodeURIComponent(searchTerm)}`;
       if (filters.store_id) url += `&store_id=${filters.store_id}`;
       if (filters.level) url += `&level=${filters.level}`;
+      if (summaryKeyRef.current === summaryKey) url += "&summary=0";
       const res = await api.get(url);
       if (res.data) {
         setData((res.data.info ?? []).map((r: any) => ({ ...r, id: r.key })));
-        setSummary(
-          res.data.summary ?? { stock_value: 0, below_min: 0, items: 0 },
-        );
+        if (res.data.summary) {
+          setSummary(res.data.summary);
+          summaryKeyRef.current = summaryKey;
+        }
         setPageCount(res.data.data?.totalPages || 0);
         setTotalRows(res.data.data?.totalItems || 0);
       }
@@ -104,6 +132,11 @@ const StockList: React.FC = () => {
       console.error("Failed to fetch stock", err);
     }
     setLoading(false);
+  };
+
+  const reloadStock = () => {
+    summaryKeyRef.current = "";
+    fetchStock();
   };
 
   const text = (value: React.ReactNode) => (
@@ -221,12 +254,12 @@ const StockList: React.FC = () => {
     <PermissionGuard permission="Stock">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
       >
-        <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ px: 2, mb: 1 }}>
+        <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={[pageTabsSx, { px: 2, mb: 1 }]}>
           <Tab value="stock" label="Stock" />
           <Tab value="reorder" label="Reorder planner" />
           <Tab value="adjustments" label="Adjustments" />
@@ -236,20 +269,18 @@ const StockList: React.FC = () => {
           <AdjustmentsList
             companyId={companyId}
             options={options}
-            onChanged={fetchStock}
+            onChanged={reloadStock}
           />
         ) : tab === "reorder" ? (
           <ReorderPlanner
             companyId={companyId}
             options={options}
-            onCreated={fetchStock}
+            onCreated={reloadStock}
           />
         ) : (
           <>
             <Stack
-              mr={2}
-              ml={2}
-              mb={2}
+              className="list-toolbar"
               justifyContent="space-between"
               direction={{ xs: "column", sm: "row" }}
               spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -285,7 +316,7 @@ const StockList: React.FC = () => {
                     {
                       key: "store_id",
                       label: "Store",
-                      options: options.stores.map((s) => ({
+                      options: storeFilterOptions.map((s) => ({
                         value: s.id,
                         label: s.name,
                       })),
@@ -293,9 +324,10 @@ const StockList: React.FC = () => {
                     {
                       key: "level",
                       label: "Level",
-                      options: Object.entries(STOCK_LEVEL).map(
-                        ([value, l]) => ({ value, label: l.label }),
-                      ),
+                      options: levelFilterOptions.map(([value, l]) => ({
+                        value,
+                        label: l.label,
+                      })),
                     },
                   ]}
                 />
@@ -332,7 +364,7 @@ const StockList: React.FC = () => {
           onClose={() => setAdjusting(null)}
           onSaved={() => {
             setAdjusting(null);
-            fetchStock();
+            reloadStock();
           }}
         />
         <MovementsDrawer

@@ -16,26 +16,21 @@ import {
   Stack,
   TextField,
   InputAdornment,
-  MenuItem,
   DialogActions,
   DialogTitle,
   DialogContent,
   Dialog,
-  Menu,
-  ListItemIcon,
   Tooltip,
   Popover,
   FormGroup,
   FormControlLabel,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
-import { IconEye, IconSearch, IconTrash, IconX } from "@tabler/icons-react";
+import { flexRender } from "@/utils/flexRender";
+import { IconSearch, IconTrash, IconX } from "@tabler/icons-react";
 import api from "@/utils/axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import Link from "next/link";
-import { IconDotsVertical } from "@tabler/icons-react";
 import CustomCheckbox from "@/app/components/forms/theme-elements/CustomCheckbox";
 import { IconPlus } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -73,6 +68,8 @@ import TablePaginationFooter from "@/app/components/common/TablePaginationFooter
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
+import { modalFooterSx } from "@/utils/theme/compactTokens";
 dayjs.extend(customParseFormat);
 
 interface CategoryFormData {
@@ -114,8 +111,6 @@ const CategoryList = () => {
       enabled: !!user?.id,
     });
 
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const openMenu = Boolean(anchorEl);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [usersToDelete, setUsersToDelete] = useState<number[]>([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -140,6 +135,23 @@ const CategoryList = () => {
     { id: number; url: string; isMain: boolean }[]
   >([]);
 
+  useEffect(() => {
+    if (newMainImage && newImages.includes(newMainImage)) return;
+    if (uploadedImages.some((img) => img.isMain)) {
+      if (newMainImage) setNewMainImage(null);
+      return;
+    }
+    const first = uploadedImages[0];
+    if (first) {
+      setUploadedImages((prev) => prev.map((img) => ({ ...img, isMain: img.id === first.id })));
+      setMainImageId(first.id);
+      setNewMainImage(null);
+      return;
+    }
+    setNewMainImage(newImages[0] ?? null);
+    setMainImageId(null);
+  }, [uploadedImages, newImages, newMainImage]);
+
   const [formData, setFormData] = useState<CategoryFormData>({
     id: 0,
     company_id: user?.company_id,
@@ -147,12 +159,6 @@ const CategoryList = () => {
     status: true,
   });
 
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
   const handleSetMainExisting = (id: number) => {
     setUploadedImages((prev) =>
       prev.map((img) => ({
@@ -460,7 +466,6 @@ const CategoryList = () => {
             alignItems="center"
             onMouseEnter={() => setHoveredRow(item.id)}
             onMouseLeave={() => setHoveredRow(null)}
-            sx={{ pl: 1 }}
           >
             <CustomCheckbox
               checked={isChecked}
@@ -810,16 +815,14 @@ const CategoryList = () => {
     <PermissionGuard permission="Categories">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
       >
         {/* Render the search and table */}
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -854,7 +857,6 @@ const CategoryList = () => {
                 variant="outlined"
                 color="error"
                 startIcon={<IconTrash width={18} />}
-                sx={{ marginRight: "5px" }}
                 onClick={() => {
                   const selectedIds = Array.from(selectedRowIds);
                   setUsersToDelete(selectedIds);
@@ -864,13 +866,15 @@ const CategoryList = () => {
                 Remove
               </Button>
             )}
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1, mr: 1 }} />
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={18} />}
+              onClick={() => handleOpenCreateDrawer()}
+              sx={{ mt: { xs: 1, sm: 0 }, flexShrink: 0, whiteSpace: "nowrap" }}
             >
-              <IconEye />
-            </IconButton>
+              Add Category
+            </Button>
             <ColumnVisibilityPopover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -921,51 +925,6 @@ const CategoryList = () => {
                 </Button>
               </DialogActions>
             </Dialog>
-            <IconButton
-              sx={{ margin: "0px" }}
-              id="basic-button"
-              aria-controls={openMenu ? "basic-menu" : undefined}
-              aria-haspopup="true"
-              aria-expanded={openMenu ? "true" : undefined}
-              onClick={handleClick}
-            >
-              <IconDotsVertical width={18} />
-            </IconButton>
-            <Menu
-              id="basic-menu"
-              anchorEl={anchorEl}
-              open={openMenu}
-              onClose={handleClose}
-              slotProps={{
-                list: {
-                  "aria-labelledby": "basic-button",
-                },
-              }}
-            >
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleOpenCreateDrawer();
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Category
-                </Link>
-              </MenuItem>
-            </Menu>
           </Stack>
         </Stack>
         <Divider />
@@ -982,6 +941,7 @@ const CategoryList = () => {
           }}
         >
           <IconButton
+            size="small"
             onClick={() => setOpenPreview(false)}
             color="primary"
             sx={{
@@ -996,7 +956,7 @@ const CategoryList = () => {
               },
             }}
           >
-            <IconX />
+            <IconX size={18} />
           </IconButton>
 
           <Box
@@ -1154,8 +1114,10 @@ const CategoryList = () => {
               ))}
             </Grid>
           </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setOpenImageManager(false)}>Cancel</Button>
+          <DialogActions disableSpacing sx={modalFooterSx}>
+            <Button variant="outlined" onClick={() => setOpenImageManager(false)}>
+              Close
+            </Button>
             <Button
               variant="contained"
               onClick={() => {
@@ -1205,79 +1167,84 @@ const CategoryList = () => {
               collisionDetection={closestCenter}
               onDragEnd={handleDragEnd}
             >
-            <Table stickyHeader aria-label="sticky table">
-              <TableHead>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => {
-                      const isActive = header.column.getIsSorted();
-                      const isAsc = header.column.getIsSorted() === "asc";
-                      const isSortable = header.column.getCanSort();
+              <Table stickyHeader aria-label="sticky table">
+                <TableHead>
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <TableRow key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => {
+                        const isActive = header.column.getIsSorted();
+                        const isAsc = header.column.getIsSorted() === "asc";
+                        const isSortable = header.column.getCanSort();
+                        const fixedWidth = (
+                          { select: 50, drag: 50, image: 100 } as Record<string, number>
+                        )[header.column.id];
 
-                      return (
-                        <TableCell
-                          key={header.id}
-                          align="center"
-                          sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
-                            width: header.column.id === "select" ? 30 : "auto",
-
-                            ...(header.column.id === "actions" && {
-                              position: "sticky",
-                              right: 0,
-                              backgroundColor: "background.paper",
-                              zIndex: 3,
-                              boxShadow: isScrollable
-                                ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
-                                : "none",
-                            }),
-                          }}
-                        >
-                          <Box
-                            onClick={header.column.getToggleSortingHandler()}
-                            p={0}
+                        return (
+                          <TableCell
+                            key={header.id}
+                            align="center"
                             sx={{
-                              cursor: isSortable ? "pointer" : "default",
-                              border: "2px solid transparent",
-                              borderRadius: "6px",
-                              display: "flex",
-                              justifyContent: "flex-start",
-                              "&:hover": { color: "#888" },
-                              "&:hover .hoverIcon": { opacity: 1 },
+                              paddingTop: "8px",
+                              paddingBottom: "8px",
+                              width: fixedWidth ?? "auto",
+                              ...(fixedWidth && { minWidth: fixedWidth, maxWidth: fixedWidth }),
+                              ...(header.column.id === "select" && { px: "4px" }),
+
+                              ...(header.column.id === "actions" && {
+                                position: "sticky",
+                                right: 0,
+                                backgroundColor: "background.paper",
+                                zIndex: 3,
+                                boxShadow: isScrollable
+                                  ? "-2px 0 4px -2px rgba(0,0,0,0.1)"
+                                  : "none",
+                              }),
                             }}
                           >
-                            <Typography variant="subtitle2">
-                              {flexRender(
-                                header.column.columnDef.header,
-                                header.getContext(),
+                            <Box
+                              onClick={header.column.getToggleSortingHandler()}
+                              p={0}
+                              sx={{
+                                cursor: isSortable ? "pointer" : "default",
+                                border: "2px solid transparent",
+                                borderRadius: "6px",
+                                display: "flex",
+                                justifyContent: "flex-start",
+                                "&:hover": { color: "#888" },
+                                "&:hover .hoverIcon": { opacity: 1 },
+                              }}
+                            >
+                              <Typography variant="subtitle2" component="div">
+                                {flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext(),
+                                )}
+                              </Typography>
+                              {isSortable && (
+                                <Box
+                                  component="span"
+                                  className="hoverIcon"
+                                  ml={0.5}
+                                  sx={{
+                                    transition: "opacity 0.2s",
+                                    opacity: isActive ? 1 : 0,
+                                    fontSize: "0.9rem",
+                                    color: isActive ? "#000" : "#888",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                  }}
+                                >
+                                  {isActive ? (isAsc ? "↑" : "↓") : "↑"}
+                                </Box>
                               )}
-                            </Typography>
-                            {isSortable && (
-                              <Box
-                                component="span"
-                                className="hoverIcon"
-                                ml={0.5}
-                                sx={{
-                                  transition: "opacity 0.2s",
-                                  opacity: isActive ? 1 : 0,
-                                  fontSize: "0.9rem",
-                                  color: isActive ? "#000" : "#888",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "space-between",
-                                }}
-                              >
-                                {isActive ? (isAsc ? "↑" : "↓") : "↑"}
-                              </Box>
-                            )}
-                          </Box>
-                        </TableCell>
-                      );
-                    })}
-                  </TableRow>
-                ))}
-              </TableHead>
+                            </Box>
+                          </TableCell>
+                        );
+                      })}
+                    </TableRow>
+                  ))}
+                </TableHead>
                 <TableBody>
                   {fetchCategory ? (
                     <SkeletonLoader
@@ -1319,7 +1286,7 @@ const CategoryList = () => {
                             <TableCell
                               key={cell.id}
                               sx={{
-                                padding: "10px",
+                                padding: "8px 10px",
                                 ...(cell.column.id === "actions" && {
                                   position: "sticky",
                                   right: 0,
@@ -1342,7 +1309,7 @@ const CategoryList = () => {
                     </SortableContext>
                   )}
                 </TableBody>
-            </Table>
+              </Table>
             </DndContext>
           </TableContainer>
           {data.length ? <Divider /> : <></>}

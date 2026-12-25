@@ -8,13 +8,11 @@ import {
   TextField,
   Button,
   Alert,
-  DialogContent,
-  IconButton,
   Divider,
-  Drawer,
   Autocomplete,
   Chip,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import api from "@/utils/axios";
 import toast from "react-hot-toast";
 import { useParams } from "next/navigation";
@@ -527,16 +525,10 @@ const ComapnyRate: React.FC<ProjectListingProps> = ({
           payRate ||
           user.id === comapny?.user_id) && (
           <Button
-            color="inherit"
-            startIcon={<IconHistory />}
-            variant="contained"
-            size="large"
-            sx={{
-              backgroundColor: "transparent",
-              borderRadius: 3,
-              color: "#047bff",
-              float: "inline-end",
-            }}
+            color="primary"
+            startIcon={<IconHistory size={16} />}
+            variant="outlined"
+            sx={{ float: "inline-end" }}
             onClick={handleOpen}
           >
             Rate History
@@ -549,8 +541,9 @@ const ComapnyRate: React.FC<ProjectListingProps> = ({
             <>
               <Box display={"flex"} justifyContent={"space-between"} mb={1}>
                 <Typography
-                  color="#487bb3ff"
-                  fontSize="16px !important"
+                  color="text.primary"
+                  fontSize="1rem"
+                  fontWeight={500}
                   sx={{ mb: 1 }}
                 >
                   {t("Edit rate")}
@@ -620,7 +613,7 @@ const ComapnyRate: React.FC<ProjectListingProps> = ({
                                   sx={{
                                     height: 22,
                                     fontSize: 12,
-                                    fontWeight: 700,
+                                    fontWeight: 500,
                                     bgcolor: "#E8F5E9",
                                     color: "#2E7D32",
                                   }}
@@ -654,7 +647,7 @@ const ComapnyRate: React.FC<ProjectListingProps> = ({
                                 sx={{
                                   height: 22,
                                   fontSize: 12,
-                                  fontWeight: 700,
+                                  fontWeight: 500,
                                   bgcolor: "#E8F5E9",
                                   color: "#2E7D32",
                                 }}
@@ -806,8 +799,9 @@ const ComapnyRate: React.FC<ProjectListingProps> = ({
                       mb={1}
                     >
                       <Typography
-                        color="#487bb3ff"
-                        fontSize="16px !important"
+                        color="text.primary"
+                        fontSize="1rem"
+                        fontWeight={500}
                         sx={{ mb: 1 }}
                       >
                         {t("Edit rate")}
@@ -949,37 +943,17 @@ const ComapnyRate: React.FC<ProjectListingProps> = ({
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: 600,
-            padding: 2,
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
             display: "flex",
             flexDirection: "column",
           },
         }}
       >
-        <Box textAlign={"center"} color="textSecondary" mb={2}>
-          <Typography color="textSecondary">
-            {name ? `${name}'s pay rates` : ""}
-          </Typography>
-
-          <IconButton
-            aria-label="close"
-            onClick={handleClose}
-            size="large"
-            sx={{
-              position: "absolute",
-              right: 12,
-              top: 6,
-              color: (theme) => theme.palette.grey[900],
-              backgroundColor: "transparent",
-              zIndex: 10,
-              width: 45,
-              height: 45,
-            }}
-          >
-            <IconX size={40} style={{ width: 40, height: 40 }} />
-          </IconButton>
-        </Box>
-        <DialogContent dividers>
+        <PopupHeader
+          title={name ? `${name}'s pay rates` : ""}
+          onClose={handleClose}
+        />
+        <Box sx={popupBodySx}>
           {loading ? (
             <Box
               display="flex"
@@ -1069,12 +1043,12 @@ const ComapnyRate: React.FC<ProjectListingProps> = ({
                             alignItems="center"
                             mt={1}
                           >
-                            <Typography variant="h6" fontWeight="bold">
+                            <Typography variant="h6" fontWeight={500}>
                               Old rate :
                             </Typography>
                             <Typography
                               variant="body1"
-                              fontWeight="bold"
+                              fontWeight={500}
                               sx={{
                                 color: "error.main",
                                 textDecoration: "line-through",
@@ -1100,12 +1074,12 @@ const ComapnyRate: React.FC<ProjectListingProps> = ({
                             alignItems="center"
                             alignContent={"center"}
                           >
-                            <Typography variant="h6" fontWeight="bold">
+                            <Typography variant="h6" fontWeight={500}>
                               New rate :
                             </Typography>
                             <Typography
                               variant="body1"
-                              fontWeight="bold"
+                              fontWeight={500}
                               sx={{
                                 color: "success.main",
                                 bgcolor: "#E8F5E9",
@@ -1155,7 +1129,7 @@ const ComapnyRate: React.FC<ProjectListingProps> = ({
               </Typography>
             </Box>
           )}
-        </DialogContent>
+        </Box>
       </Drawer>
     </Box>
   );

@@ -2,24 +2,36 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Avatar,
   Box,
-  Button,
-  Chip,
   CircularProgress,
+  Divider,
   Stack,
+  Tab,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
+  Tabs,
   Tooltip,
   Typography,
 } from "@mui/material";
-import { IconCheck, IconX } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import api from "@/utils/axios";
-import RejectReasonDialog from "@/app/components/common/RejectReasonDialog";
+import ReviewRequestModal, { ReviewButton, ReviewStatusPill } from "@/app/components/common/ReviewRequestModal";
+import { t } from "i18next";
+import {
+  pillTabsSx,
+  statusBadgeSx,
+  type StatusTone,
+} from "@/utils/theme/compactTokens";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
+import {
+  DEFAULT_PAGE_SIZE,
+  PaginationFooter,
+} from "@/app/components/common/TablePaginationFooter";
 
 type CapacityRequest = {
   request_id: number;
@@ -29,10 +41,13 @@ type CapacityRequest = {
   status?: number;
   status_text?: string | null;
   requested_by_name?: string | null;
+  requested_by_image?: string | null;
   requested_at?: string | null;
   approved_by_name?: string | null;
+  approved_by_image?: string | null;
   approved_at?: string | null;
   rejected_by_name?: string | null;
+  rejected_by_image?: string | null;
   rejected_at?: string | null;
   reject_reason?: string | null;
 };
@@ -42,13 +57,7 @@ type FilterKey = "all" | "pending" | "approved" | "rejected";
 
 const PENDING_STATUS = 3;
 
-const cellSx = {
-  py: "6px",
-  px: 1.25,
-  fontSize: 13,
-  lineHeight: 1.3,
-  whiteSpace: "nowrap" as const,
-};
+const avatarSx = { width: 30, height: 30 };
 
 const capacityLabel = (value: unknown) => {
   const amount = Number(value ?? 0);
@@ -78,14 +87,11 @@ const statusKeyOf = (item: CapacityRequest): StatusKey => {
   return "other";
 };
 
-const STATUS_META: Record<
-  StatusKey,
-  { label: string; color: "warning" | "success" | "error" | "default" }
-> = {
-  pending: { label: "Pending", color: "warning" },
-  approved: { label: "Approved", color: "success" },
-  rejected: { label: "Rejected", color: "error" },
-  other: { label: "Closed", color: "default" },
+const STATUS_META: Record<StatusKey, { label: string; tone: StatusTone }> = {
+  pending: { label: "Pending", tone: "amber" },
+  approved: { label: "Approved", tone: "green" },
+  rejected: { label: "Rejected", tone: "red" },
+  other: { label: "Closed", tone: "grey" },
 };
 
 const ProjectCapacityRequests = ({
@@ -109,8 +115,12 @@ const ProjectCapacityRequests = ({
   const [actionType, setActionType] = useState<"approve" | "reject" | null>(
     null,
   );
-  const [rejectId, setRejectId] = useState<number | null>(null);
+  // The request open in the review modal
+  const [reviewId, setReviewId] = useState<number | null>(null);
   const [filter, setFilter] = useState<FilterKey>("all");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
   const loadRequests = useCallback(async () => {
     if (!projectId || !companyId) return;
@@ -135,6 +145,10 @@ const ProjectCapacityRequests = ({
     loadRequests();
   }, [loadRequests]);
 
+  useEffect(() => {
+    setPage(0);
+  }, [filter, search]);
+
   const runAction = async (
     requestId: number,
     action: "approve" | "reject",
@@ -154,7 +168,7 @@ const ProjectCapacityRequests = ({
       );
       if (res.data?.IsSuccess) {
         toast.success(res.data.message);
-        setRejectId(null);
+        setReviewId(null);
         await loadRequests();
         onAction?.();
       }
@@ -177,9 +191,20 @@ const ProjectCapacityRequests = ({
     return next;
   }, [rows]);
 
-  const visibleRows = rows.filter((item) =>
-    filter === "all" ? true : statusKeyOf(item) === filter,
-  );
+  const query = search.trim().toLowerCase();
+  const visibleRows = rows.filter((item) => {
+    if (filter !== "all" && statusKeyOf(item) !== filter) return false;
+    if (!query) return true;
+    return [
+      item.requested_by_name,
+      item.note,
+      item.approved_by_name,
+      item.rejected_by_name,
+      item.reject_reason,
+    ].some((value) => String(value || "").toLowerCase().includes(query));
+  });
+  const pageCount = Math.max(1, Math.ceil(visibleRows.length / pageSize));
+  const pageRows = visibleRows.slice(page * pageSize, (page + 1) * pageSize);
 
   const filters: { key: FilterKey; label: string }[] = [
     { key: "all", label: "All" },
@@ -187,6 +212,34 @@ const ProjectCapacityRequests = ({
     { key: "approved", label: "Approved" },
     { key: "rejected", label: "Rejected" },
   ];
+
+  const review = rows.find((item) => item.request_id === reviewId) ?? null;
+
+  // Review modal rows (as HR › Approvals / Requests)
+  const reviewRows = (item: CapacityRequest): [string, React.ReactNode][] => {
+    const status = statusKeyOf(item);
+    const reviewer = item.approved_by_name || item.rejected_by_name;
+    return [
+      ["Employee", item.requested_by_name || "Unknown user"],
+      ["Module", "Commercial"],
+      ["Type", "Project capacity"],
+      ["Request", `Capacity ${capacityLabel(item.current_capacity)} → ${capacityLabel(item.requested_capacity)}`],
+      ["Date", formatWhen(item.requested_at)],
+      [
+        "Status",
+        <ReviewStatusPill
+          key="status"
+          status={status}
+          label={status === "other" ? item.status_text || STATUS_META.other.label : STATUS_META[status].label}
+        />,
+      ],
+      ["Details", item.note || "—"],
+      ...(reviewer
+        ? ([[status === "rejected" ? "Rejected by" : "Approved by", `${reviewer} · ${formatWhen(item.approved_at || item.rejected_at)}`]] as [string, React.ReactNode][])
+        : []),
+      ...(item.reject_reason ? ([["Rejection", item.reject_reason]] as [string, React.ReactNode][]) : []),
+    ];
+  };
 
   const headings = [
     "Requested by",
@@ -196,7 +249,7 @@ const ProjectCapacityRequests = ({
     "Note",
     "Status",
     "Reviewed by",
-    "",
+    "Actions",
   ];
 
   return (
@@ -209,50 +262,59 @@ const ProjectCapacityRequests = ({
         bgcolor: "background.paper",
       }}
     >
+      <Tabs
+        value={filter}
+        onChange={(_, value: FilterKey) => setFilter(value)}
+        variant="scrollable"
+        scrollButtons={false}
+        sx={[
+          pillTabsSx,
+          {
+            px: "16px",
+            py: "9px",
+            borderBottom: 1,
+            borderColor: "divider",
+            flexShrink: 0,
+          },
+        ]}
+      >
+        {filters.map((item) => (
+          <Tab
+            key={item.key}
+            value={item.key}
+            disableRipple
+            label={
+              item.key === "pending" && !loading
+                ? `${t(item.label)} ${counts.pending}`
+                : t(item.label)
+            }
+          />
+        ))}
+      </Tabs>
+
       <Stack
+        className="list-toolbar"
         direction="row"
         alignItems="center"
         spacing={1}
-        sx={{
-          px: 1.5,
-          py: 1,
-          flexShrink: 0,
-          borderBottom: 1,
-          borderColor: "divider",
-          overflowX: "auto",
-        }}
+        flexWrap="wrap"
+        useFlexGap
+        sx={{ borderBottom: 1, borderColor: "divider", flexShrink: 0 }}
       >
-        {filters.map((item) => {
-          const selected = filter === item.key;
-          return (
-            <Chip
-              key={item.key}
-              size="small"
-              label={`${item.label} (${loading ? "—" : counts[item.key]})`}
-              color={selected ? "primary" : "default"}
-              variant={selected ? "filled" : "outlined"}
-              onClick={() => setFilter(item.key)}
-              sx={{ fontWeight: 600 }}
-            />
-          );
-        })}
+        <SearchField
+          iconStart
+          value={search}
+          onChange={setSearch}
+          placeholder="Search..."
+        />
       </Stack>
 
       <TableContainer sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-        <Table stickyHeader size="small" aria-label="project capacity requests">
+        <Table stickyHeader aria-label="project capacity requests">
           <TableHead>
             <TableRow>
               {headings.map((heading) => (
-                <TableCell
-                  key={heading || "actions"}
-                  sx={{
-                    ...cellSx,
-                    fontWeight: 700,
-                    bgcolor: "background.paper",
-                  }}
-                >
-                  {heading}
-                </TableCell>
+                <TableCell key={heading}>{heading}</TableCell>
               ))}
             </TableRow>
           </TableHead>
@@ -275,40 +337,56 @@ const ProjectCapacityRequests = ({
                   >
                     {rows.length === 0
                       ? "No capacity requests for this project."
-                      : `No ${filter} requests.`}
+                      : query
+                        ? "No requests match your search."
+                        : `No ${filter} requests.`}
                   </Typography>
                 </TableCell>
               </TableRow>
             ) : (
-              visibleRows.map((item) => {
+              pageRows.map((item) => {
                 const status = statusKeyOf(item);
                 const meta = STATUS_META[status];
                 const pending = status === "pending";
                 const busy = actionId === item.request_id;
+                const requester = item.requested_by_name || "Unknown user";
                 const reviewer =
                   item.approved_by_name || item.rejected_by_name || "";
+                const reviewerImage =
+                  item.approved_by_image || item.rejected_by_image;
                 const reviewedAt = item.approved_at || item.rejected_at;
                 return (
-                  <TableRow key={item.request_id} hover>
-                    <TableCell sx={cellSx}>
-                      {item.requested_by_name || "Unknown user"}
+                  <TableRow
+                    key={item.request_id}
+                    hover
+                    onClick={() => setReviewId(item.request_id)}
+                    sx={{ cursor: "pointer" }}
+                  >
+                    <TableCell>
+                      <Stack direction="row" alignItems="center">
+                        <Avatar
+                          src={item.requested_by_image || undefined}
+                          alt={requester}
+                          sx={avatarSx}
+                        >
+                          {requester.charAt(0)}
+                        </Avatar>
+                        <Typography variant="body2" noWrap>
+                          {requester}
+                        </Typography>
+                      </Stack>
                     </TableCell>
-                    <TableCell sx={cellSx}>
-                      {formatWhen(item.requested_at)}
-                    </TableCell>
-                    <TableCell sx={cellSx}>
-                      {capacityLabel(item.current_capacity)}
-                    </TableCell>
-                    <TableCell sx={{ ...cellSx, fontWeight: 700 }}>
+                    <TableCell>{formatWhen(item.requested_at)}</TableCell>
+                    <TableCell>{capacityLabel(item.current_capacity)}</TableCell>
+                    <TableCell>
                       {capacityLabel(item.requested_capacity)}
                     </TableCell>
-                    <TableCell sx={{ ...cellSx, maxWidth: 280 }}>
-                      <Tooltip title={item.note || ""} disableHoverListener={!item.note}>
-                        <Typography
-                          variant="body2"
-                          noWrap
-                          sx={{ fontSize: 13, maxWidth: 260 }}
-                        >
+                    <TableCell sx={{ maxWidth: 280 }}>
+                      <Tooltip
+                        title={item.note || ""}
+                        disableHoverListener={!item.note}
+                      >
+                        <Typography variant="body2" noWrap>
                           {item.note || "—"}
                         </Typography>
                       </Tooltip>
@@ -316,93 +394,54 @@ const ProjectCapacityRequests = ({
                         <Tooltip title={item.reject_reason}>
                           <Typography
                             noWrap
-                            sx={{ fontSize: 12, color: "error.main", maxWidth: 260 }}
+                            sx={{ fontSize: "0.78rem", color: "error.main" }}
                           >
                             Rejection: {item.reject_reason}
                           </Typography>
                         </Tooltip>
                       ) : null}
                     </TableCell>
-                    <TableCell sx={cellSx}>
-                      <Chip
-                        size="small"
-                        variant="outlined"
-                        label={item.status_text || meta.label}
-                        color={meta.color}
+                    <TableCell>
+                      <Box
+                        component="span"
                         sx={{
-                          height: 22,
-                          fontSize: 12,
-                          fontWeight: 700,
+                          ...statusBadgeSx(meta.tone),
                           textTransform: "capitalize",
                         }}
-                      />
+                      >
+                        {status === "other"
+                          ? item.status_text || meta.label
+                          : meta.label}
+                      </Box>
                     </TableCell>
-                    <TableCell sx={cellSx}>
+                    <TableCell>
                       {reviewer ? (
-                        <Box>
-                          <Typography sx={{ fontSize: 13 }} noWrap>
-                            {reviewer}
-                          </Typography>
-                          <Typography
-                            sx={{ fontSize: 11, color: "text.secondary" }}
-                            noWrap
+                        <Stack direction="row" alignItems="center">
+                          <Avatar
+                            src={reviewerImage || undefined}
+                            alt={reviewer}
+                            sx={avatarSx}
                           >
-                            {formatWhen(reviewedAt)}
-                          </Typography>
-                        </Box>
+                            {reviewer.charAt(0)}
+                          </Avatar>
+                          <Box minWidth={0}>
+                            <Typography variant="body2" noWrap>
+                              {reviewer}
+                            </Typography>
+                            <Typography variant="subtitle1" noWrap>
+                              {formatWhen(reviewedAt)}
+                            </Typography>
+                          </Box>
+                        </Stack>
                       ) : (
                         "—"
                       )}
                     </TableCell>
-                    <TableCell align="right" sx={cellSx}>
-                      {pending && isAdmin ? (
-                        <Stack direction="row" spacing={0.75} justifyContent="flex-end">
-                          <Button
-                            variant="outlined"
-                            color="success"
-                            size="small"
-                            disabled={Boolean(actionId)}
-                            startIcon={
-                              busy && actionType === "approve" ? (
-                                <CircularProgress size={12} color="inherit" />
-                              ) : (
-                                <IconCheck size={14} />
-                              )
-                            }
-                            onClick={() => runAction(item.request_id, "approve")}
-                            sx={{
-                              textTransform: "none",
-                              fontWeight: 700,
-                              minHeight: 28,
-                              py: 0.25,
-                            }}
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            variant="outlined"
-                            color="error"
-                            size="small"
-                            disabled={Boolean(actionId)}
-                            startIcon={
-                              busy && actionType === "reject" ? (
-                                <CircularProgress size={12} color="inherit" />
-                              ) : (
-                                <IconX size={14} />
-                              )
-                            }
-                            onClick={() => setRejectId(item.request_id)}
-                            sx={{
-                              textTransform: "none",
-                              fontWeight: 700,
-                              minHeight: 28,
-                              py: 0.25,
-                            }}
-                          >
-                            Reject
-                          </Button>
-                        </Stack>
-                      ) : null}
+                    <TableCell>
+                      <ReviewButton
+                        pending={pending && isAdmin}
+                        onClick={() => setReviewId(item.request_id)}
+                      />
                     </TableCell>
                   </TableRow>
                 );
@@ -412,15 +451,33 @@ const ProjectCapacityRequests = ({
         </Table>
       </TableContainer>
 
-      <RejectReasonDialog
-        open={Boolean(rejectId)}
-        onClose={() => setRejectId(null)}
-        onConfirm={(reason) => {
-          if (rejectId) return runAction(rejectId, "reject", reason);
+      <Divider />
+      <PaginationFooter
+        page={page}
+        pageSize={pageSize}
+        totalRows={visibleRows.length}
+        visibleRows={pageRows.length}
+        pageCount={pageCount}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setPage(0);
         }}
-        title="Reject capacity request"
-        message="Add a reason for rejecting this capacity change."
-        loading={actionType === "reject"}
+      />
+
+      <ReviewRequestModal
+        open={Boolean(review)}
+        onClose={() => setReviewId(null)}
+        rows={review ? reviewRows(review) : []}
+        canDecide={Boolean(review && isAdmin && statusKeyOf(review) === "pending")}
+        rejectNote="required"
+        busy={review && actionId === review.request_id ? actionType : null}
+        onApprove={() => {
+          if (review) return runAction(review.request_id, "approve");
+        }}
+        onReject={(reason) => {
+          if (review) return runAction(review.request_id, "reject", reason);
+        }}
       />
     </Box>
   );

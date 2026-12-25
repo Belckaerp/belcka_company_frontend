@@ -14,7 +14,8 @@ import {
   useTheme,
 } from "@mui/material";
 import { Grid } from "@mui/system";
-import { IconArrowLeft, IconCamera, IconMessage, IconTrash } from "@tabler/icons-react";
+import { IconCamera, IconMessage, IconTrash } from "@tabler/icons-react";
+import { PopupFooter, PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import ThumbUpAltIcon from "@mui/icons-material/ThumbUpAlt";
 import IOSSwitch from "@/app/components/common/IOSSwitch";
 import api from "@/utils/axios";
@@ -41,6 +42,7 @@ interface Team {
 interface Users {
   id: number | null;
   name: string;
+  trade_name?: string | null;
 }
 
 export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
@@ -248,18 +250,14 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
 
   return (
     <Box display="flex" flexDirection="column" height="100%">
-      {/* Header */}
-      <Box display="flex" alignItems="center" flexWrap="wrap" mb={2}>
-        <IconButton onClick={onClose}>
-          <IconArrowLeft />
-        </IconButton>
-        <Typography variant="h6" color="inherit" fontWeight={700}>
-          {t("Announcement")}
-        </Typography>
-      </Box>
+      <PopupHeader title={t("Announcement")} onClose={onClose} />
 
-      <Box height={"100%"}>
-        <form onSubmit={handleSubmit} className="address-form">
+      <form
+        onSubmit={handleSubmit}
+        className="address-form"
+        style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}
+      >
+        <Box sx={popupBodySx}>
           <Grid container>
             <Grid size={{ lg: 12, xs: 12 }}>
               {/* Top Card */}
@@ -276,7 +274,7 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
                 <Typography
                   variant="h6"
                   sx={{
-                    fontWeight: 700,
+                    fontWeight: 600,
                     mb: 2,
                     fontSize: "24px",
                   }}
@@ -349,7 +347,7 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
 
                     {/* Send As */}
                     <Box mt={2}>
-                      <Typography fontSize="14px" fontWeight={500} mb={1}>
+                      <Typography fontSize="0.875rem"fontWeight={500} mb={1}>
                         {t("Send notification as:")}
                       </Typography>
 
@@ -426,7 +424,7 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
                       <input {...getInputProps()} multiple />
 
                       <IconCamera />
-                      <Typography fontWeight={700} fontSize="13px">
+                      <Typography fontWeight={600} fontSize="13px">
                         {t("UPLOAD")}
                       </Typography>
                     </Box>
@@ -522,45 +520,25 @@ export default function AnnouncementModal({ open, onClose, onCreated }: Props) {
                 </Box>
               )}
 
-              {/* Buttons */}
             </Grid>
           </Grid>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "start",
-              gap: 2,
-              mt: 3,
-            }}
-          >
-            <Button
-              color="primary"
-              variant="contained"
-              size="large"
-              type="submit"
-              disabled={loading}
-              sx={{ borderRadius: 3 }}
-              className="drawer_buttons"
-            >
-              {loading ? t("Saving...") : t("Save")}
-            </Button>
+        </Box>
 
-            <Button
-              color="inherit"
-              onClick={onClose}
-              variant="contained"
-              size="large"
-              sx={{
-                backgroundColor: "transparent",
-                borderRadius: 3,
-                color: "GrayText",
-              }}
-            >
-              {t("Close")}
-            </Button>
-          </Box>
-        </form>
-      </Box>
+        <PopupFooter>
+          <Button color="inherit" variant="outlined" onClick={onClose}>
+            {t("Close")}
+          </Button>
+          <Button
+            color="primary"
+            variant="contained"
+            type="submit"
+            disabled={loading}
+            className="drawer_buttons"
+          >
+            {loading ? t("Saving...") : t("Save")}
+          </Button>
+        </PopupFooter>
+      </form>
     </Box>
   );
 }

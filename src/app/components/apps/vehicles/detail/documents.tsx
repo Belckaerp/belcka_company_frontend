@@ -1,7 +1,7 @@
 'use client';
 import React, {useState} from 'react';
 import {Alert, Box, Button, Chip, IconButton, MenuItem, Stack, Tooltip, Typography} from '@mui/material';
-import {IconFileText, IconPlus, IconTrash} from '@tabler/icons-react';
+import {IconEdit, IconFileText, IconPlus, IconTrash} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import DateInput from '../shared/date-input';
@@ -20,13 +20,17 @@ interface DocumentsTabProps {
     documents: VehicleDocument[];
     readOnly: boolean;
     onAdd: (doc: NewDocument, file: File) => Promise<void>;
+    // file null = keep the current one
+    onUpdate: (id: number, doc: NewDocument, file: File | null) => Promise<void>;
     onRemove: (id: number) => Promise<void>;
 }
 
 const empty = {type: DOCUMENT_TYPES[0] as string, number: '', date: '', expires_on: '', note: '', file_name: ''};
 
-const DocumentsTab: React.FC<DocumentsTabProps> = ({vehicle, documents, readOnly, onAdd, onRemove}) => {
+const DocumentsTab: React.FC<DocumentsTabProps> = ({vehicle, documents, readOnly, onAdd, onUpdate, onRemove}) => {
     const [open, setOpen] = useState(false);
+    // the document being changed; null while uploading a new one
+    const [editing, setEditing] = useState<VehicleDocument | null>(null);
     const [form, setForm] = useState(empty);
     const [fileError, setFileError] = useState('');
     const [file, setFile] = useState<File | null>(null);
@@ -38,7 +42,23 @@ const DocumentsTab: React.FC<DocumentsTabProps> = ({vehicle, documents, readOnly
     const rows = [...documents].sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at));
 
     const openAdd = (type?: string) => {
+        setEditing(null);
         setForm({...empty, type: type ?? empty.type});
+        setFile(null);
+        setFileError('');
+        setOpen(true);
+    };
+
+    const openEdit = (d: VehicleDocument) => {
+        setEditing(d);
+        setForm({
+            type: d.type,
+            number: d.number ?? '',
+            date: d.date ?? '',
+            expires_on: d.expires_on ?? '',
+            note: d.note ?? '',
+            file_name: d.file_name ?? '',
+        });
         setFile(null);
         setFileError('');
         setOpen(true);
@@ -46,19 +66,21 @@ const DocumentsTab: React.FC<DocumentsTabProps> = ({vehicle, documents, readOnly
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!file) {
+        if (!file && !editing) {
             setFileError('Choose a photo or PDF.');
             return;
         }
+        const doc = {...form, vehicle_id: vehicle.id, number: form.number.trim(), note: form.note.trim()};
         setSaving(true);
         try {
-            await onAdd({...form, vehicle_id: vehicle.id, number: form.number.trim(), note: form.note.trim()}, file);
+            if (editing) await onUpdate(editing.id, doc, file);
+            else await onAdd(doc, file!);
         } catch {
             return;
         } finally {
             setSaving(false);
         }
-        toast.success(`${form.type} added.`);
+        toast.success(editing ? `${form.type} updated.` : `${form.type} added.`);
         setOpen(false);
     };
 
@@ -143,11 +165,18 @@ const DocumentsTab: React.FC<DocumentsTabProps> = ({vehicle, documents, readOnly
                             align: 'right',
                             render: (d) =>
                                 readOnly ? null : (
-                                    <Tooltip title="Remove">
-                                        <IconButton color="error" size="small" onClick={() => setToRemove(d)}>
-                                            <IconTrash size={16} />
-                                        </IconButton>
-                                    </Tooltip>
+                                    <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                                        <Tooltip title="Edit">
+                                            <IconButton color="primary" size="small" onClick={() => openEdit(d)}>
+                                                <IconEdit size={16} />
+                                            </IconButton>
+                                        </Tooltip>
+                                        <Tooltip title="Remove">
+                                            <IconButton color="error" size="small" onClick={() => setToRemove(d)}>
+                                                <IconTrash size={16} />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </Stack>
                                 ),
                         },
                     ]}
@@ -156,11 +185,11 @@ const DocumentsTab: React.FC<DocumentsTabProps> = ({vehicle, documents, readOnly
 
             <FormDrawer
                 open={open}
-                title={`Upload document · ${vehicle.registration}`}
+                title={`${editing ? 'Edit document' : 'Upload document'} · ${vehicle.registration}`}
                 onClose={() => setOpen(false)}
                 onSubmit={submit}
                 isSaving={saving}
-                submitLabel="Upload"
+                submitLabel={editing ? 'Save changes' : 'Upload'}
             >
                 <FormField label="Document">
                     <CustomTextField
@@ -169,7 +198,6 @@ const DocumentsTab: React.FC<DocumentsTabProps> = ({vehicle, documents, readOnly
                         value={form.type}
                         onChange={(e: any) => setForm((f) => ({...f, type: e.target.value}))}
                         fullWidth
-                        size="small"
                     >
                         {DOCUMENT_TYPES.map((k) => (
                             <MenuItem key={k} value={k}>
@@ -178,7 +206,14 @@ const DocumentsTab: React.FC<DocumentsTabProps> = ({vehicle, documents, readOnly
                         ))}
                     </CustomTextField>
                 </FormField>
-                <FormField label="File *" hint={`Photo or PDF, up to ${MAX_MB} MB`}>
+                <FormField
+                    label={editing ? 'File' : 'File *'}
+                    hint={
+                        editing
+                            ? `Keep the current file, or choose a new one to replace it. Photo or PDF, up to ${MAX_MB} MB`
+                            : `Photo or PDF, up to ${MAX_MB} MB`
+                    }
+                >
                     <Button variant="outlined" component="label" fullWidth sx={{justifyContent: 'flex-start'}}>
                         {form.file_name || 'Choose file...'}
                         <input

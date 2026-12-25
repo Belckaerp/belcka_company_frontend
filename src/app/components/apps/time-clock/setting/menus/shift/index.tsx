@@ -1,101 +1,88 @@
-import React, { useState, useEffect } from "react";
-import {
-    Box,
-    TextField,
-    Card,
-    CardContent,
-    Typography,
-    Drawer,
-    Button,
-    IconButton,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-    Menu,
-    MenuItem,
-    ListItemIcon,
-} from "@mui/material";
-import api from "@/utils/axios";
-import ShiftSettings from "./shift-settings";
-import {
-    IconDotsVertical,
-    IconNotes,
-    IconPlus,
-    IconTrash,
-    IconX,
-} from "@tabler/icons-react";
-import IOSSwitch from "@/app/components/common/IOSSwitch";
+"use client";
+import React, { useEffect, useMemo, useState } from "react";
+import { Box, Button, Divider, IconButton, Stack, Tooltip } from "@mui/material";
+import { createColumnHelper, getCoreRowModel, getPaginationRowModel, useReactTable } from "@tanstack/react-table";
+import { IconArchive, IconPencil, IconPlus } from "@tabler/icons-react";
 import toast from "react-hot-toast";
-import Link from "next/link";
+import api from "@/utils/axios";
+import IOSSwitch from "@/app/components/common/IOSSwitch";
+import InventoryTable from "@/app/components/apps/inventory-new/shared/InventoryTable";
+import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import SearchField from "@/app/components/apps/surveys/shared/SearchField";
+import { ConfirmModal, modalPrimaryBtnSx, modalOutlinedBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
+import { actionSx, pillSx, subLineSx, tableHeadSx, toolbarRowSx, toolbarSearchSx } from "@/app/components/apps/surveys/shared/listStyle";
+import { normalizeStartWorkAllowedFrom } from "@/app/components/apps/time-tracking/startWorkWindow";
+import ShiftForm from "./shift-form";
 import ArchiveShifts from "./archive";
-import {normalizeStartWorkAllowedFrom} from "@/app/components/apps/time-tracking/startWorkWindow";
+import ShiftHeading from "./heading";
+
+// System Administration › General › Shifts, in the client's design: heading with Archived and Add shift, search,
+// then the table (Shift | Start time | End time | Break | Working time | Status | Actions) and the paging footer.
+// Add / edit open the shift modal (shift-form.tsx); same APIs as before.
 
 interface Shift {
     id: number;
     name: string;
     days: string;
-    time: string;
-    break: string;
+    start: string;
+    end: string;
     earliestStart: string | null;
+    breakMinutes: number;
     enabled: boolean;
-    assignedUserCount?: number;
-}
-
-interface User {
-    id: number;
-    name: string;
-    email?: string;
-    avatar?: string;
-    role?: string;
-    assigned?: boolean;
 }
 
 interface ShiftListsProps {
     onClose?: () => void;
 }
 
-// Main ShiftLists
-const ShiftLists: React.FC<ShiftListsProps> = ({ onClose }) => {
+const columnHelper = createColumnHelper<Shift>();
+const cellSx = { fontSize: ".875rem", color: "#11142d" };
+
+const toMinutes = (v?: string | null) => {
+    const [h, m] = String(v ?? "").split(":").map(Number);
+    return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : 0;
+};
+const span = (from?: string | null, to?: string | null) => (toMinutes(to) - toMinutes(from) + 1440) % 1440;
+const hm = (minutes: number) => `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+
+const ShiftLists: React.FC<ShiftListsProps> = () => {
     const [shifts, setShifts] = useState<Shift[]>([]);
+    const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
-    const [shiftSidebar, setShiftSidebar] = useState(false);
-    const [shiftId, setShiftId] = useState<number | undefined>(undefined);
-    const [openDeleteModal, setOpenDeleteModal] = useState(false);
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const openMenu = Boolean(anchorEl);
-    const [archiveDrawerOpen, setarchiveDrawerOpen] = useState(false);
+    // Add / edit modal: null = closed, 0 = add, id = edit
+    const [editId, setEditId] = useState<number | null>(null);
+    const [toArchive, setToArchive] = useState<Shift | null>(null);
+    const [archiving, setArchiving] = useState(false);
+    const [archiveDrawerOpen, setArchiveDrawerOpen] = useState(false);
 
     const fetchShifts = async () => {
         try {
             const response = await api.get("/setting/get-shift-settings");
             if (response.data?.IsSuccess) {
-                const transformedShifts: Shift[] = response.data.info.map(
-                    (shift: any) => ({
+                setShifts(
+                    response.data.info.map((shift: any) => ({
                         id: shift.id,
                         name: shift.name,
                         days:
                             shift.days
                                 .filter((day: any) => day.status)
-                                .map(
-                                    (day: any) =>
-                                        day.name.charAt(0).toUpperCase() + day.name.slice(1)
-                                )
-                                .join(",") || "Every weekday",
-                        time: `${shift.start_time} - ${shift.end_time}`,
+                                .map((day: any) => day.name.charAt(0).toUpperCase() + day.name.slice(1, 3))
+                                .join(", ") || "Every weekday",
+                        start: String(shift.start_time ?? "").slice(0, 5),
+                        end: String(shift.end_time ?? "").slice(0, 5),
                         earliestStart: normalizeStartWorkAllowedFrom(shift.start_work_allowed_from),
-                        break:
-                            shift.shift_breaks.length > 0
-                                ? `${shift.shift_breaks[0].break_start_time} - ${shift.shift_breaks[0].break_end_time}`
-                                : "No break",
-                        enabled: shift.status,
-                        assignedUserCount: shift.assigned_users_count ?? shift.users?.length ?? 0,
-                    })
+                        breakMinutes: (shift.shift_breaks ?? []).reduce(
+                            (sum: number, b: any) => sum + span(b.break_start_time, b.break_end_time),
+                            0,
+                        ),
+                        enabled: Boolean(shift.status),
+                    })),
                 );
-                setShifts(transformedShifts);
             }
         } catch (error) {
             console.error("Error fetching shifts:", error);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -103,356 +90,193 @@ const ShiftLists: React.FC<ShiftListsProps> = ({ onClose }) => {
         fetchShifts();
     }, []);
 
-    const toggleShift = async (id: number) => {
-        const updatedShifts = shifts.map((shift) =>
-            shift.id === id ? { ...shift, enabled: !shift.enabled } : shift
-        );
-        setShifts(updatedShifts);
-        const enabled = updatedShifts.find((shift) => shift.id === id)?.enabled;
+    const toggleShift = async (shift: Shift) => {
+        const previous = shifts;
+        setShifts((old) => old.map((s) => (s.id === shift.id ? { ...s, enabled: !s.enabled } : s)));
         try {
-            await api.post("/setting/change-shift-status", {
-                shift_id: id,
-                status: enabled,
-            });
+            await api.post("/setting/change-shift-status", { shift_id: shift.id, status: !shift.enabled });
         } catch (error) {
             console.error("Error toggling shift status:", error);
-            setShifts(shifts);
+            setShifts(previous);
         }
     };
 
-    const filteredShifts = shifts.filter((shift) =>
-        shift.name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-
-    const handleEditShiftSidebar = (shiftId: number) => {
-        setShiftId(shiftId);
-        setShiftSidebar(true);
-    };
-
-    const handleCloseSidebar = () => {
-        setShiftSidebar(false);
-        setShiftId(undefined);
-        fetchShifts();
-    };
-
-    const handleAddShift = () => {
-        setShiftId(undefined);
-        setShiftSidebar(true);
-    };
-
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-        setAnchorEl(event.currentTarget);
-    };
-
-    const handleClose = () => {
-        setAnchorEl(null);
-    };
-
-    const handleArchive = async () => {
+    const archive = async () => {
+        if (!toArchive) return;
+        setArchiving(true);
         try {
-            const response = await api.post(`shift/archive`, { shift_id: shiftId });
-            if (response.data.IsSuccess) {
-                toast.success(response.data.message);
-            }
-            setOpenDeleteModal(false);
-            fetchShifts();
+            const response = await api.post("shift/archive", { shift_id: toArchive.id });
+            if (response.data.IsSuccess) toast.success(response.data.message);
+            await fetchShifts();
         } catch (error) {
             console.error(error);
+        } finally {
+            setArchiving(false);
+            setToArchive(null);
         }
     };
 
-    return (
-        <Box
-            sx={{
-                display: "flex",
-                flexDirection: "column",
-                height: "100%",
-                overflow: "hidden",
-            }}
-        >
-            {/* Top Bar */}
-            <Box sx={{ p: 2, position: "relative" }}>
-                <Box
-                    sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 2,
-                        alignItems: "center",
-                    }}
-                >
-                    <Box
-                        sx={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            width: "100%",
-                            maxWidth: "600px",
-                            height: "50px",
-                            gap: 1,
-                        }}
-                    >
-                        <TextField
-                            fullWidth
-                            placeholder="Search"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            InputProps={{
-                                startAdornment: (
-                                    <svg
-                                        width="20"
-                                        height="20"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        style={{ marginRight: "12px" }}
-                                    >
-                                        <circle cx="11" cy="11" r="8" />
-                                        <path d="m21 21-4.35-4.35" />
-                                    </svg>
-                                ),
-                            }}
-                            sx={{
-                                mb: 2,
-                                borderRadius: "25px",
-                                bgcolor: "background.paper",
-                                "& .MuiOutlinedInput-root": { borderRadius: "25px" },
-                                width: "70%",
-                            }}
-                        />
-                        <Button
-                            variant="outlined"
-                            color="primary"
-                            onClick={handleAddShift}
-                            sx={{
-                                textTransform: "none",
-                                borderRadius: "10px",
-                                py: 0.5,
-                                fontWeight: 500,
-                                boxShadow: "none",
-                                height: "47px",
-                                whiteSpace: "nowrap",
-                            }}
-                        >
-                            <IconPlus size={18} />
-                            Add Shift
-                        </Button>
-                        <IconButton
-                            sx={{ margin: "0px" }}
-                            id="basic-button"
-                            aria-controls={openMenu ? "basic-menu" : undefined}
-                            aria-haspopup="true"
-                            aria-expanded={openMenu ? "true" : undefined}
-                            onClick={handleClick}
-                        >
-                            <IconDotsVertical width={18} />
-                        </IconButton>
-                        <Menu
-                            id="basic-menu"
-                            anchorEl={anchorEl}
-                            open={openMenu}
-                            onClose={handleClose}
-                            slotProps={{ list: { "aria-labelledby": "basic-button" } }}
-                        >
-                            <MenuItem onClick={handleClose}>
-                                <Link
-                                    color="body1"
-                                    href="#"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        setarchiveDrawerOpen(true);
-                                    }}
-                                    style={{
-                                        width: "100%",
-                                        color: "#11142D",
-                                        textTransform: "none",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyItems: "center",
-                                    }}
-                                >
-                                    <ListItemIcon>
-                                        <IconNotes width={18} />
-                                    </ListItemIcon>
-                                    Archived List
-                                </Link>
-                            </MenuItem>
-                        </Menu>
-                    </Box>
-                </Box>
-            </Box>
+    const filteredShifts = useMemo(
+        () => shifts.filter((s) => s.name.toLowerCase().includes(searchQuery.trim().toLowerCase())),
+        [shifts, searchQuery],
+    );
 
-            {/* Scrollable Content Area */}
+    const columns = [
+        columnHelper.accessor("name", {
+            id: "name",
+            header: () => "Shift",
+            cell: ({ row }) => (
+                <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+                    <Box component="span" sx={{ ...cellSx, fontWeight: 600, textTransform: "capitalize" }}>
+                        {row.original.name}
+                    </Box>
+                    <Box component="span" sx={subLineSx}>{row.original.days}</Box>
+                </Box>
+            ),
+        }),
+        columnHelper.accessor("start", {
+            id: "start",
+            header: () => "Start time",
+            meta: { width: 130 },
+            cell: ({ row }) => (
+                <Box sx={{ display: "flex", flexDirection: "column" }}>
+                    <Box component="span" sx={cellSx}>{row.original.start || "-"}</Box>
+                    {row.original.earliestStart && (
+                        <Box component="span" sx={subLineSx}>from {row.original.earliestStart}</Box>
+                    )}
+                </Box>
+            ),
+        }),
+        columnHelper.accessor("end", {
+            id: "end",
+            header: () => "End time",
+            meta: { width: 120 },
+            cell: ({ row }) => <Box component="span" sx={cellSx}>{row.original.end || "-"}</Box>,
+        }),
+        columnHelper.accessor("breakMinutes", {
+            id: "break",
+            header: () => "Break",
+            meta: { width: 110 },
+            cell: ({ row }) => (
+                <Box component="span" sx={cellSx}>
+                    {row.original.breakMinutes ? `${row.original.breakMinutes} min` : "No break"}
+                </Box>
+            ),
+        }),
+        columnHelper.display({
+            id: "working",
+            header: () => "Working time",
+            meta: { width: 130 },
+            cell: ({ row }) => (
+                <Box component="span" sx={cellSx}>
+                    {hm(Math.max(0, span(row.original.start, row.original.end) - row.original.breakMinutes))}
+                </Box>
+            ),
+        }),
+        columnHelper.accessor("enabled", {
+            id: "status",
+            header: () => "Status",
+            meta: { width: 160 },
+            cell: ({ row }) => (
+                <Stack direction="row" alignItems="center" gap="8px">
+                    <IOSSwitch
+                        checked={row.original.enabled}
+                        onChange={() => toggleShift(row.original)}
+                        inputProps={{ "aria-label": `Toggle ${row.original.name} shift` }}
+                    />
+                    <Box component="span" sx={pillSx(row.original.enabled ? "green" : "grey")}>
+                        {row.original.enabled ? "Active" : "Inactive"}
+                    </Box>
+                </Stack>
+            ),
+        }),
+        columnHelper.display({
+            id: "actions",
+            header: () => "Actions",
+            meta: { width: 100 },
+            cell: ({ row }) => (
+                <Stack direction="row" gap="4px">
+                    <Tooltip title="Edit">
+                        <IconButton aria-label={`Edit ${row.original.name}`} onClick={() => setEditId(row.original.id)} sx={actionSx}>
+                            <IconPencil size={16} />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Archive">
+                        <IconButton aria-label={`Archive ${row.original.name}`} onClick={() => setToArchive(row.original)} sx={actionSx}>
+                            <IconArchive size={16} />
+                        </IconButton>
+                    </Tooltip>
+                </Stack>
+            ),
+        }),
+    ];
+
+    const table = useReactTable({
+        data: filteredShifts,
+        columns,
+        getCoreRowModel: getCoreRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+        initialState: { pagination: { pageSize: 50 } },
+        getRowId: (r) => String(r.id),
+    });
+
+    return (
+        <Box sx={{ height: "calc(100vh - var(--page-offset, 100px))", display: "flex", flexDirection: "column" }}>
+            <ShiftHeading title="Shifts" text="Define the schedules available for projects.">
+                <Button
+                    variant="outlined"
+                    startIcon={<IconArchive size={16} />}
+                    onClick={() => setArchiveDrawerOpen(true)}
+                    sx={[modalOutlinedBtnSx, { "&&&": { py: "8px" } }]}
+                >
+                    Archived
+                </Button>
+                <Button variant="contained" startIcon={<IconPlus size={16} />} onClick={() => setEditId(0)} sx={modalPrimaryBtnSx}>
+                    Add shift
+                </Button>
+            </ShiftHeading>
+
+            {/* Toolbar: search */}
+            <Stack direction="row" alignItems="center" sx={toolbarRowSx}>
+                <SearchField iconStart placeholder="Search shifts..." value={searchQuery} onChange={setSearchQuery} sx={toolbarSearchSx} />
+            </Stack>
+            <Divider />
+
             <Box
                 sx={{
+                    display: "flex",
+                    flexDirection: "column",
                     flex: 1,
-                    overflowY: "auto",
-                    p: 2,
-                    bgcolor: "background.default",
-                    "&::-webkit-scrollbar": { width: "8px" },
-                    "&::-webkit-scrollbar-track": { background: "#f1f1f1", borderRadius: "4px" },
-                    "&::-webkit-scrollbar-thumb": { background: "#c1c1c1", borderRadius: "4px" },
-                    "&::-webkit-scrollbar-thumb:hover": { background: "#a8a8a8" },
+                    minHeight: 130,
+                    "& .MuiTableCell-root": { px: "12px" },
+                    "& table": { minWidth: 820 },
+                    ...tableHeadSx,
                 }}
             >
-                <Box
-                    sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 2,
-                        alignItems: "center",
-                    }}
-                >
-                    {filteredShifts.map((shift) => (
-                        <Card
-                            onClick={() => handleEditShiftSidebar(shift.id)}
-                            key={shift.id}
-                            sx={{
-                                borderRadius: 2,
-                                boxShadow: 1,
-                                border: "1px solid",
-                                borderColor: "divider",
-                                width: "100%",
-                                maxWidth: "600px",
-                                margin: "0 auto",
-                                "&:hover": { cursor: "pointer", boxShadow: 2 },
-                            }}
-                        >
-                            <CardContent
-                                sx={{
-                                    display: "flex",
-                                    justifyContent: "space-between",
-                                    alignItems: "flex-start",
-                                    padding: 2,
-                                    wordBreak: "break-word",
-                                }}
-                            >
-                                {/* Left: shift info */}
-                                <Box sx={{ flex: 1, pr: 2 }}>
-                                    <Typography
-                                        variant="h6"
-                                        component="h3"
-                                        sx={{ mb: 0.5, textTransform: "capitalize" }}
-                                    >
-                                        {shift.name}
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                                        {shift.days}
-                                    </Typography>
-                                    <Typography variant="body2">
-                                        <strong>Shift:</strong> {shift.time}
-                                        {shift.earliestStart ? (
-                                            <Box component="span" sx={{ color: "text.secondary", ml: 1 }}>
-                                                (from {shift.earliestStart})
-                                            </Box>
-                                        ) : null}
-                                    </Typography>
-                                    <Typography variant="body2">
-                                        <strong>Break:</strong> {shift.break}
-                                    </Typography>
-                                </Box>
-
-                                <Box display={"block"}>
-                                    <IconButton
-                                        color="error"
-                                        size="small"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setShiftId(shift.id);
-                                            setOpenDeleteModal(true);
-                                        }}
-                                    >
-                                        <IconTrash size={17} />
-                                    </IconButton>
-                                    
-                                    <IOSSwitch
-                                        checked={shift.enabled}
-                                        onChange={() => toggleShift(shift.id)}
-                                        onClick={(e) => e.stopPropagation()}
-                                        color="primary"
-                                        aria-label={`Toggle ${shift.name} shift`}
-                                        sx={{ mt: 0.5, ml: 1, flexShrink: 0 }}
-                                    />
-                                </Box>
-                            </CardContent>
-                        </Card>
-                    ))}
-
-                    {filteredShifts.length === 0 && searchQuery && (
-                        <Typography sx={{ textAlign: "center", color: "text.secondary", py: 4 }}>
-                            No shifts found matching &quot;{searchQuery}&quot;
-                        </Typography>
-                    )}
-
-                    {filteredShifts.length === 0 && !searchQuery && (
-                        <Typography sx={{ textAlign: "center", color: "text.secondary", py: 4 }}>
-                            No shifts available. Click &quot;Add Shift&quot; to create one.
-                        </Typography>
-                    )}
-                </Box>
-            </Box>
-
-            {/* Shift Settings Drawer */}
-            <Drawer
-                anchor="right"
-                open={shiftSidebar}
-                onClose={handleCloseSidebar}
-                sx={{
-                    "& .MuiDrawer-paper": {
-                        width: 500,
-                        boxShadow: "-4px 0 12px rgba(0,0,0,0.1)",
-                    },
-                }}
-            >
-                <ShiftSettings
-                    shiftId={shiftId}
-                    onSaveSuccess={handleCloseSidebar}
-                    onClose={handleCloseSidebar}
+                <InventoryTable
+                    table={table}
+                    loading={loading}
+                    rowCount={filteredShifts.length}
+                    onRowClick={(row: Shift) => setEditId(row.id)}
                 />
-            </Drawer>
+            </Box>
+            <Divider />
+            <TablePaginationFooter table={table} totalRows={filteredShifts.length} />
 
-            {/* Archive Confirmation Dialog */}
-            <Dialog open={openDeleteModal} onClose={() => setOpenDeleteModal(false)}>
-                <DialogTitle>
-                    <Typography color="GrayText" fontWeight={700}>
-                        Archive Confirmation
-                    </Typography>
-                    <IconButton
-                        onClick={() => setOpenDeleteModal(false)}
-                        sx={{
-                            position: "absolute",
-                            right: 12,
-                            top: 8,
-                            backgroundColor: "transparent",
-                        }}
-                    >
-                        <IconX size={40} />
-                    </IconButton>
-                </DialogTitle>
-                <DialogContent>
-                    <Typography>Are you sure you want to archive this shift?</Typography>
-                </DialogContent>
-                <DialogActions>
-                    <Button
-                        onClick={() => setOpenDeleteModal(false)}
-                        variant="outlined"
-                        color="primary"
-                    >
-                        Cancel
-                    </Button>
-                    <Button variant="outlined" color="error" onClick={handleArchive}>
-                        Archive
-                    </Button>
-                </DialogActions>
-            </Dialog>
+            {/* Add / edit shift */}
+            <ShiftForm open={editId !== null} shiftId={editId || null} onClose={() => setEditId(null)} onSaved={fetchShifts} />
 
-            {/* Archive List Drawer */}
-            <ArchiveShifts
-                open={archiveDrawerOpen}
-                onClose={() => setarchiveDrawerOpen(false)}
-                onWorkUpdated={fetchShifts}
+            <ConfirmModal
+                open={toArchive !== null}
+                title="Archive shift?"
+                message={`${toArchive?.name ?? "This shift"} moves to Archived, where you can restore it.`}
+                confirmLabel="Archive"
+                busy={archiving}
+                onClose={() => setToArchive(null)}
+                onConfirm={archive}
             />
+
+            <ArchiveShifts open={archiveDrawerOpen} onClose={() => setArchiveDrawerOpen(false)} onWorkUpdated={fetchShifts} />
         </Box>
     );
 };

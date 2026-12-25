@@ -45,7 +45,7 @@ const ProductCard = ({
       backgroundColor: title === "Imported Product" ? "#fff8f0" : "#fafafa",
     }}
   >
-    <Typography fontWeight={700} color={color} mb={1} fontSize="14px">
+    <Typography fontWeight={600} color={color} mb={1} fontSize="0.875rem">
       {title}
     </Typography>
     <Stack direction="row" spacing={2} alignItems="center">
@@ -56,7 +56,7 @@ const ProductCard = ({
         height={60}
       />
       <Box flex={1}>
-        <Typography fontWeight={700}>
+        <Typography fontWeight={600}>
           {product.short_name || product.name}
         </Typography>
         <Typography variant="body2">ID: {product.id}</Typography>
@@ -90,7 +90,7 @@ const ImportConflictDialog: React.FC<ImportConflictDialogProps> = ({
     <DialogTitle>
       <Stack direction="row" spacing={1} alignItems="center">
         <WarningAmberIcon color="warning" />
-        <Typography variant="h6" fontWeight={700}>
+        <Typography variant="h6" fontWeight={500}>
           Duplicate product found
         </Typography>
       </Stack>

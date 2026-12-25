@@ -32,11 +32,10 @@ import {
   Tooltip,
 } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import { useServerTable } from "@/hooks/useServerTable";
 import {
   IconDownload,
-  IconEye,
   IconFileInvoice,
   IconFileSignal,
   IconFilter,
@@ -70,14 +69,22 @@ import TermsAndConditions from "../terms-conditions";
 import { IconHelp } from "@tabler/icons-react";
 import CancelOrder from "../cancel-orders";
 import OtherProductsDrawer from "../other-products";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {normalizePageSize} from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 import ColumnVisibilityPopover from "@/app/components/common/ColumnVisibilityPopover";
 import ListConfirmDialog from "@/app/components/common/ListConfirmDialog";
-import PurchaseOrderFiltersDialog from "./filters-dialog";
+import PurchaseOrderFiltersDialog, {
+  PURCHASE_ORDER_STATUS_OPTIONS,
+} from "./filters-dialog";
+import {
+  presentOptions,
+  useVisibleFilterOptions,
+} from "@/utils/uniqueFilterOptions";
 import DeliveryDateDialog from "./delivery-date-dialog";
 import InvoicePreviewDialog from "./invoice-preview-dialog";
+import ReceivePurchaseOrder from "@/app/components/apps/receive-orders/index";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 dayjs.extend(customParseFormat);
 
 interface TableRow {
@@ -140,6 +147,8 @@ const readPurchaseOrdersTableStateCookie = (
 };
 
 const PurchaseOrderList = () => {
+  // Order shown in the receive drawer (View button).
+  const [receiveOrderId, setReceiveOrderId] = useState<number | null>(null);
   const [data, setData] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [fetchStore, setFetchStore] = useState<boolean>(true);
@@ -381,7 +390,7 @@ const PurchaseOrderList = () => {
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 
@@ -415,6 +424,17 @@ const PurchaseOrderList = () => {
 
   const hasActiveFilters = Boolean(
     filters.status && filters.status !== "all" && filters.status !== "All",
+  );
+
+  // Status filter only offers the statuses present in the loaded orders.
+  const statusFilterOptions = useVisibleFilterOptions(
+    presentOptions(
+      PURCHASE_ORDER_STATUS_OPTIONS,
+      data || [],
+      (o) => o.value,
+      (r: any) => r.status,
+    ),
+    hasActiveFilters,
   );
 
   const handleClearAppliedFilters = (event?: React.MouseEvent) => {
@@ -882,7 +902,7 @@ const PurchaseOrderList = () => {
               <Typography
                 variant="subtitle2"
                 sx={{
-                  fontSize: 14,
+                  fontSize: "0.875rem",
                   display: "flex",
                   textAlign: "center",
                   color: item.expected_delivery_date
@@ -891,7 +911,7 @@ const PurchaseOrderList = () => {
                 }}
               >
                 {item.date_label && (
-                  <Typography mr={1}>
+                  <Typography className="f-14" mr={1} component="span">
                     <Tooltip
                       title={item.dates}
                       onClick={(e) => e.stopPropagation()}
@@ -1011,7 +1031,7 @@ const PurchaseOrderList = () => {
                 <Box width="100%">
                   {/* Header */}
                   <Box mb={1}>
-                    <Typography variant="subtitle1" fontWeight={700}>
+                    <Typography variant="subtitle1" fontWeight={600}>
                       Sharing Link
                     </Typography>
                     <Divider sx={{ mt: 1 }} />
@@ -1232,8 +1252,10 @@ Team Belcka
 
             {item.status !== 5 && item.status !== 4 && (
               <Button
-                href={`/apps/receive-orders/${item.id}`}
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setReceiveOrderId(item.id);
+                }}
               >
                 View
               </Button>
@@ -1258,7 +1280,7 @@ Team Belcka
     <PermissionGuard permission="Purchasing">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
@@ -1272,9 +1294,7 @@ Team Belcka
 
         {/* Render the search and table */}
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -1307,7 +1327,7 @@ Team Belcka
                 setTempFilters(normalizePurchaseOrderFilters(filters));
                 setFilterOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -1318,10 +1338,8 @@ Team Belcka
                 onClick={handleClearAppliedFilters}
                 sx={{
                   mt: { xs: 1, sm: 0 },
-                  minHeight: 34,
-                  height: 34,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
                 aria-label="Clear filters"
               >
@@ -1335,6 +1353,7 @@ Team Belcka
               tempFilters={tempFilters}
               setTempFilters={setTempFilters}
               normalizeStatus={normalizePurchaseOrderStatus}
+              statusOptions={statusFilterOptions}
               onClear={() => {
                 handleClearAppliedFilters();
                 setFilterOpen(false);
@@ -1354,20 +1373,6 @@ Team Belcka
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
-            <Button
-              color="primary"
-              variant="outlined"
-              size="small"
-              onClick={() => setOpenDrawer(true)}
-              sx={{
-                whiteSpace: "nowrap",
-                textTransform: "none",
-                fontWeight: 600,
-                mr: 1,
-              }}
-            >
-              Activity
-            </Button>
             {selectedRowIds.size > 0 && (
               <>
                 <Button
@@ -1385,14 +1390,32 @@ Team Belcka
                 </Button>
               </>
             )}
-
-            <IconButton
-              onClick={(event) => setAnchorEl2(event.currentTarget)}
-              sx={{ ml: 1 }}
+            <Button
               color="primary"
+              variant="outlined"
+              onClick={() => setOpenDrawer(true)}
+              sx={{
+                whiteSpace: "nowrap",
+                mr: 1,
+              }}
             >
-              <IconEye />
-            </IconButton>
+              Activity
+            </Button>
+            <ColumnsButton onClick={(event) => setAnchorEl2(event.currentTarget)} sx={{ mr: 1 }} />
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={18} />}
+              onClick={() => setProductDrawerOpen(true)}
+              sx={{
+                mt: { xs: 1, sm: 0 },
+                flexShrink: 0,
+                whiteSpace: "nowrap",
+                mr: 1,
+              }}
+            >
+              Add Purchase Order
+            </Button>
+            
             <ColumnVisibilityPopover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -1445,29 +1468,6 @@ Team Belcka
                 },
               }}
             >
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setProductDrawerOpen(true);
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Purchase Order
-                </Link>
-              </MenuItem>
               <MenuItem onClick={handleClose}>
                 <Link
                   color="body1"
@@ -1646,6 +1646,16 @@ Team Belcka
           companyId={user.company_id ?? null}
         />
 
+        {/* Receive screen opens on top of this list (no page change). */}
+        {receiveOrderId !== null && (
+          <ReceivePurchaseOrder
+            key={receiveOrderId}
+            orderId={receiveOrderId}
+            onClose={() => setReceiveOrderId(null)}
+            onUpdated={() => fetchOrders()}
+          />
+        )}
+
         <CancelOrder
           open={openCancelOrder}
           onClose={() => setOpenCancelOrder(false)}
@@ -1680,8 +1690,8 @@ Team Belcka
                           key={header.id}
                           align="center"
                           sx={{
-                            paddingTop: "10px",
-                            paddingBottom: "10px",
+                            paddingTop: "8px",
+                            paddingBottom: "8px",
                             width:
                               header.column.id === "select"
                                 ? 30
@@ -1712,7 +1722,7 @@ Team Belcka
                               "&:hover .hoverIcon": { opacity: 1 },
                             }}
                           >
-                            <Typography variant="subtitle2">
+                            <Typography variant="subtitle2" component="div">
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
@@ -1782,7 +1792,7 @@ Team Belcka
                           <TableCell
                             key={cell.id}
                             sx={{
-                              padding: "10px",
+                              padding: "8px 10px",
                               ...(cell.column.id === "actions" && {
                                 position: "sticky",
                                 right: 0,

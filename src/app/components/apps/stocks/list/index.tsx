@@ -1,5 +1,13 @@
 "use client";
-import React, { useEffect, useState, useMemo, useCallback, useRef } from "react";
+import React, {
+  useEffect,
+  useState,
+  useMemo,
+  useCallback,
+  useRef,
+} from "react";
+import FilterSelect from "@/app/components/common/FilterSelect";
+import { useVisibleFilterOptions } from "@/utils/uniqueFilterOptions";
 import {
   TableContainer,
   Table,
@@ -25,17 +33,14 @@ import {
   Popover,
   FormGroup,
   FormControlLabel,
-  Checkbox,
-  Drawer,
   CircularProgress,
   Menu,
-  ListItemIcon,
 } from "@mui/material";
+import Drawer, { PopupHeader, popupBodySx } from "@/app/components/common/CenterDrawer";
 import { createColumnHelper } from "@tanstack/react-table";
-import {flexRender} from "@/utils/flexRender";
+import { flexRender } from "@/utils/flexRender";
 import {
   IconClock,
-  IconDotsVertical,
   IconFilter,
   IconPlus,
   IconPlusMinus,
@@ -54,15 +59,16 @@ import { IconEdit } from "@tabler/icons-react";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Image from "next/image";
 import PermissionGuard from "@/app/auth/PermissionGuard";
-import { IconEye } from "@tabler/icons-react";
 import ProductAddEdit from "../../products/create";
 import AdjustStock from "../adjust-stock";
 import Cookies from "js-cookie";
-import { readListingTableState, writeListingTableState } from "@/utils/listingTableStateStorage";
+import {
+  readListingTableState,
+  writeListingTableState,
+} from "@/utils/listingTableStateStorage";
 import StoreModal from "../../modals/store-model";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import StockHistoryList from "../../settings/history/stock-history";
 
 dayjs.extend(customParseFormat);
@@ -102,9 +108,12 @@ export interface ProductFormData {
 }
 
 import { useServerTable } from "@/hooks/useServerTable";
-import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
+import TablePaginationFooter, {
+  normalizePageSize,
+} from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
 
+import ColumnsButton from "@/app/components/common/ColumnsButton";
 type StockListingFilters = {
   supplier: string;
   category: string;
@@ -207,6 +216,7 @@ const StockList = () => {
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [stores, setStores] = useState<any[]>([]);
+  const [storesLoaded, setStoresLoaded] = useState(false);
   const [editDrawerOpen, setEditDrawerOpen] = useState(false);
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
   const [editStockOpen, setEditStockOpen] = useState(false);
@@ -232,8 +242,6 @@ const StockList = () => {
   });
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const openMenu = Boolean(anchorEl);
   const [editing, setEditing] = useState<{
     id: number | null;
     field: string | null;
@@ -243,13 +251,6 @@ const StockList = () => {
   });
 
   const [inputValue, setInputValue] = useState<string>("");
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-
   const handleStoreOpen = (event: React.MouseEvent<HTMLElement>) => {
     setStoreAnchorEl(event.currentTarget);
   };
@@ -262,6 +263,11 @@ const StockList = () => {
 
   useEffect(() => {
     if (!user?.id) return;
+
+    if (stores.length === 1 && store?.id !== stores[0].id) {
+      handleStoreChange(stores[0].id);
+      return;
+    }
 
     if (!storedStore && stores.length > 0) {
       setStoreModalOpen(true);
@@ -290,18 +296,21 @@ const StockList = () => {
     }
   }, [searchParams, stores]);
 
+  const saveSelectedStore = (store: { id: number; name: string }) => {
+    const value = JSON.stringify({ id: store.id, name: store.name });
+    Cookies.set(`user_store_${user.id}_${user.company_id}`, value, {
+      expires: 365,
+    });
+    Cookies.set(`tools_store_${user.id}_${user.company_id}`, value, {
+      expires: 365,
+    });
+  };
+
   const handleStoreConfirm = (store: { id: number; name: string }) => {
     if (!user?.id) return;
     skipNextDependencyPageResetRef.current = false;
 
-    Cookies.set(
-      `user_store_${user.id}_${user.company_id}`,
-      JSON.stringify({
-        id: store.id,
-        name: store.name,
-      }),
-      { expires: 365 },
-    );
+    saveSelectedStore(store);
 
     setStoreId(store.id);
     setStoreModalOpen(false);
@@ -314,14 +323,7 @@ const StockList = () => {
     skipNextDependencyPageResetRef.current = false;
 
     const productId = searchParams.get("product_id");
-    Cookies.set(
-      `user_store_${user.id}_${user.company_id}`,
-      JSON.stringify({
-        id: selectedStore.id,
-        name: selectedStore.name,
-      }),
-      { expires: 365 },
-    );
+    saveSelectedStore(selectedStore);
 
     setStoreId(selectedStore.id);
 
@@ -345,6 +347,8 @@ const StockList = () => {
       }
     } catch (err) {
       console.error("Failed to fetch inventory resource", err);
+    } finally {
+      setStoresLoaded(true);
     }
   };
 
@@ -756,7 +760,7 @@ const StockList = () => {
                 className="f-14"
                 variant="body1"
                 sx={{
-                  width: "100%",
+                  width: "200px",
                   minWidth: "150px",
                   display: "-webkit-box",
                   WebkitBoxOrient: "vertical",
@@ -1197,7 +1201,7 @@ const StockList = () => {
     ) {
       setPagination({
         pageIndex: savedPagination.pageIndex,
-        pageSize: savedPagination.pageSize,
+        pageSize: normalizePageSize(savedPagination.pageSize),
       });
     }
 
@@ -1244,6 +1248,44 @@ const StockList = () => {
     Boolean(filters.supplier && filters.supplier !== "All") ||
     Boolean(filters.category && filters.category !== "All");
 
+  // Filter options only offer suppliers/categories present in the loaded stock rows.
+  const supplierFilterOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const names = new Set<string>();
+      data.forEach((row) => {
+        if (row?.supplier_name) names.add(String(row.supplier_name));
+      });
+      return [...names]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
+        .map((name) => ({ value: name, label: name }));
+    }, [data]),
+    hasActiveFilters,
+    (o) => o.value,
+  );
+  const categoryFilterOptions = useVisibleFilterOptions(
+    useMemo(() => {
+      const ids = new Set<string>();
+      const names = new Set<string>();
+      data.forEach((row) => {
+        String(row?.category_ids ?? "")
+          .split(",")
+          .map((v) => v.trim())
+          .filter(Boolean)
+          .forEach((id) => ids.add(id));
+        String(row?.product_categories ?? "")
+          .split(",")
+          .map((v) => v.trim())
+          .filter(Boolean)
+          .forEach((name) => names.add(name));
+      });
+      return categories
+        .filter((c) => ids.has(String(c.id)) || names.has(String(c.name)))
+        .map((item) => ({ value: item.name, label: item.name }));
+    }, [data, categories]),
+    hasActiveFilters,
+    (o) => o.value,
+  );
+
   const handleClearAppliedFilters = (event?: React.MouseEvent) => {
     event?.stopPropagation();
     skipNextDependencyPageResetRef.current = false;
@@ -1269,16 +1311,14 @@ const StockList = () => {
     <PermissionGuard permission="Stock">
       <Box
         sx={{
-          height: "calc(100vh - 100px)",
+          height: "calc(100vh - var(--page-offset, 100px))",
           display: "flex",
           flexDirection: "column",
         }}
       >
         {/* Render the search and table */}
         <Stack
-          mr={2}
-          ml={2}
-          mb={2}
+          className="list-toolbar"
           justifyContent="space-between"
           direction={{ xs: "column", sm: "row" }}
           spacing={{ xs: 1, sm: 2, md: 4 }}
@@ -1308,10 +1348,12 @@ const StockList = () => {
             <Button
               variant="contained"
               onClick={() => {
-                setTempFilters(normalizeStockListingFilters(filters, filters.store));
+                setTempFilters(
+                  normalizeStockListingFilters(filters, filters.store),
+                );
                 setOpen(true);
               }}
-              sx={{ mt: { xs: 1, sm: 0 }, minWidth: "40px", px: 1 }}
+              sx={{ mt: { xs: 1, sm: 0 }, minWidth: 32, px: 0 }}
             >
               <IconFilter width={18} />
             </Button>
@@ -1322,10 +1364,8 @@ const StockList = () => {
                 onClick={handleClearAppliedFilters}
                 sx={{
                   mt: { xs: 1, sm: 0 },
-                  minHeight: 34,
-                  height: 34,
-                  minWidth: 64,
-                  px: 1.5,
+                  minWidth: 32,
+                  px: 0,
                 }}
                 aria-label="Clear filters"
               >
@@ -1339,7 +1379,9 @@ const StockList = () => {
                 sx={{ cursor: "pointer" }}
                 onClick={handleStoreOpen}
               >
-                {stores.find((s) => s.id === storeId)?.name || "Select Store"}
+                {stores.find((s) => s.id === (storeId ?? store?.id))?.name ||
+                  (stores.length === 1 ? stores[0].name : "") ||
+                  (storesLoaded ? "Select Store" : store?.name || "")}
               </Typography>
 
               <Menu
@@ -1363,13 +1405,17 @@ const StockList = () => {
             justifyContent="end"
             direction={{ xs: "column", sm: "row" }}
           >
-            <IconButton
-              onClick={handlePopoverOpen}
-              sx={{ ml: 1 }}
-              color="primary"
-            >
-              <IconEye />
-            </IconButton>
+            <Tooltip title="History">
+              <IconButton
+                onClick={(e) => {
+                  e.preventDefault();
+                  setHistoryDrawerOpen(true);
+                }}
+              >
+                <IconClock width={18} />
+              </IconButton>
+            </Tooltip>
+            <ColumnsButton onClick={handlePopoverOpen} sx={{ mr: 1, ml: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}
               anchorEl={anchorEl2}
@@ -1465,7 +1511,7 @@ const StockList = () => {
                               backgroundColor: "#f8fafc",
                             },
                             "& .MuiFormControlLabel-label": {
-                              fontSize: "14px",
+                              fontSize: "0.875rem",
                               lineHeight: 1.35,
                               whiteSpace: "nowrap",
                               fontWeight: 600,
@@ -1504,7 +1550,7 @@ const StockList = () => {
                                 backgroundColor: "#f8fafc",
                               },
                               "& .MuiFormControlLabel-label": {
-                                fontSize: "14px",
+                                fontSize: "0.875rem",
                                 lineHeight: 1.35,
                                 whiteSpace: "nowrap",
                               },
@@ -1530,76 +1576,14 @@ const StockList = () => {
                 </FormGroup>
               </Box>
             </Popover>
-
-            <IconButton
-              sx={{ margin: "0px" }}
-              id="basic-button"
-              aria-controls={openMenu ? "basic-menu" : undefined}
-              aria-haspopup="true"
-              aria-expanded={openMenu ? "true" : undefined}
-              onClick={handleClick}
+            <Button
+              variant="contained"
+              startIcon={<IconPlus size={18} />}
+              onClick={() => setAddStockOpen(true)}
+              sx={{ mt: { xs: 1, sm: 0 }, flexShrink: 0, whiteSpace: "nowrap" }}
             >
-              <IconDotsVertical width={18} />
-            </IconButton>
-            <Menu
-              id="basic-menu"
-              anchorEl={anchorEl}
-              open={openMenu}
-              onClose={handleClose}
-              slotProps={{
-                list: {
-                  "aria-labelledby": "basic-button",
-                },
-              }}
-            >
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setAddStockOpen(true);
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconPlus width={18} />
-                  </ListItemIcon>
-                  Add Stock
-                </Link>
-              </MenuItem>
-
-              <MenuItem onClick={handleClose}>
-                <Link
-                  color="body1"
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setHistoryDrawerOpen(true);
-                  }}
-                  style={{
-                    width: "100%",
-                    color: "#11142D",
-                    textTransform: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyItems: "center",
-                  }}
-                >
-                  <ListItemIcon>
-                    <IconClock width={18} />
-                  </ListItemIcon>
-                  History
-                </Link>
-              </MenuItem>
-            </Menu>
+              Add Stock
+            </Button>
             {/* Filter Dialog */}
             <Dialog
               open={open}
@@ -1614,7 +1598,7 @@ const StockList = () => {
                 <IconButton
                   aria-label="close"
                   onClick={() => setOpen(false)}
-                  size="large"
+                  size="small"
                   sx={{
                     position: "absolute",
                     right: 12,
@@ -1622,72 +1606,36 @@ const StockList = () => {
                     color: (theme) => theme.palette.grey[900],
                     backgroundColor: "transparent",
                     zIndex: 10,
-                    width: 50,
-                    height: 50,
                   }}
                 >
-                  <IconX size={40} style={{ width: 40, height: 40 }} />
+                  <IconX size={18} />
                 </IconButton>
               </DialogTitle>
               <DialogContent>
                 <Stack spacing={2} mt={1}>
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Suppliers"
-                    value={tempFilters.supplier || "All"}
-                    onChange={(e) => {
+                    value={normalizeStockFilterValue(tempFilters.supplier)}
+                    options={supplierFilterOptions}
+                    onChange={(v) => {
                       setTempFilters({
                         ...tempFilters,
-                        supplier: normalizeStockFilterValue(e.target.value),
+                        supplier: normalizeStockFilterValue(v),
                       });
                     }}
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {tempFilters.supplier &&
-                      tempFilters.supplier !== "All" &&
-                      !suppliers.some(
-                        (item) => item.name === tempFilters.supplier,
-                      ) && (
-                        <MenuItem value={tempFilters.supplier}>
-                          {tempFilters.supplier}
-                        </MenuItem>
-                      )}
-                    {suppliers.map((item, i) => (
-                      <MenuItem key={i} value={item.name}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
 
-                  <TextField
-                    select
+                  <FilterSelect
                     label="Category"
-                    value={tempFilters.category || "All"}
-                    onChange={(e) =>
+                    value={normalizeStockFilterValue(tempFilters.category)}
+                    options={categoryFilterOptions}
+                    onChange={(v) =>
                       setTempFilters({
                         ...tempFilters,
-                        category: normalizeStockFilterValue(e.target.value),
+                        category: normalizeStockFilterValue(v),
                       })
                     }
-                    fullWidth
-                  >
-                    <MenuItem value="All">All</MenuItem>
-                    {tempFilters.category &&
-                      tempFilters.category !== "All" &&
-                      !categories.some(
-                        (item) => item.name === tempFilters.category,
-                      ) && (
-                        <MenuItem value={tempFilters.category}>
-                          {tempFilters.category}
-                        </MenuItem>
-                      )}
-                    {categories.map((item, i) => (
-                      <MenuItem key={i} value={item.name}>
-                        {item.name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                  />
                 </Stack>
               </DialogContent>
 
@@ -1710,9 +1658,7 @@ const StockList = () => {
                       normalizeStockListingFilters(tempFilters, filters.store),
                     );
                     setPagination((prev) =>
-                      prev.pageIndex === 0
-                        ? prev
-                        : { ...prev, pageIndex: 0 },
+                      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
                     );
                     setOpen(false);
                   }}
@@ -1749,8 +1695,8 @@ const StockList = () => {
                       <TableCell
                         key={header.id}
                         sx={{
-                          paddingTop: "10px",
-                          paddingBottom: "10px",
+                          paddingTop: "8px",
+                          paddingBottom: "8px",
                           width:
                             header.column.id === "actions" ||
                             header.column.id === "barcode"
@@ -1792,7 +1738,7 @@ const StockList = () => {
                             "&:hover .hoverIcon": { opacity: 1 },
                           }}
                         >
-                          <Typography variant="subtitle2">
+                          <Typography variant="subtitle2" component="div">
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext(),
@@ -1923,275 +1869,245 @@ const StockList = () => {
             width: 900,
             "& .MuiDrawer-paper": {
               width: 900,
-              backgroundColor: "#f9f9f9",
+              backgroundColor: "#fff",
               display: "flex",
               flexDirection: "column",
               overflow: "hidden",
             },
           }}
         >
-          <Box
-            sx={{
-              position: "sticky",
-              top: 0,
-              zIndex: 2,
-              flexShrink: 0,
-              bgcolor: "#f9f9f9",
-            }}
-          >
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                p: 2,
-              }}
-            >
-              <Typography variant="h6" fontWeight="bold">
-                Stock History
+          <PopupHeader
+            title="Stock History"
+            subtitle={productName}
+            onClose={() => setDrawerOpen(false)}
+            actions={
+              <Typography
+                variant="subtitle1"
+                color="textSecondary"
+                fontWeight={500}
+                noWrap
+              >
+                Qty in Stock: {isSubQty ? qty : stockQty}{" "}
+                {isSubQty ? `(${stockQty} ${packOfUnit})` : ""}
               </Typography>
-              <Box display={"flex"} gap={2} alignItems={"center"}>
-                <Typography
-                  variant="subtitle1"
-                  color="textSecondary"
-                  fontWeight={500}
-                  fontSize={20}
-                >
-                  Qty in Stock: {isSubQty ? qty : stockQty}{" "}
-                  {isSubQty ? `(${stockQty} ${packOfUnit})` : ""}
-                </Typography>
-                <IconButton onClick={() => setDrawerOpen(false)}>
-                  <IconX size={18} />
-                </IconButton>
+            }
+          />
+
+          <Box sx={{ ...popupBodySx, display: "flex", flexDirection: "column" }}>
+            {loading ? (
+              <Box sx={{ textAlign: "center" }} mt={3}>
+                <CircularProgress />
               </Box>
-            </Box>
-            <Divider />
-            <Typography
-              variant="subtitle1"
-              color="text.secondary"
-              fontWeight="medium"
-              gutterBottom
-              ml={2}
-              mt={3}
-            >
-              {productName}
-            </Typography>
-            <Divider sx={{ mt: 2 }} />
-          </Box>
+            ) : history.length === 0 ? (
+              <Typography
+                ml={3}
+                mt={2}
+                textAlign={"center"}
+                fontSize={18}
+                fontWeight={500}
+              >
+                No history available
+              </Typography>
+            ) : (
+              <TableContainer sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+                <Table stickyHeader size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>Date</TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>
+                        {isSubQty ? "Sub Qty" : "Qty"}
+                      </TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>Type</TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>Project</TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>Location</TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>Reference</TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>Price</TableCell>
+                      <TableCell sx={{ bgcolor: "#f9f9f9" }}>New Qty</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {history.map((h, index) => {
+                      const qtyNum = parseFloat(h.qty);
+                      const qtyColor =
+                        qtyNum > 0 ? "#1a8f03ff" : qtyNum < 0 ? "red" : "inherit";
+                      return (
+                        <>
+                          <TableRow key={index} sx={{ alignItems: "start" }}>
+                            <TableCell>
+                              <Box>{h.date || "-"}</Box>
+                              <Box
+                                display={"flex"}
+                                alignContent={"center"}
+                                alignItems={"center"}
+                                mr={2}
+                              >
+                                {h?.user && (
+                                  <>
+                                    <IconUser size={18} />{" "}
+                                    <Typography variant="body2">
+                                      {h?.user?.name}
+                                    </Typography>
+                                  </>
+                                )}
+                              </Box>
+                            </TableCell>
 
-          {loading ? (
-            <Box sx={{ textAlign: "center" }} mt={3}>
-              <CircularProgress />
-            </Box>
-          ) : history.length === 0 ? (
-            <Typography
-              ml={3}
-              mt={2}
-              textAlign={"center"}
-              fontSize={18}
-              fontWeight={500}
-            >
-              No history available
-            </Typography>
-          ) : (
-            <TableContainer sx={{ flex: 1, overflow: "auto" }}>
-            <Table stickyHeader size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell sx={{ bgcolor: "#f9f9f9" }}>Date</TableCell>
-                  <TableCell sx={{ bgcolor: "#f9f9f9" }}>
-                    {isSubQty ? "Sub Qty" : "Qty"}
-                  </TableCell>
-                  <TableCell sx={{ bgcolor: "#f9f9f9" }}>Type</TableCell>
-                  <TableCell sx={{ bgcolor: "#f9f9f9" }}>Project</TableCell>
-                  <TableCell sx={{ bgcolor: "#f9f9f9" }}>Location</TableCell>
-                  <TableCell sx={{ bgcolor: "#f9f9f9" }}>Reference</TableCell>
-                  <TableCell sx={{ bgcolor: "#f9f9f9" }}>Price</TableCell>
-                  <TableCell sx={{ bgcolor: "#f9f9f9" }}>New Qty</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {history.map((h, index) => {
-                  const qtyNum = parseFloat(h.qty);
-                  const qtyColor =
-                    qtyNum > 0 ? "#1a8f03ff" : qtyNum < 0 ? "red" : "inherit";
-                  return (
-                    <>
-                      <TableRow key={index} sx={{ alignItems: "start" }}>
-                        <TableCell>
-                          <Box>{h.date || "-"}</Box>
-                          <Box
-                            display={"flex"}
-                            alignContent={"center"}
-                            alignItems={"center"}
-                            mr={2}
-                          >
-                            {h?.user && (
-                              <>
-                                <IconUser size={18} />{" "}
-                                <Typography variant="body2">
-                                  {h?.user?.name}
+                            <TableCell
+                              sx={{
+                                fontWeight: 600,
+                              }}
+                            >
+                              <Box display="flex" alignItems="center">
+                                <Typography
+                                  className="f-14"
+                                  sx={{
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  {isSubQty && h.qty_in_pack
+                                    ? h.qty_in_pack
+                                    : (h.qty ?? 0)}
                                 </Typography>
-                              </>
-                            )}
-                          </Box>
-                        </TableCell>
 
-                        <TableCell
-                          sx={{
-                            fontWeight: "bold",
-                          }}
-                        >
-                          <Box display="flex" alignItems="center">
-                            <Typography
-                              className="f-14"
-                              sx={{
-                                fontWeight: "bold",
-                              }}
-                            >
-                              {isSubQty && h.qty_in_pack
-                                ? h.qty_in_pack
-                                : (h.qty ?? 0)}
-                            </Typography>
-
-                            <Typography
-                              color="text.secondary"
-                              className="f-14"
-                              fontWeight={"bold"}
-                              ml={0.5}
-                            >
-                              {isSubQty &&
-                                h.qty_in_pack &&
-                                `(${h.qty} ${h.pack_off_unit_name})`}
-                            </Typography>
-                          </Box>
-                        </TableCell>
-                        <TableCell>
-                          <Typography className="f-14" fontWeight={"bold"}>
-                            {h.order_type ?? "-"}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Tooltip title={h.project_name ?? ""}>
-                            <Typography
-                              color="text.secondary"
-                              className="f-14"
-                              fontWeight={"bold"}
-                              ml={0.5}
-                              sx={{
-                                display: "-webkit-box",
-                                WebkitBoxOrient: "vertical",
-                                WebkitLineClamp: 1,
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                wordBreak: "break-word",
-                                minWidth: "100px",
-                                width: "100%",
-                                maxWidth: "200px",
-                              }}
-                            >
-                              {h.project_name ?? "-"}
-                            </Typography>
-                          </Tooltip>
-                        </TableCell>
-                        <TableCell>
-                          <Tooltip title={h.address_name ?? ""}>
-                            <Typography
-                              color="text.secondary"
-                              className="f-14"
-                              fontWeight={"bold"}
-                              ml={0.5}
-                              sx={{
-                                display: "-webkit-box",
-                                WebkitBoxOrient: "vertical",
-                                WebkitLineClamp: 1,
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                wordBreak: "break-word",
-                                minWidth: "100px",
-                                width: "100%",
-                                maxWidth: "200px",
-                              }}
-                            >
-                              {h.address_name ?? "-"}
-                            </Typography>
-                          </Tooltip>
-                        </TableCell>
-                        <TableCell>
-                          <Tooltip
-                            title={h.reference ?? ""}
-                            placement="top"
-                            arrow
-                          >
-                            <Typography
-                              className="f-14"
-                              sx={{
-                                minWidth: "150px",
-                                width: "100%",
-                                maxWidth: "500px",
-                                display: "-webkit-box",
-                                WebkitBoxOrient: "vertical",
-                                WebkitLineClamp: 1,
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                lineHeight: 1.25,
-
-                                wordBreak: "break-word",
-                              }}
-                            >
-                              {h.reference || "-"}
-                            </Typography>
-                          </Tooltip>
-                        </TableCell>
-
-                        <TableCell>
-                          {h.price == null ||
-                          h.price == undefined ||
-                          Number.isNaN(h.price)
-                            ? 0
-                            : (h.price ?? "-")}
-                        </TableCell>
-
-                        <TableCell sx={{ fontWeight: "bold" }}>
-                          {isSubQty && h.new_qty_in_pack ? (
-                            <Box display="flex" alignItems="center" gap={1}>
-                              <Typography
-                                color={qtyColor}
-                                className="f-14"
-                                sx={{ fontWeight: "bold" }}
+                                <Typography
+                                  color="text.secondary"
+                                  className="f-14"
+                                  fontWeight={600}
+                                  ml={0.5}
+                                >
+                                  {isSubQty &&
+                                    h.qty_in_pack &&
+                                    `(${h.qty} ${h.pack_off_unit_name})`}
+                                </Typography>
+                              </Box>
+                            </TableCell>
+                            <TableCell>
+                              <Typography className="f-14" fontWeight={600}>
+                                {h.order_type ?? "-"}
+                              </Typography>
+                            </TableCell>
+                            <TableCell>
+                              <Tooltip title={h.project_name ?? ""}>
+                                <Typography
+                                  color="text.secondary"
+                                  className="f-14"
+                                  fontWeight={600}
+                                  ml={0.5}
+                                  sx={{
+                                    display: "-webkit-box",
+                                    WebkitBoxOrient: "vertical",
+                                    WebkitLineClamp: 1,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    wordBreak: "break-word",
+                                    minWidth: "100px",
+                                    width: "100%",
+                                    maxWidth: "200px",
+                                  }}
+                                >
+                                  {h.project_name ?? "-"}
+                                </Typography>
+                              </Tooltip>
+                            </TableCell>
+                            <TableCell>
+                              <Tooltip title={h.address_name ?? ""}>
+                                <Typography
+                                  color="text.secondary"
+                                  className="f-14"
+                                  fontWeight={600}
+                                  ml={0.5}
+                                  sx={{
+                                    display: "-webkit-box",
+                                    WebkitBoxOrient: "vertical",
+                                    WebkitLineClamp: 1,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    wordBreak: "break-word",
+                                    minWidth: "100px",
+                                    width: "100%",
+                                    maxWidth: "200px",
+                                  }}
+                                >
+                                  {h.address_name ?? "-"}
+                                </Typography>
+                              </Tooltip>
+                            </TableCell>
+                            <TableCell>
+                              <Tooltip
+                                title={h.reference ?? ""}
+                                placement="top"
+                                arrow
                               >
-                                {Number(h.qty_in_pack || 0).toFixed(2)}
-                              </Typography>
-                              <Typography className="f-14" fontWeight="bold">
-                                ({Number(h.new_qty_in_pack || 0).toFixed(2)})
-                              </Typography>
-                            </Box>
-                          ) : (
-                            // <Typography color={qtyColor} className="f-14" sx={{ fontWeight: "bold" }}>
-                            //   {Number(h.new_qty || 0).toFixed(2)}
-                            // </Typography>
-                            <Box display="flex" alignItems="center" gap={1}>
-                              <Typography
-                                color={qtyColor}
-                                className="f-14"
-                                sx={{ fontWeight: "bold" }}
-                              >
-                                {Number(h.qty_in_pack || 0).toFixed(2)}
-                              </Typography>
-                              <Typography className="f-14" fontWeight="bold">
-                                ({Number(h.new_qty || 0).toFixed(2)})
-                              </Typography>
-                            </Box>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    </>
-                  );
-                })}
-              </TableBody>
-            </Table>
-            </TableContainer>
-          )}
+                                <Typography
+                                  className="f-14"
+                                  sx={{
+                                    minWidth: "150px",
+                                    width: "100%",
+                                    maxWidth: "500px",
+                                    display: "-webkit-box",
+                                    WebkitBoxOrient: "vertical",
+                                    WebkitLineClamp: 1,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    lineHeight: 1.25,
+
+                                    wordBreak: "break-word",
+                                  }}
+                                >
+                                  {h.reference || "-"}
+                                </Typography>
+                              </Tooltip>
+                            </TableCell>
+
+                            <TableCell>
+                              {h.price == null ||
+                              h.price == undefined ||
+                              Number.isNaN(h.price)
+                                ? 0
+                                : (h.price ?? "-")}
+                            </TableCell>
+
+                            <TableCell sx={{ fontWeight: 600 }}>
+                              {isSubQty && h.new_qty_in_pack ? (
+                                <Box display="flex" alignItems="center" gap={1}>
+                                  <Typography
+                                    color={qtyColor}
+                                    className="f-14"
+                                    sx={{ fontWeight: 600 }}
+                                  >
+                                    {Number(h.qty_in_pack || 0).toFixed(2)}
+                                  </Typography>
+                                  <Typography className="f-14" fontWeight={600}>
+                                    ({Number(h.new_qty_in_pack || 0).toFixed(2)})
+                                  </Typography>
+                                </Box>
+                              ) : (
+                                // <Typography color={qtyColor} className="f-14" sx={{ fontWeight: 600 }}>
+                                //   {Number(h.new_qty || 0).toFixed(2)}
+                                // </Typography>
+                                <Box display="flex" alignItems="center" gap={1}>
+                                  <Typography
+                                    color={qtyColor}
+                                    className="f-14"
+                                    sx={{ fontWeight: 600 }}
+                                  >
+                                    {Number(h.qty_in_pack || 0).toFixed(2)}
+                                  </Typography>
+                                  <Typography className="f-14" fontWeight={600}>
+                                    ({Number(h.new_qty || 0).toFixed(2)})
+                                  </Typography>
+                                </Box>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        </>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+          </Box>
         </Drawer>
 
         {/* Edit stock */}

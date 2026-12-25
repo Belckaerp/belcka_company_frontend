@@ -1,4 +1,5 @@
 'use client';
+import {pageTabsSx} from '@/utils/theme/compactTokens';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
     Box,
@@ -92,7 +93,7 @@ const ActionCentre: React.FC = () => {
     const [section, setSection] = useState<Section>('queue');
     const [focus, setFocus] = useState<Focus>('all');
     const [search, setSearch] = useState('');
-    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 50});
+    const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
     const [reviewId, setReviewId] = useState<number | null>(null);
     const [checklistId, setChecklistId] = useState<number | null>(null);
 
@@ -104,7 +105,6 @@ const ActionCentre: React.FC = () => {
         if (tab === 'checks' || tab === 'register') setSection(tab);
         if (id) setReviewId(id);
         if (id || tab) router.replace('/apps/vehicles/action-centre', {scroll: false});
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     const [registerFilter, setRegisterFilter] = useState<'open' | 'all'>('open');
 
@@ -228,8 +228,7 @@ const ActionCentre: React.FC = () => {
         else if (a.target.type === 'expenses') router.push('/apps/vehicles/expenses');
         else if (a.target.type === 'drivers') router.push('/apps/vehicles/drivers');
         else if (a.target.type === 'conflicts') router.push('/apps/vehicles/road-costs?tab=conflicts');
-        else
-            router.push(vehicleDetailUrl(a.target.vehicleId, a.target.tab));
+        else router.push(vehicleDetailUrl(a.target.vehicleId, a.target.tab));
     };
 
     const columnHelper = createColumnHelper<ActionRow>();
@@ -387,7 +386,7 @@ const ActionCentre: React.FC = () => {
             <FleetNav refresh={navRefresh} onSummary={setSummary} />
 
             <Box px={2} pt={2}>
-                <Typography variant="h5" fontWeight={700}>
+                <Typography variant="h5" fontWeight={600}>
                     Action Centre
                 </Typography>
                 <Typography variant="body2" color="textSecondary">
@@ -396,7 +395,7 @@ const ActionCentre: React.FC = () => {
                 </Typography>
             </Box>
 
-            <Tabs value={section} onChange={(_, v: Section) => setSection(v)} sx={{px: 2, mt: 1}}>
+            <Tabs value={section} onChange={(_, v: Section) => setSection(v)} sx={[pageTabsSx, {mt: 1}]}>
                 <Tab value="queue" label={`To do (${summary?.actions ?? 0})`} />
                 <Tab
                     value="checks"
@@ -461,7 +460,7 @@ const ActionCentre: React.FC = () => {
             {section === 'checks' && (
                 <Box p={2} display="flex" flexDirection="column" gap={3}>
                     <Box>
-                        <Typography variant="h6" fontWeight={700}>
+                        <Typography variant="h6" fontWeight={500}>
                             Today
                         </Typography>
                         <Typography variant="body2" color="textSecondary" mb={1.5}>
@@ -543,7 +542,7 @@ const ActionCentre: React.FC = () => {
                         </Grid>
                     </Box>
                     <Box>
-                        <Typography variant="h6" fontWeight={700} mb={1.5}>
+                        <Typography variant="h6" fontWeight={500} mb={1.5}>
                             Last 14 days
                         </Typography>
                         <RecordTable
@@ -598,7 +597,11 @@ const ActionCentre: React.FC = () => {
                         <Typography variant="body2" color="textSecondary">
                             Every defect and accident, with what was done about it.
                         </Typography>
-                        <Tabs value={registerFilter} onChange={(_, v) => setRegisterFilter(v)} sx={{minHeight: 0}}>
+                        <Tabs
+                            value={registerFilter}
+                            onChange={(_, v) => setRegisterFilter(v)}
+                            sx={[pageTabsSx, {px: 0, minHeight: 0}]}
+                        >
                             <Tab value="open" label="Open" sx={{minHeight: 0, py: 1}} />
                             <Tab value="all" label="All" sx={{minHeight: 0, py: 1}} />
                         </Tabs>
