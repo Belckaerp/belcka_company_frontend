@@ -621,7 +621,7 @@ export default function Expenses({expenseId, onClose, onMutated, attachmentsOnly
                                 <Stack direction="row" spacing={1} alignItems="center" mb={0.5}>
                                     <IconCamper size={18} color="#666"/>
                                     <Typography variant="caption" color="text.secondary">
-                                        Car Register Number
+                                        Car Register Number{editing && <Box component="span" sx={{color: "error.main"}}> *</Box>}
                                     </Typography>
                                 </Stack>
                                 {editing ? (

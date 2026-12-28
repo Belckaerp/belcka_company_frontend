@@ -31,6 +31,7 @@ export type ExpenseApiRow = {
     team_name?: string | null;
     address_id?: number;
     address_name?: string | null;
+    category_section?: string | null; // procurement | vehicle
     is_vehicle_category?: boolean | null;
     car_register_number?: string | null;
     note?: string | null;

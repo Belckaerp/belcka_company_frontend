@@ -117,7 +117,7 @@ const userAvatar = (
     />
 );
 
-const EditFieldRow = ({label, children, alignItems = 'center'}: { label: string; children: React.ReactNode; alignItems?: 'center' | 'flex-start'; }) => (
+const EditFieldRow = ({label, children, alignItems = 'center', required = false}: { label: string; children: React.ReactNode; alignItems?: 'center' | 'flex-start'; required?: boolean; }) => (
     <Box
         display="grid"
         gridTemplateColumns={{xs: '1fr', sm: '150px 1fr'}}
@@ -126,6 +126,7 @@ const EditFieldRow = ({label, children, alignItems = 'center'}: { label: string;
     >
         <Typography variant="body2" fontWeight={600} color="#1a1a1a">
             {label}
+            {required && <Box component="span" sx={{color: "error.main"}}> *</Box>}
         </Typography>
         {children}
     </Box>
@@ -737,7 +738,7 @@ const ExpenseDetailsDrawer = ({open, onClose, expense, projects = [], addresses 
                                         </EditFieldRow>
 
                                         {isVehicleCategory && (
-                                            <EditFieldRow label="Car Register Number">
+                                            <EditFieldRow label="Car Register Number" required>
                                                 <TextField
                                                     value={form.car_register_number}
                                                     onChange={(e) =>

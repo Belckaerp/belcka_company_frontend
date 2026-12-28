@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { Box, Button, Dialog, Divider, IconButton, Stack, Tooltip } from "@mui/material";
+import { Box, Button, Dialog, Divider, IconButton, MenuItem, Select, Stack, Tooltip } from "@mui/material";
 import { createColumnHelper } from "@tanstack/react-table";
 import { IconArchive, IconPencil, IconPlus, IconX } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -8,7 +8,7 @@ import { useSession } from "next-auth/react";
 import { User } from "next-auth";
 import { useTranslation } from "react-i18next";
 import api from "@/utils/axios";
-import IOSSwitch from "@/app/components/common/IOSSwitch";
+import { CATEGORY_SECTIONS, CategorySection, categorySection } from "../section";
 import { useServerTable } from "@/hooks/useServerTable";
 import TablePaginationFooter from "@/app/components/common/TablePaginationFooter";
 import { usePersistentColumnVisibility } from "@/hooks/usePersistentColumnVisibility";
@@ -23,14 +23,14 @@ import ArchiveExpenseCategory from "../archive";
 
 // System Administration › General › Expense categories, in the client's list look (bookkeeper-general/Expense Category):
 // a toolbar with search (Archive while rows are selected), Columns, Archived and Add category, then the table
-// (Image | Name | Vehicle | Actions) and the paging footer. Edit and Archive are direct row buttons; add / edit open
+// (Image | Name | Show in | Actions) and the paging footer. Edit and Archive are direct row buttons; add / edit open
 // the client's centred modal. Same APIs as before.
 
 export type ExpenseCategoryList = {
   id: number;
   name: string;
   company_name?: string;
-  is_vehicle_category?: boolean;
+  section?: string;
   image_url?: string;
   thumb_url?: string;
 };
@@ -81,23 +81,24 @@ const ExpenseCategoryListPage = () => {
     }
   };
 
-  const toggleVehicle = async (item: ExpenseCategoryList) => {
-    if (togglingIds.has(item.id)) return;
+  // Show in dropdown: which section's expense list (project Procurement or Vehicles) shows this category's expenses.
+  const changeSection = async (item: ExpenseCategoryList, section: CategorySection) => {
+    if (togglingIds.has(item.id) || section === categorySection(item)) return;
     setTogglingIds((prev) => new Set(prev).add(item.id));
     try {
       const res = await api.post("expense-categories/toggle-change", {
         id: item.id,
-        is_vehicle_category: !item.is_vehicle_category,
+        section,
         company_id: company?.company_id,
       });
       if (res.data.IsSuccess === true) {
-        toast.success(t("Vehicle category status updated successfully"));
+        toast.success(t("Expense category updated successfully"));
         fetchExpenseCategories();
       } else {
         toast.error(res.data.message || t("Failed to update"));
       }
     } catch {
-      toast.error(t("Failed to update vehicle status"));
+      toast.error(t("Failed to update"));
     } finally {
       setTogglingIds((prev) => {
         const next = new Set(prev);
@@ -152,29 +153,42 @@ const ExpenseCategoryListPage = () => {
     columnHelper.accessor("name", {
       id: "name",
       header: () => t("Name"),
+      meta: { width: 280 },
       cell: ({ row }) => (
         <Box component="span" sx={{ fontSize: ".875rem", fontWeight: 500, color: "#11142d" }}>
           {row.original.name ?? "-"}
         </Box>
       ),
     }),
-    columnHelper.accessor("is_vehicle_category", {
-      id: "is_vehicle_category",
-      header: () => t("Vehicle"),
-      meta: { width: 120 },
+    columnHelper.display({
+      id: "show_in",
+      header: () => t("Show in"),
+      meta: { width: 170 },
       cell: ({ row }) => (
-        <IOSSwitch
-          checked={row.original.is_vehicle_category ?? false}
+        <Select
+          size="small"
+          value={categorySection(row.original)}
           disabled={togglingIds.has(row.original.id)}
-          onChange={() => toggleVehicle(row.original)}
-          inputProps={{ "aria-label": `${t("Vehicle")} ${row.original.name}` }}
-        />
+          onClick={(e) => e.stopPropagation()}
+          // the menu is portalled but its clicks still bubble to the row (which opens the edit form)
+          MenuProps={{ onClick: (e) => e.stopPropagation() }}
+          onChange={(e) => changeSection(row.original, e.target.value as CategorySection)}
+          inputProps={{ "aria-label": `${t("Show in")} ${row.original.name}` }}
+          sx={{ height: 34, width: 150, borderRadius: "7px", fontSize: ".85rem", "& .MuiOutlinedInput-notchedOutline": { borderColor: "#dce0e4" } }}
+        >
+          {CATEGORY_SECTIONS.map((s) => (
+            <MenuItem key={s.value} value={s.value}>
+              {t(s.label)}
+            </MenuItem>
+          ))}
+        </Select>
       ),
     }),
     columnHelper.display({
       id: "actions",
       header: () => t("Actions"),
-      meta: { width: 100 },
+      // the only auto column: takes the spare width, so the columns sit together on the left
+      meta: { width: "auto" },
       cell: ({ row }) => (
         <Stack direction="row" gap="4px">
           <Tooltip title={t("Edit")}>

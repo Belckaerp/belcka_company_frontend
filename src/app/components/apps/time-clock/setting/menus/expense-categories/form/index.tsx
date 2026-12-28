@@ -1,17 +1,17 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Box, Button, CircularProgress, Slider, TextField, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, MenuItem, Select, Slider, TextField, Typography } from "@mui/material";
 import { IconPhotoPlus } from "@tabler/icons-react";
 import { useDropzone } from "react-dropzone";
 import toast from "react-hot-toast";
 import Cropper from "react-easy-crop";
 import { useTranslation } from "react-i18next";
 import api from "@/utils/axios";
-import IOSSwitch from "@/app/components/common/IOSSwitch";
+import { CATEGORY_SECTIONS, CategorySection, DEFAULT_CATEGORY_SECTION, categorySection } from "../section";
 import { ModalField, ModalShell, modalPrimaryBtnSx, modalTextBtnSx } from "@/app/components/apps/surveys/shared/FormModal";
 
-// Add / edit an expense category in the client's centred modal: Name, the Vehicle category switch and the image
+// Add / edit an expense category in the client's centred modal: Name, Show in (Procurement or Vehicles) and the image
 // (pick or drop, then crop square). Same APIs as the old drawers: expense-categories/get?category_id= to load,
 // expense-categories/create (POST) and expense-categories/update (PUT), multipart with the cropped image.
 
@@ -53,7 +53,7 @@ const ExpenseCategoryForm: React.FC<Props> = ({ open, categoryId, companyId, onC
   const isEdit = !!categoryId;
 
   const [name, setName] = useState("");
-  const [isVehicle, setIsVehicle] = useState(false);
+  const [section, setSection] = useState<CategorySection>(DEFAULT_CATEGORY_SECTION);
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [rowCompanyId, setRowCompanyId] = useState<number | string | null | undefined>(companyId);
@@ -70,7 +70,7 @@ const ExpenseCategoryForm: React.FC<Props> = ({ open, categoryId, companyId, onC
   useEffect(() => {
     if (!open) return;
     setName("");
-    setIsVehicle(false);
+    setSection(DEFAULT_CATEGORY_SECTION);
     setImage(null);
     setPreview(null);
     setRowCompanyId(companyId);
@@ -86,7 +86,7 @@ const ExpenseCategoryForm: React.FC<Props> = ({ open, categoryId, companyId, onC
           return;
         }
         setName(c.name || "");
-        setIsVehicle(!!c.is_vehicle_category);
+        setSection(categorySection(c));
         setPreview(c.image_url || null);
         setRowCompanyId(c.company_id || companyId);
       })
@@ -132,7 +132,7 @@ const ExpenseCategoryForm: React.FC<Props> = ({ open, categoryId, companyId, onC
       if (isEdit) payload.append("id", String(categoryId));
       payload.append("name", name);
       payload.append("company_id", String(rowCompanyId ?? ""));
-      payload.append("is_vehicle_category", String(isVehicle));
+      payload.append("section", section);
       if (image) payload.append("image", image);
 
       const config = { headers: { "Content-Type": "multipart/form-data" } };
@@ -184,19 +184,24 @@ const ExpenseCategoryForm: React.FC<Props> = ({ open, categoryId, companyId, onC
               <TextField fullWidth autoFocus placeholder={t("e.g. Fuel")} value={name} onChange={(e) => setName(e.target.value)} />
             </ModalField>
 
-            {/* Vehicle category: a switch row, as the settings cards */}
-            <Box
-              component="label"
-              sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", p: "12px 14px", border: "1px solid #e0e3e6", borderRadius: "9px", bgcolor: "#fff", cursor: "pointer" }}
+            {/* Show in: which section's expense list shows this category. Bookkeeper > Expenses shows every category. */}
+            <ModalField
+              label={t("Show in")}
+              hint={t(CATEGORY_SECTIONS.find((s) => s.value === section)?.hint ?? "")}
             >
-              <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontSize: ".9rem", fontWeight: 500, color: "#11142d", lineHeight: 1.5 }}>{t("Vehicle category")}</Typography>
-                <Typography sx={{ fontSize: ".8rem", color: "#777e89", lineHeight: 1.5 }}>
-                  {t("Asks for the car registration and shows these expenses in Vehicles > Expenses")}
-                </Typography>
-              </Box>
-              <IOSSwitch checked={isVehicle} onChange={(e) => setIsVehicle(e.target.checked)} />
-            </Box>
+              <Select
+                fullWidth
+                value={section}
+                onChange={(e) => setSection(e.target.value as CategorySection)}
+                inputProps={{ "aria-label": t("Show in") }}
+              >
+                {CATEGORY_SECTIONS.map((s) => (
+                  <MenuItem key={s.value} value={s.value}>
+                    {t(s.label)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </ModalField>
 
             <ModalField label={t("Image")} hint={t("JPG or PNG, cropped square")}>
               <Box

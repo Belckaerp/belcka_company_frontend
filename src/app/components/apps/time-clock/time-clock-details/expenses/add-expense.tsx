@@ -631,7 +631,7 @@ const AddExpense: React.FC<{ onClose: () => void; userId: number; companyId: num
                     {isVehicleCategory && (
                         <Box display="grid" gridTemplateColumns="140px 1fr" alignItems="center" gap={2}>
                             <Typography variant="body2" fontWeight={600} color="#1a1a1a">
-                                Car Register Number
+                                Car Register Number<Box component="span" sx={{color: "error.main"}}> *</Box>
                             </Typography>
                             <CustomTextField
                                 id="name"
