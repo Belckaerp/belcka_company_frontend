@@ -911,7 +911,7 @@ const ExpenseList = ({
             if (filters.team_id) url += `&team_id=${filters.team_id}`;
             if (activeTab !== 'all') url += `&status=${activeTab}`;
             if (!projectId) url += '&filters_for=expense_list';
-            // Commercial (project) view: car related expenses live in Fleet.
+            // Commercial (project) view: only categories switched on for Commercial (expense category settings).
             if (projectId) url += '&hide_vehicle=1';
 
             const activeSorting = sorting[0] ?? getDefaultExpenseSorting()[0];
