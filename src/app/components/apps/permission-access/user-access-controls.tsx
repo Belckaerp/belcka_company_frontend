@@ -9,29 +9,29 @@ import {
     DialogTitle,
     IconButton,
     MenuItem,
+    Select,
     Stack,
     TableCell,
     Tooltip,
     Typography,
 } from '@mui/material';
-import {IconHelpCircle, IconX} from '@tabler/icons-react';
+import {IconHelpCircle, IconTrash, IconX} from '@tabler/icons-react';
 import {User} from 'next-auth';
 import {useSession} from 'next-auth/react';
 import toast from 'react-hot-toast';
-import IOSSwitch from '@/app/components/common/IOSSwitch';
 import CustomTextField from '@/app/components/forms/theme-elements/CustomTextField';
 import CustomSelect from '@/app/components/forms/theme-elements/CustomSelect';
 import api from '@/utils/axios';
 
-// The User Access columns (multiple check-in, check-in, admin, penalty and geofence settings, remove account) for the
-// Permission Access → Users list. Same APIs and rules as System Administration → Admin General → User Access.
+// The User Access columns (penalty and geofence settings) and the bulk actions on the selected users
+// (admin, penalty / geofence setting, remove account) for the Permission Access → Users list.
+// Same APIs and rules as System Administration → Admin General → User Access. Multiple check-in and check-in are
+// App permissions of the user's set (Permission Sets → App permissions → Users).
 
 type AccessRow = {
     id: number;
     name: string;
     user_role_id: number;
-    is_multi_task?: boolean;
-    is_check_in?: boolean;
     is_company_owner?: boolean;
     supervisor_team_id?: number | null;
     supervisor_team_name?: string | null;
@@ -42,35 +42,78 @@ type AccessRow = {
     is_stop_inside_boundary?: boolean;
 };
 
-type GeofenceField =
+type SettingField =
     | 'is_autostop_work_penalty'
     | 'is_outside_boundary_penalty'
     | 'is_location_restricted'
     | 'is_start_inside_boundary'
     | 'is_stop_inside_boundary';
 
-type Section = 'penalty' | 'geofence';
+// What user/update-geofence-penalty-settings expects for each field user/get-user-lists returns.
+const API_KEYS: Record<SettingField, string> = {
+    is_autostop_work_penalty: 'auto_stop_work_penalty',
+    is_outside_boundary_penalty: 'stop_work_outside_penalty',
+    is_location_restricted: 'geofence_main_setting',
+    is_start_inside_boundary: 'start_work_within_geofence',
+    is_stop_inside_boundary: 'stop_work_within_geofence',
+};
 
-const SECTION_TITLES: Record<Section, string> = {penalty: 'Penalty Setting', geofence: 'Geofence Setting'};
+// A setting group is one dropdown over several flags; each option sets all of the group's flags, the first is all off.
+type GroupOption = {value: string; label: string; flags: Partial<Record<SettingField, boolean>>};
+type SettingGroup = {id: 'penalty' | 'geofence'; title: string; help: string; options: GroupOption[]};
 
-// `apiKey` is what user/update-geofence-penalty-settings expects, `field` is what user/get-user-lists returns.
-// Start/stop within geofence only apply while the geofence main setting is on; turning main off clears them.
-type GeofenceSetting = {id: string; section: Section; apiKey: string; field: GeofenceField; shortLabel: string; label: string; requiresMain?: boolean};
-
-const GEOFENCE_SETTINGS: GeofenceSetting[] = [
-    {id: 'autoStopWorkPenalty', section: 'penalty', apiKey: 'auto_stop_work_penalty', field: 'is_autostop_work_penalty', shortLabel: 'Auto stop', label: 'Automatically stop work penalty'},
-    {id: 'stopWorkOutsidePenalty', section: 'penalty', apiKey: 'stop_work_outside_penalty', field: 'is_outside_boundary_penalty', shortLabel: 'Outside area', label: 'Stop work outside of working area penalty'},
-    {id: 'geofenceMainSetting', section: 'geofence', apiKey: 'geofence_main_setting', field: 'is_location_restricted', shortLabel: 'Geofence', label: 'Geofence main setting'},
-    {id: 'startWorkWithinGeofence', section: 'geofence', apiKey: 'start_work_within_geofence', field: 'is_start_inside_boundary', shortLabel: 'Start work', label: 'Only allow to start work within geofence boundary', requiresMain: true},
-    {id: 'stopWorkWithinGeofence', section: 'geofence', apiKey: 'stop_work_within_geofence', field: 'is_stop_inside_boundary', shortLabel: 'Stop work', label: 'Only allow to stop work within geofence boundary', requiresMain: true},
+// Geofence: start / stop within geofence only apply while the main setting is on, so Off clears them too. Every
+// main-on combination stays (Geofence on = main on, start / stop off): Teams → geofence settings copy the team's
+// start / stop to the members whose main setting is on.
+const SETTING_GROUPS: SettingGroup[] = [
+    {
+        id: 'penalty',
+        title: 'Penalty Setting',
+        help: 'Auto stop: automatically stop work penalty. Outside area: stop work outside of working area penalty.',
+        options: [
+            {value: 'none', label: 'None', flags: {is_autostop_work_penalty: false, is_outside_boundary_penalty: false}},
+            {value: 'autostop', label: 'Auto stop', flags: {is_autostop_work_penalty: true, is_outside_boundary_penalty: false}},
+            {value: 'outside', label: 'Outside area', flags: {is_autostop_work_penalty: false, is_outside_boundary_penalty: true}},
+            {value: 'both', label: 'Both', flags: {is_autostop_work_penalty: true, is_outside_boundary_penalty: true}},
+        ],
+    },
+    {
+        id: 'geofence',
+        title: 'Geofence Setting',
+        help: 'Geofence on: geofence main setting. Start work / Stop work: only allow to start / stop work within the geofence boundary.',
+        options: [
+            {value: 'off', label: 'Off', flags: {is_location_restricted: false, is_start_inside_boundary: false, is_stop_inside_boundary: false}},
+            {value: 'on', label: 'Geofence on', flags: {is_location_restricted: true, is_start_inside_boundary: false, is_stop_inside_boundary: false}},
+            {value: 'start', label: 'Start work', flags: {is_location_restricted: true, is_start_inside_boundary: true, is_stop_inside_boundary: false}},
+            {value: 'stop', label: 'Stop work', flags: {is_location_restricted: true, is_start_inside_boundary: false, is_stop_inside_boundary: true}},
+            {value: 'both', label: 'Both', flags: {is_location_restricted: true, is_start_inside_boundary: true, is_stop_inside_boundary: true}},
+        ],
+    },
 ];
 
-const SECTIONS: Section[] = ['penalty', 'geofence'];
+const flagEntries = (option: GroupOption) => Object.entries(option.flags) as [SettingField, boolean][];
+
+// The option matching the user's flags; anything else (e.g. start / stop left on with the main setting off) shows as off.
+const optionOf = (row: AccessRow, group: SettingGroup) =>
+    group.options.find((o) => flagEntries(o).every(([field, value]) => Boolean(row[field]) === value)) ?? group.options[0];
+
+const optionByValue = (group: SettingGroup, value: string) => group.options.find((o) => o.value === value) ?? group.options[0];
+
+const payloadOf = (option: GroupOption) => Object.fromEntries(flagEntries(option).map(([field, value]) => [API_KEYS[field], value]));
+
+type AdminAction = 'make' | 'remove';
+
+const ADMIN_OPTIONS: {value: AdminAction; label: string}[] = [
+    {value: 'make', label: 'Make admin'},
+    {value: 'remove', label: 'Remove admin'},
+];
+
+const isAdminRow = (row: AccessRow) => Number(row.user_role_id) === 1;
 
 const closeIconSx = {position: 'absolute', right: 8, top: 8, color: (theme: any) => theme.palette.grey[500]} as const;
 
 /**
- * Loads the User Access data and returns the table pieces: header cells (two header rows), the cells of a user's row,
+ * Loads the User Access data and returns the table pieces: header cells, the cells of a user's row, the bulk actions
  * and the dialogs. onUsersChanged runs after a change that alters a user's set or list (admin made / removed, archived).
  */
 export const useUserAccessControls = (onUsersChanged: () => void) => {
@@ -79,13 +122,12 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
 
     const [rows, setRows] = useState<AccessRow[]>([]);
     const [isAdmin, setIsAdmin] = useState(false);
-    const [multiSavingId, setMultiSavingId] = useState<number | null>(null);
-    const [checkinSavingId, setCheckinSavingId] = useState<number | null>(null);
-    const [adminSavingId, setAdminSavingId] = useState<number | null>(null);
-    const [geofenceSavingKey, setGeofenceSavingKey] = useState<string | null>(null);
-    const [bulkGeofence, setBulkGeofence] = useState<{setting: GeofenceSetting; checked: boolean; userIds: number[]} | null>(null);
+    const [bulkAdmin, setBulkAdmin] = useState<{action: AdminAction; users: AccessRow[]} | null>(null);
+    const [adminSaving, setAdminSaving] = useState(false);
+    const [settingSavingKey, setSettingSavingKey] = useState<string | null>(null);
+    const [bulkSetting, setBulkSetting] = useState<{group: SettingGroup; option: GroupOption; userIds: number[]} | null>(null);
     const [bulkSaving, setBulkSaving] = useState(false);
-    const [removeAdminUser, setRemoveAdminUser] = useState<AccessRow | null>(null);
+    const [bulkArchive, setBulkArchive] = useState<AccessRow[] | null>(null);
     const [userToArchive, setUserToArchive] = useState<AccessRow | null>(null);
     const [archiveLoading, setArchiveLoading] = useState(false);
     const [supervisorReplacementOpen, setSupervisorReplacementOpen] = useState(false);
@@ -124,54 +166,6 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
         onUsersChanged();
     };
 
-    const handleToggleMultiCheckin = async (target: AccessRow, checked: boolean) => {
-        if (!user?.company_id || multiSavingId) return;
-        const previous = rows;
-        setMultiSavingId(target.id);
-        patchRows([target.id], () => ({is_multi_task: checked}));
-        try {
-            const res = await api.post('setting/change-bulk-multi-task', {
-                company_id: Number(user.company_id),
-                users: [{id: Number(target.id), is_multi_task: checked}],
-            });
-            if (!res.data?.IsSuccess) {
-                setRows(previous);
-                toast.error(res.data?.message || 'Failed to update user check-in permission');
-                return;
-            }
-            toast.success(res.data?.message || 'User check-in permission updated');
-        } catch (error: any) {
-            setRows(previous);
-            toast.error(error?.response?.data?.message || 'Failed to update user check-in permission');
-        } finally {
-            setMultiSavingId(null);
-        }
-    };
-
-    const handleToggleCheckin = async (target: AccessRow, checked: boolean) => {
-        if (!user?.company_id || checkinSavingId) return;
-        const previous = rows;
-        setCheckinSavingId(target.id);
-        patchRows([target.id], () => ({is_check_in: checked}));
-        try {
-            const res = await api.post('user/change-bulk-checkin', {
-                company_id: Number(user.company_id),
-                users: [{id: Number(target.id), is_check_in: checked}],
-            });
-            if (!res.data?.IsSuccess) {
-                setRows(previous);
-                toast.error(res.data?.message || 'Failed to update check-in');
-                return;
-            }
-            toast.success(res.data.message);
-        } catch (error) {
-            setRows(previous);
-            console.error('Failed to update check-in', error);
-        } finally {
-            setCheckinSavingId(null);
-        }
-    };
-
     const askOtp = (message = 'Enter OTP'): Promise<string | null> =>
         new Promise((resolve) => {
             setOtpValue('');
@@ -198,85 +192,89 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
         }
     };
 
-    const handleMakeAdmin = async (target: AccessRow) => {
-        if (!isAdmin || adminSavingId) return;
-        setAdminSavingId(target.id);
-        let shouldRefresh = false;
-        try {
-            const payload = {company_id: user.company_id, user_id: target.id};
-            const res = await api.post('company/make-admin', payload);
-
-            if (res.data?.requires_otp) {
-                setAdminSavingId(null);
-                const otp = await askOtp(
-                    res.data.message || `Please verify OTP from ${res.data.company_created_by_name || 'Company Owner'}.`,
-                );
-                if (otp === null) return;
-                if (!otp.trim()) {
-                    toast.error('OTP is required');
-                    return;
-                }
-                setAdminSavingId(target.id);
-                const verifyRes = await api.post('company/make-admin', {...payload, otp: otp.trim()});
-                if (!verifyRes.data.IsSuccess) {
-                    toast.error(verifyRes.data.message || 'Invalid OTP');
-                    return;
-                }
-                toast.success(verifyRes.data.message);
-                await refreshLoggedInUserRole();
-                shouldRefresh = true;
-                return;
-            }
-
-            if (res.data.IsSuccess) {
-                toast.success(res.data.message);
-                await refreshLoggedInUserRole();
-                shouldRefresh = true;
-            }
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setAdminSavingId(null);
-            if (shouldRefresh) refreshAfterUserChange();
+    // Make admin: the selected users who aren't admins (any admin can). Remove admin: the selected admins except the
+    // company owner (only the company owner can).
+    const openBulkAdmin = (action: AdminAction, selectedIds: number[]) => {
+        const selectedRows = selectedIds.map((id) => byId.get(Number(id))).filter((r): r is AccessRow => !!r);
+        const users =
+            action === 'make'
+                ? selectedRows.filter((r) => !isAdminRow(r))
+                : selectedRows.filter((r) => isAdminRow(r) && !r.is_company_owner);
+        if (!users.length) {
+            toast(action === 'make' ? 'The selected user(s) are already admins' : 'No removable admins in the selection');
+            return;
         }
+        setBulkAdmin({action, users});
     };
 
-    const handleRemoveAdmin = async () => {
-        if (!removeAdminUser) return;
-        setAdminSavingId(removeAdminUser.id);
+    // One OTP from the company owner makes all of them admin.
+    const makeAdmins = async (userIds: number[]) => {
+        const payload = {company_id: user.company_id, user_ids: userIds};
+        const res = await api.post('company/make-admin', payload);
+        if (!res.data?.requires_otp) return Boolean(res.data?.IsSuccess);
+
+        setBulkAdmin(null);
+        const otp = await askOtp(res.data.message || `Please verify OTP from ${res.data.company_created_by_name || 'Company Owner'}.`);
+        if (otp === null) return false;
+        if (!otp.trim()) {
+            toast.error('OTP is required');
+            return false;
+        }
+        const verifyRes = await api.post('company/make-admin', {...payload, otp: otp.trim()});
+        if (!verifyRes.data.IsSuccess) {
+            toast.error(verifyRes.data.message || 'Invalid OTP');
+            return false;
+        }
+        toast.success(verifyRes.data.message);
+        return true;
+    };
+
+    // remove-admin takes one user: one call per admin.
+    const removeAdmins = async (userIds: number[]) => {
+        let removed = 0;
+        for (const userId of userIds) {
+            try {
+                const res = await api.post('company/remove-admin', {company_id: user.company_id, user_id: userId});
+                if (res.data.IsSuccess) removed += 1;
+                else toast.error(res.data.message);
+            } catch (error) {
+                console.error('Failed to remove admin', error);
+            }
+        }
+        if (removed) toast.success(`${removed} admin(s) removed`);
+        return removed > 0;
+    };
+
+    const handleBulkAdmin = async () => {
+        if (!bulkAdmin || !user?.company_id) return;
+        const {action, users} = bulkAdmin;
+        const userIds = users.map((r) => r.id);
+        setAdminSaving(true);
+        let changed = false;
         try {
-            const res = await api.post('company/remove-admin', {company_id: user.company_id, user_id: removeAdminUser.id});
-            if (res.data.IsSuccess) {
-                toast.success(res.data.message);
-                setRemoveAdminUser(null);
+            changed = action === 'make' ? await makeAdmins(userIds) : await removeAdmins(userIds);
+            setBulkAdmin(null);
+        } catch (error) {
+            console.error('Failed to update admins', error);
+        } finally {
+            setAdminSaving(false);
+            if (changed) {
                 await refreshLoggedInUserRole();
                 refreshAfterUserChange();
-            } else {
-                toast.error(res.data.message);
             }
-        } catch (error: any) {
-            console.error(error);
-            toast.error(error.response?.data?.message || 'Something went wrong!');
-        } finally {
-            setAdminSavingId(null);
         }
     };
 
-    const handleToggleGeofence = async (target: AccessRow, setting: GeofenceSetting, checked: boolean) => {
-        if (!user?.company_id || geofenceSavingKey) return;
-        const clearsDependents = setting.field === 'is_location_restricted' && !checked;
+    const handleSetSetting = async (target: AccessRow, group: SettingGroup, option: GroupOption) => {
+        if (!user?.company_id || settingSavingKey) return;
         const previous = rows;
-        setGeofenceSavingKey(`${target.id}-${setting.id}`);
-        patchRows([target.id], () => ({
-            [setting.field]: checked,
-            ...(clearsDependents && {is_start_inside_boundary: false, is_stop_inside_boundary: false}),
-        }));
+        setSettingSavingKey(`${target.id}-${group.id}`);
+        patchRows([target.id], () => option.flags);
         try {
             const res = await api.post('user/update-geofence-penalty-settings', {
                 user_id: Number(target.id),
                 company_id: Number(user.company_id),
-                [setting.apiKey]: checked,
-                ...(clearsDependents && {start_work_within_geofence: false, stop_work_within_geofence: false}),
+                ...payloadOf(option),
             });
             if (!res.data?.IsSuccess) {
                 setRows(previous);
@@ -286,42 +284,33 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
             toast.success(res.data.message || 'Setting updated');
         } catch (error) {
             setRows(previous);
-            console.error('Failed to update geofence setting', error);
+            console.error(`Failed to update ${group.id} setting`, error);
         } finally {
-            setGeofenceSavingKey(null);
+            setSettingSavingKey(null);
         }
     };
 
-    // Select-all scope: the users listed (all pages of the search). Start/stop within geofence only apply to users
-    // whose geofence main setting is on.
-    const eligibleFor = (setting: GeofenceSetting, listedIds: number[]) =>
-        listedIds
+    // Bulk scope: the selected users not already on that option.
+    const openBulkSetting = (group: SettingGroup, option: GroupOption, selectedIds: number[]) => {
+        const userIds = selectedIds
             .map((id) => byId.get(Number(id)))
-            .filter((r): r is AccessRow => !!r && (!setting.requiresMain || !!r.is_location_restricted));
-
-    const openBulkGeofence = (setting: GeofenceSetting, checked: boolean, listedIds: number[]) => {
-        const userIds = eligibleFor(setting, listedIds)
-            .filter((r) => Boolean(r[setting.field]) !== checked)
+            .filter((r): r is AccessRow => !!r && optionOf(r, group).value !== option.value)
             .map((r) => r.id);
-        if (userIds.length) setBulkGeofence({setting, checked, userIds});
+        if (userIds.length) setBulkSetting({group, option, userIds});
+        else toast(`${group.title} is already "${option.label}" for the selected user(s)`);
     };
 
-    const handleBulkGeofence = async () => {
-        if (!bulkGeofence || !user?.company_id) return;
-        const {setting, checked, userIds} = bulkGeofence;
-        const clearsDependents = setting.field === 'is_location_restricted' && !checked;
+    const handleBulkSetting = async () => {
+        if (!bulkSetting || !user?.company_id) return;
+        const {group, option, userIds} = bulkSetting;
         const previous = rows;
         setBulkSaving(true);
-        patchRows(userIds, () => ({
-            [setting.field]: checked,
-            ...(clearsDependents && {is_start_inside_boundary: false, is_stop_inside_boundary: false}),
-        }));
+        patchRows(userIds, () => option.flags);
         try {
             const res = await api.post('user/update-geofence-penalty-settings', {
                 user_ids: userIds,
                 company_id: Number(user.company_id),
-                [setting.apiKey]: checked,
-                ...(clearsDependents && {start_work_within_geofence: false, stop_work_within_geofence: false}),
+                ...payloadOf(option),
             });
             if (!res.data?.IsSuccess) {
                 setRows(previous);
@@ -329,10 +318,10 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
                 return;
             }
             toast.success(res.data.message || 'Setting updated');
-            setBulkGeofence(null);
+            setBulkSetting(null);
         } catch (error) {
             setRows(previous);
-            console.error('Failed to bulk update geofence setting', error);
+            console.error(`Failed to bulk update ${group.id} setting`, error);
         } finally {
             setBulkSaving(false);
         }
@@ -352,6 +341,41 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
             refreshAfterUserChange();
         } catch (error) {
             console.error('Failed to archive user', error);
+        } finally {
+            setArchiveLoading(false);
+        }
+    };
+
+    // Company owners can't be removed. One user goes through the single remove (it asks a supervisor's replacement);
+    // for several, supervisors of a team with members are refused by the API (its message is shown).
+    const openBulkArchive = (selectedIds: number[]) => {
+        const users = selectedIds.map((id) => byId.get(Number(id))).filter((r): r is AccessRow => !!r && !r.is_company_owner);
+        if (!users.length) {
+            toast.error('The company owner cannot be removed');
+            return;
+        }
+        if (users.length === 1) setUserToArchive(users[0]);
+        else setBulkArchive(users);
+    };
+
+    const handleBulkArchive = async () => {
+        if (!bulkArchive) return;
+        setArchiveLoading(true);
+        try {
+            const response = await api.post('user/archive-user', {
+                user_ids: bulkArchive.map((r) => r.id).join(','),
+                company_id: user.company_id,
+            });
+            if (response.data?.IsSuccess === false) {
+                toast.error(response.data.message || 'Failed to remove users');
+                return;
+            }
+            toast.success(response.data.message);
+            setBulkArchive(null);
+            refreshAfterUserChange();
+        } catch (error: any) {
+            console.error('Failed to archive users', error);
+            toast.error(error.response?.data?.message || 'Failed to remove users');
         } finally {
             setArchiveLoading(false);
         }
@@ -389,160 +413,160 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
 
     /* ---------------------------------------------------------------- table pieces */
 
-    const headCellSx = {whiteSpace: 'nowrap'} as const;
+    const headCellSx = {paddingTop: '8px', paddingBottom: '8px'} as const;
 
-    /** First header row: plain columns span both rows, Penalty / Geofence span their settings. */
-    const headerTop = (
-        <>
-            <TableCell rowSpan={2} sx={headCellSx}>Multiple checkin</TableCell>
-            <TableCell rowSpan={2} sx={headCellSx}>Check-In</TableCell>
-            <TableCell rowSpan={2} sx={headCellSx}>Admin</TableCell>
-            {SECTIONS.map((section) => (
-                <TableCell key={section} colSpan={GEOFENCE_SETTINGS.filter((s) => s.section === section).length} align="center" sx={headCellSx}>
-                    {SECTION_TITLES[section]}
-                </TableCell>
-            ))}
-            <TableCell rowSpan={2} sx={headCellSx}>Remove Account</TableCell>
-        </>
-    );
+    /** Header cells: one per setting group. */
+    const header = SETTING_GROUPS.map((group, index) => (
+        // The last cell must not take the spare width.
+        <TableCell key={group.id} sx={{...headCellSx, ...(index === SETTING_GROUPS.length - 1 && {width: 'auto'})}}>
+            <Stack direction="row" alignItems="center" spacing={0.5}>
+                <Typography variant="subtitle2" noWrap>
+                    {group.title}
+                </Typography>
+                <Tooltip title={group.help} arrow placement="top">
+                    <Box component="span" sx={{display: 'flex', color: 'text.secondary', cursor: 'help'}}>
+                        <IconHelpCircle size={16} />
+                    </Box>
+                </Tooltip>
+            </Stack>
+        </TableCell>
+    ));
 
-    /** Second header row: each penalty / geofence setting with its select-all switch for the listed users. */
-    const headerBottom = (listedIds: number[], stickyTop = 0) =>
-        GEOFENCE_SETTINGS.map((setting, index) => {
-            const eligible = eligibleFor(setting, listedIds);
-            const allOn = eligible.length > 0 && eligible.every((r) => r[setting.field]);
-            return (
-                // The last cell of this row must not take the spare width (that is the first row's last column).
-                // stickyTop: this row sticks under the first header row.
-                <TableCell
-                    key={setting.id}
-                    sx={{...headCellSx, top: stickyTop, ...(index === GEOFENCE_SETTINGS.length - 1 && {width: 'auto'})}}
-                >
-                    <Stack spacing={0.75} alignItems="flex-start">
-                        <Stack direction="row" alignItems="center" spacing={0.5}>
-                            <Typography variant="subtitle2" noWrap>
-                                {setting.shortLabel}
-                            </Typography>
-                            <Tooltip title={setting.label} arrow placement="top">
-                                <Box component="span" sx={{display: 'flex', color: 'text.secondary', cursor: 'help'}}>
-                                    <IconHelpCircle size={16} />
-                                </Box>
-                            </Tooltip>
-                        </Stack>
-                        <Tooltip title={allOn ? 'Deselect All' : 'Select All'} arrow>
-                            <span>
-                                <IOSSwitch
-                                    checked={allOn}
-                                    disabled={!isAdmin || bulkSaving || eligible.length === 0}
-                                    onChange={(event) => openBulkGeofence(setting, event.target.checked, listedIds)}
-                                />
-                            </span>
-                        </Tooltip>
-                    </Stack>
-                </TableCell>
-            );
-        });
-
-    const columnCount = 3 + GEOFENCE_SETTINGS.length + 1;
+    const columnCount = SETTING_GROUPS.length;
 
     /** The User Access cells of one user (a user missing from the User Access list shows dashes). */
     const rowCells = (userId: number) => {
         const item = byId.get(Number(userId));
         if (!item) {
-            return Array.from({length: columnCount}, (_, i) => <TableCell key={i}>—</TableCell>);
+            return Array.from({length: columnCount}, (_, i) => <TableCell key={i}>-</TableCell>);
         }
-
-        const isUserAdmin = Number(item.user_role_id) === 1;
-        const canChangeAdmin = isUserAdmin ? !item.is_company_owner && isCompanyOwner : isAdmin;
-        const adminToggle = (
-            <IOSSwitch
-                checked={isUserAdmin}
-                disabled={!canChangeAdmin || adminSavingId === item.id}
-                onChange={(event) => (event.target.checked ? handleMakeAdmin(item) : setRemoveAdminUser(item))}
-            />
-        );
 
         return (
             <>
-                <TableCell>
-                    <IOSSwitch
-                        checked={Boolean(item.is_multi_task)}
-                        disabled={multiSavingId === item.id}
-                        onChange={(event) => handleToggleMultiCheckin(item, event.target.checked)}
-                    />
-                </TableCell>
-                <TableCell>
-                    <IOSSwitch
-                        checked={Boolean(item.is_check_in)}
-                        disabled={!isAdmin || checkinSavingId === item.id}
-                        onChange={(event) => handleToggleCheckin(item, event.target.checked)}
-                    />
-                </TableCell>
-                <TableCell>
-                    {item.is_company_owner ? (
-                        <Tooltip title="Company owner" arrow>
-                            <span>{adminToggle}</span>
-                        </Tooltip>
-                    ) : (
-                        adminToggle
-                    )}
-                </TableCell>
-                {GEOFENCE_SETTINGS.map((setting) => {
-                    const locked = setting.requiresMain && !item.is_location_restricted;
-                    return (
-                        <TableCell key={setting.id}>
-                            <IOSSwitch
-                                checked={Boolean(item[setting.field])}
-                                disabled={!isAdmin || locked || geofenceSavingKey === `${item.id}-${setting.id}`}
-                                onChange={(event) => handleToggleGeofence(item, setting, event.target.checked)}
-                            />
-                        </TableCell>
-                    );
-                })}
-                <TableCell>
-                    {!canRemoveAccount || item.is_company_owner ? (
-                        '-'
-                    ) : (
-                        <Button size="small" variant="outlined" color="error" onClick={() => setUserToArchive(item)}>
-                            Remove
-                        </Button>
-                    )}
-                </TableCell>
+                {SETTING_GROUPS.map((group) => (
+                    <TableCell key={group.id}>
+                        <Select
+                            size="small"
+                            value={optionOf(item, group).value}
+                            disabled={!isAdmin || settingSavingKey === `${item.id}-${group.id}`}
+                            onChange={(event) => handleSetSetting(item, group, optionByValue(group, event.target.value))}
+                            inputProps={{'aria-label': `${group.title} for ${item.name}`}}
+                            sx={{minWidth: 140}}
+                        >
+                            {group.options.map((o) => (
+                                <MenuItem key={o.value} value={o.value}>
+                                    {o.label}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </TableCell>
+                ))}
             </>
         );
     };
 
+    /** Bulk actions for the selected users: admin, penalty / geofence setting and remove account. */
+    const bulkActions = (selectedIds: number[]) => (
+        <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+            {(isAdmin || isCompanyOwner) && (
+                <Select<string>
+                    size="small"
+                    displayEmpty
+                    value=""
+                    disabled={adminSaving}
+                    onChange={(event) => openBulkAdmin(event.target.value as AdminAction, selectedIds)}
+                    renderValue={() => 'Admin'}
+                    inputProps={{'aria-label': 'Admin for the selected users'}}
+                    sx={{minWidth: 130}}
+                >
+                    {ADMIN_OPTIONS.map((o) => (
+                        <MenuItem key={o.value} value={o.value} disabled={o.value === 'make' ? !isAdmin : !isCompanyOwner}>
+                            {o.label}
+                        </MenuItem>
+                    ))}
+                </Select>
+            )}
+            {SETTING_GROUPS.map((group) => (
+                <Select<string>
+                    key={group.id}
+                    size="small"
+                    displayEmpty
+                    value=""
+                    disabled={!isAdmin || bulkSaving}
+                    onChange={(event) => openBulkSetting(group, optionByValue(group, event.target.value), selectedIds)}
+                    renderValue={() => group.title}
+                    inputProps={{'aria-label': `${group.title} for the selected users`}}
+                    sx={{minWidth: 160}}
+                >
+                    {group.options.map((o) => (
+                        <MenuItem key={o.value} value={o.value}>
+                            {o.label}
+                        </MenuItem>
+                    ))}
+                </Select>
+            ))}
+            {canRemoveAccount && (
+                <Button variant="outlined" color="error" size="small" startIcon={<IconTrash width={16} />} onClick={() => openBulkArchive(selectedIds)}>
+                    Remove account ({selectedIds.length})
+                </Button>
+            )}
+        </Stack>
+    );
+
     const dialogs = (
         <>
-            <Dialog open={Boolean(bulkGeofence)} onClose={() => !bulkSaving && setBulkGeofence(null)}>
+            <Dialog open={Boolean(bulkSetting)} onClose={() => !bulkSaving && setBulkSetting(null)}>
                 <DialogTitle>
                     Confirmation
-                    <IconButton size="small" aria-label="close" onClick={() => setBulkGeofence(null)} disabled={bulkSaving} sx={closeIconSx}>
+                    <IconButton size="small" aria-label="close" onClick={() => setBulkSetting(null)} disabled={bulkSaving} sx={closeIconSx}>
                         <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
                     <Typography>
-                        Turn <strong>{bulkGeofence?.checked ? 'ON' : 'OFF'}</strong> &quot;{bulkGeofence?.setting.label}&quot; for{' '}
-                        <strong>{bulkGeofence?.userIds.length}</strong> user(s)?
+                        Set {bulkSetting?.group.title} to <strong>{bulkSetting?.option.label}</strong> for{' '}
+                        <strong>{bulkSetting?.userIds.length}</strong> user(s)?
                     </Typography>
-                    {bulkGeofence?.setting.field === 'is_location_restricted' && !bulkGeofence.checked && (
+                    {bulkSetting?.group.id === 'geofence' && bulkSetting.option.value === 'off' && (
                         <Typography color="textSecondary" mt={1}>
                             Start work and Stop work within geofence will also be turned off for these users.
                         </Typography>
                     )}
-                    {bulkGeofence?.setting.requiresMain && bulkGeofence.checked && (
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setBulkSetting(null)} variant="outlined" color="error" disabled={bulkSaving}>
+                        Cancel
+                    </Button>
+                    <Button onClick={handleBulkSetting} variant="contained" color="primary" disabled={bulkSaving}>
+                        {bulkSaving ? 'Updating...' : 'Yes, Confirm'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+            <Dialog open={Boolean(bulkArchive)} onClose={() => !archiveLoading && setBulkArchive(null)}>
+                <DialogTitle>
+                    Remove Account
+                    <IconButton size="small" aria-label="close" onClick={() => setBulkArchive(null)} disabled={archiveLoading} sx={closeIconSx}>
+                        <IconX size={18} />
+                    </IconButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Typography color="textSecondary" fontWeight={500}>
+                        Archive <strong>{bulkArchive?.length}</strong> users
+                        {bulkArchive && bulkArchive.length <= 5 && <>: {bulkArchive.map((r) => r.name).join(', ')}</>}?
+                    </Typography>
+                    {bulkArchive?.some((r) => r.supervisor_team_id) && (
                         <Typography color="textSecondary" mt={1}>
-                            Only users with the Geofence main setting on are included.
+                            Some of these users supervise a team. Assign a new supervisor to their team first, or remove them one at a time.
                         </Typography>
                     )}
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setBulkGeofence(null)} variant="outlined" color="error" disabled={bulkSaving}>
+                    <Button onClick={() => setBulkArchive(null)} variant="outlined" color="error" disabled={archiveLoading}>
                         Cancel
                     </Button>
-                    <Button onClick={handleBulkGeofence} variant="contained" color="primary" disabled={bulkSaving}>
-                        {bulkSaving ? 'Updating...' : 'Yes, Confirm'}
+                    <Button onClick={handleBulkArchive} variant="contained" color="primary" disabled={archiveLoading}>
+                        {archiveLoading ? 'Archiving...' : 'Archive'}
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -570,22 +594,31 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
                 </DialogActions>
             </Dialog>
 
-            <Dialog open={Boolean(removeAdminUser)} onClose={() => setRemoveAdminUser(null)}>
+            <Dialog open={Boolean(bulkAdmin)} onClose={() => !adminSaving && setBulkAdmin(null)}>
                 <DialogTitle>
                     Confirmation
-                    <IconButton size="small" aria-label="close" onClick={() => setRemoveAdminUser(null)} sx={closeIconSx}>
+                    <IconButton size="small" aria-label="close" onClick={() => setBulkAdmin(null)} disabled={adminSaving} sx={closeIconSx}>
                         <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>Are you sure you want to remove {removeAdminUser?.name} as an admin?</Typography>
+                    <Typography>
+                        {bulkAdmin?.action === 'make' ? 'Make' : 'Remove'} <strong>{bulkAdmin?.users.length}</strong> user(s)
+                        {bulkAdmin && bulkAdmin.users.length <= 5 && <> ({bulkAdmin.users.map((r) => r.name).join(', ')})</>}{' '}
+                        {bulkAdmin?.action === 'make' ? 'admin' : 'as admin'}?
+                    </Typography>
+                    {bulkAdmin?.action === 'make' && (
+                        <Typography color="textSecondary" mt={1}>
+                            An OTP will be sent to the company owner to verify.
+                        </Typography>
+                    )}
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setRemoveAdminUser(null)} variant="outlined" color="error">
+                    <Button onClick={() => setBulkAdmin(null)} variant="outlined" color="error" disabled={adminSaving}>
                         Cancel
                     </Button>
-                    <Button onClick={handleRemoveAdmin} color="primary" variant="contained" disabled={adminSavingId === removeAdminUser?.id}>
-                        {adminSavingId === removeAdminUser?.id ? 'Updating...' : 'Yes, Confirm'}
+                    <Button onClick={handleBulkAdmin} color="primary" variant="contained" disabled={adminSaving}>
+                        {adminSaving ? 'Updating...' : 'Yes, Confirm'}
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -650,5 +683,5 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
         </>
     );
 
-    return {headerTop, headerBottom, rowCells, columnCount, dialogs};
+    return {header, rowCells, columnCount, bulkActions, dialogs};
 };

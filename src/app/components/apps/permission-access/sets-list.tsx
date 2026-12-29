@@ -9,7 +9,6 @@ import {
     DialogContent,
     DialogTitle,
     IconButton,
-    LinearProgress,
     ListItemIcon,
     Menu,
     MenuItem,
@@ -18,10 +17,12 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import {IconChevronRight, IconCopy, IconDotsVertical, IconShieldLock, IconTrash} from '@tabler/icons-react';
+import {createColumnHelper, getCoreRowModel, useReactTable} from '@tanstack/react-table';
+import {IconCopy, IconDotsVertical, IconPencil, IconShieldLock, IconTrash} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import api from '@/utils/axios';
-import {actionSx, pillSx, subLineSx} from '@/app/components/apps/surveys/shared/listStyle';
+import InventoryTable from '@/app/components/apps/inventory-new/shared/InventoryTable';
+import {actionSx, pillSx, subLineSx, tableHeadSx} from '@/app/components/apps/surveys/shared/listStyle';
 import {apiMessage, SetSummary} from './lib';
 
 /** New empty set, or copy of one set. Opens the editor when created. */
@@ -150,11 +151,14 @@ const DeleteSetDialog = ({set, sets, onClose, onDeleted}: {set: SetSummary | nul
     );
 };
 
-// Tiny soft pill next to the user count (Admins / Default).
+// Tiny soft pill next to the set name (Admins / Default).
 const badgeSx = (tone: 'amber' | 'green') => ({...pillSx(tone), px: '6px', py: '1px', fontSize: '0.7rem'});
 
-// Permission Sets as the client's navigation cards: icon, name, chevron. Click opens the editor;
-// the ⋮ menu keeps Copy and Delete (not in the design). "New set" is in the page heading.
+const columnHelper = createColumnHelper<SetSummary>();
+const cellSx = {fontSize: '.875rem', color: '#11142d'};
+
+// Permission Sets as a list (Name | Users | Web | App | Actions). Click a row (or Edit) to open the editor;
+// the ⋮ menu keeps Copy and Delete. "New set" is in the page heading.
 const SetsList = ({sets, loading, onOpen, onChanged}: {sets: SetSummary[]; loading: boolean; onOpen: (id: number) => void; onChanged: () => void}) => {
     const [copyOpen, setCopyOpen] = useState(false);
     const [copySource, setCopySource] = useState<SetSummary | null>(null);
@@ -168,92 +172,116 @@ const SetsList = ({sets, loading, onOpen, onChanged}: {sets: SetSummary[]; loadi
 
     const menuSet = menu?.set;
 
-    return (
-        <Box>
-            {loading && !sets.length ? (
-                <LinearProgress />
-            ) : (
-                <Box
-                    sx={{
-                        display: 'grid',
-                        gap: '10px',
-                        p: {xs: '10px', sm: '17px'},
-                        alignContent: 'start',
-                        gridTemplateColumns: {xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)'},
-                    }}
-                >
-                    {sets.map((s) => (
+    const columns = [
+        columnHelper.accessor('name', {
+            id: 'name',
+            header: () => 'Name',
+            meta: {width: 300},
+            cell: ({row}) => {
+                const s = row.original;
+                return (
+                    <Stack direction="row" alignItems="center" gap="10px" sx={{minWidth: 0}}>
                         <Box
-                            key={s.id}
-                            role="button"
-                            tabIndex={0}
-                            title={s.description || undefined}
-                            onClick={() => onOpen(s.id)}
-                            onKeyDown={(e) => {
-                                if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
-                                    e.preventDefault();
-                                    onOpen(s.id);
-                                }
-                            }}
                             sx={{
-                                minHeight: 84,
-                                p: '17px 14px',
+                                width: 28,
+                                height: 28,
+                                flexShrink: 0,
+                                borderRadius: '8px',
+                                bgcolor: 'primary.light',
+                                color: 'primary.main',
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: '12px',
-                                border: '1px solid #e0e3e6',
-                                borderRadius: '10px',
-                                bgcolor: '#fff',
-                                cursor: 'pointer',
-                                transition: 'border-color .15s',
-                                '&:hover, &:focus-visible': {borderColor: 'primary.main', bgcolor: 'primary.light', outline: 'none'},
+                                justifyContent: 'center',
                             }}
                         >
-                            <Box
-                                sx={{
-                                    width: 32,
-                                    height: 32,
-                                    flexShrink: 0,
-                                    borderRadius: '8px',
-                                    bgcolor: 'primary.light',
-                                    color: 'primary.main',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                }}
-                            >
-                                <IconShieldLock size={18} />
-                            </Box>
-                            <Box sx={{flex: 1, minWidth: 0}}>
-                                <Typography sx={{fontSize: '.875rem', fontWeight: 500, lineHeight: 1.4, color: '#11142d', wordBreak: 'break-word'}}>{s.name}</Typography>
-                                <Stack direction="row" alignItems="center" gap="6px" flexWrap="wrap" sx={subLineSx}>
-                                    <span>
-                                        {s.user_count} user{s.user_count === 1 ? '' : 's'}
-                                    </span>
-                                    {s.is_locked && <Box component="span" sx={badgeSx('amber')}>Admins</Box>}
-                                    {s.is_default && <Box component="span" sx={badgeSx('green')}>Default</Box>}
-                                </Stack>
-                            </Box>
-                            <IconButton
-                                size="small"
-                                aria-label={`More actions for ${s.name}`}
-                                onClick={(e) => {
-                                    // The card itself opens the editor.
-                                    e.stopPropagation();
-                                    setMenu({anchor: e.currentTarget, set: s});
-                                }}
-                                onKeyDown={(e) => e.stopPropagation()}
-                                sx={actionSx}
-                            >
-                                <IconDotsVertical size={17} />
-                            </IconButton>
-                            <Box sx={{display: 'flex', color: '#a2a5aa', flexShrink: 0}}>
-                                <IconChevronRight size={17} />
-                            </Box>
+                            <IconShieldLock size={16} />
                         </Box>
-                    ))}
+                        <Box sx={{minWidth: 0}}>
+                            <Stack direction="row" alignItems="center" gap="6px" flexWrap="wrap">
+                                <Box component="span" sx={{...cellSx, fontWeight: 500}}>
+                                    {s.name}
+                                </Box>
+                                {s.is_locked && <Box component="span" sx={badgeSx('amber')}>Admins</Box>}
+                                {s.is_default && <Box component="span" sx={badgeSx('green')}>Default</Box>}
+                            </Stack>
+                            {s.description && (
+                                <Box sx={{...subLineSx, maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{s.description}</Box>
+                            )}
+                        </Box>
+                    </Stack>
+                );
+            },
+        }),
+        columnHelper.accessor('user_count', {
+            id: 'users',
+            header: () => 'Users',
+            meta: {width: 90},
+            cell: ({row}) => <Box component="span" sx={cellSx}>{row.original.user_count}</Box>,
+        }),
+        columnHelper.accessor('web_count', {
+            id: 'web',
+            header: () => 'Web',
+            meta: {width: 90},
+            cell: ({row}) => (
+                <Box component="span" sx={cellSx} title={`${row.original.web_count} of ${row.original.web_total} Web permissions assigned`}>
+                    {row.original.web_count}
+                    <Box component="span" sx={{color: '#777e89'}}> / {row.original.web_total}</Box>
                 </Box>
-            )}
+            ),
+        }),
+        columnHelper.accessor('app_count', {
+            id: 'app',
+            header: () => 'App',
+            meta: {width: 90},
+            cell: ({row}) => (
+                <Box component="span" sx={cellSx} title={`${row.original.app_count} of ${row.original.app_total} App permissions assigned`}>
+                    {row.original.app_count}
+                    <Box component="span" sx={{color: '#777e89'}}> / {row.original.app_total}</Box>
+                </Box>
+            ),
+        }),
+        columnHelper.display({
+            id: 'actions',
+            header: () => 'Actions',
+            // takes the rest of the row, so every column sits on the left with no gaps between them
+            meta: {width: 'auto'},
+            cell: ({row}) => (
+                <Stack direction="row" gap="1px">
+                    <Tooltip title="Edit">
+                        <IconButton aria-label={`Edit ${row.original.name}`} onClick={() => onOpen(row.original.id)} sx={actionSx}>
+                            <IconPencil size={15} />
+                        </IconButton>
+                    </Tooltip>
+                    <IconButton aria-label={`More actions for ${row.original.name}`} onClick={(e) => setMenu({anchor: e.currentTarget, set: row.original})} sx={actionSx}>
+                        <IconDotsVertical size={17} />
+                    </IconButton>
+                </Stack>
+            ),
+        }),
+    ];
+
+    const table = useReactTable({
+        data: sets,
+        columns,
+        getCoreRowModel: getCoreRowModel(),
+        getRowId: (r) => String(r.id),
+    });
+
+    return (
+        <Box sx={{display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0}}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    flex: 1,
+                    minHeight: 130,
+                    '& .MuiTableCell-root': {px: '12px'},
+                    '& table': {minWidth: 560},
+                    ...tableHeadSx,
+                }}
+            >
+                <InventoryTable table={table} loading={loading && !sets.length} rowCount={sets.length} onRowClick={(row: SetSummary) => onOpen(row.id)} />
+            </Box>
 
             <Menu
                 anchorEl={menu?.anchor}
