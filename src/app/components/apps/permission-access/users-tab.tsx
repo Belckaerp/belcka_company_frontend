@@ -1,11 +1,13 @@
 'use client';
 import { pageTabsSx } from "@/utils/theme/compactTokens";
-import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {
     Avatar,
     Box,
     Button,
     Chip,
+    Divider,
+    Grid,
     InputAdornment,
     LinearProgress,
     MenuItem,
@@ -31,6 +33,9 @@ import TablePaginationFooter from '@/app/components/common/TablePaginationFooter
 import api from '@/utils/axios';
 import {AccessUser, apiMessage, Layout, SetSummary} from './lib';
 import {useUserAccessControls} from './user-access-controls';
+import Image from 'next/image';
+import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
+import SkeletonLoader from '@/app/components/SkeletonLoader';
 
 const initials = (name: string) =>
     name
@@ -172,6 +177,8 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
     const [search, setSearch] = useState('');
     const [viewing, setViewing] = useState<AccessUser | null>(null);
     const [saving, setSaving] = useState(false);
+    const [selected, setSelected] = useState<Set<number>>(new Set());
+    const [hoveredRow, setHoveredRow] = useState<number | null>(null);
 
     const setById = useMemo(() => new Map(sets.map((s) => [s.id, s])), [sets]);
     const assignable = useMemo(() => sets.filter((s) => s.type !== 'admin'), [sets]);
@@ -186,7 +193,16 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
 
     useEffect(load, []);
 
-    // User Access columns (check-in, admin, penalty / geofence, remove account); a change to admin or an archive
+    // A removed user leaves the selection.
+    useEffect(() => {
+        setSelected((prev) => {
+            const ids = new Set(users.map((u) => u.id));
+            const next = new Set([...prev].filter((id) => ids.has(id)));
+            return next.size === prev.size ? prev : next;
+        });
+    }, [users]);
+
+    // User Access columns (penalty / geofence) and bulk actions (admin, penalty / geofence, remove account); a change to admin or an archive
     // changes the user's set or the list, so both lists reload.
     const access = useUserAccessControls(() => {
         load();
@@ -215,19 +231,25 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
     });
     const pageRows = table.getRowModel().rows.map((r) => r.original);
     const listedIds = useMemo(() => filtered.map((u) => u.id), [filtered]);
+    const selectedIds = useMemo(() => [...selected], [selected]);
+    const listedSelected = listedIds.filter((id) => selected.has(id)).length;
+    const allListedSelected = listedIds.length > 0 && listedSelected === listedIds.length;
 
-    // The second header row (penalty / geofence settings) sticks right under the first one.
-    const firstHeaderRowRef = useRef<HTMLTableRowElement | null>(null);
-    const [firstHeaderRowHeight, setFirstHeaderRowHeight] = useState(0);
-    useLayoutEffect(() => {
-        const row = firstHeaderRowRef.current;
-        if (!row) return;
-        const measure = () => setFirstHeaderRowHeight(row.getBoundingClientRect().height);
-        measure();
-        const observer = new ResizeObserver(measure);
-        observer.observe(row);
-        return () => observer.disconnect();
-    }, []);
+    // Select all: the users listed (all pages of the search).
+    const toggleAll = () =>
+        setSelected((prev) => {
+            const next = new Set(prev);
+            listedIds.forEach((id) => (allListedSelected ? next.delete(id) : next.add(id)));
+            return next;
+        });
+
+    const toggleOne = (id: number) =>
+        setSelected((prev) => {
+            const next = new Set(prev);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
 
     useEffect(() => {
         setPagination((p) => ({...p, pageIndex: 0}));
@@ -248,115 +270,183 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
         }
     };
 
+    // Same table as the other lists (Users, Removed users): toolbar, header / cell padding, checkbox shown on hover.
+    const headCellSx = {paddingTop: '8px', paddingBottom: '8px'} as const;
+    const headLabel = (label: string) => (
+        <Typography variant="subtitle2" noWrap>
+            {label}
+        </Typography>
+    );
+    const columnCount = 7 + access.columnCount;
+
     return (
         <Box sx={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}>
-            <Stack direction={{xs: 'column', sm: 'row'}} justifyContent="space-between" alignItems={{xs: 'flex-start', sm: 'center'}} gap={2} mb={2.5} flexShrink={0}>
-                <Box>
-                    <Typography variant="h5">Users</Typography>
-                    <Typography variant="body2" color="text.secondary" mt={0.5}>
-                        Change a user&apos;s set from the dropdown.
-                    </Typography>
-                </Box>
-                <Stack direction="row" gap={1} alignItems="center">
+            <Stack className="list-toolbar" justifyContent="space-between" direction={{xs: 'column', sm: 'row'}} spacing={{xs: 1, sm: 2, md: 4}}>
+                <Grid display="flex" gap={1} alignItems="center">
                     <TextField
+                        id="search"
+                        type="text"
                         size="small"
-                        placeholder="Search"
+                        variant="outlined"
+                        placeholder="Search..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <IconSearch size={16} />
-                                </InputAdornment>
-                            ),
+                        slotProps={{
+                            input: {
+                                endAdornment: (
+                                    <InputAdornment position="end">
+                                        <IconSearch size="16" />
+                                    </InputAdornment>
+                                ),
+                            },
                         }}
                     />
+                </Grid>
+
+                <Stack direction="row" alignItems="center" justifyContent="flex-end" flexWrap="wrap" mb={1} mr={1} gap={1}>
+                    {selected.size > 0 && access.bulkActions(selectedIds)}
                 </Stack>
             </Stack>
 
-            {loading && <LinearProgress />}
-            <TableContainer sx={{flex: 1, minHeight: 0, overflowX: 'auto', overflowY: 'auto', border: 1, borderColor: 'divider', borderRadius: 2}}>
-                <Table size="small" stickyHeader>
+            <Divider />
+
+            <TableContainer sx={{flex: 1, minHeight: 0, overflowX: 'auto', overflowY: 'auto'}}>
+                <Table stickyHeader aria-label="users table">
                     <TableHead>
-                        <TableRow ref={firstHeaderRowRef}>
-                            <TableCell rowSpan={2}>Name</TableCell>
-                            <TableCell rowSpan={2}>Trade</TableCell>
-                            <TableCell rowSpan={2} sx={{minWidth: 200}}>Permission set</TableCell>
-                            <TableCell rowSpan={2} align="right">Web</TableCell>
-                            <TableCell rowSpan={2} align="right">App</TableCell>
-                            {access.headerTop}
-                            <TableCell rowSpan={2} />
+                        <TableRow>
+                            <TableCell sx={{...headCellSx, width: 30}}>
+                                <Stack direction="row" alignItems="center">
+                                    <CustomCheckbox
+                                        className="header-checkbox"
+                                        checked={allListedSelected}
+                                        indeterminate={listedSelected > 0 && !allListedSelected}
+                                        disabled={!listedIds.length}
+                                        onChange={toggleAll}
+                                    />
+                                </Stack>
+                            </TableCell>
+                            <TableCell sx={headCellSx}>{headLabel('Name')}</TableCell>
+                            <TableCell sx={headCellSx}>{headLabel('Trade')}</TableCell>
+                            <TableCell sx={{...headCellSx, minWidth: 200}}>{headLabel('Permission set')}</TableCell>
+                            <TableCell sx={headCellSx}>{headLabel('Web')}</TableCell>
+                            <TableCell sx={headCellSx}>{headLabel('App')}</TableCell>
+                            {access.header}
+                            <TableCell sx={{...headCellSx, width: 120}} />
                         </TableRow>
-                        <TableRow>{access.headerBottom(listedIds, firstHeaderRowHeight)}</TableRow>
                     </TableHead>
                     <TableBody>
-                        {pageRows.map((u) => {
-                            const set = setById.get(u.permission_set_id ?? 0) ?? null;
-                            return (
-                                <TableRow key={u.id} hover>
-                                    <TableCell>
-                                        <Stack direction="row" gap={1.25} alignItems="center">
-                                            <Avatar src={u.image ?? undefined} sx={{width: 30, height: 30, fontSize: 12}}>
-                                                {initials(u.name)}
-                                            </Avatar>
-                                            <Typography variant="body2" fontWeight={500} noWrap>
-                                                {u.name}
-                                            </Typography>
-                                        </Stack>
-                                    </TableCell>
-                                    <TableCell>{u.trade_name ?? '—'}</TableCell>
-                                    <TableCell>
-                                        {u.is_admin ? (
-                                            <Tooltip title="Company admins always have the Admin set. Use Remove admin on the Users page to change it.">
-                                                <Chip size="small" color="error" variant="outlined" label={set?.name ?? 'Admin'} />
-                                            </Tooltip>
-                                        ) : (
-                                            <Select
-                                                size="small"
-                                                fullWidth
-                                                displayEmpty
-                                                value={u.permission_set_id ?? ''}
-                                                disabled={saving}
-                                                onChange={(e) => assign(Number(e.target.value), [u.id])}
-                                                inputProps={{'aria-label': `Set for ${u.name}`}}
-                                            >
-                                                {!u.permission_set_id && (
-                                                    <MenuItem value="" disabled>
-                                                        No set
-                                                    </MenuItem>
-                                                )}
-                                                {assignable.map((s) => (
-                                                    <MenuItem key={s.id} value={s.id}>
-                                                        {s.name}
-                                                    </MenuItem>
-                                                ))}
-                                            </Select>
-                                        )}
-                                    </TableCell>
-                                    <TableCell align="right">{u.web_count}</TableCell>
-                                    <TableCell align="right">{u.app_count}</TableCell>
-                                    {access.rowCells(u.id)}
-                                    <TableCell align="right">
-                                        <Button size="small" startIcon={<IconEye size={16} />} onClick={() => setViewing(u)}>
-                                            View
-                                        </Button>
-                                    </TableCell>
-                                </TableRow>
-                            );
-                        })}
-                        {!loading && !filtered.length && (
+                        {loading && !users.length ? (
+                            <SkeletonLoader columns={Array.from({length: columnCount}, (_, i) => ({name: String(i), width: 'auto'}))} rowCount={10} />
+                        ) : !filtered.length ? (
                             <TableRow>
-                                <TableCell colSpan={6 + access.columnCount} align="center" sx={{py: 4}}>
-                                    No users found.
+                                <TableCell colSpan={columnCount}>
+                                    <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: 'calc(50vh - 100px)'}}>
+                                        <Image src="/images/no-data.png" alt="No data" style={{maxWidth: '100%', maxHeight: '100%'}} width={200} height={200} />
+                                    </Box>
                                 </TableCell>
                             </TableRow>
+                        ) : (
+                            pageRows.map((u) => {
+                                const set = setById.get(u.permission_set_id ?? 0) ?? null;
+                                const isChecked = selected.has(u.id);
+                                const showCheckbox = isChecked || hoveredRow === u.id;
+                                return (
+                                    <TableRow
+                                        key={u.id}
+                                        hover
+                                        onMouseEnter={() => setHoveredRow(u.id)}
+                                        onMouseLeave={() => setHoveredRow(null)}
+                                        sx={{'& > td': {padding: '8px 10px'}}}
+                                    >
+                                        <TableCell>
+                                            <Stack direction="row" alignItems="center" sx={{pl: 1}}>
+                                                <CustomCheckbox
+                                                    checked={isChecked}
+                                                    onChange={() => toggleOne(u.id)}
+                                                    sx={{
+                                                        opacity: showCheckbox ? 1 : 0,
+                                                        pointerEvents: showCheckbox ? 'auto' : 'none',
+                                                        transition: 'opacity 0.2s ease',
+                                                    }}
+                                                />
+                                            </Stack>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Stack direction="row" alignItems="center" spacing={2}>
+                                                <Avatar src={u.image ?? undefined} alt={u.name} sx={{width: 32, height: 32, fontSize: 12}}>
+                                                    {initials(u.name)}
+                                                </Avatar>
+                                                <Typography
+                                                    className="f-14"
+                                                    color="textPrimary"
+                                                    sx={{maxWidth: 190, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}
+                                                >
+                                                    {u.name}
+                                                </Typography>
+                                            </Stack>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Typography className="f-14" color="textPrimary">
+                                                {u.trade_name ?? '-'}
+                                            </Typography>
+                                        </TableCell>
+                                        <TableCell>
+                                            {u.is_admin ? (
+                                                <Tooltip title="Company admins always have the Admin set. Select the user and use Admin → Remove admin to change it.">
+                                                    <Chip size="small" color="error" variant="outlined" label={set?.name ?? 'Admin'} />
+                                                </Tooltip>
+                                            ) : (
+                                                <Select
+                                                    size="small"
+                                                    fullWidth
+                                                    displayEmpty
+                                                    value={u.permission_set_id ?? ''}
+                                                    disabled={saving}
+                                                    onChange={(e) => assign(Number(e.target.value), [u.id])}
+                                                    inputProps={{'aria-label': `Set for ${u.name}`}}
+                                                >
+                                                    {!u.permission_set_id && (
+                                                        <MenuItem value="" disabled>
+                                                            No set
+                                                        </MenuItem>
+                                                    )}
+                                                    {assignable.map((s) => (
+                                                        <MenuItem key={s.id} value={s.id}>
+                                                            {s.name}
+                                                        </MenuItem>
+                                                    ))}
+                                                </Select>
+                                            )}
+                                        </TableCell>
+                                        <TableCell>
+                                            <Typography className="f-14" color="textPrimary">
+                                                {u.web_count}
+                                            </Typography>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Typography className="f-14" color="textPrimary">
+                                                {u.app_count}
+                                            </Typography>
+                                        </TableCell>
+                                        {access.rowCells(u.id)}
+                                        <TableCell align="right">
+                                            <Button size="small" startIcon={<IconEye size={16} />} onClick={() => setViewing(u)}>
+                                                View
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })
                         )}
                     </TableBody>
                 </Table>
             </TableContainer>
-            <Box flexShrink={0}>
-                <TablePaginationFooter table={table} totalRows={filtered.length} />
+
+            <Divider />
+            <Box sx={{padding: '10px'}} flexShrink={0}>
+                <TablePaginationFooter selectedCount={selected.size} table={table} totalRows={filtered.length} />
             </Box>
+            <Divider />
 
             {access.dialogs}
 

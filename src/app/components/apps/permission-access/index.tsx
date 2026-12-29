@@ -49,7 +49,7 @@ const PermissionAccess = ({view = 'sets'}: {view?: 'sets' | 'users'}) => {
 
     if (view === 'users') {
         return (
-            <Box sx={{height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column', p: {xs: 2, md: 3}, overflow: 'hidden'}}>
+            <Box sx={{height: 'calc(100vh - var(--page-offset, 100px))', display: 'flex', flexDirection: 'column', overflow: 'hidden'}}>
                 <UsersTab sets={sets} onChanged={changed} onEditSet={openSet} />
             </Box>
         );
@@ -80,7 +80,7 @@ const PermissionAccess = ({view = 'sets'}: {view?: 'sets' | 'users'}) => {
                     </Button>
                 </Box>
             </Box>
-            {/* The card grid sets its own (client's) padding; the editor keeps its own. */}
+            {/* The list sits edge to edge; the editor keeps its own padding. */}
             <Box sx={{p: editId ? {xs: 2, md: 3} : 0, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflowY: editId ? 'hidden' : 'auto'}}>
                 {editId ? (
                     <SetEditor
