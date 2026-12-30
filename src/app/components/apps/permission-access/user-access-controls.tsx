@@ -683,5 +683,5 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
         </>
     );
 
-    return {header, rowCells, columnCount, bulkActions, dialogs};
+    return {header, rowCells, columnCount, bulkActions, dialogs, reload: load};
 };

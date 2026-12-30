@@ -45,6 +45,7 @@ import {
 import { createColumnHelper } from "@tanstack/react-table";
 import { flexRender } from "@/utils/flexRender";
 import {
+  IconChartBar,
   IconFilter,
   IconNotes,
   IconRotate,
@@ -72,6 +73,7 @@ import ArchiveTeam from "../archive";
 import PermissionGuard from "@/app/auth/PermissionGuard";
 import CreateTeam from "../create";
 import TeamMembersLimit from "../team-members-limit";
+import TeamAnalytics from "../analytics";
 import EditTeam from "../edit";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
 import Image from "next/image";
@@ -229,6 +231,7 @@ const TablePagination = () => {
   const [editDrawer, setEditDrawer] = useState(false);
   const [editTeamId, setEditTeamId] = useState<number | null>(null);
   const [teamMembersLimit, setTeamMembersLimit] = useState(false);
+  const [analyticsOpen, setAnalyticsOpen] = useState(false);
 
   const handleEditClick = (teamId: number) => {
     setEditTeamId(teamId);
@@ -367,42 +370,53 @@ const TablePagination = () => {
   };
 
   // While a filter narrows the rows, keep the options seen before it.
-  const teamFiltersActive = [filters.team, filters.supervisor, filters.project].some(
-    (v) => !!normalizeTeamFilterValue(v),
+  const teamFiltersActive = [
+    filters.team,
+    filters.supervisor,
+    filters.project,
+  ].some((v) => !!normalizeTeamFilterValue(v));
+
+  const uniqueTrades = useVisibleFilterOptions(
+    useMemo(() => {
+      const map = new Map();
+      data.forEach((item) => {
+        if (item.name && item.team_id) {
+          map.set(item.team_id, item.name);
+        }
+      });
+      return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
+    }, [data]),
+    teamFiltersActive,
   );
 
-  const uniqueTrades = useVisibleFilterOptions(useMemo(() => {
-    const map = new Map();
-    data.forEach((item) => {
-      if (item.name && item.team_id) {
-        map.set(item.team_id, item.name);
-      }
-    });
-    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [data]), teamFiltersActive);
-
-  const uniqueSupervisors = useVisibleFilterOptions(useMemo(() => {
-    const map = new Map();
-    data.forEach((item) => {
-      if (item.supervisor_name && item.supervisor_id) {
-        map.set(item.supervisor_id, item.supervisor_name);
-      }
-    });
-    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [data]), teamFiltersActive);
-
-  const projects = useVisibleFilterOptions(useMemo(() => {
-    const map = new Map<number, string>();
-    data.forEach((item) => {
-      (item.projects ?? []).forEach((project) => {
-        const projectId = Number(project?.id);
-        const name = String(project?.name || "").trim();
-        if (!Number.isFinite(projectId) || projectId <= 0 || !name) return;
-        map.set(projectId, name);
+  const uniqueSupervisors = useVisibleFilterOptions(
+    useMemo(() => {
+      const map = new Map();
+      data.forEach((item) => {
+        if (item.supervisor_name && item.supervisor_id) {
+          map.set(item.supervisor_id, item.supervisor_name);
+        }
       });
-    });
-    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [data]), teamFiltersActive);
+      return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
+    }, [data]),
+    teamFiltersActive,
+  );
+
+  const projects = useVisibleFilterOptions(
+    useMemo(() => {
+      const map = new Map<number, string>();
+      data.forEach((item) => {
+        (item.projects ?? []).forEach((project) => {
+          const projectId = Number(project?.id);
+          const name = String(project?.name || "").trim();
+          if (!Number.isFinite(projectId) || projectId <= 0 || !name) return;
+          map.set(projectId, name);
+        });
+      });
+      return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
+    }, [data]),
+    teamFiltersActive,
+  );
 
   const tableContainerRef = React.useRef<HTMLDivElement>(null);
   const [isScrollable, setIsScrollable] = React.useState(false);
@@ -1010,7 +1024,14 @@ const TablePagination = () => {
                 Archive
               </Button>
             )}
-
+            <Button
+              variant="outlined"
+              startIcon={<IconChartBar size={16} />}
+              onClick={() => setAnalyticsOpen(true)}
+              sx={{ ml: 1, whiteSpace: "nowrap" }}
+            >
+              Analytics
+            </Button>
             <ColumnsButton onClick={handlePopoverOpen} sx={{ ml: 1 }} />
             <Popover
               open={Boolean(anchorEl2)}
@@ -1352,6 +1373,11 @@ const TablePagination = () => {
           open={teamMembersLimit}
           onClose={() => setTeamMembersLimit(false)}
           onWorkUpdated={fetchTeams}
+        />
+
+        <TeamAnalytics
+          open={analyticsOpen}
+          onClose={() => setAnalyticsOpen(false)}
         />
 
         {editTeamId && (

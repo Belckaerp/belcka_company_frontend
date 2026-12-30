@@ -42,6 +42,11 @@ export type AccessUser = {
     name: string;
     image: string | null;
     trade_name: string | null;
+    team_id: number | null;
+    team_name: string | null;
+    is_working: boolean;
+    is_on_break: boolean;
+    status_color: string;
     is_admin: boolean;
     permission_set_id: number | null;
     // What the user really has today (user_permissions). A user with no set keeps the permissions given before sets.

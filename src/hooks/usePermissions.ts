@@ -15,7 +15,7 @@ export function usePermissions() {
     };
 
     useEffect(() => {
-        const fetchPermissions = async () => {
+        const fetchPermissions = async (showLoading = true) => {
             if (status === "loading") {
                 setLoading(true);
                 return;
@@ -27,7 +27,7 @@ export function usePermissions() {
                 return;
             }
 
-            setLoading(true);
+            if (showLoading) setLoading(true);
             try {
                 const perms = await getUserPermissions(
                     Number(user.id),
@@ -43,9 +43,10 @@ export function usePermissions() {
         };
 
         fetchPermissions();
+        const refresh = () => fetchPermissions(false);
         // a set changed in Permission Access: load the permissions again so the sidebar follows without a refresh
-        window.addEventListener(USER_PERMISSIONS_CHANGED_EVENT, fetchPermissions);
-        return () => window.removeEventListener(USER_PERMISSIONS_CHANGED_EVENT, fetchPermissions);
+        window.addEventListener(USER_PERMISSIONS_CHANGED_EVENT, refresh);
+        return () => window.removeEventListener(USER_PERMISSIONS_CHANGED_EVENT, refresh);
     }, [user?.id, user?.company_id, status]);
 
     return { permissions, loading };

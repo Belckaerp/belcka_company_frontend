@@ -3,11 +3,17 @@ import { pageTabsSx } from "@/utils/theme/compactTokens";
 import React, {useEffect, useMemo, useState} from 'react';
 import {
     Avatar,
+    Badge,
     Box,
     Button,
     Chip,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
     Divider,
     Grid,
+    IconButton,
     InputAdornment,
     LinearProgress,
     MenuItem,
@@ -26,8 +32,9 @@ import {
     Typography,
 } from '@mui/material';
 import Drawer, {PopupHeader} from '@/app/components/common/CenterDrawer';
-import {IconDeviceMobile, IconEye, IconPencil, IconSearch, IconShieldLock, IconWorld} from '@tabler/icons-react';
+import {IconDeviceMobile, IconEye, IconPencil, IconSearch, IconShieldLock, IconWorld, IconX} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
+import {useSession} from 'next-auth/react';
 import {getCoreRowModel, getPaginationRowModel, useReactTable} from '@tanstack/react-table';
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
 import api from '@/utils/axios';
@@ -171,7 +178,11 @@ const ViewDrawer = ({user, set, onClose, onEditSet}: {user: AccessUser | null; s
     );
 };
 
+type TeamOption = {id: number; name: string};
+
 const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: () => void; onEditSet: (id: number) => void}) => {
+    const {data: session} = useSession();
+    const companyId = (session?.user as {company_id?: number | string | null} | undefined)?.company_id;
     const [users, setUsers] = useState<AccessUser[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
@@ -179,9 +190,13 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
     const [saving, setSaving] = useState(false);
     const [selected, setSelected] = useState<Set<number>>(new Set());
     const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+    const [teams, setTeams] = useState<TeamOption[]>([]);
+    const [teamSavingIds, setTeamSavingIds] = useState<number[]>([]);
+    const [bulkTeam, setBulkTeam] = useState<{team: TeamOption; users: AccessUser[]; working: number} | null>(null);
 
     const setById = useMemo(() => new Map(sets.map((s) => [s.id, s])), [sets]);
     const assignable = useMemo(() => sets.filter((s) => s.type !== 'admin'), [sets]);
+    const teamIds = useMemo(() => new Set(teams.map((t) => t.id)), [teams]);
 
     const load = () => {
         setLoading(true);
@@ -192,6 +207,13 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
     };
 
     useEffect(load, []);
+
+    useEffect(() => {
+        if (!companyId) return;
+        api.get('get-company-resources', {params: {flag: 'teamList', company_id: companyId}})
+            .then((res) => setTeams((res.data.info || []).map((t: TeamOption) => ({id: Number(t.id), name: t.name}))))
+            .catch(() => setTeams([]));
+    }, [companyId]);
 
     // A removed user leaves the selection.
     useEffect(() => {
@@ -213,7 +235,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
         if (!q) return users;
-        return users.filter((u) => [u.name, u.trade_name, setById.get(u.permission_set_id ?? 0)?.name].some((v) => v?.toLowerCase().includes(q)));
+        return users.filter((u) => [u.name, u.trade_name, u.team_name, setById.get(u.permission_set_id ?? 0)?.name].some((v) => v?.toLowerCase().includes(q)));
     }, [users, search, setById]);
 
     // Paged like the Users screen (same footer: rows count, page size, first / previous / next / last).
@@ -270,6 +292,53 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
         }
     };
 
+    const changeTeam = async (targets: AccessUser[], teamId: number) => {
+        const byCurrentTeam = new Map<number, number[]>();
+        const withoutTeam: number[] = [];
+        targets.forEach((u) => {
+            if (u.team_id) byCurrentTeam.set(u.team_id, [...(byCurrentTeam.get(u.team_id) ?? []), u.id]);
+            else withoutTeam.push(u.id);
+        });
+        const movedIds: number[] = [];
+        setTeamSavingIds(targets.map((u) => u.id));
+        try {
+            for (const [currentTeamId, ids] of byCurrentTeam) {
+                await api.post('team/move-users-to-team', {current_team_id: currentTeamId, team_id: teamId, user_ids: ids.join(','), company_id: companyId});
+                movedIds.push(...ids);
+            }
+            for (const id of withoutTeam) {
+                await api.post('team/add-user-to-team', {team_id: teamId, user_id: id});
+                movedIds.push(id);
+            }
+            toast.success(movedIds.length === 1 ? 'Team changed' : `Team changed for ${movedIds.length} users`);
+            return true;
+        } catch (error) {
+            toast.error(apiMessage(error, 'Could not change the team'));
+            return false;
+        } finally {
+            if (movedIds.length) {
+                const teamName = teams.find((t) => t.id === teamId)?.name ?? null;
+                setUsers((prev) => prev.map((u) => (movedIds.includes(u.id) ? {...u, team_id: teamId, team_name: teamName} : u)));
+                access.reload();
+            }
+            setTeamSavingIds([]);
+        }
+    };
+
+    const openBulkTeam = (teamId: number) => {
+        const team = teams.find((t) => t.id === teamId);
+        if (!team) return;
+        const chosen = users.filter((u) => selected.has(u.id) && u.team_id !== teamId);
+        const movable = chosen.filter((u) => !u.is_working);
+        if (!chosen.length) toast(`The selected user(s) are already in ${team.name}`);
+        else if (!movable.length) toast.error('The team can be changed when the user is not working');
+        else setBulkTeam({team, users: movable, working: chosen.length - movable.length});
+    };
+
+    const handleBulkTeam = async () => {
+        if (bulkTeam && (await changeTeam(bulkTeam.users, bulkTeam.team.id))) setBulkTeam(null);
+    };
+
     // Same table as the other lists (Users, Removed users): toolbar, header / cell padding, checkbox shown on hover.
     const headCellSx = {paddingTop: '8px', paddingBottom: '8px'} as const;
     const headLabel = (label: string) => (
@@ -277,7 +346,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
             {label}
         </Typography>
     );
-    const columnCount = 7 + access.columnCount;
+    const columnCount = 8 + access.columnCount;
 
     return (
         <Box sx={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}>
@@ -304,7 +373,27 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                 </Grid>
 
                 <Stack direction="row" alignItems="center" justifyContent="flex-end" flexWrap="wrap" mb={1} mr={1} gap={1}>
-                    {selected.size > 0 && access.bulkActions(selectedIds)}
+                    {selected.size > 0 && (
+                        <>
+                            <Select<string>
+                                size="small"
+                                displayEmpty
+                                value=""
+                                disabled={!teams.length || teamSavingIds.length > 0}
+                                onChange={(event) => openBulkTeam(Number(event.target.value))}
+                                renderValue={() => 'Team'}
+                                inputProps={{'aria-label': 'Team for the selected users'}}
+                                sx={{minWidth: 160}}
+                            >
+                                {teams.map((t) => (
+                                    <MenuItem key={t.id} value={String(t.id)}>
+                                        {t.name}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                            {access.bulkActions(selectedIds)}
+                        </>
+                    )}
                 </Stack>
             </Stack>
 
@@ -327,6 +416,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                             </TableCell>
                             <TableCell sx={headCellSx}>{headLabel('Name')}</TableCell>
                             <TableCell sx={headCellSx}>{headLabel('Trade')}</TableCell>
+                            <TableCell sx={{...headCellSx, minWidth: 180}}>{headLabel('Team')}</TableCell>
                             <TableCell sx={{...headCellSx, minWidth: 200}}>{headLabel('Permission set')}</TableCell>
                             <TableCell sx={headCellSx}>{headLabel('Web')}</TableCell>
                             <TableCell sx={headCellSx}>{headLabel('App')}</TableCell>
@@ -373,9 +463,25 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                                         </TableCell>
                                         <TableCell>
                                             <Stack direction="row" alignItems="center" spacing={2}>
-                                                <Avatar src={u.image ?? undefined} alt={u.name} sx={{width: 32, height: 32, fontSize: 12}}>
-                                                    {initials(u.name)}
-                                                </Avatar>
+                                                <Badge
+                                                    overlap="circular"
+                                                    anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
+                                                    variant="dot"
+                                                    sx={{
+                                                        '& .MuiBadge-badge': {
+                                                            backgroundColor: u.status_color,
+                                                            color: u.status_color,
+                                                            width: 8,
+                                                            height: 8,
+                                                            borderRadius: '50%',
+                                                            boxShadow: '0 0 0 2px white',
+                                                        },
+                                                    }}
+                                                >
+                                                    <Avatar src={u.image ?? undefined} alt={u.name} sx={{width: 32, height: 32, fontSize: 12}}>
+                                                        {initials(u.name)}
+                                                    </Avatar>
+                                                </Badge>
                                                 <Typography
                                                     className="f-14"
                                                     color="textPrimary"
@@ -389,6 +495,37 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                                             <Typography className="f-14" color="textPrimary">
                                                 {u.trade_name ?? '-'}
                                             </Typography>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Tooltip title={u.is_working ? 'Team can be changed when the user is not working' : ''}>
+                                                <Box>
+                                                    <Select
+                                                        size="small"
+                                                        fullWidth
+                                                        displayEmpty
+                                                        value={u.team_id ?? ''}
+                                                        disabled={u.is_working || teamSavingIds.includes(u.id)}
+                                                        onChange={(e) => changeTeam([u], Number(e.target.value))}
+                                                        inputProps={{'aria-label': `Team for ${u.name}`}}
+                                                    >
+                                                        {!u.team_id && (
+                                                            <MenuItem value="" disabled>
+                                                                No team
+                                                            </MenuItem>
+                                                        )}
+                                                        {!!u.team_id && !teamIds.has(u.team_id) && (
+                                                            <MenuItem value={u.team_id} disabled>
+                                                                {u.team_name}
+                                                            </MenuItem>
+                                                        )}
+                                                        {teams.map((t) => (
+                                                            <MenuItem key={t.id} value={t.id}>
+                                                                {t.name}
+                                                            </MenuItem>
+                                                        ))}
+                                                    </Select>
+                                                </Box>
+                                            </Tooltip>
                                         </TableCell>
                                         <TableCell>
                                             {u.is_admin ? (
@@ -449,6 +586,39 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
             <Divider />
 
             {access.dialogs}
+
+            <Dialog open={Boolean(bulkTeam)} onClose={() => !teamSavingIds.length && setBulkTeam(null)}>
+                <DialogTitle>
+                    Confirmation
+                    <IconButton
+                        size="small"
+                        aria-label="close"
+                        onClick={() => setBulkTeam(null)}
+                        disabled={teamSavingIds.length > 0}
+                        sx={{position: 'absolute', right: 8, top: 8, color: (theme) => theme.palette.grey[500]}}
+                    >
+                        <IconX size={18} />
+                    </IconButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Typography>
+                        Move <strong>{bulkTeam?.users.length}</strong> user(s) to <strong>{bulkTeam?.team.name}</strong>?
+                    </Typography>
+                    {!!bulkTeam?.working && (
+                        <Typography color="textSecondary" mt={1}>
+                            {bulkTeam.working} working user(s) will keep their team.
+                        </Typography>
+                    )}
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setBulkTeam(null)} variant="outlined" color="error" disabled={teamSavingIds.length > 0}>
+                        Cancel
+                    </Button>
+                    <Button onClick={handleBulkTeam} variant="contained" color="primary" disabled={teamSavingIds.length > 0}>
+                        {teamSavingIds.length ? 'Updating...' : 'Yes, Confirm'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
 
             <ViewDrawer
                 user={viewing}
