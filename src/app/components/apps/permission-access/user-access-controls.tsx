@@ -582,19 +582,23 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
 
             <Dialog open={Boolean(bulkArchive)} onClose={() => !archiveLoading && setBulkArchive(null)}>
                 <DialogTitle>
-                    Remove Account
+                    Suspend Users
                     <IconButton size="small" aria-label="close" onClick={() => setBulkArchive(null)} disabled={archiveLoading} sx={closeIconSx}>
                         <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
                     <Typography color="textSecondary" fontWeight={500}>
-                        Archive <strong>{bulkArchive?.length}</strong> users
+                        Suspend <strong>{bulkArchive?.length}</strong> users
                         {bulkArchive && bulkArchive.length <= 5 && <>: {bulkArchive.map((r) => r.name).join(', ')}</>}?
+                    </Typography>
+                    <Typography color="textSecondary" mt={1}>
+                        They will be removed from their teams and can no longer work in this company. Their history and activity are kept and they
+                        can be restored later.
                     </Typography>
                     {bulkArchive?.some((r) => r.supervisor_team_id) && (
                         <Typography color="textSecondary" mt={1}>
-                            Some of these users supervise a team. Assign a new supervisor to their team first, or remove them one at a time.
+                            Some of these users supervise a team. Assign a new supervisor to their team first, or suspend them one at a time.
                         </Typography>
                     )}
                 </DialogContent>
@@ -603,7 +607,7 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
                         Cancel
                     </Button>
                     <Button onClick={handleBulkArchive} variant="contained" color="primary" disabled={archiveLoading}>
-                        {archiveLoading ? 'Archiving...' : 'Archive'}
+                        {archiveLoading ? 'Suspending...' : 'Suspend'}
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -660,25 +664,28 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
                 </DialogActions>
             </Dialog>
 
-            <Dialog open={Boolean(userToArchive) && !supervisorReplacementOpen} onClose={() => setUserToArchive(null)}>
+            <Dialog open={Boolean(userToArchive) && !supervisorReplacementOpen} onClose={() => !archiveLoading && setUserToArchive(null)}>
                 <DialogTitle>
-                    Confirm Deletion
-                    <IconButton size="small" aria-label="close" onClick={() => setUserToArchive(null)} sx={closeIconSx}>
+                    Suspend User
+                    <IconButton size="small" aria-label="close" onClick={() => setUserToArchive(null)} disabled={archiveLoading} sx={closeIconSx}>
                         <IconX size={18} />
                     </IconButton>
                 </DialogTitle>
                 <DialogContent>
                     <Typography color="textSecondary" fontWeight={500}>
-                        This will permanently erase all actions, history, and activity associated with <strong>{userToArchive?.name}</strong>. Once
-                        deleted, the data cannot be recovered.
-                        <br />
-                        <br />
-                        To remove the user without losing their information, please select the Remove option instead.
+                        Suspend <strong>{userToArchive?.name}</strong>?
+                    </Typography>
+                    <Typography color="textSecondary" mt={1}>
+                        They will be removed from their team and can no longer work in this company. Their history and activity are kept and they
+                        can be restored later.
                     </Typography>
                 </DialogContent>
                 <DialogActions>
-                    <Button disabled={archiveLoading} onClick={handleArchive} variant="outlined" color="primary">
-                        Archive
+                    <Button onClick={() => setUserToArchive(null)} variant="outlined" color="error" disabled={archiveLoading}>
+                        Cancel
+                    </Button>
+                    <Button onClick={handleArchive} variant="contained" color="primary" disabled={archiveLoading}>
+                        {archiveLoading ? 'Suspending...' : 'Suspend'}
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -692,8 +699,8 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
                 </DialogTitle>
                 <DialogContent>
                     <Typography color="textSecondary" fontWeight={500} mb={2}>
-                        The user you are archiving is currently the supervisor of <strong>{userToArchive?.supervisor_team_name || 'a team'}</strong>.
-                        Please assign a new supervisor for this team before archiving.
+                        The user you are suspending is currently the supervisor of <strong>{userToArchive?.supervisor_team_name || 'a team'}</strong>.
+                        Please assign a new supervisor for this team before suspending.
                     </Typography>
                     <CustomSelect value={newSupervisorId} onChange={(e: any) => setNewSupervisorId(e.target.value)} fullWidth displayEmpty>
                         <MenuItem value="" disabled>
@@ -713,7 +720,7 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
                         Cancel
                     </Button>
                     <Button onClick={handleArchiveWithSupervisor} disabled={archiveLoading} variant="contained" color="primary">
-                        Confirm & Archive
+                        {archiveLoading ? 'Suspending...' : 'Confirm & Suspend'}
                     </Button>
                 </DialogActions>
             </Dialog>
