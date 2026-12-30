@@ -1,5 +1,5 @@
 'use client';
-import { pageTabsSx } from "@/utils/theme/compactTokens";
+import { pageTabsSx, statusBadgeSx, StatusTone } from "@/utils/theme/compactTokens";
 import React, {useEffect, useMemo, useState} from 'react';
 import {
     Avatar,
@@ -16,6 +16,7 @@ import {
     IconButton,
     InputAdornment,
     LinearProgress,
+    Menu,
     MenuItem,
     Select,
     Stack,
@@ -32,17 +33,20 @@ import {
     Typography,
 } from '@mui/material';
 import Drawer, {PopupHeader} from '@/app/components/common/CenterDrawer';
-import {IconDeviceMobile, IconEye, IconPencil, IconSearch, IconShieldLock, IconWorld, IconX} from '@tabler/icons-react';
+import {IconChevronDown, IconChevronUp, IconDeviceMobile, IconEye, IconFilter, IconPencil, IconSearch, IconShieldLock, IconWorld, IconX} from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import {useSession} from 'next-auth/react';
 import {getCoreRowModel, getPaginationRowModel, useReactTable} from '@tanstack/react-table';
 import TablePaginationFooter from '@/app/components/common/TablePaginationFooter';
 import api from '@/utils/axios';
 import {AccessUser, apiMessage, Layout, SetSummary} from './lib';
-import {useUserAccessControls} from './user-access-controls';
+import {GroupActionDialog, useUserAccessControls} from './user-access-controls';
 import Image from 'next/image';
+import {format} from 'date-fns';
 import CustomCheckbox from '@/app/components/forms/theme-elements/CustomCheckbox';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
+import ListFiltersDialog from '@/app/components/common/ListFiltersDialog';
+import FilterSelect from '@/app/components/common/FilterSelect';
 
 const initials = (name: string) =>
     name
@@ -53,6 +57,23 @@ const initials = (name: string) =>
         .toUpperCase();
 
 const NO_COLUMNS: never[] = [];
+
+type UserStatus = 'working' | 'active' | 'suspended' | 'left_company';
+
+const USER_STATUS: Record<UserStatus, {label: string; tone: StatusTone; rank: number}> = {
+    working: {label: 'Working', tone: 'green', rank: 0},
+    active: {label: 'Active', tone: 'blue', rank: 1},
+    suspended: {label: 'Suspended', tone: 'amber', rank: 2},
+    left_company: {label: 'Left Company', tone: 'red', rank: 3},
+};
+
+const STATUS_OPTIONS = (Object.keys(USER_STATUS) as UserStatus[]).map((value) => ({value, label: USER_STATUS[value].label}));
+
+const isActive = (u: AccessUser) => u.account_status === 'active';
+
+const statusKeyOf = (u: AccessUser): UserStatus => (u.account_status === 'active' && u.is_working ? 'working' : u.account_status);
+
+const statusOf = (u: AccessUser) => USER_STATUS[statusKeyOf(u)];
 
 /** Read-only Web / App view of what a user really has (their user_permissions), with their set. */
 const ViewDrawer = ({user, set, onClose, onEditSet}: {user: AccessUser | null; set: SetSummary | null; onClose: () => void; onEditSet: (id: number) => void}) => {
@@ -179,6 +200,7 @@ const ViewDrawer = ({user, set, onClose, onEditSet}: {user: AccessUser | null; s
 };
 
 type TeamOption = {id: number; name: string};
+type GroupAction = 'set' | 'team';
 
 const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: () => void; onEditSet: (id: number) => void}) => {
     const {data: session} = useSession();
@@ -192,7 +214,15 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
     const [hoveredRow, setHoveredRow] = useState<number | null>(null);
     const [teams, setTeams] = useState<TeamOption[]>([]);
     const [teamSavingIds, setTeamSavingIds] = useState<number[]>([]);
-    const [bulkTeam, setBulkTeam] = useState<{team: TeamOption; users: AccessUser[]; working: number} | null>(null);
+    const [stoppingIds, setStoppingIds] = useState<number[]>([]);
+    const [stopConfirmOpen, setStopConfirmOpen] = useState(false);
+    const [statusSort, setStatusSort] = useState<'asc' | 'desc' | null>(null);
+    const [statusFilter, setStatusFilter] = useState<UserStatus | ''>('');
+    const [tempStatusFilter, setTempStatusFilter] = useState<UserStatus | ''>('');
+    const [filterOpen, setFilterOpen] = useState(false);
+    const [groupAnchor, setGroupAnchor] = useState<HTMLElement | null>(null);
+    const [groupAction, setGroupAction] = useState<GroupAction | null>(null);
+    const [groupValue, setGroupValue] = useState('');
 
     const setById = useMemo(() => new Map(sets.map((s) => [s.id, s])), [sets]);
     const assignable = useMemo(() => sets.filter((s) => s.type !== 'admin'), [sets]);
@@ -200,7 +230,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
 
     const load = () => {
         setLoading(true);
-        api.get('permission-sets/users/get')
+        api.get('permission-sets/users/get', {params: {status: 'all'}})
             .then((res) => setUsers(res.data.info || []))
             .catch((error) => toast.error(apiMessage(error, 'Could not load users')))
             .finally(() => setLoading(false));
@@ -234,9 +264,15 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
     // Memoised: a new array every render makes the table reset its page every render (endless re-render loop).
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
-        if (!q) return users;
-        return users.filter((u) => [u.name, u.trade_name, u.team_name, setById.get(u.permission_set_id ?? 0)?.name].some((v) => v?.toLowerCase().includes(q)));
-    }, [users, search, setById]);
+        const list = users.filter(
+            (u) =>
+                (!statusFilter || statusKeyOf(u) === statusFilter) &&
+                (!q || [u.name, u.trade_name, u.team_name, statusOf(u).label, setById.get(u.permission_set_id ?? 0)?.name].some((v) => v?.toLowerCase().includes(q))),
+        );
+        const sortKey = (u: AccessUser) => (statusSort || !isActive(u) ? statusOf(u).rank : 0);
+        const direction = statusSort === 'desc' ? -1 : 1;
+        return [...list].sort((a, b) => direction * (sortKey(a) - sortKey(b)));
+    }, [users, search, statusFilter, statusSort, setById]);
 
     // Paged like the Users screen (same footer: rows count, page size, first / previous / next / last).
     const [pagination, setPagination] = useState({pageIndex: 0, pageSize: 500});
@@ -252,8 +288,11 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
         getRowId: (row) => String(row.id),
     });
     const pageRows = table.getRowModel().rows.map((r) => r.original);
-    const listedIds = useMemo(() => filtered.map((u) => u.id), [filtered]);
+    const listedIds = useMemo(() => filtered.filter(isActive).map((u) => u.id), [filtered]);
     const selectedIds = useMemo(() => [...selected], [selected]);
+    const selectedUsers = useMemo(() => users.filter((u) => selected.has(u.id)), [users, selected]);
+    const selectedAdmins = selectedUsers.filter((u) => u.is_admin).length;
+    const selectedWorking = selectedUsers.filter((u) => u.is_working).length;
     const listedSelected = listedIds.filter((id) => selected.has(id)).length;
     const allListedSelected = listedIds.length > 0 && listedSelected === listedIds.length;
 
@@ -275,7 +314,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
 
     useEffect(() => {
         setPagination((p) => ({...p, pageIndex: 0}));
-    }, [search]);
+    }, [search, statusFilter, statusSort]);
 
     const assign = async (setId: number, userIds: number[]) => {
         setSaving(true);
@@ -285,11 +324,38 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
             setUsers((prev) => prev.map((u) => (userIds.includes(u.id) ? {...u, permission_set_id: setId} : u)));
             load(); // the new set changed what they have: fresh Web / App counts
             onChanged();
+            return true;
         } catch (error) {
             toast.error(apiMessage(error, 'Could not assign the set'));
+            return false;
         } finally {
             setSaving(false);
         }
+    };
+
+    const stopWork = async (targets: AccessUser[]) => {
+        const stoppedIds: number[] = [];
+        let message = '';
+        setStoppingIds(targets.map((u) => u.id));
+        for (const u of targets) {
+            try {
+                const res = await api.post('user-worklog/stop-work', {company_id: Number(companyId), user_id: u.id});
+                message = res.data.message;
+                stoppedIds.push(u.id);
+            } catch (error) {
+                toast.error(apiMessage(error, `Could not stop work for ${u.name}`));
+            }
+        }
+        if (stoppedIds.length) {
+            toast.success(stoppedIds.length === 1 ? message || 'Work stopped' : `Work stopped for ${stoppedIds.length} users`);
+            setUsers((prev) => prev.map((x) => (stoppedIds.includes(x.id) ? {...x, is_working: false, is_on_break: false, status_color: '#df2626'} : x)));
+        }
+        setStoppingIds([]);
+        return stoppedIds.length === targets.length;
+    };
+
+    const stopSelectedWork = async () => {
+        if (await stopWork(selectedUsers.filter((u) => u.is_working))) setStopConfirmOpen(false);
     };
 
     const changeTeam = async (targets: AccessUser[], teamId: number) => {
@@ -325,18 +391,28 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
         }
     };
 
-    const openBulkTeam = (teamId: number) => {
-        const team = teams.find((t) => t.id === teamId);
-        if (!team) return;
-        const chosen = users.filter((u) => selected.has(u.id) && u.team_id !== teamId);
-        const movable = chosen.filter((u) => !u.is_working);
-        if (!chosen.length) toast(`The selected user(s) are already in ${team.name}`);
-        else if (!movable.length) toast.error('The team can be changed when the user is not working');
-        else setBulkTeam({team, users: movable, working: chosen.length - movable.length});
+    const closeGroupMenu = () => setGroupAnchor(null);
+
+    const openGroupAction = (action: GroupAction) => {
+        closeGroupMenu();
+        setGroupValue('');
+        setGroupAction(action);
     };
 
-    const handleBulkTeam = async () => {
-        if (bulkTeam && (await changeTeam(bulkTeam.users, bulkTeam.team.id))) setBulkTeam(null);
+    const changeSelectedTeam = async (teamId: number) => {
+        const movable = selectedUsers.filter((u) => !u.is_working && u.team_id !== teamId);
+        if (movable.length) return changeTeam(movable, teamId);
+        toast(`The selected user(s) are already in ${teams.find((t) => t.id === teamId)?.name ?? 'this team'}`);
+        return true;
+    };
+
+    const runGroupAction = async () => {
+        if (!groupAction || !groupValue) return;
+        const done =
+            groupAction === 'set'
+                ? await assign(Number(groupValue), selectedUsers.filter((u) => !u.is_admin).map((u) => u.id))
+                : await changeSelectedTeam(Number(groupValue));
+        if (done) setGroupAction(null);
     };
 
     // Same table as the other lists (Users, Removed users): toolbar, header / cell padding, checkbox shown on hover.
@@ -346,7 +422,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
             {label}
         </Typography>
     );
-    const columnCount = 8 + access.columnCount;
+    const columnCount = 9 + access.columnCount;
 
     return (
         <Box sx={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}>
@@ -370,28 +446,64 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                             },
                         }}
                     />
+                    <Button
+                        variant="contained"
+                        onClick={() => {
+                            setTempStatusFilter(statusFilter);
+                            setFilterOpen(true);
+                        }}
+                        sx={{minWidth: 32, px: 0}}
+                        aria-label="Filters"
+                    >
+                        <IconFilter width={18} />
+                    </Button>
+                    {statusFilter && (
+                        <Button color="error" variant="outlined" onClick={() => setStatusFilter('')} sx={{minWidth: 32, px: 0}} aria-label="Clear filters">
+                            <IconX size={18} />
+                        </Button>
+                    )}
                 </Grid>
 
                 <Stack direction="row" alignItems="center" justifyContent="flex-end" flexWrap="wrap" mb={1} mr={1} gap={1}>
                     {selected.size > 0 && (
                         <>
-                            <Select<string>
-                                size="small"
-                                displayEmpty
-                                value=""
-                                disabled={!teams.length || teamSavingIds.length > 0}
-                                onChange={(event) => openBulkTeam(Number(event.target.value))}
-                                renderValue={() => 'Team'}
-                                inputProps={{'aria-label': 'Team for the selected users'}}
-                                sx={{minWidth: 160}}
+                            <Button
+                                variant="contained"
+                                onClick={(e) => setGroupAnchor(e.currentTarget)}
+                                endIcon={groupAnchor ? <IconChevronUp size={18} /> : <IconChevronDown size={18} />}
                             >
-                                {teams.map((t) => (
-                                    <MenuItem key={t.id} value={String(t.id)}>
-                                        {t.name}
+                                Group Action
+                            </Button>
+                            <Menu
+                                anchorEl={groupAnchor}
+                                open={Boolean(groupAnchor)}
+                                onClose={closeGroupMenu}
+                                anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
+                                transformOrigin={{vertical: 'top', horizontal: 'right'}}
+                            >
+                                {selectedAdmins < selectedUsers.length && (
+                                    <MenuItem disabled={saving} onClick={() => openGroupAction('set')}>
+                                        Change permission set
                                     </MenuItem>
-                                ))}
-                            </Select>
-                            {access.bulkActions(selectedIds)}
+                                )}
+                                {teams.length > 0 && selectedWorking < selectedUsers.length && (
+                                    <MenuItem disabled={teamSavingIds.length > 0} onClick={() => openGroupAction('team')}>
+                                        Change team
+                                    </MenuItem>
+                                )}
+                                {selectedWorking > 0 && (
+                                    <MenuItem
+                                        disabled={stoppingIds.length > 0}
+                                        onClick={() => {
+                                            closeGroupMenu();
+                                            setStopConfirmOpen(true);
+                                        }}
+                                    >
+                                        Stop work
+                                    </MenuItem>
+                                )}
+                                {access.groupActions(selectedIds, closeGroupMenu)}
+                            </Menu>
                         </>
                     )}
                 </Stack>
@@ -421,7 +533,29 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                             <TableCell sx={headCellSx}>{headLabel('Web')}</TableCell>
                             <TableCell sx={headCellSx}>{headLabel('App')}</TableCell>
                             {access.header}
-                            <TableCell sx={{...headCellSx, width: 120}} />
+                            <TableCell sx={headCellSx}>
+                                <Box
+                                    onClick={() => setStatusSort((prev) => (prev === null ? 'asc' : prev === 'asc' ? 'desc' : null))}
+                                    sx={{
+                                        cursor: 'pointer',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        '&:hover': {color: '#888'},
+                                        '&:hover .hoverIcon': {opacity: 1},
+                                    }}
+                                >
+                                    {headLabel('Status')}
+                                    <Box
+                                        component="span"
+                                        className="hoverIcon"
+                                        ml={0.5}
+                                        sx={{transition: 'opacity 0.2s', opacity: statusSort ? 1 : 0, fontSize: '0.9rem', color: statusSort ? '#000' : '#888'}}
+                                    >
+                                        {statusSort === 'desc' ? '↓' : '↑'}
+                                    </Box>
+                                </Box>
+                            </TableCell>
+                            <TableCell sx={{...headCellSx, width: 120}} >{headLabel('Actions')} </TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -438,8 +572,10 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                         ) : (
                             pageRows.map((u) => {
                                 const set = setById.get(u.permission_set_id ?? 0) ?? null;
+                                const active = isActive(u);
+                                const status = statusOf(u);
                                 const isChecked = selected.has(u.id);
-                                const showCheckbox = isChecked || hoveredRow === u.id;
+                                const showCheckbox = active && (isChecked || hoveredRow === u.id);
                                 return (
                                     <TableRow
                                         key={u.id}
@@ -452,6 +588,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                                             <Stack direction="row" alignItems="center" sx={{pl: 1}}>
                                                 <CustomCheckbox
                                                     checked={isChecked}
+                                                    disabled={!active}
                                                     onChange={() => toggleOne(u.id)}
                                                     sx={{
                                                         opacity: showCheckbox ? 1 : 0,
@@ -504,7 +641,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                                                         fullWidth
                                                         displayEmpty
                                                         value={u.team_id ?? ''}
-                                                        disabled={u.is_working || teamSavingIds.includes(u.id)}
+                                                        disabled={!active || u.is_working || teamSavingIds.includes(u.id)}
                                                         onChange={(e) => changeTeam([u], Number(e.target.value))}
                                                         inputProps={{'aria-label': `Team for ${u.name}`}}
                                                     >
@@ -529,7 +666,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                                         </TableCell>
                                         <TableCell>
                                             {u.is_admin ? (
-                                                <Tooltip title="Company admins always have the Admin set. Select the user and use Admin → Remove admin to change it.">
+                                                <Tooltip title="Company admins always have the Admin set. Select the user and use Group Action → Remove admin to change it.">
                                                     <Chip size="small" color="error" variant="outlined" label={set?.name ?? 'Admin'} />
                                                 </Tooltip>
                                             ) : (
@@ -538,7 +675,7 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                                                     fullWidth
                                                     displayEmpty
                                                     value={u.permission_set_id ?? ''}
-                                                    disabled={saving}
+                                                    disabled={saving || !active}
                                                     onChange={(e) => assign(Number(e.target.value), [u.id])}
                                                     inputProps={{'aria-label': `Set for ${u.name}`}}
                                                 >
@@ -566,10 +703,27 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                                             </Typography>
                                         </TableCell>
                                         {access.rowCells(u.id)}
+                                        <TableCell>
+                                            <Box component="span" sx={statusBadgeSx(status.tone)}>
+                                                {status.label}
+                                            </Box>
+                                            {u.status_date && (
+                                                <Typography variant="caption" color="text.secondary" display="block" mt={0.5}>
+                                                    on {format(new Date(u.status_date), 'dd/MM/yyyy')}
+                                                </Typography>
+                                            )}
+                                        </TableCell>
                                         <TableCell align="right">
-                                            <Button size="small" startIcon={<IconEye size={16} />} onClick={() => setViewing(u)}>
-                                                View
-                                            </Button>
+                                            <Stack direction="row" alignItems="center" justifyContent="flex-end" gap={1} sx={{whiteSpace: 'nowrap'}}>
+                                                <Button size="small" startIcon={<IconEye size={16} />} onClick={() => setViewing(u)}>
+                                                    View
+                                                </Button>
+                                                  {u.is_working && (
+                                                    <Button size="small" variant="outlined" color="success" disabled={stoppingIds.includes(u.id)} onClick={() => stopWork([u])}>
+                                                        Stop Work
+                                                    </Button>
+                                                )}
+                                            </Stack>
                                         </TableCell>
                                     </TableRow>
                                 );
@@ -587,14 +741,29 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
 
             {access.dialogs}
 
-            <Dialog open={Boolean(bulkTeam)} onClose={() => !teamSavingIds.length && setBulkTeam(null)}>
+            <ListFiltersDialog
+                open={filterOpen}
+                onClose={() => setFilterOpen(false)}
+                onClear={() => {
+                    setStatusFilter('');
+                    setFilterOpen(false);
+                }}
+                onApply={() => {
+                    setStatusFilter(tempStatusFilter);
+                    setFilterOpen(false);
+                }}
+            >
+                <FilterSelect label="Status" options={STATUS_OPTIONS} value={tempStatusFilter} onChange={setTempStatusFilter} />
+            </ListFiltersDialog>
+
+            <Dialog open={stopConfirmOpen} onClose={() => !stoppingIds.length && setStopConfirmOpen(false)}>
                 <DialogTitle>
                     Confirmation
                     <IconButton
                         size="small"
                         aria-label="close"
-                        onClick={() => setBulkTeam(null)}
-                        disabled={teamSavingIds.length > 0}
+                        onClick={() => setStopConfirmOpen(false)}
+                        disabled={stoppingIds.length > 0}
                         sx={{position: 'absolute', right: 8, top: 8, color: (theme) => theme.palette.grey[500]}}
                     >
                         <IconX size={18} />
@@ -602,23 +771,48 @@ const UsersTab = ({sets, onChanged, onEditSet}: {sets: SetSummary[]; onChanged: 
                 </DialogTitle>
                 <DialogContent>
                     <Typography>
-                        Move <strong>{bulkTeam?.users.length}</strong> user(s) to <strong>{bulkTeam?.team.name}</strong>?
+                        Stop work for <strong>{selectedWorking}</strong> working user(s)?
                     </Typography>
-                    {!!bulkTeam?.working && (
+                    {selectedWorking < selectedUsers.length && (
                         <Typography color="textSecondary" mt={1}>
-                            {bulkTeam.working} working user(s) will keep their team.
+                            {selectedUsers.length - selectedWorking} selected user(s) are not working and are skipped.
                         </Typography>
                     )}
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setBulkTeam(null)} variant="outlined" color="error" disabled={teamSavingIds.length > 0}>
+                    <Button onClick={() => setStopConfirmOpen(false)} variant="outlined" color="error" disabled={stoppingIds.length > 0}>
                         Cancel
                     </Button>
-                    <Button onClick={handleBulkTeam} variant="contained" color="primary" disabled={teamSavingIds.length > 0}>
-                        {teamSavingIds.length ? 'Updating...' : 'Yes, Confirm'}
+                    <Button onClick={stopSelectedWork} variant="contained" color="primary" disabled={stoppingIds.length > 0}>
+                        {stoppingIds.length ? 'Stopping...' : 'Yes, Confirm'}
                     </Button>
                 </DialogActions>
             </Dialog>
+
+            <GroupActionDialog
+                open={Boolean(groupAction)}
+                title={groupAction === 'set' ? 'Change permission set' : 'Change team'}
+                description={
+                    groupAction === 'set' ? (
+                        <>
+                            For <strong>{selectedUsers.length - selectedAdmins}</strong> selected user(s).
+                            {selectedAdmins > 0 && ` ${selectedAdmins} company admin(s) keep the Admin set.`}
+                        </>
+                    ) : (
+                        <>
+                            For <strong>{selectedUsers.length - selectedWorking}</strong> selected user(s).
+                            {selectedWorking > 0 && ` ${selectedWorking} working user(s) keep their team.`}
+                        </>
+                    )
+                }
+                placeholder={groupAction === 'set' ? 'Select permission set' : 'Select team'}
+                options={(groupAction === 'set' ? assignable : teams).map((o) => ({value: String(o.id), label: o.name}))}
+                value={groupValue}
+                saving={groupAction === 'set' ? saving : teamSavingIds.length > 0}
+                onChange={setGroupValue}
+                onClose={() => setGroupAction(null)}
+                onApply={runGroupAction}
+            />
 
             <ViewDrawer
                 user={viewing}

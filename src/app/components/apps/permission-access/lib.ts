@@ -47,6 +47,8 @@ export type AccessUser = {
     is_working: boolean;
     is_on_break: boolean;
     status_color: string;
+    account_status: 'active' | 'suspended' | 'left_company';
+    status_date: string | null;
     is_admin: boolean;
     permission_set_id: number | null;
     // What the user really has today (user_permissions). A user with no set keeps the permissions given before sets.

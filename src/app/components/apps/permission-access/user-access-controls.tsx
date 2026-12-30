@@ -15,7 +15,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import {IconHelpCircle, IconTrash, IconX} from '@tabler/icons-react';
+import {IconHelpCircle, IconX} from '@tabler/icons-react';
 import {User} from 'next-auth';
 import {useSession} from 'next-auth/react';
 import toast from 'react-hot-toast';
@@ -112,6 +112,55 @@ const isAdminRow = (row: AccessRow) => Number(row.user_role_id) === 1;
 
 const closeIconSx = {position: 'absolute', right: 8, top: 8, color: (theme: any) => theme.palette.grey[500]} as const;
 
+type GroupActionDialogProps = {
+    open: boolean;
+    title: string;
+    description: React.ReactNode;
+    placeholder: string;
+    options: {value: string; label: string}[];
+    value: string;
+    saving: boolean;
+    onChange: (value: string) => void;
+    onClose: () => void;
+    onApply: () => void;
+    children?: React.ReactNode;
+};
+
+export const GroupActionDialog = ({open, title, description, placeholder, options, value, saving, onChange, onClose, onApply, children}: GroupActionDialogProps) => (
+    <Dialog open={open} onClose={() => !saving && onClose()} maxWidth="xs" fullWidth>
+        <DialogTitle>
+            {title}
+            <IconButton size="small" aria-label="close" onClick={onClose} disabled={saving} sx={closeIconSx}>
+                <IconX size={18} />
+            </IconButton>
+        </DialogTitle>
+        <DialogContent>
+            <Typography color="textSecondary" mb={2}>
+                {description}
+            </Typography>
+            <CustomSelect value={value} onChange={(e: any) => onChange(String(e.target.value))} fullWidth displayEmpty disabled={saving}>
+                <MenuItem value="" disabled>
+                    {placeholder}
+                </MenuItem>
+                {options.map((o) => (
+                    <MenuItem key={o.value} value={o.value}>
+                        {o.label}
+                    </MenuItem>
+                ))}
+            </CustomSelect>
+            {children}
+        </DialogContent>
+        <DialogActions>
+            <Button onClick={onClose} variant="outlined" color="error" disabled={saving}>
+                Cancel
+            </Button>
+            <Button onClick={onApply} variant="contained" color="primary" disabled={!value || saving}>
+                {saving ? 'Updating...' : 'Apply'}
+            </Button>
+        </DialogActions>
+    </Dialog>
+);
+
 /**
  * Loads the User Access data and returns the table pieces: header cells, the cells of a user's row, the bulk actions
  * and the dialogs. onUsersChanged runs after a change that alters a user's set or list (admin made / removed, archived).
@@ -125,7 +174,7 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
     const [bulkAdmin, setBulkAdmin] = useState<{action: AdminAction; users: AccessRow[]} | null>(null);
     const [adminSaving, setAdminSaving] = useState(false);
     const [settingSavingKey, setSettingSavingKey] = useState<string | null>(null);
-    const [bulkSetting, setBulkSetting] = useState<{group: SettingGroup; option: GroupOption; userIds: number[]} | null>(null);
+    const [bulkSetting, setBulkSetting] = useState<{group: SettingGroup; selectedIds: number[]; value: string} | null>(null);
     const [bulkSaving, setBulkSaving] = useState(false);
     const [bulkArchive, setBulkArchive] = useState<AccessRow[] | null>(null);
     const [userToArchive, setUserToArchive] = useState<AccessRow | null>(null);
@@ -291,18 +340,19 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
     };
 
     // Bulk scope: the selected users not already on that option.
-    const openBulkSetting = (group: SettingGroup, option: GroupOption, selectedIds: number[]) => {
+    const handleBulkSetting = async () => {
+        if (!bulkSetting || !user?.company_id) return;
+        const {group, selectedIds} = bulkSetting;
+        const option = optionByValue(group, bulkSetting.value);
         const userIds = selectedIds
             .map((id) => byId.get(Number(id)))
             .filter((r): r is AccessRow => !!r && optionOf(r, group).value !== option.value)
             .map((r) => r.id);
-        if (userIds.length) setBulkSetting({group, option, userIds});
-        else toast(`${group.title} is already "${option.label}" for the selected user(s)`);
-    };
-
-    const handleBulkSetting = async () => {
-        if (!bulkSetting || !user?.company_id) return;
-        const {group, option, userIds} = bulkSetting;
+        if (!userIds.length) {
+            toast(`${group.title} is already "${option.label}" for the selected user(s)`);
+            setBulkSetting(null);
+            return;
+        }
         const previous = rows;
         setBulkSaving(true);
         patchRows(userIds, () => option.flags);
@@ -465,83 +515,64 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
         );
     };
 
-    /** Bulk actions for the selected users: admin, penalty / geofence setting and remove account. */
-    const bulkActions = (selectedIds: number[]) => (
-        <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
-            {(isAdmin || isCompanyOwner) && (
-                <Select<string>
-                    size="small"
-                    displayEmpty
-                    value=""
-                    disabled={adminSaving}
-                    onChange={(event) => openBulkAdmin(event.target.value as AdminAction, selectedIds)}
-                    renderValue={() => 'Admin'}
-                    inputProps={{'aria-label': 'Admin for the selected users'}}
-                    sx={{minWidth: 130}}
-                >
-                    {ADMIN_OPTIONS.map((o) => (
-                        <MenuItem key={o.value} value={o.value} disabled={o.value === 'make' ? !isAdmin : !isCompanyOwner}>
-                            {o.label}
-                        </MenuItem>
-                    ))}
-                </Select>
-            )}
-            {SETTING_GROUPS.map((group) => (
-                <Select<string>
-                    key={group.id}
-                    size="small"
-                    displayEmpty
-                    value=""
-                    disabled={!isAdmin || bulkSaving}
-                    onChange={(event) => openBulkSetting(group, optionByValue(group, event.target.value), selectedIds)}
-                    renderValue={() => group.title}
-                    inputProps={{'aria-label': `${group.title} for the selected users`}}
-                    sx={{minWidth: 160}}
-                >
-                    {group.options.map((o) => (
-                        <MenuItem key={o.value} value={o.value}>
-                            {o.label}
-                        </MenuItem>
-                    ))}
-                </Select>
-            ))}
-            {canRemoveAccount && (
-                <Button variant="outlined" color="error" size="small" startIcon={<IconTrash width={16} />} onClick={() => openBulkArchive(selectedIds)}>
-                    Remove account ({selectedIds.length})
-                </Button>
-            )}
-        </Stack>
-    );
+    /** Group Action menu items for the selected users: admin, penalty / geofence setting and remove account. */
+    const groupActions = (selectedIds: number[], closeMenu: () => void) => {
+        const selectedRows = selectedIds.map((id) => byId.get(Number(id))).filter((r): r is AccessRow => !!r);
+        const shown: Record<AdminAction, boolean> = {
+            make: isAdmin && selectedRows.some((r) => !isAdminRow(r)),
+            remove: isCompanyOwner && selectedRows.some((r) => isAdminRow(r) && !r.is_company_owner),
+        };
+        const run = (action: () => void) => () => {
+            closeMenu();
+            action();
+        };
+        return [
+            ...ADMIN_OPTIONS.filter((o) => shown[o.value]).map((o) => (
+                <MenuItem key={o.value} disabled={adminSaving} onClick={run(() => openBulkAdmin(o.value, selectedIds))}>
+                    {o.label}
+                </MenuItem>
+            )),
+            ...(isAdmin
+                ? SETTING_GROUPS.map((group) => (
+                      <MenuItem key={group.id} disabled={bulkSaving} onClick={run(() => setBulkSetting({group, selectedIds, value: ''}))}>
+                          {group.title}
+                      </MenuItem>
+                  ))
+                : []),
+            ...(canRemoveAccount && selectedRows.some((r) => !r.is_company_owner)
+                ? [
+                      <MenuItem key="remove-account" disabled={archiveLoading} onClick={run(() => openBulkArchive(selectedIds))}>
+                          Remove account
+                      </MenuItem>,
+                  ]
+                : []),
+        ];
+    };
 
     const dialogs = (
         <>
-            <Dialog open={Boolean(bulkSetting)} onClose={() => !bulkSaving && setBulkSetting(null)}>
-                <DialogTitle>
-                    Confirmation
-                    <IconButton size="small" aria-label="close" onClick={() => setBulkSetting(null)} disabled={bulkSaving} sx={closeIconSx}>
-                        <IconX size={18} />
-                    </IconButton>
-                </DialogTitle>
-                <DialogContent>
-                    <Typography>
-                        Set {bulkSetting?.group.title} to <strong>{bulkSetting?.option.label}</strong> for{' '}
-                        <strong>{bulkSetting?.userIds.length}</strong> user(s)?
+            <GroupActionDialog
+                open={Boolean(bulkSetting)}
+                title={bulkSetting?.group.title ?? ''}
+                description={
+                    <>
+                        For <strong>{bulkSetting?.selectedIds.length}</strong> selected user(s).
+                    </>
+                }
+                placeholder={`Select ${bulkSetting?.group.title.toLowerCase() ?? 'option'}`}
+                options={bulkSetting?.group.options ?? []}
+                value={bulkSetting?.value ?? ''}
+                saving={bulkSaving}
+                onChange={(value) => setBulkSetting((prev) => (prev ? {...prev, value} : prev))}
+                onClose={() => setBulkSetting(null)}
+                onApply={handleBulkSetting}
+            >
+                {bulkSetting?.group.id === 'geofence' && bulkSetting.value === 'off' && (
+                    <Typography color="textSecondary" mt={1.5}>
+                        Start work and Stop work within geofence will also be turned off for these users.
                     </Typography>
-                    {bulkSetting?.group.id === 'geofence' && bulkSetting.option.value === 'off' && (
-                        <Typography color="textSecondary" mt={1}>
-                            Start work and Stop work within geofence will also be turned off for these users.
-                        </Typography>
-                    )}
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setBulkSetting(null)} variant="outlined" color="error" disabled={bulkSaving}>
-                        Cancel
-                    </Button>
-                    <Button onClick={handleBulkSetting} variant="contained" color="primary" disabled={bulkSaving}>
-                        {bulkSaving ? 'Updating...' : 'Yes, Confirm'}
-                    </Button>
-                </DialogActions>
-            </Dialog>
+                )}
+            </GroupActionDialog>
 
             <Dialog open={Boolean(bulkArchive)} onClose={() => !archiveLoading && setBulkArchive(null)}>
                 <DialogTitle>
@@ -683,5 +714,5 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
         </>
     );
 
-    return {header, rowCells, columnCount, bulkActions, dialogs, reload: load};
+    return {header, rowCells, columnCount, groupActions, dialogs, reload: load};
 };
