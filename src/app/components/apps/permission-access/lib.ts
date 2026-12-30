@@ -41,6 +41,7 @@ export type AccessUser = {
     id: number;
     name: string;
     image: string | null;
+    trade_id: number | null;
     trade_name: string | null;
     team_id: number | null;
     team_name: string | null;

@@ -48,6 +48,7 @@ import {
   IconPlayerStop,
   IconSearch,
   IconShieldLock,
+  IconTool,
   IconUserCheck,
   IconUserMinus,
   IconUserPlus,
@@ -375,8 +376,8 @@ const ViewDrawer = ({
   );
 };
 
-type TeamOption = { id: number; name: string };
-type GroupAction = "set" | "team";
+type NamedOption = { id: number; name: string };
+type GroupAction = "set" | "team" | "trade";
 
 const UsersTab = ({
   sets,
@@ -398,8 +399,10 @@ const UsersTab = ({
   const [saving, setSaving] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
-  const [teams, setTeams] = useState<TeamOption[]>([]);
+  const [teams, setTeams] = useState<NamedOption[]>([]);
   const [teamSavingIds, setTeamSavingIds] = useState<number[]>([]);
+  const [trades, setTrades] = useState<NamedOption[]>([]);
+  const [tradeSavingIds, setTradeSavingIds] = useState<number[]>([]);
   const [stoppingIds, setStoppingIds] = useState<number[]>([]);
   const [confirmAction, setConfirmAction] = useState<
     "stop" | StatusAction | null
@@ -419,6 +422,7 @@ const UsersTab = ({
     [sets],
   );
   const teamIds = useMemo(() => new Set(teams.map((t) => t.id)), [teams]);
+  const tradeIds = useMemo(() => new Set(trades.map((t) => t.id)), [trades]);
 
   const load = () => {
     setLoading(true);
@@ -439,13 +443,26 @@ const UsersTab = ({
       })
       .then((res) =>
         setTeams(
-          (res.data.info || []).map((t: TeamOption) => ({
+          (res.data.info || []).map((t: NamedOption) => ({
             id: Number(t.id),
             name: t.name,
           })),
         ),
       )
       .catch(() => setTeams([]));
+    api
+      .get("get-company-resources", {
+        params: { flag: "tradeList", company_id: companyId },
+      })
+      .then((res) =>
+        setTrades(
+          (res.data.info || []).map((t: NamedOption) => ({
+            id: Number(t.id),
+            name: t.name,
+          })),
+        ),
+      )
+      .catch(() => setTrades([]));
   }, [companyId]);
 
   // A removed user leaves the selection.
@@ -704,6 +721,32 @@ const UsersTab = ({
     }
   };
 
+  const changeTrade = async (targets: AccessUser[], tradeId: number) => {
+    setTradeSavingIds(targets.map((u) => u.id));
+    try {
+      const res = await api.post("permission-sets/users/change-trade", {
+        trade_id: tradeId,
+        user_ids: targets.map((u) => u.id),
+      });
+      toast.success(res.data.message || "Trade changed");
+      const tradeName = trades.find((t) => t.id === tradeId)?.name ?? null;
+      const ids = targets.map((u) => u.id);
+      setUsers((prev) =>
+        prev.map((u) =>
+          ids.includes(u.id)
+            ? { ...u, trade_id: tradeId, trade_name: tradeName }
+            : u,
+        ),
+      );
+      return true;
+    } catch (error) {
+      toast.error(apiMessage(error, "Could not change the trade"));
+      return false;
+    } finally {
+      setTradeSavingIds([]);
+    }
+  };
+
   const closeGroupMenu = () => setGroupAnchor(null);
 
   const openGroupAction = (action: GroupAction) => {
@@ -723,6 +766,17 @@ const UsersTab = ({
     return true;
   };
 
+  const changeSelectedTrade = async (tradeId: number) => {
+    const movable = selectedActive.filter(
+      (u) => !u.is_working && u.trade_id !== tradeId,
+    );
+    if (movable.length) return changeTrade(movable, tradeId);
+    toast(
+      `The selected user(s) are already in ${trades.find((t) => t.id === tradeId)?.name ?? "this trade"}`,
+    );
+    return true;
+  };
+
   const runGroupAction = async () => {
     if (!groupAction || !groupValue) return;
     const done =
@@ -731,9 +785,32 @@ const UsersTab = ({
             Number(groupValue),
             selectedActive.filter((u) => !u.is_admin).map((u) => u.id),
           )
-        : await changeSelectedTeam(Number(groupValue));
+        : groupAction === "team"
+          ? await changeSelectedTeam(Number(groupValue))
+          : await changeSelectedTrade(Number(groupValue));
     if (done) setGroupAction(null);
   };
+
+  const groupDialog = {
+    set: {
+      title: "Change permission set",
+      placeholder: "Select permission set",
+      options: assignable,
+      saving,
+    },
+    team: {
+      title: "Change team",
+      placeholder: "Select team",
+      options: teams,
+      saving: teamSavingIds.length > 0,
+    },
+    trade: {
+      title: "Change trade",
+      placeholder: "Select trade",
+      options: trades,
+      saving: tradeSavingIds.length > 0,
+    },
+  }[groupAction ?? "set"];
 
   // Same table as the other lists (Users, Removed users): toolbar, header / cell padding, checkbox shown on hover.
   const headCellSx = { paddingTop: "8px", paddingBottom: "8px" } as const;
@@ -898,6 +975,18 @@ const UsersTab = ({
                       Change team
                     </MenuItem>
                   )}
+                {trades.length > 0 &&
+                  selectedWorking < selectedActive.length && (
+                    <MenuItem
+                      disabled={tradeSavingIds.length > 0}
+                      onClick={() => openGroupAction("trade")}
+                    >
+                      <ListItemIcon>
+                        <IconTool width={18} />
+                      </ListItemIcon>
+                      Change trade
+                    </MenuItem>
+                  )}
                 {selectedWorking > 0 && (
                   <MenuItem
                     disabled={stoppingIds.length > 0}
@@ -940,7 +1029,9 @@ const UsersTab = ({
                 </Stack>
               </TableCell>
               <TableCell sx={headCellSx}>{headLabel("Name")}</TableCell>
-              <TableCell sx={headCellSx}>{headLabel("Trade")}</TableCell>
+              <TableCell sx={{ ...headCellSx, minWidth: 180 }}>
+                {headLabel("Trade")}
+              </TableCell>
               <TableCell sx={{ ...headCellSx, minWidth: 180 }}>
                 {headLabel("Team")}
               </TableCell>
@@ -1087,9 +1178,47 @@ const UsersTab = ({
                       </Stack>
                     </TableCell>
                     <TableCell>
-                      <Typography className="f-14" color="textPrimary">
-                        {u.trade_name ?? "-"}
-                      </Typography>
+                      <Tooltip
+                        title={
+                          u.is_working
+                            ? "Trade can be changed when the user is not working"
+                            : ""
+                        }
+                      >
+                        <Box>
+                          <Select
+                            size="small"
+                            fullWidth
+                            displayEmpty
+                            value={u.trade_id ?? ""}
+                            disabled={
+                              !active ||
+                              u.is_working ||
+                              tradeSavingIds.includes(u.id)
+                            }
+                            onChange={(e) =>
+                              changeTrade([u], Number(e.target.value))
+                            }
+                            inputProps={{ "aria-label": `Trade for ${u.name}` }}
+                          >
+                            {!u.trade_id && (
+                              <MenuItem value="" disabled>
+                                No trade
+                              </MenuItem>
+                            )}
+                            {!!u.trade_id && !tradeIds.has(u.trade_id) && (
+                              <MenuItem value={u.trade_id} disabled>
+                                {u.trade_name}
+                              </MenuItem>
+                            )}
+                            {trades.map((t) => (
+                              <MenuItem key={t.id} value={t.id}>
+                                {t.name}
+                              </MenuItem>
+                            ))}
+                          </Select>
+                        </Box>
+                      </Tooltip>
                     </TableCell>
                     <TableCell>
                       <Tooltip
@@ -1338,7 +1467,7 @@ const UsersTab = ({
 
       <GroupActionDialog
         open={Boolean(groupAction)}
-        title={groupAction === "set" ? "Change permission set" : "Change team"}
+        title={groupDialog.title}
         description={
           groupAction === "set" ? (
             <>
@@ -1352,19 +1481,17 @@ const UsersTab = ({
               For <strong>{selectedActive.length - selectedWorking}</strong>{" "}
               selected user(s).
               {selectedWorking > 0 &&
-                ` ${selectedWorking} working user(s) keep their team.`}
+                ` ${selectedWorking} working user(s) keep their ${groupAction}.`}
             </>
           )
         }
-        placeholder={
-          groupAction === "set" ? "Select permission set" : "Select team"
-        }
-        options={(groupAction === "set" ? assignable : teams).map((o) => ({
+        placeholder={groupDialog.placeholder}
+        options={groupDialog.options.map((o) => ({
           value: String(o.id),
           label: o.name,
         }))}
         value={groupValue}
-        saving={groupAction === "set" ? saving : teamSavingIds.length > 0}
+        saving={groupDialog.saving}
         onChange={setGroupValue}
         onClose={() => setGroupAction(null)}
         onApply={runGroupAction}
