@@ -264,6 +264,7 @@ const getUserColumnTranslationKey = (columnId: string) =>
 const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
     const [hrFilter, setHrFilter] = useState<'' | 'rtw' | 'missing' | 'contact'>('');
     const [suspendedOnly, setSuspendedOnly] = useState(false);
+    const [tempSuspendedOnly, setTempSuspendedOnly] = useState(false);
     const [hrCounts, setHrCounts] = useState<{all: number; rtw: number; missing: number; contact: number} | null>(null);
     const [rtwSaving, setRtwSaving] = useState<number | null>(null);
     // HR mode: a row opens the employee details bottom sheet instead of the profile page.
@@ -1821,6 +1822,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
         setTempFilters(DEFAULT_USER_FILTERS);
         setFilters(DEFAULT_USER_FILTERS);
         setSuspendedOnly(false);
+        setTempSuspendedOnly(false);
         setPagination((prev) =>
             prev.pageIndex === 0 ? prev : {...prev, pageIndex: 0},
         );
@@ -2145,28 +2147,13 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                             variant="contained"
                             onClick={() => {
                                 setTempFilters(filters);
+                                setTempSuspendedOnly(suspendedOnly);
                                 setOpen(true);
                             }}
                             sx={{mt: {xs: 1, sm: 0}, ml: 1, minWidth: 32, px: 0}}
                         >
                             <IconFilter width={18}/>
                         </Button>
-                        {!hrMode && (
-                            <Tooltip title={t('Suspended Users')}>
-                                <Button
-                                    variant={suspendedOnly ? 'contained' : 'outlined'}
-                                    onClick={() => {
-                                        skipNextDependencyPageResetRef.current = false;
-                                        setSuspendedOnly((prev) => !prev);
-                                        setPagination((prev) => (prev.pageIndex === 0 ? prev : {...prev, pageIndex: 0}));
-                                    }}
-                                    sx={{mt: {xs: 1, sm: 0}, ml: 1, minWidth: 32, px: 0}}
-                                    aria-label={t('Suspended Users')}
-                                >
-                                    <IconUsersMinus width={18}/>{t('Suspended Users')}
-                                </Button>
-                            </Tooltip>
-                        )}
                         {hasActiveFilters && (
                             <Button
                                 color="error"
@@ -2313,6 +2300,40 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                     true,
                                 )}
                                 {renderFilterSelect(t('Groups'), 'group', listFilterOptions.groups)}
+                                {!hrMode && (
+                                    <Box
+                                        onClick={() => setTempSuspendedOnly((prev) => !prev)}
+                                        sx={{
+                                            minHeight: 56,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 1.5,
+                                            px: 2,
+                                            border: '1px solid',
+                                            borderColor: tempSuspendedOnly ? '#0d5ef4' : '#e0e0e0',
+                                            borderRadius: '6px',
+                                            cursor: 'pointer',
+                                            color: '#6b687d',
+                                            userSelect: 'none',
+                                            transition: 'border-color 150ms ease',
+                                            '&:hover': {
+                                                borderColor: '#0d5ef4',
+                                            },
+                                        }}
+                                    >
+                                        <Checkbox
+                                            checked={tempSuspendedOnly}
+                                            size="small"
+                                            sx={{
+                                                p: 0,
+                                                pointerEvents: 'none',
+                                            }}
+                                        />
+                                        <Typography component="span" variant="body1">
+                                            {t('Suspended Users')}
+                                        </Typography>
+                                    </Box>
+                                )}
                             </Stack>
                         </DialogContent>
 
@@ -2331,6 +2352,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                 onClick={() => {
                                     skipNextDependencyPageResetRef.current = false;
                                     setFilters(normalizeUserFilters(tempFilters));
+                                    setSuspendedOnly(tempSuspendedOnly);
                                     setPagination((prev) =>
                                         prev.pageIndex === 0
                                             ? prev

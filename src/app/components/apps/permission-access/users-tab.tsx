@@ -408,7 +408,9 @@ const UsersTab = ({
     "stop" | StatusAction | null
   >(null);
   const [restoring, setRestoring] = useState(false);
-  const [statusSort, setStatusSort] = useState<"asc" | "desc" | null>(null);
+  const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(
+    null,
+  );
   const [statusFilter, setStatusFilter] = useState<UserStatus | "">("");
   const [tempStatusFilter, setTempStatusFilter] = useState<UserStatus | "">("");
   const [filterOpen, setFilterOpen] = useState(false);
@@ -496,11 +498,45 @@ const UsersTab = ({
             setById.get(u.permission_set_id ?? 0)?.name,
           ].some((v) => v?.toLowerCase().includes(q))),
     );
-    const sortKey = (u: AccessUser) =>
-      statusSort || !isActive(u) ? statusOf(u).rank : 0;
-    const direction = statusSort === "desc" ? -1 : 1;
-    return [...list].sort((a, b) => direction * (sortKey(a) - sortKey(b)));
-  }, [users, search, statusFilter, statusSort, setById]);
+    if (!sort) {
+      const rank = (u: AccessUser) => (isActive(u) ? 0 : statusOf(u).rank);
+      return [...list].sort((a, b) => rank(a) - rank(b));
+    }
+    const valueOf = (u: AccessUser): string | number => {
+      switch (sort.key) {
+        case "name":
+          return u.name;
+        case "trade":
+          return u.trade_name ?? "";
+        case "team":
+          return u.team_name ?? "";
+        case "set":
+          return setById.get(u.permission_set_id ?? 0)?.name ?? "";
+        case "web":
+          return u.web_count;
+        case "app":
+          return u.app_count;
+        case "status":
+          return statusOf(u).rank;
+        default:
+          return access.settingRank(u.id, sort.key);
+      }
+    };
+    const isBlank = (v: string | number) => v === "" || v === -1;
+    const direction = sort.dir === "desc" ? -1 : 1;
+    return [...list].sort((a, b) => {
+      const x = valueOf(a);
+      const y = valueOf(b);
+      if (isBlank(x) !== isBlank(y)) return isBlank(x) ? 1 : -1;
+      const diff =
+        typeof x === "number" && typeof y === "number"
+          ? x - y
+          : String(x).localeCompare(String(y), undefined, {
+              sensitivity: "base",
+            });
+      return direction * diff || a.name.localeCompare(b.name);
+    });
+  }, [users, search, statusFilter, sort, setById, access.settingRank]);
 
   // Paged like the Users screen (same footer: rows count, page size, first / previous / next / last).
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 500 });
@@ -562,7 +598,7 @@ const UsersTab = ({
 
   useEffect(() => {
     setPagination((p) => ({ ...p, pageIndex: 0 }));
-  }, [search, statusFilter, statusSort]);
+  }, [search, statusFilter, sort]);
 
   const assign = async (setId: number, userIds: number[]) => {
     setSaving(true);
@@ -819,6 +855,41 @@ const UsersTab = ({
       {label}
     </Typography>
   );
+  const sortLabel = (key: string, label: React.ReactNode) => (
+    <Box
+      onClick={() =>
+        setSort((prev) =>
+          prev?.key !== key
+            ? { key, dir: "asc" }
+            : prev.dir === "asc"
+              ? { key, dir: "desc" }
+              : null,
+        )
+      }
+      sx={{
+        cursor: "pointer",
+        display: "flex",
+        alignItems: "center",
+        "&:hover": { color: "#888" },
+        "&:hover .hoverIcon": { opacity: 1 },
+      }}
+    >
+      {label}
+      <Box
+        component="span"
+        className="hoverIcon"
+        ml={0.5}
+        sx={{
+          transition: "opacity 0.2s",
+          opacity: sort?.key === key ? 1 : 0,
+          fontSize: "0.9rem",
+          color: sort?.key === key ? "#000" : "#888",
+        }}
+      >
+        {sort?.key === key && sort.dir === "desc" ? "↓" : "↑"}
+      </Box>
+    </Box>
+  );
   const columnCount = 9 + access.columnCount;
 
   return (
@@ -1028,49 +1099,27 @@ const UsersTab = ({
                   />
                 </Stack>
               </TableCell>
-              <TableCell sx={headCellSx}>{headLabel("Name")}</TableCell>
-              <TableCell sx={{ ...headCellSx, minWidth: 180 }}>
-                {headLabel("Trade")}
+              <TableCell sx={headCellSx}>
+                {sortLabel("name", headLabel("Name"))}
               </TableCell>
               <TableCell sx={{ ...headCellSx, minWidth: 180 }}>
-                {headLabel("Team")}
+                {sortLabel("trade", headLabel("Trade"))}
+              </TableCell>
+              <TableCell sx={{ ...headCellSx, minWidth: 180 }}>
+                {sortLabel("team", headLabel("Team"))}
               </TableCell>
               <TableCell sx={{ ...headCellSx, minWidth: 200 }}>
-                {headLabel("Permission set")}
+                {sortLabel("set", headLabel("Permission set"))}
               </TableCell>
-              <TableCell sx={headCellSx}>{headLabel("Web")}</TableCell>
-              <TableCell sx={headCellSx}>{headLabel("App")}</TableCell>
-              {access.header}
               <TableCell sx={headCellSx}>
-                <Box
-                  onClick={() =>
-                    setStatusSort((prev) =>
-                      prev === null ? "asc" : prev === "asc" ? "desc" : null,
-                    )
-                  }
-                  sx={{
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    "&:hover": { color: "#888" },
-                    "&:hover .hoverIcon": { opacity: 1 },
-                  }}
-                >
-                  {headLabel("Status")}
-                  <Box
-                    component="span"
-                    className="hoverIcon"
-                    ml={0.5}
-                    sx={{
-                      transition: "opacity 0.2s",
-                      opacity: statusSort ? 1 : 0,
-                      fontSize: "0.9rem",
-                      color: statusSort ? "#000" : "#888",
-                    }}
-                  >
-                    {statusSort === "desc" ? "↓" : "↑"}
-                  </Box>
-                </Box>
+                {sortLabel("web", headLabel("Web"))}
+              </TableCell>
+              <TableCell sx={headCellSx}>
+                {sortLabel("app", headLabel("App"))}
+              </TableCell>
+              {access.header(sortLabel)}
+              <TableCell sx={headCellSx}>
+                {sortLabel("status", headLabel("Status"))}
               </TableCell>
               <TableCell sx={{ ...headCellSx, width: 120 }}>
                 {headLabel("Actions")}{" "}

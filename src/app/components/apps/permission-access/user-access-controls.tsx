@@ -466,22 +466,35 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
 
     const headCellSx = {paddingTop: '8px', paddingBottom: '8px'} as const;
 
-    /** Header cells: one per setting group. */
-    const header = SETTING_GROUPS.map((group, index) => (
-        // The last cell must not take the spare width.
-        <TableCell key={group.id} sx={{...headCellSx, ...(index === SETTING_GROUPS.length - 1 && {width: 'auto'})}}>
-            <Stack direction="row" alignItems="center" spacing={0.5}>
-                <Typography variant="subtitle2" noWrap>
-                    {group.title}
-                </Typography>
-                <Tooltip title={group.help} arrow placement="top">
-                    <Box component="span" sx={{display: 'flex', color: 'text.secondary', cursor: 'help'}}>
-                        <IconHelpCircle size={16} />
-                    </Box>
-                </Tooltip>
-            </Stack>
-        </TableCell>
-    ));
+    /** Header cells: one per setting group; sortLabel turns the title into the list's sort toggle. */
+    const header = (sortLabel: (key: string, label: React.ReactNode) => React.ReactNode) =>
+        SETTING_GROUPS.map((group, index) => (
+            // The last cell must not take the spare width.
+            <TableCell key={group.id} sx={{...headCellSx, ...(index === SETTING_GROUPS.length - 1 && {width: 'auto'})}}>
+                <Stack direction="row" alignItems="center" spacing={0.5}>
+                    {sortLabel(
+                        group.id,
+                        <Typography variant="subtitle2" noWrap>
+                            {group.title}
+                        </Typography>,
+                    )}
+                    <Tooltip title={group.help} arrow placement="top">
+                        <Box component="span" sx={{display: 'flex', color: 'text.secondary', cursor: 'help'}}>
+                            <IconHelpCircle size={16} />
+                        </Box>
+                    </Tooltip>
+                </Stack>
+            </TableCell>
+        ));
+
+    const settingRank = useCallback(
+        (userId: number, groupId: string) => {
+            const item = byId.get(Number(userId));
+            const group = SETTING_GROUPS.find((g) => g.id === groupId);
+            return item && group ? group.options.indexOf(optionOf(item, group)) : -1;
+        },
+        [byId],
+    );
 
     const columnCount = SETTING_GROUPS.length;
 
@@ -727,5 +740,5 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
         </>
     );
 
-    return {header, rowCells, columnCount, groupActions, dialogs, reload: load};
+    return {header, rowCells, columnCount, settingRank, groupActions, dialogs, reload: load};
 };
