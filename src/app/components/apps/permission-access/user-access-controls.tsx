@@ -8,6 +8,7 @@ import {
     DialogContent,
     DialogTitle,
     IconButton,
+    ListItemIcon,
     MenuItem,
     Select,
     Stack,
@@ -15,7 +16,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import {IconHelpCircle, IconX} from '@tabler/icons-react';
+import {IconAlertTriangle, IconHelpCircle, IconMapPin, IconShieldOff, IconTrash, IconUserShield, IconX} from '@tabler/icons-react';
 import {User} from 'next-auth';
 import {useSession} from 'next-auth/react';
 import toast from 'react-hot-toast';
@@ -529,12 +530,14 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
         return [
             ...ADMIN_OPTIONS.filter((o) => shown[o.value]).map((o) => (
                 <MenuItem key={o.value} disabled={adminSaving} onClick={run(() => openBulkAdmin(o.value, selectedIds))}>
+                    <ListItemIcon>{o.value === 'make' ? <IconUserShield width={18} /> : <IconShieldOff width={18} />}</ListItemIcon>
                     {o.label}
                 </MenuItem>
             )),
             ...(isAdmin
                 ? SETTING_GROUPS.map((group) => (
                       <MenuItem key={group.id} disabled={bulkSaving} onClick={run(() => setBulkSetting({group, selectedIds, value: ''}))}>
+                          <ListItemIcon>{group.id === 'penalty' ? <IconAlertTriangle width={18} /> : <IconMapPin width={18} />}</ListItemIcon>
                           {group.title}
                       </MenuItem>
                   ))
@@ -542,7 +545,10 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
             ...(canRemoveAccount && selectedRows.some((r) => !r.is_company_owner)
                 ? [
                       <MenuItem key="remove-account" disabled={archiveLoading} onClick={run(() => openBulkArchive(selectedIds))}>
-                          Remove account
+                          <ListItemIcon>
+                              <IconTrash width={18} />
+                          </ListItemIcon>
+                          Suspend
                       </MenuItem>,
                   ]
                 : []),

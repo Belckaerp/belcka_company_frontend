@@ -21,7 +21,7 @@ const MOVED: Record<string, string> = {
   "admin/clients": `${GENERAL}clients`,
   "admin/company-trades": "/system-admin/admin/trades?section=trades",
   "admin/trade-categories": "/system-admin/admin/trades?section=categories",
-  "admin/remove-users": "/system-admin/admin/users?section=removed",
+  "admin/remove-users": "/system-admin/admin/users",
   "bookkeeper/general": `${GENERAL}working-hours`,
   "bookkeeper/shift": `${GENERAL}shifts`,
   "bookkeeper/shift-management": `${GENERAL}shift-management`,

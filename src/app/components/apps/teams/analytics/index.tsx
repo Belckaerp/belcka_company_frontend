@@ -72,6 +72,7 @@ type Stats = {
   moves: Move[];
 };
 type View = "pairs" | "teams" | "people";
+type Sort = { key: string; dir: "asc" | "desc" } | null;
 
 const TEAM_STATUSES = [
   { value: "active", label: "Active" },
@@ -88,6 +89,25 @@ const EMPTY: Stats = {
 };
 
 const dateText = (value: string) => format(new Date(value), "dd/MM/yyyy HH:mm");
+
+const sortRows = <T extends Record<string, unknown>>(list: T[], sort: Sort) => {
+  if (!sort) return list;
+  const dir = sort.dir === "asc" ? 1 : -1;
+  return [...list].sort((a, b) => {
+    const x = a[sort.key];
+    const y = b[sort.key];
+    if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
+    return (
+      dir *
+      (typeof x === "number" && typeof y === "number"
+        ? x - y
+        : String(x).localeCompare(String(y), undefined, {
+            numeric: true,
+            sensitivity: "base",
+          }))
+    );
+  });
+};
 
 const initials = (name: string) =>
   name
@@ -150,10 +170,15 @@ const TeamAnalytics = ({
   const [teamStatus, setTeamStatus] = useState("");
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(50);
+  const [sort, setSort] = useState<Sort>(null);
+
+  useEffect(() => {
+    setSort(null);
+  }, [view]);
 
   useEffect(() => {
     setPage(0);
-  }, [view, search, teamStatus, range.from, range.to]);
+  }, [view, search, teamStatus, range.from, range.to, sort]);
 
   useEffect(() => {
     if (!open || Boolean(range.from) !== Boolean(range.to)) return;
@@ -227,6 +252,48 @@ const TeamAnalytics = ({
         hasAvatar={hasAvatar}
       />
     );
+
+  const sortHead = (label: string, key: string) => {
+    const active = sort?.key === key;
+    return (
+      <TableCell>
+        <Box
+          onClick={() =>
+            setSort((prev) =>
+              prev?.key !== key
+                ? { key, dir: "asc" }
+                : prev.dir === "asc"
+                  ? { key, dir: "desc" }
+                  : null,
+            )
+          }
+          sx={{
+            cursor: "pointer",
+            display: "inline-flex",
+            alignItems: "center",
+            userSelect: "none",
+            "&:hover": { color: "#888" },
+            "&:hover .hoverIcon": { opacity: 1 },
+          }}
+        >
+          {label}
+          <Box
+            component="span"
+            className="hoverIcon"
+            ml={0.5}
+            sx={{
+              transition: "opacity 0.2s",
+              opacity: active ? 1 : 0,
+              fontSize: "0.9rem",
+              color: active ? "#000" : "#888",
+            }}
+          >
+            {active && sort?.dir === "desc" ? "↓" : "↑"}
+          </Box>
+        </Box>
+      </TableCell>
+    );
+  };
 
   const empty = (colSpan: number, shown: number) =>
     !loading &&
@@ -372,17 +439,17 @@ const TeamAnalytics = ({
                   <>
                     <TableHead>
                       <TableRow>
-                        <TableCell>From team</TableCell>
-                        <TableCell>To team</TableCell>
-                        <TableCell>Moves</TableCell>
-                        <TableCell>People</TableCell>
-                        <TableCell>Last moved on</TableCell>
+                        {sortHead("From team", "from_team")}
+                        {sortHead("To team", "to_team")}
+                        {sortHead("Moves", "moves")}
+                        {sortHead("People", "people")}
+                        {sortHead("Last moved on", "last_moved_at")}
                       </TableRow>
                     </TableHead>
                     <TableBody>
                       {skeleton(5)}
                       {!loading &&
-                        paged(pairs).map((p) => (
+                        paged(sortRows(pairs, sort)).map((p) => (
                           <TableRow key={`${p.from_team}→${p.to_team}`} hover>
                             <TableCell>{p.from_team}</TableCell>
                             <TableCell>{p.to_team}</TableCell>
@@ -412,16 +479,16 @@ const TeamAnalytics = ({
                   <>
                     <TableHead>
                       <TableRow>
-                        <TableCell>Team</TableCell>
-                        <TableCell>Moved in</TableCell>
-                        <TableCell>Moved out</TableCell>
-                        <TableCell>Current members</TableCell>
+                        {sortHead("Team", "team")}
+                        {sortHead("Moved in", "moved_in")}
+                        {sortHead("Moved out", "moved_out")}
+                        {sortHead("Current members", "current_members")}
                       </TableRow>
                     </TableHead>
                     <TableBody>
                       {skeleton(4)}
                       {!loading &&
-                        paged(teams).map((t) => (
+                        paged(sortRows(teams, sort)).map((t) => (
                           <TableRow key={t.team} hover>
                             <TableCell>{t.team}</TableCell>
                             <TableCell>
@@ -453,17 +520,17 @@ const TeamAnalytics = ({
                   <>
                     <TableHead>
                       <TableRow>
-                        <TableCell>Name</TableCell>
-                        <TableCell>From team</TableCell>
-                        <TableCell>To team</TableCell>
-                        <TableCell>Moved on</TableCell>
-                        <TableCell>Moved by</TableCell>
+                        {sortHead("Name", "user_name")}
+                        {sortHead("From team", "from_team")}
+                        {sortHead("To team", "to_team")}
+                        {sortHead("Moved on", "moved_at")}
+                        {sortHead("Moved by", "moved_by")}
                       </TableRow>
                     </TableHead>
                     <TableBody>
                       {skeleton(5, true)}
                       {!loading &&
-                        paged(moves).map((m) => (
+                        paged(sortRows(moves, sort)).map((m) => (
                           <TableRow key={m.id} hover>
                             <TableCell>
                               <Stack direction="row" alignItems="center">
