@@ -130,7 +130,7 @@ const TradesWorkspace: React.FC<{ isAdmin: boolean }> = ({ isAdmin }) => {
   const companyId = (session?.user as { company_id?: number } | undefined)?.company_id;
   const { permissions } = usePermissions();
   const canTrades = canAccessMenuItem({ slug: "admin_company_trades" }, permissions, isAdmin);
-  const canCategories = canAccessMenuItem({ slug: "admin_trade_categories" }, permissions, isAdmin);
+  const canCategories = canTrades;
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [trades, setTrades] = useState<Trade[]>([]);

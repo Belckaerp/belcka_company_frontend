@@ -25,7 +25,6 @@ const load = (loader: () => Promise<{ default: React.ComponentType<any> }>) =>
 const NotificationSettings = load(() => import("@/app/components/apps/settings/notifications"));
 const TradesWorkspace = load(() => import("@/app/components/apps/settings/trades-workspace"));
 const ClientList = load(() => import("@/app/components/apps/clients/list"));
-const RemoveUsers = load(() => import("@/app/components/apps/settings/remove-users/list"));
 const RequestAction = load(() => import("@/app/components/apps/settings/request-action/list"));
 const HistoryList = load(() => import("@/app/components/apps/settings/history"));
 const UserGroupSettings = load(() => import("@/app/components/apps/settings/user-groups"));
@@ -127,7 +126,7 @@ const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
         {
           key: "nhf",
           label: "NHF Rates",
-          slug: "survey_settings_nhf_rates",
+          slug: "kb_settings_price_work",
           render: () => (
             <SettingsAccessProvider canEdit={isAdmin}>
               <NhfRates />
@@ -144,7 +143,7 @@ const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
         isAdmin={isAdmin}
         sections={[
           { key: "templates", label: "Survey Templates", slug: "survey_settings_templates", render: () => <SurveyTemplates /> },
-          { key: "units", label: "Units (UOM)", slug: "survey_settings_units", render: () => <SurveyUnits /> },
+          { key: "units", label: "Units (UOM)", slug: "survey_settings_templates", render: () => <SurveyUnits /> },
         ]}
       />
     </SettingsAccessProvider>
@@ -158,7 +157,6 @@ const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
       isAdmin={isAdmin}
       sections={[
         { key: "users", label: "Users", slug: "permission_access", render: () => <PermissionAccess view="users" /> },
-        { key: "removed", label: "Removed users", slug: "admin_remove_users", render: () => <RemoveUsers /> },
       ]}
     />
   ),

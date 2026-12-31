@@ -345,7 +345,7 @@ const MenuItems: NavGroup[] = [
   {
     id: uniqueId(),
     title: "PayPilot",
-    // QS and Finance both get PayPilot (paypilot_view); the other PayPilot permissions control what they can do in it.
+    // One permission (paypilot_view) opens PayPilot and every tab in it.
     slug: "paypilot_view",
     icon: IconFileInvoice,
     href: "/apps/paypilot",

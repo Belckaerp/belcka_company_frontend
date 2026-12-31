@@ -277,15 +277,17 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
             id: "name",
             header: () => (
                 <Stack direction="row" alignItems="center" spacing={4}>
-                    <CustomCheckbox
-                        className="header-checkbox"
-                        checked={
-                            selectedRowIds.size === data.length &&
-                            data.length > 0
-                        }
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => { e.stopPropagation(); e.preventDefault(); handleSelectAllRows(e.target.checked); }}
-                    />
+                    {hrMode && (
+                        <CustomCheckbox
+                            className="header-checkbox"
+                            checked={
+                                selectedRowIds.size === data.length &&
+                                data.length > 0
+                            }
+                            onClick={(e) => e.stopPropagation()}
+                            onChange={(e) => { e.stopPropagation(); e.preventDefault(); handleSelectAllRows(e.target.checked); }}
+                        />
+                    )}
                     <Typography variant="subtitle2" fontWeight="inherit">
                         Name
                     </Typography>
@@ -299,20 +301,22 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
 
                 return (
                     <Stack direction="row" alignItems="center" spacing={4} sx={{ pl: 1 }}>
-                        <CustomCheckbox
-                            checked={isChecked}
-                            onClick={(e) => e.stopPropagation()}
-                            onChange={(e) => {
-                                e.stopPropagation();
-                                const newSelected = new Set(selectedRowIds);
-                                if (newSelected.has(rowUser.id)) {
-                                    newSelected.delete(rowUser.id);
-                                } else {
-                                    newSelected.add(rowUser.id);
-                                }
-                                setSelectedRowIds(newSelected);
-                            }}
-                        />
+                        {hrMode && (
+                            <CustomCheckbox
+                                checked={isChecked}
+                                onClick={(e) => e.stopPropagation()}
+                                onChange={(e) => {
+                                    e.stopPropagation();
+                                    const newSelected = new Set(selectedRowIds);
+                                    if (newSelected.has(rowUser.id)) {
+                                        newSelected.delete(rowUser.id);
+                                    } else {
+                                        newSelected.add(rowUser.id);
+                                    }
+                                    setSelectedRowIds(newSelected);
+                                }}
+                            />
+                        )}
                         <Stack direction="row" alignItems="center" spacing={4}>
                             <Link
                                 href={getUserDetailsHref(rowUser.id, { is_archived_user: true })}
@@ -480,7 +484,7 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
                             </IconButton>
                         </Tooltip>
                         <Typography className="f-14" fontWeight={500} mr={1} noWrap>
-                            {hrMode ? "Archived employees" : "Archived users"}
+                            {hrMode ? "Archived employees" : "Suspended users"}
                         </Typography>
                         <TextField
                             id="search"
@@ -506,7 +510,7 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
                     </Grid>
 
                     {/* Right: action buttons — only visible when rows are selected */}
-                    {selectedRowIds.size > 0 && (
+                    {hrMode && selectedRowIds.size > 0 && (
                         <Stack direction="row" alignItems="center" spacing={1} mb={1} mr={1}>
                             {/* Unarchive */}
                             {isCompanyAdmin && (
@@ -850,7 +854,7 @@ const ArchiveUserList = ({hrMode = false}: {hrMode?: boolean}) => {
 
                 {/* ── Pagination ── */}
                 <Divider />
-                <TablePaginationFooter selectedCount={typeof selectedRowIds !== "undefined" ? selectedRowIds.size : undefined}
+                <TablePaginationFooter selectedCount={hrMode ? selectedRowIds.size : undefined}
                     table={table}
                     totalRows={table.getPrePaginationRowModel().rows.length}
                 />

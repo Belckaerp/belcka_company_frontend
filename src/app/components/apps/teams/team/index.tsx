@@ -75,7 +75,6 @@ import JoinCompanyDialog from "../../modals/join-company";
 import GenerateCodeDialog from "../../modals/generate-code";
 import Image from "next/image";
 import SkeletonLoader from "@/app/components/SkeletonLoader";
-import IOSSwitch from "@/app/components/common/IOSSwitch";
 import PermissionGuard from "@/app/auth/PermissionGuard";
 import Link from "next/link";
 import { getUserDetailsHref } from "@/utils/userDetailsRoute";
@@ -186,9 +185,7 @@ const TablePagination = () => {
   const [openOtpDialog, setOpenOtpDialog] = useState(false);
   const [otp, setOtp] = useState("");
   const router = useRouter();
-  const [enabled, setEnabled] = useState<boolean>(false);
 
-  const [geoSettings, setGeoSettings] = useState({ start: false, stop: false });
 
   const [openTeamHistory, setOpenTeamHistory] = useState(false);
   const [history, setHistory] = useState<any[]>([]);
@@ -215,70 +212,12 @@ const TablePagination = () => {
   const [savingProjects, setSavingProjects] = useState(false);
   const [removeWorkingOpen, setRemoveWorkingOpen] = useState(false);
 
-  const handleGeoToggle = (key: string) => async (event: any) => {
-    const checked = event.target.checked;
-
-    let updatedSettings = {
-      ...geoSettings,
-      [key]: checked,
-    };
-
-    setGeoSettings(updatedSettings);
-
-    try {
-      const payload = {
-        team_id: Number(teamId),
-        is_start_inside_boundary: updatedSettings.start,
-        is_stop_inside_boundary: updatedSettings.stop,
-      };
-
-      const res = await api.post("/team/update-geofence-settings", payload);
-
-      if (res.data?.IsSuccess) {
-        toast.success(res.data.message || "Settings updated");
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to update settings");
-    }
-  };
-
   const formatLastWorkedDate = (value?: string | null) => {
     if (!value) return "";
     const parsed = dayjs(value, ["YYYY-MM-DD", "DD/MM/YYYY"], true);
     if (parsed.isValid()) return parsed.format("DD/MM/YYYY");
     const fallback = dayjs(value);
     return fallback.isValid() ? fallback.format("DD/MM/YYYY") : value;
-  };
-
-  const handleSwitchToggle = () => {
-    handleToggle(!enabled);
-  };
-
-  const handleToggle = async (overrideStatus?: boolean) => {
-    const newStatus = overrideStatus ?? !enabled;
-
-    setEnabled(newStatus);
-
-    const payload = {
-      company_id: Number(id.company_id),
-      teams: [
-        {
-          id: Number(teamId),
-          is_check_in: newStatus,
-        },
-      ],
-    };
-
-    try {
-      const res = await api.post("team/change-bulk-checkin", payload);
-      if (res.data.IsSuccess) {
-        toast.success(res.data.message);
-        fetchData();
-      }
-    } catch (e) {
-      console.error(e, "error");
-    }
   };
 
   // fetch team member's
@@ -320,14 +259,6 @@ const TablePagination = () => {
         }
 
         const flattened = teamData.flatMap((team: any) => {
-          setEnabled(team.is_check_in ?? false);
-
-          const updatedSettings = {
-            start: team.is_start_inside_boundary,
-            stop: team.is_stop_inside_boundary,
-          };
-          setGeoSettings(updatedSettings);
-
           if (!team.users || team.users.length === 0) {
             return [];
           }
@@ -1045,74 +976,6 @@ const TablePagination = () => {
             </BlankCard>
           </Box>
 
-          <Box
-            sx={{
-              mt: 4,
-              borderRadius: 3,
-              boxShadow: "0px 2px 8px rgba(0,0,0,0.10)",
-              backgroundColor: "background.paper",
-              overflow: "hidden",
-            }}
-          >
-            <BlankCard>
-              <CardContent>
-                <Box
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="space-between"
-                >
-                  <Typography variant="h6">Check-In</Typography>
-                  <IOSSwitch
-                    checked={!!enabled}
-                    onChange={handleSwitchToggle}
-                  />
-                </Box>
-              </CardContent>
-            </BlankCard>
-          </Box>
-
-          <Box
-            sx={{
-              mt: 4,
-              borderRadius: 3,
-              boxShadow: "0px 2px 8px rgba(0,0,0,0.10)",
-              backgroundColor: "background.paper",
-              overflow: "hidden",
-            }}
-          >
-            <BlankCard>
-              <CardContent sx={{ padding: 2 }}>
-                <Box
-                  display="flex"
-                  justifyContent="space-between"
-                  alignItems="center"
-                  px={2}
-                  py={1.5}
-                  borderBottom="1px solid #eee"
-                >
-                  <Typography>Start Work: Inside Boundary Only</Typography>
-                  <IOSSwitch
-                    checked={geoSettings.start}
-                    onChange={handleGeoToggle("start")}
-                  />
-                </Box>
-
-                <Box
-                  display="flex"
-                  justifyContent="space-between"
-                  alignItems="center"
-                  px={2}
-                  py={1.5}
-                >
-                  <Typography>End Work: Inside Boundary Only</Typography>
-                  <IOSSwitch
-                    checked={geoSettings.stop}
-                    onChange={handleGeoToggle("stop")}
-                  />
-                </Box>
-              </CardContent>
-            </BlankCard>
-          </Box>
         </Grid>
         <Grid
           size={{

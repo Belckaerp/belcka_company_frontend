@@ -30,7 +30,6 @@ import {
     Dialog,
     Autocomplete,
     Menu,
-    ListItemIcon,
     Popover,
     FormGroup,
     FormControlLabel,
@@ -53,7 +52,6 @@ import {
     IconTrash,
     IconUserCheck,
     IconX,
-    IconDotsVertical,
     IconUsersMinus,
     IconChevronUp,
     IconChevronDown,
@@ -89,6 +87,7 @@ import {AxiosResponse} from 'axios';
 import {usePersistentColumnVisibility} from '@/hooks/usePersistentColumnVisibility';
 import Image from 'next/image';
 import SkeletonLoader from '@/app/components/SkeletonLoader';
+import {statusBadgeSx} from '@/utils/theme/compactTokens';
 
 dayjs.extend(customParseFormat);
 
@@ -115,6 +114,8 @@ export interface UserList {
     is_working: boolean;
     is_on_break: boolean;
     last_worked_date: string;
+    is_suspended?: boolean;
+    suspended_at?: string | null;
     cis: string;
     permissions: Permission[];
     id: number;
@@ -262,6 +263,8 @@ const getUserColumnTranslationKey = (columnId: string) =>
 // hrMode: the HR > Employees tab (header, quick filters, Right to Work and document columns).
 const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
     const [hrFilter, setHrFilter] = useState<'' | 'rtw' | 'missing' | 'contact'>('');
+    const [suspendedOnly, setSuspendedOnly] = useState(false);
+    const [tempSuspendedOnly, setTempSuspendedOnly] = useState(false);
     const [hrCounts, setHrCounts] = useState<{all: number; rtw: number; missing: number; contact: number} | null>(null);
     const [rtwSaving, setRtwSaving] = useState<number | null>(null);
     // HR mode: a row opens the employee details bottom sheet instead of the profile page.
@@ -340,14 +343,12 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
     const [extension, setExtension] = useState('+44');
     const [nationalPhone, setNationalPhone] = useState('');
     const [selectedUser, setSelectedUser] = useState<any>(null);
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const [anchorEl2, setAnchorEl2] = React.useState<null | HTMLElement>(null);
     const [anchorEl3, setAnchorEl3] = React.useState<null | HTMLElement>(null);
     const openModel = Boolean(anchorEl3);
 
     const tableContainerRef = useRef<HTMLDivElement | null>(null);
     const [hasHorizontalScrollbar, setHasHorizontalScrollbar] = useState(false);
-    const openMenu = Boolean(anchorEl);
     // Permissions drawer state
     const [permissionsDrawerOpen, setPermissionsDrawerOpen] = useState(false);
     const [selectedUserPermissions, setSelectedUserPermissions] =
@@ -375,14 +376,6 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
         }
         setAnchorEl3(null);
     };
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-        setAnchorEl(event.currentTarget);
-    };
-
-    const handleClose = () => {
-        setAnchorEl(null);
-    };
-
     interface ExportResponse {
         IsSuccess: boolean;
         message: string;
@@ -403,6 +396,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
         try {
             let url = `user/get-user-lists?page=${pagination.pageIndex + 1}&limit=${pagination.pageSize}&filters_for=${hrMode ? 'hr_employees' : 'users_list'}`;
             if (hrMode && hrFilter) url += `&hr_filter=${hrFilter}`;
+            if (!hrMode && suspendedOnly) url += '&is_archived_user=true';
             const resolveSelectedIds = (
                 selectedValues: string[],
                 options: any[],
@@ -1091,7 +1085,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                 return (
                     <Stack direction="row" alignItems="center" spacing={4}>
                         <Link
-                            href={getUserDetailsHref(user.id)}
+                            href={getUserDetailsHref(user.id, {is_archived_user: user.is_suspended || undefined})}
                             passHref
                             onClick={(e) => {
                                 if (!hrMode) return;
@@ -1618,42 +1612,42 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
             },
         }),
 
-        columnHelper.accessor((row) => row?.is_working, {
+        columnHelper.accessor((row) => (row?.is_suspended ? 3 : row?.is_on_break ? 1 : row?.is_working ? 0 : 2), {
             id: 'status',
             header: () => t('Status'),
+            sortDescFirst: false,
             cell: (info) => {
                 const item = info.row.original;
                 const lastWorkedDate = item.last_worked_date;
 
+                if (item.is_suspended) {
+                    return (
+                        <Box>
+                            <Box component="span" sx={statusBadgeSx('amber')}>
+                                {t('Suspended')}
+                            </Box>
+                            {item.suspended_at && (
+                                <Typography variant="caption" color="text.secondary" display="block" mt={0.5}>
+                                    {t('on')} {dayjs(item.suspended_at).format('DD/MM/YYYY')}
+                                </Typography>
+                            )}
+                        </Box>
+                    );
+                }
+
                 if (item.is_on_break) {
                     return (
-                        <Chip
-                            size="small"
-                            label={t('On Break')}
-                            sx={{
-                                backgroundColor: (theme) => theme.palette.warning.light,
-                                color: (theme) => theme.palette.warning.dark,
-                                fontWeight: 500,
-                                borderRadius: '6px',
-                                px: 1.5,
-                            }}
-                        />
+                        <Box component="span" sx={statusBadgeSx('amber')}>
+                            {t('On Break')}
+                        </Box>
                     );
                 }
 
                 if (item.is_working) {
                     return (
-                        <Chip
-                            size="small"
-                            label={t('Working')}
-                            sx={{
-                                backgroundColor: (theme) => theme.palette.success.light,
-                                color: (theme) => theme.palette.success.main,
-                                fontWeight: 500,
-                                borderRadius: '6px',
-                                px: 1.5,
-                            }}
-                        />
+                        <Box component="span" sx={statusBadgeSx('green')}>
+                            {t('Working')}
+                        </Box>
                     );
                 }
 
@@ -1740,6 +1734,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
             trade.length,
             isTableStateReady,
             hrFilter,
+            suspendedOnly,
         ],
         state: {columnVisibility},
         onColumnVisibilityChange,
@@ -1815,6 +1810,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
     ]);
 
     const hasActiveFilters =
+        suspendedOnly ||
         filters.team.length > 0 ||
         filters.trade.length > 0 ||
         filters.supervisor.length > 0 ||
@@ -1825,6 +1821,8 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
         skipNextDependencyPageResetRef.current = false;
         setTempFilters(DEFAULT_USER_FILTERS);
         setFilters(DEFAULT_USER_FILTERS);
+        setSuspendedOnly(false);
+        setTempSuspendedOnly(false);
         setPagination((prev) =>
             prev.pageIndex === 0 ? prev : {...prev, pageIndex: 0},
         );
@@ -2149,6 +2147,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                             variant="contained"
                             onClick={() => {
                                 setTempFilters(filters);
+                                setTempSuspendedOnly(suspendedOnly);
                                 setOpen(true);
                             }}
                             sx={{mt: {xs: 1, sm: 0}, ml: 1, minWidth: 32, px: 0}}
@@ -2301,6 +2300,40 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                     true,
                                 )}
                                 {renderFilterSelect(t('Groups'), 'group', listFilterOptions.groups)}
+                                {!hrMode && (
+                                    <Box
+                                        onClick={() => setTempSuspendedOnly((prev) => !prev)}
+                                        sx={{
+                                            minHeight: 56,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 1.5,
+                                            px: 2,
+                                            border: '1px solid',
+                                            borderColor: tempSuspendedOnly ? '#0d5ef4' : '#e0e0e0',
+                                            borderRadius: '6px',
+                                            cursor: 'pointer',
+                                            color: '#6b687d',
+                                            userSelect: 'none',
+                                            transition: 'border-color 150ms ease',
+                                            '&:hover': {
+                                                borderColor: '#0d5ef4',
+                                            },
+                                        }}
+                                    >
+                                        <Checkbox
+                                            checked={tempSuspendedOnly}
+                                            size="small"
+                                            sx={{
+                                                p: 0,
+                                                pointerEvents: 'none',
+                                            }}
+                                        />
+                                        <Typography component="span" variant="body1">
+                                            {t('Suspended Users')}
+                                        </Typography>
+                                    </Box>
+                                )}
                             </Stack>
                         </DialogContent>
 
@@ -2319,6 +2352,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                 onClick={() => {
                                     skipNextDependencyPageResetRef.current = false;
                                     setFilters(normalizeUserFilters(tempFilters));
+                                    setSuspendedOnly(tempSuspendedOnly);
                                     setPagination((prev) =>
                                         prev.pageIndex === 0
                                             ? prev
@@ -2332,16 +2366,6 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                         </DialogActions>
                     </Dialog>
                     <Stack direction={'row-reverse'} mb={1} mr={1}>
-                        {!hrMode && <IconButton
-                            sx={{margin: '0px'}}
-                            id="basic-button"
-                            aria-controls={openMenu ? 'basic-menu' : undefined}
-                            aria-haspopup="true"
-                            aria-expanded={openMenu ? 'true' : undefined}
-                            onClick={handleClick}
-                        >
-                            <IconDotsVertical width={18}/>
-                        </IconButton>}
 
                         {canShowAllColumns && (
                             <ColumnsButton onClick={handlePopoverOpen} sx={{ml: 1}}/>
@@ -2402,7 +2426,7 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                                     ))}
                             </FormGroup>
                         </Popover>
-                        {isAdmin && selectedRowIds.size > 0 && (
+                        {hrMode && isAdmin && selectedRowIds.size > 0 && (
                             <Button
                                 variant="outlined"
                                 color="error"
@@ -2429,37 +2453,6 @@ const TablePagination = ({hrMode = false}: {hrMode?: boolean}) => {
                             </Button>
                         )}
 
-                        <Menu
-                            id="basic-menu"
-                            anchorEl={anchorEl}
-                            open={openMenu}
-                            onClose={handleClose}
-                            slotProps={{
-                                list: {
-                                    'aria-labelledby': 'basic-button',
-                                },
-                            }}
-                        >
-                            <MenuItem onClick={handleClose}>
-                                <Link
-                                    color="body1"
-                                    href="/apps/users/archive"
-                                    style={{
-                                        width: '100%',
-                                        color: '#11142D',
-                                        textTransform: 'none',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyItems: 'center',
-                                    }}
-                                >
-                                    <ListItemIcon>
-                                        <IconUsersMinus width={18}/>
-                                    </ListItemIcon>
-                                    {t('Archived Users')}
-                                </Link>
-                            </MenuItem>
-                        </Menu>
                     </Stack>
                 </Stack>
                 <Divider/>

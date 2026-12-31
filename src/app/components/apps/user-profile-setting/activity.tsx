@@ -337,12 +337,36 @@ const ActorCell: React.FC<{ actor: Actor; role: ActorRole }> = ({
   );
 };
 
-const TypeChip: React.FC<{ module: string }> = ({ module }) => {
+const userCompanyTypeLabel = (item: ActivityItem): string => {
+  const oldData = item.old_data ?? {};
+  const newData = item.new_data ?? {};
+  const has = (key: string) =>
+    Object.prototype.hasOwnProperty.call(newData, key);
+  const changed = (key: string) =>
+    has(key) && JSON.stringify(oldData[key]) !== JSON.stringify(newData[key]);
+  const trade = has("rate_trade") || ["trade_id", "trade_name", "trade"].some(has);
+  const rate =
+    has("rate_trade") ||
+    ["net_rate_perday", "net_rate_perhour", "rate"].some(changed);
+  if (trade && rate) return "Trade & Rate";
+  if (trade) return "Trade";
+  if (rate) return "Rate";
+  if (changed("permission_set_id")) return "Permission set";
+  if (changed("user_role_id")) return "Role";
+  const title = (item.title ?? "").trim().toLowerCase();
+  if (title.startsWith("trade and rate")) return "Trade & Rate";
+  if (title.startsWith("trade")) return "Trade";
+  return MODULE_CONFIG.user_companies.label;
+};
+
+const TypeChip: React.FC<{ item: ActivityItem }> = ({ item }) => {
   const { t } = useTranslation();
-  const mc = MODULE_CONFIG[module] ?? FALLBACK_MODULE;
+  const mc = MODULE_CONFIG[item.module] ?? FALLBACK_MODULE;
+  const label =
+    item.module === "user_companies" ? userCompanyTypeLabel(item) : mc.label;
   return (
     <Chip
-      label={t(mc.label)}
+      label={t(label)}
       size="small"
       sx={{
         height: 18,
@@ -957,7 +981,7 @@ const UserActivity: React.FC<UserActivityProps> = ({
                           </Box>
                         </TableCell>
                         <TableCell>
-                          <TypeChip module={item.module} />
+                          <TypeChip item={item} />
                         </TableCell>
                         <TableCell>
                           {actor ? (

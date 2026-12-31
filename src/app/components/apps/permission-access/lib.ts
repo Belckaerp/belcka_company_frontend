@@ -41,7 +41,15 @@ export type AccessUser = {
     id: number;
     name: string;
     image: string | null;
+    trade_id: number | null;
     trade_name: string | null;
+    team_id: number | null;
+    team_name: string | null;
+    is_working: boolean;
+    is_on_break: boolean;
+    status_color: string;
+    account_status: 'active' | 'suspended' | 'left_company';
+    status_date: string | null;
     is_admin: boolean;
     permission_set_id: number | null;
     // What the user really has today (user_permissions). A user with no set keeps the permissions given before sets.
@@ -49,6 +57,12 @@ export type AccessUser = {
     app_count: number;
     web_permission_ids: number[];
     app_permission_ids: number[];
+    // Penalty / geofence settings (user_company_settings).
+    is_autostop_work_penalty?: boolean;
+    is_outside_boundary_penalty?: boolean;
+    is_location_restricted?: boolean;
+    is_start_inside_boundary?: boolean;
+    is_stop_inside_boundary?: boolean;
 };
 
 // Editable copy of a set: Web / App switch per permission, department / sub-department switches.
