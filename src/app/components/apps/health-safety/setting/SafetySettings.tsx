@@ -12,12 +12,12 @@ const IncidentTypeList = dynamic(() => import('./menus/incident-types'), { ssr: 
 const ThreatLevelList = dynamic(() => import('./menus/threat-levels'), { ssr: false });
 
 // Health and Safety › Settings (client's design): "Health & Safety settings" heading with the Add button,
-// tabs Hazards | Incident types | Threat levels, then the list. Each tab needs its own permission;
+// tabs Hazards | Incident types | Threat levels, then the list. One permission (H&S Settings) opens every tab;
 // the open one is kept in the address (?section=), so a refresh stays on it.
 const SECTIONS = [
     { key: 'hazards', label: 'Hazards', slug: 'hs_settings_hazards', List: HazardList },
-    { key: 'incident-types', label: 'Incident types', slug: 'hs_settings_incident_types', List: IncidentTypeList },
-    { key: 'threat-levels', label: 'Threat levels', slug: 'hs_settings_threat_levels', List: ThreatLevelList },
+    { key: 'incident-types', label: 'Incident types', slug: 'hs_settings_hazards', List: IncidentTypeList },
+    { key: 'threat-levels', label: 'Threat levels', slug: 'hs_settings_hazards', List: ThreatLevelList },
 ];
 
 const SafetySettings: React.FC<{ companyId: number; isAdmin: boolean }> = ({ companyId, isAdmin }) => {

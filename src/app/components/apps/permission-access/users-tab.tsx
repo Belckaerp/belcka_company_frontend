@@ -262,7 +262,7 @@ const ViewDrawer = ({
                     </Typography>
                   </Box>
                 </Stack>
-                {set && (
+                {set && isActive(user) && (
                   <Button
                     size="small"
                     variant="outlined"
@@ -1357,7 +1357,7 @@ const UsersTab = ({
                         {u.app_count}
                       </Typography>
                     </TableCell>
-                    {access.rowCells(u.id)}
+                    {access.rowCells(u.id, u)}
                     <TableCell>
                       <Box component="span" sx={statusBadgeSx(status.tone)}>
                         {status.label}

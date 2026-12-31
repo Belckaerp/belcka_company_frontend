@@ -126,7 +126,7 @@ const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
         {
           key: "nhf",
           label: "NHF Rates",
-          slug: "survey_settings_nhf_rates",
+          slug: "kb_settings_price_work",
           render: () => (
             <SettingsAccessProvider canEdit={isAdmin}>
               <NhfRates />
@@ -143,7 +143,7 @@ const panels: Record<string, (ctx: PanelContext) => React.ReactNode> = {
         isAdmin={isAdmin}
         sections={[
           { key: "templates", label: "Survey Templates", slug: "survey_settings_templates", render: () => <SurveyTemplates /> },
-          { key: "units", label: "Units (UOM)", slug: "survey_settings_units", render: () => <SurveyUnits /> },
+          { key: "units", label: "Units (UOM)", slug: "survey_settings_templates", render: () => <SurveyUnits /> },
         ]}
       />
     </SettingsAccessProvider>

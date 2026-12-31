@@ -128,13 +128,4 @@ export const PAYMENT_METHODS: {value: string; label: string}[] = [
 
 export const methodLabel = (m: string) => PAYMENT_METHODS.find((x) => x.value === m)?.label ?? m;
 
-export const PAYPILOT_SLUGS = [
-    'paypilot_view',
-    'customers_manage',
-    'client_invoice_create',
-    'client_invoice_send',
-    'paypilot_record_payment',
-    'paypilot_answer_queries',
-    'paypilot_settings',
-    'client_invoice_approve',
-];
+export const PAYPILOT_SLUGS = ['paypilot_view'];

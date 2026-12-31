@@ -57,6 +57,12 @@ export type AccessUser = {
     app_count: number;
     web_permission_ids: number[];
     app_permission_ids: number[];
+    // Penalty / geofence settings (user_company_settings).
+    is_autostop_work_penalty?: boolean;
+    is_outside_boundary_penalty?: boolean;
+    is_location_restricted?: boolean;
+    is_start_inside_boundary?: boolean;
+    is_stop_inside_boundary?: boolean;
 };
 
 // Editable copy of a set: Web / App switch per permission, department / sub-department switches.

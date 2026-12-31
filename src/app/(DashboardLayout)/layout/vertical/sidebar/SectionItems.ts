@@ -164,7 +164,7 @@ const SectionItems: Section[] = [
           // Hazards, Incident types and Threat levels (were System Administration › H&S General)
           {
             title: "Settings",
-            slug: ["hs_settings_hazards", "hs_settings_incident_types", "hs_settings_threat_levels"],
+            slug: "hs_settings_hazards",
             href: sa("health-safety", "settings"),
           },
         ],
@@ -192,13 +192,7 @@ const SectionItems: Section[] = [
           { title: "Collect", slug: "collect", href: "/apps/collect/list" },
           {
             title: "Settings",
-            slug: [
-              "procurement_settings_add_store",
-              "procurement_settings_store_limit",
-              "procurement_settings_units",
-              "procurement_settings_store",
-              "procurement_settings_product_permissions",
-            ],
+            slug: "procurement_settings_store",
             href: "/apps/procurement/settings",
           },
         ],
@@ -243,9 +237,9 @@ const SectionItems: Section[] = [
           },
           { title: "Project", slug: "commercial_settings_project", href: sa("admin", "project") },
           { title: "Knowledge Base", slug: "tasks", href: "/apps/tasks/list" },
-          { title: "Pricework", slug: ["kb_settings_price_work", "survey_settings_nhf_rates"], href: sa("admin", "pricework") },
-          { title: "Survey", slug: ["survey_settings_templates", "survey_settings_units"], href: sa("admin", "survey") },
-          { title: "Trades", slug: ["admin_company_trades", "admin_trade_categories"], href: sa("admin", "trades") },
+          { title: "Pricework", slug: "kb_settings_price_work", href: sa("admin", "pricework") },
+          { title: "Survey", slug: "survey_settings_templates", href: sa("admin", "survey") },
+          { title: "Trades", slug: "admin_company_trades", href: sa("admin", "trades") },
           { title: "Request Settings", slug: "admin_request_settings", href: sa("admin", "request-settings") },
           { title: "Groups", slug: "admin_groups", href: sa("admin", "groups") },
           { title: "Permission Sets", slug: "permission_access", href: "/apps/permission-access" },

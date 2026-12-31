@@ -63,9 +63,8 @@ const API_KEYS: Record<SettingField, string> = {
 type GroupOption = {value: string; label: string; flags: Partial<Record<SettingField, boolean>>};
 type SettingGroup = {id: 'penalty' | 'geofence'; title: string; help: string; options: GroupOption[]};
 
-// Geofence: start / stop within geofence only apply while the main setting is on, so Off clears them too. Every
-// main-on combination stays (Geofence on = main on, start / stop off): Teams → geofence settings copy the team's
-// start / stop to the members whose main setting is on.
+// Geofence: start / stop within geofence only apply while the main setting is on, so Off clears them too and every
+// other option turns the main setting on.
 const SETTING_GROUPS: SettingGroup[] = [
     {
         id: 'penalty',
@@ -81,10 +80,9 @@ const SETTING_GROUPS: SettingGroup[] = [
     {
         id: 'geofence',
         title: 'Geofence Setting',
-        help: 'Geofence on: geofence main setting. Start work / Stop work: only allow to start / stop work within the geofence boundary.',
+        help: 'Start work / Stop work: only allow to start / stop work within the geofence boundary.',
         options: [
             {value: 'off', label: 'Off', flags: {is_location_restricted: false, is_start_inside_boundary: false, is_stop_inside_boundary: false}},
-            {value: 'on', label: 'Geofence on', flags: {is_location_restricted: true, is_start_inside_boundary: false, is_stop_inside_boundary: false}},
             {value: 'start', label: 'Start work', flags: {is_location_restricted: true, is_start_inside_boundary: true, is_stop_inside_boundary: false}},
             {value: 'stop', label: 'Stop work', flags: {is_location_restricted: true, is_start_inside_boundary: false, is_stop_inside_boundary: true}},
             {value: 'both', label: 'Both', flags: {is_location_restricted: true, is_start_inside_boundary: true, is_stop_inside_boundary: true}},
@@ -498,9 +496,13 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
 
     const columnCount = SETTING_GROUPS.length;
 
-    /** The User Access cells of one user (a user missing from the User Access list shows dashes). */
-    const rowCells = (userId: number) => {
-        const item = byId.get(Number(userId));
+    /**
+     * The User Access cells of one user. A user missing from the User Access list (suspended / left company) shows
+     * their saved settings from `fallback` in a disabled dropdown, or dashes without one.
+     */
+    const rowCells = (userId: number, fallback?: Omit<AccessRow, 'user_role_id'>) => {
+        const listed = byId.get(Number(userId));
+        const item = listed ?? (fallback ? {...fallback, user_role_id: 0} : undefined);
         if (!item) {
             return Array.from({length: columnCount}, (_, i) => <TableCell key={i}>-</TableCell>);
         }
@@ -512,7 +514,7 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
                         <Select
                             size="small"
                             value={optionOf(item, group).value}
-                            disabled={!isAdmin || settingSavingKey === `${item.id}-${group.id}`}
+                            disabled={!listed || !isAdmin || settingSavingKey === `${item.id}-${group.id}`}
                             onChange={(event) => handleSetSetting(item, group, optionByValue(group, event.target.value))}
                             inputProps={{'aria-label': `${group.title} for ${item.name}`}}
                             sx={{minWidth: 140}}
