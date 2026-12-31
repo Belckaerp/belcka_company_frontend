@@ -494,6 +494,15 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
         [byId],
     );
 
+    const settingOptionOf = useCallback(
+        (userId: number, groupId: string, fallback?: Omit<AccessRow, 'user_role_id'>) => {
+            const item = byId.get(Number(userId)) ?? (fallback ? {...fallback, user_role_id: 0} : undefined);
+            const group = SETTING_GROUPS.find((g) => g.id === groupId);
+            return item && group ? optionOf(item, group).value : '';
+        },
+        [byId],
+    );
+
     const columnCount = SETTING_GROUPS.length;
 
     /**
@@ -742,5 +751,5 @@ export const useUserAccessControls = (onUsersChanged: () => void) => {
         </>
     );
 
-    return {header, rowCells, columnCount, settingRank, groupActions, dialogs, reload: load};
+    return {header, rowCells, columnCount, settingRank, settingGroups: SETTING_GROUPS, settingOptionOf, groupActions, dialogs, reload: load};
 };

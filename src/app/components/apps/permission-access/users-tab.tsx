@@ -105,9 +105,21 @@ const STATUS_TABS: { value: AccountStatus; label: string }[] = [
   { value: "left_company", label: "Removed" },
 ];
 
-type ListFilters = { trade: number | ""; team: number | ""; set: number | "" };
+type ListFilters = {
+  trade: number | "";
+  team: number | "";
+  set: number | "";
+  penalty: string;
+  geofence: string;
+};
 
-const EMPTY_FILTERS: ListFilters = { trade: "", team: "", set: "" };
+const EMPTY_FILTERS: ListFilters = {
+  trade: "",
+  team: "",
+  set: "",
+  penalty: "",
+  geofence: "",
+};
 
 const STATUS_ACTIONS = {
   rejoin: {
@@ -498,6 +510,11 @@ const UsersTab = ({
         (!filters.trade || u.trade_id === filters.trade) &&
         (!filters.team || u.team_id === filters.team) &&
         (!filters.set || u.permission_set_id === filters.set) &&
+        access.settingGroups.every(
+          (g) =>
+            !filters[g.id] ||
+            access.settingOptionOf(u.id, g.id, u) === filters[g.id],
+        ) &&
         (!q ||
           [
             u.name,
@@ -507,7 +524,14 @@ const UsersTab = ({
             setById.get(u.permission_set_id ?? 0)?.name,
           ].some((v) => v?.toLowerCase().includes(q))),
     );
-  }, [users, search, filters, setById]);
+  }, [
+    users,
+    search,
+    filters,
+    setById,
+    access.settingGroups,
+    access.settingOptionOf,
+  ]);
 
   const statusCounts = useMemo(() => {
     const counts: Record<AccountStatus, number> = {
@@ -1475,6 +1499,17 @@ const UsersTab = ({
           value={tempFilters.set}
           onChange={(set) => setTempFilters((p) => ({ ...p, set }))}
         />
+        {access.settingGroups.map((g) => (
+          <FilterSelect
+            key={g.id}
+            label={g.title}
+            options={g.options}
+            value={tempFilters[g.id]}
+            onChange={(value) =>
+              setTempFilters((p) => ({ ...p, [g.id]: value }))
+            }
+          />
+        ))}
       </ListFiltersDialog>
 
       <Dialog
