@@ -16,7 +16,6 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
-  Grid,
   IconButton,
   InputAdornment,
   LinearProgress,
@@ -43,7 +42,6 @@ import {
   IconChevronUp,
   IconDeviceMobile,
   IconEye,
-  IconFilter,
   IconPencil,
   IconPlayerStop,
   IconSearch,
@@ -99,9 +97,29 @@ const USER_STATUS: Record<
   left_company: { label: "Left Company", tone: "red", rank: 3 },
 };
 
-const STATUS_OPTIONS = (Object.keys(USER_STATUS) as UserStatus[]).map(
-  (value) => ({ value, label: USER_STATUS[value].label }),
-);
+type AccountStatus = AccessUser["account_status"];
+
+const STATUS_TABS: { value: AccountStatus; label: string }[] = [
+  { value: "active", label: "Active" },
+  { value: "suspended", label: "Suspended" },
+  { value: "left_company", label: "Removed" },
+];
+
+type ListFilters = {
+  trade: number | "";
+  team: number | "";
+  set: number | "";
+  penalty: string;
+  geofence: string;
+};
+
+const EMPTY_FILTERS: ListFilters = {
+  trade: "",
+  team: "",
+  set: "",
+  penalty: "",
+  geofence: "",
+};
 
 const STATUS_ACTIONS = {
   rejoin: {
@@ -411,8 +429,9 @@ const UsersTab = ({
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(
     null,
   );
-  const [statusFilter, setStatusFilter] = useState<UserStatus | "">("");
-  const [tempStatusFilter, setTempStatusFilter] = useState<UserStatus | "">("");
+  const [statusTab, setStatusTab] = useState<AccountStatus>("active");
+  const [filters, setFilters] = useState<ListFilters>(EMPTY_FILTERS);
+  const [tempFilters, setTempFilters] = useState<ListFilters>(EMPTY_FILTERS);
   const [filterOpen, setFilterOpen] = useState(false);
   const [groupAnchor, setGroupAnchor] = useState<HTMLElement | null>(null);
   const [groupAction, setGroupAction] = useState<GroupAction | null>(null);
@@ -484,11 +503,18 @@ const UsersTab = ({
   });
 
   // Memoised: a new array every render makes the table reset its page every render (endless re-render loop).
-  const filtered = useMemo(() => {
+  const matching = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = users.filter(
+    return users.filter(
       (u) =>
-        (!statusFilter || statusKeyOf(u) === statusFilter) &&
+        (!filters.trade || u.trade_id === filters.trade) &&
+        (!filters.team || u.team_id === filters.team) &&
+        (!filters.set || u.permission_set_id === filters.set) &&
+        access.settingGroups.every(
+          (g) =>
+            !filters[g.id] ||
+            access.settingOptionOf(u.id, g.id, u) === filters[g.id],
+        ) &&
         (!q ||
           [
             u.name,
@@ -498,10 +524,28 @@ const UsersTab = ({
             setById.get(u.permission_set_id ?? 0)?.name,
           ].some((v) => v?.toLowerCase().includes(q))),
     );
-    if (!sort) {
-      const rank = (u: AccessUser) => (isActive(u) ? 0 : statusOf(u).rank);
-      return [...list].sort((a, b) => rank(a) - rank(b));
-    }
+  }, [
+    users,
+    search,
+    filters,
+    setById,
+    access.settingGroups,
+    access.settingOptionOf,
+  ]);
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<AccountStatus, number> = {
+      active: 0,
+      suspended: 0,
+      left_company: 0,
+    };
+    matching.forEach((u) => (counts[u.account_status] += 1));
+    return counts;
+  }, [matching]);
+
+  const filtered = useMemo(() => {
+    const list = matching.filter((u) => u.account_status === statusTab);
+    if (!sort) return list;
     const valueOf = (u: AccessUser): string | number => {
       switch (sort.key) {
         case "name":
@@ -536,7 +580,7 @@ const UsersTab = ({
             });
       return direction * diff || a.name.localeCompare(b.name);
     });
-  }, [users, search, statusFilter, sort, setById, access.settingRank]);
+  }, [matching, statusTab, sort, setById, access.settingRank]);
 
   // Paged like the Users screen (same footer: rows count, page size, first / previous / next / last).
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 500 });
@@ -598,7 +642,7 @@ const UsersTab = ({
 
   useEffect(() => {
     setPagination((p) => ({ ...p, pageIndex: 0 }));
-  }, [search, statusFilter, sort]);
+  }, [search, statusTab, filters, sort]);
 
   const assign = async (setId: number, userIds: number[]) => {
     setSaving(true);
@@ -891,6 +935,7 @@ const UsersTab = ({
     </Box>
   );
   const columnCount = 9 + access.columnCount;
+  const filtersApplied = Object.values(filters).some(Boolean);
 
   return (
     <Box
@@ -898,186 +943,189 @@ const UsersTab = ({
     >
       <Stack
         className="list-toolbar"
-        justifyContent="space-between"
-        direction={{ xs: "column", sm: "row" }}
-        spacing={{ xs: 1, sm: 2, md: 4 }}
+        direction="row"
+        alignItems="center"
+        flexWrap="wrap"
       >
-        <Grid display="flex" gap={1} alignItems="center">
-          <TextField
-            id="search"
-            type="text"
-            size="small"
-            variant="outlined"
-            placeholder="Search..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            slotProps={{
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconSearch size="16" />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-          <Button
-            variant="contained"
-            onClick={() => {
-              setTempStatusFilter(statusFilter);
-              setFilterOpen(true);
-            }}
-            sx={{ minWidth: 32, px: 0 }}
-            aria-label="Filters"
-          >
-            <IconFilter width={18} />
-          </Button>
-          {statusFilter && (
-            <Button
-              color="error"
-              variant="outlined"
-              onClick={() => setStatusFilter("")}
-              sx={{ minWidth: 32, px: 0 }}
-              aria-label="Clear filters"
-            >
-              <IconX size={18} />
-            </Button>
-          )}
-        </Grid>
-
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="flex-end"
-          flexWrap="wrap"
-          mb={1}
-          mr={1}
-          gap={1}
+        <TextField
+          id="search"
+          type="text"
+          size="small"
+          variant="outlined"
+          placeholder="Search..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          slotProps={{
+            input: {
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconSearch size="16" />
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+        <Button
+          variant="outlined"
+          onClick={() => {
+            setTempFilters(filters);
+            setFilterOpen(true);
+          }}
         >
-          {selected.size > 0 && (
-            <>
-              <Button
-                variant="contained"
-                onClick={(e) => setGroupAnchor(e.currentTarget)}
-                endIcon={
-                  groupAnchor ? (
-                    <IconChevronUp size={18} />
-                  ) : (
-                    <IconChevronDown size={18} />
-                  )
-                }
-              >
-                Group Action
-              </Button>
-              <Menu
-                anchorEl={groupAnchor}
-                open={Boolean(groupAnchor)}
-                onClose={closeGroupMenu}
-                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-                transformOrigin={{ vertical: "top", horizontal: "right" }}
-              >
-                {allLeftCompany && (
-                  <MenuItem
-                    disabled={restoring}
-                    onClick={() => {
-                      closeGroupMenu();
-                      setConfirmAction("rejoin");
-                    }}
-                  >
-                    <ListItemIcon>
-                      <IconUserPlus width={18} />
-                    </ListItemIcon>
-                    Rejoin company
-                  </MenuItem>
-                )}
-                {allSuspended && (
-                  <MenuItem
-                    disabled={restoring}
-                    onClick={() => {
-                      closeGroupMenu();
-                      setConfirmAction("unarchive");
-                    }}
-                  >
-                    <ListItemIcon>
-                      <IconUserMinus width={18} />
-                    </ListItemIcon>
-                    Remove suspension
-                  </MenuItem>
-                )}
-                {allSuspended && (
-                  <MenuItem
-                    disabled={restoring}
-                    onClick={() => {
-                      closeGroupMenu();
-                      setConfirmAction("remove");
-                    }}
-                  >
-                    <ListItemIcon>
-                      <IconUserMinus width={18} />
-                    </ListItemIcon>
-                    Remove user
-                  </MenuItem>
-                )}
-                {!selectedActive.length && !allLeftCompany && !allSuspended && (
-                  <MenuItem disabled>
-                    No actions for the selected users
-                  </MenuItem>
-                )}
-                {selectedAdmins < selectedActive.length && (
-                  <MenuItem
-                    disabled={saving}
-                    onClick={() => openGroupAction("set")}
-                  >
-                    <ListItemIcon>
-                      <IconShieldLock width={18} />
-                    </ListItemIcon>
-                    Change permission set
-                  </MenuItem>
-                )}
-                {teams.length > 0 &&
-                  selectedWorking < selectedActive.length && (
-                    <MenuItem
-                      disabled={teamSavingIds.length > 0}
-                      onClick={() => openGroupAction("team")}
-                    >
-                      <ListItemIcon>
-                        <IconUsersGroup width={18} />
-                      </ListItemIcon>
-                      Change team
-                    </MenuItem>
-                  )}
-                {trades.length > 0 &&
-                  selectedWorking < selectedActive.length && (
-                    <MenuItem
-                      disabled={tradeSavingIds.length > 0}
-                      onClick={() => openGroupAction("trade")}
-                    >
-                      <ListItemIcon>
-                        <IconTool width={18} />
-                      </ListItemIcon>
-                      Change trade
-                    </MenuItem>
-                  )}
-                {selectedWorking > 0 && (
-                  <MenuItem
-                    disabled={stoppingIds.length > 0}
-                    onClick={() => {
-                      closeGroupMenu();
-                      setConfirmAction("stop");
-                    }}
-                  >
-                    <ListItemIcon>
-                      <IconPlayerStop width={18} />
-                    </ListItemIcon>
-                    Stop work
-                  </MenuItem>
-                )}
-                {selectedActive.length > 0 &&
-                  access.groupActions(selectedActiveIds, closeGroupMenu)}
-              </Menu>
-            </>
+          Filters
+        </Button>
+        {filtersApplied && (
+          <Button
+            color="error"
+            variant="outlined"
+            onClick={() => setFilters(EMPTY_FILTERS)}
+            sx={{ minWidth: 32, px: 0 }}
+            aria-label="Clear filters"
+          >
+            <IconX size={18} />
+          </Button>
+        )}
+        {STATUS_TABS.map((s) => (
+          <Button
+            key={s.value}
+            variant={statusTab === s.value ? "contained" : "outlined"}
+            className={statusTab === s.value ? "filled-button" : undefined}
+            aria-pressed={statusTab === s.value}
+            onClick={() => {
+              if (statusTab === s.value) return;
+              setStatusTab(s.value);
+              setSelected(new Set());
+            }}
+          >
+            {s.label} ({statusCounts[s.value]})
+          </Button>
+        ))}
+        <Button
+          variant="outlined"
+          disabled={!selected.size}
+          onClick={(e) => setGroupAnchor(e.currentTarget)}
+          endIcon={
+            groupAnchor ? (
+              <IconChevronUp size={18} />
+            ) : (
+              <IconChevronDown size={18} />
+            )
+          }
+        >
+          Group actions
+        </Button>
+        <Menu
+          anchorEl={groupAnchor}
+          open={Boolean(groupAnchor)}
+          onClose={closeGroupMenu}
+          anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+          transformOrigin={{ vertical: "top", horizontal: "left" }}
+          sx={{
+            "& .MuiMenu-list": {
+              display: "flex",
+              flexDirection: "column",
+              gap: "6px",
+              p: 1,
+            },
+            "& .MuiMenuItem-root": {
+              minHeight: 36,
+              border: "1px solid #e0e3e6",
+              borderRadius: "8px",
+            },
+          }}
+        >
+          {allLeftCompany && (
+            <MenuItem
+              disabled={restoring}
+              onClick={() => {
+                closeGroupMenu();
+                setConfirmAction("rejoin");
+              }}
+            >
+              <ListItemIcon>
+                <IconUserPlus width={18} />
+              </ListItemIcon>
+              Rejoin company
+            </MenuItem>
           )}
-        </Stack>
+          {allSuspended && (
+            <MenuItem
+              disabled={restoring}
+              onClick={() => {
+                closeGroupMenu();
+                setConfirmAction("unarchive");
+              }}
+            >
+              <ListItemIcon>
+                <IconUserMinus width={18} />
+              </ListItemIcon>
+              Remove suspension
+            </MenuItem>
+          )}
+          {allSuspended && (
+            <MenuItem
+              disabled={restoring}
+              onClick={() => {
+                closeGroupMenu();
+                setConfirmAction("remove");
+              }}
+            >
+              <ListItemIcon>
+                <IconUserMinus width={18} />
+              </ListItemIcon>
+              Remove user
+            </MenuItem>
+          )}
+          {!selectedActive.length && !allLeftCompany && !allSuspended && (
+            <MenuItem disabled>No actions for the selected users</MenuItem>
+          )}
+          {selectedAdmins < selectedActive.length && (
+            <MenuItem disabled={saving} onClick={() => openGroupAction("set")}>
+              <ListItemIcon>
+                <IconShieldLock width={18} />
+              </ListItemIcon>
+              Change permission set
+            </MenuItem>
+          )}
+          {teams.length > 0 && selectedWorking < selectedActive.length && (
+            <MenuItem
+              disabled={teamSavingIds.length > 0}
+              onClick={() => openGroupAction("team")}
+            >
+              <ListItemIcon>
+                <IconUsersGroup width={18} />
+              </ListItemIcon>
+              Change team
+            </MenuItem>
+          )}
+          {trades.length > 0 && selectedWorking < selectedActive.length && (
+            <MenuItem
+              disabled={tradeSavingIds.length > 0}
+              onClick={() => openGroupAction("trade")}
+            >
+              <ListItemIcon>
+                <IconTool width={18} />
+              </ListItemIcon>
+              Change trade
+            </MenuItem>
+          )}
+          {selectedWorking > 0 && (
+            <MenuItem
+              disabled={stoppingIds.length > 0}
+              onClick={() => {
+                closeGroupMenu();
+                setConfirmAction("stop");
+              }}
+            >
+              <ListItemIcon>
+                <IconPlayerStop width={18} />
+              </ListItemIcon>
+              Stop work
+            </MenuItem>
+          )}
+          {selectedActive.length > 0 &&
+            access.groupActions(selectedActiveIds, closeGroupMenu)}
+        </Menu>
       </Stack>
 
       <Divider />
@@ -1425,20 +1473,43 @@ const UsersTab = ({
         open={filterOpen}
         onClose={() => setFilterOpen(false)}
         onClear={() => {
-          setStatusFilter("");
+          setFilters(EMPTY_FILTERS);
           setFilterOpen(false);
         }}
         onApply={() => {
-          setStatusFilter(tempStatusFilter);
+          setFilters(tempFilters);
           setFilterOpen(false);
         }}
       >
         <FilterSelect
-          label="Status"
-          options={STATUS_OPTIONS}
-          value={tempStatusFilter}
-          onChange={setTempStatusFilter}
+          label="Trade"
+          options={trades.map((t) => ({ value: t.id, label: t.name }))}
+          value={tempFilters.trade}
+          onChange={(trade) => setTempFilters((p) => ({ ...p, trade }))}
         />
+        <FilterSelect
+          label="Team"
+          options={teams.map((t) => ({ value: t.id, label: t.name }))}
+          value={tempFilters.team}
+          onChange={(team) => setTempFilters((p) => ({ ...p, team }))}
+        />
+        <FilterSelect
+          label="Permission set"
+          options={sets.map((s) => ({ value: s.id, label: s.name }))}
+          value={tempFilters.set}
+          onChange={(set) => setTempFilters((p) => ({ ...p, set }))}
+        />
+        {access.settingGroups.map((g) => (
+          <FilterSelect
+            key={g.id}
+            label={g.title}
+            options={g.options}
+            value={tempFilters[g.id]}
+            onChange={(value) =>
+              setTempFilters((p) => ({ ...p, [g.id]: value }))
+            }
+          />
+        ))}
       </ListFiltersDialog>
 
       <Dialog
