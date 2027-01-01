@@ -836,9 +836,7 @@ const UsersTab = ({
   };
 
   const changeSelectedTeam = async (teamId: number) => {
-    const movable = selectedActive.filter(
-      (u) => !u.is_working && u.team_id !== teamId,
-    );
+    const movable = selectedActive.filter((u) => u.team_id !== teamId);
     if (movable.length) return changeTeam(movable, teamId);
     toast(
       `The selected user(s) are already in ${teams.find((t) => t.id === teamId)?.name ?? "this team"}`,
@@ -1087,7 +1085,7 @@ const UsersTab = ({
               Change permission set
             </MenuItem>
           )}
-          {teams.length > 0 && selectedWorking < selectedActive.length && (
+          {teams.length > 0 && selectedActive.length > 0 && (
             <MenuItem
               disabled={teamSavingIds.length > 0}
               onClick={() => openGroupAction("team")}
@@ -1318,47 +1316,33 @@ const UsersTab = ({
                       </Tooltip>
                     </TableCell>
                     <TableCell>
-                      <Tooltip
-                        title={
-                          u.is_working
-                            ? "Team can be changed when the user is not working"
-                            : ""
+                      <Select
+                        size="small"
+                        fullWidth
+                        displayEmpty
+                        value={u.team_id ?? ""}
+                        disabled={!active || teamSavingIds.includes(u.id)}
+                        onChange={(e) =>
+                          changeTeam([u], Number(e.target.value))
                         }
+                        inputProps={{ "aria-label": `Team for ${u.name}` }}
                       >
-                        <Box>
-                          <Select
-                            size="small"
-                            fullWidth
-                            displayEmpty
-                            value={u.team_id ?? ""}
-                            disabled={
-                              !active ||
-                              u.is_working ||
-                              teamSavingIds.includes(u.id)
-                            }
-                            onChange={(e) =>
-                              changeTeam([u], Number(e.target.value))
-                            }
-                            inputProps={{ "aria-label": `Team for ${u.name}` }}
-                          >
-                            {!u.team_id && (
-                              <MenuItem value="" disabled>
-                                No team
-                              </MenuItem>
-                            )}
-                            {!!u.team_id && !teamIds.has(u.team_id) && (
-                              <MenuItem value={u.team_id} disabled>
-                                {u.team_name}
-                              </MenuItem>
-                            )}
-                            {teams.map((t) => (
-                              <MenuItem key={t.id} value={t.id}>
-                                {t.name}
-                              </MenuItem>
-                            ))}
-                          </Select>
-                        </Box>
-                      </Tooltip>
+                        {!u.team_id && (
+                          <MenuItem value="" disabled>
+                            No team
+                          </MenuItem>
+                        )}
+                        {!!u.team_id && !teamIds.has(u.team_id) && (
+                          <MenuItem value={u.team_id} disabled>
+                            {u.team_name}
+                          </MenuItem>
+                        )}
+                        {teams.map((t) => (
+                          <MenuItem key={t.id} value={t.id}>
+                            {t.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
                     </TableCell>
                     <TableCell>
                       {u.is_admin ? (
@@ -1595,6 +1579,10 @@ const UsersTab = ({
               selected user(s).
               {selectedAdmins > 0 &&
                 ` ${selectedAdmins} company admin(s) keep the Admin set.`}
+            </>
+          ) : groupAction === "team" ? (
+            <>
+              For <strong>{selectedActive.length}</strong> selected user(s).
             </>
           ) : (
             <>
